@@ -201,6 +201,8 @@ Import v2 (seeding a communal deck): [`049-import-v2`](specs/049-import-v2/spec.
 
 Hebrew chrome, part 1 (the way in): [`054-hebrew-chrome`](specs/054-hebrew-chrome/spec.md): a deck language (English or Hebrew) chosen by its owners; the invite page, Join, sign-in and its mails, the consent question, the 053 welcome and public pages read in Hebrew, right to left, for a Hebrew deck; pages with no deck, the landing page and the waitlist stay English. The rest of the reader is part 2. Tracked in [`community-go-list.md`](community-go-list.md) E2b.
 
+One registration flow, invites ride along: [`055-one-registration-flow`](specs/055-one-registration-flow/spec.md): no account until the person opens their mail; deck invites, link invites, waitlist invites and open sign-in share one registration that accepts the invite the person came through and opens on its deck; waitlist invites can carry a deck and role and go out in cohorts of the oldest confirmed entries. Tracked in [`community-go-list.md`](community-go-list.md) H7.
+
 ### 025–027 renames
 
 Mechanical renames with no new behaviour, so they skip spec-kit (constitution, Development Workflow). One branch and PR each:
