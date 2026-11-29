@@ -32,7 +32,7 @@ What already exists and stays as is:
 
 ### Plan amendments 2026-11-29 (owner to confirm)
 
-- A Hebrew "not found" shows only under a deck already known to be public; an unknown or private address keeps the one English answer, so the language never reveals that a private deck exists (D174, plan D494).
+- A Hebrew "not found" shows only for an unknown category or a bad page cursor under a deck already known to be public. An unknown or private address, and a missing or non-public card, keep the one English answer (a card is looked up before its deck is known), so the language never reveals that a private deck exists (D174, plan D494).
 - "Too many requests" stays English everywhere: it is answered before the deck is looked up (plan D494).
 - A failed sign-in link (`/auth/error`) and a gone or expired invite carry no deck, so they stay English (plan D495, D499).
 
@@ -59,11 +59,11 @@ Dana gets a link from a curator in WhatsApp. It opens the invite page for the co
 
 ### User Story 2 - A stranger reads a Hebrew deck's public pages in Hebrew (Priority: P2)
 
-A deck with Hebrew as its language goes public (stage 5). A stranger opens one of its public pages from a search engine or a link. The deck, category and card pages read right to left with Hebrew labels: the search box, "open in Gobbit", the notices, the "not found" page for a missing card or category, the consent banner, and event dates written the Hebrew way.
+A deck with Hebrew as its language goes public (stage 5). A stranger opens one of its public pages from a search engine or a link. The deck, category and card pages read right to left with Hebrew labels: the search box, "open in Gobbit", the notices, the "not found" page for a missing category, the consent banner, and event dates written the Hebrew way.
 
 **Why this priority**: stage 4 decks are not public yet, so this matters from stage 5. It is cheap once the language layer exists, and the invite page already sits beside the public pages.
 
-**Independent Test**: make a Hebrew deck public and open its deck, category and card pages and a missing page under it without signing in. Every label is Hebrew, each page is right to left and tagged Hebrew, and an event card shows its date in Hebrew.
+**Independent Test**: make a Hebrew deck public and open its deck, category and card pages and a missing category under it without signing in. Every label is Hebrew, each page is right to left and tagged Hebrew, and an event card shows its date in Hebrew.
 
 **Acceptance Scenarios**:
 
@@ -92,7 +92,7 @@ The deck's owner opens the deck settings and sets the deck's language to Hebrew.
 
 ### Edge Cases
 
-- **A string has no Hebrew yet**: it shows in English rather than as a blank or an internal key, and the check that guards the copy (see FR-012) reports it.
+- **A string has no Hebrew yet**: the check that guards the copy (see FR-012) fails the build, so it cannot ship; nothing ever shows a blank, an internal key or an English stand-in.
 - **Latin names inside Hebrew text** (an inviter called "Alex", a deck called "Athens Help", the word "Gobbit"): each keeps its own direction without reordering the Hebrew sentence around it. Hebrew names inside English text are already covered by 053 FR-009.
 - **Mixed frame after the welcome**: once the Hebrew welcome closes, the reader around it keeps its English labels and today's layout until part 2. This is expected, not a defect. The right-to-left frame applies only to the surfaces in this feature.
 - **The deck's language changes after an invite was sent**: what opens next follows the current language; a mail already sent stays as it was.
@@ -116,7 +116,7 @@ The deck's owner opens the deck settings and sets the deck's language to Hebrew.
 **Which language a surface uses**
 
 - **FR-004**: A shared or communal deck MUST have a language, English or Hebrew, English when not chosen. Only its owners (co-owners included) MUST be able to change it, in deck settings. Personal decks MUST NOT have one.
-- **FR-005**: Surfaces that belong to one deck MUST use that deck's language: its public pages (deck, category, card, and "not found" for a missing card or category of a public deck; an unknown or private address keeps the English answer), its invite page and Join screen, its invite mails, the sign-in screen and sign-in mail reached from its invite, the consent question shown on arrival at it, and 053's welcome on it.
+- **FR-005**: Surfaces that belong to one deck MUST use that deck's language: its public pages (deck, category, card, and "not found" for a missing category of a public deck; an unknown or private address and a missing card keep the English answer), its invite page and Join screen, its invite mails, the sign-in screen and sign-in mail reached from its invite, the consent question shown on arrival at it, and 053's welcome on it.
 - **FR-006**: Surfaces that belong to no deck (the plain sign-in screen, the sign-in mail asked for there, the consent question when no deck is in view, and the generic "not found" and "too many requests" pages) MUST stay English as today. The visitor's browser language MUST NOT choose the language of any surface.
 - **FR-007**: A mail MUST be written in the language of the surface that caused it, decided when it is sent.
 
@@ -155,7 +155,7 @@ The service makes no new decision about a person, their content or their experie
 - **SC-002**: 100% of the strings on the surfaces in this feature have Hebrew copy at release, checked automatically.
 - **SC-003**: Zero visible changes for English decks and for surfaces with no deck in this feature.
 - **SC-004**: In the stage 4 walkthrough, a Hebrew-speaking tester describes the way in as reading naturally, with no line in the wrong direction or order.
-- **SC-005**: An owner changes a deck's language in one setting, and the change shows on its invite page and public pages on the next load.
+- **SC-005**: An owner changes a deck's language in one setting, and the change shows on its invite page at once, and on its public pages on a fresh visit (at most 5 minutes later in a browser that cached the page).
 
 ## Assumptions
 

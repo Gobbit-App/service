@@ -51,7 +51,7 @@ The plan adds one deck column, typed copy objects for each surface, and a frame 
 
 **UI reference**:
 
-- **Deck language setting** → the role `<select>` in `deck-admin/InviteLinkForm.tsx` (`label htmlFor` + native `select` in a `.field`). It is placed in `deck-admin/DeckSection.tsx` after the Public switch, and shown only to owners of non-personal decks, with the same "Only co-owners…" note for others.
+- **Deck language setting** → the role `<select>` in `deck-admin/InviteLinkForm.tsx` (`label htmlFor` + native `select` in a `.field`). It is placed in `deck-admin/DeckSection.tsx` after the Public switch, and shown only to owners of non-personal decks (`deck.kind !== 'personal'`, the same test as the DB CHECK; not `isDefault`), with the same "Only co-owners…" note for others.
 - **Hebrew surfaces** (Join, embedded sign-in form, consent dialog, welcome sheet): no new layout. Each existing component renders the same markup with `lang`/`dir` on its container, and mirrored where it uses logical properties. Physical properties found on the way (`ui/sheet/sheet.css` close button and insets, `padding-left` in touched rules) become logical. Phone and desktop screenshots, light and dark, in English and Hebrew, compared against today's English.
 
 **Target Platform**: Docker Compose on Dokploy; PWA on Android Chrome (iOS where stated)
@@ -70,7 +70,7 @@ _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 | Principle | How this plan complies (or "N/A") |
 | --- | --- |
-| I. Layered API | `PATCH /decks/{id}` parses only. `decks.service.update` enforces owner-only and refuses personal decks. `decks.repo.update` gains the field. Language lookups for mail and preview live in `invite-links.service` / `memberships.service`. No SQL outside repositories. |
+| I. Layered API | `PATCH /decks/{id}` parses only. `decks.service.update` enforces owner-only and refuses personal decks (`deck.kind === 'personal'`). `decks.repo.update` gains the field. Language lookups for mail and preview live in `invite-links.service` / `memberships.service`. No SQL outside repositories. |
 | II. One source of truth for contracts | `deckLanguageSchema` in `@gobbit/shared` `schemas/deck.ts` (on `deckSchema`, `deckPatchSchema`), and `language` on `invitePreviewSchema`. `Language`/`frameOf` in the new `@gobbit/shared/i18n` subpath. `pnpm api:openapi`. |
 | III. Invariants live in the database | Migration `0032` with the value CHECK and `personal ⇒ 'en'` CHECK, plus a hand-written down file. Round-trip in the migrations integration test. |
 | IV. Private by default | The language shows only where the deck is already shown: a member's DTO, a waiting invite's preview, a public deck. Unknown and private public addresses, and every 429, answer as today (D494). Mails and the sign-in response are unchanged in shape (no enumeration). |
@@ -97,10 +97,10 @@ _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 | ID | Decision | ADR? |
 | --- | --- | --- |
 | D490 | `decks.language` `text not null default 'en'`, CHECK in (`en`, `he`), CHECK `kind <> 'personal' OR language = 'en'`; migration `0032_deck_language` | yes → ADR-087 |
-| D491 | Changed through `PATCH /decks/{id}` `language`; owners only (`ownerRequired()`); personal deck → 409 like slug/visibility; on every deck DTO; deck settings `<select>` (English labels) | no |
+| D491 | Changed through `PATCH /decks/{id}` `language`; owners only (`ownerRequired()`); `kind = 'personal'` → 409 (`PERSONAL_DECK_PROBLEM`), tested by `kind`, not `isDefault`; on every deck DTO; deck settings `<select>` (English labels) | no |
 | D492 | Copy = per-surface `Record<Language, T>` with `T` the English object's type; whole-sentence entries (functions with named params); `@gobbit/shared/i18n` exports `Language`, `LANGUAGES`, `frameOf(lang)`; typecheck is the completeness check; no library | yes → ADR-087 |
 | D493 | Shared English constants unchanged; Hebrew siblings via `ROLE_COPY[lang]`, `ANALYTICS_PROMPT_COPY[lang]`, `ANALYTICS_BANNER_COPY[lang]` | no |
-| D494 | Public pages: `PageContext.language` from the deck; `he` forces `he`/`rtl`/`he_IL`, `en` keeps `languageOf(content)`. Hebrew 404/400 only after the deck is known public; unknown/private slugs and all 429s stay English (D174) | yes → ADR-087 |
+| D494 | Public pages: `PageContext.language` from the deck; `he` forces `he`/`rtl`/`he_IL`, `en` keeps `languageOf(content)`. Hebrew 404/400 only for an unknown category or bad cursor under a deck known public; unknown/private slugs, missing cards and all 429s stay English (D174) | yes → ADR-087 |
 | D495 | Invite preview gains `language` while the link waits (gone → absent → English). `renderSharePage` takes `dir`, `locale` and the open label as parameters, with English defaults, so `/s/:itemId` is unchanged. The OG title and description are the WhatsApp preview. | no |
 | D496 | Sign-in mail: `findWaiting` → `{ id, language }`, called whenever a token is sent (existing accounts too); bad or stopped token → `en`; response unchanged | no |
 | D497 | Invite mails use `deck.language`; Hebrew names the role with the Hebrew label; English keeps today's text exactly (raw role word) | no |
@@ -146,7 +146,7 @@ apps/api/src/
 ├── services/invite-links.service.ts            # findWaiting/preview language
 ├── services/auth.service.ts                    # sign-in mail language
 ├── services/memberships.service.ts             # invite mail language
-├── services/public-pages.service.ts            # language into PageContext; localised 404 after public check
+├── services/public-pages.service.ts            # language into PageContext; localised 404/400 after public check (category miss, cursor)
 ├── mail/templates.ts, mail/copy.ts             # signIn/invite per language, lang/dir on HTML
 ├── public/pages.ts, render-item.ts, event-summary.ts, consent-banner.ts, responses.ts, page-copy.ts
 └── share/share.service.ts, share-page.ts, share-copy.ts
@@ -175,7 +175,7 @@ docs/design/i18n.md                             # new area doc: rule, copy shape
 | FR-002/012 every Hebrew copy has the English shape | TypeScript (`Record<Language, T>`) | `pnpm typecheck`; one `*-copy.test.ts` per copy asserting non-empty Hebrew strings with Hebrew letters, unit |
 | FR-002 names keep their own direction | `<bdi>` in web, `<bdi>` in API HTML | `DeckWelcome.test.tsx`, `JoinScreen.test.tsx`, `pages.test.ts`, unit |
 | FR-003 Hebrew event dates in the event's zone | `format.ts` `locale` | `format.test.ts` (he-IL cases incl. all-day ranges), unit |
-| FR-004 language owner-only; personal refused; default `en` | service + DB CHECK + default | `decks.int.test.ts` (owner, co-owner, maintainer 403, personal 409), int; `migrations.int.test.ts`, int |
+| FR-004 language owner-only; personal refused; default `en` | service + DB CHECK + default | `decks.int.test.ts` (owner, co-owner, maintainer 403, default and non-default personal 409), int; `migrations.int.test.ts`, int |
 | FR-005 invite page/Join follow the deck | preview `language` | `invite-links.int.test.ts`, int; `share.service.test.ts`, `JoinScreen.test.tsx`, unit |
 | FR-005/007 sign-in mail from an invite in the deck's language (new and existing account) | `auth.service` | `auth.service.test.ts`, unit; `auth.int.test.ts`, int |
 | FR-005/007 invite mails in the deck's language | `memberships.service` | `memberships.service.test.ts`, `templates.test.ts`, unit |
@@ -219,7 +219,7 @@ docs/design/i18n.md                             # new area doc: rule, copy shape
 | Hebrew copy reads machine-like or wrongly gendered | M / H | Whole-sentence entries (D492); curator review before release (Settle); SC-004 walkthrough |
 | A time range or "18:00 (Asia/Jerusalem)" reorders visually in an RTL frame | M / M | `<bdi>` around the date line on public pages; screenshots reviewed by the Hebrew reader |
 | The consent wall flashes English while the deck query loads | M / M | Prompt waits on `useDeckLanguage` pending (D499); unit test |
-| Public pages keep the old language up to 5 min in browsers after a change (`max-age=300`) | H / L | `purgeDeck` clears the server cache at once; SC-005 "next load" holds for a fresh visit; noted in quickstart |
+| Public pages keep the old language up to 5 min in browsers after a change (`max-age=300`) | H / L | `purgeDeck` clears the server cache at once; SC-005 is worded "fresh visit, at most 5 minutes in a cached browser"; noted in quickstart |
 | An English card inside a Hebrew deck's public page sits in an RTL frame | M / L | Content direction is E2a's (`dir="auto"` on content); the frame follows the deck by design (spec) |
 | `Sheet` logical-inset change shifts an English sheet | L / M | Logical values equal physical ones in LTR; screenshots of every sheet in English |
 

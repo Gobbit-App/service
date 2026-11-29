@@ -39,9 +39,9 @@ pnpm budget                        # initial bundle still ≤ 150 KB gzip
    - Invite an address to the Hebrew deck from Members.
    - Expected: the mail is Hebrew with the Hebrew role name.
 6. **Public pages** (US2).
-   - Make the deck public and add an event card. Open `/p/{slug}`, a category page, the card page and `/p/{slug}/i/<random-uuid>` signed out.
+   - Make the deck public and add an event card. Open `/p/{slug}`, a category page, the card page and `/p/{slug}/c/no-such-category` signed out.
    - Expected: everything is Hebrew and RTL, and the date is written the Hebrew way.
-   - Open `/p/no-such-deck`. Expected: today's English 404.
+   - Open `/p/no-such-deck` and `/p/{slug}/i/<random-uuid>`. Expected: today's English 404 for both.
 7. **English unchanged** (FR-009).
    - Repeat 2–6 on an English deck. Expected: everything is as before.
    - Run the plain `/sign-in` with any browser language. Expected: English.

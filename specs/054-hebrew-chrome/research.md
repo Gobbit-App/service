@@ -16,9 +16,9 @@ Decisions D490–D502. Background: today every surface hardcodes English. Only A
 - **Decision**:
   - The field is `language` on `deckPatchSchema`, changed through the existing `PATCH /decks/{id}`.
   - `decks.service.update` throws `ownerRequired()` for a non-owner. That is the same rule and wording style as `isPublic` (D176); co-owners hold the `owner` role.
-  - On a personal deck it answers 409 `PERSONAL_DECK_PROBLEM`, like slug and visibility.
+  - On a personal deck it answers 409 `PERSONAL_DECK_PROBLEM`. The test is `deck.kind === 'personal'`, the same as the DB CHECK and `invite-links.service`. It is not the `isDefault` test that slug and visibility use: `POST /decks` without a kind creates a non-default personal deck, which `isDefault` would let through to a CHECK violation.
   - `toDeckDto` returns `language` on every deck.
-  - Deck settings shows a native `<select>` (English / עברית) in `DeckSection` to owners of non-personal decks. The labels are English, since deck settings stay English until part 2.
+  - Deck settings shows a native `<select>` (English / עברית) in `DeckSection` to owners of non-personal decks (`deck.kind !== 'personal'`). The labels are English, since deck settings stay English until part 2.
 - **Rationale**: this reuses the only deck-settings write path, and `purgeDeck` already runs on every PATCH (SC-005). The option text "עברית" names the language in its own script, which is the convention for language pickers.
 - **Alternatives considered**: a dedicated `PUT /decks/{id}/language`. It would mean a second route and a second purge call for the same rule.
 
@@ -53,7 +53,8 @@ Decisions D490–D502. Background: today every surface hardcodes English. Only A
   - The page cache is keyed by deck id and purged on PATCH, so no key change is needed.
   - **Errors**:
     - Unknown slug, private deck and every other "not public" reason keep the one uniform English `notFound()` (D174).
-    - A Hebrew `notFound`/`badRequest` (`notFound(copy)`) is returned only after the deck is known public: an unknown category, a non-public or missing card in a public deck, or a bad cursor.
+    - A Hebrew `notFound`/`badRequest` (`notFound(copy)`) is returned only after the deck is known public: an unknown category (the category miss inside `answer()` takes the localised `notFound`) or a bad cursor.
+    - A missing or non-public card stays English: `itemPage` looks the card up by id (`publicDecks.itemById`) before any deck is known, and that lookup answers `null` alike for a missing card and a private deck. No extra deck lookup is added for it (owner decision, review 2026-11-29).
     - `rateLimitedHtml` stays English: it runs as middleware before any lookup.
 - **Rationale**: a Hebrew 404 on a private slug would tell a stranger that the address exists and what language it uses. That breaks D174 and constitution IV. For a public deck its language is already public. Looking up a deck inside the rate limiter would add a database read on the path meant to shed load.
 - **Spec impact**: FR-005 says "'not found' under its address" and FR-008 lists "too many requests". Both are narrowed as above, and `spec.md` is amended in the same commit (owner to confirm; plan § Settle).
@@ -128,7 +129,7 @@ Decisions D490–D502. Background: today every surface hardcodes English. Only A
   2. A fresh person opens `/s/invite?t=…`. The test asserts `lang="he"`, `dir="rtl"` and the Hebrew OG title.
   3. On Join, the person signs in. The test asserts a Hebrew sign-in mail; the mailbox helper finds the link by URL.
   4. The test asserts the Hebrew consent dialog, answers it, and asserts the Hebrew welcome.
-  5. The owner makes the deck public. A stranger context opens `/p/{slug}` (Hebrew, RTL) and a missing card under it (Hebrew 404), and checks an unknown slug for the English 404.
+  5. The owner makes the deck public. A stranger context opens `/p/{slug}` (Hebrew, RTL) and an unknown category under it (Hebrew 404), and checks an unknown slug for the English 404.
 
   `@smoke` stays unchanged.
 - **Rationale**: as the spec says. Hebrew labels don't decide whether a person can get in, and English joining is already smoke-covered.

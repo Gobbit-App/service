@@ -20,7 +20,7 @@ language?: 'en' | 'he'
 | --- | --- | --- |
 | owner or co-owner | shared / communal | 200 with the updated deck. `purgeDeck` runs; `deck.update` is logged with `changes: ['language'], language`. |
 | maintainer (has `deck.update`) | any | 403 `ownerRequired` problem; `deck.update` logged `refused · not_owner` |
-| owner | personal | 409 `PERSONAL_DECK_PROBLEM`; `deck.update` logged `refused · personal_deck` |
+| owner | personal (`kind = 'personal'`, default or not) | 409 `PERSONAL_DECK_PROBLEM`; `deck.update` logged `refused · personal_deck` |
 | any | value not in the enum | 400 validation problem (strict schema) |
 
 `deck.create` doesn't accept `language`: new decks start English, and the owner changes it in settings.
@@ -53,9 +53,10 @@ For a public Hebrew deck:
 
 - the frame is `lang="he" dir="rtl"`, `og:locale` `he_IL`;
 - labels, notices, event dates and the consent banner are Hebrew;
-- a 404 or 400 under that deck (unknown category, missing or non-public card, bad cursor) is Hebrew.
+- a 404 or 400 under that deck for an unknown category or a bad cursor is Hebrew.
 
 These stay byte-identical to today, in English:
 
 - unknown slugs, private decks and every other "not public" answer (D174);
+- a missing or non-public card (`/p/{slug}/i/{id}`): the card is looked up before its deck is known;
 - every 429.
