@@ -157,6 +157,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-11-28 | H8a | done | 053 merged; the welcome, its offline close and the second-device check pass in the `@smoke` invite journey and the `@full` welcome specs. | #196, [`053` implementation notes](specs/053-invited-first-run/implementation-notes.md) |
 | 2026-11-29 | E2b | plan | Planned 054: a `decks.language` column (owners set it), typed per-surface copy with Hebrew checked by typecheck, the frame on each surface; a Hebrew "not found" only under a public deck and "too many requests" stays English (no private deck revealed); deck setting changes now log `deck.update`. | [`054` plan](specs/054-hebrew-chrome/plan.md) |
 | 2026-11-29 | H7 | start | Specified as `055-one-registration-flow`. Added in the spec: a person with a waiting invite who asks for a sign-in link registers through it instead of joining the waitlist; their other waiting deck invites wait for them, never accepted on their behalf; attaching a deck to a waitlist invite needs the admin to own that deck (never the owner role); the cohort size has an operator maximum. Open for `/speckit-clarify`: deck invites skip waitlist approval (assumed yes, as today); accounts created by invites before this feature are left alone (assumed). | [`specs/055-one-registration-flow`](specs/055-one-registration-flow/spec.md) |
+| 2026-11-30 | H7 | decision | Clarified 055: deck invites skip waitlist approval (as today); invites to existing accounts now expire too, on their own TTL setting (pending ones count from the release); accounts created by invites before 055 are left alone and SC-001 covers only new invites; a sign-in link asked for from the sign-in form registers the account but accepts no invite and lands on the personal deck; any platform admin may attach any communal deck to a waitlist invite or cohort (personal and shared refused). | [`specs/055-one-registration-flow`](specs/055-one-registration-flow/spec.md) |
 
 ## Goal and definition of done
 
@@ -611,7 +612,7 @@ H5 suggesting (spec), E3b report a problem (spec), password sign-in (L4, second 
 - Track J: custom domain (decided Nov 16: required before public, not for alpha or the cohort).
 - H2: your own user or a dedicated community user as the deck's owner; who holds its mailbox.
 - Members-only categories on a public deck: stub in `PLAN.md` Phase 17, not urgent.
-- H7: whether a deck invite skips waitlist approval.
+- H7: whether a deck invite skips waitlist approval (decided Nov 29: yes, as today; 055 Clarifications).
 - H12: whether a reusable deck join link is ever wanted (not now), and the cap on open invite links per deck.
 - L4: Google first, passwords second (recommended), or both together; whether existing users keep a mail-me-a-link fallback; what happens when an invite is accepted with a Google address other than the invited one.
 
