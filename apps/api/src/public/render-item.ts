@@ -15,9 +15,11 @@ import {
 } from '@gobbit/shared/media-constants';
 import { FLOW_CLASS } from '@gobbit/shared/rich-text';
 import type { EventPublicPayload } from '@gobbit/shared/event-constants';
+import type { Language } from '@gobbit/shared/i18n';
 import { eventWhenLine } from './event-summary';
 import { h, type Html } from './html';
 import { renderMarkdown } from './markdown';
+import { PAGE_COPY } from './page-copy';
 
 /** Cloudinary URL for a stored image, or null when media isn't configured. */
 export type ImageUrlFor = (publicId: string, transformation: string) => string | null;
@@ -73,9 +75,9 @@ function renderLink(item: PublicItem, imageUrl: ImageUrlFor): Html | string {
 }
 
 /** D367: the date and time in the event's own zone, the location and the link; no status. */
-function renderEvent(item: PublicItem, imageUrl: ImageUrlFor): Html | string {
+function renderEvent(item: PublicItem, imageUrl: ImageUrlFor, language: Language): Html | string {
   const payload = item.payload as unknown as EventPublicPayload;
-  const when = eventWhenLine(payload);
+  const when = eventWhenLine(payload, undefined, language);
   if (!when) return '';
   return h`<p class="event-when">${when}</p>
 ${payload.location?.trim() ? h`<p class="event-location">${payload.location.trim()}</p>` : ''}
@@ -96,7 +98,12 @@ export function formatDuration(ms: number): string {
  * nothing loaded before play), or a PDF's first page linked to the original. Unavailable without
  * media storage.
  */
-function renderFile(item: PublicItem, mediaUrl: MediaUrlFor | undefined): Html | string {
+function renderFile(
+  item: PublicItem,
+  mediaUrl: MediaUrlFor | undefined,
+  language: Language,
+): Html | string {
+  const copy = PAGE_COPY[language].item;
   const kind = mediaKindOf(item.payload);
   const p = item.payload as {
     publicId?: unknown;
@@ -115,23 +122,23 @@ function renderFile(item: PublicItem, mediaUrl: MediaUrlFor | undefined): Html |
       ? h` width="${p.width}" height="${p.height}"`
       : '';
   const duration = typeof p.durationMs === 'number' ? formatDuration(p.durationMs) : null;
-  const unavailable = h`<p class="muted">File unavailable</p>`;
+  const unavailable = h`<p class="muted">${copy.fileUnavailable}</p>`;
 
   if (kind === 'video') {
     const src = url(MEDIA_DELIVERY.videoStream);
     const poster = url(MEDIA_DELIVERY.videoStill(1080));
     if (!src || !poster) return unavailable;
     const label = imageAlt({ alt, title: item.title, titleAdjacent: false });
-    return h`<figure class="media"><video controls playsinline preload="none" poster="${poster}"${size} aria-label="${label}"><source src="${src}" type="video/mp4"><a href="${src}">Download the video</a></video>${
-      duration ? h`<figcaption class="muted">Video · ${duration}</figcaption>` : ''
+    return h`<figure class="media"><video controls playsinline preload="none" poster="${poster}"${size} aria-label="${label}"><source src="${src}" type="video/mp4"><a href="${src}">${copy.downloadVideo}</a></video>${
+      duration ? h`<figcaption class="muted">${copy.videoCaption({ duration })}</figcaption>` : ''
     }</figure>`;
   }
   if (kind === 'audio') {
     const src = url(MEDIA_DELIVERY.audioStream);
     if (!src) return unavailable;
     const label = imageAlt({ alt, title: item.title, titleAdjacent: false });
-    return h`<figure class="media"><audio controls preload="none" aria-label="${label}"><source src="${src}" type="audio/mpeg"><a href="${src}">Download the audio</a></audio>${
-      duration ? h`<figcaption class="muted">Audio · ${duration}</figcaption>` : ''
+    return h`<figure class="media"><audio controls preload="none" aria-label="${label}"><source src="${src}" type="audio/mpeg"><a href="${src}">${copy.downloadAudio}</a></audio>${
+      duration ? h`<figcaption class="muted">${copy.audioCaption({ duration })}</figcaption>` : ''
     }</figure>`;
   }
   // PDF: page 1 as a picture, linked to the original (needs the account's PDF delivery, D391).
@@ -140,8 +147,8 @@ function renderFile(item: PublicItem, mediaUrl: MediaUrlFor | undefined): Html |
   if (!page || !original) return unavailable;
   const pages = typeof p.pages === 'number' ? p.pages : null;
   const altText = imageAlt({ alt, title: item.title, titleAdjacent: true });
-  return h`<figure class="media"><a href="${original}" rel="${USER_LINK_REL}"><img src="${page}" alt="${altText}"${size} loading="lazy"></a><figcaption class="muted"><a href="${original}" rel="${USER_LINK_REL}">Open the PDF</a>${
-    pages ? h` · ${pages === 1 ? '1 page' : `${pages} pages`}` : ''
+  return h`<figure class="media"><a href="${original}" rel="${USER_LINK_REL}"><img src="${page}" alt="${altText}"${size} loading="lazy"></a><figcaption class="muted"><a href="${original}" rel="${USER_LINK_REL}">${copy.openPdf}</a>${
+    pages ? h` · ${copy.pages({ count: pages })}` : ''
   }</figcaption></figure>`;
 }
 
@@ -176,7 +183,7 @@ export function defaultCalcResult(payload: CalcPayload): string | null {
   return result.ok ? formatCalcResult(result.value) : null;
 }
 
-function renderCalc(item: PublicItem): Html | string {
+function renderCalc(item: PublicItem, language: Language): Html | string {
   const parsed = calcPayloadSchema.safeParse(item.payload);
   if (!parsed.success) return '';
   const payload = parsed.data;
@@ -187,11 +194,16 @@ ${payload.fields.map(
 )}
 <dt>${payload.resultLabel}</dt><dd class="result">${result ?? '—'}</dd>
 </dl>
-<p class="muted">Open the card in the app to change the values.</p>`;
+<p class="muted">${PAGE_COPY[language].item.calcNote}</p>`;
 }
 
 /** D177: the full card on its own page: per-type content, then the markdown body. */
-export function renderItem(item: PublicItem, imageUrl: ImageUrlFor, mediaUrl?: MediaUrlFor): Html {
+export function renderItem(
+  item: PublicItem,
+  imageUrl: ImageUrlFor,
+  mediaUrl?: MediaUrlFor,
+  language: Language = 'en',
+): Html {
   let content: Html | string = '';
   switch (item.type) {
     case 'link':
@@ -202,16 +214,16 @@ export function renderItem(item: PublicItem, imageUrl: ImageUrlFor, mediaUrl?: M
       content =
         mediaKindOf(item.payload) === 'image'
           ? renderImages(item, imageUrl)
-          : renderFile(item, mediaUrl);
+          : renderFile(item, mediaUrl, language);
       break;
     case 'table':
       content = renderTable(item);
       break;
     case 'calc':
-      content = renderCalc(item);
+      content = renderCalc(item, language);
       break;
     case 'event':
-      content = renderEvent(item, imageUrl);
+      content = renderEvent(item, imageUrl, language);
       break;
     case 'text':
       break;

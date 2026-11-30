@@ -331,3 +331,84 @@ describe('share service — analytics (D257)', () => {
     expect(on.match(/<script[^>]*>/g)?.join('')).not.toContain(ITEM_ID);
   });
 });
+
+describe('share service — invite page language (054 D495)', () => {
+  const waiting = {
+    state: 'waiting',
+    deckName: 'Family',
+    inviterName: 'Dana',
+    role: 'editor',
+  } as const;
+  const hebrew = /[\u{590}-\u{5FF}]/u;
+  const meta = (html: string, key: string) =>
+    new RegExp(`(?:property|name)="${key}" content="([^"]*)"`).exec(html)?.[1] ?? '';
+
+  it('renders a waiting Hebrew link as Hebrew, right to left', () => {
+    const html = setup(null).service.invitePage({ ...waiting, language: 'he' }, 'tok');
+    expect(html).toContain('<html lang="he" dir="rtl">');
+    expect(html).toContain('<meta property="og:locale" content="he_IL">');
+    expect(html).toMatch(/<title>[^<]*Family[^<]*<\/title>/);
+    for (const text of [
+      /<title>([^<]*)</.exec(html)![1],
+      meta(html, 'og:title'),
+      meta(html, 'og:description'),
+    ]) {
+      expect(text).toMatch(hebrew);
+    }
+    expect(meta(html, 'og:description')).toContain('Dana');
+    const open = /<p><a href="[^"]*">([^<]*)<\/a><\/p>/.exec(html)![1];
+    expect(open).toMatch(hebrew);
+    expect(html).not.toContain('Open in Gobbit');
+    expect(html).not.toContain('invited you as');
+  });
+
+  it('keeps the English page byte-identical', () => {
+    const en = setup(null).service.invitePage(waiting, 'tok');
+    expect(setup(null).service.invitePage({ ...waiting, language: 'en' }, 'tok')).toBe(en);
+    expect(en).toBe(
+      [
+        '<!doctype html>',
+        '<html lang="en">',
+        '<head>',
+        '<meta charset="utf-8">',
+        '<title>Join Family on Gobbit</title>',
+        '<meta name="robots" content="noindex">',
+        '<meta name="description" content="Dana invited you as Editor">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:site_name" content="Gobbit">',
+        '<meta property="og:title" content="Join Family on Gobbit">',
+        '<meta property="og:description" content="Dana invited you as Editor">',
+        `<meta property="og:url" content="${ORIGIN}/s/invite">`,
+        en.match(/<meta property="og:image" content="[^"]*">/)![0],
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta property="og:locale" content="en_US">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        '<meta name="twitter:title" content="Join Family on Gobbit">',
+        '<meta name="twitter:description" content="Dana invited you as Editor">',
+        en.match(/<meta name="twitter:image" content="[^"]*">/)![0],
+        `<link rel="canonical" href="${ORIGIN}/s/invite">`,
+        '<meta http-equiv="refresh" content="0;url=/join?t=tok">',
+        '</head>',
+        '<body>',
+        '<p><a href="/join?t=tok">Open in Gobbit</a></p>',
+        '</body>',
+        '</html>',
+      ].join('\n'),
+    );
+  });
+
+  it('keeps every gone link English, even when a language is present', () => {
+    const gone = setup(null).service.invitePage({ state: 'used', language: 'he' }, 'tok');
+    expect(gone).toBe(setup(null).service.invitePage({ state: 'used' }, 'tok'));
+    expect(gone).toContain('<html lang="en">');
+    expect(gone).toContain('A Gobbit invite');
+  });
+
+  it('leaves /s/:itemId in English', async () => {
+    const html = await setup(null).service.sharePage(ITEM_ID);
+    expect(html).toContain('<html lang="en">');
+    expect(html).not.toContain('dir=');
+    expect(html).toContain('Open in Gobbit');
+  });
+});

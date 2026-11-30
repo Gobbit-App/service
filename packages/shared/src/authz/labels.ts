@@ -1,4 +1,5 @@
 import type { CategoryVisibility, MemberRole } from '../enums';
+import type { Language } from '../i18n';
 
 type Label = { label: string; description: string };
 
@@ -16,6 +17,33 @@ export const ROLE_WELCOME: Readonly<Record<MemberRole, string>> = {
   maintainer: 'You can read, add and edit cards, publish them and manage categories.',
   editor: 'You can read this deck and add and edit cards.',
   reader: 'You can read this deck.',
+};
+
+/** D493: English reuses the constants above; Hebrew welcome lines are whole sentences. */
+export const ROLE_COPY: Readonly<
+  Record<
+    Language,
+    {
+      labels: Readonly<Record<MemberRole, Label>>;
+      welcome: Readonly<Record<MemberRole, string>>;
+    }
+  >
+> = {
+  en: { labels: ROLE_LABELS, welcome: ROLE_WELCOME },
+  he: {
+    labels: {
+      owner: { label: 'בעלים משותף', description: 'הכול חוץ ממחיקת החפיסה' },
+      maintainer: { label: 'מנהל תוכן', description: 'עריכה, פרסום וניהול קטגוריות' },
+      editor: { label: 'עורך', description: 'הוספה ועריכה של כרטיסים' },
+      reader: { label: 'קורא', description: 'קריאה בלבד' },
+    },
+    welcome: {
+      owner: 'אפשר לעשות כאן הכול, חוץ ממחיקת החפיסה.',
+      maintainer: 'אפשר לקרוא, להוסיף ולערוך כרטיסים, לפרסם אותם ולנהל קטגוריות.',
+      editor: 'אפשר לקרוא את החפיסה ולהוסיף ולערוך כרטיסים.',
+      reader: 'אפשר לקרוא את החפיסה.',
+    },
+  },
 };
 
 /** D184: the three-way category visibility select. */

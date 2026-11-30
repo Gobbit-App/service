@@ -19,6 +19,7 @@ export function toDeckDto(r: DeckRow, role: MemberRole): Deck {
     slug: r.isDefault ? RESERVED_DECK_SLUG : r.slug,
     name: r.name,
     isPublic: r.isPublic,
+    language: r.language as 'en' | 'he',
     isDefault: r.isDefault,
     autoPublishShares: r.autoPublishShares,
     ownerAccountId: r.ownerAccountId,

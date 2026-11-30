@@ -1,5 +1,6 @@
 import { can, MEMBER_NAME } from '@gobbit/shared';
 import type { InviteCreate, Member, MemberRole, Membership } from '@gobbit/shared';
+import type { Language } from '@gobbit/shared/i18n';
 import type { DeckRow, MembershipRow } from '@gobbit/db';
 import type { Env } from '../env';
 import type { Mailer } from '../mail/mailer';
@@ -111,6 +112,7 @@ export function createMembershipsService(deps: {
         inviterName: inviter.displayName,
         role: membership.role,
         ttlDays: env.INVITE_TTL_DAYS,
+        language: deck.language as Language,
       }),
     });
   }

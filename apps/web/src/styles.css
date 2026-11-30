@@ -1741,6 +1741,7 @@ h2 {
 .card-editor textarea,
 .card-editor select,
 .profile-form input,
+.field > select,
 .admin-form__row > input,
 .admin-form__row > select,
 .admin-member > select {
@@ -1756,6 +1757,7 @@ h2 {
 .card-editor input:not([type='radio']):not([type='checkbox']),
 .card-editor select,
 .profile-form input,
+.field > select,
 .admin-form__row > input,
 .admin-form__row > select,
 .admin-member > select {

@@ -26,6 +26,16 @@ describe('analyticsTag (D264, 035 contract §4)', () => {
   });
 });
 
+describe('analyticsTag language (D500)', () => {
+  const head = { siteId: SITE_ID, host: 'h' };
+
+  it('adds data-lang for Hebrew only', () => {
+    expect(analyticsTag(head, 'he').toString()).toContain(' data-lang="he"></script>');
+    expect(analyticsTag(head, 'en').toString()).toBe(analyticsTag(head).toString());
+    expect(analyticsTag(head).toString()).not.toContain('data-lang');
+  });
+});
+
 describe('analyticsTag with a page (D257, D264)', () => {
   const page = { pattern: '/p/:deck', name: 'Public deck' };
 

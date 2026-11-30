@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { INVITE_LINK_NAME_MAX } from '../limits';
-import { inviteLinkCreateSchema } from './invite-links';
+import { inviteLinkCreateSchema, invitePreviewSchema } from './invite-links';
 
 describe('inviteLinkCreateSchema', () => {
   it('trims the name', () => {
@@ -24,5 +24,13 @@ describe('inviteLinkCreateSchema', () => {
     expect(inviteLinkCreateSchema.safeParse({ name: 'x', role: 'reader', y: 1 }).success).toBe(
       false,
     );
+  });
+});
+
+describe('invitePreviewSchema (054)', () => {
+  it('carries an optional deck language', () => {
+    expect(invitePreviewSchema.parse({ state: 'waiting', language: 'he' }).language).toBe('he');
+    expect(invitePreviewSchema.safeParse({ state: 'waiting' }).success).toBe(true);
+    expect(invitePreviewSchema.safeParse({ state: 'waiting', language: 'fr' }).success).toBe(false);
   });
 });

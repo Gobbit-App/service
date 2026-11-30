@@ -156,6 +156,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-11-28 | E2b | decision | Clarified 054: the deck language is an owner setting, English by default (never guessed from the name); the landing page, waitlist and pages with no deck stay English (no browser-language rule) until users push for a change. | [`054` spec](specs/054-hebrew-chrome/spec.md), Clarifications |
 | 2026-11-28 | H8a | done | 053 merged; the welcome, its offline close and the second-device check pass in the `@smoke` invite journey and the `@full` welcome specs. | #196, [`053` implementation notes](specs/053-invited-first-run/implementation-notes.md) |
 | 2026-11-29 | E2b | plan | Planned 054: a `decks.language` column (owners set it), typed per-surface copy with Hebrew checked by typecheck, the frame on each surface; a Hebrew "not found" only under a public deck and "too many requests" stays English (no private deck revealed); deck setting changes now log `deck.update`. | [`054` plan](specs/054-hebrew-chrome/plan.md) |
+| 2026-11-29 | E2b | progress | 054 implementation in progress on branch `054-hebrew-chrome` (tick on merge). | [`specs/054-hebrew-chrome`](specs/054-hebrew-chrome/spec.md) |
 
 ## Goal and definition of done
 

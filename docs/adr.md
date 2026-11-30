@@ -776,3 +776,14 @@ Revises D167/D168 (015's locked-host rules).
 - **Sheet**: `Sheet` closes by swipe on phones and a corner button from 600 px where `closeLabel` is set (D487).
 
 **Rationale**: a column on the membership is the smallest durable "once"; riding on the deck read avoids a new query on every deck open. Details: `specs/053-invited-first-run/research.md`.
+
+## ADR-087: Deck language and the privacy-narrowed localized answers (D490, D491, D494)
+
+**Decision**: A deck has a language, English or Hebrew, chosen by its owners; public pages and consent copy follow it.
+
+- **Column**: `decks.language text NOT NULL DEFAULT 'en'` with `CHECK (language IN ('en','he'))` and `CHECK (kind <> 'personal' OR language = 'en')`, so every deck is English with no backfill and personal decks have none (D490).
+- **Change**: `language` on `PATCH /decks/{id}`; owners only (`ownerRequired()`, as `isPublic`), 409 on a personal deck by `deck.kind`, not `isDefault`; `purgeDeck` already runs on every PATCH (D491).
+- **Public pages**: `he` sets `lang`/`dir` and labels from `PAGE_COPY`; `en` keeps today's script-derived head, so a Hebrew-named English deck still opens RTL with English labels (D494).
+- **Narrowed answers**: unknown slug, private deck, a missing or non-public card and the rate limiter stay in uniform English, because a localized 404 would reveal that a private address exists and its language (D174). A Hebrew not-found or bad-request appears only after the deck is known public (unknown category, bad cursor).
+
+**Rationale**: The language belongs to the deck, and a defaulted column with CHECKs is the smallest durable form. The existing PATCH and purge path need no new route. Localizing only answers that already depend on a known public deck keeps the existence of private decks unobservable. Details: `specs/054-hebrew-chrome/research.md`.

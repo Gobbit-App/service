@@ -1,5 +1,7 @@
 import { htmlLang, ogLocale, type InvitePreview } from '@gobbit/shared';
-import { ROLE_LABELS } from '@gobbit/shared/authz';
+import { ROLE_COPY } from '@gobbit/shared/authz';
+import { frameOf } from '@gobbit/shared/i18n';
+import { SHARE_COPY } from './share-copy';
 import {
   MEDIA_DELIVERY,
   mediaImagesOf,
@@ -256,19 +258,27 @@ export function createShareService(deps: ShareServiceDeps) {
     /** D469: HTML for `/s/invite`; deck fields only for a waiting link, nothing else ever. */
     invitePage(preview: InvitePreview, token: string | undefined): string {
       const waiting = preview.state === 'waiting';
+      const lang = waiting ? (preview.language ?? 'en') : 'en';
+      const copy = SHARE_COPY[lang];
+      const frame = frameOf(lang);
       return renderSharePage(
         {
-          title: waiting ? `Join ${preview.deckName} on Gobbit` : 'A Gobbit invite',
+          title: waiting ? copy.joinTitle({ deck: preview.deckName! }) : copy.goneTitle,
           description: waiting
-            ? `${preview.inviterName} invited you as ${ROLE_LABELS[preview.role!].label}`
-            : PRIVATE_SHARE_DESCRIPTION,
+            ? copy.invitedAs({
+                inviter: preview.inviterName!,
+                role: ROLE_COPY[lang].labels[preview.role!].label,
+              })
+            : copy.goneDescription,
           imageUrl: `${origin}${PRIVATE_OG_IMAGE_PATH}`,
           imageWidth: OG_WIDTH,
           imageHeight: OG_HEIGHT,
           canonicalUrl: `${origin}/s/invite`,
           redirectPath: token ? `/join?t=${encodeURIComponent(token)}` : '/join',
-          locale: 'en_US',
-          lang: 'en',
+          locale: frame.locale,
+          lang: frame.lang,
+          dir: frame.dir,
+          openLabel: copy.open,
         },
         inviteAnalytics,
       );

@@ -378,6 +378,49 @@ describe.each([
     expect((await linkState(id)).accepted_at).toBeNull();
   });
 
+  const setLanguage = (deckId: string, language: string) =>
+    ctx.t.pool.query('UPDATE decks SET language = $1 WHERE id = $2', [language, deckId]);
+  const HEBREW = /[\u{590}-\u{5FF}]/u;
+
+  // 054 D496: the mail follows the invite deck's language; the answer never changes.
+  it.each([
+    ['an existing account', true],
+    ['an unknown address', false],
+  ])('%s gets the sign-in mail in the invite deck language (054 D496)', async (_who, exists) => {
+    const { deck, t } = await makeLink();
+    await setLanguage(deck.id, 'he');
+    const email = `he-${exists ? 'old' : 'new'}-${mode}@example.test`;
+    if (exists) await createAccountUser(ctx.t.db, { email });
+    const res = await request(email, t);
+    expect(res.status).toBe(200);
+    expect(await json(res)).toEqual({ ok: true });
+    expect(ctx.mailer.sent).toHaveLength(1);
+    const mail = ctx.mailer.sent[0];
+    expect(mail.subject).toMatch(HEBREW);
+    expect(mail.text).toMatch(HEBREW);
+    expect(mail.html).toContain('lang="he"');
+    expect(mail.html).toContain('dir="rtl"');
+    expect(mail.text).toContain('/auth/callback?token=');
+  });
+
+  it('an English invite deck, a stopped link and an unknown token keep the English mail', async () => {
+    const english = await makeLink();
+    const stopped = await makeLink();
+    await setLanguage(stopped.deck.id, 'he');
+    await revoke(stopped.deck.id, stopped.id);
+    for (const [i, t] of [english.t, stopped.t, 'no-such-token-0123456789'].entries()) {
+      ctx.mailer.clear();
+      const email = `en-${i}-${mode}@example.test`;
+      await createAccountUser(ctx.t.db, { email });
+      const res = await request(email, t);
+      expect(res.status).toBe(200);
+      expect(await json(res)).toEqual({ ok: true });
+      const mail = ctx.mailer.sent[0];
+      expect(mail.subject).toBe('Your Gobbit sign-in link');
+      expect(mail.text).not.toMatch(HEBREW);
+    }
+  });
+
   it('an unknown address registers through the link and joins with its role (FR-011)', async () => {
     const { deck, id, t } = await makeLink('reader');
     const email = `fresh-${mode}@example.test`;

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { addMember, createAccountUser, createDeck } from '@gobbit/db/test';
 import type { UserRow } from '@gobbit/db';
 import {
@@ -10,6 +10,23 @@ import {
 } from '@gobbit/shared';
 import { setupApiTest, fixtureId } from './helpers';
 import { captureLogger, expectDecision } from './capture-logger';
+
+const purged = vi.hoisted(() => [] as string[]);
+vi.mock('../src/public/page-cache', async (orig) => {
+  const mod = await orig<typeof import('../src/public/page-cache')>();
+  return {
+    ...mod,
+    createPageCache: () => {
+      const cache = mod.createPageCache();
+      const purgeDeck = cache.purgeDeck.bind(cache);
+      cache.purgeDeck = (deckId: string) => {
+        purged.push(deckId);
+        return purgeDeck(deckId);
+      };
+      return cache;
+    },
+  };
+});
 
 const capture = captureLogger();
 const ctx = setupApiTest({ logger: capture.logger });
@@ -334,6 +351,89 @@ describe('decks', () => {
       expect(res.status).toBe(400);
       const body = await res.json();
       problemSchema.parse(body);
+    });
+  });
+
+  describe('PATCH /decks/{id} language (054, D490)', () => {
+    const patch = (id: string, body: unknown, email?: string) =>
+      ctx.app.request(`/decks/${id}`, {
+        method: 'PATCH',
+        headers: ctx.as(email),
+        body: JSON.stringify(body),
+      });
+
+    it('a new deck is English', async () => {
+      const res = await ctx.app.request('/decks', {
+        method: 'POST',
+        headers: ctx.as(),
+        body: JSON.stringify({ name: 'Lang Default', kind: 'shared' }),
+      });
+      expect(res.status).toBe(201);
+      expect(deckSchema.parse(await res.json()).language).toBe('en');
+    });
+
+    it('an owner switches a shared deck, purges its pages and keeps its addresses', async () => {
+      const deck = await createDeck(ctx.t.db, ctx.world.owner, { isPublic: true });
+      purged.length = 0;
+      const res = await patch(deck.id, { language: 'he' });
+      expect(res.status).toBe(200);
+      const body = deckSchema.parse(await res.json());
+      expect(body).toMatchObject({ language: 'he', slug: deck.slug, isPublic: true });
+      expect(purged).toContain(deck.id);
+      await capture.flush();
+      const line = capture.lines.filter((l) => l.event === 'deck.update' && l.deckId === deck.id);
+      expect(line.at(-1)).toMatchObject({ changes: ['language'], language: 'he' });
+      const get = await ctx.app.request(`/decks/${deck.slug}`, { headers: ctx.as() });
+      expect(deckDetailSchema.parse(await get.json()).language).toBe('he');
+    });
+
+    it('a co-owner can switch a deck back to English', async () => {
+      const deck = await createDeck(ctx.t.db, ctx.world.owner);
+      const co = await createAccountUser(ctx.t.db);
+      await ctx.sessionFor(co);
+      await addMember(ctx.t.db, deck, co, 'owner');
+      expect((await patch(deck.id, { language: 'he' }, co.email)).status).toBe(200);
+      const res = await patch(deck.id, { language: 'en' }, co.email);
+      expect(res.status).toBe(200);
+      expect(deckSchema.parse(await res.json()).language).toBe('en');
+    });
+
+    it('a maintainer gets 403 and the refusal is logged', async () => {
+      const deck = await createDeck(ctx.t.db, ctx.world.owner);
+      const m = await createAccountUser(ctx.t.db);
+      await ctx.sessionFor(m);
+      await addMember(ctx.t.db, deck, m, 'maintainer');
+      const res = await patch(deck.id, { language: 'he' }, m.email);
+      expect(res.status).toBe(403);
+      problemSchema.parse(await res.json());
+      await capture.flush();
+      expect(
+        expectDecision(capture.lines, 'deck.update', { outcome: 'refused', reason: 'not_owner' }),
+      ).toMatchObject({ deckId: deck.id });
+    });
+
+    it.each([
+      ['the default personal deck', { isDefault: true }],
+      ['a non-default personal deck', { kind: 'personal' as const }],
+    ])('refuses %s with 409', async (_name, opts) => {
+      const deck = await createDeck(ctx.t.db, ctx.world.owner, opts);
+      const res = await patch(deck.id, { language: 'he' });
+      expect(res.status).toBe(409);
+      problemSchema.parse(await res.json());
+      await capture.flush();
+      expect(
+        expectDecision(capture.lines, 'deck.update', {
+          outcome: 'refused',
+          reason: 'personal_deck',
+        }),
+      ).toMatchObject({ deckId: deck.id });
+    });
+
+    it('rejects an unknown language with 400', async () => {
+      const deck = await createDeck(ctx.t.db, ctx.world.owner);
+      const res = await patch(deck.id, { language: 'fr' });
+      expect(res.status).toBe(400);
+      problemSchema.parse(await res.json());
     });
   });
 

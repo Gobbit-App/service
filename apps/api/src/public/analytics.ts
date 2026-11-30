@@ -1,4 +1,5 @@
 import type { Screen } from '@gobbit/shared/analytics';
+import type { Language } from '@gobbit/shared/i18n';
 import type { Env } from '../env';
 import { decisionLogger } from '../lib/decision-event';
 import type { Logger } from '../lib/logger';
@@ -41,11 +42,16 @@ export type AnalyticsDecisions = {
  * without `page` (the landing) payloads pass unchanged, with it they are rewritten to the pattern
  * and screen name (D257). Limited to the public host so copies elsewhere send nothing.
  */
-export function analyticsTag({ siteId, host, page }: AnalyticsHead): Html {
+export function analyticsTag(
+  { siteId, host, page }: AnalyticsHead,
+  language: Language = 'en',
+): Html {
+  // D500: only Hebrew pages tell page.js which language formats the consent date.
+  const lang = language === 'en' ? '' : h` data-lang="${language}"`;
   if (!page) {
-    return h`<script defer src="${PAGE_SCRIPT_PATH}" data-website-id="${siteId}" data-domains="${host}"></script>`;
+    return h`<script defer src="${PAGE_SCRIPT_PATH}" data-website-id="${siteId}" data-domains="${host}"${lang}></script>`;
   }
-  return h`<script defer src="${PAGE_SCRIPT_PATH}" data-website-id="${siteId}" data-domains="${host}" data-pattern="${page.pattern}" data-screen="${page.name}"></script>`;
+  return h`<script defer src="${PAGE_SCRIPT_PATH}" data-website-id="${siteId}" data-domains="${host}" data-pattern="${page.pattern}" data-screen="${page.name}"${lang}></script>`;
 }
 
 /** D257: the head for a public page or share preview, or undefined when analytics is off. */

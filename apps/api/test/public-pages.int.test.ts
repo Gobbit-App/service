@@ -1,5 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { CategoryRow, DeckRow, ItemRow, UserRow } from '@gobbit/db';
+import { decks, type CategoryRow, type DeckRow, type ItemRow, type UserRow } from '@gobbit/db';
+import { eq } from 'drizzle-orm';
+import { ANALYTICS_BANNER_COPY } from '@gobbit/shared/analytics';
 import {
   addMember,
   createAccountUser,
@@ -333,5 +335,140 @@ describe('public pages (D177–D181)', () => {
         expect(await res.text()).toContain('<meta name="robots" content="noindex">');
       }
     });
+  });
+});
+
+const HEBREW = /[א-ת]/;
+const SITE_ID = '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b';
+
+/** 054 US2 (T052): a Hebrew deck's public pages, over HTTP. */
+describe('public pages of a Hebrew deck (054)', () => {
+  const ctx = setupApiTest({
+    env: { CLIENT_IP_HEADER: IP_HEADER, ANALYTICS_SITE_ID: SITE_ID },
+    anonLimiter,
+  });
+  let eventCard: ItemRow;
+  const get = (path: string, headers: Record<string, string> = {}) =>
+    ctx.app.request(path, { headers });
+  const text = async (path: string, status = 200) => {
+    const res = await get(path);
+    expect(res.status, path).toBe(status);
+    return await res.text();
+  };
+
+  beforeAll(async () => {
+    const db = ctx.t.db;
+    const owner = ctx.world.owner;
+    const he = await createDeck(db, owner, {
+      slug: 'shchuna',
+      name: 'השכונה שלנו',
+      kind: 'communal',
+      isPublic: true,
+    });
+    await db.update(decks).set({ language: 'he' }).where(eq(decks.id, he.id));
+    const en = await createDeck(db, owner, { slug: 'our-lane', kind: 'communal', isPublic: true });
+    const heCat = await createCategory(db, he, {
+      slug: 'hirum',
+      name: 'חירום',
+      visibility: 'public',
+    });
+    const enCat = await createCategory(db, en, { slug: 'emergency', visibility: 'public' });
+    const post = async (deckId: string, categoryId: string, body: Record<string, unknown>) => {
+      const res = await ctx.app.request(`/decks/${deckId}/items`, {
+        method: 'POST',
+        headers: ctx.as(),
+        body: JSON.stringify({ categoryIds: [categoryId], ...body }),
+      });
+      expect(res.status).toBe(201);
+      return (await res.json()) as ItemRow;
+    };
+    eventCard = await post(he.id, heCat.id, {
+      type: 'event',
+      title: 'יריד',
+      payload: {
+        allDay: false,
+        start: '2030-12-05T18:00:00+02:00',
+        timeZone: 'Asia/Jerusalem',
+        notify: { before: [], audience: { mode: 'everyone', userIds: [] } },
+      },
+    });
+    for (let i = 1; i <= 21; i++) {
+      await post(he.id, heCat.id, { type: 'text', title: `כרטיס ${i}`, body: 'גוף', payload: {} });
+    }
+    await post(en.id, enCat.id, {
+      type: 'text',
+      title: 'Plain',
+      body: 'x',
+      payload: {},
+    });
+  });
+
+  it('frame, labels and consent banner are Hebrew and right to left', async () => {
+    const page = await text('/p/shchuna');
+    expect(page).toContain('<html lang="he" dir="rtl">');
+    expect(META(page, 'og:locale')).toBe('he_IL');
+    expect(page).toContain('href="/p/shchuna/c/hirum"');
+    expect(page).toMatch(/rel="next">[^<]*[א-ת]/); // the "Older" link
+    expect(page).not.toContain('>Older<');
+    const he = ANALYTICS_BANNER_COPY.he;
+    expect(page).toContain(he.allow);
+    expect(page).toContain(he.decline);
+    expect(page).not.toContain(ANALYTICS_BANNER_COPY.en.allow);
+  });
+
+  it('category and card pages, and the public-view note, are Hebrew', async () => {
+    expect(await text('/p/shchuna/c/hirum')).toContain('<html lang="he" dir="rtl">');
+    const card = await text(`/p/shchuna/i/${eventCard.id}`);
+    expect(card).toContain('<html lang="he" dir="rtl">');
+    expect(card).not.toContain('Open in app');
+    const note = await get('/p/shchuna?view=public', {
+      Cookie: ctx.asCookie(ctx.world.owner.email).Cookie!,
+    });
+    expect(await note.text()).toMatch(/class="note"[^>]*>[^<]*[א-ת]/);
+  });
+
+  it('an event date is written the Hebrew way', async () => {
+    const card = await text(`/p/shchuna/i/${eventCard.id}`);
+    const when = /<p class="event-when">([^<]*)<\/p>/.exec(card)?.[1] ?? '';
+    expect(when).toMatch(HEBREW);
+    expect(when).not.toMatch(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Dec)\b/);
+  });
+
+  it('an unknown category or a bad cursor under the deck answers in Hebrew', async () => {
+    const missing = await text('/p/shchuna/c/no-such-category', 404);
+    expect(missing).toContain('<html lang="he" dir="rtl">');
+    expect(missing).not.toContain('Not found');
+    const bad = await text('/p/shchuna?cursor=garbage', 400);
+    expect(bad).toContain('<html lang="he" dir="rtl">');
+    expect(bad).not.toContain('Bad request');
+  });
+
+  it('unknown slugs and unknown cards stay the English 404; 429 stays English', async () => {
+    for (const path of [
+      '/p/no-such-deck',
+      '/p/shchuna/i/7b1e2c3d-4f50-4a61-8b72-93a4b5c6d7e8',
+      '/p/shchuna/i/not-a-uuid',
+    ]) {
+      const body = await text(path, 404);
+      expect(body, path).toContain('<html lang="en" dir="ltr">');
+      expect(body, path).not.toMatch(HEBREW);
+    }
+    const limited = { [IP_HEADER]: '10.8.0.9' };
+    for (let i = 0; i < LOW_LIMIT; i++) await get('/p/shchuna', limited);
+    const res = await get('/p/shchuna', limited);
+    expect(res.status).toBe(429);
+    const body = await res.text();
+    expect(body).toContain('Too many requests');
+    expect(body).not.toMatch(HEBREW);
+  });
+
+  it('an English deck is unchanged', async () => {
+    const page = await text('/p/our-lane');
+    expect(page).toContain('<html lang="en" dir="ltr">');
+    expect(META(page, 'og:locale')).toBe('en_US');
+    expect(page).not.toMatch(HEBREW);
+    expect(await text('/p/our-lane/c/no-such-category', 404)).toContain(
+      '<html lang="en" dir="ltr">',
+    );
   });
 });

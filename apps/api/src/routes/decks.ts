@@ -120,7 +120,9 @@ export function registerDecksRoutes(app: OpenAPIHono<AppEnv>, services: Services
     const user = getUser(c);
     const { id } = c.req.valid('param');
     const patch = c.req.valid('json');
-    const deck = await services.decks.update(user, id, patch);
+    const deck = await services.decks.update(user, id, patch, {
+      requestId: c.get('requestId'),
+    });
     return c.json(deck, 200);
   });
 

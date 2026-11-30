@@ -175,6 +175,36 @@ describe('invite links, preview and join (052)', () => {
     }
   });
 
+  it('preview and /s/invite carry language only while waiting (D490)', async () => {
+    const { deck, link, token } = await makeLink('reader');
+    const setLang = (l: string) =>
+      ctx.t.pool.query('UPDATE decks SET language = $1 WHERE id = $2', [l, deck.id]);
+    const page = async () =>
+      (await ctx.app.request(`/s/invite?t=${token}`, { headers: ctx.anon() })).text();
+
+    expect((await json(await preview(token))).language).toBe('en');
+    expect(await page()).toContain('<html lang="en"');
+
+    await setLang('he');
+    expect(await json(await preview(token))).toMatchObject({ state: 'waiting', language: 'he' });
+    const he = await page();
+    expect(he).toContain('lang="he" dir="rtl"');
+    expect(meta(he, 'og:locale')).toBe('he_IL');
+
+    const res = await ctx.app.request(`/decks/${deck.id}/invite-links/${link.id}`, {
+      method: 'DELETE',
+      headers: ctx.as(),
+    });
+    expect(res.status).toBe(204);
+    expect(await json(await preview(token))).toEqual({ state: 'revoked' });
+    expect(await page()).not.toContain('dir="rtl"');
+    const miss = await json(await preview('nope-nope'));
+    expect(miss).toEqual({ state: 'invalid' });
+    expect(
+      await (await ctx.app.request('/s/invite?t=nope-nope', { headers: ctx.anon() })).text(),
+    ).not.toContain('dir="rtl"');
+  });
+
   it('GET /s/invite answers 429 HTML past the per-IP limit', async () => {
     const hit = () =>
       limited.app.request('/s/invite?t=x', {

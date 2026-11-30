@@ -630,6 +630,8 @@ export interface paths {
                                 isPublic: boolean;
                                 isDefault: boolean;
                                 autoPublishShares: boolean;
+                                /** @enum {string} */
+                                language: "en" | "he";
                                 ownerAccountId: string;
                                 createdAt: string;
                                 updatedAt: string;
@@ -2144,6 +2146,8 @@ export interface paths {
                                 isPublic: boolean;
                                 isDefault: boolean;
                                 autoPublishShares: boolean;
+                                /** @enum {string} */
+                                language: "en" | "he";
                                 ownerAccountId: string;
                                 createdAt: string;
                                 updatedAt: string;
@@ -2215,6 +2219,8 @@ export interface paths {
                             isPublic: boolean;
                             isDefault: boolean;
                             autoPublishShares: boolean;
+                            /** @enum {string} */
+                            language: "en" | "he";
                             ownerAccountId: string;
                             createdAt: string;
                             updatedAt: string;
@@ -2351,6 +2357,8 @@ export interface paths {
                             isPublic: boolean;
                             isDefault: boolean;
                             autoPublishShares: boolean;
+                            /** @enum {string} */
+                            language: "en" | "he";
                             ownerAccountId: string;
                             createdAt: string;
                             updatedAt: string;
@@ -2541,6 +2549,8 @@ export interface paths {
                         slug?: string;
                         isPublic?: boolean;
                         autoPublishShares?: boolean;
+                        /** @enum {string} */
+                        language?: "en" | "he";
                     };
                 };
             };
@@ -2560,6 +2570,8 @@ export interface paths {
                             isPublic: boolean;
                             isDefault: boolean;
                             autoPublishShares: boolean;
+                            /** @enum {string} */
+                            language: "en" | "he";
                             ownerAccountId: string;
                             createdAt: string;
                             updatedAt: string;
@@ -11387,6 +11399,8 @@ export interface paths {
                             inviterName?: string;
                             /** @enum {string} */
                             role?: "maintainer" | "editor" | "reader";
+                            /** @enum {string} */
+                            language?: "en" | "he";
                         };
                     };
                 };

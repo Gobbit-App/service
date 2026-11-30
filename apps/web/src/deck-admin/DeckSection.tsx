@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent, type ReactElement } from 'react';
 import type { Category, Deck } from '@gobbit/shared';
+import type { Language } from '@gobbit/shared/i18n';
 import { CopyButton } from '../settings/CopyButton';
 import { SettingsSection } from '../settings/SettingsSection';
 import { AdminError } from './AdminError';
@@ -96,6 +97,20 @@ export function DeckSection({
               onCancel={() => setConfirming(false)}
             />
           )}
+        </div>
+      )}
+      {isOwner && deck.kind !== 'personal' && (
+        <div className="field">
+          <label htmlFor={`${baseId}-language`}>Language</label>
+          <select
+            id={`${baseId}-language`}
+            value={deck.language}
+            disabled={!online || update.isPending}
+            onChange={(event) => update.mutate({ language: event.currentTarget.value as Language })}
+          >
+            <option value="en">English</option>
+            <option value="he">עברית</option>
+          </select>
         </div>
       )}
       <AutoPublishSwitch

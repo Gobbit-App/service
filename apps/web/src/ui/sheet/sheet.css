@@ -26,10 +26,11 @@
 .sheet__grip::after {
   content: '';
   position: absolute;
-  inset: var(--space-2) auto auto 50%;
+  inset-block-start: var(--space-2);
+  inset-inline: 0;
+  margin-inline: auto;
   width: var(--space-6);
   height: var(--space-1);
-  transform: translateX(-50%);
   background: color-mix(in srgb, var(--color-text) 30%, transparent);
 }
 
@@ -43,8 +44,8 @@
 }
 
 .sheet__body {
-  padding: var(--space-5) calc(var(--gutter) + var(--safe-right))
-    calc(var(--space-4) + var(--safe-bottom)) calc(var(--gutter) + var(--safe-left));
+  padding-block: var(--space-5) calc(var(--space-4) + var(--safe-bottom));
+  padding-inline: calc(var(--gutter) + var(--safe-left)) calc(var(--gutter) + var(--safe-right));
 }
 
 .sheet__title {
@@ -99,7 +100,8 @@
 
   .sheet__close {
     position: absolute;
-    inset: var(--space-3) var(--space-3) auto auto;
+    inset-block-start: var(--space-3);
+    inset-inline-end: var(--space-3);
     z-index: 1;
     display: inline-flex;
   }

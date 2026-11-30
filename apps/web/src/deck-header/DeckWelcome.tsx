@@ -1,8 +1,9 @@
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { useEffect, useId, useRef, type ReactElement } from 'react';
+import { useEffect, useId, useRef, type ReactElement, type ReactNode } from 'react';
 import type { DeckDetail } from '@gobbit/shared';
-import { ROLE_WELCOME } from '@gobbit/shared/authz';
+import { ROLE_COPY } from '@gobbit/shared/authz';
+import { frameOf } from '@gobbit/shared/i18n';
 import { isApiError } from '../api/api-error';
 import { dismissWelcome } from '../api/deck-welcome';
 import { categoriesQuery } from '../api/queries';
@@ -16,6 +17,13 @@ import {
   readPendingDismissals,
   removePendingDismissal,
 } from './welcome-store';
+import { WELCOME_COPY } from './welcome-copy';
+
+/** Puts the isolated name where the copy's `{name}` slot is. */
+function withName(template: string, name: string): ReactNode[] {
+  const [before = '', after = ''] = template.split('{name}');
+  return [before, <bdi key="name">{name}</bdi>, after];
+}
 
 /** D481: one DELETE; the id stays pending on any failure that a retry could fix. */
 async function sendDismissal(deckId: string, membershipId: string): Promise<void> {
@@ -69,6 +77,8 @@ export function DeckWelcome({
   const categories = useQuery(categoriesQuery(deck.slug));
   const inviter = deck.welcome?.inviter ?? null;
   const close = () => dismiss(queryClient, deck);
+  const copy = WELCOME_COPY[deck.language];
+  const frame = frameOf(deck.language);
 
   const openCategories = async () => {
     close();
@@ -85,21 +95,27 @@ export function DeckWelcome({
   };
 
   return (
-    <Sheet labelledBy={titleId} onClose={close} initialFocus={start}>
+    <Sheet
+      labelledBy={titleId}
+      onClose={close}
+      initialFocus={start}
+      lang={deck.language === 'en' ? undefined : frame.lang}
+      dir={deck.language === 'en' ? undefined : frame.dir}
+    >
       <h2 className="sheet__title" id={titleId}>
-        Welcome to <bdi>{deck.name}</bdi>
+        {withName(copy.title, deck.name)}
       </h2>
       {inviter && (
         <p className="sheet__text">
-          <bdi>{inviter.name ?? inviter.username ?? 'A member'}</bdi> invited you.
+          {withName(copy.invitedBy, inviter.name ?? inviter.username ?? copy.unnamedInviter)}
         </p>
       )}
-      <p className="sheet__text">{ROLE_WELCOME[deck.role]}</p>
+      <p className="sheet__text">{ROLE_COPY[deck.language].welcome[deck.role]}</p>
       <div className="sheet__actions">
-        <Button ref={start} icon="check" label="Start reading" onClick={close} />
+        <Button ref={start} icon="check" label={copy.start} onClick={close} />
         <Button
           icon="search"
-          label="Search"
+          label={copy.search}
           variant="ghost"
           onClick={() => {
             close();
@@ -109,7 +125,7 @@ export function DeckWelcome({
         {(categories.data?.length ?? 0) > 0 && (
           <Button
             icon="browse"
-            label="Categories"
+            label={copy.categories}
             variant="ghost"
             onClick={() => void openCategories()}
           />

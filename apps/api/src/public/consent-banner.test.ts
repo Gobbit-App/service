@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANALYTICS_BANNER } from '@gobbit/shared/analytics';
+import { ANALYTICS_BANNER, ANALYTICS_BANNER_COPY } from '@gobbit/shared/analytics';
 import { CONSENT_CSS, consentBanner, consentOpenButton } from './consent-banner';
 
 describe('consentBanner (D264, D281)', () => {
@@ -38,5 +38,42 @@ describe('CONSENT_CSS', () => {
 
   it('gives both answers the same look (D281)', () => {
     expect(CONSENT_CSS).not.toContain('data-consent-choice');
+  });
+});
+
+describe('consentBanner in Hebrew (054, D493, D500)', () => {
+  const he = consentBanner('he').toString();
+
+  it('English is the default and carries no language attributes', () => {
+    expect(consentBanner('en').toString()).toBe(consentBanner().toString());
+    expect(consentBanner().toString()).not.toMatch(/\sdata-lang=|\sdir=|\slang=/);
+  });
+
+  it('uses the Hebrew copy, framed right to left, with both choices', () => {
+    const c = ANALYTICS_BANNER_COPY.he;
+    expect(he).toMatch(/^<dialog class="consent" data-consent-banner/);
+    expect(he).toContain('lang="he"');
+    expect(he).toContain('dir="rtl"');
+    expect(he).toContain(`<h2>${c.title}</h2>`);
+    expect(he).toContain(`aria-label="${c.label}"`);
+    expect(he).toContain(`>${c.allow}</button>`);
+    expect(he).toContain(`>${c.decline}</button>`);
+    expect(he).not.toContain(ANALYTICS_BANNER.title);
+    expect(he).toContain('data-consent-choice="allowed"');
+    expect(he).toContain('data-consent-choice="declined"');
+  });
+
+  it('carries the Hebrew current-choice templates and data-lang for the date', () => {
+    const c = ANALYTICS_BANNER_COPY.he;
+    expect(he).toContain(`data-allowed="${c.currentAllowed}"`);
+    expect(he).toContain(`data-declined="${c.currentDeclined}"`);
+    expect(he).toContain('data-lang="he"');
+  });
+
+  it('the reopen button is Hebrew too', () => {
+    expect(consentOpenButton('he').toString()).toContain(
+      `>${ANALYTICS_BANNER_COPY.he.reopen}</button>`,
+    );
+    expect(consentOpenButton().toString()).not.toContain('lang');
   });
 });

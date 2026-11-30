@@ -12,7 +12,7 @@ type Correlation =
   | { bootId: string; requestId?: never; jobId?: never };
 
 /** Subjects are ids or keyed hashes (`emailHash`, `ipHash`); never the raw value. */
-type Subjects = Record<string, string | number | boolean | null | undefined> & {
+type Subjects = Record<string, string | number | boolean | readonly string[] | null | undefined> & {
   email?: never;
   ip?: never;
 };
