@@ -1,6 +1,6 @@
 # Feature Specification: Survey cards
 
-**Feature Branch**: `055-survey-cards`
+**Feature Branch**: `056-survey-cards`
 
 **Created**: 2026-11-30
 
@@ -121,7 +121,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 **Acceptance Scenarios**:
 
 1. **Given** a maintainer or owner of a shared or communal deck, **When** they share text or a page that clearly holds one question with 2–10 listed answers, **Then** a proposed survey is created with that question and those answers, in the source's wording.
-2. **Given** the shared content states a deadline, **Then** the proposal carries it; otherwise the proposal has no deadline and no-deadline is off, so a reviewer must pick one before publishing.
+2. **Given** the shared content states a valid future deadline, **Then** the proposal carries it; otherwise the proposal has no deadline and No deadline is off, and publishing it is refused until a reviewer picks a deadline or No deadline.
 3. **Given** a sharer who could not create a survey in that deck (an editor, or any share into a personal deck), **Then** the share becomes the card it would be today (text or link), never a survey.
 4. **Given** a proposed survey, **Then** it is never published automatically; a deck admin publishes it from review like any proposal.
 5. **Given** a share that matches an existing survey in the deck with the same question and the same answers, **Then** it is flagged as a possible duplicate; shares of other types are never flagged as duplicates of a survey.
@@ -139,7 +139,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 - **Category visibility**: a member who can't read the survey's category can't see or answer it; a private-category survey is answered only by deck admins.
 - **Archive and restore**: an archived survey takes no answers and keeps its responses; restoring it brings it back as it was (a deadline that passed meanwhile leaves it closed).
 - **Delete, undelete, prune**: a deleted survey keeps its responses for the 30-day undelete window and returns with them; when the card is pruned its responses are removed with it.
-- **Creator no longer a member**: deck admins can still edit, reveal results and manage the survey.
+- **Creator no longer an admin**: if the creator leaves or is moved to editor or reader, deck admins still manage the survey; the creator keeps only what their current role allows (answering, and seeing results when they are visible to members).
 - **Time zones**: the deadline is a single moment, shown in each viewer's own time zone; the editor takes it in the author's time zone.
 - **Very long deadlines**: a deadline more than 1 year ahead is refused (operator-tunable).
 - **Deck changes**: a deck that stops being public, or a category that stops being public, removes its surveys from visitors at once like any card.
@@ -155,7 +155,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 - **FR-001**: The system MUST support a new card type, Survey, in shared and communal decks only. Its content is a **question** (the card title, required, same limit as titles), an optional **description** (same rich-text body and limits as a text note), an optional **cover** (as on other card types), and 2–10 **answers**.
 - **FR-002**: Each answer MUST be 1–100 characters after trimming, and answers in one survey MUST be unique ignoring case.
 - **FR-003**: A survey MUST have a **choice mode**, single (default) or multiple, and an **Allow Other** setting (off by default). When on, respondents may add their own text of 1–200 characters.
-- **FR-004**: A survey MUST have either a **deadline** (date and time, required by default, in the future when first set, no more than 1 year ahead) or **No deadline** turned on, never both. Turning No deadline on disables and clears the deadline fields.
+- **FR-004**: A published survey MUST have either a **deadline** (date and time, required by default, in the future and no more than 1 year ahead whenever it is set or changed) or **No deadline** turned on, never both. Turning No deadline on disables and clears the deadline fields. Only a proposed survey may have neither (FR-029).
 - **FR-005**: A survey MUST have a **results** setting, open or closed (closed by default). A no-deadline survey's results MUST be open, and the setting MUST not be changeable.
 - **FR-006**: All rules in FR-001 to FR-005 and the edit locks in FR-016 MUST be enforced by the server for every way a survey is created or changed, not only in the editor.
 - **FR-007**: Changing an existing card's type to or from Survey is out of scope.
@@ -181,8 +181,8 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 **Results**
 
 - **FR-017**: Results MUST show, per answer, the number of respondents who picked it and their share of all respondents, the Other count, the total number of respondents, and the list of Other texts.
-- **FR-018**: Results MUST be visible to everyone who can read the survey when results are open, when the creator or a deck admin has revealed them, or once the deadline has passed. Otherwise only the creator and deck admins MUST see them; others see a note saying when results will show.
-- **FR-019**: The creator and deck admins MUST be able to reveal closed results early ("Show results now"); a reveal is permanent.
+- **FR-018**: Results MUST be visible to everyone who can read the survey when results are open, when the creator or a deck admin has revealed them, or once the deadline has passed. Otherwise only deck admins (the creator included while they remain one) MUST see them; others see a note saying when results will show.
+- **FR-019**: The creator and deck admins MUST be able to reveal closed results early ("Show results now"); a reveal is permanent. A creator who is no longer a deck admin keeps only the rights of their current role.
 - **FR-020**: No one, the creator and deck admins included, MUST be able to see which member gave which response or wrote which Other text. Only each member's own response is shown back to them.
 - **FR-021**: Results MUST never be served to anyone, member or visitor, before they are visible to them (no counts in list views, search results, share previews or any other answer).
 
@@ -201,7 +201,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 **Ingestion**
 
 - **FR-028**: Ingestion MUST propose a Survey only when the sharer could create one in the target deck (FR-001, FR-008) and the shared content clearly holds one question with 2–10 listed answers, using the source's question and answers. It MUST NOT invent a question, an answer or a deadline that isn't in the source. Any other share stays the card type it is today.
-- **FR-029**: A proposed survey MUST take a deadline only when the source states one; otherwise it has no deadline and No deadline off, so it cannot be published until a reviewer chooses one. Other settings take their defaults. A proposal that fails FR-001 to FR-004 MUST fall back to a text card.
+- **FR-029**: A proposed survey MUST take a deadline only when the source states one that meets FR-004; a stated deadline in the past or too far ahead is dropped. Without one the proposal has no deadline and No deadline off, and publishing it MUST be refused until a reviewer chooses a deadline or No deadline. Other settings take their defaults. A proposal that fails FR-001 to FR-003 MUST fall back to a text card.
 - **FR-030**: A proposed survey MUST never auto-publish, and the reason MUST be recorded.
 - **FR-031**: Duplicate detection for a shared survey MUST compare only with surveys in the deck: the same question and the same set of answers (ignoring case and order) is a possible duplicate.
 - **FR-032**: Bulk import of surveys is out of scope; the importer keeps its current card types.
@@ -209,7 +209,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 **Records and limits**
 
 - **FR-033**: Creating, editing (field names only), revealing results, changing either visitor setting, archiving, restoring and deleting a survey MUST appear in the deck's activity log like other card changes. Individual responses MUST NOT.
-- **FR-034**: Every decision the feature makes MUST leave a named record identifying people by id only: response accepted; response refused and why (closed, already answered, not published, no access, invalid); creation or edit refused for role or lock; results revealed (by a person, or by the deadline passing); visitor settings changed; and every ingestion decision about a survey (proposed as a survey, fell back and why, held in review).
+- **FR-034**: Every decision the feature makes MUST leave a named record identifying people by id only: response accepted; response refused and why (closed, already answered, not published, no access, invalid); creation or edit refused for role or lock; publishing refused for a missing deadline; results revealed early by a person (results opening at the deadline is a rule, not a decision, and needs no record); visitor settings changed; and every ingestion decision about a survey (proposed as a survey, fell back and why, held in review).
 - **FR-035**: Limits that shape the experience MUST be operator-tunable with documented defaults: most answers (10), fewest answers (2), answer length (100), Other length (200) and furthest deadline (1 year).
 
 ### Key Entities
