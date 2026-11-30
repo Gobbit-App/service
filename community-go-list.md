@@ -76,7 +76,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | I | I11 | infra | Decommission the home-lab deployment | no |
 | I | I12 | docs | Infrastructure docs | no |
 | E | E2b | spec | Hebrew chrome, part 1: the surfaces new people meet first (054) | no |
-| H | H7 | spec | One registration flow, invites ride along (055) | no |
+| H | H7 | plan | One registration flow, invites ride along (055) | no |
 | H | H8 | spec | Onboarding: invited people learn they are full users | no |
 | L | L4 | spec | Sign-in without magic links, part 1: Google | no |
 | K | K1 | spec | App metrics endpoint and usage poll (spec) | no |
@@ -158,6 +158,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-11-29 | E2b | plan | Planned 054: a `decks.language` column (owners set it), typed per-surface copy with Hebrew checked by typecheck, the frame on each surface; a Hebrew "not found" only under a public deck and "too many requests" stays English (no private deck revealed); deck setting changes now log `deck.update`. | [`054` plan](specs/054-hebrew-chrome/plan.md) |
 | 2026-11-29 | H7 | start | Specified as `055-one-registration-flow`. Added in the spec: a person with a waiting invite who asks for a sign-in link registers through it instead of joining the waitlist; their other waiting deck invites wait for them, never accepted on their behalf; attaching a deck to a waitlist invite needs the admin to own that deck (never the owner role); the cohort size has an operator maximum. Open for `/speckit-clarify`: deck invites skip waitlist approval (assumed yes, as today); accounts created by invites before this feature are left alone (assumed). | [`specs/055-one-registration-flow`](specs/055-one-registration-flow/spec.md) |
 | 2026-11-30 | H7 | decision | Clarified 055: deck invites skip waitlist approval (as today); invites to existing accounts now expire too, on their own TTL setting (pending ones count from the release); accounts created by invites before 055 are left alone and SC-001 covers only new invites; a sign-in link asked for from the sign-in form registers the account but accepts no invite and lands on the personal deck; any platform admin may attach any communal deck to a waitlist invite or cohort (personal and shared refused). | [`specs/055-one-registration-flow`](specs/055-one-registration-flow/spec.md) |
+| 2026-11-30 | H7 | plan | Planned 055: only an invite to an address with no account gets its own row (`deck_invites`); invites to existing accounts stay pending memberships, now with an expiry (`MEMBER_INVITE_TTL_DAYS`, 30). Registering through any door turns the address's waiting invites into pending memberships in the same step; opening a deck-invite mail registers and joins at once. A waitlist invite registers on opening and its deck rides as a deck invite; "registered" is a timestamp, not a new status. Cohorts take the oldest confirmed entries under row locks, capped by `WAITLIST_COHORT_MAX` (30), mails after commit. New `link_invite` registration reason. Three PRs. | [`055` plan](specs/055-one-registration-flow/plan.md) |
 
 ## Goal and definition of done
 
