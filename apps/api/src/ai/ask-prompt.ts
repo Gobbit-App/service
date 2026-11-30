@@ -43,7 +43,7 @@ export const askToolInputSchema: z.ZodType<{
 
 /** Fixed copy when nothing in the deck answers (no LLM call, D77). */
 export const NOT_FOUND_ANSWER: Readonly<Record<TextScript, string>> = {
-  hebrew: 'לא מצאתי בחפיסה הזו תשובה לשאלה.',
+  hebrew: 'לא מצאתי בדק הזה תשובה לשאלה.',
   greek: 'Δεν βρήκα απάντηση σε αυτή τη συλλογή.',
   latin: 'Nothing in this deck answers that.',
 };
