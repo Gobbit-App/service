@@ -80,14 +80,13 @@ function ConsentDialog({ language }: { language: Language }): ReactElement {
         <Button
           icon="check"
           label={copy.allow}
-          variant="ghost"
           disabledReason={saving}
           onClick={() => answer('allowed')}
         />
         <Button
           icon="close"
           label={copy.decline}
-          variant="ghost"
+          variant="link"
           disabledReason={saving}
           onClick={() => answer('declined')}
         />

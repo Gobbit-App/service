@@ -2,12 +2,13 @@ import type { ButtonHTMLAttributes, ReactElement, Ref } from 'react';
 import { Icon, type IconName } from '../icons/Icon';
 import { classNames, guardClick, tipText } from './button-props';
 
-export type ButtonVariant = 'primary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'ghost' | 'danger' | 'link';
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
   primary: 'button',
   ghost: 'button button--ghost',
   danger: 'button button--danger',
+  link: 'button button--link',
 };
 
 /** `aria-label` is allowed for a name that says more than the visible label (e.g. "Revoke Phone"). */

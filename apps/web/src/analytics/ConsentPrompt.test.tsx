@@ -77,12 +77,13 @@ beforeEach(() => {
 });
 
 describe('ConsentPrompt (D263, a wall since D281)', () => {
-  it('asks an unanswered member in a labelled dialog with two equal answers', () => {
+  it('asks an unanswered member in a labelled dialog with Allow as the main answer and No thanks as a link', () => {
     setup();
     expect(region()).toBeInTheDocument();
     const allow = screen.getByRole('button', { name: 'Allow' });
     const decline = screen.getByRole('button', { name: 'No thanks' });
-    expect(allow.className).toBe(decline.className);
+    expect(allow.className).not.toContain('button--link');
+    expect(decline.className).toContain('button--link');
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   });
 
@@ -159,7 +160,7 @@ describe('ConsentPrompt in a Hebrew deck (054, D499, FR-013)', () => {
     expect(screen.queryByRole('button', { name: 'Allow' })).toBeNull();
   });
 
-  it('asks in Hebrew with the frame on the dialog and two equal choices', () => {
+  it('asks in Hebrew with the frame on the dialog and Allow as the main choice', () => {
     setup({ deck: hebrewDeck() });
     const dialog = heRegion();
     expect(dialog).toBeInTheDocument();
@@ -168,7 +169,8 @@ describe('ConsentPrompt in a Hebrew deck (054, D499, FR-013)', () => {
     expect(dialog).toHaveTextContent(he.text);
     const allow = screen.getByRole('button', { name: he.allow });
     const decline = screen.getByRole('button', { name: he.decline });
-    expect(allow.className).toBe(decline.className);
+    expect(allow.className).not.toContain('button--link');
+    expect(decline.className).toContain('button--link');
   });
 
   it('keeps English tab order, Escape and no close button', () => {
