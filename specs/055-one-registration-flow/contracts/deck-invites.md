@@ -49,6 +49,7 @@ Schemas live in `@gobbit/shared` (`schemas/membership.ts`). Errors are `applicat
 | link expired, invite re-sent after it | failure page, reason `replaced` |
 | `sign_in`, unknown address, waiting invite(s) | register with the newest waiting invite as door, accept nothing, land on the personal deck (D512) |
 
+- Every registering branch first takes the address lock (`pg_advisory_xact_lock` on the lowercased email), then locks the invite or membership row (D505). Two mails for one new address opened at once serialise, so neither deadlocks.
 - Failure reasons gain `replaced`.
 - Under waitlist-only registration, the failure page for an address with no account shows the waitlist offer (existing `closed` copy pattern). Nothing is created.
 

@@ -117,18 +117,18 @@ No account exists until a person opens a mail sent to their address. The account
 |----|----------|------|
 | D503 | Only an unregistered address gets a `deck_invites` row; existing accounts keep pending memberships | yes → ADR-088 |
 | D504 | `register()` converts the address's open deck invites into pending memberships in its transaction | yes → ADR-088 |
-| D505 | Opening a deck-invite mail locks, checks, registers and accepts in one transaction; `replaced` told apart from `expired` | no |
+| D505 | Opening a deck-invite mail takes the address lock, locks the invite, checks, registers and accepts in one transaction; every registering door takes the address lock first; `replaced` told apart from `expired` | no |
 | D506 | `memberships.expires_at` for invites to existing accounts; legacy pending rows get release + 30 days | no |
 | D507 | A converted invite keeps its original expiry | no |
 | D508 | `INVITE_TTL_DAYS` (address), `MEMBER_INVITE_TTL_DAYS` = 30 (account), waitlist deck uses `WAITLIST_INVITE_TTL_DAYS` | no |
 | D509 | Members list shows both pending kinds (`userId` nullable, `inviteId`, `expired`); `DELETE /decks/{id}/invites/{inviteId}`; invite answer `{ member }` | no |
-| D510 | Waitlist invite registers on opening; its deck rides as a `deck_invites` row by the admin; resend renews and keeps deck and role | no |
+| D510 | Waitlist invite registers on opening; its deck rides as a `deck_invites` row by the admin, skipped (`deckSkipped`) over an existing invite or membership; an owner re-invite updates the ride-along; resend renews and keeps deck and role | no |
 | D511 | Registered = `registered_at` on an invited entry, no new status | no |
-| D512 | A sign-in link through a waiting invite: newest invite is the door, nothing accepted | yes → ADR-088 |
+| D512 | A sign-in link through a waiting invite: newest invite is the door (open deck invites not held by an unexpired waitlist entry, plus unexpired waitlist invites), nothing accepted | yes → ADR-088 |
 | D513 | `link_invite` registration reason, from now on, no backfill | no |
 | D514 | Cohort: one transaction, `SKIP LOCKED`, `WAITLIST_COHORT_MAX` = 30, mails after commit, preview client-side | no |
 | D515 | `GET /admin/decks`: live communal decks for the picker | no |
-| D516 | Expiry derived, refused when met, counted by SQL | no |
+| D516 | Expiry derived, refused when met, counted by SQL plus `resent` events with `wasExpired` | no |
 | D517 | Three PRs: deck invites; waitlist + deck; cohorts | no |
 
 ## Project Structure
@@ -205,7 +205,7 @@ docs/design/auth.md, docs/design/waitlist.md, docs/adr.md (ADR-088), docs/archit
 | FR-007 sign-in link through a waiting invite, nothing accepted | `auth.service.requestMagicLink`, `signInUser` | `registration-gate.int.test.ts`, int; `registration-gate.spec.ts`, full |
 | FR-008 other invites become pending, not accepted | `users.service.register` conversion | `deck-invites.int.test.ts`, int |
 | FR-009 one account per address, any order | `users.email` unique + conversion + lock | `deck-invites.int.test.ts` (two decks both orders; two concurrent opens of two decks' mails for one new address, no deadlock, D505 address lock), int |
-| Ride-along never overwrites an owner's invite; owner re-invite over a ride-along wins | `on conflict do nothing`, D37 upsert | `admin-waitlist.int.test.ts`, `waitlist-cohort.int.test.ts`, int |
+| Ride-along never overwrites an owner's invite; owner re-invite over a ride-along wins | `on conflict do nothing`, D37 re-invite | `admin-waitlist.int.test.ts`, `waitlist-cohort.int.test.ts`, int |
 | FR-007 door is never `deck_invite` by an admin | `signInUser` candidate query (D512) | `registration-gate.int.test.ts`, int |
 | FR-010 deck invite passes the waitlist gate | `consume` deck-invite door | `registration-gate.int.test.ts`, int |
 | FR-011 existing-account invite expires on its TTL | `memberships.expires_at`, accept check | `memberships.int.test.ts`, int |
@@ -279,7 +279,7 @@ Defaults live in `@gobbit/shared`. The runbook entries (`docs/design/waitlist.md
 | Two mails for one new address opened at once deadlock in conversion | L / M | address advisory lock before any invite or entry row, in every registering door (D505); concurrency int test |
 | A ride-along collides with an owner's invite on the same deck | M / L | nothing overwritten: ride-along skipped (`deck_skipped`), owner re-invite updates the row (D510) |
 | An existing-account invite link now lives 30 days, and it signs the person in | M / M | single use, hashed; expired on re-invite, cancel and remove; sent only to the account's own address, the same reach as a sign-in mail |
-| Legacy invited waitlist entries look unregistered when their link was never used | M / L | backfill from used magic links only, approximate if links were pruned; accounts left as they are (data-model) |
+| Legacy invited waitlist entries look unregistered when their link was never used | M / L | backfill from used magic links only, approximate if links were pruned; accounts left as they are (data-model). These entries, and anyone opening a pre-PR-2 waitlist mail (a plain sign-in link), stay invited then expired, so the runbook's expired count overstates by that legacy set |
 | `memberSchema.userId` turning nullable breaks a web consumer keyed on it | M / M | typecheck catches it; `MembersSection` keys rows by `userId ?? inviteId`; `ReminderFields` reads accepted rows only |
 
 ## Settle before starting

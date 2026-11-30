@@ -6,7 +6,7 @@ Prerequisites: Docker, `pnpm install`, local `.env` with `SEED_OWNER_EMAIL`, `RE
 
 ```bash
 pnpm typecheck && pnpm test:unit
-pnpm test:int                    # registration-gate, deck-invites, waitlist-admin, waitlist-cohort int suites
+pnpm test:int                    # registration-gate, deck-invites (new), invites, admin-waitlist, waitlist-cohort (new) int suites
 pnpm test:e2e --grep @smoke      # members.spec: new address invited by mail registers on opening
 pnpm test:e2e --grep @full       # waitlist-admin.spec: cohort with a deck; registration-gate.spec
 ```

@@ -17,6 +17,7 @@ All routes are platform-admin only (`createPlatformAdmins`, as `/admin/waitlist`
   - The mail is sent after commit, with a magic link carrying `waitlist_entry_id`. When the mail is sent, `invite_mailed_at` is set.
 - **Resend** (same route on an invited entry): renews `invite_expires_at` and the deck invite's expiry, and keeps the deck and role. Body fields are ignored.
 - **200**: `{ entry, mailSent }` (unchanged shape). `entry` gains `deck: { id, name } | null`, `role`, `inviteExpiresAt`, `inviteMailedAt` and `registeredAt`.
+- The 200 also gains `deckSkipped: 'already_invited' | 'already_member' | null`. When the address already has an open invite or membership on that deck, no ride-along is written, `entry.deck` is null, and the admin UI says why (D510).
 - **409**:
   - `/problems/waitlist-not-invitable` (as today);
   - `/problems/deck-not-communal` (deck missing, deleted, personal or shared);
@@ -33,12 +34,14 @@ All routes are platform-admin only (`createPlatformAdmins`, as `/admin/waitlist`
 - **Behaviour**:
   - One transaction picks `min(size, max)` of the oldest confirmed entries of `kind` with `FOR UPDATE SKIP LOCKED`, and runs the single-entry invite step for each.
   - After commit, the mails go out one at a time.
-- **200**: `{ requested, invited, mailFailed, entries: AdminWaitlistEntry[] }`.
+- **200**: `{ requested, invited, mailFailed, deckSkipped, entries: AdminWaitlistEntry[] }`. `deckSkipped` counts the entries whose deck was skipped, as for a single invite.
 - **409**: deck and role refusals as above.
 - **400**: size out of range.
 - If nothing is confirmed, the answer is 200 with `invited: 0`. The UI disables Confirm when its preview is 0.
 
 ## Callback for a waitlist link (PR 2, D510)
+
+The callback takes the address lock first, then locks the entry (D505, D510).
 
 | State | Outcome |
 |-------|---------|

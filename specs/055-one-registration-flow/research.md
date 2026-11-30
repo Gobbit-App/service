@@ -93,6 +93,7 @@ Decisions D503–D517 (reserved in `specs/README.md`). D503, D504 and D512 becom
   - An attached deck and role are written as a `deck_invites` row with `invited_by` = the admin. If the address already has an account, a pending membership is written instead, keeping today's `linked_existing` path.
   - **Collision with an owner's invite** (same deck and address). Nothing is overwritten and the cohort transaction never aborts.
     - **Ride-along first, owner second**: when the address already has an open `deck_invites` row, a pending or accepted membership on that deck, the ride-along inserts nothing (`on conflict do nothing`). The entry is invited without a deck. `waitlist.admin` records `deck_skipped · already_invited | already_member`. The person still gets the owner's invite, and the waitlist mail lands on the personal deck.
+    - The invite answer carries `deckSkipped` (`already_invited` | `already_member`, or a count for a cohort), so the admin sees that no deck was attached.
     - **Owner re-invites over a ride-along row**: the D37 re-invite updates that row (role, `invited_by` = owner, `expires_at` = `INVITE_TTL_DAYS`). The entry's `deck_invite_id` still points to it, so the waitlist mail accepts the owner's role. The latest decision wins, as for re-invites today. The owner's mail and the waitlist mail both work, and whichever is opened first converts the row.
   - The mail's magic link has `purpose = 'sign_in'` and `waitlist_entry_id`.
   - On the callback:
@@ -117,7 +118,7 @@ Decisions D503–D517 (reserved in `specs/README.md`). D503, D504 and D512 becom
 - **Decision**:
   - In `requestMagicLink`, an unknown address that has a live `deck_invites` row or an unexpired invited waitlist entry gets a sign-in link in any registration mode. The `auth.magic_link` event records `via: deck_invite | waitlist_invite`.
   - In the callback's `signInUser`, an unknown address takes the address lock (D505) and finds its newest waiting invite. It then calls `register(email, reason, { actorId: inviter })`. Conversion makes every deck invite pending (FR-008).
-    - The candidates are open `deck_invites` rows that no waitlist entry points to, plus unexpired invited waitlist entries.
+    - The candidates are open `deck_invites` rows that no unexpired invited waitlist entry points to, plus unexpired invited waitlist entries. A ride-along row outlives its expired entry (an owner re-invite renews it), so it becomes a door of its own.
     - A ride-along row counts as its waitlist entry, so the door is `waitlist_invite` by the admin, never `deck_invite` by the admin.
   - Nothing is accepted and the person lands on the personal deck (clarification 4).
   - With no waiting invite, today's path applies (`open_sign_in`, or `closed`).
