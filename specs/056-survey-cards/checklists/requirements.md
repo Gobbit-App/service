@@ -31,5 +31,5 @@
 
 ## Notes
 
-- No markers were left: open points were given conservative defaults, recorded under Assumptions. Three of them change scope or privacy and should be confirmed in `/speckit-clarify`: whether share ingestion proposes surveys (limited here to sharers who could create one), whether answers stay anonymous to the creator and admins, and whether visitors only view surveys or can also answer.
+- Open defaults were confirmed on 2026-11-30 (see the spec's Clarifications); answer anonymity became a per-survey setting (Story 3a, FR-005a, FR-020a, FR-020b).
 - "API" appears in FR-008, FR-024 and Story 4 only as a named route that must enforce the rule (the existing public read API and the app's own API), not as a design choice.

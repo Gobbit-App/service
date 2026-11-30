@@ -12,6 +12,13 @@ Builds on the card editor and composer ([`007-card-editor`](../007-card-editor/s
 
 **Terms used here**: *deck admins* are the deck's owners (co-owners and the account owner) and maintainers, the same group the app already calls "Admins" for private categories. *Members* are everyone with a role in the deck: owners, maintainers, editors and readers. *Visitors* are anonymous people reading a public deck.
 
+## Clarifications
+
+### Session 2026-11-30
+
+- Q: Who sees who answered what? → A: Answers are anonymous by default; the survey's author can turn that off. A survey that isn't anonymous says so boldly on the card before anyone answers, and members without a username can't answer it.
+- Q: Are the remaining defaults right (visitors view only, ingestion limited to sharers who could create a survey, results closed by default, "admins" = owners and maintainers)? → A: Yes, all confirmed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ask the deck a question (Priority: P1)
@@ -69,7 +76,25 @@ The maintainer created the survey with results **closed**, so members don't foll
 4. **Given** a closed-results survey, **When** its creator or a deck admin chooses "Show results now", **Then** everyone who can read the card sees the results from then on; this cannot be undone.
 5. **Given** a closed-results survey, **When** its deadline passes, **Then** the results are shown to everyone who can read it, without anyone acting.
 6. **Given** a no-deadline survey, **Then** its results are always open.
-7. **Given** a survey with Other answers and results visible to a member, **Then** the member sees the Other count and the list of Other texts, with no name or other sign of who wrote each one.
+7. **Given** an anonymous survey with Other answers and results visible to a member, **Then** the member sees the Other count and the list of Other texts, with no name or other sign of who wrote each one.
+
+---
+
+### User Story 3a - Ask a question with names on the answers (Priority: P2)
+
+For a sign-up ("Who brings what to the picnic?") the maintainer needs to know who answered what. In the survey editor they turn off "Anonymous answers". The card then says, in bold before the answer form, that answers show the member's username. A member who has no username yet is asked to set one in their profile before answering.
+
+**Why this priority**: Anonymous surveys (the default) cover most uses; named answers open sign-up style surveys on top of the core.
+
+**Independent Test**: Create a survey with anonymous answers off; the card shows the bold notice; a member with a username answers and their username appears next to their answer in the results; a member without a username cannot answer and is told why.
+
+**Acceptance Scenarios**:
+
+1. **Given** the survey editor, **Then** "Anonymous answers" is on by default and the author can turn it off.
+2. **Given** a survey with anonymous answers off, **When** anyone who can read it opens it, **Then** a bold notice above the answers says that answers show the member's username, before they answer and after.
+3. **Given** a survey with anonymous answers off and results visible to a member, **Then** the results list, for each answer and for each Other text, the usernames of the members who gave them.
+4. **Given** a member with no username, **When** they open a survey with anonymous answers off, **Then** the answer form is disabled with a message asking them to set a username in their profile, and a link to do so; a response sent anyway is refused.
+5. **Given** a survey that already has a response, **When** an author tries to change Anonymous answers either way, **Then** it is refused; respondents answered under the setting they saw.
 
 ---
 
@@ -135,7 +160,8 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 - **Deadline reached during answering**: a member who opened the survey before the deadline and submits after it is refused with "This survey has closed"; their selection is not recorded.
 - **Two submissions at once** (double tap, two devices): exactly one response is recorded; the other is refused as already answered.
 - **Changing an answer**: not possible; one response per member per survey is final.
-- **Member leaves or is removed**: their response stays in the counts and Other list, still unattributed. If they rejoin, they still cannot answer again.
+- **Member leaves or is removed**: their response stays in the counts and Other list. On an anonymous survey it stays unattributed; on a named survey it is shown under the same placeholder the app uses for a removed member's cards. If they rejoin, they still cannot answer again.
+- **Username changes**: on a named survey, results show each respondent's current username; a member who clears their username afterwards still has their response counted and shown under the generic member name.
 - **Category visibility**: a member who can't read the survey's category can't see or answer it; a private-category survey is answered only by deck admins.
 - **Archive and restore**: an archived survey takes no answers and keeps its responses; restoring it brings it back as it was (a deadline that passed meanwhile leaves it closed).
 - **Delete, undelete, prune**: a deleted survey keeps its responses for the 30-day undelete window and returns with them; when the card is pruned its responses are removed with it.
@@ -157,6 +183,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 - **FR-003**: A survey MUST have a **choice mode**, single (default) or multiple, and an **Allow Other** setting (off by default). When on, respondents may add their own text of 1–200 characters.
 - **FR-004**: A published survey MUST have either a **deadline** (date and time, required by default, in the future and no more than 1 year ahead whenever it is set or changed) or **No deadline** turned on, never both. Turning No deadline on disables and clears the deadline fields. Only a proposed survey may have neither (FR-029).
 - **FR-005**: A survey MUST have a **results** setting, open or closed (closed by default). A no-deadline survey's results MUST be open, and the setting MUST not be changeable.
+- **FR-005a**: A survey MUST have an **Anonymous answers** setting, on by default, that its author can turn off.
 - **FR-006**: All rules in FR-001 to FR-005 and the edit locks in FR-016 MUST be enforced by the server for every way a survey is created or changed, not only in the editor.
 - **FR-007**: Changing an existing card's type to or from Survey is out of scope.
 
@@ -176,14 +203,16 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 
 **Editing after answers**
 
-- **FR-016**: Once a survey has at least one response, its question, answers, choice mode and Allow Other MUST be locked; the description, cover and categories stay editable; the deadline may only move later and only while the survey is open; No deadline MUST not be switched; results may move from closed to open but never back.
+- **FR-016**: Once a survey has at least one response, its question, answers, choice mode and Allow Other and Anonymous answers MUST be locked; the description, cover and categories stay editable; the deadline may only move later and only while the survey is open; No deadline MUST not be switched; results may move from closed to open but never back.
 
 **Results**
 
 - **FR-017**: Results MUST show, per answer, the number of respondents who picked it and their share of all respondents, the Other count, the total number of respondents, and the list of Other texts.
 - **FR-018**: Results MUST be visible to everyone who can read the survey when results are open, when the creator or a deck admin has revealed them, or once the deadline has passed. Otherwise only deck admins (the creator included while they remain one) MUST see them; others see a note saying when results will show.
 - **FR-019**: The creator and deck admins MUST be able to reveal closed results early ("Show results now"); a reveal is permanent. A creator who is no longer a deck admin keeps only the rights of their current role.
-- **FR-020**: No one, the creator and deck admins included, MUST be able to see which member gave which response or wrote which Other text. Only each member's own response is shown back to them.
+- **FR-020**: On an anonymous survey, no one, the creator and deck admins included, MUST be able to see which member gave which response or wrote which Other text. Only each member's own response is shown back to them.
+- **FR-020a**: On a survey with anonymous answers off, the card MUST show a bold notice, above the answers and before anyone answers, that answers show the member's username. Whoever can see the results (FR-018) MUST also see, for each answer and each Other text, the usernames of the members who gave them.
+- **FR-020b**: A member with no username MUST NOT be able to answer a survey with anonymous answers off: the answer form is disabled with a message and a link to set a username in their profile, and the server refuses such a response. Names on answers MUST be usernames only, never email addresses or profile names.
 - **FR-021**: Results MUST never be served to anyone, member or visitor, before they are visible to them (no counts in list views, search results, share previews or any other answer).
 
 **Visitors (public communal decks)**
@@ -191,7 +220,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 - **FR-022**: Communal decks MUST have a deck setting, "Surveys can be shown to visitors", off by default, changeable only by deck owners. Shared decks MUST not offer it, so a public shared deck never shows surveys to visitors.
 - **FR-023**: When the deck setting is on, each survey MUST have a "Show to visitors" setting, off by default, changeable by whoever can edit the survey. When the deck setting is off the survey setting MUST not be offered and MUST have no effect, while keeping its value.
 - **FR-024**: A survey MUST be visible to visitors only when the deck is public and communal, the deck setting is on, the survey's setting is on and it would otherwise be public like any card (published, in a public category). Otherwise it MUST be absent from public pages, public search, the public read API and the sitemap, with no placeholder.
-- **FR-025**: Visitors MUST see the question, description, cover, answers and whether the survey is open (with its deadline) or closed; they MUST see results only when results are visible to every member (FR-018), and then only the counts, shares, Other count and total, never Other texts. Visitors MUST never be able to answer; the public page invites them to join the deck to take part.
+- **FR-025**: Visitors MUST see the question, description, cover, answers and whether the survey is open (with its deadline) or closed; they MUST see results only when results are visible to every member (FR-018), and then only the counts, shares, Other count and total, never Other texts or usernames. Visitors MUST never be able to answer; the public page invites them to join the deck to take part.
 
 **Search, Ask and other surfaces**
 
@@ -209,13 +238,13 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 **Records and limits**
 
 - **FR-033**: Creating, editing (field names only), revealing results, changing either visitor setting, archiving, restoring and deleting a survey MUST appear in the deck's activity log like other card changes. Individual responses MUST NOT.
-- **FR-034**: Every decision the feature makes MUST leave a named record identifying people by id only: response accepted; response refused and why (closed, already answered, not published, no access, invalid); creation or edit refused for role or lock; publishing refused for a missing deadline; results revealed early by a person (results opening at the deadline is a rule, not a decision, and needs no record); visitor settings changed; and every ingestion decision about a survey (proposed as a survey, fell back and why, held in review).
+- **FR-034**: Every decision the feature makes MUST leave a named record identifying people by id only: response accepted; response refused and why (closed, already answered, not published, no access, no username on a named survey, invalid); creation or edit refused for role or lock; publishing refused for a missing deadline; results revealed early by a person (results opening at the deadline is a rule, not a decision, and needs no record); visitor settings changed; and every ingestion decision about a survey (proposed as a survey, fell back and why, held in review).
 - **FR-035**: Limits that shape the experience MUST be operator-tunable with documented defaults: most answers (10), fewest answers (2), answer length (100), Other length (200) and furthest deadline (1 year).
 
 ### Key Entities
 
 - **Survey card**: a card of type Survey. Holds the question (title), optional description and cover, its answers in order, choice mode, Allow Other, deadline or No deadline, results setting (open or closed, and when it was revealed) and Show to visitors. Lives in one deck and its categories like any card.
-- **Survey response**: one member's single, final answer to one survey: the answers picked, the optional Other text and when it was given. Tied to the member only so that "once per member" and "show me my answer" work; never shown with the member's identity to anyone else.
+- **Survey response**: one member's single, final answer to one survey: the answers picked, the optional Other text and when it was given. On an anonymous survey it is tied to the member only so that "once per member" and "show me my answer" work, and never shown with the member's identity to anyone else; on a named survey it is shown with the member's username to whoever can see the results.
 - **Deck visitor-survey setting**: a per-deck yes/no on communal decks, set by owners, that allows surveys to be shown to visitors.
 
 ## Success Criteria *(mandatory)*
@@ -226,7 +255,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 - **SC-002**: A member can answer a survey in 2 taps (pick, submit) for single choice, and sees their answer confirmed immediately after.
 - **SC-003**: In testing, 100% of second answers from the same member, answers after the deadline and creation attempts by editors are refused by the server.
 - **SC-004**: In testing, no member who isn't the creator or a deck admin, and no visitor, receives any count, share or Other text of a closed-results survey before its deadline or reveal, on any surface.
-- **SC-005**: In testing, no response is ever shown with the identity of the member who gave it, except to that member.
+- **SC-005**: In testing, no response to an anonymous survey is ever shown with the identity of the member who gave it, except to that member; every named survey shows its notice to 100% of members before they answer, and 0 members without a username can answer one.
 - **SC-006**: In testing, a survey not allowed for visitors appears on 0 public pages, public search results or sitemap entries.
 - **SC-007**: Every editor who opens the type picker can learn why Survey is unavailable without leaving the picker, by mouse, touch, keyboard or screen reader.
 
@@ -236,7 +265,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 - **Admins**: "maintainer or admin/owner" for creating means owners (co-owners and the account owner) and maintainers. "Creator & admins" for closed results means the creator plus the same group, which the app already labels "Admins". The deck-level visitor setting is owner-only, like the deck's public setting.
 - **Editing**: editors cannot edit existing surveys either, since the request limits surveys to deck admins.
 - **Readers answer**: "any deck user can answer" includes readers; answering is the only write a reader gets.
-- **Answers are anonymous**: nobody, the creator included, sees who answered what (the most private reading of a request that didn't say). Other texts are shown without names.
+- **Anonymous by default**: nobody, the creator included, sees who answered what unless the author turned Anonymous answers off (confirmed in Clarifications). On a named survey, names are usernames, since the username is what members chose to show others.
 - **Visitors only view**: anonymous visitors can see allowed surveys but never answer, because "answer once" can't be enforced for people without an account.
 - **Visitors and Other texts**: visitors never see Other texts, only their count, since they are member-written text not chosen for publication.
 - **Results default**: results are closed by default (the more private choice); the request didn't name a default.
@@ -251,7 +280,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 - Notifications about surveys (new survey, deadline approaching, results ready).
 - Changing or withdrawing a response.
 - Visitors answering surveys.
-- Showing who answered, or a list of members who haven't answered yet.
+- A list of members who haven't answered yet.
 - Closing a survey early once it has answers (its deadline can then only move later).
 - Exporting results, charts beyond counts and shares, ranking or weighted answers, images in answers.
 - Moderating or deleting individual Other texts.
