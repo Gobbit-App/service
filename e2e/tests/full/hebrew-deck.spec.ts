@@ -57,7 +57,7 @@ test('a Hebrew deck reads Hebrew from invite link to welcome and on its public p
 
     await guest.goto(link);
     await expect(guest).toHaveURL(new RegExp(`/d/${smokeDeck.slug}$`));
-    const wall = guest.getByRole('dialog', { name: /^רוצים לעזור לנו לשפר/ });
+    const wall = guest.getByRole('dialog', { name: /^עזרו לנו לשפר/ });
     await expect(wall).toBeVisible();
     await wall.getByRole('button', { name: 'לא, תודה' }).click();
     const welcome = guest.getByRole('dialog', { name: /^ברוכים הבאים אל/ });

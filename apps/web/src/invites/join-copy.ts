@@ -18,7 +18,7 @@ const HE: typeof EN = {
   join: 'הצטרפות',
   joinFailed: 'לא הצלחנו להצטרף. נסו שוב.',
   alreadyIn: 'אתם כבר בפנים',
-  openDeck: 'פתיחת החפיסה',
+  openDeck: 'פתיחת הדק',
 };
 
 export const JOIN_COPY: Record<Language, typeof EN> = { en: EN, he: HE };

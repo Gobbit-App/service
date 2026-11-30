@@ -32,16 +32,16 @@ export const ROLE_COPY: Readonly<
   en: { labels: ROLE_LABELS, welcome: ROLE_WELCOME },
   he: {
     labels: {
-      owner: { label: 'בעלים משותף', description: 'הכול חוץ ממחיקת החפיסה' },
+      owner: { label: 'בעלים משותף', description: 'הכול חוץ ממחיקת הדק' },
       maintainer: { label: 'מנהל תוכן', description: 'עריכה, פרסום וניהול קטגוריות' },
       editor: { label: 'עורך', description: 'הוספה ועריכה של כרטיסים' },
       reader: { label: 'קורא', description: 'קריאה בלבד' },
     },
     welcome: {
-      owner: 'אפשר לעשות כאן הכול, חוץ ממחיקת החפיסה.',
+      owner: 'אפשר לעשות כאן הכול, חוץ ממחיקת הדק.',
       maintainer: 'אפשר לקרוא, להוסיף ולערוך כרטיסים, לפרסם אותם ולנהל קטגוריות.',
-      editor: 'אפשר לקרוא את החפיסה ולהוסיף ולערוך כרטיסים.',
-      reader: 'אפשר לקרוא את החפיסה.',
+      editor: 'אפשר לקרוא את הדק ולהוסיף ולערוך כרטיסים.',
+      reader: 'אפשר לקרוא את הדק.',
     },
   },
 };

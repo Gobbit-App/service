@@ -30,7 +30,7 @@ const HE: typeof EN = {
   invite: {
     floorInviter: 'חבר/ה ב-Gobbit',
     subject: (p) => `${p.who} הזמין/ה אותך אל ${p.deck} ב-Gobbit`,
-    intro: (p) => `${p.who} הזמין/ה אותך לחפיסה ${p.deck} ב-Gobbit בתפקיד ${p.role}.`,
+    intro: (p) => `${p.who} הזמין/ה אותך לדק ${p.deck} ב-Gobbit בתפקיד ${p.role}.`,
     accept: 'כדי להצטרף, לוחצים על הקישור שלמטה.',
     expires: (p) => `הקישור תקף למשך ${p.ttlDays} ימים.`,
     acceptLink: 'קבלת ההזמנה',

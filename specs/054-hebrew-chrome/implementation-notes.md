@@ -7,17 +7,17 @@
 
 ## Hebrew strings for curator review (T065)
 
-- T011 `packages/shared/src/analytics/privacy.ts`: `ANALYTICS_BANNER_COPY.he` and `ANALYTICS_PROMPT_COPY.he` (consent question, allow "מאשרים", decline "לא, תודה", "שומרים…", failure line, date lines with `{date}`).
+- T011 `packages/shared/src/analytics/privacy.ts`: `ANALYTICS_BANNER_COPY.he` and `ANALYTICS_PROMPT_COPY.he` (consent question, allow "אישור", decline "לא, תודה", "שומרים…", failure line, date lines with `{date}`).
 
 (Tasks append here.)
-- T037 `apps/api/src/mail/copy.ts` (`MAIL_COPY.he`): sign-in subject "קישור ההתחברות שלך ל-Gobbit"; intro "מישהו (כנראה את/ה) ביקש להתחבר ל-Gobbit עם הכתובת {email}."; rules "הקישור תקף לשימוש חד-פעמי ופג אחרי {n} דקות. אם לא ביקשת אותו, אפשר להתעלם מהמייל."; invite floor inviter "חבר/ה ב-Gobbit"; subject "{who} הזמין/ה אותך אל {deck} ב-Gobbit"; intro "{who} הזמין/ה אותך לחפיסה {deck} ב-Gobbit בתפקיד {role}."; accept "כדי להצטרף, לוחצים על הקישור שלמטה."; expires "הקישור תקף למשך {n} ימים."; link "קבלת ההזמנה".
+- T037 `apps/api/src/mail/copy.ts` (`MAIL_COPY.he`): sign-in subject "קישור ההתחברות שלך ל-Gobbit"; intro "מישהו (כנראה את/ה) ביקש להתחבר ל-Gobbit עם הכתובת {email}."; rules "הקישור תקף לשימוש חד-פעמי ופג אחרי {n} דקות. אם לא ביקשת אותו, אפשר להתעלם מהמייל."; invite floor inviter "חבר/ה ב-Gobbit"; subject "{who} הזמין/ה אותך אל {deck} ב-Gobbit"; intro "{who} הזמין/ה אותך לדק {deck} ב-Gobbit בתפקיד {role}."; accept "כדי להצטרף, לוחצים על הקישור שלמטה."; expires "הקישור תקף למשך {n} ימים."; link "קבלת ההזמנה".
 
 ### ROLE_COPY.he (T009, authz/labels.ts)
 
-- owner: בעלים משותף / הכול חוץ ממחיקת החפיסה / אפשר לעשות כאן הכול, חוץ ממחיקת החפיסה.
+- owner: בעלים משותף / הכול חוץ ממחיקת הדק / אפשר לעשות כאן הכול, חוץ ממחיקת הדק.
 - maintainer: מנהל תוכן / עריכה, פרסום וניהול קטגוריות / אפשר לקרוא, להוסיף ולערוך כרטיסים, לפרסם אותם ולנהל קטגוריות.
-- editor: עורך / הוספה ועריכה של כרטיסים / אפשר לקרוא את החפיסה ולהוסיף ולערוך כרטיסים.
-- reader: קורא / קריאה בלבד / אפשר לקרוא את החפיסה.
+- editor: עורך / הוספה ועריכה של כרטיסים / אפשר לקרוא את הדק ולהוסיף ולערוך כרטיסים.
+- reader: קורא / קריאה בלבד / אפשר לקרוא את הדק.
 
 ## Decisions and deviations
 
@@ -70,7 +70,7 @@ Sentences use `{inviter}`, `{role}`, `{name}` markers; names render in `<bdi>`. 
 - join: `הצטרפות`
 - joinFailed: `לא הצלחנו להצטרף. נסו שוב.`
 - alreadyIn: `אתם כבר בפנים`
-- openDeck: `פתיחת החפיסה`
+- openDeck: `פתיחת הדק`
 
 ### WELCOME_COPY.he (T046, apps/web/src/deck-header/welcome-copy.ts)
 

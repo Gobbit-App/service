@@ -52,9 +52,9 @@ export const ANALYTICS_BANNER_COPY: Record<Language, Strings<typeof ANALYTICS_BA
   en: ANALYTICS_BANNER,
   he: {
     label: 'בחירה לגבי ניתוח שימוש',
-    title: 'רוצים לעזור לנו לשפר את Gobbit?',
+    title: 'עזרו לנו לשפר את Gobbit?',
     text: 'נשמח לספור את הביקורים שלכם בדפים. בלי עוגיות, בלי פרסומות, ולעולם לא נמכור מידע.',
-    allow: 'מאשרים',
+    allow: 'אישור',
     decline: 'לא, תודה',
     reopen: 'ניתוח שימוש',
     currentAllowed: 'אישרתם זאת ב-{date}.',
@@ -70,9 +70,9 @@ export const ANALYTICS_PROMPT_COPY: Record<
   en: { ...ANALYTICS_PROMPT, saving: 'Saving…' },
   he: {
     label: 'ניתוח שימוש',
-    title: 'רוצים לעזור לנו לשפר את Gobbit?',
+    title: 'עזרו לנו לשפר את Gobbit?',
     text: 'נשמח לספור את המסכים שאתם פותחים ואת הכרטיסים שאתם מוסיפים, עורכים, משתפים או מוחקים, בקישור לחשבון שלכם. לעולם לא את התוכן, החיפושים או כתובת הדוא״ל. אפשר לשנות זאת בכל עת בהגדרות ← פרטיות.',
-    allow: 'מאשרים',
+    allow: 'אישור',
     decline: 'לא, תודה',
     failed: 'לא הצלחנו לשמור את הבחירה. נסו שוב.',
     saving: 'שומרים…',
