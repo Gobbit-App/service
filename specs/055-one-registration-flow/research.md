@@ -28,7 +28,10 @@ Decisions D503–D517 (reserved in `specs/README.md`). D503, D504 and D512 becom
 ## D505 — Opening a deck-invite mail is the registration
 
 - **Decision**: the invite mail for an unregistered address carries a magic link with `purpose = 'invite'` and `deck_invite_id`. On the callback, inside `consume()`'s transaction:
-  1. Lock the `deck_invites` row.
+  1. Take the address lock, then lock the `deck_invites` row.
+     - The address lock is `pg_advisory_xact_lock(hashtext('register:' || email))`.
+     - Every door that can register takes it before any invite or entry row: this one, the waitlist door (D510), the sign-in door (D512) and 052's link door. `register()` takes it too, which is re-entrant within the transaction.
+     - Two mails for one new address, on two decks, opened at once, therefore queue on the address. Neither can hold an invite row the other's conversion needs, so there is no deadlock.
   2. Refuse when it is cancelled, past `expires_at`, or its deck is deleted. Decks have no separate archive state, so deleted covers "deleted or archived".
   3. If already converted, use its `membership_id`.
   4. Otherwise find the user by address, or `register(email, 'deck_invite', { actorId: invited_by })`. Conversion (D504) turns this invite into a pending membership.
@@ -88,9 +91,12 @@ Decisions D503–D517 (reserved in `specs/README.md`). D503, D504 and D512 becom
     - `invite_mailed_at`;
     - `registered_at`.
   - An attached deck and role are written as a `deck_invites` row with `invited_by` = the admin. If the address already has an account, a pending membership is written instead, keeping today's `linked_existing` path.
+  - **Collision with an owner's invite** (same deck and address). Nothing is overwritten and the cohort transaction never aborts.
+    - **Ride-along first, owner second**: when the address already has an open `deck_invites` row, a pending or accepted membership on that deck, the ride-along inserts nothing (`on conflict do nothing`). The entry is invited without a deck. `waitlist.admin` records `deck_skipped · already_invited | already_member`. The person still gets the owner's invite, and the waitlist mail lands on the personal deck.
+    - **Owner re-invites over a ride-along row**: the D37 re-invite updates that row (role, `invited_by` = owner, `expires_at` = `INVITE_TTL_DAYS`). The entry's `deck_invite_id` still points to it, so the waitlist mail accepts the owner's role. The latest decision wins, as for re-invites today. The owner's mail and the waitlist mail both work, and whichever is opened first converts the row.
   - The mail's magic link has `purpose = 'sign_in'` and `waitlist_entry_id`.
   - On the callback:
-    1. Lock the entry.
+    1. Take the address lock (D505), then lock the entry.
     2. Refuse when it is not invited or is past `invite_expires_at`.
     3. Register with `register(email, 'waitlist_invite', { actorId: invited_by })`. Conversion (D504) turns the attached deck invite into a pending membership.
     4. Accept that membership if it is still live and the deck is not deleted, and land on the deck. Otherwise land on the personal deck.
@@ -110,7 +116,9 @@ Decisions D503–D517 (reserved in `specs/README.md`). D503, D504 and D512 becom
 
 - **Decision**:
   - In `requestMagicLink`, an unknown address that has a live `deck_invites` row or an unexpired invited waitlist entry gets a sign-in link in any registration mode. The `auth.magic_link` event records `via: deck_invite | waitlist_invite`.
-  - In the callback's `signInUser`, an unknown address finds its newest waiting invite and calls `register(email, reason, { actorId: inviter })`. Conversion makes every deck invite pending (FR-008).
+  - In the callback's `signInUser`, an unknown address takes the address lock (D505) and finds its newest waiting invite. It then calls `register(email, reason, { actorId: inviter })`. Conversion makes every deck invite pending (FR-008).
+    - The candidates are open `deck_invites` rows that no waitlist entry points to, plus unexpired invited waitlist entries.
+    - A ride-along row counts as its waitlist entry, so the door is `waitlist_invite` by the admin, never `deck_invite` by the admin.
   - Nothing is accepted and the person lands on the personal deck (clarification 4).
   - With no waiting invite, today's path applies (`open_sign_in`, or `closed`).
 - **Rationale**: FR-007 with no new link type. The door is decided when the account is created, where the record is written.
@@ -152,6 +160,8 @@ Decisions D503–D517 (reserved in `specs/README.md`). D503, D504 and D512 becom
   - `deck_invites.expires_at`, `memberships.expires_at` and `waitlist_entries.invite_expires_at` decide.
   - Opening an expired invite records the refusal (`deck_invite.open` refused · expired; `waitlist.registered` refused · expired).
   - The number expired unopened is a runbook query (D474 pattern).
+  - Unlike 052's links, a re-invite or resend renews an expired row in place, which would erase it from that count. So the re-invite and resend events carry `wasExpired: true` (`deck_invite.send` resent, `waitlist.admin` resent).
+  - Expired unopened = open rows past `expires_at` + resent events with `wasExpired`.
 - **Rationale**: there is nothing to do at expiry. Nothing exists to delete.
 
 ## D517 — Three PRs

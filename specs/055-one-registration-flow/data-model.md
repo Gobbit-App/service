@@ -66,7 +66,9 @@ There are three migrations, one per PR (D517). Each has a hand-written down file
 | `registered_at` | tstz | set by `register()` for an invited entry, any door (D511) |
 
 - CHECK `waitlist_registered_is_invited`: `registered_at is null or status = 'invited'`.
-- Legacy invited entries (account made at invite time) get `invite_expires_at = invited_at + 7 days`, and `registered_at = users.created_at` where `user_id` is set, so their counts stay true.
+- Legacy invited entries, whose accounts were made at invite time, get `invite_expires_at = invited_at + 7 days`.
+  - `registered_at` is set from the first used magic link (`magic_links.used_at`) for that address, so only people who actually signed in count as registered.
+  - Entries with no used link stay invited without `registered_at`, so they show as invited, not registered. This is approximate if their links were already pruned. Their accounts are left as they are (clarification 3).
 - `user_id` stays. It is set when the entry registers (or links an existing account), not at invite time.
 
 ## State transitions

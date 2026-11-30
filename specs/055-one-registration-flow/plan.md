@@ -204,7 +204,9 @@ docs/design/auth.md, docs/design/waitlist.md, docs/adr.md (ADR-088), docs/archit
 | FR-006 door and actor recorded, `link_invite` | `users.repo.createWithAccount` | `registration-gate.int.test.ts`, `invite-links.int.test.ts`, int |
 | FR-007 sign-in link through a waiting invite, nothing accepted | `auth.service.requestMagicLink`, `signInUser` | `registration-gate.int.test.ts`, int; `registration-gate.spec.ts`, full |
 | FR-008 other invites become pending, not accepted | `users.service.register` conversion | `deck-invites.int.test.ts`, int |
-| FR-009 one account per address, any order | `users.email` unique + conversion + lock | `deck-invites.int.test.ts` (two decks both orders; two concurrent opens), int |
+| FR-009 one account per address, any order | `users.email` unique + conversion + lock | `deck-invites.int.test.ts` (two decks both orders; two concurrent opens of two decks' mails for one new address, no deadlock, D505 address lock), int |
+| Ride-along never overwrites an owner's invite; owner re-invite over a ride-along wins | `on conflict do nothing`, D37 upsert | `admin-waitlist.int.test.ts`, `waitlist-cohort.int.test.ts`, int |
+| FR-007 door is never `deck_invite` by an admin | `signInUser` candidate query (D512) | `registration-gate.int.test.ts`, int |
 | FR-010 deck invite passes the waitlist gate | `consume` deck-invite door | `registration-gate.int.test.ts`, int |
 | FR-011 existing-account invite expires on its TTL | `memberships.expires_at`, accept check | `memberships.int.test.ts`, int |
 | FR-012 owners see waiting/expired, cancel, invite again | members list, `DELETE …/invites/{id}` | `invites.int.test.ts`, int; `MembersSection.test.tsx`, unit |
@@ -223,15 +225,15 @@ docs/design/auth.md, docs/design/waitlist.md, docs/adr.md (ADR-088), docs/archit
 
 | Decision | Event / audit row | Outcomes · reasons | Fields (ids/hashes only) | Level | Watched | Alert threshold (default) | Test |
 |----------|-------------------|--------------------|--------------------------|-------|---------|---------------------------|------|
-| Deck invite sent / re-sent | `deck_invite.send` | sent, resent · `address` \| `account` | requestId, deckId, inviteId or membershipId, actorId, role, emailHash | info | aggregate per day | none | `memberships.service.test.ts`, unit |
+| Deck invite sent / re-sent | `deck_invite.send` | sent, resent · `address` \| `account` | requestId, deckId, inviteId or membershipId, actorId, role, emailHash, `wasExpired` (resent) | info | aggregate per day | none | `memberships.service.test.ts`, unit |
 | Deck invite refused on send | `deck_invite.send` | refused · already_member, own_address, personal_deck | requestId, deckId, actorId, emailHash | info | rate | none | same |
 | Deck invite cancelled | `deck_invite.cancel` | cancelled | requestId, deckId, inviteId or membershipId, actorId | info | aggregate | none | `invites.int.test.ts`, int |
 | Invite opened | `deck_invite.open` | accepted (`registered: bool`) · refused · expired, replaced, cancelled, deck_gone | requestId, deckId, inviteId or membershipId, userId (when accepted) | info / warn on refused | refusal rate | refused > 20/h | `deck-invites.int.test.ts`, int |
-| Invites expired unopened | none at expiry (D516); refusal when met | — | — | — | runbook SQL count | none | quickstart query |
+| Invites expired unopened | none at expiry (D516); refusal when met; `wasExpired` on the resend that renews one | — | — | — | runbook: open rows past expiry + resent events with `wasExpired` | none | quickstart query; resend unit tests |
 | Registration and its door | `users.register` (existing) + `users.registered_via/by` | registered · deck_invite, link_invite, waitlist_invite, open_sign_in | requestId, userId, actorId | info | aggregate by door | none | `users.service.test.ts`, unit |
 | Sign-in link through a waiting invite | `auth.magic_link` (existing) | sent · via deck_invite, waitlist_invite | requestId, emailHash | info | aggregate | none | `auth.service.test.ts`, unit |
 | Invite converted at registration | `deck_invite.convert` | converted, skipped · already_member | requestId, userId, inviteId, membershipId | info | aggregate | none | `users.service.test.ts`, unit |
-| Waitlist invite sent / re-sent | `waitlist.admin` (existing) + `waitlist_events` row | invited, resent, linked_existing (+ deckId, role) | requestId, entryId, actorId, deckId | info | aggregate | none | `waitlist-admin.service.test.ts`, unit |
+| Waitlist invite sent / re-sent | `waitlist.admin` (existing) + `waitlist_events` row | invited, resent, linked_existing (+ deckId, role), deck_skipped · already_invited, already_member | requestId, entryId, actorId, deckId, `wasExpired` (resent) | info | aggregate | none | `waitlist-admin.service.test.ts`, unit |
 | Waitlist invite refused | `waitlist.admin` | refused · not_invitable, deck_not_communal, owner_role | requestId, entryId, actorId, deckId | info | rate | none | same |
 | Cohort invited | `waitlist.cohort` + one `waitlist_events` row per entry | invited (requested, actual, mailFailed) · refused · deck_not_communal, owner_role, size | requestId, actorId, kind, deckId, role, counts | info / warn if mailFailed > 0 | instance | mailFailed > 0 | `waitlist-cohort.int.test.ts`, int |
 | Waitlist mail failed | `waitlist.mail` (existing) | failed | requestId, entryId | warn | instance | > 0 | existing |
@@ -255,8 +257,10 @@ Defaults live in `@gobbit/shared`. The runbook entries (`docs/design/waitlist.md
 - **Env / config**: `MEMBER_INVITE_TTL_DAYS` (PR 1) and `WAITLIST_COHORT_MAX` (PR 3) go in the README env tables, Compose `x-api-env` and `CHANGELOG.md`. Neither is required.
 - **API client**: `pnpm api:openapi` in every PR.
 - **Deploy order / flags**: the normal CI → Dokploy flow.
-  - Mails already sent before PR 1 deploys carry `membership_id` links to accounts that already exist, so they keep working until release + 30 days.
-  - Waitlist mails already sent before PR 2 carry plain sign-in links to accounts that already exist, so they keep working.
+  - Invite mails sent before PR 1 keep their own link expiry, `INVITE_TTL_DAYS` from sending, as today. The migration does not touch `magic_links`.
+    - Their pending membership shows as waiting until release + 30 days.
+    - When the old link has died, the person can't accept from it (as today). The owner re-invites, which sends a fresh link with the new TTL.
+  - Waitlist mails sent before PR 2 carry plain sign-in links to accounts that already exist. They keep their 7-day expiry.
 - **Docs**:
   - ADR-088 (D503, D504, D512), with ADR-027's "an invite creates the user" marked superseded;
   - one index row in `docs/architecture.md`;
@@ -272,6 +276,10 @@ Defaults live in `@gobbit/shared`. The runbook entries (`docs/design/waitlist.md
 | Re-invite race between two owners on one address | L / L | unique live index; the second upsert updates the same row |
 | Legacy pending rows suddenly show "expires in 30 days" to owners | M / L | intended (spec Assumptions); noted in CHANGELOG |
 | Admin attaches a communal deck they can't see | L / M | intended (clarification 5); the admin's id is the inviter, the deck's owners can cancel |
+| Two mails for one new address opened at once deadlock in conversion | L / M | address advisory lock before any invite or entry row, in every registering door (D505); concurrency int test |
+| A ride-along collides with an owner's invite on the same deck | M / L | nothing overwritten: ride-along skipped (`deck_skipped`), owner re-invite updates the row (D510) |
+| An existing-account invite link now lives 30 days, and it signs the person in | M / M | single use, hashed; expired on re-invite, cancel and remove; sent only to the account's own address, the same reach as a sign-in mail |
+| Legacy invited waitlist entries look unregistered when their link was never used | M / L | backfill from used magic links only, approximate if links were pruned; accounts left as they are (data-model) |
 | `memberSchema.userId` turning nullable breaks a web consumer keyed on it | M / M | typecheck catches it; `MembersSection` keys rows by `userId ?? inviteId`; `ReminderFields` reads accepted rows only |
 
 ## Settle before starting

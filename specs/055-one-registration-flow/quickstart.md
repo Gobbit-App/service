@@ -45,3 +45,5 @@ where converted_at is null and cancelled_at is null
 select count(*) from waitlist_entries
 where status = 'invited' and registered_at is null and invite_expires_at < now();
 ```
+
+Invites renewed after they expired leave these counts. Add the `resent` decision events with `wasExpired: true` (`deck_invite.send`, `waitlist.admin`) from the logs.
