@@ -32,5 +32,5 @@
 ## Notes
 
 - Background names existing routes and registration door values (`/d/me`, `deck_invite`, …) to anchor the spec to what exists, as 053–055 do; requirements stay behavioural.
-- No [NEEDS CLARIFICATION] markers: two defaults are recorded under Assumptions as open for `/speckit-clarify` (the note from a later day rather than right after the welcome; accounts invited before release included).
+- No [NEEDS CLARIFICATION] markers: three defaults are recorded under Assumptions as open for `/speckit-clarify` (the note from a later day rather than right after the welcome; accounts invited before release included; people whose registration opened the personal deck included).
 - Depends on 055 (registration doors, landing) being merged before implementation; 055 is in implementation.
