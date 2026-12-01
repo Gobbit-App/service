@@ -41,6 +41,7 @@ Schemas live in `@gobbit/shared` (`schemas/membership.ts`). Errors are `applicat
 | Link | Outcome |
 |------|---------|
 | `invite` + `deck_invite_id`, invite waiting | register if needed (`deck_invite`, actor = inviter), accept the membership the invite became, session, 302 `/d/{slug}` |
+| `invite` + `deck_invite_id`, still open, account already exists (a registration raced the invite) | convert for the address (D504), then accept as below |
 | `invite` + `deck_invite_id`, already converted | accept its `membership_id` as an existing account (second deck, FR-009) |
 | `invite` + `membership_id`, past `memberships.expires_at` | 302 to the failure page, reason `expired` |
 | `invite` + `deck_invite_id`, cancelled | failure page, reason `invite_gone` |

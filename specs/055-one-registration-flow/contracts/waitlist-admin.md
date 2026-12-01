@@ -15,7 +15,8 @@ All routes are platform-admin only (`createPlatformAdmins`, as `/admin/waitlist`
   - The entry becomes invited with `invite_expires_at`.
   - A deck is written as a `deck_invites` row, or as a pending membership when the address already has an account (`linked_existing`).
   - The mail is sent after commit, with a magic link carrying `waitlist_entry_id`. When the mail is sent, `invite_mailed_at` is set.
-- **Resend** (same route on an invited entry): renews `invite_expires_at` and the deck invite's expiry, and keeps the deck and role. Body fields are ignored.
+- **Resend** (same route on an invited entry): renews `invite_expires_at` and, while it is open, the deck invite's expiry, and keeps the deck and role. A deck invite the owner cancelled is not renewed. Body fields are ignored.
+- `entry.deck` is set only while the entry's deck invite is open or converted, never for a cancelled one.
 - **200**: `{ entry, mailSent }` (unchanged shape). `entry` gains `deck: { id, name } | null`, `role`, `inviteExpiresAt`, `inviteMailedAt` and `registeredAt`.
 - The 200 also gains `deckSkipped: 'already_invited' | 'already_member' | null`. When the address already has an open invite or membership on that deck, no ride-along is written, `entry.deck` is null, and the admin UI says why (D510).
 - **409**:

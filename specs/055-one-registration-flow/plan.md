@@ -205,6 +205,8 @@ docs/design/auth.md, docs/design/waitlist.md, docs/adr.md (ADR-088), docs/archit
 | FR-007 sign-in link through a waiting invite, nothing accepted | `auth.service.requestMagicLink`, `signInUser` | `registration-gate.int.test.ts`, int; `registration-gate.spec.ts`, full |
 | FR-008 other invites become pending, not accepted | `users.service.register` conversion | `deck-invites.int.test.ts`, int |
 | FR-009 one account per address, any order | `users.email` unique + conversion + lock | `deck-invites.int.test.ts` (two decks both orders; two concurrent opens of two decks' mails for one new address, no deadlock, D505 address lock), int |
+| An open address invite for an account that already exists still opens and lands on the deck (registration raced the invite) | callback converts on every open (D505 step 4) | `deck-invites.int.test.ts` (create the user directly, then open the mail), int |
+| Resend never renews a cancelled ride-along; a cancelled deck isn't shown on the entry | `waitlist-admin.service` resend, entry DTO | `admin-waitlist.int.test.ts`, int |
 | Ride-along never overwrites an owner's invite; owner re-invite over a ride-along wins | `on conflict do nothing`, D37 re-invite | `admin-waitlist.int.test.ts`, `waitlist-cohort.int.test.ts`, int |
 | FR-007 door is never `deck_invite` by an admin | `signInUser` candidate query (D512) | `registration-gate.int.test.ts`, int |
 | FR-010 deck invite passes the waitlist gate | `consume` deck-invite door | `registration-gate.int.test.ts`, int |

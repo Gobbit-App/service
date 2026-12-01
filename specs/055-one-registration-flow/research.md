@@ -34,7 +34,9 @@ Decisions D503–D517 (reserved in `specs/README.md`). D503, D504 and D512 becom
      - Two mails for one new address, on two decks, opened at once, therefore queue on the address. Neither can hold an invite row the other's conversion needs, so there is no deadlock.
   2. Refuse when it is cancelled, past `expires_at`, or its deck is deleted. Decks have no separate archive state, so deleted covers "deleted or archived".
   3. If already converted, use its `membership_id`.
-  4. Otherwise find the user by address, or `register(email, 'deck_invite', { actorId: invited_by })`. Conversion (D504) turns this invite into a pending membership.
+  4. Otherwise find the user by address, or `register(email, 'deck_invite', { actorId: invited_by })`. Then run the conversion (D504) for the address whether the user was found or created, so this invite becomes a pending membership either way.
+     - An owner's `invite()` checks for an account without the address lock. If the person registers through another door at the same moment, the row is written after that conversion ran and stays open for an existing account. Converting on every open heals that race at the point of use. The conversion is one indexed statement and does nothing when no open row is left.
+     - The invite paths don't take the address lock instead: the cohort already holds entry row locks, so taking the address lock after them would reverse the callback's order and risk a deadlock.
   5. Accept that membership with the existing `memberships.accept`, then land on `/d/{slug}`.
   
   Refusing creates nothing.
@@ -102,6 +104,7 @@ Decisions D503–D517 (reserved in `specs/README.md`). D503, D504 and D512 becom
     3. Register with `register(email, 'waitlist_invite', { actorId: invited_by })`. Conversion (D504) turns the attached deck invite into a pending membership.
     4. Accept that membership if it is still live and the deck is not deleted, and land on the deck. Otherwise land on the personal deck.
   - Resend renews `invite_expires_at` and the deck invite's `expires_at`, keeping deck and role (FR-018). It also expires the entry's older unused links, so only the newest mail works.
+    - The deck invite is renewed only while it is open. A row the owner cancelled stays cancelled, and the admin row shows the deck only while its invite is open, so a cancelled deck never looks attached.
 - **Rationale**: one mechanism for the deck (D504/D505) whichever door brings the person in. FR-007's sign-in link leaves the waitlist's deck pending too, for free.
 - **Alternatives considered**: `deck_id` and `role` columns on the entry, joined at registration. Rejected: it is a second "pending deck" representation, and it would need its own conversion, expiry and people-list handling.
 
