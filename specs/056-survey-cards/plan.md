@@ -153,7 +153,7 @@ Full reasoning is in [research.md](research.md).
 | D522 | `surveyResultsVisible` = can manage, or open results, or deadline passed. A reveal is `resultsOpen` false → true through PATCH. There is no `revealed_at` and no sweep | no |
 | D523 | Counts on `Item.survey` (null while hidden); Other texts and usernames only from `GET /items/{id}/survey-results`, ordered by text | no |
 | D524 | `POST /items/{id}/survey-response`: 201 with the Item; 409 closed, answered or not published; 422 username or invalid. Not optimistic | yes → ADR-089 |
-| D525 | `decks.surveys_public` (communal only, owner-only); `itemRevealedWhere(null)` gets the deck `EXISTS`; counts-only `PublicItem.survey`; purge on response; up to 5 min of public-page staleness at the deadline is accepted | no |
+| D525 | `decks.surveys_public` (communal only, owner-only); `itemRevealedWhere(null)` gets the deck `EXISTS`, and `shareMode()` the same rule; counts-only `PublicItem.survey`; purge on response; up to 5 min of public-page staleness at the deadline is accepted | no |
 | D526 | `item_search_text` survey arm = answers; `payloadText` lists answers; responses are never indexed | no |
 | D527 | Activity-log groups `answers`, `choices`, `anonymous`, `deadline`, `results`, `visitors`. Responses aren't logged. The deck flag is a decision event only | no |
 | D528 | Web: picker gate (kind + role) copying the Media tile, lazy `SurveyFields`/`SurveyCard`, invalidation at the deadline, inert in preview | no |
@@ -204,6 +204,7 @@ apps/api/src/
 ├── services/item-dtos.ts, lib/mappers.ts  # surveyStates → Item.survey
 ├── services/decks.service.ts, lib/mappers.ts  # surveysPublic (owner, communal) + deck.survey_visitors
 ├── access/visibility.ts               # itemRevealedWhere(null) survey clause
+├── share/mode.ts, share/share.service.ts  # shareMode survey rule (deck kind, surveysPublic, showToVisitors)
 ├── services/public-dtos.ts, public-deck.service.ts  # PublicItem.survey (counts only)
 ├── public/render-item.ts, public/styles.ts  # survey case
 ├── events/diff-fields.ts              # SURVEY_FIELD_GROUPS
@@ -248,6 +249,7 @@ README.md env table, infra Compose x-api-env, CHANGELOG.md
 | Invariant / rule | Enforced in | Test (file, tier) |
 |------------------|-------------|-------------------|
 | FR-001 shared and communal only; question required | service | `surveys.int.test.ts` (int) |
+| FR-006, SC-003 every rule enforced by the server, whatever the client | service + DB CHECKs | `surveys.int.test.ts` (int, every rule through the API with no web) |
 | FR-002 2–10 answers, 1–100, unique ignoring case | Zod + service limits + DB CHECK | `surveys/schema.test.ts` (unit); `surveys.int.test.ts` (int) |
 | FR-003 single/multi, Other 1–200 | Zod; response CHECK | `surveys/schema.test.ts` (unit); `surveys.int.test.ts` (int) |
 | FR-004 deadline XOR No deadline once published; future, ≤ 1 year; checked when changed | service + `items_survey_deadline_chk` | `surveys.int.test.ts` (int, incl. a direct SQL publish refused by the CHECK) |
@@ -268,12 +270,17 @@ README.md env table, infra Compose x-api-env, CHANGELOG.md
 | FR-020a/b named notice; usernames only; no-username refused | service, `resultsDetail`, `SurveyCard` | `surveys.int.test.ts` (int); `SurveyCard.test.tsx` (unit); `surveys.spec.ts` (full) |
 | FR-021 no results before visible on any surface (DTO, list, search, public) | `statesFor`, detail route 403, public shape | `surveys.int.test.ts`, `surveys-public.int.test.ts` (int) |
 | FR-022 deck flag: communal only, owner only | service + `decks_surveys_public_chk` | `surveys-public.int.test.ts` (int) |
-| FR-023/024 visitor visibility on list, permalink, public API, search, sitemap, counts | `itemRevealedWhere(null)` | `surveys-public.int.test.ts` (int, one case per caller, incl. a public shared deck) |
+| FR-023/024, SC-006 visitor visibility on list, permalink, public API, search, sitemap, counts and `/s/` previews | `itemRevealedWhere(null)`, `shareMode()` | `surveys-public.int.test.ts` (int, one case per caller, incl. a public shared deck); `mode.test.ts` (unit) |
 | FR-025 visitor shape: counts only, no Other texts or usernames, no answering | `toPublicItem`, `render-item.ts` | `public-dtos.test.ts` (unit); `surveys-public.int.test.ts` (int) |
 | D525 page purge after a response to a visitor-visible survey | `respond` → `purgeDeck` | `surveys-public.int.test.ts` (int) |
 | FR-026/027 answers searchable; responses never in search, Ask or the log | `item_search_text`, `payloadText` | `surveys.int.test.ts` (int); `payload-text.test.ts` (unit) |
 | FR-028–031 ingestion gate, fallback, deadline drop, hold, dedup | `extract-validate`, `auto-publish`, `dedup-verdict`, `assertPublishable` | `extract-validate.test.ts`, `dedup-verdict.test.ts`, `auto-publish.test.ts` (unit); `ingest-surveys.int.test.ts` (int) |
 | FR-033 activity log names survey groups; responses absent | `diffFields` | `diff-fields.test.ts` (unit); `surveys.int.test.ts` (int) |
+| FR-032 bulk import unchanged | `importCardTypes` is its own list (text, link, media), not `itemTypes` | none needed: no code changes |
+| FR-035 limits are env-tunable with defaults | `env.ts` `cappedInt`/`positiveInt` | `env.test.ts` (unit); `surveys.int.test.ts` (int, one lowered limit) |
+| SC-004 / SC-005 no early results; no identity on anonymous surveys | FR-017–021 rows | covered by those rows |
+| SC-007 the reason is reachable by mouse, touch, keyboard and screen reader | `TypeTiles` | `TypeTiles.test.tsx` (unit, `aria-describedby`); `surveys.spec.ts` (full) |
+| SC-001 / SC-002 create in under a minute; answer in 2 taps | web | quickstart manual 1 and 3 (time and tap budgets aren't automated) |
 | Prune removes responses; undelete keeps them | FK cascade | `surveys.int.test.ts` (int) |
 | Down file refuses while surveys exist; round trip | migration | `migrations.int.test.ts` (int) |
 | Maintainer creates a survey → reader answers | web + API | `e2e/tests/smoke/editor.spec.ts` (smoke) |
@@ -294,6 +301,7 @@ README.md env table, infra Compose x-api-env, CHANGELOG.md
 | Survey proposal held from auto-publish | `ingest_jobs.auto_publish` (audit) + the existing auto-publish log | `held_survey` | jobId, itemId, userId | info | aggregate | none (expected) | `auto-publish.test.ts`, `ingest-surveys.int.test.ts` |
 | Publishing a proposal refused for its deadline | `survey.write` log | `refused` · `deadline_required`, `deadline_past` | requestId, itemId, actorId | info | aggregate | none | `surveys.int.test.ts` |
 | Survey proposal flagged as a duplicate | `ingest_jobs.dedup` (existing) | `possible_duplicate` (survey key) | jobId, itemId, matchId | info | instance | none | `ingest-surveys.int.test.ts` |
+| Results detail refused while hidden | 403 `survey-results-hidden`, no event: the web asks only when results show, so a refusal means a stale or hand-made request and decides nothing about the person | — | — | — | — | — | `surveys.int.test.ts` |
 | Results open at the deadline | none: a time rule computed at read, not a decision (spec FR-034) | — | — | — | — | — | `survey-rules.test.ts` |
 
 No event carries a choice, an Other text or a username.
@@ -314,24 +322,27 @@ No event carries a choice, an Other text or a username.
 The work ships as small PRs, one per stream. Each leaves main deployable.
 
 1. **PR 1 (backend type)**:
-   - the migration;
-   - the shared schema and rules;
-   - `survey.manage`;
+   - the whole migration `0032` (including `surveys_public` and the `held_survey` CHECK);
+   - the shared schema and rules, and `survey.manage`;
    - `checkPayload` and the locks;
    - responses, the results routes and DTO state;
    - search, Ask and activity-log groups;
-   - the publish check.
+   - the publish check;
+   - the visitor rule in `itemRevealedWhere(null)` and `shareMode()`, with its per-caller int tests.
+     `surveys_public` defaults to false, so surveys stay off every public surface from the first
+     deploy;
+   - the minimal web entries that the `itemTypes`-keyed maps and exhaustive switches need to
+     typecheck, including `render-item.ts`. Survey stays out of `CREATABLE_TYPES`.
 
-   It is API only. Smoke can't create a survey yet, so the smoke spec ships in PR 2.
+   Smoke can't create a survey through the UI yet, so the smoke spec ships in PR 2.
 2. **PR 2 (web)**:
    - the picker gate, `SurveyFields`, `SurveyCard`, answering and reveal;
    - the smoke spec;
    - the full-spec parts for the editor, results and named surveys.
-3. **PR 3 (visitors)**:
-   - the deck flag (API + switch);
-   - the visitor predicate;
-   - the public DTO and HTML;
-   - purge;
+3. **PR 3 (visitors on)**:
+   - the `surveysPublic` PATCH and the deck switch;
+   - `PublicItem.survey` and the public HTML;
+   - the purge on response;
    - the full-spec visitor journey.
 4. **PR 4 (ingestion)**:
    - `propose_card` survey, validation, fallback, dedup and `held_survey`;

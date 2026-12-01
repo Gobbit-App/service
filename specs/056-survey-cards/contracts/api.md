@@ -110,6 +110,8 @@ The following read through `itemRevealedWhere(null)` (D525):
 - the sitemap;
 - `/p/{slug}…`.
 
+`/s/{itemId}` share previews and OG images apply the same rule through `shareMode()`.
+
 A survey appears only when the deck is communal, `surveysPublic` is on and the survey has
 `showToVisitors`, in addition to the existing public rules. Otherwise it is absent from all of them,
 with no placeholder.

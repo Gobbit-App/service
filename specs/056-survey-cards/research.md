@@ -58,7 +58,6 @@ a mapping in every reader.
 
 - `id`;
 - `item_id` → `items`, ON DELETE CASCADE;
-- `deck_id` → `decks`, ON DELETE CASCADE;
 - `user_id` → `users`, ON DELETE SET NULL;
 - `choices smallint[]`;
 - `other text`;
@@ -298,6 +297,10 @@ editor route, and its permission is `item.update`.
 
   It covers the public list, `isVisibleTo` (permalinks and the public API), public search,
   sitemap and category counts. All five callers get an int test.
+- **Share previews**: `/s/{itemId}` and the OG image path don't read through that predicate. They
+  use `shareMode()` (`share/mode.ts`), which keeps reminders out by type. `ShareSubject` gains
+  `deckKind`, `surveysPublic` and the survey's `showToVisitors`, and `shareMode()` applies the same
+  rule, so a survey that visitors can't see gets the private preview. This gets an int test as a sixth caller.
 - **Counts-only public shape**: `toPublicItem` gets `survey: { open, deadline, results }`, where
   `results` is `{ counts, other, total }` only when results are visible to every member
   (`surveyResultsVisible` with `canManage = false`). It never carries Other texts, usernames or
@@ -464,6 +467,7 @@ The defaults live in `@gobbit/shared/surveys` constants. The DB CHECKs use the c
 | Notifications, a non-respondents list, exports | Out of scope in the spec |
 | A new chart component | Bars reuse the progress track pattern, and the numbers are text (D528) |
 | Bulk import support | Out of scope (FR-032) |
+| `survey_responses.deck_id` | Every read keys on the item, and the purge takes the deck from the item row it already locks |
 
 **Kept but questioned**: `survey.manage` instead of reusing `item.publish` (D520), and
 `GET /items/{id}/survey-results` instead of results in the DTO (D523). Both keep the privacy rules

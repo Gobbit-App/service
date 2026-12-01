@@ -62,7 +62,6 @@ holds. A proposal may have neither (FR-029).
 |--------|------|-------|
 | `id` | uuid PK | `gen_random_uuid()` |
 | `item_id` | uuid NOT NULL | FK `items` ON DELETE CASCADE (prune removes responses with the card) |
-| `deck_id` | uuid NOT NULL | FK `decks` ON DELETE CASCADE |
 | `user_id` | uuid NULL | FK `users` ON DELETE SET NULL. Not a membership, so rejoining can't answer again |
 | `choices` | smallint[] NOT NULL | answer indexes, sorted and distinct (service); `'{}'` when the response is Other only |
 | `other` | text NULL | trimmed plain text |
@@ -117,6 +116,9 @@ Responses are never in it.
 items.type::text <> 'survey' OR (items.payload->>'showToVisitors' = 'true' AND EXISTS (
   SELECT 1 FROM decks d WHERE d.id = items.deck_id AND d.kind = 'communal' AND d.surveys_public))
 ```
+
+`shareMode()` (`apps/api/src/share/mode.ts`, used by `/s/{itemId}` and OG images) applies the same
+rule from `ShareSubject` fields: `deckKind`, `surveysPublic` and `showToVisitors`.
 
 ## State and lifecycle
 
