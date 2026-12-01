@@ -130,26 +130,61 @@ export function createDecksService({
       });
     },
 
-    async update(user: CurrentUser, idOrSlug: string, patch: DeckPatch): Promise<Deck> {
+    async update(
+      user: CurrentUser,
+      idOrSlug: string,
+      patch: DeckPatch,
+      ctx?: { requestId: string },
+    ): Promise<Deck> {
       const deck = await resolveDeck(decks, idOrSlug, user);
       const role = await authorize(user, deck, 'deck.update', memberships);
+      const base = { userId: user.id, deckId: deck.id, role };
+      const refuse = (reason: 'not_owner' | 'personal_deck') => {
+        if (ctx) {
+          decisions.record('deck.update', { outcome: 'refused', reason, ...base, ...ctx });
+        }
+      };
       // Phase 3B: the personal deck's address and visibility are fixed; its name can change.
-      if (deck.isDefault && (patch.slug !== undefined || patch.isPublic !== undefined)) {
+      if (
+        (deck.isDefault && (patch.slug !== undefined || patch.isPublic !== undefined)) ||
+        (deck.kind === 'personal' && patch.language !== undefined)
+      ) {
+        refuse('personal_deck');
         throw conflict(
-          "The personal deck's address and visibility can't be changed",
+          deck.isDefault && patch.language === undefined
+            ? "The personal deck's address and visibility can't be changed"
+            : "The personal deck's address, visibility and language can't be changed",
           PERSONAL_DECK_PROBLEM,
         );
       }
       // D176: making a deck public (or private again) is an owner decision.
       if (patch.isPublic !== undefined && role !== 'owner') {
+        refuse('not_owner');
         throw ownerRequired();
       }
       // D192: publishing shares directly is an owner decision too (the personal deck included).
       if (patch.autoPublishShares !== undefined && role !== 'owner') {
+        refuse('not_owner');
         throw ownerRequired('Only a deck owner can change whether shares publish directly');
+      }
+      if (patch.language !== undefined && role !== 'owner') {
+        refuse('not_owner');
+        throw ownerRequired('Only a deck owner can change the deck language');
       }
       const updated = await decks.update(deck.id, patch);
       purgeDeck(deck.id);
+      const changes = (Object.keys(patch) as (keyof DeckPatch)[]).filter(
+        (k) => patch[k] !== deck[k],
+      );
+      if (ctx && changes.length > 0) {
+        decisions.record('deck.update', {
+          outcome: 'updated',
+          changes,
+          ...(changes.includes('language') && { language: patch.language }),
+          ...base,
+          ...ctx,
+        });
+      }
       return toDeckDto(updated, role);
     },
 

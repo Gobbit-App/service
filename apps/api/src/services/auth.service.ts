@@ -4,6 +4,7 @@ import {
   type SessionKind,
 } from '@gobbit/shared';
 import type { RegistrationMode } from '@gobbit/shared/auth';
+import type { Language } from '@gobbit/shared/i18n';
 import type { DeckInviteLinkRow, MagicLinkRow, SessionRow } from '@gobbit/db';
 import type { AcceptUser, InviteAcceptResult } from '../repositories/invite-links.repo';
 import type { Env } from '../env';
@@ -94,7 +95,7 @@ export function createAuthService(deps: {
   waitlist: Pick<WaitlistService, 'join'>;
   /** 052: tells whether an invite token still waits (D472). */
   invites: {
-    findWaiting(token: string): Promise<{ id: string } | null>;
+    findWaiting(token: string): Promise<{ id: string; language: Language } | null>;
     recordJoin(
       r: { result: string; link: { id: string; deckId: string } | null },
       ctx: { userId: string; requestId: string; via: 'sign_in' },
@@ -355,9 +356,10 @@ export function createAuthService(deps: {
       }
 
       const existing = await deps.usersService.findExisting(email);
+      // D496: the mail follows the invite deck's language, for existing accounts too.
+      const found = input.invite ? await deps.invites.findWaiting(input.invite) : null;
       // D472: an existing account lands on the join page; an unknown one carries the waiting link.
-      const waiting =
-        input.invite && !existing ? await deps.invites.findWaiting(input.invite) : null;
+      const waiting = existing ? null : found;
       if (!existing && !waiting && mode === 'waitlist') {
         // The magic-link limits above already bound this path (D222).
         await deps.waitlist.join({
@@ -389,7 +391,12 @@ export function createAuthService(deps: {
       const link = `${env.API_URL}/auth/callback?token=${encodeURIComponent(token)}`;
       await mailer.send({
         to: email,
-        ...signInEmail({ link, email, ttlMinutes: env.MAGIC_LINK_TTL_MINUTES }),
+        ...signInEmail({
+          link,
+          email,
+          ttlMinutes: env.MAGIC_LINK_TTL_MINUTES,
+          language: found?.language ?? 'en',
+        }),
       });
       decisions.record('auth.magic_link', {
         outcome: 'sent',

@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent, type ReactElement } from 'react';
 import type { Category, Deck } from '@gobbit/shared';
+import type { Language } from '@gobbit/shared/i18n';
 import { CopyButton } from '../settings/CopyButton';
 import { SettingsSection } from '../settings/SettingsSection';
 import { AdminError } from './AdminError';
@@ -46,65 +47,83 @@ export function DeckSection({
 
   return (
     <SettingsSection title="Deck">
-      <form className="card-editor admin-form" onSubmit={handleRename}>
-        <label htmlFor={`${baseId}-name`}>Name</label>
-        <div className="admin-form__row">
-          <input
-            id={`${baseId}-name`}
-            value={name}
-            dir="auto"
-            disabled={!online}
-            onChange={(event) => setName(event.currentTarget.value)}
-          />
-          <Button
-            type="submit"
-            icon="check"
-            label="Save"
-            disabled={!online || update.isPending || !trimmed || trimmed === deck.name}
-          />
-        </div>
-      </form>
-
-      {deck.isDefault ? (
-        <p className="muted">Your personal deck is always private.</p>
-      ) : (
-        <div className="admin-public">
-          <label className="admin-public__switch">
+      <div className="deck-section__fields">
+        <form className="card-editor admin-form" onSubmit={handleRename}>
+          <label htmlFor={`${baseId}-name`}>Name</label>
+          <div className="admin-form__row">
             <input
-              type="checkbox"
-              role="switch"
-              checked={deck.isPublic}
-              disabled={!isOwner || !online || update.isPending || confirming}
+              id={`${baseId}-name`}
+              value={name}
+              dir="auto"
+              disabled={!online}
+              onChange={(event) => setName(event.currentTarget.value)}
+            />
+            <Button
+              type="submit"
+              icon="check"
+              label="Save"
+              disabled={!online || update.isPending || !trimmed || trimmed === deck.name}
+            />
+          </div>
+        </form>
+
+        {deck.isDefault ? (
+          <p className="muted">Your personal deck is always private.</p>
+        ) : (
+          <div className="admin-public">
+            <label className="admin-public__switch">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={deck.isPublic}
+                disabled={!isOwner || !online || update.isPending || confirming}
+                onChange={(event) =>
+                  event.currentTarget.checked ? setConfirming(true) : setPublic(false)
+                }
+              />
+              Public
+            </label>
+            {deck.isPublic && (
+              <p className="admin-public__url">
+                <code>{publicUrl}</code>
+                <CopyButton value={publicUrl} label="Copy public address" />
+              </p>
+            )}
+            {confirming && (
+              <PublicSwitchDialog
+                categories={categories}
+                publicUrl={publicUrl}
+                pending={update.isPending}
+                onConfirm={() => setPublic(true)}
+                onCancel={() => setConfirming(false)}
+              />
+            )}
+          </div>
+        )}
+        {isOwner && deck.kind !== 'personal' && (
+          <div className="field">
+            <label htmlFor={`${baseId}-language`}>Language</label>
+            <select
+              id={`${baseId}-language`}
+              value={deck.language}
+              disabled={!online || update.isPending}
               onChange={(event) =>
-                event.currentTarget.checked ? setConfirming(true) : setPublic(false)
+                update.mutate({ language: event.currentTarget.value as Language })
               }
-            />
-            Public
-          </label>
-          {deck.isPublic && (
-            <p className="admin-public__url">
-              <code>{publicUrl}</code>
-              <CopyButton value={publicUrl} label="Copy public address" />
-            </p>
-          )}
-          {confirming && (
-            <PublicSwitchDialog
-              categories={categories}
-              publicUrl={publicUrl}
-              pending={update.isPending}
-              onConfirm={() => setPublic(true)}
-              onCancel={() => setConfirming(false)}
-            />
-          )}
-        </div>
-      )}
-      <AutoPublishSwitch
-        checked={deck.autoPublishShares}
-        disabled={!isOwner || !online || update.isPending}
-        onChange={(autoPublishShares) => update.mutate({ autoPublishShares })}
-      />
-      {!isOwner && <p className="muted">Only co-owners can change these settings.</p>}
-      <AdminError error={update.error} />
+            >
+              <option value="en">English</option>
+              <option value="he">עברית</option>
+            </select>
+          </div>
+        )}
+        <AutoPublishSwitch
+          checked={deck.autoPublishShares}
+          disabled={!isOwner || !online || update.isPending}
+          onChange={(autoPublishShares) => update.mutate({ autoPublishShares })}
+        />
+        {!isOwner && <p className="muted">Only co-owners can change these settings.</p>}
+        <AdminError error={update.error} />
+      </div>
     </SettingsSection>
   );
 }

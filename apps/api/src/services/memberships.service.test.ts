@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { HttpError } from '../errors/http-errors';
+import { ROLE_COPY } from '@gobbit/shared/authz';
 import { createMembershipsService } from './memberships.service';
 
 const NOW = new Date('2026-01-10T12:00:00.000Z');
@@ -269,6 +270,28 @@ describe('createMembershipsService', () => {
       expect(mailer.send.mock.calls[0][0].subject).toBe(
         'Olga invited you to Family Deck on Gobbit',
       );
+    });
+
+    it('mails a Hebrew deck in Hebrew, naming the role by its Hebrew label (D497)', async () => {
+      decks.findById.mockResolvedValue({ ...deck, language: 'he' });
+      memberships.create.mockResolvedValue(membershipRow({ role: 'editor' }));
+      await service.invite(caller, UUID, input, CTX);
+      const mail = mailer.send.mock.calls[0][0];
+      expect(mail.text).toMatch(/\p{Script=Hebrew}/u);
+      expect(mail.text).toContain(ROLE_COPY.he.labels.editor.label);
+      expect(mail.text).not.toContain('"editor"');
+      expect(mail.html).toContain('lang="he"');
+      expect(mail.html).toContain('dir="rtl"');
+    });
+
+    it('keeps the English mail byte-identical for an English deck (FR-009)', async () => {
+      decks.findById.mockResolvedValue({ ...deck, language: 'en' });
+      memberships.create.mockResolvedValue(membershipRow({ role: 'editor' }));
+      await service.invite(caller, UUID, input, CTX);
+      const mail = mailer.send.mock.calls[0][0];
+      expect(mail.subject).toBe('Olga invited you to Family Deck on Gobbit');
+      expect(mail.text).toContain('with the role "editor".');
+      expect(mail.html).toContain('<strong>editor</strong>');
     });
 
     it('invites by username: mail goes to the member, the DTO carries no new email field', async () => {

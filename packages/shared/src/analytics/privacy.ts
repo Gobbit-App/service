@@ -1,3 +1,5 @@
+import type { Language } from '../i18n';
+
 /**
  * 035 / D266: every analytics string in one place, shared by the API-rendered pages and the app.
  * Says what is measured, with which id, what never is and where
@@ -42,3 +44,37 @@ export const ANALYTICS_SETTINGS = {
   failed: 'Couldn’t save your choice. Try again.',
   unconfigured: 'This server doesn’t measure usage.',
 } as const;
+
+type Strings<T> = { -readonly [K in keyof T]: string };
+
+/** 054 / D493: the consent banner per language; the Hebrew choices carry equal weight like the English ones. */
+export const ANALYTICS_BANNER_COPY: Record<Language, Strings<typeof ANALYTICS_BANNER>> = {
+  en: ANALYTICS_BANNER,
+  he: {
+    label: 'בחירה לגבי ניתוח שימוש',
+    title: 'עזרו לנו לשפר את Gobbit?',
+    text: 'נשמח לספור את הביקורים שלכם בדפים. בלי עוגיות, בלי פרסומות, ולעולם לא נמכור מידע.',
+    allow: 'אישור',
+    decline: 'לא, תודה',
+    reopen: 'ניתוח שימוש',
+    currentAllowed: 'אישרתם זאת ב-{date}.',
+    currentDeclined: 'סירבתם ב-{date}.',
+  },
+};
+
+/** 054 / D493: the in-app consent question per language, with its "Saving…" status. */
+export const ANALYTICS_PROMPT_COPY: Record<
+  Language,
+  Strings<typeof ANALYTICS_PROMPT> & { saving: string }
+> = {
+  en: { ...ANALYTICS_PROMPT, saving: 'Saving…' },
+  he: {
+    label: 'ניתוח שימוש',
+    title: 'עזרו לנו לשפר את Gobbit?',
+    text: 'נשמח לספור את המסכים שאתם פותחים ואת הכרטיסים שאתם מוסיפים, עורכים, משתפים או מוחקים, בקישור לחשבון שלכם. לעולם לא את התוכן, החיפושים או כתובת הדוא״ל. אפשר לשנות זאת בכל עת בהגדרות ← פרטיות.',
+    allow: 'אישור',
+    decline: 'לא, תודה',
+    failed: 'לא הצלחנו לשמור את הבחירה. נסו שוב.',
+    saving: 'שומרים…',
+  },
+};

@@ -4,6 +4,9 @@ import { categorySchema } from './category';
 import { memberSummarySchema } from './profile';
 import { deckKinds, memberRoles } from '../enums';
 import { RESERVED_DECK_SLUG } from '../decks';
+import { LANGUAGES } from '../i18n';
+
+export const deckLanguageSchema = z.enum(LANGUAGES);
 
 /** A user-chosen deck slug; `me` is reserved for the personal deck (Phase 3B). */
 const deckSlugSchema = slugSchema.refine((slug) => slug !== RESERVED_DECK_SLUG, {
@@ -20,6 +23,7 @@ export const deckSchema = z.object({
   isDefault: z.boolean(),
   /** D192: publishers' shares skip review when they pass the reviewer's checks. */
   autoPublishShares: z.boolean(),
+  language: deckLanguageSchema,
   ownerAccountId: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -55,6 +59,7 @@ export const deckPatchSchema = z
     isPublic: z.boolean().optional(),
     /** D192: owners only. */
     autoPublishShares: z.boolean().optional(),
+    language: deckLanguageSchema.optional(),
   })
   .strict()
   .refine((v) => Object.keys(v).length > 0, 'At least one field is required');

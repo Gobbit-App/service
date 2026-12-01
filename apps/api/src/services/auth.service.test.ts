@@ -15,6 +15,12 @@ import { createLogHash } from '../lib/log-hash';
 import { AUTH_DECISION_LEVELS, type AuthDecisions } from './auth.events';
 import { classifyMagicLinkFailure, createAuthService, MagicLinkFailure } from './auth.service';
 import { RegistrationClosed } from './users.service';
+import { signInEmail } from '../mail/templates';
+
+vi.mock('../mail/templates', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../mail/templates')>();
+  return { ...actual, signInEmail: vi.fn(actual.signInEmail) };
+});
 
 const NOW = new Date('2026-01-10T12:00:00.000Z');
 const user = { id: 'u1', accountId: 'a1', email: 'a@b.co', displayName: 'a' };
@@ -426,7 +432,7 @@ describe('createAuthService', () => {
     it('sends an existing account a plain link whose next is the join page', async () => {
       await service.requestMagicLink(request);
 
-      expect(invites.findWaiting).not.toHaveBeenCalled();
+      expect(invites.findWaiting).toHaveBeenCalledWith('tok-secret');
       const created = magicLinks.create.mock.calls[0][0];
       expect(created.next).toBe('/join?t=tok-secret');
       expect(created.inviteLinkId).toBeUndefined();
@@ -488,6 +494,37 @@ describe('createAuthService', () => {
       expect(
         expectDecision(capture.lines, 'auth.magic_link', { outcome: 'sent' }).via,
       ).toBeUndefined();
+    });
+  });
+
+  describe('sign-in mail language (054, D496)', () => {
+    const request = { email: 'a@b.co', ip: '1.2.3.4', requestId: 'req-1', invite: 'tok-secret' };
+    const languageSent = () => vi.mocked(signInEmail).mock.calls.at(-1)?.[0] as any;
+
+    it('uses the invite deck language for an existing account', async () => {
+      invites.findWaiting.mockResolvedValue({ id: 'link-1', language: 'he' });
+      await service.requestMagicLink(request);
+      expect(languageSent().language).toBe('he');
+      expect(magicLinks.create.mock.calls[0][0].next).toBe('/join?t=tok-secret');
+    });
+
+    it('uses the invite deck language for a new account', async () => {
+      usersService.findExisting.mockResolvedValue(null);
+      invites.findWaiting.mockResolvedValue({ id: 'link-1', language: 'he' });
+      await service.requestMagicLink(request);
+      expect(languageSent().language).toBe('he');
+    });
+
+    it('falls back to en for a stopped or unknown token', async () => {
+      invites.findWaiting.mockResolvedValue(null);
+      await service.requestMagicLink(request);
+      expect(languageSent().language).toBe('en');
+    });
+
+    it('falls back to en without a token', async () => {
+      await service.requestMagicLink({ ...request, invite: undefined });
+      expect(invites.findWaiting).not.toHaveBeenCalled();
+      expect(languageSent().language).toBe('en');
     });
   });
 

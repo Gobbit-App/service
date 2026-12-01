@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, type ReactElement, type SyntheticEvent } from 'react';
 import { useRouterState } from '@tanstack/react-router';
-import { ANALYTICS_PROMPT, type AnalyticsConsentChoice } from '@gobbit/shared/analytics';
+import { ANALYTICS_PROMPT_COPY, type AnalyticsConsentChoice } from '@gobbit/shared/analytics';
+import { frameOf, type Language } from '@gobbit/shared/i18n';
 import { useSetAnalyticsConsent } from '../api/analytics-consent';
 import { useOnline } from '../api/offline';
+import { useDeckLanguage } from '../i18n/use-deck-language';
 import { configQuery, meQuery } from '../api/queries';
 import { Button } from '../ui/buttons/Button';
 import { promptAllowedOn } from './prompt-routes';
@@ -19,8 +21,10 @@ export function ConsentPrompt(): ReactElement | null {
   const me = useQuery({ ...meQuery(), enabled: false });
   const routeId = useRouterState({ select: (s) => s.matches.at(-1)?.routeId });
   const online = useOnline();
+  const { language, pending } = useDeckLanguage();
 
   if (
+    pending ||
     !online ||
     !config.data?.analytics ||
     me.data?.analyticsConsent?.value !== 'unanswered' ||
@@ -28,11 +32,13 @@ export function ConsentPrompt(): ReactElement | null {
   ) {
     return null;
   }
-  return <ConsentDialog />;
+  return <ConsentDialog language={language} />;
 }
 
 /** D281: the native modal (page behind inert); Escape never skips it; both answers look alike. */
-function ConsentDialog(): ReactElement {
+function ConsentDialog({ language }: { language: Language }): ReactElement {
+  const copy = ANALYTICS_PROMPT_COPY[language];
+  const { lang, dir } = frameOf(language);
   const ref = useRef<HTMLDialogElement>(null);
   const save = useSetAnalyticsConsent();
   const titleId = useId();
@@ -51,35 +57,36 @@ function ConsentDialog(): ReactElement {
 
   const onCancel = (event: SyntheticEvent<HTMLDialogElement>) => event.preventDefault();
   const answer = (value: AnalyticsConsentChoice) => save.mutate({ value, source: 'prompt' });
-  const saving = save.isPending ? 'Saving…' : null;
+  const saving = save.isPending ? copy.saving : null;
 
   return (
     <dialog
       ref={ref}
       className="consent-prompt"
+      lang={lang}
+      dir={dir}
       aria-labelledby={titleId}
       aria-describedby={textId}
       onCancel={onCancel}
     >
-      <h2 id={titleId}>{ANALYTICS_PROMPT.title}</h2>
-      <p id={textId}>{ANALYTICS_PROMPT.text}</p>
+      <h2 id={titleId}>{copy.title}</h2>
+      <p id={textId}>{copy.text}</p>
       {save.isError && (
         <p className="form-error" role="alert">
-          {ANALYTICS_PROMPT.failed}
+          {copy.failed}
         </p>
       )}
       <div className="consent-prompt__actions">
         <Button
           icon="check"
-          label={ANALYTICS_PROMPT.allow}
-          variant="ghost"
+          label={copy.allow}
           disabledReason={saving}
           onClick={() => answer('allowed')}
         />
         <Button
           icon="close"
-          label={ANALYTICS_PROMPT.decline}
-          variant="ghost"
+          label={copy.decline}
+          variant="link"
           disabledReason={saving}
           onClick={() => answer('declined')}
         />

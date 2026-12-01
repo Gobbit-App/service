@@ -129,7 +129,13 @@ export function createDecksRepo(db: DbExecutor) {
 
     async update(
       id: string,
-      patch: { name?: string; slug?: string; isPublic?: boolean; autoPublishShares?: boolean },
+      patch: {
+        name?: string;
+        slug?: string;
+        isPublic?: boolean;
+        autoPublishShares?: boolean;
+        language?: 'en' | 'he';
+      },
     ): Promise<DeckRow> {
       const [row] = await db.update(decks).set(patch).where(eq(decks.id, id)).returning();
       if (!row) {

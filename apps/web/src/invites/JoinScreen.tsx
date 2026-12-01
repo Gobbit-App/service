@@ -1,7 +1,8 @@
-import { useState, type ReactElement } from 'react';
+import { Fragment, useState, type ReactElement, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { InvitePreview } from '@gobbit/shared';
-import { ROLE_LABELS } from '@gobbit/shared/authz';
+import { ROLE_COPY } from '@gobbit/shared/authz';
+import { frameOf, type Language } from '@gobbit/shared/i18n';
 import { isApiError } from '../api/api-error';
 import { api, unwrap } from '../api/client';
 import { meQuery } from '../api/queries';
@@ -10,6 +11,8 @@ import { Button } from '../ui/buttons/Button';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
 import { useNavigateHref } from '../ui/NavLink';
 import { SignInForm } from '../ui/SignInForm';
+import { SIGN_IN_COPY } from '../ui/sign-in-copy';
+import { JOIN_COPY } from './join-copy';
 
 const GONE_COPY = {
   used: 'This invite has already been used.',
@@ -17,6 +20,13 @@ const GONE_COPY = {
   expired: 'This invite has expired.',
   invalid: 'This invite is no longer valid.',
 } as const;
+
+/** Fills `{key}` markers in a copy sentence; names go in `<bdi>` in Hebrew so they keep their own direction (D498). */
+function fill(template: string, parts: Record<string, ReactNode>): ReactNode[] {
+  return template
+    .split(/(\{\w+\})/)
+    .map((piece, i) => <Fragment key={i}>{parts[piece.slice(1, -1)] ?? piece}</Fragment>);
+}
 
 /** D470/D471: what an invite link offers; signed out, Join reveals the sign-in form. */
 export function JoinScreen({ token }: { token: string }): ReactElement {
@@ -54,6 +64,12 @@ export function JoinScreen({ token }: { token: string }): ReactElement {
     await unwrap(api.POST('/auth/magic-link', { body: { email, ...(invite ? { invite } : {}) } }));
   };
 
+  const language: Language =
+    (preview.data && preview.data.state === 'waiting' ? preview.data.language : null) ?? 'en';
+  const copy = JOIN_COPY[language];
+  const he = language === 'he';
+  const name = (s?: string): ReactNode => (he ? <bdi>{s}</bdi> : s);
+
   let body: ReactElement;
   if (preview.isPending) {
     body = <p role="status">Loading…</p>;
@@ -62,8 +78,8 @@ export function JoinScreen({ token }: { token: string }): ReactElement {
   } else if (memberOf) {
     body = (
       <>
-        <h1>You're already in</h1>
-        <ButtonLink href={`/d/${memberOf}`} icon="forward" label="Open the deck" />
+        <h1>{copy.alreadyIn}</h1>
+        <ButtonLink href={`/d/${memberOf}`} icon="forward" label={copy.openDeck} />
       </>
     );
   } else if (preview.data.state !== 'waiting') {
@@ -75,37 +91,41 @@ export function JoinScreen({ token }: { token: string }): ReactElement {
     );
   } else {
     const { deckName, inviterName, role } = preview.data;
+    const roleLabel = role ? ROLE_COPY[language].labels[role].label : copy.aMember;
     const signedIn = me.isSuccess;
     body = (
       <>
-        <h1>{deckName}</h1>
-        <p>
-          {inviterName} invited you as {role ? ROLE_LABELS[role].label : 'a member'}.
-        </p>
-        {signedIn && <p className="lead">Signed in as {me.data.user.displayName}</p>}
+        <h1>{name(deckName)}</h1>
+        <p>{fill(copy.invitedAs, { inviter: name(inviterName), role: roleLabel })}</p>
+        {signedIn && (
+          <p className="lead">{fill(copy.signedInAs, { name: name(me.data.user.displayName) })}</p>
+        )}
         {accept.isError && !memberOf && (
           <p className="form-error" role="alert">
-            Couldn't join. Try again.
+            {copy.joinFailed}
           </p>
         )}
         {me.isPending ? null : signedIn ? (
           <Button
             icon="check"
-            label="Join"
+            label={copy.join}
             disabled={accept.isPending}
             onClick={() => accept.mutate()}
           />
         ) : askEmail ? (
-          <SignInForm onSubmit={requestLink} invite={token} />
+          <SignInForm onSubmit={requestLink} invite={token} copy={SIGN_IN_COPY[language]} />
         ) : (
-          <Button icon="check" label="Join" onClick={() => setAskEmail(true)} />
+          <Button icon="check" label={copy.join} onClick={() => setAskEmail(true)} />
         )}
       </>
     );
   }
 
   return (
-    <main className="page page--narrow">
+    <main
+      className="page page--narrow"
+      {...(he ? { lang: frameOf(language).lang, dir: frameOf(language).dir } : {})}
+    >
       <section className="error-state">{body}</section>
     </main>
   );

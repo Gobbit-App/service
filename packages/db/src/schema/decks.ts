@@ -17,6 +17,8 @@ export const decks = pgTable(
     isDefault: boolean().notNull().default(false), // personal-deck
     /** D192: publishers' shares skip review when they pass the reviewer's checks. */
     autoPublishShares: boolean().notNull().default(false),
+    /** D490: the deck's chrome language. */
+    language: text().notNull().default('en'),
     ...timestamps,
   },
   (t) => [
@@ -28,5 +30,7 @@ export const decks = pgTable(
       .where(sql`is_default AND deleted_at IS NULL`), // personal-deck
     check('decks_default_is_personal', sql`(NOT ${t.isDefault} OR ${t.kind} = 'personal')`), // personal-deck
     check('decks_slug_not_reserved', sql`${t.slug} <> 'me'`), // personal-deck
+    check('decks_language_known', sql`${t.language} IN ('en', 'he')`),
+    check('decks_personal_language', sql`(${t.kind} <> 'personal' OR ${t.language} = 'en')`),
   ],
 );

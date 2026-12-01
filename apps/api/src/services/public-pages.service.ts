@@ -4,6 +4,7 @@ import {
   PUBLIC_SEARCH_LIMIT_DEFAULT,
   SEARCH_Q_MAX,
 } from '@gobbit/shared';
+import type { Language } from '@gobbit/shared/i18n';
 import type { CurrentUser } from '../types';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { SitemapRepo } from '../repositories/sitemap.repo';
@@ -92,6 +93,7 @@ export function createPublicPagesService({
       mediaUrl: share.mediaUrl,
       siteImage: share.siteImageUrl,
       analytics,
+      language: deck.language as Language, // DB check allows only en/he
     };
   }
 
@@ -109,17 +111,18 @@ export function createPublicPagesService({
     const audience = await audienceOf(deck, req);
     if (audience === 'member') return redirect(302, appPath(target), PRIVATE_CACHE_CONTROL);
 
+    const language = deck.language as Language;
     const noindex = robotsFor(deck) === 'noindex';
     if (audience === 'member-public-view') {
       const html = await render(contextFor(deck, audience));
-      return html === null ? notFound() : htmlPage(html, PRIVATE_CACHE_CONTROL, noindex);
+      return html === null ? notFound(language) : htmlPage(html, PRIVATE_CACHE_CONTROL, noindex);
     }
 
     const cached = cache.get(deck.id, cacheKey);
     if (cached) return cached;
 
     const html = await render(contextFor(deck, audience));
-    if (html === null) return notFound();
+    if (html === null) return notFound(language);
     const page = htmlPage(html, PAGE_CACHE_CONTROL, noindex);
     cache.set(deck.id, cacheKey, { status: 200, html: page.html, headers: page.headers });
     return page;
@@ -146,7 +149,7 @@ export function createPublicPagesService({
     async deckPage(slug: string, req: PageRequest): Promise<PageResponse> {
       const deck = await publicDeckBySlug(slug);
       if (!deck) return notFound();
-      if (!validCursor(req.cursor)) return badRequest();
+      if (!validCursor(req.cursor)) return badRequest(deck.language as Language);
 
       const target: PageTarget = { kind: 'deck', slug: deck.slug };
       const key = pageCacheKey(publicPath(target), { cursor: req.cursor });
@@ -167,7 +170,7 @@ export function createPublicPagesService({
     ): Promise<PageResponse> {
       const deck = await publicDeckBySlug(slug);
       if (!deck) return notFound();
-      if (!validCursor(req.cursor)) return badRequest();
+      if (!validCursor(req.cursor)) return badRequest(deck.language as Language);
 
       const target: PageTarget = { kind: 'category', slug: deck.slug, category: categorySlug };
       const key = pageCacheKey(publicPath(target), { cursor: req.cursor });
@@ -212,7 +215,7 @@ export function createPublicPagesService({
       const deck = await publicDeckBySlug(slug);
       if (!deck) return notFound();
       const q = (req.q ?? '').trim();
-      if ([...q].length > SEARCH_Q_MAX) return badRequest();
+      if ([...q].length > SEARCH_Q_MAX) return badRequest(deck.language as Language);
 
       const audience = await audienceOf(deck, req);
       const target: PageTarget = { kind: 'search', slug: deck.slug, q };

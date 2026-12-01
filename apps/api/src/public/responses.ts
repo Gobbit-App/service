@@ -1,3 +1,4 @@
+import type { Language } from '@gobbit/shared/i18n';
 import { badRequestPage, notFoundPage } from './pages';
 
 /** D180: pages and permanent redirects; edits reach readers within five minutes. */
@@ -32,18 +33,18 @@ export function redirect(status: 301 | 302, location: string, cacheControl: stri
 }
 
 /** One answer for every "not public" reason (D174). */
-export function notFound(): PageResponse {
+export function notFound(language?: Language): PageResponse {
   return {
     status: 404,
-    html: notFoundPage(),
+    html: notFoundPage(language),
     headers: { 'Cache-Control': NOT_FOUND_CACHE_CONTROL, ...NOINDEX },
   };
 }
 
-export function badRequest(): PageResponse {
+export function badRequest(language?: Language): PageResponse {
   return {
     status: 400,
-    html: badRequestPage(),
+    html: badRequestPage(language),
     headers: { 'Cache-Control': 'no-store', ...NOINDEX },
   };
 }

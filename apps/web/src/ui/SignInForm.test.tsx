@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '../api/api-error';
 import { SignInForm } from './SignInForm';
+import { SIGN_IN_COPY } from './sign-in-copy';
 
 async function submit(email: string) {
   const user = userEvent.setup();
@@ -77,5 +78,39 @@ describe('SignInForm', () => {
     await user.click(await screen.findByRole('button', { name: 'Use a different email' }));
 
     expect(screen.getByLabelText('Email')).toHaveValue('');
+  });
+
+  describe('copy prop (054, D498)', () => {
+    const HEBREW = /[א-ת]/;
+    const hebrew = async () => SIGN_IN_COPY.he;
+
+    it('shows the check-your-mail message in Hebrew with the address', async () => {
+      render(<SignInForm onSubmit={async () => {}} copy={await hebrew()} />);
+
+      const user = userEvent.setup();
+      await user.type(screen.getByRole('textbox'), 'ada@example.com');
+      await user.click(screen.getByRole('button', { name: HEBREW }));
+
+      const status = await screen.findByRole('status');
+      expect(status).toHaveTextContent(HEBREW);
+      expect(status).toHaveTextContent('ada@example.com');
+      expect(status).not.toHaveTextContent('Check your inbox');
+    });
+
+    it('shows Hebrew errors for 429 and for other failures', async () => {
+      for (const error of [new ApiError(429, null), new TypeError('offline')]) {
+        const { unmount } = render(
+          <SignInForm onSubmit={() => Promise.reject(error)} copy={await hebrew()} />,
+        );
+        const user = userEvent.setup();
+        await user.type(screen.getByRole('textbox'), 'ada@example.com');
+        await user.click(screen.getByRole('button', { name: HEBREW }));
+
+        const alert = await screen.findByRole('alert');
+        expect(alert).toHaveTextContent(HEBREW);
+        expect(alert).not.toHaveTextContent(/Too many requests|Couldn't send/);
+        unmount();
+      }
+    });
   });
 });

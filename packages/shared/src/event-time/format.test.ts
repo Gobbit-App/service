@@ -81,3 +81,40 @@ describe('zoneCity', () => {
     expect(zoneCity('UTC')).toBe('UTC');
   });
 });
+
+describe('locale option', () => {
+  it('formats in the given locale and passes the zone suffix through', () => {
+    const he = formatEventWhen(timed, 'UTC', { locale: 'he-IL', zoneSuffix: (c) => `שעון ${c}` });
+    expect(he.date).not.toBe(formatEventWhen(timed, 'UTC').date);
+    expect(he.zoneNote).toContain('שעון Jerusalem');
+    expect(formatEventWhen(timed, 'UTC', { locale: 'en-GB' })).toEqual(
+      formatEventWhen(timed, 'UTC'),
+    );
+  });
+});
+
+describe('he-IL', () => {
+  const he = { locale: 'he-IL', now };
+  const range = (startsAt: string, endsAt: string) =>
+    formatEventWhen({ startsAt, endsAt, allDay: true, timeZone: TZ }, 'UTC', he).range;
+
+  it('shortens a same-month all-day range to the shared month', () => {
+    expect(range('2026-12-02T22:00:00Z', '2026-12-04T22:00:00Z')).toBe('יום ה׳ 3 – יום ו׳ 4 בדצמ׳');
+  });
+
+  it('keeps both months across a month boundary and adds the year across years', () => {
+    expect(range('2026-11-27T22:00:00Z', '2026-12-02T22:00:00Z')).toBe(
+      'שבת 28 בנוב׳ – יום ד׳ 2 בדצמ׳',
+    );
+    expect(range('2026-12-29T22:00:00Z', '2027-01-02T22:00:00Z')).toBe(
+      'יום ד׳ 30 בדצמ׳ – שבת 2 בינו׳ 2027',
+    );
+  });
+
+  it("shows the event's own zone for absolute and timed forms", () => {
+    expect(formatEventAbsolute(timed, he)).toBe('יום ה׳ 3 בדצמ׳, 18:00–20:00 (Asia/Jerusalem)');
+    const w = formatEventWhen(timed, 'Europe/London', { ...he, zoneSuffix: (c) => `שעון ${c}` });
+    expect(w.time).toBe('16:00');
+    expect(w.zoneNote).toBe('18:00 שעון Jerusalem');
+  });
+});

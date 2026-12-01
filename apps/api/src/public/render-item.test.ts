@@ -253,3 +253,90 @@ describe('formatDuration', () => {
     expect(formatDuration(ms)).toBe(text);
   });
 });
+
+describe('renderItem Hebrew item lines (054, D494)', () => {
+  const HEBREW = /[א-ת]/;
+  const mediaUrl: MediaUrlFor = (r, id) => mediaDeliveryUrl('demo', r, id);
+  // The language is the last argument; omitted means English, byte-identical to today.
+  const renderHe = (i: PublicItem, urls: MediaUrlFor | undefined = mediaUrl) =>
+    renderItem(i, imageUrl, urls, 'he').toString();
+  const media = (payload: Record<string, unknown>) =>
+    item({ type: 'media', title: 'Card', payload });
+
+  it('English stays the default', () => {
+    const i = media({ kind: 'video', publicId: 'v/1', durationMs: 65_000 });
+    expect(renderItem(i, imageUrl, mediaUrl, 'en').toString()).toBe(
+      renderItem(i, imageUrl, mediaUrl).toString(),
+    );
+  });
+
+  it('video: Hebrew caption and download link, same player and duration', () => {
+    const out = renderHe(media({ kind: 'video', publicId: 'v/1', durationMs: 65_000 }));
+    expect(out).toContain('<video controls playsinline preload="none"');
+    expect(out).toContain('1:05');
+    expect(out).not.toContain('Video ·');
+    expect(out).not.toContain('Download the video');
+    expect(out).toMatch(HEBREW);
+  });
+
+  it('audio: Hebrew caption and download link', () => {
+    const out = renderHe(media({ kind: 'audio', publicId: 'a/1', durationMs: 4_100 }));
+    expect(out).toContain('0:04');
+    expect(out).not.toContain('Audio ·');
+    expect(out).not.toContain('Download the audio');
+    expect(out).toMatch(HEBREW);
+  });
+
+  it('PDF: Hebrew link and page count', () => {
+    const out = renderHe(media({ kind: 'pdf', publicId: 'd/1', pages: 3 }));
+    expect(out).not.toContain('Open the PDF');
+    expect(out).not.toContain('3 pages');
+    expect(out).toContain('3');
+    expect(out).toMatch(HEBREW);
+  });
+
+  it('PDF: a single page reads in Hebrew too', () => {
+    const one = renderHe(media({ kind: 'pdf', publicId: 'd/1', pages: 1 }));
+    expect(one).not.toContain('1 page');
+    expect(one).toMatch(HEBREW);
+  });
+
+  it('unavailable file', () => {
+    const out = renderHe(media({ kind: 'video', publicId: 'v/1' }), () => null);
+    expect(out).not.toContain('File unavailable');
+    expect(out).toMatch(HEBREW);
+  });
+
+  it('calc note, with the card content untouched', () => {
+    const out = renderHe(
+      item({
+        type: 'calc',
+        payload: {
+          expression: 'a * 2',
+          fields: [{ key: 'a', label: 'Amount', default: 4 }],
+          resultLabel: 'Total',
+        },
+      }),
+    );
+    expect(out).not.toContain('Open the card in the app');
+    expect(out).toContain('<dd class="result">8</dd>');
+    expect(out).toContain('Amount');
+    expect(out).toMatch(HEBREW);
+  });
+
+  it('event: the date line is Hebrew in the event zone', () => {
+    const out = renderHe(
+      item({
+        type: 'event',
+        payload: {
+          allDay: false,
+          start: '2030-12-05T18:00:00+02:00',
+          end: '2030-12-05T20:00:00+02:00',
+          timeZone: 'Asia/Jerusalem',
+        },
+      }),
+    );
+    expect(out).toMatch(/<p class="event-when">[^<]*18:00[^<]*20:00[^<]*\(Asia\/Jerusalem\)/);
+    expect(out).not.toContain('Thu');
+  });
+});

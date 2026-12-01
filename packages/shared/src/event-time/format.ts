@@ -1,14 +1,19 @@
 import { allDayDates, eventPhase, type EventSpan } from './phase';
 import { parseIsoDate, wallClockAt, zoneOffsetMs } from './zoned';
 
-const LOCALE = 'en-GB';
+const DEFAULT_LOCALE = 'en-GB';
 const formatCache = new Map<string, Intl.DateTimeFormat>();
 
-function fmt(key: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
-  let f = formatCache.get(key);
+function fmt(
+  locale: string,
+  key: string,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  const cacheKey = `${locale}|${key}`;
+  let f = formatCache.get(cacheKey);
   if (!f) {
-    f = new Intl.DateTimeFormat(LOCALE, options);
-    formatCache.set(key, f);
+    f = new Intl.DateTimeFormat(locale, options);
+    formatCache.set(cacheKey, f);
   }
   return f;
 }
@@ -16,7 +21,12 @@ function fmt(key: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFor
 const toDate = (d: Date | string): Date => (typeof d === 'string' ? new Date(d) : d);
 
 /** "Thu 3 Dec" (plus the year when it isn't `currentYear`). */
-function dateLabel(instant: Date, timeZone: string, currentYear?: number): string {
+function dateLabel(
+  instant: Date,
+  timeZone: string,
+  currentYear?: number,
+  locale = DEFAULT_LOCALE,
+): string {
   const withYear = currentYear !== undefined && wallClockAt(instant, timeZone).year !== currentYear;
   const options: Intl.DateTimeFormatOptions = {
     timeZone,
@@ -25,12 +35,12 @@ function dateLabel(instant: Date, timeZone: string, currentYear?: number): strin
     month: 'short',
     ...(withYear ? { year: 'numeric' } : {}),
   };
-  return fmt(`d|${timeZone}|${withYear}`, options).format(instant).replace(/,/g, '');
+  return fmt(locale, `d|${timeZone}|${withYear}`, options).format(instant).replace(/,/g, '');
 }
 
 /** "18:00". */
-function timeLabel(instant: Date, timeZone: string): string {
-  return fmt(`t|${timeZone}`, {
+function timeLabel(instant: Date, timeZone: string, locale = DEFAULT_LOCALE): string {
+  return fmt(locale, `t|${timeZone}`, {
     timeZone,
     hour: '2-digit',
     minute: '2-digit',
@@ -39,10 +49,10 @@ function timeLabel(instant: Date, timeZone: string): string {
 }
 
 /** A calendar date (`YYYY-MM-DD`) as "Thu 3 Dec"; dates carry no zone (D357). */
-function isoDateLabel(date: string, currentYear?: number): string {
+function isoDateLabel(date: string, currentYear?: number, locale = DEFAULT_LOCALE): string {
   const p = parseIsoDate(date);
   if (!p) return date;
-  return dateLabel(new Date(Date.UTC(p.year, p.month - 1, p.day, 12)), 'UTC', currentYear);
+  return dateLabel(new Date(Date.UTC(p.year, p.month - 1, p.day, 12)), 'UTC', currentYear, locale);
 }
 
 /** "Asia/Jerusalem" → "Jerusalem". */
@@ -71,6 +81,10 @@ export interface FormatOptions {
   showDefaultEnd?: boolean;
   /** Set when the payload had no `end` (the span then ends after the default length). */
   hasEnd?: boolean;
+  /** BCP 47 locale for dates and times (default `en-GB`). */
+  locale?: string;
+  /** Text for the zone note, given the city (default "<city> time"); callers pass translated copy. */
+  zoneSuffix?: (city: string) => string;
 }
 
 /**
@@ -83,13 +97,16 @@ export function formatEventWhen(
   viewerTimeZone: string,
   options: FormatOptions = {},
 ): EventWhen {
+  const locale = options.locale ?? DEFAULT_LOCALE;
+  const dl = (d: Date, tz: string, y?: number) => dateLabel(d, tz, y, locale);
+  const tl = (d: Date, tz: string) => timeLabel(d, tz, locale);
   const currentYear = options.now ? wallClockAt(options.now, viewerTimeZone).year : undefined;
 
   if (span.allDay) {
     const { first, last } = allDayDates(span);
-    const date = isoDateLabel(first, currentYear);
+    const date = isoDateLabel(first, currentYear, locale);
     if (first === last) return { date, time: null, until: null, range: date, zoneNote: null };
-    const lastLabel = isoDateLabel(last, currentYear);
+    const lastLabel = isoDateLabel(last, currentYear, locale);
     const [fy, fm] = first.split('-');
     const [ly, lm] = last.split('-');
     const shortFirst =
@@ -100,22 +117,22 @@ export function formatEventWhen(
 
   const start = toDate(span.startsAt);
   const end = toDate(span.endsAt);
-  const date = dateLabel(start, viewerTimeZone, currentYear);
-  const time = timeLabel(start, viewerTimeZone);
+  const date = dl(start, viewerTimeZone, currentYear);
+  const time = tl(start, viewerTimeZone);
   const showEnd = options.hasEnd !== false || options.showDefaultEnd === true;
   let until: string | null = null;
   if (showEnd) {
-    const sameDay = dateLabel(end, viewerTimeZone) === dateLabel(start, viewerTimeZone);
+    const sameDay = dl(end, viewerTimeZone) === dl(start, viewerTimeZone);
     until = sameDay
-      ? timeLabel(end, viewerTimeZone)
-      : `${dateLabel(end, viewerTimeZone, currentYear)}, ${timeLabel(end, viewerTimeZone)}`;
+      ? tl(end, viewerTimeZone)
+      : `${dl(end, viewerTimeZone, currentYear)}, ${tl(end, viewerTimeZone)}`;
   }
   const range = until ? `${date}, ${time}–${until}` : `${date}, ${time}`;
   const differs =
     viewerTimeZone !== span.timeZone &&
     zoneOffsetMs(start.getTime(), viewerTimeZone) !== zoneOffsetMs(start.getTime(), span.timeZone);
   const zoneNote = differs
-    ? `${timeLabel(start, span.timeZone)} ${zoneCity(span.timeZone)} time`
+    ? `${tl(start, span.timeZone)} ${options.zoneSuffix?.(zoneCity(span.timeZone)) ?? `${zoneCity(span.timeZone)} time`}`
     : null;
   return { date, time, until, range, zoneNote };
 }

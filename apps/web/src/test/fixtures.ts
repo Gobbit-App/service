@@ -53,6 +53,7 @@ export function makeDeck(overrides: Partial<Deck> = {}): Deck {
     name: 'Family',
     isPublic: false,
     autoPublishShares: false,
+    language: 'en',
     ownerAccountId: '00000000-0000-4000-8000-0000000000b1',
     createdAt: STAMP,
     updatedAt: STAMP,

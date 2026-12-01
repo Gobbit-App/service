@@ -91,6 +91,25 @@ describe('DeckSection (D184)', () => {
     expect(toggle).toBeDisabled();
   });
 
+  it('lets an owner change the deck language (D491)', async () => {
+    setup();
+    const select = screen.getByLabelText('Language');
+    expect(select).toHaveValue('en');
+    fireEvent.change(select, { target: { value: 'he' } });
+    await waitFor(() => expect(patchBodies()).toEqual([{ language: 'he' }]));
+  });
+
+  it('hides the language select from non-owners and on the personal deck', () => {
+    setup({ role: 'maintainer' });
+    expect(screen.queryByLabelText('Language')).toBeNull();
+    expect(screen.getByText('Only co-owners can change these settings.')).toBeInTheDocument();
+  });
+
+  it('has no language select on a personal deck', () => {
+    setup({ kind: 'personal', isDefault: true, slug: 'me' });
+    expect(screen.queryByLabelText('Language')).toBeNull();
+  });
+
   it('is read-only offline', () => {
     setup({}, false);
     expect(screen.getByLabelText('Name')).toBeDisabled();

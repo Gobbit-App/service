@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ROLE_COPY } from '@gobbit/shared/authz';
 import { ApiError } from '../api/api-error';
 import { renderWithClient } from '../test/render';
 
@@ -113,5 +114,68 @@ describe('JoinScreen (D470, D471)', () => {
     expect(await screen.findByText("You're already in")).toBeInTheDocument();
     expect(screen.getByRole('link')).toHaveAttribute('href', '/d/family');
     expect(screen.queryByRole('button', { name: 'Join' })).not.toBeInTheDocument();
+  });
+});
+
+describe('JoinScreen in Hebrew (D498)', () => {
+  const HEBREW = /[א-ת]/;
+  const he = { ...waiting, language: 'he' };
+
+  beforeEach(() => {
+    respond.mockReset();
+    requests.mockClear();
+  });
+
+  it('signed in: frames the page, isolates names, uses Hebrew copy and still accepts', async () => {
+    answer(he, true, {
+      'POST /invite-links/accept': { deck: { id: 'd1', slug: 'family', name: 'Family' } },
+    });
+    const { navigate } = renderWithClient(<JoinScreen token="tok" />);
+
+    const heading = await screen.findByRole('heading', { name: /Family/ });
+    const main = screen.getByRole('main');
+    expect(main).toHaveAttribute('lang', 'he');
+    expect(main).toHaveAttribute('dir', 'rtl');
+    expect(heading.querySelector('bdi')).toHaveTextContent('Family');
+    expect(screen.getByText('Ana Cohen').closest('bdi')).not.toBeNull();
+    expect(main).toHaveTextContent(ROLE_COPY.he.labels.editor.label);
+    expect(main).not.toHaveTextContent(/invited you|Signed in as/);
+    expect((await screen.findByText('Dana Levi')).closest('bdi')).not.toBeNull();
+
+    const join = screen.getByRole('button');
+    expect(join).toHaveAccessibleName(HEBREW);
+    await userEvent.setup().click(join);
+
+    expect(requests).toHaveBeenCalledWith(
+      'POST /invite-links/accept',
+      expect.objectContaining({ body: { token: 'tok' } }),
+    );
+    await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/d/family'));
+  });
+
+  it('signed out: the sign-in form is Hebrew and still posts the invite token', async () => {
+    answer(he, false);
+    renderWithClient(<JoinScreen token="tok" />);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button'));
+    expect(screen.getByRole('main')).not.toHaveTextContent(/Email|Send sign-in link/);
+    await user.type(screen.getByRole('textbox'), 'new@example.com');
+    await user.click(screen.getByRole('button'));
+
+    expect(requests).toHaveBeenCalledWith(
+      'POST /auth/magic-link',
+      expect.objectContaining({ body: { email: 'new@example.com', invite: 'tok' } }),
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent(HEBREW);
+  });
+
+  it('a gone invite carries no deck, so it stays English (plan D495)', async () => {
+    answer({ state: 'expired' }, true);
+    renderWithClient(<JoinScreen token="tok" />);
+
+    expect(await screen.findByRole('heading')).toHaveTextContent(/unavailable/i);
+    expect(screen.getByRole('main')).not.toHaveAttribute('dir', 'rtl');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });
