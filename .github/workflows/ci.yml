@@ -165,7 +165,7 @@ jobs:
 
       # Check run + job summary; fork PRs get a read-only token, so don't fail the job over it.
       - if: always()
-        uses: dorny/test-reporter@v2
+        uses: dorny/test-reporter@v3
         continue-on-error: true
         with:
           name: E2E smoke
