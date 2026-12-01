@@ -122,7 +122,7 @@ No account exists until a person opens a mail sent to their address. The account
 | D507 | A converted invite keeps its original expiry | no |
 | D508 | `INVITE_TTL_DAYS` (address), `MEMBER_INVITE_TTL_DAYS` = 30 (account), waitlist deck uses `WAITLIST_INVITE_TTL_DAYS` | no |
 | D509 | Members list shows both pending kinds (`userId` nullable, `inviteId`, `expired`); `DELETE /decks/{id}/invites/{inviteId}`; invite answer `{ member }` | no |
-| D510 | Waitlist invite registers on opening; its deck rides as a `deck_invites` row by the admin, skipped (`deckSkipped`) over an existing invite or membership; an owner re-invite updates the ride-along; resend renews and keeps deck and role | no |
+| D510 | Waitlist invite registers on opening; its deck rides as a `deck_invites` row by the admin, skipped (`deckSkipped`) over an existing invite or membership (D519 adds an existing account or an admin's address); an owner re-invite takes over the ride-along (D519); resend renews and keeps deck and role | no |
 | D511 | Registered = `registered_at` on an invited entry, no new status | no |
 | D512 | A sign-in link through a waiting invite: newest invite is the door (open deck invites not held by an unexpired waitlist entry, plus unexpired waitlist invites), nothing accepted | yes → ADR-088 |
 | D513 | `link_invite` registration reason, from now on, no backfill | no |
@@ -130,6 +130,9 @@ No account exists until a person opens a mail sent to their address. The account
 | D515 | `GET /admin/decks`: live communal decks for the picker | no |
 | D516 | Expiry derived, refused when met, counted by SQL plus `resent` events with `wasExpired` | no |
 | D517 | Three PRs: deck invites; waitlist + deck; cohorts | no |
+| D518 | An invite works only while its inviter can still invite (live user, still an owner; a waitlist invite's admin still a platform admin); refused `inviter_gone`; one `inviterStillOwner` helper shared with 052 | yes → ADR-088 |
+| D519 | A ride-along deck is reader or editor only, rides only to an address with no account that is not an admin's (`deckSkipped`), and an owner's re-invite detaches it | no |
+| D520 | Conversion re-points the invite's unused links to the new membership; the callback reads `membership_id` first | yes → ADR-088 |
 
 ## Project Structure
 
@@ -139,7 +142,7 @@ No account exists until a person opens a mail sent to their address. The account
 specs/055-one-registration-flow/
 ├── spec.md, checklists/requirements.md
 ├── plan.md                    # this file
-├── research.md                # D503–D517
+├── research.md                # D503–D520
 ├── data-model.md
 ├── contracts/deck-invites.md  # PR 1
 ├── contracts/waitlist-admin.md # PRs 2–3
@@ -230,16 +233,17 @@ docs/design/auth.md, docs/design/waitlist.md, docs/adr.md (ADR-088), docs/archit
 | Deck invite sent / re-sent | `deck_invite.send` | sent, resent · `address` \| `account` | requestId, deckId, inviteId or membershipId, actorId, role, emailHash, `wasExpired` (resent) | info | aggregate per day | none | `memberships.service.test.ts`, unit |
 | Deck invite refused on send | `deck_invite.send` | refused · already_member, own_address, personal_deck | requestId, deckId, actorId, emailHash | info | rate | none | same |
 | Deck invite cancelled | `deck_invite.cancel` | cancelled | requestId, deckId, inviteId or membershipId, actorId | info | aggregate | none | `invites.int.test.ts`, int |
-| Invite opened | `deck_invite.open` | accepted (`registered: bool`) · refused · expired, replaced, cancelled, deck_gone | requestId, deckId, inviteId or membershipId, userId (when accepted) | info / warn on refused | refusal rate | refused > 20/h | `deck-invites.int.test.ts`, int |
+| Invite opened | `deck_invite.open` | accepted (`registered: bool`) · refused · expired, replaced, cancelled, deck_gone, inviter_gone | requestId, deckId, inviteId or membershipId, userId (when accepted) | info / warn on refused | refusal rate | refused > 20/h | `deck-invites.int.test.ts`, int |
 | Invites expired unopened | none at expiry (D516); refusal when met; `wasExpired` on the resend that renews one | — | — | — | runbook: open rows past expiry + resent events with `wasExpired` | none | quickstart query; resend unit tests |
 | Registration and its door | `users.register` (existing) + `users.registered_via/by` | registered · deck_invite, link_invite, waitlist_invite, open_sign_in | requestId, userId, actorId | info | aggregate by door | none | `users.service.test.ts`, unit |
 | Sign-in link through a waiting invite | `auth.magic_link` (existing) | sent · via deck_invite, waitlist_invite | requestId, emailHash | info | aggregate | none | `auth.service.test.ts`, unit |
-| Invite converted at registration | `deck_invite.convert` | converted, skipped · already_member | requestId, userId, inviteId, membershipId | info | aggregate | none | `users.service.test.ts`, unit |
-| Waitlist invite sent / re-sent | `waitlist.admin` (existing) + `waitlist_events` row | invited, resent, linked_existing (+ deckId, role), deck_skipped · already_invited, already_member | requestId, entryId, actorId, deckId, `wasExpired` (resent) | info | aggregate | none | `waitlist-admin.service.test.ts`, unit |
-| Waitlist invite refused | `waitlist.admin` | refused · not_invitable, deck_not_communal, owner_role | requestId, entryId, actorId, deckId | info | rate | none | same |
-| Cohort invited | `waitlist.cohort` + one `waitlist_events` row per entry | invited (requested, actual, mailFailed) · refused · deck_not_communal, owner_role, size | requestId, actorId, kind, deckId, role, counts | info / warn if mailFailed > 0 | instance | mailFailed > 0 | `waitlist-cohort.int.test.ts`, int |
+| Invite converted at registration | `deck_invite.convert` | converted, skipped · already_member, deck_gone | requestId, userId, inviteId, membershipId | info | aggregate | none | `users.service.test.ts`, unit |
+| Waitlist invite sent / re-sent | `waitlist.admin` (existing) + `waitlist_events` row | invited, resent (+ deckId, role), deck_skipped · already_invited, already_member, account_exists | requestId, entryId, actorId, deckId, `wasExpired` (resent) | info | aggregate | none | `waitlist-admin.service.test.ts`, unit |
+| Waitlist invite refused | `waitlist.admin` | refused · not_invitable, deck_not_communal, invite_role | requestId, entryId, actorId, deckId | info | rate | none | same |
+| Ride-along skipped for an admin's address | `waitlist.admin` | deck_skipped · admin_address | requestId, entryId, actorId, deckId | warn | instance | > 0 | `waitlist-admin.service.test.ts`, unit |
+| Cohort invited | `waitlist.cohort` + one `waitlist_events` row per entry | invited (requested, actual, mailFailed) · refused · deck_not_communal, invite_role, size | requestId, actorId, kind, deckId, role, counts | info / warn if mailFailed > 0 | instance | mailFailed > 0 | `waitlist-cohort.int.test.ts`, int |
 | Waitlist mail failed | `waitlist.mail` (existing) | failed | requestId, entryId | warn | instance | > 0 | existing |
-| Waitlist invite opened | `waitlist.registered` (existing) | registered · refused · expired, removed | requestId, entryId, userId | info | refusal rate | refused > 20/h | `admin-waitlist.int.test.ts`, int |
+| Waitlist invite opened | `waitlist.registered` (existing) | registered · refused · expired, removed, inviter_gone | requestId, entryId, userId | info | refusal rate | refused > 20/h | `admin-waitlist.int.test.ts`, int |
 | Entry registered through another door | `waitlist.registered` | registered · via `<door>` | requestId, entryId, userId | info | aggregate | none | `registration-gate.int.test.ts`, int |
 
 **Operator controls**:
@@ -247,6 +251,8 @@ docs/design/auth.md, docs/design/waitlist.md, docs/adr.md (ADR-088), docs/archit
 - `MEMBER_INVITE_TTL_DAYS` (new, 30);
 - `WAITLIST_INVITE_TTL_DAYS` (7, existing);
 - `WAITLIST_COHORT_MAX` (new, 30).
+
+Alerts are read with the jq queries in `infra/README.md` § Registration (no monitoring backend yet), one row per alerting event above.
 
 Defaults live in `@gobbit/shared`. The runbook entries (`docs/design/waitlist.md`, `docs/design/auth.md`) hold the expiry count queries from `quickstart.md`.
 
@@ -264,9 +270,9 @@ Defaults live in `@gobbit/shared`. The runbook entries (`docs/design/waitlist.md
     - When the old link has died, the person can't accept from it (as today). The owner re-invites, which sends a fresh link with the new TTL.
   - Waitlist mails sent before PR 2 carry plain sign-in links to accounts that already exist. They keep their 7-day expiry.
 - **Docs**:
-  - ADR-088 (D503, D504, D512), with ADR-027's "an invite creates the user" marked superseded;
+  - ADR-088 (D503, D504, D512, D518, D520), with ADR-027's "an invite creates the user" marked superseded;
   - one index row in `docs/architecture.md`;
-  - CLAUDE.md "Registration gate" line updated: `link_invite`, no account before opening;
+  - CLAUDE.md "Registration gate" line updated: `link_invite`, no account before opening; "Roles": an invite works only while its inviter can still invite;
   - `docs/design/auth.md` and `docs/design/waitlist.md` (flows, runbook queries, Deviations at close-out).
 
 ## Risks

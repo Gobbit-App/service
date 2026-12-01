@@ -37,6 +37,11 @@ What already exists and stays as is:
 - Q: If someone with waiting invites asks for a sign-in link from the ordinary sign-in form, which invite should the registration accept? → A: None. The link registers the account (the door is the newest waiting invite), lands on the personal deck, and leaves every deck invite pending.
 - Q: Must a platform admin own a deck to attach it to a waitlist invite or cohort, or may any platform admin attach any communal deck? → A: Any platform admin may attach any communal deck; personal and shared decks are refused.
 
+### Session 2026-12-01
+
+- Q: Should an invite keep working after its inviter's account is deleted, or after they stop being an owner of the deck (a platform admin, for a waitlist invite)? → A: No. It stops working, as a link invite already does (052).
+- Q: What may a deck carried by a waitlist invite grant, and to whom? → A: Reader or editor only, and only to an address with no account that is not a platform admin's. The deck's owners see it as a pending invite they can cancel; an owner's re-invite makes it the owner's invite.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A new person invited to a deck by mail registers through the invite (Priority: P1)
@@ -98,12 +103,14 @@ Whether someone comes through a deck invite mail, a link invite, a waitlist invi
 
 - **Two invites to the same new address from two decks, opened in either order**: the first one opened registers the person; the second joins them to the second deck as an existing account. There is never more than one account per address.
 - **A new person's invite is replaced by a re-invite**: only the newest mail works, as today; an older mail opened afterwards creates nothing.
-- **The deck is deleted or archived while an invite to a new address waits**: opening the invite creates no account and says the invite is no longer valid; with registration waitlist-only, the person is offered the waitlist.
+- **The deck is deleted while an invite to a new address waits**: opening the invite creates no account and says the invite is no longer valid; with registration waitlist-only, the person is offered the waitlist.
 - **A waitlist entry is invited, then the same address gets a deck invite and registers through it**: the waitlist entry is marked as registered through the deck invite, so the cohort count and the waitlist summary stay true.
 - **A waitlist invite expires unopened**: no account exists; the entry stays invited and the admin can resend, which sends a new mail with the same deck and role.
 - **Some mails in a cohort fail to send**: those entries are marked as not mailed and can be resent one by one; the rest of the cohort goes ahead.
 - **Two admins invite overlapping cohorts at the same moment**: no entry is invited twice; the second cohort counts only entries still confirmed.
-- **The admin stops being a platform admin before people register**: the waiting invites still bring people into the deck, as a mailed deck invite does when its inviter leaves (unchanged); the deck's owners can cancel pending invites as today.
+- **The inviter can no longer invite before the invite is opened** (their account is deleted, they are no longer an owner of the deck, or, for a waitlist invite, no longer a platform admin): the invite stops working; opening it creates nothing and says the invite is no longer valid, as a link invite already does (052). Another admin can resend a waitlist invite.
+- **A confirmed waitlist entry whose address already has an account** (rare: an account holder can't join the waitlist, and registering elsewhere releases the entry): the waitlist invite goes out without the deck, and the admin is told why. Only a deck owner can add an existing account to a deck.
+- **An owner re-invites an address that a waitlist invite's deck already waits for**: the deck invite becomes the owner's, with the owner's role, and the waitlist mail no longer carries the deck.
 - **A person opens an invite mail while signed in as someone else on that device**: they end up signed in as the invited address, as today.
 - **Accounts created by invites before this feature that were never used**: they stay as they are; their pending invites keep working until the existing-account TTL expires them.
 
@@ -130,12 +137,12 @@ Whether someone comes through a deck invite mail, a link invite, a waitlist invi
 
 - **FR-010**: A deck invite MUST still let an unregistered address in while registration is waitlist-only, without waitlist approval.
 - **FR-011**: Inviting an address that already has an account MUST work as today, except that the pending invite MUST expire when it is not accepted within its own TTL, an operator setting separate from the TTL for invites to unregistered addresses.
-- **FR-012**: The deck's owners MUST see every pending invite in the invites list as today (the typed address to its inviter only, 051), with its state (waiting, expired), and MUST be able to cancel it or invite again.
-- **FR-013**: A deck invite MUST stop working when it expires (by the TTL that applies to it), is cancelled, is replaced by a re-invite, or its deck is deleted or archived. Opening it then MUST create nothing and say why.
+- **FR-012**: The deck's owners MUST see every pending invite in the invites list as today (the typed address to its inviter only, 051), with its state (waiting, expired), and MUST be able to cancel it or invite again. Nothing derived from an invited address (name, initials, photo) MUST reach anyone but its inviter.
+- **FR-013**: A deck invite MUST stop working when it expires (by the TTL that applies to it), is cancelled, is replaced by a re-invite, its deck is deleted, or its inviter can no longer invite (account deleted, or no longer an owner of the deck; for a waitlist invite and the deck it carries, no longer a platform admin). Opening it then MUST create nothing and say why.
 
 **Waitlist invites and cohorts**
 
-- **FR-014**: A platform admin MUST be able to attach a deck and a role to a waitlist invite, for a single entry and for a cohort. The deck MUST be communal (any platform admin may attach any communal deck, member or not), and the role MUST NOT be owner.
+- **FR-014**: A platform admin MUST be able to attach a deck and a role to a waitlist invite, for a single entry and for a cohort. The deck MUST be communal (any platform admin may attach any communal deck, member or not), and the role MUST be reader or editor. The deck MUST ride along only to an address with no account that is not a platform admin's; otherwise the invite goes out without the deck and the admin is told why. The deck's owners MUST see it as a pending invite they can cancel.
 - **FR-015**: A platform admin MUST be able to invite a cohort: choose a kind, a cohort size and optionally a deck and role, see how many entries will be invited, and confirm. The oldest confirmed entries of that kind are invited.
 - **FR-016**: The cohort size MUST be capped by a maximum an operator can change without a code change.
 - **FR-017**: Each entry in a cohort MUST be invited and mailed at most once per cohort; an entry invited by a concurrent action MUST NOT be invited again. A failed mail MUST NOT stop the rest of the cohort and MUST leave the entry resendable.
@@ -151,10 +158,10 @@ Whether someone comes through a deck invite mail, a link invite, a waitlist invi
 Every one of these is a decision about a person's access and leaves a record (constitution VIII), naming people, invites and entries by id or keyed hash, never by address:
 
 - **Deck invite sent** (inviter, deck, role, new or existing account), **re-sent**, **cancelled** and **refused** (with the reason: already a member, personal deck, own address).
-- **Deck invite accepted**, with whether it registered the person, and **refused on opening** (expired, replaced, cancelled, deck gone).
+- **Deck invite accepted**, with whether it registered the person, and **refused on opening** (expired, replaced, cancelled, deck gone, inviter can no longer invite).
 - **Invite expired** without being opened, for deck and waitlist invites.
 - **Registration completed**, with the door and who let the person in (extends today's registration record), and **sign-in link sent through a waiting invite** (FR-007).
-- **Waitlist invite sent**, with the deck and role when attached, and **refused** (entry not confirmed, removed, deck not communal, owner role).
+- **Waitlist invite sent**, with the deck and role when attached, and **refused** (entry not confirmed, removed, deck not communal, role other than reader or editor), and **sent without its deck** (already invited, already a member, account exists, a platform admin's address).
 - **Cohort invited**: who, the kind, the requested and actual size, the deck and role, and how many mails failed.
 - **Waitlist entry registered** through another door.
 
@@ -181,11 +188,11 @@ The plan names which of these warrant an alert, for example a burst of refusals 
 ## Assumptions
 
 - **Deck invites skip waitlist approval** (the open question in the go list, settled in Clarifications): a deck owner vouches for the person, as today (D241) and as link invites do (052).
-- **Any platform admin may attach any communal deck to a waitlist invite** (settled in Clarifications): communal decks are the ones the platform lets people into; personal and shared decks stay owner-only. The role is any but owner, as for link invites.
+- **Any platform admin may attach any communal deck to a waitlist invite** (settled in Clarifications): communal decks are the ones the platform lets people into; personal and shared decks stay owner-only. The role is reader or editor, and the deck rides only to an address with no account (settled after analysis, D519).
 - **Cohorts pick the oldest confirmed entries of one kind**, as the admin list already sorts them. No hand-picked selection beyond the existing single-entry invite.
 - **The cohort maximum defaults to a size the daily mail cap allows** (about 33 new people a day at three mails each, go-list L4 note); the plan sets the number.
 - **Opening the invite mail is the address check.** A new person invited by mail gets no second mail; this keeps the mail count per person as today.
-- **An inviter who stops being an owner** does not cancel their pending mail invites (unchanged); only link invites stop (052).
+- **An invite lives only while its inviter can still invite** (settled after analysis, D518): a deleted account, an inviter no longer an owner of the deck, or an admin no longer a platform admin voids their waiting invites, as 052 already does for link invites.
 - **Existing-account invite TTL**: the plan names the setting and its default. Invites already pending when this ships get their expiry counted from the release, not from when they were sent, so none lapse on deploy.
 - **Existing data is left alone** (settled in Clarifications): accounts already created by invites stay, with their pending invites working until they expire. No migration deletes accounts.
 - **Out of scope**: onboarding beyond the 053 welcome (H8), sign-in without mail (L4; it plugs into the same registration), custom-host registration (H10, Track J), declining an invite, hand-picked cohorts and scheduling cohorts.

@@ -25,7 +25,7 @@ Schemas live in `@gobbit/shared` (`schemas/membership.ts`). Errors are `applicat
 - Address-invite rows:
   - `displayName` is `MEMBER_NAME` ("Member"), with no username or photo;
   - `email` is shown only to the inviter, and only when `invited_by_email` is set (D461, D462);
-  - `initials` uses the fallback rules (`initialsFor`);
+  - `initials` is `''`, and `username` and `photo` are null: nothing derived from the address reaches anyone but its inviter, and every role can list members;
   - `acceptedAt` is null and `implicit` is false.
 - Address-invite rows come after pending memberships, ordered by `invited_at`.
 
@@ -42,25 +42,27 @@ Schemas live in `@gobbit/shared` (`schemas/membership.ts`). Errors are `applicat
 |------|---------|
 | `invite` + `deck_invite_id`, invite waiting | register if needed (`deck_invite`, actor = inviter), accept the membership the invite became, session, 302 `/d/{slug}` |
 | `invite` + `deck_invite_id`, still open, account already exists (a registration raced the invite) | convert for the address (D504), then accept as below |
-| `invite` + `deck_invite_id`, already converted | accept its `membership_id` as an existing account (second deck, FR-009) |
+| `invite` + `membership_id`, membership removed or deck deleted | failure page, reason `invite_gone` |
+| `invite` + `membership_id` or `deck_invite_id`, inviter deleted or no longer an owner of the deck (D518) | failure page, reason `invite_gone` (event reason `inviter_gone`), nothing created |
 | `invite` + `membership_id`, past `memberships.expires_at` | 302 to the failure page, reason `expired` |
 | `invite` + `deck_invite_id`, cancelled | failure page, reason `invite_gone` |
 | `invite` + `deck_invite_id`, deck deleted | failure page, reason `invite_gone` |
 | `invite` + `deck_invite_id`, expired | failure page, reason `expired` |
 | link expired, invite re-sent after it | failure page, reason `replaced` |
-| `sign_in`, unknown address, waiting invite(s) | register with the newest waiting invite as door, accept nothing, land on the personal deck (D512) |
+| `sign_in`, unknown address, waiting invite(s) on a live deck whose inviter can still invite (D518) | register with the newest such invite as door, accept nothing, land on the personal deck (D512) |
 
 - Every registering branch first takes the address lock (`pg_advisory_xact_lock` on the lowercased email), then locks the invite or membership row (D505). Two mails for one new address opened at once serialise, so neither deadlocks.
-- Failure reasons gain `replaced`.
+- Conversion re-points the address's unused links of each converted invite to its new membership (D520). Those links then take the `membership_id` rows above, so a later re-invite or cancel expires them, and a second deck's mail opened after registration is accepted as an existing account (FR-009).
+- Failure reasons gain `replaced`. `deck_invite.open` refusals gain `inviter_gone`.
 - Under waitlist-only registration, the failure page for an address with no account shows the waitlist offer (existing `closed` copy pattern). Nothing is created.
 
 ## `POST /auth/magic-link` (changed, D512)
 
-An unknown address with a waiting deck invite, or an unexpired waitlist invite (after PR 2), gets a sign-in link in any `REGISTRATION_MODE`. The answer is unchanged (no enumeration).
+An unknown address with a waiting deck invite on a live deck whose inviter can still invite (D518), or an unexpired waitlist invite whose admin is still a platform admin (after PR 2), gets a sign-in link in any `REGISTRATION_MODE`. The answer is unchanged (no enumeration). The per-email and per-IP limits run before any invite lookup, as today.
 
 ## Registration (`users.service.register`, D504, D513)
 
 - `reason` gains `link_invite` (052's link door).
 - In the same transaction it:
-  - converts the address's open `deck_invites` into pending memberships;
+  - converts the address's open `deck_invites` on live decks into pending memberships and re-points their unused links (D520);
   - sets `registered_at` on the address's invited waitlist entry (PR 2).
