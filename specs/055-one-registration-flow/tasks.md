@@ -34,8 +34,8 @@ Each PR ships green and deployable on its own.
 **Purpose**: Shared constants, env and DTOs
 
 - [ ] T001 [P] Limit `MEMBER_INVITE_TTL_DAYS_DEFAULT = 30` in packages/shared/src/limits.ts. Env `MEMBER_INVITE_TTL_DAYS: positiveInt(MEMBER_INVITE_TTL_DAYS_DEFAULT)` in apps/api/src/env.ts. Add it to the README.md env table, the infra/docker-compose.yml `x-api-env` block, and a CHANGELOG.md entry (optional, not Action required; mention that pending invites already sent now show "expires in 30 days", plan Risks)
-- [ ] T002 [P] Add `'link_invite'` to `registrationReasons` in packages/shared/src/auth/registration.ts, after `'deck_invite'`. The pgEnum in packages/db/src/schema/common.ts follows it. Update packages/db/src/schema/enums.test.ts if it pins the list
-- [ ] T003 [P] packages/shared/src/schemas/membership.ts per contracts/deck-invites.md § `GET /decks/{id}/members`:
+- [ ] T002 Add `'link_invite'` to `registrationReasons` in packages/shared/src/auth/registration.ts, after `'deck_invite'`. The pgEnum in packages/db/src/schema/common.ts follows it. Update packages/db/src/schema/enums.test.ts if it pins the list. Do this only after T006 has generated 0032, so the enum change lands alone in 0033 (D513)
+- [ ] T003 [P] [unit] packages/shared/src/schemas/membership.ts per contracts/deck-invites.md § `GET /decks/{id}/members`:
   - `memberSchema.userId` becomes `string | null` (null for an address invite);
   - new `inviteId: string | null`, set only on address-invite rows;
   - new `expired: boolean` (a pending row past its `expires_at`; false on accepted rows);
@@ -73,7 +73,7 @@ Each PR ships green and deployable on its own.
   - in packages/db/src/schema/memberships.ts, `expiresAt` (`expires_at` tstz nullable, with no CHECK tying it to `accepted_at`);
   - in packages/db/src/schema/magic-links.ts, `deckInviteId` (`deck_invite_id` uuid FK `deck_invites` on delete cascade) and CHECK `magic_links_deck_invite_invite`: `deck_invite_id is null or purpose = 'invite'`.
 - [ ] T006 `pnpm db:generate` → packages/db/migrations/0032_deck_invites.sql. Check it includes the auto-timestamp trigger like other tables. Append the backfill `update memberships set expires_at = now() + interval '30 days' where accepted_at is null and deleted_at is null`. Hand-write packages/db/migrations/down/0032_deck_invites.down.sql: drop `magic_links.deck_invite_id`, then `memberships.expires_at`, then the table
-- [ ] T007 packages/db/migrations/0033_link_invite_reason.sql, alone in its migration (D513): `ALTER TYPE registration_reason ADD VALUE 'link_invite'`. The hand-written down file packages/db/migrations/down/0033_link_invite_reason.down.sql maps `link_invite` users to `deck_invite` and recreates the type without the value. It is documented as lossy in a one-line comment
+- [ ] T007 After T002, `pnpm db:generate` → packages/db/migrations/0033_link_invite_reason.sql, alone in its migration (D513, as 0016_import_channel): `ALTER TYPE registration_reason ADD VALUE 'link_invite'`. Check that 0032 does not contain the statement. The hand-written down file packages/db/migrations/down/0033_link_invite_reason.down.sql maps `link_invite` users to `deck_invite` and recreates the type without the value. It is documented as lossy in a one-line comment
 - [ ] T008 [P] [int] Migrations and constraints in packages/db/test/deck-invites.int.test.ts:
   - 0032 and 0033 round-trip up, down and up;
   - an upper-case email is refused;
@@ -137,6 +137,7 @@ Each PR ships green and deployable on its own.
   - Race heal: create the user directly, then open the address-invite mail. It converts, accepts and lands on the deck.
   - A second invite to the same (deck, address) updates the same row (live unique index).
   - Opening one invite leaves the address's other deck invites pending, not accepted (FR-008).
+  - `deck_invite.open` records accepted with `registered: true` on a first open and `registered: false` for an existing account. It records refused with `expired`, `replaced`, `cancelled` and `deck_gone` in the matching cases, never with an address or token.
 - [ ] T015 [P] [US1] [int] Owner routes in apps/api/test/invites.int.test.ts:
   - `POST /decks/{id}/invites` answers 201 `{ member }` for both kinds.
   - The members list returns address-invite rows after pending memberships, ordered by `invited_at`. Each row has `userId` null, `inviteId` set, `displayName` "Member", and `acceptedAt` null.
@@ -145,6 +146,7 @@ Each PR ships green and deployable on its own.
   - Re-inviting an expired row makes it waiting again.
   - `DELETE /decks/{id}/invites/{inviteId}` answers 204, sets `cancelled_by`, and expires the invite's unused links.
   - The delete answers the same 404 for an unknown invite, another deck's invite, a converted invite and a cancelled one. A non-owner gets 403.
+  - A cancel records `deck_invite.cancel` with deckId, inviteId and actorId.
   - Own address, already a member, and personal deck refusals are unchanged.
 - [ ] T016 [P] [US1] [int] Existing-account TTL in apps/api/test/memberships.int.test.ts:
   - Invite and re-invite set `memberships.expires_at` to about now + `MEMBER_INVITE_TTL_DAYS`, and the link's `expires_at` equals it.
@@ -257,7 +259,7 @@ Each PR ships green and deployable on its own.
   - `registered_at` on a confirmed entry is refused;
   - `waitlist_entry_id` on an `invite` link is refused;
   - the legacy backfill gives an invited entry with a used link `registered_at` and one without a link none, and both get `invite_expires_at`.
-- [ ] T034 [P] [US2] packages/shared/src/schemas/waitlist-admin.ts:
+- [ ] T034 [P] [US2] [unit] packages/shared/src/schemas/waitlist-admin.ts:
   - invite body `{ deckId?: uuid, role?: Exclude<MemberRole,'owner'> }`, strict, with `role` required when `deckId` is set;
   - the entry gains `deck: { id, name } | null`, `role`, `inviteExpiresAt`, `inviteMailedAt` and `registeredAt`;
   - the invite answer gains `deckSkipped: 'already_invited' | 'already_member' | null`;
@@ -289,7 +291,8 @@ Each PR ships green and deployable on its own.
     - past `invite_expires_at`: `expired`, nothing created;
     - removed entry: `invite_gone`;
     - account exists: sign in and accept the deck membership if live;
-    - every case sets `registered_at`.
+    - every case sets `registered_at`, the existing-account case included;
+    - `waitlist.registered` records registered with `via = waitlist_invite`, and refused with `expired` or `removed`.
   - **Counts and decks**:
     - `counts.registered` counts invited entries with `registered_at`;
     - `GET /admin/decks` lists only live communal decks, sorted by name, and non-admins are refused.
@@ -297,6 +300,7 @@ Each PR ships green and deployable on its own.
   - **FR-019**: an invited entry's address that registers through a deck-invite mail, a link invite or a sign-in link gets `registered_at`, keeps `status = 'invited'`, and records `waitlist.registered` with the door.
   - **FR-007**: an unknown address with an unexpired invited entry gets a sign-in link in waitlist mode. Opening it:
     - registers `waitlist_invite` by the admin, never `deck_invite` by the admin (D512);
+    - the request records `auth.magic_link` with `via = waitlist_invite`;
     - leaves the ride-along as a pending membership, not accepted;
     - lands on the personal deck.
 - [ ] T037 [P] [US2] [unit] `waitlist.admin` events in apps/api/src/services/waitlist-admin.service.test.ts:
@@ -333,7 +337,7 @@ Each PR ships green and deployable on its own.
 - [ ] T042 [US2] Waitlist door in `consume()` in apps/api/src/services/auth.service.ts, per contracts/waitlist-admin.md § Callback:
   1. Take the address lock, then lock the entry.
   2. Refuse when it is past `invite_expires_at` (`expired`) or removed (`invite_gone`).
-  3. Find or `register(email,'waitlist_invite',{ actorId: invited_by })`.
+  3. Find or `register(email,'waitlist_invite',{ actorId: invited_by })`. When the account already exists, set `registered_at` on the entry here (`markRegistered`), because `register()` only sets it for a created user.
   4. Accept the converted deck membership if it is live and the deck is not deleted, and set `next` to `/d/{slug}`. Otherwise land on the personal deck.
   5. Record `waitlist.registered` (registered, or refused · expired, removed).
 - [ ] T043 [US2] `GET /admin/decks` in apps/api/src/routes/admin-decks.ts:
@@ -371,7 +375,7 @@ Each PR ships green and deployable on its own.
   - `WAITLIST_COHORT_MAX_DEFAULT = 30` in packages/shared/src/waitlist/constants.ts;
   - env `WAITLIST_COHORT_MAX: positiveInt(WAITLIST_COHORT_MAX_DEFAULT)` in apps/api/src/env.ts;
   - the README.md env table, infra/docker-compose.yml `x-api-env` and a CHANGELOG.md entry (optional, not Action required).
-- [ ] T048 [P] [US2] Cohort schemas in packages/shared/src/schemas/waitlist-admin.ts:
+- [ ] T048 [P] [US2] [unit] Cohort schemas in packages/shared/src/schemas/waitlist-admin.ts:
   - request `{ kind: WaitlistKind, size: int 1..WAITLIST_COHORT_MAX, deckId?: uuid, role?: Exclude<MemberRole,'owner'> }`, strict, with `role` required with `deckId`;
   - response `{ requested, invited, mailFailed, deckSkipped, entries }`;
   - the list answer gains `cohortMax`.
@@ -471,8 +475,8 @@ Each PR ships green and deployable on its own.
 
 ## Dependencies & Execution Order
 
-- **Setup (Phase 1)**: T001–T003 run in parallel.
-- **Foundational (Phase 2)**: T004 → T005 → T006 → T007. Then T008–T012 in parallel, then T013. Blocks every story.
+- **Setup (Phase 1)**: T001 and T003 run in parallel. T002 waits for T006 (enum migration order).
+- **Foundational (Phase 2)**: T004 → T005 → T006 → T002 → T007. Then T008, T009, T011 and T012 in parallel, T010 after T009, then T013. Blocks every story.
 - **US1 (Phase 3)**: after Phase 2. Tests T014–T022 first, then T023 → T024 → T025 → T026 → T027 → T028. T029 and T030 come after T028.
 - **US3, PR 1 part (T057–T059)**: after T013, alongside US1. These ship in PR 1.
 - **US2 PR 2 (Phase 4a)**: after PR 1 merges. T031 → T032, then T033 and T034, then the tests T035–T039, then T040 → T041 → T042 → T043 → T044 → T045 → T046.
@@ -487,8 +491,8 @@ Each PR ships green and deployable on its own.
 
 ## Parallel Examples
 
-- **Setup**: T001, T002 and T003 together.
-- **Foundational**: T008, T009, T010, T011 and T012 together after T007.
+- **Setup**: T001 and T003 together.
+- **Foundational**: T008, T009, T011 and T012 together after T007.
 - **US1**: T014–T022 together. T029 alongside T030 after T028.
 - **US2 PR 2**: T033 and T034 together. T035–T039 together.
 - **US2 PR 3**: T047 and T048 together. T049–T051 together.
@@ -510,7 +514,7 @@ Every row of plan.md § Invariant → test traceability maps to a task:
 | FR-001 | T014, T021 |
 | FR-003/FR-004 | T014, T021 |
 | FR-005 | T021, T039, T051 |
-| FR-006 (`link_invite`) | T057, T059, T060 |
+| FR-006 (`link_invite`) | T057, T059 (PR 1); T060 (PR 2) |
 | FR-007 | T017, T022, T036 |
 | FR-008 | T014, T057, T060 |
 | FR-009 (both orders, concurrent opens, address lock) | T014, T057 |
@@ -541,7 +545,7 @@ Accountability rows:
 | `deck_invite.open` | T014 |
 | Expiry runbook | T064, T067 |
 | `users.register` | T059 |
-| `auth.magic_link` | T019 |
+| `auth.magic_link` | T019, T036 |
 | `deck_invite.convert` | T012 |
 | `waitlist.admin` | T037 |
 | `waitlist.cohort` | T049 |
@@ -551,4 +555,3 @@ Accountability rows:
 
 - Log decisions the plan did not make, and deviations, in specs/055-one-registration-flow/implementation-notes.md.
 - Commit per task or logical group (`feat(api): …`, `feat(web): …`).
-- If the D512 waitlist part (T046) slips, PR 2 still ships. The FR-007 waitlist case then falls back to today's behaviour, and that must be noted as a deviation.
