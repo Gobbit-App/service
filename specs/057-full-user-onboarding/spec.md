@@ -86,10 +86,10 @@ The note is for people who came in through someone else's deck and have not foun
 
 - **Welcome never closed**: the note waits until the deck's welcome has been closed on an earlier day; it never stands in for the welcome or shows beside it.
 - **Same session across midnight**: "an earlier day" is a day boundary passed since the welcome was closed. Keeping the app open overnight shows the note on the next open of the deck, never in the middle of reading.
-- **Members from before 053**, who never had a welcome to close: if they registered through an invite and match Story 3, the note shows on their next open of an invited deck.
+- **Members from before 053**, who never had a welcome to close: if they match FR-001, the note shows on their next open of an invited deck (FR-002).
 - **The person leaves or is removed from the deck that would show the note**: it shows on another invited deck they still belong to, or not at all.
 - **Offline**: the note uses only what the app already has. Dismissing it offline is kept and applied when the connection returns. "Open my deck" offline opens the personal deck as far as the offline cache allows, and counts as done.
-- **A personal deck renamed** (owners can rename it): the note and the empty state say "your own deck" or use its current name, never "My deck" as a fixed label.
+- **A personal deck renamed** (owners can rename it): the note's text and the empty state say "your own deck" or use its current name, never "My deck" as the deck's name; the action label "Open my deck" is a phrase, not the name.
 - **Role above reader on the inviting deck** (editor, maintainer, co-owner): the same note. It never says or implies that the person can or cannot add cards to the inviting deck.
 - **Right-to-left names** inside the note show in their own direction (as 053, FR-009).
 - **The empty personal deck is offline and was never loaded**: the existing offline state shows, not the explanation.
@@ -101,7 +101,7 @@ The note is for people who came in through someone else's deck and have not foun
 **Who and when**
 
 - **FR-001**: The note MUST show only to a person whose registration came through an invite (deck invite, link invite or waitlist invite) and who has no card in their personal deck and whose account owns no shared or communal deck.
-- **FR-002**: The note MUST show only on a shared or communal deck the person was invited to, and only when that deck's welcome (053) was closed on an earlier day. It MUST NOT show on the same visit as the consent question, the welcome or "How to browse".
+- **FR-002**: The note MUST show only on a shared or communal deck the person was invited to, and only when that deck's welcome (053) was closed on an earlier day, or, for a membership accepted before 053 that never had a welcome, from its next open. It MUST NOT show on the same visit as the consent question, the welcome or "How to browse".
 - **FR-003**: The note MUST show at most once per person: after "Open my deck" or a dismissal, it MUST NOT show again on any deck or device.
 - **FR-004**: The note MUST NOT be an overlay or ask for a choice: the deck stays readable and usable around it, in Browse and on card lists.
 
@@ -140,7 +140,7 @@ The note is for people who came in through someone else's deck and have not foun
 
 ### Measurable Outcomes
 
-- **SC-001**: Every person who matches FR-001 sees the note on their first open of an invited deck on a day after closing its welcome.
+- **SC-001**: Every person who matches FR-001 sees the note on their first open of an invited deck on a day after closing its welcome (or, with a membership from before 053, on their next open).
 - **SC-002**: From the note, the person reaches their personal deck in one tap; from an empty personal deck, the card editor or the new-deck form in one tap.
 - **SC-003**: Zero people see the note on the day they first arrive, beside the welcome, the consent question or "How to browse".
 - **SC-004**: Zero people outside FR-001 (open sign-in registrations, people with a card in their personal deck, deck owners) see the note.
@@ -151,8 +151,9 @@ The note is for people who came in through someone else's deck and have not foun
 
 - **From a later day, not right after the welcome** (open for `/speckit-clarify`): 053 promises nothing else to decide on day one, and a note under a welcome that has just closed is noise. The other option, a line inside the welcome or a note straight after it, reaches people who never come back but crowds the first visit.
 - **Accounts registered through an invite before this feature ships count** (open for `/speckit-clarify`): the alpha testers came in through invites before H8 and are exactly the people who have not found their personal deck. The note is one non-blocking message, so showing it once to them costs little. Accounts with no recorded door (from before the door was recorded) are left out.
-- **"Has found their own deck" is read from data already held**: a card in the personal deck, or ownership of a shared or communal deck. Merely having opened the personal deck is not recorded today and is not tracked by this feature.
+- **"Has found their own deck" is read from data already held**: a card in the personal deck (any card there that is not deleted, archived included), or ownership of a shared or communal deck. Merely having opened the personal deck is not recorded today and is not tracked by this feature.
 - **The empty personal deck copy changes for everyone**, not only invited people: it is a better empty state for any owner, and it adds no tracking.
+- **People whose registration opened the personal deck get the note too** once they accept an invite (Story 3, scenario 3; open for `/speckit-clarify`): they did not first meet Gobbit through someone else's deck, and the empty personal deck (Story 2) may already have told them. The other option leaves them out and relies on Story 2.
 - **One note in total**, not one per invited deck: the fact it teaches is about the person, not the deck.
 - **The welcome (053) is unchanged**: it stays about the deck.
 - **The deck switcher and deck list are unchanged**: "My deck" stays where it is. The note links straight to the personal deck, so a reader in Browse does not have to find the switcher.
