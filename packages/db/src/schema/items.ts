@@ -75,6 +75,15 @@ export const items = pgTable(
       'items_event_payload_chk',
       sql`${t.type}::text <> 'event' OR coalesce(jsonb_typeof(${t.payload}->'allDay') = 'boolean' AND jsonb_typeof(${t.payload}->'start') = 'string' AND jsonb_typeof(${t.payload}->'timeZone') = 'string' AND (NOT ${t.payload} ? 'location' OR char_length(${t.payload}->>'location') <= ${sql.raw(String(EVENT_LOCATION_MAX))}) AND jsonb_typeof(${t.payload}#>'{notify,before}') = 'array' AND jsonb_array_length(${t.payload}#>'{notify,before}') <= ${sql.raw(String(EVENT_NOTIFY_TIMES_MAX))}, false)`,
     ),
+    // D515: survey payload backstop (text compare: the enum value is new in 0033).
+    check(
+      'items_survey_payload_chk',
+      sql`${t.type}::text <> 'survey' OR coalesce(jsonb_typeof(${t.payload}->'answers') = 'array' AND jsonb_array_length(${t.payload}->'answers') BETWEEN 2 AND 10 AND jsonb_typeof(${t.payload}->'multi') = 'boolean' AND jsonb_typeof(${t.payload}->'allowOther') = 'boolean' AND jsonb_typeof(${t.payload}->'noDeadline') = 'boolean' AND jsonb_typeof(${t.payload}->'resultsOpen') = 'boolean' AND jsonb_typeof(${t.payload}->'anonymous') = 'boolean' AND jsonb_typeof(${t.payload}->'showToVisitors') = 'boolean' AND (NOT (${t.payload}->>'noDeadline')::boolean OR ((${t.payload}->>'resultsOpen')::boolean AND (${t.payload}->>'deadline') IS NULL)), false)`,
+    ),
+    check(
+      'items_survey_deadline_chk',
+      sql`${t.type}::text <> 'survey' OR ${t.status} = 'proposed' OR ((${t.payload}->>'deadline') IS NOT NULL) <> (${t.payload}->>'noDeadline')::boolean`,
+    ),
     // D386 (045): every media card names the kind of file it holds.
     check(
       'items_media_kind_check',
@@ -89,7 +98,7 @@ export const items = pgTable(
     // 044: a cover only on the types without their own image; shape backstop (type is text: enum compare).
     check(
       'items_cover_chk',
-      sql`${t.cover} IS NULL OR (${t.type}::text IN ('text','reminder','event','table','calc') AND jsonb_typeof(${t.cover}) = 'object' AND ${t.cover} ? 'publicId' AND jsonb_typeof(${t.cover}->'publicId') = 'string' AND char_length(${t.cover}->>'publicId') BETWEEN 1 AND 255 AND (NOT ${t.cover} ? 'width' OR jsonb_typeof(${t.cover}->'width') = 'number') AND (NOT ${t.cover} ? 'height' OR jsonb_typeof(${t.cover}->'height') = 'number'))`,
+      sql`${t.cover} IS NULL OR (${t.type}::text IN ('text','reminder','event','table','calc','survey') AND jsonb_typeof(${t.cover}) = 'object' AND ${t.cover} ? 'publicId' AND jsonb_typeof(${t.cover}->'publicId') = 'string' AND char_length(${t.cover}->>'publicId') BETWEEN 1 AND 255 AND (NOT ${t.cover} ? 'width' OR jsonb_typeof(${t.cover}->'width') = 'number') AND (NOT ${t.cover} ? 'height' OR jsonb_typeof(${t.cover}->'height') = 'number'))`,
     ),
     index('items_cover_public_id_idx')
       .on(sql`(${t.cover}->>'publicId')`)

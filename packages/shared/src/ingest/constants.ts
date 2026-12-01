@@ -205,6 +205,7 @@ export const autoPublishOutcomes = [
   'held_publish_failed',
   /** D375: an event whose date or zone wasn't confirmed by structured data and the sharer. */
   'held_event_unverified',
+  'held_survey',
 ] as const;
 export type AutoPublishOutcome = (typeof autoPublishOutcomes)[number];
 

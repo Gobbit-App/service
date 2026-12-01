@@ -10,6 +10,7 @@ import {
 } from '@gobbit/shared';
 import type { CategoryRow, ItemRow, DeckRow } from '@gobbit/db';
 import type { EventState } from '@gobbit/shared/events-cards';
+import type { SurveyState } from '@gobbit/shared/surveys';
 
 /** The personal deck is addressed as `me` whatever its stored slug (Phase 3B). */
 export function toDeckDto(r: DeckRow, role: MemberRole): Deck {
@@ -20,6 +21,7 @@ export function toDeckDto(r: DeckRow, role: MemberRole): Deck {
     name: r.name,
     isPublic: r.isPublic,
     language: r.language as 'en' | 'he',
+    surveysPublic: r.surveysPublic,
     isDefault: r.isDefault,
     autoPublishShares: r.autoPublishShares,
     ownerAccountId: r.ownerAccountId,
@@ -51,6 +53,7 @@ export function toItemDto(
   reminder: ReminderState | null = null,
   event: EventState | null = null,
   creator: CardCreator | null = null,
+  survey: SurveyState | null = null,
 ): Item {
   return {
     id: r.id,
@@ -78,5 +81,7 @@ export function toItemDto(
     ...(reminder ? { reminder } : {}),
     // 042: server-owned event state, only on event cards (never on public paths)
     ...(event ? { event } : {}),
+    // 056: server-owned survey state, only on survey cards, member paths only
+    ...(survey ? { survey } : {}),
   };
 }

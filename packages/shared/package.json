@@ -31,12 +31,15 @@
     "./reminder-constants": "./src/reminders/client.ts",
     "./events-cards": "./src/events-cards/index.ts",
     "./event-constants": "./src/events-cards/client.ts",
+    "./survey-constants": "./src/surveys/constants.ts",
     "./event-time": "./src/event-time/index.ts",
     "./ics": "./src/ics/index.ts",
     "./card-cover": "./src/card-cover/index.ts",
     "./avatar": "./src/avatar/index.ts",
     "./username": "./src/username/index.ts",
-    "./i18n": "./src/i18n.ts"
+    "./i18n": "./src/i18n.ts",
+    "./surveys": "./src/surveys/index.ts",
+    "./survey-rules": "./src/survey-rules/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

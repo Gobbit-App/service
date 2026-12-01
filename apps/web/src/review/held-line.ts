@@ -10,6 +10,7 @@ const HELD_REASON: Readonly<Record<HeldOutcome, string>> = {
   held_duplicate_check_failed: "the duplicate check didn't finish",
   held_publish_failed: 'publishing failed',
   held_event_unverified: 'check the date and time',
+  held_survey: 'set a deadline first',
 };
 
 /** FR-011: "Not published directly: <reason>" for a held share; null otherwise. */

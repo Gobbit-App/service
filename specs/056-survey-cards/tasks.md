@@ -40,8 +40,8 @@ the flags exist.
 
 ### Database
 
-- [ ] T001 Add `survey` to `itemTypes` in packages/shared/src/enums.ts. `item_type` in packages/db/src/schema/common.ts follows through `itemTypes`. Then update the enum sync expectation in packages/shared/src/enums.test.ts
-- [ ] T002 [P] New Drizzle table in packages/db/src/schema/survey-responses.ts, exported from packages/db/src/schema/index.ts:
+- [X] T001 Add `survey` to `itemTypes` in packages/shared/src/enums.ts. `item_type` in packages/db/src/schema/common.ts follows through `itemTypes`. Then update the enum sync expectation in packages/shared/src/enums.test.ts
+- [X] T002 [P] New Drizzle table in packages/db/src/schema/survey-responses.ts, exported from packages/db/src/schema/index.ts:
   - **Columns**:
     - `id uuid PK gen_random_uuid()`;
     - `item_id uuid NOT NULL`, FK `items` ON DELETE CASCADE;
@@ -55,8 +55,8 @@ the flags exist.
     - `survey_responses_some_chk`: `cardinality(choices) > 0 OR other IS NOT NULL`;
     - `survey_responses_index_chk`: `choices <@ ARRAY[0,1,2,3,4,5,6,7,8,9]::smallint[]`.
   - No `deck_id` (pruned, research.md).
-- [ ] T003 [P] Add `surveys_public boolean NOT NULL DEFAULT false` to packages/db/src/schema/decks.ts, with CHECK `decks_surveys_public_chk`: `NOT surveys_public OR kind = 'communal'`
-- [ ] T004 Run `pnpm db:generate` → packages/db/migrations/0032_surveys.sql. Then hand-add the following, comparing the enum as `type::text = 'survey'` (a new enum value can't be used in the same transaction):
+- [X] T003 [P] Add `surveys_public boolean NOT NULL DEFAULT false` to packages/db/src/schema/decks.ts, with CHECK `decks_surveys_public_chk`: `NOT surveys_public OR kind = 'communal'`
+- [X] T004 Run `pnpm db:generate` → packages/db/migrations/0032_surveys.sql. Then hand-add the following, comparing the enum as `type::text = 'survey'` (a new enum value can't be used in the same transaction):
   - `items_survey_payload_chk` (type survey):
     - `answers` is an array with `jsonb_array_length` between 2 and 10;
     - `multi`, `allowOther`, `noDeadline`, `resultsOpen`, `anonymous` and `showToVisitors` are booleans;
@@ -65,7 +65,7 @@ the flags exist.
   - Re-create `items_cover_chk` with `'survey'` in its type list.
   - Re-create `ingest_jobs_auto_publish_chk` with `held_survey`.
   - Re-create `item_search_text` from its latest definition (`0025_media_cards.sql`), adding `WHEN 'survey' THEN jsonb_build_object('answers', payload->'answers')`.
-- [ ] T005 Hand-write packages/db/migrations/down/0032_surveys.down.sql, in this order:
+- [X] T005 Hand-write packages/db/migrations/down/0032_surveys.down.sql, in this order:
   1. refuse while any `items.type::text = 'survey'` row exists;
   2. drop `survey_responses`;
   3. drop `decks.surveys_public` and its CHECK;
@@ -74,7 +74,7 @@ the flags exist.
   6. restore the 0025 `item_search_text`.
 
   The enum value stays.
-- [ ] T006 [P] [int] Add these cases to packages/db/test/migrations.int.test.ts:
+- [X] T006 [P] [int] Add these cases to packages/db/test/migrations.int.test.ts:
   - the round trip, and the down file refusing while a survey exists;
   - each CHECK refusing a bad row by direct SQL:
     - a published survey with neither deadline nor noDeadline;
@@ -88,13 +88,13 @@ the flags exist.
 
 ### Shared (`@gobbit/shared`)
 
-- [ ] T007 [P] Limits in packages/shared/src/surveys/constants.ts, each the hard cap:
+- [X] T007 [P] Limits in packages/shared/src/surveys/constants.ts, each the hard cap:
   - `SURVEY_ANSWERS_MAX = 10`;
   - `SURVEY_ANSWERS_MIN = 2`;
   - `SURVEY_ANSWER_MAX = 100` (code points);
   - `SURVEY_OTHER_MAX = 200`;
   - `SURVEY_DEADLINE_MAX_DAYS = 365`.
-- [ ] T008 `surveyPayloadSchema` (strict) in packages/shared/src/surveys/schema.ts. Fields:
+- [X] T008 `surveyPayloadSchema` (strict) in packages/shared/src/surveys/schema.ts. Fields:
   - `answers`: `string[]`, `SURVEY_ANSWERS_MIN`–`SURVEY_ANSWERS_MAX` entries; each trimmed, 1–`SURVEY_ANSWER_MAX` code points; unique ignoring case; plain text;
   - `multi`: default false;
   - `allowOther`: default false;
@@ -109,15 +109,15 @@ the flags exist.
   - add the `Item.survey` DTO (`{ open, resultsVisible, total: number|null, results: {counts:number[]; other:number}|null, mine: {choices:number[]; other:string|null}|null }`), and `PublicItem.survey` (`{ open, deadline, results: {counts, other, total}|null }`), in packages/shared/src/schemas/item.ts;
   - add the response body (`{ choices: number[], other?: string }`) and the results-detail DTO (`{ otherTexts: string[]; named: null | { byAnswer: (string|null)[][]; other: {username: string|null; text: string}[] } }`) in packages/shared/src/surveys/;
   - add the subpath export `@gobbit/shared/surveys` in packages/shared/package.json.
-- [ ] T009 `surveyResultsVisible({ payload, now, canManage })` (= canManage OR resultsOpen OR a passed deadline) and `surveyOpen({ status, deletedAt, payload, now })` in packages/shared/src/survey-rules/index.ts. It is zod-free, with the subpath export `@gobbit/shared/survey-rules`
-- [ ] T010 [P] `surveyPublicPayload(payload)` allow-list in packages/shared/src/surveys/public-payload.ts. It keeps `answers`, `multi`, `allowOther`, `deadline` and `noDeadline`
-- [ ] T011 [P] Shared list changes:
+- [X] T009 `surveyResultsVisible({ payload, now, canManage })` (= canManage OR resultsOpen OR a passed deadline) and `surveyOpen({ status, deletedAt, payload, now })` in packages/shared/src/survey-rules/index.ts. It is zod-free, with the subpath export `@gobbit/shared/survey-rules`
+- [X] T010 [P] `surveyPublicPayload(payload)` allow-list in packages/shared/src/surveys/public-payload.ts. It keeps `answers`, `multi`, `allowOther`, `deadline` and `noDeadline`
+- [X] T011 [P] Shared list changes:
   - `PERMISSION_MATRIX` gets `'survey.manage': ['owner', 'maintainer']` in packages/shared/src/authz/can.ts;
   - `itemEventFields` gains `answers`, `choices`, `anonymous`, `deadline`, `results` and `visitors` in packages/shared/src/events/constants.ts;
   - `coverItemTypes` gains `survey` in packages/shared/src/card-cover/index.ts;
   - the `held_survey` outcome goes in packages/shared/src/ingest/constants.ts;
   - `surveysPublic: boolean` goes in `Deck` in packages/shared/src/schemas/deck.ts, and `toDeckDto` returns it in apps/api/src/lib/mappers.ts (the PATCH field comes in PR3, T063).
-- [ ] T012 [P] [unit] Shared tests:
+- [X] T012 [P] [unit] Shared tests:
   - packages/shared/src/surveys/schema.test.ts: FR-002, FR-003, FR-005, FR-005a. Defaults, 1/11 answers, 101 code points, duplicates ignoring case, noDeadline with closed results refused;
   - packages/shared/src/survey-rules/index.test.ts: FR-017/018 and FR-034 (results open at the deadline as a read-time rule), open/closed at the deadline instant;
   - packages/shared/src/surveys/public-payload.test.ts;
@@ -125,7 +125,7 @@ the flags exist.
 
 ### API plumbing
 
-- [ ] T013 Five optional limits in apps/api/src/env.ts, with `cappedInt` against the shared caps (as the `EVENT_*` limits):
+- [X] T013 Five optional limits in apps/api/src/env.ts, with `cappedInt` against the shared caps (as the `EVENT_*` limits):
   - `SURVEY_ANSWERS_MAX`;
   - `SURVEY_ANSWERS_MIN`;
   - `SURVEY_ANSWER_MAX`;
@@ -133,10 +133,10 @@ the flags exist.
   - `SURVEY_DEADLINE_MAX_DAYS`.
 
   Add a case to apps/api/src/env.test.ts (FR-035). In the same PR: the five vars in the README.md env table and the infra Compose `x-api-env`, and a CHANGELOG.md entry (not **Action required**).
-- [ ] T014 Visitor rule (D525), which denies by default:
+- [X] T014 Visitor rule (D525), which denies by default:
   - **SQL clause**: `itemRevealedWhere(null)` in apps/api/src/access/visibility.ts adds `items.type::text <> 'survey' OR (items.payload->>'showToVisitors' = 'true' AND EXISTS (SELECT 1 FROM decks d WHERE d.id = items.deck_id AND d.kind = 'communal' AND d.surveys_public))`.
   - **Share previews**: `shareMode()` in apps/api/src/share/mode.ts applies the same rule. `ShareSubject` gains `deckKind`, `surveysPublic` and `showToVisitors`, filled by the share repository record in apps/api/src/share/share.service.ts.
-- [ ] T015 [P] [int] apps/api/test/surveys-public.int.test.ts, part 1. Insert surveys by factory or SQL into a public communal deck with public categories, and assert they are absent from every surface while `surveys_public` is false:
+- [X] T015 [P] [int] apps/api/test/surveys-public.int.test.ts, part 1. Insert surveys by factory or SQL into a public communal deck with public categories, and assert they are absent from every surface while `surveys_public` is false:
   - the public list;
   - `isVisibleTo` (permalink and the public API);
   - public search;
@@ -145,7 +145,7 @@ the flags exist.
   - `/s/{id}` (private preview).
 
   Add `mode.test.ts` survey cases in apps/api/src/share/mode.test.ts.
-- [ ] T016 [P] Make PR1 typecheck with survey out of the picker:
+- [X] T016 [P] Make PR1 typecheck with survey out of the picker:
   - survey entries in `TYPE_LABELS`, `TYPE_HINTS` and `TYPE_ICONS` (apps/web/src/editor/composer/type-tiles.ts), with a `survey` icon in apps/web/src/ui/icons/icon-paths.ts;
   - `SECTION_TITLES` (apps/web/src/editor/composer/composer-sections.ts);
   - `fieldsByType` (apps/web/src/editor/fields/registry.ts) pointing at a placeholder until T032;
@@ -168,7 +168,7 @@ shown in the deck with its question, answers and deadline.
 
 ### Tests for User Story 1
 
-- [ ] T017 [US1] [int] Create and update in apps/api/test/surveys.int.test.ts:
+- [X] T017 [US1] [int] Create and update in apps/api/test/surveys.int.test.ts:
   - **Create** (FR-001, FR-002, FR-004, FR-005, FR-006): create as owner or maintainer → 201. These are refused:
     - a personal deck → 422 `survey-personal-deck`;
     - an empty title → 422 `title`;
@@ -180,16 +180,16 @@ shown in the deck with its question, answers and deadline.
   - **Limits**: one limit lowered by env is applied (FR-035).
   - **Type change** to or from survey → 409 `type-change-not-supported` (FR-007).
   - **Prune** removes responses; **undelete** keeps them.
-- [ ] T018 [US1] [int] `survey.manage` in apps/api/test/surveys.int.test.ts (FR-008, SC-003). An editor is refused 403 on:
+- [X] T018 [US1] [int] `survey.manage` in apps/api/test/surveys.int.test.ts (FR-008, SC-003). An editor is refused 403 on:
   - `POST /decks/{id}/items` (survey);
   - `PATCH /items/{id}`;
   - archive, restore, delete and undelete.
 
   Each refusal writes `survey.write` `refused` · `role`. A maintainer is allowed on each.
-- [ ] T019 [US1] [int] Search and log in apps/api/test/surveys.int.test.ts:
+- [X] T019 [US1] [int] Search and log in apps/api/test/surveys.int.test.ts:
   - an answer text finds the survey in member search (FR-026);
   - `item_events.changes` names the D527 groups on a survey edit (FR-033).
-- [ ] T020 [P] [US1] [unit] Unit tests:
+- [X] T020 [P] [US1] [unit] Unit tests:
   - `diffFields` survey groups in apps/api/src/events/diff-fields.test.ts;
   - `payloadText` lists answers in apps/api/src/ai/payload-text.test.ts (FR-027).
 - [ ] T021 [P] [US1] [unit] Editor draft tests in apps/web/src/editor/survey-draft.test.ts:
@@ -205,22 +205,22 @@ shown in the deck with its question, answers and deadline.
 
 ### Implementation for User Story 1
 
-- [ ] T024 [US1] `surveys.checkPayload(input, { before, limits, now, hasResponses })` in apps/api/src/services/surveys.service.ts:
+- [X] T024 [US1] `surveys.checkPayload(input, { before, limits, now, hasResponses })` in apps/api/src/services/surveys.service.ts:
   - limits from env;
   - an empty title refused;
   - the deadline checked only when set or changed (future, ≤ `SURVEY_DEADLINE_MAX_DAYS`);
   - the locks once `hasResponses` (`answers`, `multi`, `allowOther`, `anonymous` and `noDeadline` unchanged; the deadline only later and only while in the future; `resultsOpen` only false → true) → 409 `survey-locked` naming the field.
 
   Also write the `survey.write` refusal logger in apps/api/src/services/surveys.events.ts.
-- [ ] T025 [US1] `surveys.repo` in apps/api/src/repositories/surveys.repo.ts: `hasResponses(itemId)` (`EXISTS`) and `lockItem(tx, itemId, 'update' | 'share')`
-- [ ] T026 [US1] Wire into apps/api/src/services/items.service.ts:
+- [X] T025 [US1] `surveys.repo` in apps/api/src/repositories/surveys.repo.ts: `hasResponses(itemId)` (`EXISTS`) and `lockItem(tx, itemId, 'update' | 'share')`
+- [X] T026 [US1] Wire into apps/api/src/services/items.service.ts:
   - a `survey.manage` check on create, update, archive, restore, delete and undelete of a survey (403 + `survey.write` `role`);
   - personal deck → 422 `survey-personal-deck`;
   - `checkPayload` on create, and on update under `SELECT … FOR UPDATE` on the item row (D519);
   - a type change to or from survey refused.
-- [ ] T027 [P] [US1] `SURVEY_FIELD_GROUPS` in apps/api/src/events/diff-fields.ts: `answers`, `choices` (multi or allowOther), `anonymous`, `deadline` (deadline or noDeadline), `results`, `visitors`
-- [ ] T028 [P] [US1] The `survey` case in apps/api/src/ai/payload-text.ts lists the answers
-- [ ] T029 [US1] `pnpm api:openapi` (regenerate @gobbit/api-client)
+- [X] T027 [P] [US1] `SURVEY_FIELD_GROUPS` in apps/api/src/events/diff-fields.ts: `answers`, `choices` (multi or allowOther), `anonymous`, `deadline` (deadline or noDeadline), `results`, `visitors`
+- [X] T028 [P] [US1] The `survey` case in apps/api/src/ai/payload-text.ts lists the answers
+- [X] T029 [US1] `pnpm api:openapi` (regenerate @gobbit/api-client)
 - [ ] T030 [US1] Picker for owners and maintainers. The sibling is the Event tile.
   - Add `survey` after `event` in `CREATABLE_TYPES` (apps/web/src/editor/creatable-types.ts), with the hint "Ask the deck a question".
   - Hide it when `deckKind === 'personal'` in apps/web/src/editor/composer/TypeTiles.tsx and TypeChooser.tsx.
@@ -254,7 +254,7 @@ and accepts no other.
 
 ### Tests for User Story 2
 
-- [ ] T033 [P] [US2] [int] `POST /items/{id}/survey-response` in apps/api/test/surveys.int.test.ts:
+- [X] T033 [P] [US2] [int] `POST /items/{id}/survey-response` in apps/api/test/surveys.int.test.ts:
   - **Success** (FR-010, FR-014): a reader answers → 201 with `survey.mine`; another device (a second session) sees `mine`.
   - **Refusals** (FR-011, FR-012, FR-013):
     - a second answer → 409 `survey-already-answered`;
@@ -280,8 +280,8 @@ and accepts no other.
 
 ### Implementation for User Story 2
 
-- [ ] T036 [US2] `surveys.repo.insertResponse(tx, { itemId, userId, choices, other })`, mapping the unique violation of `survey_responses_once_uq` to 409 `survey-already-answered`. Also `statesFor(userId, itemIds)`: one grouped query for counts per index (`unnest`), the Other count, the total and the caller's row. In apps/api/src/repositories/surveys.repo.ts
-- [ ] T037 [US2] `surveys.respond(actor, itemId, body)` in apps/api/src/services/surveys.service.ts:
+- [X] T036 [US2] `surveys.repo.insertResponse(tx, { itemId, userId, choices, other })`, mapping the unique violation of `survey_responses_once_uq` to 409 `survey-already-answered`. Also `statesFor(userId, itemIds)`: one grouped query for counts per index (`unnest`), the Other count, the total and the caller's row. In apps/api/src/repositories/surveys.repo.ts
+- [X] T037 [US2] `surveys.respond(actor, itemId, body)` in apps/api/src/services/surveys.service.ts:
   - `item.read` + visibility (otherwise 404);
   - `SELECT … FOR SHARE` on the item;
   - the checks, using the DB clock: not published, closed, invalid shape (choices sorted and distinct, Other trimmed);
@@ -289,8 +289,8 @@ and accepts no other.
   - a `survey.response` decision event (`accepted`, or `refused` with `closed`, `already_answered`, `not_published`, `invalid`) in surveys.events.ts.
 
   It returns the Item.
-- [ ] T038 [US2] Route `POST /items/{id}/survey-response` with OpenAPI in apps/api/src/routes/items.ts. The body schema comes from `@gobbit/shared/surveys`; the answer is 201 `Item`
-- [ ] T039 [US2] `surveyStates` callback in apps/api/src/services/item-dtos.ts and apps/api/src/lib/mappers.ts. It is batched through `statesFor`, attaches `Item.survey.open` and `mine` on member paths only, and runs `pnpm api:openapi`
+- [X] T038 [US2] Route `POST /items/{id}/survey-response` with OpenAPI in apps/api/src/routes/items.ts. The body schema comes from `@gobbit/shared/surveys`; the answer is 201 `Item`
+- [X] T039 [US2] `surveyStates` callback in apps/api/src/services/item-dtos.ts and apps/api/src/lib/mappers.ts. It is batched through `statesFor`, attaches `Item.survey.open` and `mine` on member paths only, and runs `pnpm api:openapi`
 - [ ] T040 [US2] Lazy `SurveyCard` in apps/web/src/surveys/SurveyCard.tsx + surveys.css, loaded through apps/web/src/cards/CardBody.tsx as `CalcCard` is. Sections:
   - cover, title and body;
   - the status line, reusing `.event-status`;
@@ -321,7 +321,7 @@ too.
 
 ### Tests for User Story 3
 
-- [ ] T042 [P] [US3] [int] Results in apps/api/test/surveys.int.test.ts:
+- [X] T042 [P] [US3] [int] Results in apps/api/test/surveys.int.test.ts:
   - **Visibility** (FR-017, FR-018, FR-021, SC-004):
     - a closed survey → reader DTO has `total: null` and `results: null`, also in the list and search answers; the maintainer and owner get counts;
     - a demoted creator gets null;
@@ -339,10 +339,10 @@ too.
 
 ### Implementation for User Story 3
 
-- [ ] T045 [US3] Results on the item:
+- [X] T045 [US3] Results on the item:
   - `statesFor` results go through `surveyResultsVisible` (`canManage` = `can(role, 'survey.manage')`) in apps/api/src/services/item-dtos.ts, setting `resultsVisible`, `total` and `results` (null while hidden);
   - a reveal in `items.service` update (`resultsOpen` false → true) writes the `survey.reveal` decision event.
-- [ ] T046 [US3] `surveys.repo.resultsDetail(itemId)` (Other texts ordered by `other`) and `surveys.resultsDetail(actor, itemId)` (403 `survey-results-hidden` while hidden). Route `GET /items/{id}/survey-results` in apps/api/src/routes/items.ts, then `pnpm api:openapi`
+- [X] T046 [US3] `surveys.repo.resultsDetail(itemId)` (Other texts ordered by `other`) and `surveys.resultsDetail(actor, itemId)` (403 `survey-results-hidden` while hidden). Route `GET /items/{id}/survey-results` in apps/api/src/routes/items.ts, then `pnpm api:openapi`
 - [ ] T047 [US3] Results section of `SurveyCard`:
   - bars copy the `.browse-top__progress` track and fill (apps/web/src/browse/browse.css:57–72), with the RTL origin rule;
   - "See Other answers" (ghost `Button`) uses apps/web/src/api/survey-results.ts.
@@ -370,7 +370,7 @@ username can't answer.
 
 ### Tests for User Story 3a
 
-- [ ] T049 [P] [US3a] [int] Named surveys in apps/api/test/surveys.int.test.ts (FR-020a, FR-020b, SC-005):
+- [X] T049 [P] [US3a] [int] Named surveys in apps/api/test/surveys.int.test.ts (FR-020a, FR-020b, SC-005):
   - a member with no username → 422 `survey-username-required`;
   - `named.byAnswer` and `named.other` hold usernames only (no email, profile name or user id);
   - a removed member → `null`;
@@ -385,7 +385,7 @@ username can't answer.
 
 ### Implementation for User Story 3a
 
-- [ ] T052 [US3a] API for named surveys:
+- [X] T052 [US3a] API for named surveys:
   - `respond` refuses `anonymous = false` when the caller has no username (`survey.response` refused `username_required`);
   - `resultsDetail` joins `users.username` where `deleted_at IS NULL` on named surveys only, in apps/api/src/services/surveys.service.ts and apps/api/src/repositories/surveys.repo.ts.
 - [ ] T053 [US3a] Named UI in `SurveyCard`:

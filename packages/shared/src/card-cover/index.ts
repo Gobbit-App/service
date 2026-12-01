@@ -1,6 +1,6 @@
 import type { ItemType } from '../enums';
 
-export const coverItemTypes = ['text', 'reminder', 'event', 'table', 'calc'] as const;
+export const coverItemTypes = ['text', 'reminder', 'event', 'table', 'calc', 'survey'] as const;
 
 export type CardCover = { publicId: string; width?: number; height?: number };
 

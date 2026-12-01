@@ -23,6 +23,7 @@ const AUTO_PUBLISH_COPY: Readonly<Record<AutoPublishOutcome, string>> = {
   held_duplicate_check_failed: "the duplicate check didn't finish",
   held_publish_failed: "it couldn't be published directly",
   held_event_unverified: 'check the date and time before publishing',
+  held_survey: 'set a deadline first',
 };
 
 export function autoPublishCopy(outcome: AutoPublishOutcome): string {

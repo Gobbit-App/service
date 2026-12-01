@@ -226,6 +226,7 @@ export function renderItem(
       content = renderEvent(item, imageUrl, language);
       break;
     case 'text':
+    case 'survey': // title and body only until T068
       break;
   }
   return h`<article class="card">

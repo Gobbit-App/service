@@ -120,6 +120,9 @@ function modeOf(record: ShareRecord) {
     status: record.item.status,
     deletedAt: record.item.deletedAt,
     deckIsPublic: record.deck.isPublic,
+    deckKind: record.deck.kind,
+    surveysPublic: record.deck.surveysPublic,
+    showToVisitors: record.item.payload['showToVisitors'] === true,
     categoryVisibilities: record.categories.map((c) => c.visibility),
   });
 }

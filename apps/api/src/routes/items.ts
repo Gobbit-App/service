@@ -8,6 +8,7 @@ import {
   problemSchema,
   dismissReminderSchema,
 } from '@gobbit/shared';
+import { surveyResponseBodySchema, surveyResultsDetailSchema } from '@gobbit/shared/surveys';
 import type { AppEnv } from '../types';
 import type { Services } from '../services';
 import { getActor } from '../lib/current-user';
@@ -456,6 +457,62 @@ export function registerItemsRoutes(app: OpenAPIHono<AppEnv>, services: Services
     const { id } = c.req.valid('param');
     const item = await services.items.checkLink(actor, id);
     return c.json(item, 200);
+  });
+
+  const surveyResponseRoute = createRoute({
+    method: 'post',
+    path: '/items/{id}/survey-response',
+    tags: ['items'],
+    security: AUTH_SECURITY,
+    request: {
+      params: z.object({ id: z.string().min(1) }),
+      body: {
+        content: { 'application/json': { schema: surveyResponseBodySchema } },
+        required: true,
+      },
+    },
+    responses: {
+      ...problems(
+        'unauthorized',
+        'forbidden',
+        'not-found',
+        'conflict',
+        'unprocessable',
+        'rate-limited',
+      ),
+      201: {
+        content: { 'application/json': { schema: itemSchema } },
+        description: 'Answer recorded (D524); the survey with survey.mine set',
+      },
+    },
+  });
+
+  app.openapi(surveyResponseRoute, async (c) => {
+    const actor = getActor(c);
+    const { id } = c.req.valid('param');
+    const item = await services.surveys.respond(actor, id, c.req.valid('json'));
+    return c.json(item, 201);
+  });
+
+  const surveyResultsRoute = createRoute({
+    method: 'get',
+    path: '/items/{id}/survey-results',
+    tags: ['items'],
+    security: AUTH_SECURITY,
+    request: { params: z.object({ id: z.string().min(1) }) },
+    responses: {
+      ...problems('unauthorized', 'forbidden', 'not-found'),
+      200: {
+        content: { 'application/json': { schema: surveyResultsDetailSchema } },
+        description: 'Other texts and, for a named survey, who picked what (D523)',
+      },
+    },
+  });
+
+  app.openapi(surveyResultsRoute, async (c) => {
+    const actor = getActor(c);
+    const { id } = c.req.valid('param');
+    return c.json(await services.surveys.resultsDetail(actor, id), 200);
   });
 
   const dismissLinkFlagRoute = createRoute({

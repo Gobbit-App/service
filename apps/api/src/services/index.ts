@@ -24,6 +24,9 @@ import { createEventCardsService } from './event-cards.service';
 import { EVENT_CARD_DECISION_LEVELS, type EventCardDecisions } from './event-cards.events';
 import { createLogHash } from '../lib/log-hash';
 import { decisionLogger } from '../lib/decision-event';
+import { createSurveysService } from './surveys.service';
+import { createSurveysRepo } from '../repositories/surveys.repo';
+import { SURVEY_DECISION_LEVELS, type SurveyDecisions } from './surveys.events';
 import type { ItemDecisions } from './items.events';
 import { MEDIA_DECISION_LEVELS } from './media.events';
 import type { PushSender } from '../push/push-sender';
@@ -56,7 +59,7 @@ import { createAuthService, type CallbackRepos, type CallbackTransaction } from 
 import { createMembershipsService } from './memberships.service';
 import { buildShareService, type ShareWiring } from '../share/wiring';
 import { analyticsHead } from '../public/analytics';
-import { createItemDtoMapper } from './item-dtos';
+import { createItemDtoMapper, createSurveyStates } from './item-dtos';
 import { createCoverReference, createMediaReferenceCheck } from './media-reference';
 import { createLinkPreviewFields } from './link-preview-fields';
 import { createLinkChecksService, createLinkProbe } from './link-checks.service';
@@ -202,6 +205,7 @@ export function buildServices({
     now,
   });
   const memberSummaries = createMemberSummaries({ users });
+  const surveysRepo = createSurveysRepo(db);
   const toDtos = createItemDtoMapper({
     items,
     favorites,
@@ -210,6 +214,7 @@ export function buildServices({
     summaries: memberSummaries,
     reminderStates: reminders.states,
     eventStates: eventCards.states,
+    surveyStates: createSurveyStates({ repo: surveysRepo, now }),
   });
   const searchServices = buildSearchServices({
     db,
@@ -281,6 +286,50 @@ export function buildServices({
       parent: logger,
       levels: WAITLIST_DECISION_LEVELS,
     }),
+  });
+
+  const itemsService = createItemsService({
+    decks,
+    categories,
+    items,
+    favorites,
+    summaries: memberSummaries,
+    memberships,
+    embedQueue: resolveEmbedQueue(search),
+    mediaReference,
+    coverReference: createCoverReference(assets),
+    decisions: decisionLogger<ItemDecisions>('items', {
+      parent: logger,
+      levels: MEDIA_DECISION_LEVELS,
+    }),
+    links: {
+      checks: linkChecks,
+      checker: createLinkChecksService({
+        linkChecks,
+        probe: createLinkProbe({ safeFetch: resolveLinkCheckFetch(media), extract: extractPage }),
+        now,
+      }),
+      previewFields: createLinkPreviewFields(assets),
+      snapshotQueue: resolveLinkSnapshotQueue(media),
+      rateLimits,
+    },
+    reminders,
+    eventCards,
+    surveys: {
+      limits: {
+        answersMin: env.SURVEY_ANSWERS_MIN,
+        answersMax: env.SURVEY_ANSWERS_MAX,
+        answerMax: env.SURVEY_ANSWER_MAX,
+        deadlineMaxDays: env.SURVEY_DEADLINE_MAX_DAYS,
+      },
+      repo: surveysRepo,
+      decisions: decisionLogger<SurveyDecisions>('surveys', {
+        parent: logger,
+        levels: SURVEY_DECISION_LEVELS,
+      }),
+    },
+    now,
+    purgeDeck,
   });
 
   return {
@@ -406,34 +455,15 @@ export function buildServices({
       search: searchServices.search,
       analytics: analyticsHead(env),
     }),
-    items: createItemsService({
-      decks,
-      categories,
-      items,
-      favorites,
-      summaries: memberSummaries,
-      memberships,
-      embedQueue: resolveEmbedQueue(search),
-      mediaReference,
-      coverReference: createCoverReference(assets),
-      decisions: decisionLogger<ItemDecisions>('items', {
+    items: itemsService,
+    surveys: createSurveysService({
+      db,
+      repo: surveysRepo,
+      getItem: (actor, id) => itemsService.get(actor, id),
+      decisions: decisionLogger<SurveyDecisions>('surveys', {
         parent: logger,
-        levels: MEDIA_DECISION_LEVELS,
+        levels: SURVEY_DECISION_LEVELS,
       }),
-      links: {
-        checks: linkChecks,
-        checker: createLinkChecksService({
-          linkChecks,
-          probe: createLinkProbe({ safeFetch: resolveLinkCheckFetch(media), extract: extractPage }),
-          now,
-        }),
-        previewFields: createLinkPreviewFields(assets),
-        snapshotQueue: resolveLinkSnapshotQueue(media),
-        rateLimits,
-      },
-      reminders,
-      eventCards,
-      now,
       purgeDeck,
     }),
     favorites: createFavoritesService({ decks, items, favorites, memberships }),

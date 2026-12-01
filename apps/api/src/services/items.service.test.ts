@@ -169,6 +169,15 @@ describe('createItemsService', () => {
         decisions: decisions as any,
         now: () => NOW,
       }),
+      surveys: {
+        limits: { answersMin: 2, answersMax: 12, answerMax: 80, deadlineMaxDays: 365 },
+        repo: {
+          hasResponses: vi.fn().mockResolvedValue(false),
+          lockItem: vi.fn(),
+          statesFor: vi.fn().mockResolvedValue(new Map()),
+        },
+        decisions: { record: vi.fn() } as any,
+      },
       now: () => NOW,
     });
   });

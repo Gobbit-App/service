@@ -23,6 +23,7 @@ describe('composer sections (D306)', () => {
       calc: 'Calculator',
       reminder: 'Reminder',
       event: 'Event',
+      survey: 'Survey',
     });
   });
 });

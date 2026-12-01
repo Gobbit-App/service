@@ -23,7 +23,14 @@ function makeRecord(
       cover: null,
       ...overrides,
     } as ShareRecord['item'],
-    deck: { slug: 'family', name: 'Family', kind: 'shared', isPublic: true, isDefault: false },
+    deck: {
+      slug: 'family',
+      name: 'Family',
+      kind: 'shared',
+      isPublic: true,
+      surveysPublic: false,
+      isDefault: false,
+    },
     categories: [
       { name: 'General', visibility: 'shared' },
       { name: 'Recipes', visibility: 'public' },

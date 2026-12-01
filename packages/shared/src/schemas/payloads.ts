@@ -8,6 +8,7 @@ import { validateCalcExpression } from './calc-expression';
 import { imageDimensionSchema, storedLinkPreviewSchema } from './link-preview';
 import { reminderPayloadSchema } from '../reminders/schema';
 import { eventPayloadSchema } from '../events-cards/schema';
+import { surveyPayloadSchema } from '../surveys/schema';
 
 export { imageDimensionSchema, storedLinkPreviewSchema };
 
@@ -158,6 +159,7 @@ export const payloadSchemas = {
   calc: calcPayloadSchema,
   reminder: reminderPayloadSchema,
   event: eventPayloadSchema,
+  survey: surveyPayloadSchema,
 };
 
 export function payloadWithinBudget(p: unknown): boolean {

@@ -24,6 +24,7 @@ export const deckSchema = z.object({
   /** D192: publishers' shares skip review when they pass the reviewer's checks. */
   autoPublishShares: z.boolean(),
   language: deckLanguageSchema,
+  surveysPublic: z.boolean(),
   ownerAccountId: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
