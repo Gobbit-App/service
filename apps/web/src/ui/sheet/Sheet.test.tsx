@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Sheet } from './Sheet';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 function Harness({ onClose }: { onClose: () => void }) {
   const [open, setOpen] = useState(false);
@@ -105,5 +107,43 @@ describe('Sheet swipe and close (053)', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Close things' }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Sheet language and direction (D498)', () => {
+  // Vitest strips CSS imports, so read the file next to this one, whatever the working directory.
+  const css = readFileSync(join(import.meta.dirname, 'sheet.css'), 'utf8');
+
+  const renderSheet = (props: { lang?: string; dir?: 'rtl' | 'ltr' }) => {
+    render(
+      <Sheet labelledBy="t" onClose={vi.fn()} {...props}>
+        <h2 id="t">Title</h2>
+      </Sheet>,
+    );
+    return screen.getByRole('dialog', { name: 'Title' });
+  };
+
+  it('puts lang and dir on the dialog when given', () => {
+    const dialog = renderSheet({ lang: 'he', dir: 'rtl' });
+    expect(dialog).toHaveAttribute('lang', 'he');
+    expect(dialog).toHaveAttribute('dir', 'rtl');
+  });
+
+  it('adds neither attribute by default, so English output is unchanged', () => {
+    const dialog = renderSheet({});
+    expect(dialog).not.toHaveAttribute('lang');
+    expect(dialog).not.toHaveAttribute('dir');
+  });
+
+  it('loads the stylesheet text', () => {
+    expect(css).toContain('.sheet');
+  });
+
+  it('uses logical insets, not physical left/right', () => {
+    const physical =
+      /(^|[\s;{])(left|right|margin-left|margin-right|padding-left|padding-right)\s*:/m;
+    expect(css).not.toMatch(physical);
+    // four-value inset/padding shorthands are physical in disguise
+    expect(css).not.toMatch(/inset:\s*\S+\s+\S+\s+\S+\s+\S+\s*;/);
   });
 });

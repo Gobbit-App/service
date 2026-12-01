@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { MEMBER_NAME } from '@gobbit/shared';
+import { ROLE_COPY } from '@gobbit/shared/authz';
 import {
   escapeHtml,
   signInEmail,
@@ -212,5 +213,67 @@ describe('inviteEmail', () => {
     expect(result.html).not.toContain('<script>');
     expect(result.html).toContain('&lt;script&gt;');
     expect(result.text).toContain('<script>alert(1)</script>');
+  });
+});
+
+const HEBREW = /[\u{590}-\u{5FF}]/u;
+const ROOT = /^<div(?=[^>]*lang="he")(?=[^>]*dir="rtl")/;
+
+describe('Hebrew mails (054, D497)', () => {
+  const link = 'https://x.test/a?t=1&u=<y>';
+
+  it('sign-in mail: Hebrew, address and link kept, lang/dir on the HTML root', () => {
+    const mail = signInEmail({ link, email: 'a@example.test', ttlMinutes: 15, language: 'he' });
+    expect(mail.subject).toMatch(HEBREW);
+    expect(mail.text).toMatch(HEBREW);
+    expect(mail.text).toContain('a@example.test');
+    expect(mail.text).toContain(link);
+    expect(mail.text).toContain('15');
+    expect(mail.html).toMatch(ROOT);
+    expect(mail.html.trimEnd().endsWith('</div>')).toBe(true);
+    expect(mail.html).toContain('&lt;y&gt;');
+    expect(mail.html).not.toContain('<y>');
+  });
+
+  it('invite mail: Hebrew with the Hebrew role label, names escaped, lang/dir on the HTML root', () => {
+    const mail = inviteEmail({
+      link,
+      deckName: '<b>x</b>',
+      inviterName: 'Alice',
+      role: 'editor',
+      ttlDays: 7,
+      language: 'he',
+    });
+    const label = ROLE_COPY.he.labels.editor.label;
+    expect(mail.subject).toMatch(HEBREW);
+    expect(mail.text).toMatch(HEBREW);
+    expect(mail.text).toContain(label);
+    expect(mail.html).toContain(label);
+    expect(mail.text).not.toContain('editor');
+    expect(mail.html).not.toContain('editor');
+    expect(mail.text).toContain(link);
+    expect(mail.html).toMatch(ROOT);
+    expect(mail.html).not.toContain('<b>');
+    expect(mail.html).toContain('&lt;b&gt;');
+  });
+
+  it('English (explicit or omitted) is exactly today, with the raw role word and no wrapper', () => {
+    const si = { link: 'https://x.test', email: 'a@example.test', ttlMinutes: 15 };
+    expect(signInEmail({ ...si, language: 'en' })).toEqual(signInEmail(si));
+    expect(signInEmail(si)).toEqual({
+      subject: 'Your Gobbit sign-in link',
+      text: "Someone (hopefully you) asked to sign in to Gobbit as a@example.test.\n\nhttps://x.test\n\nThe link works once and expires in 15 minutes. If you didn't request this, you can ignore it.",
+      html: '<p>Someone (hopefully you) asked to sign in to Gobbit as a@example.test.</p>\n<p><a href="https://x.test">https://x.test</a></p>\n<p>The link works once and expires in 15 minutes. If you didn&#39;t request this, you can ignore it.</p>',
+    });
+    const inv = {
+      link: 'https://x.test/i',
+      deckName: 'D',
+      inviterName: 'Alice',
+      role: 'editor',
+      ttlDays: 7,
+    };
+    expect(inviteEmail({ ...inv, language: 'en' })).toEqual(inviteEmail(inv));
+    expect(inviteEmail(inv).text).toContain('with the role "editor"');
+    expect(inviteEmail(inv).html.startsWith('<p>')).toBe(true);
   });
 });

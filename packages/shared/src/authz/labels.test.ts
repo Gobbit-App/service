@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { categoryVisibilities, memberRoles } from '../enums';
-import { ROLE_LABELS, ROLE_WELCOME, VISIBILITY_LABELS } from './labels';
+import { ROLE_COPY, ROLE_LABELS, ROLE_WELCOME, VISIBILITY_LABELS } from './labels';
 
 describe('ROLE_WELCOME (053)', () => {
   it('has a sentence for every role', () => {
@@ -19,5 +19,21 @@ describe('ROLE_LABELS / VISIBILITY_LABELS (D184, D185)', () => {
     expect(VISIBILITY_LABELS.private.label).toBe('Admins only');
     expect(VISIBILITY_LABELS.shared.label).toBe('Members');
     expect(VISIBILITY_LABELS.public.label).toBe('Everyone');
+  });
+});
+
+describe('ROLE_COPY (054)', () => {
+  it('reuses the English constants', () => {
+    expect(ROLE_COPY.en.labels).toBe(ROLE_LABELS);
+    expect(ROLE_COPY.en.welcome).toBe(ROLE_WELCOME);
+  });
+
+  it('has Hebrew copy with a Hebrew letter for every role', () => {
+    const { labels, welcome } = ROLE_COPY.he;
+    for (const role of memberRoles) {
+      for (const s of [labels[role].label, labels[role].description, welcome[role]]) {
+        expect(s).toMatch(/\p{Script=Hebrew}/u);
+      }
+    }
   });
 });

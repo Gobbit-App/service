@@ -1,5 +1,6 @@
 import { MEMBER_NAME } from '@gobbit/shared';
 import type { InviteLink, InvitePreview } from '@gobbit/shared';
+import type { Language } from '@gobbit/shared/i18n';
 import type { DbTx, DeckInviteLinkRow, DeckRow } from '@gobbit/db';
 import { resolveRole, authorize, type MembershipLookup } from '../access/authorize';
 import { conflict, HttpError, notFound } from '../errors/http-errors';
@@ -149,9 +150,10 @@ export function createInviteLinksService(deps: {
     },
 
     /** 052 sign-in: the link behind a token, only while it still waits and its creator is still an owner. */
-    async findWaiting(token: string): Promise<{ id: string } | null> {
+    async findWaiting(token: string): Promise<{ id: string; language: Language } | null> {
       const link = await links.findByToken(token);
-      return link && !ended(link) && (await stillValid(link)) ? { id: link.id } : null;
+      const deck = link && !ended(link) ? await stillValid(link) : null;
+      return link && deck ? { id: link.id, language: deck.language as Language } : null;
     },
 
     /** Anonymous: unknown and stopped links answer alike (D470); deck fields only while waiting. */
@@ -179,6 +181,7 @@ export function createInviteLinksService(deps: {
         deckName: deck.name,
         inviterName: shownName(inviter),
         role: link.role as InviteLink['role'],
+        language: deck.language as Language,
       };
     },
 

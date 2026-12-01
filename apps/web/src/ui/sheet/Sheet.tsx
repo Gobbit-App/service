@@ -23,6 +23,9 @@ export type SheetProps = {
   className?: string;
   /** Accessible name of the corner close button shown on the centred dialog (phones swipe the sheet down instead). */
   closeLabel?: string;
+  /** Language and direction of the sheet's content, set on the dialog (D498); omitted for English. */
+  lang?: string;
+  dir?: 'rtl' | 'ltr';
   children: ReactNode;
 };
 
@@ -40,6 +43,8 @@ export function Sheet({
   initialFocus,
   className,
   closeLabel,
+  lang,
+  dir,
   children,
 }: SheetProps): ReactElement {
   const ref = useRef<HTMLDialogElement>(null);
@@ -104,6 +109,8 @@ export function Sheet({
       className={classNames('sheet', className)}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
+      lang={lang}
+      dir={dir}
       onCancel={onCancel}
       onClick={onClick}
     >

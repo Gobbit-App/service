@@ -20,6 +20,9 @@ jobs:
       (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'e2e:full'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
+      checks: write # dorny/test-reporter
     steps:
       - uses: actions/checkout@v7
 
@@ -36,6 +39,16 @@ jobs:
 
       - run: pnpm test:e2e tests/full --workers=4
 
+      # Check run + job summary; fork PRs get a read-only token, so don't fail the job over it.
+      - if: always()
+        uses: dorny/test-reporter@v3
+        continue-on-error: true
+        with:
+          name: E2E full
+          path: e2e/junit.xml
+          reporter: jest-junit
+          fail-on-empty: false
+
       - if: always()
         name: Fail if the run left containers, volumes or networks behind
         run: |
@@ -51,3 +64,4 @@ jobs:
             e2e/.stack/stack.log
             e2e/playwright-report
             e2e/test-results
+            e2e/junit.xml

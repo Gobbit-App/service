@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Category, DeckDetail, MemberSummary } from '@gobbit/shared';
-import { ROLE_WELCOME } from '@gobbit/shared/authz';
+import { ROLE_COPY, ROLE_WELCOME } from '@gobbit/shared/authz';
 import { ApiError } from '../api/api-error';
 import { queryKeys } from '../api/query-keys';
 import { browseLayerFromState } from '../browse/browse-layer';
@@ -176,6 +176,54 @@ describe('DeckWelcome (053)', () => {
     // earlier tests leave their own once-listeners on window, so count "again", not exactly one more
     await waitFor(() => expect(deleteCalls().length).toBeGreaterThan(1));
     await waitFor(() => expect(pending()).toEqual([]));
+  });
+});
+
+describe('DeckWelcome in Hebrew (054, FR-005, FR-013)', () => {
+  const HEBREW = /\p{Script=Hebrew}/u;
+  const hebrewSetup = () => {
+    const deck = makeDetail({ inviter: inviter() }, { name: 'מתכוני המשפחה', language: 'he' });
+    const queryClient = testQueryClient();
+    queryClient.setQueryData(queryKeys.deck(deck.slug), deck);
+    queryClient.setQueryData(queryKeys.categories(deck.slug), [makeCategory()]);
+    renderWithClient(<DeckWelcome deck={deck} setSearchOpen={vi.fn()} />, { queryClient });
+    return { dialog: screen.getByRole('dialog', { name: /מתכוני המשפחה/ }) };
+  };
+
+  it('puts the Hebrew frame on the dialog', () => {
+    const { dialog } = hebrewSetup();
+    const frame = dialog.closest('[lang]');
+    expect(frame).toHaveAttribute('lang', 'he');
+    expect(frame).toHaveAttribute('dir', 'rtl');
+  });
+
+  it('reads the title, inviter line, role sentence and buttons in Hebrew', () => {
+    const { dialog } = hebrewSetup();
+    const lines = Array.from(dialog.querySelectorAll('h2, p')).map((el) => el.textContent ?? '');
+    const withoutNames = (s: string) => s.replace('מתכוני המשפחה', '').replace('Ruth Levi', '');
+    expect(lines.find((s) => s.includes('Ruth Levi'))).toMatch(HEBREW);
+    expect(withoutNames(lines.find((s) => s.includes('מתכוני המשפחה')) ?? '')).toMatch(HEBREW);
+    expect(dialog).toHaveTextContent(ROLE_COPY.he.welcome.reader);
+    expect(dialog).not.toHaveTextContent(ROLE_WELCOME.reader);
+    expect(dialog).not.toHaveTextContent('invited you');
+    for (const button of within(dialog).getAllByRole('button')) {
+      expect(button.textContent ?? '').toMatch(HEBREW);
+    }
+    expect(within(dialog).queryByRole('button', { name: 'Start reading' })).toBeNull();
+  });
+
+  it('isolates the deck and inviter names in bdi', () => {
+    const { dialog } = hebrewSetup();
+    const isolated = Array.from(dialog.querySelectorAll('bdi')).map((el) => el.textContent);
+    expect(isolated).toEqual(expect.arrayContaining(['מתכוני המשפחה', 'Ruth Levi']));
+  });
+
+  it('focuses the first button and dismisses on Escape, as in English', async () => {
+    const { dialog } = hebrewSetup();
+    const [first] = within(dialog).getAllByRole('button');
+    expect(first).toHaveFocus();
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
+    await waitFor(() => expect(deleteCalls()).toHaveLength(1));
   });
 });
 

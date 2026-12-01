@@ -19,6 +19,8 @@ export type ShareMeta = {
   redirectPath: string;
   locale: string;
   lang: string;
+  dir?: 'ltr' | 'rtl';
+  openLabel?: string;
 };
 
 /**
@@ -30,7 +32,7 @@ export function renderSharePage(meta: ShareMeta, analyticsTags?: string): string
   const esc = escapeHtml;
   const lines: string[] = [
     '<!doctype html>',
-    `<html lang="${esc(meta.lang)}">`,
+    `<html lang="${esc(meta.lang)}"${meta.dir === 'rtl' ? ' dir="rtl"' : ''}>`,
     '<head>',
     '<meta charset="utf-8">',
     `<title>${esc(meta.title)}</title>`,
@@ -54,7 +56,7 @@ export function renderSharePage(meta: ShareMeta, analyticsTags?: string): string
     ...(analyticsTags ? [analyticsTags] : []),
     '</head>',
     '<body>',
-    `<p><a href="${esc(meta.redirectPath)}">Open in Gobbit</a></p>`,
+    `<p><a href="${esc(meta.redirectPath)}">${esc(meta.openLabel ?? 'Open in Gobbit')}</a></p>`,
     '</body>',
     '</html>',
   ];

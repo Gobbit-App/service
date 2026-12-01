@@ -1569,6 +1569,13 @@
                           "autoPublishShares": {
                             "type": "boolean"
                           },
+                          "language": {
+                            "type": "string",
+                            "enum": [
+                              "en",
+                              "he"
+                            ]
+                          },
                           "ownerAccountId": {
                             "type": "string"
                           },
@@ -1596,6 +1603,7 @@
                           "isPublic",
                           "isDefault",
                           "autoPublishShares",
+                          "language",
                           "ownerAccountId",
                           "createdAt",
                           "updatedAt",
@@ -6060,6 +6068,13 @@
                           "autoPublishShares": {
                             "type": "boolean"
                           },
+                          "language": {
+                            "type": "string",
+                            "enum": [
+                              "en",
+                              "he"
+                            ]
+                          },
                           "ownerAccountId": {
                             "type": "string"
                           },
@@ -6087,6 +6102,7 @@
                           "isPublic",
                           "isDefault",
                           "autoPublishShares",
+                          "language",
                           "ownerAccountId",
                           "createdAt",
                           "updatedAt",
@@ -6278,6 +6294,13 @@
                     "autoPublishShares": {
                       "type": "boolean"
                     },
+                    "language": {
+                      "type": "string",
+                      "enum": [
+                        "en",
+                        "he"
+                      ]
+                    },
                     "ownerAccountId": {
                       "type": "string"
                     },
@@ -6356,6 +6379,7 @@
                     "isPublic",
                     "isDefault",
                     "autoPublishShares",
+                    "language",
                     "ownerAccountId",
                     "createdAt",
                     "updatedAt",
@@ -6697,6 +6721,13 @@
                     "autoPublishShares": {
                       "type": "boolean"
                     },
+                    "language": {
+                      "type": "string",
+                      "enum": [
+                        "en",
+                        "he"
+                      ]
+                    },
                     "ownerAccountId": {
                       "type": "string"
                     },
@@ -6793,6 +6824,7 @@
                     "isPublic",
                     "isDefault",
                     "autoPublishShares",
+                    "language",
                     "ownerAccountId",
                     "createdAt",
                     "updatedAt",
@@ -7031,6 +7063,13 @@
                   },
                   "autoPublishShares": {
                     "type": "boolean"
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "he"
+                    ]
                   }
                 },
                 "additionalProperties": false
@@ -7072,6 +7111,13 @@
                     "autoPublishShares": {
                       "type": "boolean"
                     },
+                    "language": {
+                      "type": "string",
+                      "enum": [
+                        "en",
+                        "he"
+                      ]
+                    },
                     "ownerAccountId": {
                       "type": "string"
                     },
@@ -7099,6 +7145,7 @@
                     "isPublic",
                     "isDefault",
                     "autoPublishShares",
+                    "language",
                     "ownerAccountId",
                     "createdAt",
                     "updatedAt",
@@ -37689,6 +37736,13 @@
                         "maintainer",
                         "editor",
                         "reader"
+                      ]
+                    },
+                    "language": {
+                      "type": "string",
+                      "enum": [
+                        "en",
+                        "he"
                       ]
                     }
                   },

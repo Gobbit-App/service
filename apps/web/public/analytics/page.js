@@ -104,7 +104,7 @@
       choice.value === 'allowed' ? 'data-allowed' : 'data-declined',
     );
     var date = new Date(choice.at);
-    var label = isNaN(date.getTime()) ? '' : date.toLocaleDateString();
+    var label = isNaN(date.getTime()) ? '' : date.toLocaleDateString(data.lang || undefined);
     current.textContent = (template || '').replace('{date}', label);
     current.hidden = false;
   }

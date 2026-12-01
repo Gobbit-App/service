@@ -35,7 +35,8 @@
     "./ics": "./src/ics/index.ts",
     "./card-cover": "./src/card-cover/index.ts",
     "./avatar": "./src/avatar/index.ts",
-    "./username": "./src/username/index.ts"
+    "./username": "./src/username/index.ts",
+    "./i18n": "./src/i18n.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

@@ -9,6 +9,7 @@ const validDeckDto = {
   isPublic: false,
   isDefault: true,
   autoPublishShares: true,
+  language: 'en',
   ownerAccountId: '22222222-2222-4222-8222-222222222222',
   createdAt: '2026-10-11T00:00:00.000Z',
   updatedAt: '2026-10-11T00:00:00.000Z',
@@ -23,6 +24,15 @@ describe('deckSchema', () => {
   it('requires isDefault', () => {
     const { isDefault: _omitted, ...withoutFlag } = validDeckDto;
     expect(deckSchema.safeParse(withoutFlag).success).toBe(false);
+  });
+
+  it('requires language and rejects unknown ones (054)', () => {
+    const { language: _omitted, ...without } = validDeckDto;
+    expect(deckSchema.safeParse(without).success).toBe(false);
+    expect(deckSchema.safeParse({ ...validDeckDto, language: 'fr' }).success).toBe(false);
+    expect(deckPatchSchema.safeParse({ language: 'he' }).success).toBe(true);
+    expect(deckPatchSchema.safeParse({ language: 'fr' }).success).toBe(false);
+    expect(deckPatchSchema.safeParse({ language: 'he', bogus: 1 }).success).toBe(false);
   });
 
   it('requires autoPublishShares (D192)', () => {

@@ -7,6 +7,7 @@ import {
   type PublicDeck,
   type PublicItem,
 } from '@gobbit/shared';
+import { frameOf, type Language } from '@gobbit/shared/i18n';
 import { PUBLIC_SCREENS } from '@gobbit/shared/analytics';
 import { toPlainText } from '../rich-text/plain-text';
 import { excerpt, OG_DESCRIPTION_MAX } from '../share/excerpt';
@@ -15,6 +16,7 @@ import { h, type Html } from './html';
 import { consentOpenButton } from './consent-banner';
 import { eventSummary } from './event-summary';
 import { layout, SITE_NAME, type PageHead } from './layout';
+import { PAGE_COPY } from './page-copy';
 import { openInAppPath, publicPath, publicUrl, type PageTarget } from './public-url';
 import { renderItem, type ImageUrlFor, type MediaUrlFor } from './render-item';
 
@@ -39,45 +41,75 @@ export type PageContext = {
   siteImage: string;
   /** D257: set when analytics is on; each page adds its own screen. Error pages never get it. */
   analytics?: AnalyticsConfig;
+  /** D494: the deck's chrome language; absent = English. */
+  language?: Language;
 };
 
 type DeckRef = Pick<PublicDeck, 'slug' | 'name'>;
 
-function languageOf(text: string): Pick<PageHead, 'lang' | 'dir' | 'locale'> {
-  return { lang: htmlLang(text), dir: textDirection(text), locale: ogLocale(text) };
+/** D494: a Hebrew deck sets the frame itself; any other deck follows its content. */
+function frameFor(
+  ctx: PageContext,
+  text: string,
+): Pick<PageHead, 'lang' | 'dir' | 'locale' | 'language'> {
+  const language = ctx.language ?? 'en';
+  if (language === 'he') {
+    const { lang, dir, locale } = frameOf('he');
+    return { lang, dir, locale, language };
+  }
+  return { lang: htmlLang(text), dir: textDirection(text), locale: ogLocale(text), language };
+}
+
+const copyOf = (ctx: PageContext) => PAGE_COPY[ctx.language ?? 'en'];
+
+/** A name in a Hebrew page keeps its own direction; English output stays unwrapped. */
+function name(ctx: PageContext, value: string): Html | string {
+  return ctx.language === 'he' ? h`<bdi>${value}</bdi>` : value;
+}
+
+/** A sentence with names: Hebrew puts each name in <bdi> after its prefix, English is plain text. */
+function sentence<K extends string>(
+  ctx: PageContext,
+  fn: (p: Record<K, string>) => string,
+  names: Record<K, string>,
+): Html | string {
+  if (ctx.language !== 'he') return fn(names);
+  const marks = Object.fromEntries(Object.keys(names).map((k) => [k, `\x01${k}\x01`]));
+  const parts = fn(marks as Record<K, string>).split('\x01');
+  return h`${parts.map((s, i) => (i % 2 ? h`<bdi>${names[s as K]}</bdi>` : s))}`;
 }
 
 function publicViewNote(ctx: PageContext): Html | string {
-  return ctx.publicViewNote
-    ? h`<p class="note">You're viewing the public page. Members see more in the app.</p>`
-    : '';
+  return ctx.publicViewNote ? h`<p class="note">${copyOf(ctx).page.publicViewNote}</p>` : '';
 }
 
 /** The page footer; D264's "Analytics" button when analytics is on. */
 function openInApp(ctx: PageContext, target: PageTarget): Html {
-  return h`<footer><a href="${openInAppPath(target)}">Open in ${SITE_NAME}</a>${ctx.analytics ? h` ${consentOpenButton()}` : ''}</footer>`;
+  return h`<footer><a href="${openInAppPath(target)}">${sentence(ctx, copyOf(ctx).page.openInApp, { site: SITE_NAME })}</a>${ctx.analytics ? h` ${consentOpenButton()}` : ''}</footer>`;
 }
 
 /** D182: a plain GET form, so search works without JavaScript. */
-function searchForm(deck: DeckRef, q = ''): Html {
+function searchForm(ctx: PageContext, deck: DeckRef, q = ''): Html {
+  const c = copyOf(ctx).page;
   return h`<form class="search" method="get" action="/p/${encodeURIComponent(deck.slug)}/search" role="search">
-<input type="search" name="q" value="${q}" maxlength="${SEARCH_Q_MAX}" required aria-label="Search ${deck.name}" placeholder="Search">
-<button type="submit">Search</button>
+<input type="search" name="q" value="${q}" maxlength="${SEARCH_Q_MAX}" required aria-label="${c.searchLabel({ deck: deck.name })}" placeholder="${c.searchPlaceholder}">
+<button type="submit">${c.searchButton}</button>
 </form>`;
 }
 
-function cardList(deck: DeckRef, items: PublicItem[], empty = 'No cards yet.'): Html {
-  if (items.length === 0) return h`<p class="muted">${empty}</p>`;
+function cardList(ctx: PageContext, deck: DeckRef, items: PublicItem[], empty?: string): Html {
+  if (items.length === 0) return h`<p class="muted">${empty ?? copyOf(ctx).page.noCards}</p>`;
   return h`<ul class="cards">${items.map((item) => {
-    const summary = eventSummary(item) ?? excerpt(item.body, LIST_EXCERPT_MAX);
-    return h`<li><a class="title" href="${publicPath({ kind: 'item', slug: deck.slug, itemId: item.id })}">${item.title}</a>
+    const summary =
+      eventSummary(item, undefined, ctx.language) ?? excerpt(item.body, LIST_EXCERPT_MAX);
+    return h`<li><a class="title" href="${publicPath({ kind: 'item', slug: deck.slug, itemId: item.id })}">${name(ctx, item.title)}</a>
 ${summary ? h`<div class="muted">${summary}</div>` : ''}</li>`;
   })}</ul>`;
 }
 
-function pager(path: string, nextCursor: string | null): Html | string {
+function pager(ctx: PageContext, path: string, nextCursor: string | null): Html | string {
   return nextCursor
-    ? h`<p class="pager"><a href="${path}?cursor=${encodeURIComponent(nextCursor)}" rel="next">Older</a></p>`
+    ? h`<p class="pager"><a href="${path}?cursor=${encodeURIComponent(nextCursor)}" rel="next">${copyOf(ctx).page.older}</a></p>`
     : '';
 }
 
@@ -96,19 +128,19 @@ export function deckPage(ctx: PageContext, { deck, items, nextCursor }: DeckPage
     image: ctx.siteImage,
     ogType: 'website',
     robots: ctx.robots,
-    ...languageOf(deck.name),
+    ...frameFor(ctx, deck.name),
     analytics: withPage(ctx.analytics, PUBLIC_SCREENS.deck),
   };
   return layout(
     head,
-    h`${publicViewNote(ctx)}<h1>${deck.name}</h1>
-${searchForm(deck)}
-<nav class="cats" aria-label="Categories">${deck.categories.map(
+    h`${publicViewNote(ctx)}<h1>${name(ctx, deck.name)}</h1>
+${searchForm(ctx, deck)}
+<nav class="cats" aria-label="${copyOf(ctx).page.categories}">${deck.categories.map(
       (c) =>
-        h`<a href="${publicPath({ kind: 'category', slug: deck.slug, category: c.slug })}">${c.name} <span class="muted">${c.itemCount}</span></a>`,
+        h`<a href="${publicPath({ kind: 'category', slug: deck.slug, category: c.slug })}">${name(ctx, c.name)} <span class="muted">${c.itemCount}</span></a>`,
     )}</nav>
-${cardList(deck, items)}
-${pager(publicPath(target), nextCursor)}
+${cardList(ctx, deck, items)}
+${pager(ctx, publicPath(target), nextCursor)}
 ${openInApp(ctx, target)}`,
   );
 }
@@ -127,21 +159,24 @@ export function categoryPage(
   const target: PageTarget = { kind: 'category', slug: deck.slug, category: category.slug };
   const head: PageHead = {
     title: `${category.name} · ${deck.name}`,
-    description: excerpt(`${category.name} in ${deck.name}`, OG_DESCRIPTION_MAX),
+    description: excerpt(
+      copyOf(ctx).page.categoryDescription({ category: category.name, deck: deck.name }),
+      OG_DESCRIPTION_MAX,
+    ),
     canonical: publicUrl(ctx.origin, target),
     image: ctx.siteImage,
     ogType: 'website',
     robots: ctx.robots,
-    ...languageOf(`${category.name} ${deck.name}`),
+    ...frameFor(ctx, `${category.name} ${deck.name}`),
     analytics: withPage(ctx.analytics, PUBLIC_SCREENS.category),
   };
   return layout(
     head,
-    h`${publicViewNote(ctx)}<p class="muted"><a href="${publicPath({ kind: 'deck', slug: deck.slug })}">${deck.name}</a></p>
-<h1>${category.name}</h1>
-${searchForm(deck)}
-${cardList(deck, items)}
-${pager(publicPath(target), nextCursor)}
+    h`${publicViewNote(ctx)}<p class="muted"><a href="${publicPath({ kind: 'deck', slug: deck.slug })}">${name(ctx, deck.name)}</a></p>
+<h1>${name(ctx, category.name)}</h1>
+${searchForm(ctx, deck)}
+${cardList(ctx, deck, items)}
+${pager(ctx, publicPath(target), nextCursor)}
 ${openInApp(ctx, target)}`,
   );
 }
@@ -152,23 +187,25 @@ export function itemPage(ctx: PageContext, { deck, item, ogImage }: ItemPageMode
   const target: PageTarget = { kind: 'item', slug: deck.slug, itemId: item.id };
   const head: PageHead = {
     title: item.title,
-    description: eventSummary(item) ?? (excerpt(item.body, OG_DESCRIPTION_MAX) || item.title),
+    description:
+      eventSummary(item, undefined, ctx.language) ??
+      (excerpt(item.body, OG_DESCRIPTION_MAX) || item.title),
     canonical: publicUrl(ctx.origin, target),
     image: ogImage,
     ogType: 'article',
     robots: ctx.robots,
-    ...languageOf(`${item.title} ${toPlainText(item.body)}`),
+    ...frameFor(ctx, `${item.title} ${toPlainText(item.body)}`),
     analytics: withPage(ctx.analytics, PUBLIC_SCREENS.item),
   };
   return layout(
     head,
-    h`${publicViewNote(ctx)}<p class="muted"><a href="${publicPath({ kind: 'deck', slug: deck.slug })}">${deck.name}</a></p>
-${renderItem(item, ctx.imageUrl, ctx.mediaUrl)}
+    h`${publicViewNote(ctx)}<p class="muted"><a href="${publicPath({ kind: 'deck', slug: deck.slug })}">${name(ctx, deck.name)}</a></p>
+${renderItem(item, ctx.imageUrl, ctx.mediaUrl, ctx.language)}
 ${
   item.categories.length > 0
-    ? h`<nav class="cats" aria-label="Categories">${item.categories.map(
+    ? h`<nav class="cats" aria-label="${copyOf(ctx).page.categories}">${item.categories.map(
         (c) =>
-          h`<a href="${publicPath({ kind: 'category', slug: deck.slug, category: c.slug })}">${c.name}</a>`,
+          h`<a href="${publicPath({ kind: 'category', slug: deck.slug, category: c.slug })}">${name(ctx, c.name)}</a>`,
       )}</nav>`
     : ''
 }
@@ -191,55 +228,58 @@ export function searchPage(
   { deck, q, items, semantic }: SearchPageModel,
 ): string {
   const target: PageTarget = { kind: 'search', slug: deck.slug, q };
-  const title = q ? `${q} · ${deck.name}` : `Search · ${deck.name}`;
+  const c = copyOf(ctx).page;
+  const title = q ? `${q} · ${deck.name}` : c.searchTitle({ deck: deck.name });
   const head: PageHead = {
     title,
-    description: excerpt(`Search ${deck.name}`, OG_DESCRIPTION_MAX),
+    description: excerpt(c.searchDescription({ deck: deck.name }), OG_DESCRIPTION_MAX),
     image: ctx.siteImage,
     ogType: 'website',
     robots: 'noindex',
-    ...languageOf(`${q} ${deck.name}`),
+    ...frameFor(ctx, `${q} ${deck.name}`),
     analytics: withPage(ctx.analytics, PUBLIC_SCREENS.search),
   };
   return layout(
     head,
-    h`${publicViewNote(ctx)}<p class="muted"><a href="${publicPath({ kind: 'deck', slug: deck.slug })}">${deck.name}</a></p>
-<h1>Search</h1>
-${searchForm(deck, q)}
+    h`${publicViewNote(ctx)}<p class="muted"><a href="${publicPath({ kind: 'deck', slug: deck.slug })}">${name(ctx, deck.name)}</a></p>
+<h1>${c.searchHeading}</h1>
+${searchForm(ctx, deck, q)}
 ${
   q
-    ? h`${semantic ? '' : h`<p class="muted">Text matches only.</p>`}
-${cardList(deck, items, 'No public cards match.')}`
+    ? h`${semantic ? '' : h`<p class="muted">${c.textMatchesOnly}</p>`}
+${cardList(ctx, deck, items, c.noMatches)}`
     : ''
 }
 ${openInApp(ctx, target)}`,
   );
 }
 
-function messagePage(title: string, message: string): string {
+function messagePage(title: string, message: string, language: Language = 'en'): string {
   return layout(
     {
       title,
       description: message,
       ogType: 'website',
       robots: 'noindex',
-      lang: 'en',
-      dir: 'ltr',
-      locale: 'en_US',
+      lang: frameOf(language).lang,
+      dir: frameOf(language).dir,
+      locale: frameOf(language).locale,
     },
     h`<h1>${title}</h1><p>${message}</p><p><a href="/">${SITE_NAME}</a></p>`,
   );
 }
 
 /** One page for every "not public" reason, so it leaks nothing (D174). */
-export function notFoundPage(): string {
-  return messagePage('Not found', "This page doesn't exist or isn't public.");
+export function notFoundPage(language: Language = 'en'): string {
+  const { notFoundTitle, notFoundMessage } = PAGE_COPY[language].page;
+  return messagePage(notFoundTitle, notFoundMessage, language);
 }
 
 export function rateLimitedPage(): string {
   return messagePage('Too many requests', 'Please wait a little and try again.');
 }
 
-export function badRequestPage(): string {
-  return messagePage('Bad request', "That link isn't valid. Go back to the first page.");
+export function badRequestPage(language: Language = 'en'): string {
+  const { badRequestTitle, badRequestMessage } = PAGE_COPY[language].page;
+  return messagePage(badRequestTitle, badRequestMessage, language);
 }

@@ -188,11 +188,11 @@ The plan names which of these warrant an alert, for example a burst of refusals 
 ## Assumptions
 
 - **Deck invites skip waitlist approval** (the open question in the go list, settled in Clarifications): a deck owner vouches for the person, as today (D241) and as link invites do (052).
-- **Any platform admin may attach any communal deck to a waitlist invite** (settled in Clarifications): communal decks are the ones the platform lets people into; personal and shared decks stay owner-only. The role is reader or editor, and the deck rides only to an address with no account (settled after analysis, D519).
+- **Any platform admin may attach any communal deck to a waitlist invite** (settled in Clarifications): communal decks are the ones the platform lets people into; personal and shared decks stay owner-only. The role is reader or editor, and the deck rides only to an address with no account (settled after analysis, D532).
 - **Cohorts pick the oldest confirmed entries of one kind**, as the admin list already sorts them. No hand-picked selection beyond the existing single-entry invite.
 - **The cohort maximum defaults to a size the daily mail cap allows** (about 33 new people a day at three mails each, go-list L4 note); the plan sets the number.
 - **Opening the invite mail is the address check.** A new person invited by mail gets no second mail; this keeps the mail count per person as today.
-- **An invite lives only while its inviter can still invite** (settled after analysis, D518): a deleted account, an inviter no longer an owner of the deck, or an admin no longer a platform admin voids their waiting invites, as 052 already does for link invites.
+- **An invite lives only while its inviter can still invite** (settled after analysis, D531): a deleted account, an inviter no longer an owner of the deck, or an admin no longer a platform admin voids their waiting invites, as 052 already does for link invites.
 - **Existing-account invite TTL**: the plan names the setting and its default. Invites already pending when this ships get their expiry counted from the release, not from when they were sent, so none lapse on deploy.
 - **Existing data is left alone** (settled in Clarifications): accounts already created by invites stay, with their pending invites working until they expire. No migration deletes accounts.
 - **Out of scope**: onboarding beyond the 053 welcome (H8), sign-in without mail (L4; it plugs into the same registration), custom-host registration (H10, Track J), declining an invite, hand-picked cohorts and scheduling cohorts.

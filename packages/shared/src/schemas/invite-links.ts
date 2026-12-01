@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { memberRoles } from '../enums';
+import { LANGUAGES } from '../i18n';
 import { INVITE_LINK_NAME_MAX } from '../limits';
 import { memberSummarySchema } from './profile';
 
@@ -28,6 +29,7 @@ export const invitePreviewSchema = z.object({
   deckName: z.string().optional(),
   inviterName: z.string().optional(),
   role: z.enum(inviteRoles).optional(),
+  language: z.enum(LANGUAGES).optional(),
 });
 
 export const inviteAcceptSchema = z.object({ token: z.string().min(1).max(256) });

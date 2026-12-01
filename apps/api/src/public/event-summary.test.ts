@@ -83,3 +83,69 @@ describe('eventWhenLine yearly repeats (D402)', () => {
     expect(line).not.toContain('every year');
   });
 });
+
+describe('Hebrew event date line (054, D500)', () => {
+  const HEBREW = /[א-ת]/;
+  const timed = {
+    allDay: false,
+    start: '2030-12-05T18:00:00+02:00',
+    end: '2030-12-05T20:00:00+02:00',
+    timeZone: 'Asia/Jerusalem',
+  };
+
+  it('formats in he-IL, keeping the event zone and clock times', () => {
+    const line = eventWhenLine(timed, NOW, 'he');
+    expect(line).toMatch(HEBREW);
+    expect(line).toContain('18:00');
+    expect(line).toContain('20:00');
+    expect(line).toContain('(Asia/Jerusalem)');
+    expect(line).not.toContain('Thu');
+    expect(line).not.toContain('Dec');
+  });
+
+  it('uses the event zone, not the server zone', () => {
+    const line = eventWhenLine(
+      { allDay: false, start: '2030-12-05T18:00:00Z', timeZone: 'America/New_York' },
+      NOW,
+      'he',
+    );
+    expect(line).toContain('13:00');
+    expect(line).toContain('(America/New_York)');
+  });
+
+  it('English is the default and unchanged', () => {
+    expect(eventWhenLine(timed, NOW, 'en')).toBe(eventWhenLine(timed, NOW));
+  });
+
+  it('an all-day range has no clock time', () => {
+    const line = eventWhenLine(
+      { allDay: true, start: '2030-12-05', end: '2030-12-07', timeZone: 'UTC' },
+      NOW,
+      'he',
+    );
+    expect(line).toMatch(HEBREW);
+    expect(line).not.toMatch(/\d\d:\d\d/);
+  });
+
+  it('the yearly suffix is Hebrew', () => {
+    const yearly = {
+      ...timed,
+      start: '2029-12-05T18:00:00+02:00',
+      end: '2029-12-05T20:00:00+02:00',
+      repeat: 'yearly' as const,
+    };
+    const line = eventWhenLine(yearly, NOW, 'he');
+    expect(line).not.toContain('every year');
+    expect(line).toMatch(/ · [א-ת]+/);
+  });
+
+  it('eventSummary takes the language and keeps "date · location"', () => {
+    const out = eventSummary(
+      { type: 'event', payload: { ...timed, location: ' Town Hall ' } },
+      NOW,
+      'he',
+    );
+    expect(out).toMatch(HEBREW);
+    expect(out).toMatch(/ · Town Hall$/);
+  });
+});

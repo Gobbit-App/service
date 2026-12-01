@@ -40,7 +40,10 @@ const user = (accountId: string): CurrentUser => ({
   displayName: accountId,
 });
 
-function setup({ memberRole }: { memberRole?: 'reader' } = {}) {
+function setup({
+  memberRole,
+  deckRow = deck,
+}: { memberRole?: 'reader'; deckRow?: PublicDeckRow } = {}) {
   const summaryFor = vi.fn(async () => ({
     slug: deck.slug,
     name: deck.name,
@@ -48,7 +51,7 @@ function setup({ memberRole }: { memberRole?: 'reader' } = {}) {
     categories: [{ slug: 'emergency', name: 'Emergency', itemCount: 1 }],
   }));
   const listFor = vi.fn(async () => ({ data: [item], nextCursor: null }));
-  const itemById = vi.fn(async (id: string) => (id === ITEM_ID ? { deck, item } : null));
+  const itemById = vi.fn(async (id: string) => (id === ITEM_ID ? { deck: deckRow, item } : null));
   const retrievePublic = vi.fn(async () => ({
     data: [{ item, why: 'text' as const, score: 0.03 }],
     semantic: false,
@@ -58,7 +61,7 @@ function setup({ memberRole }: { memberRole?: 'reader' } = {}) {
   );
   const service = createPublicPagesService({
     publicDecks: { summaryFor, listFor, itemById },
-    decks: { findBySlug: vi.fn(async (slug: string) => (slug === deck.slug ? deck : null)) },
+    decks: { findBySlug: vi.fn(async (slug: string) => (slug === deckRow.slug ? deckRow : null)) },
     memberships: { findActive } as never,
     sitemap: {} as SitemapRepo,
     share: {
@@ -184,5 +187,50 @@ describe('public pages service (D177, D178, D180)', () => {
       expect((await service.searchPage('nope', { q: 'x' }, IP)).status).toBe(404);
       expect((await service.searchPage('our-street', { q: 'x'.repeat(201) }, IP)).status).toBe(400);
     });
+  });
+});
+
+describe('Hebrew deck answers (D494, D174)', () => {
+  const hebrew = { ...deck, language: 'he' } as PublicDeckRow;
+  const privateHebrew = { ...hebrew, isPublic: false } as PublicDeckRow;
+  const english404 = () => setup().service.deckPage('nope', {});
+
+  it('a bad cursor and an unknown category under a public Hebrew deck answer in Hebrew', async () => {
+    const { service } = setup({ deckRow: hebrew });
+    const bad = await service.deckPage('our-street', { cursor: 'garbage' });
+    const badCat = await service.categoryPage('our-street', 'emergency', { cursor: 'garbage' });
+    const unknown = await service.categoryPage('our-street', 'nope', {});
+
+    expect([bad.status, badCat.status, unknown.status]).toEqual([400, 400, 404]);
+    for (const res of [bad, badCat, unknown]) {
+      expect(res.html).toContain('lang="he"');
+      expect(res.html).toContain('dir="rtl"');
+    }
+  });
+
+  it('a private Hebrew deck answers the same 404 as an unknown slug, byte for byte', async () => {
+    const { service } = setup({ deckRow: privateHebrew });
+    const priv = await service.deckPage('our-street', {});
+    const unknown = await english404();
+
+    expect(priv).toEqual(unknown);
+    expect(priv.html).not.toContain('lang="he"');
+    expect(await service.categoryPage('our-street', 'emergency', {})).toEqual(unknown);
+    expect(await service.searchPage('our-street', { q: 'x' }, '203.0.113.7')).toEqual(unknown);
+  });
+
+  it('a missing card under a public Hebrew deck stays English', async () => {
+    const { service } = setup({ deckRow: hebrew });
+    const res = await service.itemPage('our-street', 'nope', {});
+    expect(res).toEqual(await english404());
+    expect(res.html).not.toContain('lang="he"');
+  });
+
+  it('an English deck keeps its English 404 and 400', async () => {
+    const { service } = setup();
+    const cat = await service.categoryPage('our-street', 'nope', {});
+    expect(cat).toEqual(await english404());
+    const bad = await service.deckPage('our-street', { cursor: 'garbage' });
+    expect(bad.html).not.toContain('dir="rtl"');
   });
 });

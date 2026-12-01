@@ -1,4 +1,7 @@
 import { MEMBER_NAME } from '@gobbit/shared';
+import { ROLE_COPY } from '@gobbit/shared/authz';
+import { frameOf, type Language } from '@gobbit/shared/i18n';
+import { MAIL_COPY } from './copy';
 
 export interface RenderedMail {
   subject: string;
@@ -18,14 +21,31 @@ export function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (char) => map[char] || char);
 }
 
+/** English HTML stays unwrapped (byte-identical); Hebrew gets lang/dir on a root element (D497). */
+function wrapHtml(html: string, language: Language): string {
+  if (language === 'en') return html;
+  const { lang, dir } = frameOf(language);
+  return `<div lang="${lang}" dir="${dir}">${html}</div>`;
+}
+
 /** Renders the sign-in email: who asked, how long the link lives, and that it works once. */
-export function signInEmail(p: { link: string; email: string; ttlMinutes: number }): RenderedMail {
-  const intro = `Someone (hopefully you) asked to sign in to Gobbit as ${p.email}.`;
-  const rules = `The link works once and expires in ${p.ttlMinutes} minutes. If you didn't request this, you can ignore it.`;
+export function signInEmail(p: {
+  link: string;
+  email: string;
+  ttlMinutes: number;
+  language?: Language;
+}): RenderedMail {
+  const language = p.language ?? 'en';
+  const c = MAIL_COPY[language].signIn;
+  const intro = c.intro(p);
+  const rules = c.rules(p);
   return {
-    subject: 'Your Gobbit sign-in link',
+    subject: c.subject,
     text: `${intro}\n\n${p.link}\n\n${rules}`,
-    html: `<p>${escapeHtml(intro)}</p>\n<p><a href="${escapeHtml(p.link)}">${escapeHtml(p.link)}</a></p>\n<p>${escapeHtml(rules)}</p>`,
+    html: wrapHtml(
+      `<p>${escapeHtml(intro)}</p>\n<p><a href="${escapeHtml(p.link)}">${escapeHtml(p.link)}</a></p>\n<p>${escapeHtml(rules)}</p>`,
+      language,
+    ),
   };
 }
 
@@ -36,12 +56,25 @@ export function inviteEmail(p: {
   inviterName: string;
   role: string;
   ttlDays: number;
+  language?: Language;
 }): RenderedMail {
-  const who = p.inviterName === MEMBER_NAME ? 'A Gobbit member' : p.inviterName;
+  const language = p.language ?? 'en';
+  const c = MAIL_COPY[language].invite;
+  const who = p.inviterName === MEMBER_NAME ? c.floorInviter : p.inviterName;
+  // English keeps the raw role word (FR-009); Hebrew names the role by its label.
+  const role =
+    language === 'he'
+      ? (ROLE_COPY.he.labels[p.role as keyof typeof ROLE_COPY.he.labels]?.label ?? p.role)
+      : p.role;
+  const strong = (s: string) => `<strong>${escapeHtml(s)}</strong>`;
+  const intro = c.intro({ who, deck: `"${p.deckName}"`, role: `"${role}"` });
   return {
-    subject: `${who} invited you to ${p.deckName} on Gobbit`,
-    text: `${who} invited you to the deck "${p.deckName}" on Gobbit with the role "${p.role}". Click the link below to accept. This link expires in ${p.ttlDays} days.\n\n${p.link}`,
-    html: `<p><strong>${escapeHtml(who)}</strong> invited you to the deck <strong>${escapeHtml(p.deckName)}</strong> on Gobbit with the role <strong>${escapeHtml(p.role)}</strong>.</p>\n<p><a href="${escapeHtml(p.link)}">Accept invitation</a></p>\n<p>This link expires in ${p.ttlDays} days.</p>`,
+    subject: c.subject({ who, deck: p.deckName }),
+    text: `${intro} ${c.accept} ${c.expires(p)}\n\n${p.link}`,
+    html: wrapHtml(
+      `<p>${c.intro({ who: strong(who), deck: strong(p.deckName), role: strong(role) })}</p>\n<p><a href="${escapeHtml(p.link)}">${c.acceptLink}</a></p>\n<p>${c.expires(p)}</p>`,
+      language,
+    ),
   };
 }
 

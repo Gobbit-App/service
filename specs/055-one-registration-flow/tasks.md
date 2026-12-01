@@ -7,7 +7,7 @@ description: "Tasks for 055 one registration flow"
 
 **Input**: Design documents from `/specs/055-one-registration-flow/`
 
-**Prerequisites**: plan.md, spec.md, research.md (D503–D520), data-model.md, contracts/deck-invites.md, contracts/waitlist-admin.md, quickstart.md
+**Prerequisites**: plan.md, spec.md, research.md (D503–D533), data-model.md, contracts/deck-invites.md, contracts/waitlist-admin.md, quickstart.md
 
 **Tests**: REQUIRED (constitution V). Every row of plan.md § Invariant → test traceability maps to a test task (see Traceability check).
 
@@ -98,9 +98,9 @@ Each PR ships green and deployable on its own.
   - `insertIfAbsent(tx, …)`, the ride-along insert with `on conflict do nothing`, used in PR 2.
   - `findById` and `lockById(tx, id)` (`FOR UPDATE`).
   - `cancel(tx, { deckId, inviteId, actorId })`, open rows only; it returns null otherwise.
-  - `convertForAddress(tx, { email, userId, now })`. For every open row of the address on a live deck (join `decks`, `deleted_at is null`; rows on deleted decks are returned as `skipped · deck_gone` and stay open) it inserts a pending membership that keeps role, `invited_by`, `invited_by_email`, `invited_at` and `expires_at` (`on conflict do nothing` on `memberships_deck_user_active_uq`), then sets `converted_at` and `membership_id`, or null when already a member. It sets `membership_id` on each converted row's unused `purpose = 'invite'` magic links (D520); the waitlist mail is a `sign_in` link and is never touched. It returns the converted rows with their outcome.
+  - `convertForAddress(tx, { email, userId, now })`. For every open row of the address on a live deck (join `decks`, `deleted_at is null`; rows on deleted decks are returned as `skipped · deck_gone` and stay open) it inserts a pending membership that keeps role, `invited_by`, `invited_by_email`, `invited_at` and `expires_at` (`on conflict do nothing` on `memberships_deck_user_active_uq`), then sets `converted_at` and `membership_id`, or null when already a member. It sets `membership_id` on each converted row's unused `purpose = 'invite'` magic links (D533); the waitlist mail is a `sign_in` link and is never touched. It returns the converted rows with their outcome.
   - `listForDeck(deckId)`, open rows ordered by `invited_at`.
-  - `waitingFor(email, now)`, the open unexpired rows on live decks, newest `invited_at` first. D512 takes the first whose inviter is still an owner (D518).
+  - `waitingFor(email, now)`, the open unexpired rows on live decks, newest `invited_at` first. D512 takes the first whose inviter is still an owner (D531).
   
   Wire it in apps/api/src/services/index.ts and apps/api/src/services/admin-wiring.ts where the users and memberships services are built.
 - [ ] T011 [P] `lockAddress(tx, email)` in apps/api/src/repositories/users.repo.ts runs the address lock.
@@ -138,8 +138,8 @@ Each PR ships green and deployable on its own.
   - A second invite to the same (deck, address) updates the same row (live unique index).
   - Opening one invite leaves the address's other deck invites pending, not accepted (FR-008).
   - Soft-deleted deck (`decks.service.remove`): opening its invite answers `invite_gone` with no user. Registering through another door leaves it unconverted (`deck_invite.convert` skipped · `deck_gone`) and makes no pending membership.
-  - Inviter gone (D518): soft-delete the inviter's user, or demote them to maintainer, then open the mail. It answers `invite_gone`, creates no user, and records `deck_invite.open` refused · `inviter_gone`.
-  - Re-point (D520): register the address through deck A's mail; deck B's unused link now carries B's `membership_id`. Then each of these, on its own fixture:
+  - Inviter gone (D531): soft-delete the inviter's user, or demote them to maintainer, then open the mail. It answers `invite_gone`, creates no user, and records `deck_invite.open` refused · `inviter_gone`.
+  - Re-point (D533): register the address through deck A's mail; deck B's unused link now carries B's `membership_id`. Then each of these, on its own fixture:
     - remove B's pending membership and open B's mail: `invite_gone`;
     - re-invite on B and open the old B mail: `replaced`, and the new mail works;
     - move B's `expires_at` into the past and open the mail: `expired`.
@@ -160,7 +160,7 @@ Each PR ships green and deployable on its own.
   - Opening after `expires_at` answers `expired` and the membership stays pending.
   - The members list shows `expired: true` (FR-011).
   - A username invite gets the same expiry.
-  - Inviter gone (D518): with the inviter soft-deleted, or demoted from owner, opening answers `invite_gone` and the membership stays pending.
+  - Inviter gone (D531): with the inviter soft-deleted, or demoted from owner, opening answers `invite_gone` and the membership stays pending.
 - [ ] T017 [P] [US1] [int] FR-007 and FR-010 in apps/api/test/registration-gate.int.test.ts:
   - In waitlist mode, an unknown address with an open, unexpired deck invite asking `POST /auth/magic-link` gets a sign-in link, not the waitlist mail. The answer is identical to the waitlist answer.
   - Opening that sign-in link:
@@ -216,17 +216,17 @@ Each PR ships green and deployable on its own.
 - [ ] T026 [US1] Callback doors in `consume()` in apps/api/src/services/auth.service.ts, per the contracts/deck-invites.md § `GET /auth/callback` table:
   - For `deck_invite_id`, follow D505 steps 1–5:
     1. Take the address lock, then `lockById`.
-    2. Refuse when the invite is cancelled, its deck is deleted, or its inviter can no longer invite (`invite_gone`; event reason `inviter_gone`, D518), or when it is past `expires_at` (`expired`).
-    3. Read the link again after taking the address lock, since a concurrent conversion may have re-pointed it. A converted invite's unused links already carry its `membership_id` (D520) and take the membership door. Refuse a `deck_invite_id`-only link to a converted invite with `invite_gone`.
+    2. Refuse when the invite is cancelled, its deck is deleted, or its inviter can no longer invite (`invite_gone`; event reason `inviter_gone`, D531), or when it is past `expires_at` (`expired`).
+    3. Read the link again after taking the address lock, since a concurrent conversion may have re-pointed it. A converted invite's unused links already carry its `membership_id` (D533) and take the membership door. Refuse a `deck_invite_id`-only link to a converted invite with `invite_gone`.
     4. Otherwise find or `register(email,'deck_invite',{ actorId: invited_by })`. Then run `convertForAddress` on every open, whether the user was found or created.
     5. Accept the membership with `memberships.accept`, and set `next` to `/d/{slug}`.
-  - Read `membership_id` when the link has one, else `deck_invite_id`. For `membership_id`, refuse a removed membership, a deleted deck or an inviter who can no longer invite with `invite_gone` (D518), and refuse past `memberships.expires_at` with `expired`.
+  - Read `membership_id` when the link has one, else `deck_invite_id`. For `membership_id`, refuse a removed membership, a deleted deck or an inviter who can no longer invite with `invite_gone` (D531), and refuse past `memberships.expires_at` with `expired`.
   - Extract `inviterStillOwner(inviterId, deck)` from `stillValid` in apps/api/src/services/invite-links.service.ts into apps/api/src/access/inviter.ts: a live user (`users.findById`) who resolves to `owner`. `stillValid` uses it, unchanged in behaviour.
   - For an expired link, use the T019 `replaced` classifier.
   - Record `deck_invite.open`.
   - Add `replaced` to `CALLBACK_REASONS` in apps/api/src/services/auth.events.ts.
 - [ ] T027 [US1] D512 for deck invites in apps/api/src/services/auth.service.ts:
-  - `requestMagicLink`: an unknown address whose `deckInvites.waitingFor` has a row whose inviter is still an owner (`inviterStillOwner`, D518) gets a sign-in link in any `REGISTRATION_MODE`, with the answer unchanged. The lookup runs after the existing rate-limit checks. Record `auth.magic_link` with `via = deck_invite`.
+  - `requestMagicLink`: an unknown address whose `deckInvites.waitingFor` has a row whose inviter is still an owner (`inviterStillOwner`, D531) gets a sign-in link in any `REGISTRATION_MODE`, with the answer unchanged. The lookup runs after the existing rate-limit checks. Record `auth.magic_link` with `via = deck_invite`.
   - `signInUser`, for an unknown address: take the address lock, then pick the newest waiting invite that passes the same check. Call `register(email,'deck_invite',{ actorId: invited_by })`, accept nothing, and land on the personal deck.
   - With no waiting invite, today's path applies. Waitlist candidates are added in T046.
 - [ ] T028 [US1] `pnpm api:openapi` (regenerate packages/api-client)
@@ -271,7 +271,7 @@ Each PR ships green and deployable on its own.
   - `waitlist_entry_id` on an `invite` link is refused;
   - the legacy backfill gives an invited entry with a used link `registered_at` and one without a link none, and both get `invite_expires_at`.
 - [ ] T034 [P] [US2] [unit] packages/shared/src/schemas/waitlist-admin.ts:
-  - invite body `{ deckId?: uuid, role?: 'reader' | 'editor' }`, strict, with `role` required when `deckId` is set (D519);
+  - invite body `{ deckId?: uuid, role?: 'reader' | 'editor' }`, strict, with `role` required when `deckId` is set (D532);
   - the entry gains `deck: { id, name } | null`, `role`, `inviteExpiresAt`, `inviteMailedAt` and `registeredAt`;
   - the invite answer gains `deckSkipped: 'already_invited' | 'already_member' | 'account_exists' | 'admin_address' | null`;
   - `counts.registered`;
@@ -285,7 +285,7 @@ Each PR ships green and deployable on its own.
   - **Invite**:
     - It leaves 0 `users` rows for the address (FR-002), sets `invite_expires_at`, and sets `invite_mailed_at` once the mail is sent.
     - With a communal deck and reader, it writes a `deck_invites` row with `invited_by` = the admin, and `entry.deck` is set. It works when the admin is not a member.
-    - With an existing account, it writes no membership and no deck invite, and answers `deckSkipped: 'account_exists'`; the mail still goes out (D519).
+    - With an existing account, it writes no membership and no deck invite, and answers `deckSkipped: 'account_exists'`; the mail still goes out (D532).
     - With a platform admin's address, it answers `deckSkipped: 'admin_address'` and writes no deck invite.
     - The ride-along shows in the deck's members list as a pending invite from the admin. An owner's cancel stops it, and the waitlist mail then lands on the personal deck.
   - **Refusals**:
@@ -294,7 +294,7 @@ Each PR ships green and deployable on its own.
     - nothing is invited (FR-014).
   - **Collisions**:
     - An open owner invite or a membership on that deck gives `deckSkipped` `already_invited` or `already_member`, `entry.deck` null, and the owner's row untouched.
-    - An owner re-invite over a ride-along updates that row and detaches it: `entry.deck` is null, the waitlist mail lands on the personal deck, and the owner's mail accepts the owner's role (D519).
+    - An owner re-invite over a ride-along updates that row and detaches it: `entry.deck` is null, the waitlist mail lands on the personal deck, and the owner's mail accepts the owner's role (D532).
   - **Resend** (FR-018):
     - it keeps the deck and role, renews `invite_expires_at` and the open deck invite, and expires older links (only the newest mail works);
     - a resend after a ride-along was cancelled renews nothing on the deck, and `entry.deck` is null.
@@ -304,7 +304,7 @@ Each PR ships green and deployable on its own.
     - past `invite_expires_at`: `expired`, nothing created;
     - removed entry: `invite_gone`;
     - account exists (registered first through a sign-in link): sign in and accept the ride-along's membership if live; an entry with no ride-along lands on the personal deck;
-    - admin gone (D518): with the entry's admin soft-deleted, or the service rebuilt with a `PLATFORM_ADMINS` list without them, opening answers `invite_gone`, creates nothing and records `waitlist.registered` refused · `inviter_gone`; a resend by another admin makes the new mail work;
+    - admin gone (D531): with the entry's admin soft-deleted, or the service rebuilt with a `PLATFORM_ADMINS` list without them, opening answers `invite_gone`, creates nothing and records `waitlist.registered` refused · `inviter_gone`; a resend by another admin makes the new mail work;
     - ride-along on a deck soft-deleted since: registers `waitlist_invite`, no membership, lands on the personal deck;
     - every case sets `registered_at`, the existing-account case included;
     - `waitlist.registered` records registered with `via = waitlist_invite`, and refused with `expired`, `removed` or `inviter_gone`.
@@ -337,7 +337,7 @@ Each PR ships green and deployable on its own.
 - [ ] T040 [US2] In `register()` in apps/api/src/services/users.service.ts, every created user sets `registered_at` on the address's invited entry and records `waitlist.registered` with `via` = the door (D511, FR-019). Add `markRegistered(tx, { email, now })` in apps/api/src/repositories/waitlist.repo.ts.
 - [ ] T041 [US2] Rewrite `invite()` in apps/api/src/services/waitlist-admin.service.ts per contracts/waitlist-admin.md § `POST /admin/waitlist/{id}/invite`:
   - **No `register()`**.
-  - Validate the deck: live, with `kind = 'communal'`. Refuse any role but `reader` or `editor` (`invite_role`, D519).
+  - Validate the deck: live, with `kind = 'communal'`. Refuse any role but `reader` or `editor` (`invite_role`, D532).
   - Set `invite_expires_at = now + WAITLIST_INVITE_TTL_DAYS`.
   - Ride the deck along:
     - for an address with no account, `deckInvites.insertIfAbsent` with `invited_by` = the admin and `expires_at = invite_expires_at`;
@@ -345,16 +345,16 @@ Each PR ships green and deployable on its own.
     - for a platform admin's address (`platformAdmins.is`), nothing (`deckSkipped: 'admin_address'`, warn).
   - On a collision, set `deckSkipped`.
   - After commit, mail a magic link with `purpose = 'sign_in'` and `waitlist_entry_id`, then set `invite_mailed_at`.
-  - **Resend** sets the entry's `invited_by` to the resending admin (D518) and renews the entry and, only while it is open, the deck invite. It expires older links of the entry and ignores the body.
+  - **Resend** sets the entry's `invited_by` to the resending admin (D531) and renews the entry and, only while it is open, the deck invite. It expires older links of the entry and ignores the body.
   - `entry.deck` is set only while the deck invite is open or converted.
   - Record `waitlist.admin`.
   
   Factor the per-entry step into one function, so the cohort in T053 reuses it.
 
-  In apps/api/src/services/memberships.service.ts, an owner re-invite that updates a ride-along row clears `waitlist_entries.deck_invite_id` in the same transaction (`detachDeckInvite(tx, inviteId)` in apps/api/src/repositories/waitlist.repo.ts, D519).
+  In apps/api/src/services/memberships.service.ts, an owner re-invite that updates a ride-along row clears `waitlist_entries.deck_invite_id` in the same transaction (`detachDeckInvite(tx, inviteId)` in apps/api/src/repositories/waitlist.repo.ts, D532).
 - [ ] T042 [US2] Waitlist door in `consume()` in apps/api/src/services/auth.service.ts, per contracts/waitlist-admin.md § Callback:
   1. Take the address lock, then lock the entry.
-  2. Refuse when it is past `invite_expires_at` (`expired`), removed (`invite_gone`), or its `invited_by` is not a live user who is still a platform admin (`invite_gone`, event reason `inviter_gone`, D518). Wire `platformAdmins` into the auth service.
+  2. Refuse when it is past `invite_expires_at` (`expired`), removed (`invite_gone`), or its `invited_by` is not a live user who is still a platform admin (`invite_gone`, event reason `inviter_gone`, D531). Wire `platformAdmins` into the auth service.
   3. Find or `register(email,'waitlist_invite',{ actorId: invited_by })`. When the account already exists, set `registered_at` on the entry here (`markRegistered`), because `register()` only sets it for a created user.
   4. Accept the ride-along's membership (`membership_id` of `entry.deck_invite_id`) if it is live and the deck is not deleted, and set `next` to `/d/{slug}`. Otherwise land on the personal deck.
   5. Record `waitlist.registered` (registered, or refused · expired, removed, inviter_gone).
@@ -374,7 +374,7 @@ Each PR ships green and deployable on its own.
   It copies the `InviteForm` role `<select>` in a `.field-group` and the `WaitlistRow` meta line, with a CSS rule for every new class.
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `InviteForm` and the current `WaitlistRow`.
 - [ ] T046 [US2] Add waitlist candidates to D512 in apps/api/src/services/auth.service.ts:
-  - `requestMagicLink` also lets through an unknown address with an unexpired invited entry whose admin is still a platform admin (D518), with `via = waitlist_invite`.
+  - `requestMagicLink` also lets through an unknown address with an unexpired invited entry whose admin is still a platform admin (D531), with `via = waitlist_invite`.
   - `signInUser`'s candidates become open `deck_invites` that no unexpired invited entry points to, plus unexpired invited entries, newest first.
   - A ride-along counts as its entry: the door is `waitlist_invite` by the admin.
   - Add `findInvitedUnexpired(email, now)` in apps/api/src/repositories/waitlist.repo.ts.
@@ -480,10 +480,10 @@ Each PR ships green and deployable on its own.
   - PR 1: `@smoke` passes in CI's `e2e` job, and `pnpm test:e2e --grep @full` passes for registration-gate.spec.ts;
   - PRs 2–3: `pnpm test:e2e --grep @full` passes for waitlist-admin.spec.ts.
 - [ ] T063 [P] PR 1:
-  - docs/adr.md gets ADR-088 (D503, D504, D512, D518, D520) and marks ADR-027's "an invite creates the user" superseded;
+  - docs/adr.md gets ADR-088 (D503, D504, D512, D531, D533) and marks ADR-027's "an invite creates the user" superseded;
   - docs/architecture.md gets one index row (keep it under 250 lines);
-  - CLAUDE.md "Registration gate" line: `link_invite`, and no account before opening; "Roles" line: an invite works only while its inviter is still an owner (D518).
-- [ ] T064 [P] docs/design/auth.md, PR 1: address invites, the callback doors with the address lock, the D512 sign-in link, the TTLs, and the runbook expiry query from quickstart.md with the `wasExpired` note. docs/design/waitlist.md, PRs 2–3: invite with a deck (D519 limits), Registered, cohorts, the runbook query, and the legacy overcount note.
+  - CLAUDE.md "Registration gate" line: `link_invite`, and no account before opening; "Roles" line: an invite works only while its inviter is still an owner (D531).
+- [ ] T064 [P] docs/design/auth.md, PR 1: address invites, the callback doors with the address lock, the D512 sign-in link, the TTLs, and the runbook expiry query from quickstart.md with the `wasExpired` note. docs/design/waitlist.md, PRs 2–3: invite with a deck (D532 limits), Registered, cohorts, the runbook query, and the legacy overcount note.
   - infra/README.md gets a § Registration table (event, jq query, alert when), as § Waitlist admin, for plan.md § Accountability's alerting rows. PR 1: `deck_invite.open` refused > 20/h. PR 2: `waitlist.registered` refused > 20/h, `waitlist.admin` deck_skipped · admin_address > 0. PR 3: `waitlist.cohort` mailFailed > 0.
 - [ ] T065 At close-out, move the implementation-notes.md deviations into the "Deviations" lists of docs/design/auth.md and docs/design/waitlist.md.
 - [ ] T066 PLAN.md: link 055 under the first communal deck launch, stage 4. community-go-list.md Tracking: tick H7 and G18 on the last merge, with deviations and additions in the progress log.

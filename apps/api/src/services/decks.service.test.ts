@@ -379,4 +379,124 @@ describe('createDecksService', () => {
       expect(decksRepo.update).not.toHaveBeenCalled();
     });
   });
+
+  describe('update language (deck.update, D501)', () => {
+    const ctx = { requestId: 'req-9' };
+    const shared = {
+      id: '00000000-0000-4000-8000-000000000003',
+      kind: 'shared' as const,
+      slug: 'fam',
+      name: 'Fam',
+      isPublic: false,
+      isDefault: false,
+      language: 'en',
+      ownerAccountId: 'account-1',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      deletedAt: null,
+    };
+    const lines = async () => {
+      await capture.flush();
+      return capture.lines.filter((l) => l.event === 'deck.update');
+    };
+
+    beforeEach(() => {
+      decksRepo.findBySlug.mockResolvedValue(shared);
+      decksRepo.update.mockImplementation(async (_id: string, patch: object) => ({
+        ...shared,
+        ...patch,
+      }));
+    });
+
+    it('lets the owner change it, purges, and logs updated with the new language', async () => {
+      const purgeDeck = vi.fn();
+      service = createDecksService({
+        decks: decksRepo,
+        categories: categoriesRepo,
+        memberships: membershipsRepo,
+        decisions: decisionLogger<DeckDecisions>('deck', { parent: capture.logger }),
+        purgeDeck,
+      });
+
+      const result = await service.update(user, 'fam', { language: 'he' }, ctx);
+
+      expect(result.language).toBe('he');
+      expect(purgeDeck).toHaveBeenCalledWith(shared.id);
+      const [line] = await lines();
+      expect(line).toMatchObject({
+        outcome: 'updated',
+        changes: ['language'],
+        language: 'he',
+        requestId: 'req-9',
+        userId: 'user-1',
+        deckId: shared.id,
+        role: 'owner',
+      });
+    });
+
+    it('lets a co-owner change it', async () => {
+      decksRepo.findBySlug.mockResolvedValue({ ...shared, ownerAccountId: 'someone-else' });
+      membershipsRepo.findActive.mockResolvedValue({ role: 'owner', acceptedAt: new Date() });
+
+      await service.update(user, 'fam', { language: 'he' }, ctx);
+
+      expect(decksRepo.update).toHaveBeenCalledWith(shared.id, { language: 'he' });
+      expect((await lines())[0]).toMatchObject({ outcome: 'updated', role: 'owner' });
+    });
+
+    it('refuses a maintainer with ownerRequired and logs not_owner', async () => {
+      decksRepo.findBySlug.mockResolvedValue({ ...shared, ownerAccountId: 'someone-else' });
+      membershipsRepo.findActive.mockResolvedValue({
+        role: 'maintainer',
+        acceptedAt: new Date(),
+      });
+
+      await expect(service.update(user, 'fam', { language: 'he' }, ctx)).rejects.toMatchObject({
+        status: 403,
+      });
+      expect(decksRepo.update).not.toHaveBeenCalled();
+      expect((await lines())[0]).toMatchObject({
+        outcome: 'refused',
+        reason: 'not_owner',
+        role: 'maintainer',
+      });
+    });
+
+    it.each([true, false])(
+      'refuses a personal deck (isDefault %s) with 409 and logs personal_deck',
+      async (isDefault) => {
+        decksRepo.findBySlug.mockResolvedValue({ ...shared, kind: 'personal', isDefault });
+        decksRepo.findDefaultForAccount.mockResolvedValue({
+          ...shared,
+          kind: 'personal',
+          isDefault,
+        });
+
+        await expect(service.update(user, 'fam', { language: 'he' }, ctx)).rejects.toMatchObject({
+          status: 409,
+          type: '/problems/personal-deck',
+        });
+        expect(decksRepo.update).not.toHaveBeenCalled();
+        expect((await lines())[0]).toMatchObject({
+          outcome: 'refused',
+          reason: 'personal_deck',
+        });
+      },
+    );
+
+    it('lists only the changed field names for other settings and never the name', async () => {
+      await service.update(user, 'fam', { name: 'Fam 2', isPublic: true, slug: 'fam' }, ctx);
+
+      const [line] = await lines();
+      expect(line).toMatchObject({ outcome: 'updated', changes: ['name', 'isPublic'] });
+      expect(line).not.toHaveProperty('language');
+      expect(JSON.stringify(line)).not.toContain('Fam 2');
+    });
+
+    it('logs nothing when nothing changed', async () => {
+      await service.update(user, 'fam', { language: 'en', name: 'Fam' }, ctx);
+
+      expect(await lines()).toEqual([]);
+    });
+  });
 });

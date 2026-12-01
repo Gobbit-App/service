@@ -1,3 +1,4 @@
+import type { Language } from '@gobbit/shared/i18n';
 import { analyticsTag, type AnalyticsHead } from './analytics';
 import { CONSENT_CSS, consentBanner } from './consent-banner';
 import { h, raw, type Html } from './html';
@@ -17,6 +18,8 @@ export type PageHead = {
   locale: string;
   lang: string;
   dir: 'ltr' | 'rtl';
+  /** D494: the deck's chrome language for the consent dialog and tag; absent = English. */
+  language?: Language;
   /** D179: shared decks and error pages are `noindex`. */
   robots: 'index' | 'noindex';
   /** D232/D264: the consent-aware analytics loader and banner; only when configured. */
@@ -67,12 +70,12 @@ ${
 ${head.robots === 'noindex' ? h`<meta name="robots" content="noindex">` : ''}
 <link rel="icon" href="${BRAND_ICON_PATH}" type="image/svg+xml">
 <style>${raw(PUBLIC_PAGE_CSS)}${raw(head.analytics ? CONSENT_CSS : '')}${raw(opts.css ?? '')}</style>
-${head.analytics ? analyticsTag(head.analytics) : ''}
+${head.analytics ? analyticsTag(head.analytics, head.language) : ''}
 </head>
 <body>
 <main>
 <header class="site"><a class="brand" href="/"><img src="${BRAND_ICON_PATH}" alt="" width="32" height="32">${SITE_NAME}</a>${opts.headerLink ?? ''}</header>
-${head.analytics ? consentBanner() : ''}
+${head.analytics ? consentBanner(head.language) : ''}
 ${main}
 </main>
 </body>

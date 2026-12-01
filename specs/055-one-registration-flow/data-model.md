@@ -50,7 +50,7 @@ There are three migrations, one per PR (D517). Each has a hand-written down file
 
 - CHECK `magic_links_deck_invite_invite`: `deck_invite_id is null or purpose = 'invite'`.
 - CHECK `magic_links_waitlist_sign_in`: `waitlist_entry_id is null or purpose = 'sign_in'`.
-- An `invite` link carries `membership_id` (an existing account) or `deck_invite_id` (an address). Conversion sets `membership_id` on the invite's unused links (D520), so both are set after it. The callback reads `membership_id` when set, else `deck_invite_id`.
+- An `invite` link carries `membership_id` (an existing account) or `deck_invite_id` (an address). Conversion sets `membership_id` on the invite's unused links (D533), so both are set after it. The callback reads `membership_id` when set, else `deck_invite_id`.
 
 ## `registration_reason` (0033, alone, D513)
 
@@ -61,7 +61,7 @@ There are three migrations, one per PR (D517). Each has a hand-written down file
 | Column | Type | Notes |
 |--------|------|-------|
 | `invite_expires_at` | tstz | set with `invited_at`; renewed by resend |
-| `deck_invite_id` | uuid FK `deck_invites` on delete set null | the deck that rides along (D510); null when there is no deck, the deck was skipped (`deckSkipped`), or an owner's re-invite detached it (D519) |
+| `deck_invite_id` | uuid FK `deck_invites` on delete set null | the deck that rides along (D510); null when there is no deck, the deck was skipped (`deckSkipped`), or an owner's re-invite detached it (D532) |
 | `invite_mailed_at` | tstz | set after a successful send; null while invited = "not mailed" (FR-017) |
 | `registered_at` | tstz | set by `register()` for an invited entry, any door (D511) |
 
@@ -83,7 +83,7 @@ waiting ──open mail (D505)──────────► converted → me
    └──time────────► expired ──re-invite──► waiting
 ```
 
-Opening refuses, creating nothing, when the deck is deleted or the inviter can no longer invite (D518). Conversion skips rows on deleted decks and re-points the converted rows' unused links (D520).
+Opening refuses, creating nothing, when the deck is deleted or the inviter can no longer invite (D531). Conversion skips rows on deleted decks and re-points the converted rows' unused links (D533).
 
 **Invite to an existing account** (`memberships`, pending): waiting → accepted | removed (cancel) | expired (derived), and re-invite → waiting.
 
@@ -91,6 +91,6 @@ Opening refuses, creating nothing, when the deck is deleted or the inviter can n
 
 ## Validation rules
 
-- A deck attached to a waitlist invite or cohort is live and `kind = 'communal'`. The role is `reader` or `editor`. The address has no account and is not a platform admin's (FR-014, D519, service).
+- A deck attached to a waitlist invite or cohort is live and `kind = 'communal'`. The role is `reader` or `editor`. The address has no account and is not a platform admin's (FR-014, D532, service).
 - Cohort `size` is an integer from 1 to `WAITLIST_COHORT_MAX`. The server also caps it (FR-016).
 - Invite refusals are unchanged: own address, already a member, personal deck.

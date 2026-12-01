@@ -122,17 +122,17 @@ No account exists until a person opens a mail sent to their address. The account
 | D507 | A converted invite keeps its original expiry | no |
 | D508 | `INVITE_TTL_DAYS` (address), `MEMBER_INVITE_TTL_DAYS` = 30 (account), waitlist deck uses `WAITLIST_INVITE_TTL_DAYS` | no |
 | D509 | Members list shows both pending kinds (`userId` nullable, `inviteId`, `expired`); `DELETE /decks/{id}/invites/{inviteId}`; invite answer `{ member }` | no |
-| D510 | Waitlist invite registers on opening; its deck rides as a `deck_invites` row by the admin, skipped (`deckSkipped`) over an existing invite or membership (D519 adds an existing account or an admin's address); an owner re-invite takes over the ride-along (D519); resend renews and keeps deck and role | no |
+| D510 | Waitlist invite registers on opening; its deck rides as a `deck_invites` row by the admin, skipped (`deckSkipped`) over an existing invite or membership (D532 adds an existing account or an admin's address); an owner re-invite takes over the ride-along (D532); resend renews and keeps deck and role | no |
 | D511 | Registered = `registered_at` on an invited entry, no new status | no |
-| D512 | A sign-in link through a waiting invite: newest invite is the door (open deck invites on live decks whose inviter is still an owner, not held by an unexpired waitlist entry, plus unexpired waitlist invites whose admin is still a platform admin, D518), nothing accepted | yes → ADR-088 |
+| D512 | A sign-in link through a waiting invite: newest invite is the door (open deck invites on live decks whose inviter is still an owner, not held by an unexpired waitlist entry, plus unexpired waitlist invites whose admin is still a platform admin, D531), nothing accepted | yes → ADR-088 |
 | D513 | `link_invite` registration reason, from now on, no backfill | no |
 | D514 | Cohort: one transaction, `SKIP LOCKED`, `WAITLIST_COHORT_MAX` = 30, mails after commit, preview client-side | no |
 | D515 | `GET /admin/decks`: live communal decks for the picker | no |
 | D516 | Expiry derived, refused when met, counted by SQL plus `resent` events with `wasExpired` | no |
 | D517 | Three PRs: deck invites; waitlist + deck; cohorts | no |
-| D518 | An invite works only while its inviter can still invite (live user, still an owner; a waitlist invite's admin still a platform admin); refused `inviter_gone`; one `inviterStillOwner` helper shared with 052 | yes → ADR-088 |
-| D519 | A ride-along deck is reader or editor only, rides only to an address with no account that is not an admin's (`deckSkipped`), and an owner's re-invite detaches it | no |
-| D520 | Conversion re-points the invite's unused links to the new membership; the callback reads `membership_id` first | yes → ADR-088 |
+| D531 | An invite works only while its inviter can still invite (live user, still an owner; a waitlist invite's admin still a platform admin); refused `inviter_gone`; one `inviterStillOwner` helper shared with 052 | yes → ADR-088 |
+| D532 | A ride-along deck is reader or editor only, rides only to an address with no account that is not an admin's (`deckSkipped`), and an owner's re-invite detaches it | no |
+| D533 | Conversion re-points the invite's unused links to the new membership; the callback reads `membership_id` first | yes → ADR-088 |
 
 ## Project Structure
 
@@ -142,7 +142,7 @@ No account exists until a person opens a mail sent to their address. The account
 specs/055-one-registration-flow/
 ├── spec.md, checklists/requirements.md
 ├── plan.md                    # this file
-├── research.md                # D503–D520
+├── research.md                # D503–D533
 ├── data-model.md
 ├── contracts/deck-invites.md  # PR 1
 ├── contracts/waitlist-admin.md # PRs 2–3
@@ -218,7 +218,7 @@ docs/design/auth.md, docs/design/waitlist.md, docs/adr.md (ADR-088), docs/archit
 | FR-013 expired/cancelled/replaced/deck gone → nothing created, says why | `consume` + `auth-error-copy` | `deck-invites.int.test.ts`, int; `auth-error-copy.test.ts`, unit |
 | One live invite per (deck, address) | DB unique partial index | `deck-invites.int.test.ts`, int |
 | FR-002 waitlist invite creates no user | `waitlist-admin.service.invite` | `admin-waitlist.int.test.ts`, int |
-| FR-014 communal deck only, reader or editor, no account (D519) | service + shared schema | `admin-waitlist.int.test.ts`, int; schema unit |
+| FR-014 communal deck only, reader or editor, no account (D532) | service + shared schema | `admin-waitlist.int.test.ts`, int; schema unit |
 | FR-015/FR-016 oldest confirmed of kind, capped | cohort repo query + env | `waitlist-cohort.int.test.ts`, int; `CohortForm.test.tsx` (preview), unit |
 | FR-017 at most once, concurrent cohorts disjoint, mail failure resendable | `SKIP LOCKED`, `invite_mailed_at` | `waitlist-cohort.int.test.ts`, int |
 | FR-018 resend keeps deck and role | `waitlist-admin.service.invite` resend | `admin-waitlist.int.test.ts`, int |
@@ -270,7 +270,7 @@ Defaults live in `@gobbit/shared`. The runbook entries (`docs/design/waitlist.md
     - When the old link has died, the person can't accept from it (as today). The owner re-invites, which sends a fresh link with the new TTL.
   - Waitlist mails sent before PR 2 carry plain sign-in links to accounts that already exist. They keep their 7-day expiry.
 - **Docs**:
-  - ADR-088 (D503, D504, D512, D518, D520), with ADR-027's "an invite creates the user" marked superseded;
+  - ADR-088 (D503, D504, D512, D531, D533), with ADR-027's "an invite creates the user" marked superseded;
   - one index row in `docs/architecture.md`;
   - CLAUDE.md "Registration gate" line updated: `link_invite`, no account before opening; "Roles": an invite works only while its inviter can still invite;
   - `docs/design/auth.md` and `docs/design/waitlist.md` (flows, runbook queries, Deviations at close-out).

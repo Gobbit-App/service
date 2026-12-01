@@ -9,17 +9,17 @@ All routes are platform-admin only (`createPlatformAdmins`, as `/admin/waitlist`
 
 ## `POST /admin/waitlist/{id}/invite` (changed, PR 2, D510)
 
-- **Request** (new, optional body): `{ deckId?: uuid, role?: 'reader' | 'editor' }` (D519). `role` is required when `deckId` is set.
+- **Request** (new, optional body): `{ deckId?: uuid, role?: 'reader' | 'editor' }` (D532). `role` is required when `deckId` is set.
 - **Behaviour**:
   - No account is created.
   - The entry becomes invited with `invite_expires_at`.
-  - A deck is written as a `deck_invites` row with `invited_by` = the admin, only when the address has no account and is not a platform admin's (D519). The deck's owners see it in the members list as a pending invite they can cancel.
+  - A deck is written as a `deck_invites` row with `invited_by` = the admin, only when the address has no account and is not a platform admin's (D532). The deck's owners see it in the members list as a pending invite they can cancel.
   - The mail is sent after commit, with a magic link carrying `waitlist_entry_id`. When the mail is sent, `invite_mailed_at` is set.
-- **Resend** (same route on an invited entry): sets the entry's `invited_by` to the resending admin (D518), renews `invite_expires_at` and, while it is open, the deck invite's expiry, and keeps the deck and role. A deck invite the owner cancelled is not renewed. Body fields are ignored.
+- **Resend** (same route on an invited entry): sets the entry's `invited_by` to the resending admin (D531), renews `invite_expires_at` and, while it is open, the deck invite's expiry, and keeps the deck and role. A deck invite the owner cancelled is not renewed. Body fields are ignored.
 - `entry.deck` is set only while the entry's deck invite is open or converted, never for a cancelled one.
 - **200**: `{ entry, mailSent }` (unchanged shape). `entry` gains `deck: { id, name } | null`, `role`, `inviteExpiresAt`, `inviteMailedAt` and `registeredAt`.
-- The 200 also gains `deckSkipped: 'already_invited' | 'already_member' | 'account_exists' | 'admin_address' | null`. When the address already has an open invite or membership on that deck, already has an account, or is a platform admin's, no ride-along is written, `entry.deck` is null, and the admin UI says why (D510, D519).
-- An owner's re-invite of a ride-along row makes it the owner's invite and detaches it from the entry (`deck_invite_id` null, D519).
+- The 200 also gains `deckSkipped: 'already_invited' | 'already_member' | 'account_exists' | 'admin_address' | null`. When the address already has an open invite or membership on that deck, already has an account, or is a platform admin's, no ride-along is written, `entry.deck` is null, and the admin UI says why (D510, D532).
+- An owner's re-invite of a ride-along row makes it the owner's invite and detaches it from the entry (`deck_invite_id` null, D532).
 - **409**:
   - `/problems/waitlist-not-invitable` (as today);
   - `/problems/deck-not-communal` (deck missing, deleted, personal or shared);
@@ -47,8 +47,8 @@ The callback takes the address lock first, then locks the entry (D505, D510).
 
 | State | Outcome |
 |-------|---------|
-| entry invited, unexpired, its admin is a live user and still a platform admin (D518), no account | `register(email,'waitlist_invite', actor = invited_by)`, accept the ride-along's membership if live, 302 `/d/{slug}`, else personal deck |
+| entry invited, unexpired, its admin is a live user and still a platform admin (D531), no account | `register(email,'waitlist_invite', actor = invited_by)`, accept the ride-along's membership if live, 302 `/d/{slug}`, else personal deck |
 | entry invited, account exists (registered first through a sign-in link, D512) | sign in, accept the ride-along's membership (`membership_id` of `deck_invite_id`) if live; an entry with no ride-along lands on the personal deck |
-| entry's admin deleted or no longer a platform admin (D518) | failure page, reason `invite_gone` (event reason `inviter_gone`), nothing created |
+| entry's admin deleted or no longer a platform admin (D531) | failure page, reason `invite_gone` (event reason `inviter_gone`), nothing created |
 | entry past `invite_expires_at` | failure page, reason `expired`, nothing created |
 | entry removed | failure page, reason `invite_gone` |

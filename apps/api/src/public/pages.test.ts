@@ -106,6 +106,87 @@ describe('public pages (D177)', () => {
   });
 });
 
+describe('Hebrew deck frame and labels (D494)', () => {
+  const he: PageContext = { ...ctx, language: 'he' };
+  const HEBREW = /[א-ת]/;
+  const hePages = () => [
+    deckPage(he, { deck, items: [card()], nextCursor: 'abc' }),
+    categoryPage(he, { deck, category: deck.categories[0]!, items: [], nextCursor: null }),
+    itemPage(he, { deck, item: card(), ogImage: 'x' }),
+    searchPage(he, { deck, q: 'water', items: [], semantic: false }),
+  ];
+
+  it('every page of a Hebrew deck is he/rtl/he_IL even with English content', () => {
+    for (const page of hePages()) {
+      expect(page).toContain('<html lang="he" dir="rtl">');
+      expect(meta(page, 'og:locale')).toBe('he_IL');
+    }
+  });
+
+  it('labels are Hebrew, not the English ones', () => {
+    const page = deckPage(he, { deck, items: [], nextCursor: 'abc' });
+    for (const english of [
+      'Older',
+      'No cards yet.',
+      'Open in',
+      'aria-label="Categories"',
+      '>Search<',
+    ])
+      expect(page).not.toContain(english);
+    expect(page.slice(page.lastIndexOf('<footer>'))).toMatch(HEBREW);
+    expect(page).toMatch(/<button type="submit">[^<]*[א-ת]/);
+    const search = searchPage(he, { deck, q: 'zzz', items: [], semantic: false });
+    expect(search).not.toContain('Text matches only.');
+    expect(search).not.toContain('No public cards match.');
+    expect(
+      itemPage({ ...he, publicViewNote: true }, { deck, item: card(), ogImage: 'x' }),
+    ).not.toContain("You're viewing the public page");
+  });
+
+  it('wraps deck and category names in <bdi>', () => {
+    const page = deckPage(he, { deck, items: [], nextCursor: null });
+    expect(page).toContain('<bdi>Our street</bdi>');
+    expect(page).toContain('<bdi>Emergency</bdi>');
+  });
+
+  it('the consent dialog is Hebrew', () => {
+    const page = deckPage(
+      { ...he, analytics: { siteId: 'site-1', host: 'gobbit.example' } },
+      { deck, items: [], nextCursor: null },
+    );
+    expect(page).not.toContain('>Allow</button>');
+    expect(page).not.toContain('>No thanks</button>');
+  });
+
+  it('an English deck keeps the content-based frame and English labels', () => {
+    const en: PageContext = { ...ctx, language: 'en' };
+    const plain = deckPage(en, { deck, items: [card()], nextCursor: 'abc' });
+    expect(plain).toBe(deckPage(ctx, { deck, items: [card()], nextCursor: 'abc' }));
+    expect(plain).toContain('<html lang="en" dir="ltr">');
+    expect(plain).not.toContain('<bdi>');
+    const hebrewContent = itemPage(en, {
+      deck,
+      item: card({ title: 'סגירת מים', body: 'הברז נמצא מאחורי הפחים' }),
+      ogImage: 'x',
+    });
+    expect(hebrewContent).toContain('<html lang="he" dir="rtl">');
+    expect(hebrewContent).toContain('Open in');
+  });
+
+  it('Hebrew not-found and bad-request pages; English by default and for 429', () => {
+    for (const page of [notFoundPage('he'), badRequestPage('he')]) {
+      expect(page).toContain('<html lang="he" dir="rtl">');
+      expect(meta(page, 'og:locale')).toBe('he_IL');
+      expect(page).toMatch(HEBREW);
+      expect(page).not.toMatch(/<script/i);
+    }
+    expect(notFoundPage()).toBe(notFoundPage('en'));
+    expect(badRequestPage()).toBe(badRequestPage('en'));
+    expect(notFoundPage()).toContain('<html lang="en" dir="ltr">');
+    expect(rateLimitedPage()).toContain('<html lang="en" dir="ltr">');
+  });
+});
+
 describe('head tags (D177, D179)', () => {
   it('card page: article, own image, canonical = og:url, large card', () => {
     const page = itemPage(ctx, {

@@ -1,4 +1,5 @@
-import { ANALYTICS_BANNER } from '@gobbit/shared/analytics';
+import { ANALYTICS_BANNER_COPY } from '@gobbit/shared/analytics';
+import type { Language } from '@gobbit/shared/i18n';
 import { h, type Html } from './html';
 
 /**
@@ -7,8 +8,10 @@ import { h, type Html } from './html';
  * off nothing appears and nothing is sent, US3.4). Both answers carry the same weight. The
  * "current choice" templates ride as data attributes so the copy stays here, escaped.
  */
-export function consentBanner(): Html {
-  return h`<dialog class="consent" data-consent-banner aria-label="${ANALYTICS_BANNER.label}" aria-describedby="consent-text">
+export function consentBanner(language: Language = 'en'): Html {
+  const ANALYTICS_BANNER = ANALYTICS_BANNER_COPY[language];
+  const frame = language === 'he' ? h` lang="he" dir="rtl" data-lang="he"` : '';
+  return h`<dialog class="consent" data-consent-banner${frame} aria-label="${ANALYTICS_BANNER.label}" aria-describedby="consent-text">
 <h2>${ANALYTICS_BANNER.title}</h2>
 <p id="consent-text">${ANALYTICS_BANNER.text}</p>
 <p class="muted" data-consent-current data-allowed="${ANALYTICS_BANNER.currentAllowed}" data-declined="${ANALYTICS_BANNER.currentDeclined}" hidden></p>
@@ -20,7 +23,8 @@ export function consentBanner(): Html {
 }
 
 /** D264: the "Analytics" control that reopens the banner (landing privacy note, `/p` footer). */
-export function consentOpenButton(): Html {
+export function consentOpenButton(language: Language = 'en'): Html {
+  const ANALYTICS_BANNER = ANALYTICS_BANNER_COPY[language];
   return h`<button type="button" class="consent-open" data-consent-open hidden>${ANALYTICS_BANNER.reopen}</button>`;
 }
 
