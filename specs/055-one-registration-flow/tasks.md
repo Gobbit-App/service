@@ -98,7 +98,7 @@ Each PR ships green and deployable on its own.
   - `insertIfAbsent(tx, …)`, the ride-along insert with `on conflict do nothing`, used in PR 2.
   - `findById` and `lockById(tx, id)` (`FOR UPDATE`).
   - `cancel(tx, { deckId, inviteId, actorId })`, open rows only; it returns null otherwise.
-  - `convertForAddress(tx, { email, userId, now })`. For every open row of the address on a live deck (join `decks`, `deleted_at is null`; rows on deleted decks are returned as `skipped · deck_gone` and stay open) it inserts a pending membership that keeps role, `invited_by`, `invited_by_email`, `invited_at` and `expires_at` (`on conflict do nothing` on `memberships_deck_user_active_uq`), then sets `converted_at` and `membership_id`, or null when already a member. It sets `membership_id` on each converted row's unused magic links (D520). It returns the converted rows with their outcome.
+  - `convertForAddress(tx, { email, userId, now })`. For every open row of the address on a live deck (join `decks`, `deleted_at is null`; rows on deleted decks are returned as `skipped · deck_gone` and stay open) it inserts a pending membership that keeps role, `invited_by`, `invited_by_email`, `invited_at` and `expires_at` (`on conflict do nothing` on `memberships_deck_user_active_uq`), then sets `converted_at` and `membership_id`, or null when already a member. It sets `membership_id` on each converted row's unused `purpose = 'invite'` magic links (D520); the waitlist mail is a `sign_in` link and is never touched. It returns the converted rows with their outcome.
   - `listForDeck(deckId)`, open rows ordered by `invited_at`.
   - `waitingFor(email, now)`, the open unexpired rows on live decks, newest `invited_at` first. D512 takes the first whose inviter is still an owner (D518).
   
@@ -217,7 +217,7 @@ Each PR ships green and deployable on its own.
   - For `deck_invite_id`, follow D505 steps 1–5:
     1. Take the address lock, then `lockById`.
     2. Refuse when the invite is cancelled, its deck is deleted, or its inviter can no longer invite (`invite_gone`; event reason `inviter_gone`, D518), or when it is past `expires_at` (`expired`).
-    3. A converted invite's unused links already carry its `membership_id` (D520) and take the membership door. Refuse a `deck_invite_id`-only link to a converted invite with `invite_gone`.
+    3. Read the link again after taking the address lock, since a concurrent conversion may have re-pointed it. A converted invite's unused links already carry its `membership_id` (D520) and take the membership door. Refuse a `deck_invite_id`-only link to a converted invite with `invite_gone`.
     4. Otherwise find or `register(email,'deck_invite',{ actorId: invited_by })`. Then run `convertForAddress` on every open, whether the user was found or created.
     5. Accept the membership with `memberships.accept`, and set `next` to `/d/{slug}`.
   - Read `membership_id` when the link has one, else `deck_invite_id`. For `membership_id`, refuse a removed membership, a deleted deck or an inviter who can no longer invite with `invite_gone` (D518), and refuse past `memberships.expires_at` with `expired`.

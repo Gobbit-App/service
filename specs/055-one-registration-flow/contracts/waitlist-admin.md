@@ -48,7 +48,7 @@ The callback takes the address lock first, then locks the entry (D505, D510).
 | State | Outcome |
 |-------|---------|
 | entry invited, unexpired, its admin is a live user and still a platform admin (D518), no account | `register(email,'waitlist_invite', actor = invited_by)`, accept the ride-along's membership if live, 302 `/d/{slug}`, else personal deck |
-| entry invited, account exists (registered through another door first) | sign in, accept the ride-along's membership (`membership_id` of `deck_invite_id`) if live; an entry with no ride-along lands on the personal deck |
+| entry invited, account exists (registered first through a sign-in link, D512) | sign in, accept the ride-along's membership (`membership_id` of `deck_invite_id`) if live; an entry with no ride-along lands on the personal deck |
 | entry's admin deleted or no longer a platform admin (D518) | failure page, reason `invite_gone` (event reason `inviter_gone`), nothing created |
 | entry past `invite_expires_at` | failure page, reason `expired`, nothing created |
 | entry removed | failure page, reason `invite_gone` |

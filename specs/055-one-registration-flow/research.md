@@ -182,7 +182,7 @@ Decisions D503–D520 (reserved in `specs/README.md`). D503, D504, D512, D518 an
 
 - **Decision**: 052's D473 rule for link invites now covers every invite.
   - A deck invite, by address or to an existing account, and a converted invite's links work only while the inviter is a live user (`users.findById` excludes deleted accounts) who still resolves to `owner` on the deck. One helper, `inviterStillOwner(inviterId, deck)`, is extracted from `stillValid` in `invite-links.service.ts` and serves 052 and 055 alike.
-  - A waitlist invite works only while the entry's `invited_by` is a live user who is still a platform admin (`platformAdmins.is`). Its ride-along takes its authority from the entry: a ride-along row is always the admin's (an owner's re-invite detaches it, D519). A resend makes the resending admin the entry's inviter.
+  - A waitlist invite works only while the entry's `invited_by` is a live user who is still a platform admin (`platformAdmins.is`). Its ride-along takes its authority from the entry, not from `inviterStillOwner` (an admin need not own the deck): a ride-along row is always the admin's (an owner's re-invite detaches it, D519), and the waitlist mail is a `sign_in` link that D520 never re-points. A resend makes the resending admin the entry's inviter.
   - Otherwise the open is refused (`invite_gone` on the page, `inviter_gone` in the event) and nothing is created.
   - D512 applies the same checks to its candidates, so a dead invite never lets an unknown address register. Conversion does not check the inviter: such a pending membership is refused when opened, and owners see and can cancel it.
 - **Consequences**:

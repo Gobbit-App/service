@@ -124,7 +124,7 @@ No account exists until a person opens a mail sent to their address. The account
 | D509 | Members list shows both pending kinds (`userId` nullable, `inviteId`, `expired`); `DELETE /decks/{id}/invites/{inviteId}`; invite answer `{ member }` | no |
 | D510 | Waitlist invite registers on opening; its deck rides as a `deck_invites` row by the admin, skipped (`deckSkipped`) over an existing invite or membership (D519 adds an existing account or an admin's address); an owner re-invite takes over the ride-along (D519); resend renews and keeps deck and role | no |
 | D511 | Registered = `registered_at` on an invited entry, no new status | no |
-| D512 | A sign-in link through a waiting invite: newest invite is the door (open deck invites not held by an unexpired waitlist entry, plus unexpired waitlist invites), nothing accepted | yes → ADR-088 |
+| D512 | A sign-in link through a waiting invite: newest invite is the door (open deck invites on live decks whose inviter is still an owner, not held by an unexpired waitlist entry, plus unexpired waitlist invites whose admin is still a platform admin, D518), nothing accepted | yes → ADR-088 |
 | D513 | `link_invite` registration reason, from now on, no backfill | no |
 | D514 | Cohort: one transaction, `SKIP LOCKED`, `WAITLIST_COHORT_MAX` = 30, mails after commit, preview client-side | no |
 | D515 | `GET /admin/decks`: live communal decks for the picker | no |
@@ -218,7 +218,7 @@ docs/design/auth.md, docs/design/waitlist.md, docs/adr.md (ADR-088), docs/archit
 | FR-013 expired/cancelled/replaced/deck gone → nothing created, says why | `consume` + `auth-error-copy` | `deck-invites.int.test.ts`, int; `auth-error-copy.test.ts`, unit |
 | One live invite per (deck, address) | DB unique partial index | `deck-invites.int.test.ts`, int |
 | FR-002 waitlist invite creates no user | `waitlist-admin.service.invite` | `admin-waitlist.int.test.ts`, int |
-| FR-014 communal deck only, not owner | service + shared schema | `admin-waitlist.int.test.ts`, int; schema unit |
+| FR-014 communal deck only, reader or editor, no account (D519) | service + shared schema | `admin-waitlist.int.test.ts`, int; schema unit |
 | FR-015/FR-016 oldest confirmed of kind, capped | cohort repo query + env | `waitlist-cohort.int.test.ts`, int; `CohortForm.test.tsx` (preview), unit |
 | FR-017 at most once, concurrent cohorts disjoint, mail failure resendable | `SKIP LOCKED`, `invite_mailed_at` | `waitlist-cohort.int.test.ts`, int |
 | FR-018 resend keeps deck and role | `waitlist-admin.service.invite` resend | `admin-waitlist.int.test.ts`, int |
