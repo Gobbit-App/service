@@ -12,7 +12,7 @@ description: "Task list for 056 Survey cards"
 **Tests**: required (constitution V).
 
 - Every task that adds logic has a matching test task.
-- Every row of the plan's traceability table maps to a test task below.
+- Every row of the plan's traceability table maps to a test task below, except FR-032 (bulk import unchanged), which the plan marks "none needed: no code changes".
 
 **Organization**: tasks are grouped by user story. Each phase names its rollout PR (plan § Rollout):
 
@@ -109,17 +109,17 @@ the flags exist.
   - add the `Item.survey` DTO (`{ open, resultsVisible, total: number|null, results: {counts:number[]; other:number}|null, mine: {choices:number[]; other:string|null}|null }`), and `PublicItem.survey` (`{ open, deadline, results: {counts, other, total}|null }`), in packages/shared/src/schemas/item.ts;
   - add the response body (`{ choices: number[], other?: string }`) and the results-detail DTO (`{ otherTexts: string[]; named: null | { byAnswer: (string|null)[][]; other: {username: string|null; text: string}[] } }`) in packages/shared/src/surveys/;
   - add the subpath export `@gobbit/shared/surveys` in packages/shared/package.json.
-- [ ] T009 [P] `surveyResultsVisible({ payload, now, canManage })` (= canManage OR resultsOpen OR a passed deadline) and `surveyOpen({ status, deletedAt, payload, now })` in packages/shared/src/survey-rules/index.ts. It is zod-free, with the subpath export `@gobbit/shared/survey-rules`
+- [ ] T009 `surveyResultsVisible({ payload, now, canManage })` (= canManage OR resultsOpen OR a passed deadline) and `surveyOpen({ status, deletedAt, payload, now })` in packages/shared/src/survey-rules/index.ts. It is zod-free, with the subpath export `@gobbit/shared/survey-rules`
 - [ ] T010 [P] `surveyPublicPayload(payload)` allow-list in packages/shared/src/surveys/public-payload.ts. It keeps `answers`, `multi`, `allowOther`, `deadline` and `noDeadline`
 - [ ] T011 [P] Shared list changes:
   - `PERMISSION_MATRIX` gets `'survey.manage': ['owner', 'maintainer']` in packages/shared/src/authz/can.ts;
   - `itemEventFields` gains `answers`, `choices`, `anonymous`, `deadline`, `results` and `visitors` in packages/shared/src/events/constants.ts;
   - `coverItemTypes` gains `survey` in packages/shared/src/card-cover/index.ts;
   - the `held_survey` outcome goes in packages/shared/src/ingest/constants.ts;
-  - `surveysPublic: boolean` goes in `Deck` and `deckPatchSchema` in packages/shared/src/schemas/deck.ts.
+  - `surveysPublic: boolean` goes in `Deck` in packages/shared/src/schemas/deck.ts, and `toDeckDto` returns it in apps/api/src/lib/mappers.ts (the PATCH field comes in PR3, T063).
 - [ ] T012 [P] [unit] Shared tests:
   - packages/shared/src/surveys/schema.test.ts: FR-002, FR-003, FR-005, FR-005a. Defaults, 1/11 answers, 101 code points, duplicates ignoring case, noDeadline with closed results refused;
-  - packages/shared/src/survey-rules/index.test.ts: FR-017/018, open/closed at the deadline instant;
+  - packages/shared/src/survey-rules/index.test.ts: FR-017/018 and FR-034 (results open at the deadline as a read-time rule), open/closed at the deadline instant;
   - packages/shared/src/surveys/public-payload.test.ts;
   - `survey.manage` rows in packages/shared/src/authz/can.test.ts (FR-008).
 
@@ -132,7 +132,7 @@ the flags exist.
   - `SURVEY_OTHER_MAX`;
   - `SURVEY_DEADLINE_MAX_DAYS`.
 
-  Add a case to apps/api/src/env.test.ts (FR-035).
+  Add a case to apps/api/src/env.test.ts (FR-035). In the same PR: the five vars in the README.md env table and the infra Compose `x-api-env`, and a CHANGELOG.md entry (not **Action required**).
 - [ ] T014 Visitor rule (D525), which denies by default:
   - **SQL clause**: `itemRevealedWhere(null)` in apps/api/src/access/visibility.ts adds `items.type::text <> 'survey' OR (items.payload->>'showToVisitors' = 'true' AND EXISTS (SELECT 1 FROM decks d WHERE d.id = items.deck_id AND d.kind = 'communal' AND d.surveys_public))`.
   - **Share previews**: `shareMode()` in apps/api/src/share/mode.ts applies the same rule. `ShareSubject` gains `deckKind`, `surveysPublic` and `showToVisitors`, filled by the share repository record in apps/api/src/share/share.service.ts.
@@ -148,9 +148,10 @@ the flags exist.
 - [ ] T016 [P] Make PR1 typecheck with survey out of the picker:
   - survey entries in `TYPE_LABELS`, `TYPE_HINTS` and `TYPE_ICONS` (apps/web/src/editor/composer/type-tiles.ts), with a `survey` icon in apps/web/src/ui/icons/icon-paths.ts;
   - `SECTION_TITLES` (apps/web/src/editor/composer/composer-sections.ts);
-  - `fieldsByType` (apps/web/src/editor/fields/registry.ts) pointing at a placeholder until T040;
-  - a `survey` case in apps/api/src/public/render-item.ts that renders title and body only, until T075;
-  - any other `itemTypes`-keyed map that `pnpm typecheck` reports.
+  - `fieldsByType` (apps/web/src/editor/fields/registry.ts) pointing at a placeholder until T032;
+  - a `survey` case in apps/api/src/public/render-item.ts that renders title and body only, until T068;
+  - `HELD_REASON` in apps/web/src/review/held-line.ts gets `held_survey: 'set a deadline first'` (it is keyed by `HeldOutcome`);
+  - any other exhaustive `Record` that `pnpm typecheck` reports.
 
   `CREATABLE_TYPES` stays unchanged.
 
@@ -167,75 +168,76 @@ shown in the deck with its question, answers and deadline.
 
 ### Tests for User Story 1
 
-- [ ] T020 [P] [US1] [int] Create and update in apps/api/test/surveys.int.test.ts:
+- [ ] T017 [US1] [int] Create and update in apps/api/test/surveys.int.test.ts:
   - **Create** (FR-001, FR-002, FR-004, FR-005, FR-006): create as owner or maintainer → 201. These are refused:
     - a personal deck → 422 `survey-personal-deck`;
     - an empty title → 422 `title`;
     - 1 answer, 11 answers, an empty or 101-code-point answer, or duplicates ignoring case → 422 `payload.answers`;
     - a missing deadline without noDeadline, a past deadline, a deadline beyond `SURVEY_DEADLINE_MAX_DAYS`, or a deadline together with noDeadline → 422 `payload.deadline`;
     - closed results with noDeadline → 422 `payload.resultsOpen`.
+  - **Decision events**: each refusal above writes `survey.write` `refused` with its reason (`personal_deck`, `deadline_past`, `deadline_too_far`); a locked-field PATCH writes `locked_field`.
   - **Update**: the deadline is checked only when it changes (an untouched passed deadline doesn't block a body edit).
   - **Limits**: one limit lowered by env is applied (FR-035).
   - **Type change** to or from survey → 409 `type-change-not-supported` (FR-007).
   - **Prune** removes responses; **undelete** keeps them.
-- [ ] T021 [P] [US1] [int] `survey.manage` in apps/api/test/surveys.int.test.ts (FR-008, SC-003). An editor is refused 403 on:
+- [ ] T018 [US1] [int] `survey.manage` in apps/api/test/surveys.int.test.ts (FR-008, SC-003). An editor is refused 403 on:
   - `POST /decks/{id}/items` (survey);
   - `PATCH /items/{id}`;
   - archive, restore, delete and undelete.
 
-  A maintainer is allowed on each.
-- [ ] T022 [P] [US1] [int] Search and log in apps/api/test/surveys.int.test.ts:
+  Each refusal writes `survey.write` `refused` · `role`. A maintainer is allowed on each.
+- [ ] T019 [US1] [int] Search and log in apps/api/test/surveys.int.test.ts:
   - an answer text finds the survey in member search (FR-026);
   - `item_events.changes` names the D527 groups on a survey edit (FR-033).
-- [ ] T023 [P] [US1] [unit] Unit tests:
+- [ ] T020 [P] [US1] [unit] Unit tests:
   - `diffFields` survey groups in apps/api/src/events/diff-fields.test.ts;
   - `payloadText` lists answers in apps/api/src/ai/payload-text.test.ts (FR-027).
-- [ ] T024 [P] [US1] [unit] Editor draft tests in apps/web/src/editor/survey-draft.test.ts:
+- [ ] T021 [P] [US1] [unit] Editor draft tests in apps/web/src/editor/survey-draft.test.ts:
   - draft ↔ payload;
   - `checkSurvey` mirrors every server rule, with errors keyed `payload.answers.N`, `payload.deadline` and `payload.resultsOpen`;
   - noDeadline clears the deadline and forces open results.
-- [ ] T025 [P] [US1] [unit] `SurveyFields` in apps/web/src/editor/fields/SurveyFields.test.tsx:
+- [ ] T022 [P] [US1] [unit] `SurveyFields` in apps/web/src/editor/fields/SurveyFields.test.tsx:
   - add, move and remove answers (remove disabled at the min, add disabled at the max);
   - noDeadline disables the deadline and the Results radios;
   - Anonymous is on by default;
   - Show to visitors appears only when `deck.surveysPublic`.
-- [ ] T026 [US1] [e2e:smoke] In e2e/tests/smoke/editor.spec.ts: a maintainer (`member(deck, 'maintainer')`) creates a survey with 3 answers and a deadline; the card shows the question, the answers and "Closes …". The reader half is in T036. Ships in PR2
+- [ ] T023 [US1] [e2e:smoke] In e2e/tests/smoke/editor.spec.ts: a maintainer (`member(deck, 'maintainer')`) creates a survey with 3 answers and a deadline; the card shows the question, the answers and "Closes …". The reader half is in T035. Ships in PR2
 
 ### Implementation for User Story 1
 
-- [ ] T027 [US1] `surveys.checkPayload(input, { before, limits, now, hasResponses })` in apps/api/src/services/surveys.service.ts:
+- [ ] T024 [US1] `surveys.checkPayload(input, { before, limits, now, hasResponses })` in apps/api/src/services/surveys.service.ts:
   - limits from env;
   - an empty title refused;
   - the deadline checked only when set or changed (future, ≤ `SURVEY_DEADLINE_MAX_DAYS`);
   - the locks once `hasResponses` (`answers`, `multi`, `allowOther`, `anonymous` and `noDeadline` unchanged; the deadline only later and only while in the future; `resultsOpen` only false → true) → 409 `survey-locked` naming the field.
 
   Also write the `survey.write` refusal logger in apps/api/src/services/surveys.events.ts.
-- [ ] T028 [US1] `surveys.repo` in apps/api/src/repositories/surveys.repo.ts: `hasResponses(itemId)` (`EXISTS`) and `lockItem(tx, itemId, 'update' | 'share')`
-- [ ] T029 [US1] Wire into apps/api/src/services/items.service.ts:
+- [ ] T025 [US1] `surveys.repo` in apps/api/src/repositories/surveys.repo.ts: `hasResponses(itemId)` (`EXISTS`) and `lockItem(tx, itemId, 'update' | 'share')`
+- [ ] T026 [US1] Wire into apps/api/src/services/items.service.ts:
   - a `survey.manage` check on create, update, archive, restore, delete and undelete of a survey (403 + `survey.write` `role`);
   - personal deck → 422 `survey-personal-deck`;
   - `checkPayload` on create, and on update under `SELECT … FOR UPDATE` on the item row (D519);
   - a type change to or from survey refused.
-- [ ] T030 [P] [US1] `SURVEY_FIELD_GROUPS` in apps/api/src/events/diff-fields.ts: `answers`, `choices` (multi or allowOther), `anonymous`, `deadline` (deadline or noDeadline), `results`, `visitors`
-- [ ] T031 [P] [US1] The `survey` case in apps/api/src/ai/payload-text.ts lists the answers
-- [ ] T032 [US1] `pnpm api:openapi` (regenerate @gobbit/api-client)
-- [ ] T033 [US1] Picker for owners and maintainers. The sibling is the Event tile.
+- [ ] T027 [P] [US1] `SURVEY_FIELD_GROUPS` in apps/api/src/events/diff-fields.ts: `answers`, `choices` (multi or allowOther), `anonymous`, `deadline` (deadline or noDeadline), `results`, `visitors`
+- [ ] T028 [P] [US1] The `survey` case in apps/api/src/ai/payload-text.ts lists the answers
+- [ ] T029 [US1] `pnpm api:openapi` (regenerate @gobbit/api-client)
+- [ ] T030 [US1] Picker for owners and maintainers. The sibling is the Event tile.
   - Add `survey` after `event` in `CREATABLE_TYPES` (apps/web/src/editor/creatable-types.ts), with the hint "Ask the deck a question".
   - Hide it when `deckKind === 'personal'` in apps/web/src/editor/composer/TypeTiles.tsx and TypeChooser.tsx.
   - Pass `deckKind` and `role` from apps/web/src/routes/d.$slug.new.tsx.
 
   Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the Event tile.
-- [ ] T034 [US1] `editor/survey-draft.ts` (apps/web/src/editor/survey-draft.ts):
+- [ ] T031 [US1] `editor/survey-draft.ts` (apps/web/src/editor/survey-draft.ts):
   - draft ↔ payload;
   - zod-free `checkSurvey`, using limits from `@gobbit/shared/surveys` constants through a zod-free import;
   - wired into the switch in apps/web/src/editor/validate.ts;
   - a sample payload in apps/web/src/editor/sample-payloads.ts.
-- [ ] T035 [US1] Lazy `SurveyFields` in apps/web/src/editor/fields/SurveyFields.tsx, registered in fields/registry.ts:
+- [ ] T032 [US1] Lazy `SurveyFields` in apps/web/src/editor/fields/SurveyFields.tsx, registered in fields/registry.ts:
   - **Answer rows**: copy the `CalcFields` rows, with `LimitMeter` at 100.
   - **Checkboxes**: "Allow more than one answer", "Allow Other", "No deadline", "Anonymous answers" and "Show to visitors", in `label.card-editor__choice` as in `EventFields`.
   - **Deadline**: `datetime-local` with the zone hint, as `EventFields` Starts.
   - **Results**: Open/Closed radios as the `ReminderFields` "Who can dismiss" fieldset.
-  - **Locked fields**: disabled with "Locked: people have answered" when the item has responses (`survey.total` > 0 or a 409 `survey-locked`).
+  - **Locked fields**: disabled with "Locked: people have answered" when the item has responses (`survey.total` > 0 or a 409 `survey-locked`); the deadline input's `min` is the current deadline.
 
   Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `CalcFields` and `EventFields`.
 
@@ -252,7 +254,7 @@ and accepts no other.
 
 ### Tests for User Story 2
 
-- [ ] T036 [P] [US2] [int] `POST /items/{id}/survey-response` in apps/api/test/surveys.int.test.ts:
+- [ ] T033 [P] [US2] [int] `POST /items/{id}/survey-response` in apps/api/test/surveys.int.test.ts:
   - **Success** (FR-010, FR-014): a reader answers → 201 with `survey.mine`; another device (a second session) sees `mine`.
   - **Refusals** (FR-011, FR-012, FR-013):
     - a second answer → 409 `survey-already-answered`;
@@ -265,8 +267,8 @@ and accepts no other.
     - no session → 401.
   - **Leave and rejoin**: a member who left and rejoined still can't answer again.
   - **Locks** (FR-016): an **edit racing a response** serialises; after the response, a locked-field PATCH → 409 `survey-locked`, and body and category edits still save.
-  - **Logging**: responses never appear in `item_events`.
-- [ ] T037 [P] [US2] [unit] `SurveyCard` answer states in apps/web/src/surveys/SurveyCard.test.tsx (FR-014, FR-015):
+  - **Logging**: responses never appear in `item_events`; each outcome above writes `survey.response` (`accepted`, or `refused` with `closed`, `already_answered`, `not_published` or `invalid`), with no choice or Other text.
+- [ ] T034 [P] [US2] [unit] `SurveyCard` answer states in apps/web/src/surveys/SurveyCard.test.tsx (FR-014, FR-015):
   - radio vs checkbox;
   - Other reveals the input;
   - "You answered: …" when `mine` is set;
@@ -274,12 +276,12 @@ and accepts no other.
   - offline disables Send with `OFFLINE_REASON` and keeps the picks;
   - inert in preview;
   - problem types map to copy.
-- [ ] T038 [US2] [e2e:smoke] Add to e2e/tests/smoke/editor.spec.ts, after T026: a reader (`member(deck, 'reader')`) opens the survey, picks an answer and sends it; the card shows "You answered: …" and no form. Ships in PR2
+- [ ] T035 [US2] [e2e:smoke] Add to e2e/tests/smoke/editor.spec.ts, after T023: a reader (`member(deck, 'reader')`) opens the survey, picks an answer and sends it; the card shows "You answered: …" and no form. Ships in PR2
 
 ### Implementation for User Story 2
 
-- [ ] T039 [US2] `surveys.repo.insertResponse(tx, { itemId, userId, choices, other })`, mapping the unique violation of `survey_responses_once_uq` to 409 `survey-already-answered`. Also `statesFor(userId, itemIds)`: one grouped query for counts per index (`unnest`), the Other count, the total and the caller's row. In apps/api/src/repositories/surveys.repo.ts
-- [ ] T040 [US2] `surveys.respond(actor, itemId, body)` in apps/api/src/services/surveys.service.ts:
+- [ ] T036 [US2] `surveys.repo.insertResponse(tx, { itemId, userId, choices, other })`, mapping the unique violation of `survey_responses_once_uq` to 409 `survey-already-answered`. Also `statesFor(userId, itemIds)`: one grouped query for counts per index (`unnest`), the Other count, the total and the caller's row. In apps/api/src/repositories/surveys.repo.ts
+- [ ] T037 [US2] `surveys.respond(actor, itemId, body)` in apps/api/src/services/surveys.service.ts:
   - `item.read` + visibility (otherwise 404);
   - `SELECT … FOR SHARE` on the item;
   - the checks, using the DB clock: not published, closed, invalid shape (choices sorted and distinct, Other trimmed);
@@ -287,9 +289,9 @@ and accepts no other.
   - a `survey.response` decision event (`accepted`, or `refused` with `closed`, `already_answered`, `not_published`, `invalid`) in surveys.events.ts.
 
   It returns the Item.
-- [ ] T041 [US2] Route `POST /items/{id}/survey-response` with OpenAPI in apps/api/src/routes/items.ts. The body schema comes from `@gobbit/shared/surveys`; the answer is 201 `Item`
-- [ ] T042 [US2] `surveyStates` callback in apps/api/src/services/item-dtos.ts and apps/api/src/lib/mappers.ts. It is batched through `statesFor`, attaches `Item.survey.open` and `mine` on member paths only, and runs `pnpm api:openapi`
-- [ ] T043 [US2] Lazy `SurveyCard` in apps/web/src/surveys/SurveyCard.tsx + surveys.css, loaded through apps/web/src/cards/CardBody.tsx as `CalcCard` is. Sections:
+- [ ] T038 [US2] Route `POST /items/{id}/survey-response` with OpenAPI in apps/api/src/routes/items.ts. The body schema comes from `@gobbit/shared/surveys`; the answer is 201 `Item`
+- [ ] T039 [US2] `surveyStates` callback in apps/api/src/services/item-dtos.ts and apps/api/src/lib/mappers.ts. It is batched through `statesFor`, attaches `Item.survey.open` and `mine` on member paths only, and runs `pnpm api:openapi`
+- [ ] T040 [US2] Lazy `SurveyCard` in apps/web/src/surveys/SurveyCard.tsx + surveys.css, loaded through apps/web/src/cards/CardBody.tsx as `CalcCard` is. Sections:
   - cover, title and body;
   - the status line, reusing `.event-status`;
   - the answer form: a radio or checkbox fieldset, Other with `LimitMeter` at 200, and a "Send answer" `Button`;
@@ -298,7 +300,7 @@ and accepts no other.
   Uses `useMinuteClock` and invalidates the item query once when the deadline passes.
 
   Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the event card.
-- [ ] T044 [US2] `useSurveyResponse` in apps/web/src/surveys/use-survey-response.ts:
+- [ ] T041 [US2] `useSurveyResponse` in apps/web/src/surveys/use-survey-response.ts, calling the route through apps/web/src/api/survey-response.ts (as apps/web/src/api/event-mute.ts):
   - not optimistic, as `use-dismiss`;
   - disabled offline with `OFFLINE_REASON`;
   - updates the item in the cache from the 201 body.
@@ -319,7 +321,7 @@ too.
 
 ### Tests for User Story 3
 
-- [ ] T045 [P] [US3] [int] Results in apps/api/test/surveys.int.test.ts:
+- [ ] T042 [P] [US3] [int] Results in apps/api/test/surveys.int.test.ts:
   - **Visibility** (FR-017, FR-018, FR-021, SC-004):
     - a closed survey → reader DTO has `total: null` and `results: null`, also in the list and search answers; the maintainer and owner get counts;
     - a demoted creator gets null;
@@ -327,25 +329,26 @@ too.
     - open results → everyone gets counts.
   - **Reveal** (FR-019): PATCH `resultsOpen` true by a maintainer → reveal, plus `item_events ∋ results` and `survey.reveal`; true → false afterwards → 409 `survey-locked`; an editor → 403.
   - **Detail route** (FR-020): `GET /items/{id}/survey-results` → 403 `survey-results-hidden` while hidden; once visible, `otherTexts` ordered by text and `named: null` on anonymous surveys.
-- [ ] T046 [P] [US3] [unit] `SurveyCard` results in apps/web/src/surveys/SurveyCard.test.tsx:
+- [ ] T043 [P] [US3] [unit] `SurveyCard` results in apps/web/src/surveys/SurveyCard.test.tsx:
   - rows with count, percentage and bar (bar `aria-hidden`);
   - "Other: N";
   - "N people answered";
   - the hidden line "Results show when the survey closes";
   - "See Other answers" loads the detail.
+- [ ] T044 [US3] [e2e:full] Create e2e/tests/full/surveys.spec.ts with the closed-results journey: a maintainer creates a closed-results survey, a reader answers and sees "Results show when the survey closes", the maintainer uses Show results now, and the reader then sees the bars. Ships in PR2
 
 ### Implementation for User Story 3
 
-- [ ] T047 [US3] Results on the item:
+- [ ] T045 [US3] Results on the item:
   - `statesFor` results go through `surveyResultsVisible` (`canManage` = `can(role, 'survey.manage')`) in apps/api/src/services/item-dtos.ts, setting `resultsVisible`, `total` and `results` (null while hidden);
   - a reveal in `items.service` update (`resultsOpen` false → true) writes the `survey.reveal` decision event.
-- [ ] T048 [US3] `surveys.repo.resultsDetail(itemId)` (Other texts ordered by `other`) and `surveys.resultsDetail(actor, itemId)` (403 `survey-results-hidden` while hidden). Route `GET /items/{id}/survey-results` in apps/api/src/routes/items.ts, then `pnpm api:openapi`
-- [ ] T049 [US3] Results section of `SurveyCard`:
+- [ ] T046 [US3] `surveys.repo.resultsDetail(itemId)` (Other texts ordered by `other`) and `surveys.resultsDetail(actor, itemId)` (403 `survey-results-hidden` while hidden). Route `GET /items/{id}/survey-results` in apps/api/src/routes/items.ts, then `pnpm api:openapi`
+- [ ] T047 [US3] Results section of `SurveyCard`:
   - bars copy the `.browse-top__progress` track and fill (apps/web/src/browse/browse.css:57–72), with the RTL origin rule;
   - "See Other answers" (ghost `Button`) uses apps/web/src/api/survey-results.ts.
 
   Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `.browse-top__progress`.
-- [ ] T050 [US3] "Show results now" in apps/web/src/cards/CardActionBar.tsx:
+- [ ] T048 [US3] "Show results now" in apps/web/src/cards/CardActionBar.tsx:
   - shown when `can(role, 'survey.manage')`, results are closed and the deadline is in the future;
   - a confirm that copies `DismissDialog` ("Show results to everyone now? This can't be undone.");
   - PATCHes `resultsOpen: true`;
@@ -367,24 +370,25 @@ username can't answer.
 
 ### Tests for User Story 3a
 
-- [ ] T051 [P] [US3a] [int] Named surveys in apps/api/test/surveys.int.test.ts (FR-020a, FR-020b, SC-005):
+- [ ] T049 [P] [US3a] [int] Named surveys in apps/api/test/surveys.int.test.ts (FR-020a, FR-020b, SC-005):
   - a member with no username → 422 `survey-username-required`;
   - `named.byAnswer` and `named.other` hold usernames only (no email, profile name or user id);
   - a removed member → `null`;
   - a member who cleared their username → `null`;
   - anonymous surveys never return `named`;
   - Anonymous can't change once answered → 409 `survey-locked`.
-- [ ] T052 [P] [US3a] [unit] `SurveyCard` named states in apps/web/src/surveys/SurveyCard.test.tsx:
+- [ ] T050 [P] [US3a] [unit] `SurveyCard` named states in apps/web/src/surveys/SurveyCard.test.tsx:
   - the bold notice shows before and after answering;
   - no username → the fieldset is disabled, with the message and a `/settings/profile` link;
   - "See who answered" lists usernames, and `null` shows as "Member".
+- [ ] T051 [US3a] [e2e:full] Add to e2e/tests/full/surveys.spec.ts (named journey): a survey with Anonymous answers off shows the bold notice; a member without a username sees the disabled form and the profile link; after setting one they answer, and "See who answered" lists them. Ships in PR2
 
 ### Implementation for User Story 3a
 
-- [ ] T053 [US3a] API for named surveys:
+- [ ] T052 [US3a] API for named surveys:
   - `respond` refuses `anonymous = false` when the caller has no username (`survey.response` refused `username_required`);
   - `resultsDetail` joins `users.username` where `deleted_at IS NULL` on named surveys only, in apps/api/src/services/surveys.service.ts and apps/api/src/repositories/surveys.repo.ts.
-- [ ] T054 [US3a] Named UI in `SurveyCard`:
+- [ ] T053 [US3a] Named UI in `SurveyCard`:
   - the notice "Not anonymous: your username shows with your answer", in bold, copying `.reminder-status--warning`;
   - the no-username block, with the username read from `meQuery`;
   - "See who answered".
@@ -403,10 +407,11 @@ hover, tap and keyboard focus. As a maintainer it is enabled.
 
 ### Tests for User Story 4
 
-- [ ] T055 [P] [US4] [unit] Disabled tile in apps/web/src/editor/composer/TypeTiles.test.tsx (FR-009, SC-007):
+- [ ] T054 [P] [US4] [unit] Disabled tile in apps/web/src/editor/composer/TypeTiles.test.tsx (FR-009, SC-007):
   - the editor's tile has `aria-disabled="true"`, ignores clicks, and has an `aria-describedby` hint plus `data-tip`/`data-tip-tap`;
   - the maintainer's tile is enabled.
-- [ ] T056 [P] [US4] [unit] In apps/web/src/editor/composer/pick-start-type.test.ts: `?type=survey` returns to the chooser for an editor and in a personal deck
+- [ ] T055 [P] [US4] [unit] In apps/web/src/editor/composer/pick-start-type.test.ts: `?type=survey` returns to the chooser for an editor and in a personal deck
+- [ ] T056 [US4] [e2e:full] Add to e2e/tests/full/surveys.spec.ts (editor journey): as an editor the Survey tile is disabled and its reason shows on keyboard focus and tap; `?type=survey` returns to the chooser. Ships in PR2
 
 ### Implementation for User Story 4
 
@@ -425,7 +430,7 @@ setting off, appears nowhere.
 
 ### Tests for User Story 5
 
-- [ ] T060 [P] [US5] [int] apps/api/test/surveys-public.int.test.ts, part 2:
+- [ ] T059 [P] [US5] [int] apps/api/test/surveys-public.int.test.ts, part 2:
   - **Deck flag** (FR-022, FR-023, FR-024, FR-025, SC-006):
     - `PATCH /decks/{id}` `surveysPublic` by a maintainer → 403;
     - on a shared deck → 422 `surveys-public-communal-only`;
@@ -436,26 +441,26 @@ setting off, appears nowhere.
     - turning the deck flag back on shows the same surveys.
   - **Public shape**: counts only once visible to every member; never Other texts, usernames or `mine`.
   - **Purge** (D525): a response to a visitor-visible survey calls `purgeDeck`.
-- [ ] T061 [P] [US5] [unit] `toPublicItem` survey shape in apps/api/src/services/public-dtos.test.ts and the `render-item` survey case in apps/api/src/public/render-item.test.ts: answers list, open or closed with the absolute deadline, bars only with results, "Join the deck to take part", and no form
-- [ ] T062 [P] [US5] [unit] `SurveysPublicSwitch` in apps/web/src/deck-admin/SurveysPublicSwitch.test.tsx: communal decks only, disabled for non-owners and offline
-- [ ] T063 [US5] [e2e:full] In e2e/tests/full/surveys.spec.ts (visitor journey): the owner turns on the deck switch, a maintainer creates a survey with Show to visitors, and an anonymous context sees it on `/p/{slug}` with no form
+- [ ] T060 [P] [US5] [unit] `toPublicItem` survey shape in apps/api/src/services/public-dtos.test.ts and the `render-item` survey case in apps/api/src/public/render-item.test.ts: answers list, open or closed with the absolute deadline, bars only with results, "Join the deck to take part", and no form
+- [ ] T061 [P] [US5] [unit] `SurveysPublicSwitch` in apps/web/src/deck-admin/SurveysPublicSwitch.test.tsx: communal decks only, disabled for non-owners and offline
+- [ ] T062 [US5] [e2e:full] Add to e2e/tests/full/surveys.spec.ts (visitor journey): the owner turns on the deck switch, a maintainer creates a survey with Show to visitors, and an anonymous context sees it on `/p/{slug}` with no form
 
 ### Implementation for User Story 5
 
-- [ ] T070 [US5] Deck flag API:
+- [ ] T063 [US5] Deck flag API:
   - `surveysPublic` in `decks.service.update` (owner-only, as `autoPublishShares`; non-communal → 422 `surveys-public-communal-only`) in apps/api/src/services/decks.service.ts;
-  - `toDeckDto` gains `surveysPublic` in apps/api/src/lib/mappers.ts;
+  - `surveysPublic` in `deckPatchSchema` (packages/shared/src/schemas/deck.ts);
   - a `deck.survey_visitors` decision event (`changed` from → to; `refused` with `not_owner` or `not_communal`) in apps/api/src/services/decks.events.ts.
-- [ ] T071 [US5] `PublicItem.survey` (counts only, `surveyResultsVisible` with `canManage = false`) and `surveyPublicPayload` in apps/api/src/services/public-dtos.ts and public-deck.service.ts. Then `pnpm api:openapi`
-- [ ] T072 [US5] In `respond`, call `purgeDeck(deckId)` after commit when the survey is visitor-visible (deck flag + survey flag + public deck), in apps/api/src/services/surveys.service.ts
-- [ ] T073 [US5] `SurveysPublicSwitch` in apps/web/src/deck-admin/SurveysPublicSwitch.tsx, mounted in DeckSection.tsx for communal decks:
+- [ ] T064 [US5] `PublicItem.survey` (counts only, `surveyResultsVisible` with `canManage = false`) and `surveyPublicPayload` in apps/api/src/services/public-dtos.ts and public-deck.service.ts. Then `pnpm api:openapi`
+- [ ] T065 [US5] In `respond`, call `purgeDeck(deckId)` after commit when the survey is visitor-visible (deck flag + survey flag + public deck), in apps/api/src/services/surveys.service.ts
+- [ ] T066 [US5] `SurveysPublicSwitch` in apps/web/src/deck-admin/SurveysPublicSwitch.tsx, mounted in DeckSection.tsx for communal decks:
   - copies `AutoPublishSwitch`;
   - the help line is "Each survey still chooses whether visitors see it";
   - saves through `useUpdateDeck`.
 
   Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `AutoPublishSwitch`.
-- [ ] T074 [US5] Show the "Show to visitors" checkbox in `SurveyFields` only when `deck.surveysPublic` (set up in T035; check it reads the deck DTO field)
-- [ ] T075 [US5] Full `survey` case in apps/api/src/public/render-item.ts, with styles in apps/api/src/public/styles.ts. It copies `renderEvent`: answers as a `ul`, the open or closed line with the absolute deadline, bars and numbers when results are present, and "Join the deck to take part". Screenshots of `/p/{slug}/i/{id}`: phone 412 px + desktop 1280 px, light + dark, compared with a public event page
+- [ ] T067 [US5] Show the "Show to visitors" checkbox in `SurveyFields` only when `deck.surveysPublic` (set up in T032; check it reads the deck DTO field)
+- [ ] T068 [US5] Full `survey` case in apps/api/src/public/render-item.ts, with styles in apps/api/src/public/styles.ts. It copies `renderEvent`: answers as a `ul`, the open or closed line with the absolute deadline, bars and numbers when results are present, and "Join the deck to take part". Screenshots of `/p/{slug}/i/{id}`: phone 412 px + desktop 1280 px, light + dark, compared with a public event page
 
 ---
 
@@ -469,7 +474,7 @@ proposed survey appears in review. The same share by an editor becomes a text ca
 
 ### Tests for User Story 6
 
-- [ ] T080 [P] [US6] [unit] Ingestion unit tests (FR-028, FR-029, FR-030, FR-031):
+- [ ] T069 [P] [US6] [unit] Ingestion unit tests (FR-028, FR-029, FR-030, FR-031):
   - **Validation** (apps/api/src/ai/extract-validate.test.ts):
     - a survey kept only with `ValidateContext.survey.allowed`;
     - fallback reasons `not_allowed`, `answers_count`, `answers_invalid` and `personal_deck`;
@@ -477,7 +482,7 @@ proposed survey appears in review. The same share by an editor becomes a text ca
   - **Dedup** (apps/api/src/ingest/dedup-verdict.test.ts): the same question and answer set matches a survey; non-surveys never match surveys.
   - **Auto-publish** (apps/api/src/ingest/auto-publish.test.ts): a survey is held as `held_survey`.
   - **Held line** (apps/web/src/review/held-line.test.ts): `held_survey` copy.
-- [ ] T081 [P] [US6] [int] apps/api/test/ingest-surveys.int.test.ts, using the fake extractor:
+- [ ] T070 [P] [US6] [int] apps/api/test/ingest-surveys.int.test.ts, using the fake extractor:
   - a maintainer share → a proposed survey with no deadline, plus `ingest.survey_extract` `survey_proposed`;
   - an editor share and a personal-deck share → a text proposal (`survey_fallback`);
   - a stated future deadline is kept;
@@ -485,27 +490,27 @@ proposed survey appears in review. The same share by an editor becomes a text ca
   - the duplicate flag works;
   - publishing without a deadline → 422 `survey-deadline-required`, and with a passed deadline → 422 `survey-deadline-past` (`POST /review/{id}/publish`, and per-item in publish-many);
   - a merge with a survey → 409 `survey-merge`.
-- [ ] T082 [US6] [e2e:full] In e2e/tests/full/surveys.spec.ts (review journey): a proposed survey created through an API fixture; Publish shows the deadline error until a deadline is set, then publishes
+- [ ] T071 [US6] [e2e:full] Add to e2e/tests/full/surveys.spec.ts (review journey): a proposed survey created through an API fixture; Publish shows the deadline error until a deadline is set, then publishes
 
 ### Implementation for User Story 6
 
-- [ ] T083 [US6] `surveys.assertPublishable(item, now)`:
+- [ ] T072 [US6] `surveys.assertPublishable(item, now)`:
   - called from apps/api/src/review/publish-proposal.ts (`createPublishProposal`) and from the proposed → published PATCH in items.service;
   - refuses with `survey-deadline-required` or `survey-deadline-past`, logged as `survey.write`;
   - merge refusal → 409 `survey-merge` in apps/api/src/services/review.service.ts.
-- [ ] T084 [US6] Extraction for surveys:
+- [ ] T073 [US6] Extraction for surveys:
   - the `survey` variant of `propose_card` (`{ question, answers[], multi?, deadline? }`) in apps/api/src/ai/extract-prompt.ts;
   - validation, fallback and the deadline drop with `ValidateContext.survey.allowed` in apps/api/src/ai/extract-validate.ts;
   - a fake-extractor case in apps/api/src/ai/fake-extractor.ts;
   - the `ingest.survey_extract` logger in apps/api/src/ingest/survey-extract.ts.
-- [ ] T085 [US6] Pass `survey: { allowed: can(role, 'survey.manage') && deck.kind !== 'personal' }` at all three `validateProposal` calls in apps/api/src/jobs/ingest.ts and apps/api/src/ingest/preview-fallback.ts
-- [ ] T086 [P] [US6] Survey-only dedup:
+- [ ] T074 [US6] Pass `survey: { allowed: can(role, 'survey.manage') && deck.kind !== 'personal' }` at all three `validateProposal` calls in apps/api/src/jobs/ingest.ts and apps/api/src/ingest/preview-fallback.ts
+- [ ] T075 [P] [US6] Survey-only dedup:
   - the key is question plus answer set, normalised, in packages/shared/src/surveys/dedup-key.ts with a unit test;
   - candidates in apps/api/src/repositories/dedup.repo.ts;
   - the verdict in apps/api/src/ingest/dedup-verdict.ts and run-dedup.ts.
-- [ ] T087 [P] [US6] Auto-publish and review copy:
-  - `held_survey` in apps/api/src/ingest/auto-publish.ts and in `HELD_REASON` in apps/web/src/review/held-line.ts ("set a deadline first");
-  - the share result line "Proposed survey";
+- [ ] T076 [P] [US6] Auto-publish and review copy:
+  - `held_survey` in apps/api/src/ingest/auto-publish.ts (the `HELD_REASON` copy is already in from T016);
+  - the share result line "Proposed survey" in apps/web/src/shares/share-state.ts;
   - the review queue renders the proposal through `SurveyCard` (preview) and `SurveyFields`.
 
   Screenshots of the review card: phone 412 px + desktop 1280 px, light + dark, compared with an event proposal.
@@ -514,30 +519,25 @@ proposed survey appears in review. The same share by an editor becomes a text ca
 
 ## Phase 9: Close-out
 
-- [ ] T090 [e2e:full] e2e/tests/full/surveys.spec.ts, the remaining journeys:
-  - the editor's disabled tile and its reason (US4);
-  - closed results and Show results now (US3);
-  - a named survey and the no-username block (US3a).
-- [ ] T091 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int` plus `pnpm build:web && pnpm budget` (initial bundle ≤ 150 KB gzip; `SurveyFields` and `SurveyCard` stay in lazy chunks)
-- [ ] T092 e2e: `@smoke` passes in CI; the `@full` surveys spec passes with `pnpm test:e2e --grep @full`
-- [ ] T093 [P] docs/design/surveys.md (new): detail, a runbook for the `SURVEY_*` limits and the decision events, and the "Deviations" list from implementation-notes.md
-- [ ] T094 [P] docs/adr.md: ADR-089 (responses table and locking, answering route). docs/architecture.md: one line and an index row, staying under 250 lines
-- [ ] T095 [P] README.md env table and infra Compose `x-api-env` get the five `SURVEY_*` vars. CHANGELOG.md gets an entry, not **Action required**
-- [ ] T096 [P] CLAUDE.md: a short ground-rule line for surveys (`survey.manage`, responses only through `surveys.respond`, visitor rule in `itemRevealedWhere`/`shareMode`)
-- [ ] T097 PLAN.md: tick the 056 line once deployed
-- [ ] T098 Run the quickstart.md manual scenarios 1–8 (SC-001 and SC-002 are timed by hand)
-- [ ] T099 `/speckit-converge` until Converged, then `/ponytail:ponytail-review`
+- [ ] T077 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int` plus `pnpm build:web && pnpm budget` (initial bundle ≤ 150 KB gzip; `SurveyFields` and `SurveyCard` stay in lazy chunks)
+- [ ] T078 e2e: `@smoke` passes in CI; the `@full` surveys spec passes with `pnpm test:e2e --grep @full`
+- [ ] T079 [P] docs/design/surveys.md (new): detail, a runbook for the `SURVEY_*` limits and the decision events, and the "Deviations" list from implementation-notes.md
+- [ ] T080 [P] docs/adr.md: ADR-089 (responses table and locking, answering route). docs/architecture.md: one line and an index row, staying under 250 lines
+- [ ] T081 [P] CLAUDE.md: a short ground-rule line for surveys (`survey.manage`, responses only through `surveys.respond`, visitor rule in `itemRevealedWhere`/`shareMode`)
+- [ ] T082 PLAN.md: tick the 056 line once deployed
+- [ ] T083 Run the quickstart.md manual scenarios 1–8 (SC-001 and SC-002 are timed by hand)
+- [ ] T084 `/speckit-converge` until Converged, then `/ponytail:ponytail-review`
 
 ---
 
 ## Dependencies & Execution Order
 
 - **Phase 1** blocks everything. T014–T016 ship in PR1, so surveys are never public before the flags exist.
-- **PR1** = Phase 1 + the API tasks of US1, US2, US3 and US3a (T020–T023, T027–T032, T036, T039–T042, T045, T047–T048, T051, T053).
-- **PR2** = the web tasks of US1, US2, US3 and US3a, all of US4, and the smoke spec (T024–T026, T033–T035, T037–T038, T043–T044, T046, T049–T050, T052, T054–T058).
-- **PR3** = US5 (T060–T075). It depends on US2 (`respond` for the purge) and on T035 (the fields).
-- **PR4** = US6 (T080–T087). It depends on US1 and on T035/T043 for review rendering.
-- **Close-out** comes after the desired stories. T090 needs PR2.
+- **PR1** = Phase 1 + the API tasks of US1, US2, US3 and US3a (T017–T020, T024–T029, T033, T036–T039, T042, T045–T046, T049, T052).
+- **PR2** = the web tasks of US1, US2, US3 and US3a, all of US4, the smoke spec and the first `@full` journeys (T021–T023, T030–T032, T034–T035, T040–T041, T043–T044, T047–T048, T050–T051, T053–T058). T044 creates e2e/tests/full/surveys.spec.ts; T051, T056, T062 and T071 add to it.
+- **PR3** = US5 (T059–T068). It depends on US2 (`respond` for the purge) and on T032 (the fields).
+- **PR4** = US6 (T069–T076). It depends on US1 and on T032/T040 for review rendering.
+- **Close-out** (T077–T084) runs with the last PR shipped. The env-var docs and CHANGELOG are not close-out: they ship in PR1 with T013.
 
 ### Within each story
 
@@ -545,10 +545,10 @@ Tests first (failing) → schema → repository → service → route → `api:o
 
 ## Parallel opportunities
 
-- **Phase 1**: T002/T003, T007/T009/T010/T011, then T012/T015/T016.
-- **Tests**: each story's test tasks touch different files, except those sharing apps/api/test/surveys.int.test.ts (T020–T022, T036, T045, T051), which run in sequence.
-- **API files**: T030/T031 (diff-fields, payload-text); T086/T087 (dedup, auto-publish).
-- **Across stories**: US4 (picker only) can be built alongside US2 and US3 web work once T033 is in.
+- **Phase 1**: T002/T003, T007/T010/T011 (T008 and T009 both edit packages/shared/package.json, so they run in sequence), then T012/T015/T016.
+- **Tests**: each story's test tasks touch different files, except those sharing apps/api/test/surveys.int.test.ts (T017–T019, T033, T042, T049) and apps/web/src/surveys/SurveyCard.test.tsx (T034, T043, T050), which run in sequence.
+- **API files**: T027/T028 (diff-fields, payload-text); T075/T076 (dedup, auto-publish).
+- **Across stories**: US4 (picker only) can be built alongside US2 and US3 web work once T030 is in.
 
 ## Implementation strategy
 
