@@ -74,12 +74,27 @@ describe('normalizeShared (D98)', () => {
     ).toEqual({ title: 't', text: 'https://b.example', url: 'https://a.example' });
   });
 
-  it('leaves caption plus URL as text with empty url', () => {
-    expect(normalizeShared({ title: '', text: 'see https://a.example', url: '' })).toEqual({
+  it('moves a trailing URL out of a caption', () => {
+    expect(normalizeShared({ title: '', text: 'see\nhttps://a.example', url: '' })).toEqual({
       title: '',
-      text: 'see https://a.example',
-      url: '',
+      text: 'see',
+      url: 'https://a.example',
     });
+  });
+
+  it('drops a caption that repeats the title', () => {
+    expect(
+      normalizeShared({ title: 'Hi | X', text: 'Hi | X\nhttps://a.example', url: '' }),
+    ).toEqual({
+      title: 'Hi | X',
+      text: '',
+      url: 'https://a.example',
+    });
+  });
+
+  it('leaves a URL in the middle of text alone', () => {
+    const input = { title: '', text: 'https://a.example is nice', url: '' };
+    expect(normalizeShared(input)).toEqual(input);
   });
 });
 

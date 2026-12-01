@@ -52,16 +52,19 @@ export function isHttpUrl(value: string): boolean {
 
 /**
  * Many Android apps put the link in `text` (sometimes after a caption) and leave `url` empty.
- * A `text` that is only a URL becomes the URL; a caption + URL is left as text (the worker
- * reads URLs out of the text).
+ * A `text` that is only a URL becomes the URL; a caption ending in a URL keeps the caption and
+ * moves the URL to `url`. A caption that just repeats the title is dropped.
  */
 export function normalizeShared(input: { title: string; text: string; url: string }): {
   title: string;
   text: string;
   url: string;
 } {
-  if (input.url || !isHttpUrl(input.text)) return input;
-  return { ...input, text: '', url: input.text };
+  if (input.url) return input;
+  const match = /^([\s\S]*?)\s*(https?:\/\/\S+)$/.exec(input.text);
+  if (!match || !isHttpUrl(match[2]!)) return input;
+  const caption = match[1]!.trim();
+  return { ...input, text: caption === input.title ? '' : caption, url: match[2]! };
 }
 
 /** Builds the stored payload from the share target's multipart POST. */
