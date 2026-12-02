@@ -20,6 +20,7 @@ import { LOCKED_CAPTION_MAX, type LockedHostMatch } from '@gobbit/shared/links';
 import { isGenericLockedTitle } from '../fetch/locked-host-preview';
 import { stripStyleDirectives } from '../rich-text/plain-text';
 import { proposeEvent, type EventContext, type EventDecision } from './extract-event';
+import { proposeSurvey, type SurveyContext, type SurveyDecision } from './extract-survey';
 import { proposeCardInputSchema, type ProposeCardInput } from './extract-prompt';
 
 /** Context the validator needs from the deck and the shared item. */
@@ -39,6 +40,8 @@ export interface ValidateContext {
   categoryIds: readonly string[];
   /** D370: event rules for this share; without it a proposed event becomes a link or text card. */
   event?: EventContext;
+  /** D529: survey rules for this share; without it a proposed survey becomes a text card. */
+  survey?: SurveyContext;
 }
 
 /** Result of validating a `propose_card` tool call. */
@@ -57,6 +60,8 @@ export type ValidatedProposal =
       };
       /** D378: set whenever the share was tried as an event. */
       eventDecision?: EventDecision;
+      /** D529: set whenever the share was tried as a survey. */
+      surveyDecision?: SurveyDecision;
     }
   | { ok: false; error: string };
 
@@ -207,7 +212,9 @@ export function validateProposal(raw: unknown, ctx: ValidateContext): ValidatedP
   const lockedHost = ctx.sourceUrl ? (ctx.lockedHost ?? null) : null;
   const url = (lockedHost && ctx.sourceUrl) || input.link?.url || ctx.sourceUrl || undefined;
   const linkPreview = ctx.linkPreview && url === ctx.sourceUrl ? ctx.linkPreview : undefined;
-  const plainType = (type: ProposeCardInput['type']): Exclude<IngestCardType, 'event'> => {
+  const plainType = (
+    type: ProposeCardInput['type'],
+  ): Exclude<IngestCardType, 'event' | 'survey'> => {
     if (type === 'image' && ctx.imagePublicId) return 'media';
     if (type === 'text') return 'text';
     return url ? 'link' : 'text';
@@ -225,8 +232,23 @@ export function validateProposal(raw: unknown, ctx: ValidateContext): ValidatedP
     }
   }
 
+  let cardTitle = title;
+  let surveyDecision: SurveyDecision | undefined;
+  if (!lockedHost && input.type === 'survey') {
+    const proposed = proposeSurvey(
+      input,
+      ctx.survey ?? { allowed: false, personalDeck: false, deadlineMaxDays: 0, now: new Date() },
+    );
+    surveyDecision = proposed.decision;
+    if (proposed.ok) {
+      type = 'survey';
+      payload = proposed.payload;
+      cardTitle = truncateAtSentence(proposed.question, CARD_TITLE_MAX);
+    }
+  }
+
   const candidate = (t: IngestCardType, p: Record<string, unknown>): Record<string, unknown> => ({
-    title,
+    title: cardTitle,
     body,
     categoryIds,
     entities: compacted,
@@ -241,6 +263,13 @@ export function validateProposal(raw: unknown, ctx: ValidateContext): ValidatedP
     // D370: an event the schema refuses becomes a link or text card, with no correction round trip.
     eventDecision = { outcome: 'event_fallback', reason: 'invalid_event' };
     type = plainType('link');
+    payload = plainPayload(type, { url, title, lockedHost, linkPreview, ctx });
+    item = itemCreateSchema.safeParse(candidate(type, payload));
+  }
+  if (!item.success && type === 'survey') {
+    surveyDecision = { outcome: 'survey_fallback', reason: 'answers_invalid' };
+    type = plainType('link');
+    cardTitle = title;
     payload = plainPayload(type, { url, title, lockedHost, linkPreview, ctx });
     item = itemCreateSchema.safeParse(candidate(type, payload));
   }
@@ -272,6 +301,7 @@ export function validateProposal(raw: unknown, ctx: ValidateContext): ValidatedP
         : {}),
     },
     ...(eventDecision ? { eventDecision } : {}),
+    ...(surveyDecision ? { surveyDecision } : {}),
   };
 }
 

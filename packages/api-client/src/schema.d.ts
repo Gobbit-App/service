@@ -9396,7 +9396,7 @@ export interface paths {
                                 model: string;
                                 escalated: boolean;
                                 /** @enum {string} */
-                                type: "text" | "link" | "media" | "event" | "image";
+                                type: "text" | "link" | "media" | "event" | "survey" | "image";
                                 confidence: number;
                                 language: string;
                                 categoryIds: string[];
@@ -9404,6 +9404,17 @@ export interface paths {
                                 /** @enum {string} */
                                 fallback?: "preview" | "no_smart_share";
                                 bodyCut?: boolean;
+                                survey?: {
+                                    /** @enum {string} */
+                                    outcome: "survey_proposed";
+                                    /** @enum {string} */
+                                    deadline: "kept" | "dropped" | "none";
+                                } | {
+                                    /** @enum {string} */
+                                    outcome: "survey_fallback";
+                                    /** @enum {string} */
+                                    reason: "not_allowed" | "personal_deck" | "answers_count" | "answers_invalid";
+                                };
                                 event?: {
                                     /** @enum {string} */
                                     dateSource: "structured" | "model";

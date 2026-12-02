@@ -29,12 +29,15 @@ import type { NormalizeContext } from '../ingest/normalize-raw';
 import { appliedPreview, logPreviewApplied } from '../ingest/applied-preview';
 import type { ValidateContext } from '../ai/extract-validate';
 import type { EventContext } from '../ai/extract-event';
+import { logSurveyExtract } from '../ingest/survey-extract';
 import { logEventExtract, resolveEventZone } from '../ingest/event-extract';
 import { classifyFailure, failureDetail, type IngestStage } from '../ingest/failure-code';
 import { logPreviewFallback, previewFallback } from '../ingest/preview-fallback';
 import { childLogger, lineSink, type Logger } from '../lib/logger';
 import { bestEffort, bestEffortContext } from '../ingest/best-effort';
 import { logExtractionSkipped } from '../ingest/best-effort.events';
+import type { SurveyContext } from '../ai/extract-survey';
+import { can } from '@gobbit/shared/authz';
 import { validateProposal } from '../ai/extract-validate';
 
 /**
@@ -65,6 +68,8 @@ export interface IngestHandlerDeps {
   autoPublish?: (input: AutoPublishInput) => Promise<AutoPublishOutcome | null>;
   /** D370/D374: event rules; omitted → shares are never proposed as events. */
   events?: IngestEventDeps;
+  /** D529: survey rules; omitted → a proposed survey becomes a text card. */
+  survey?: { deadlineMaxDays: number; isPersonalDeck: (deckId: string) => Promise<boolean> };
   /** D167: dimensions of the shared image for a locked-host preview; omitted → none. */
   assets?: Pick<AssetsRepo, 'byPublicId'>;
   /**
@@ -277,6 +282,20 @@ export function createIngestHandler(deps: IngestHandlerDeps) {
     return 'proposed';
   }
 
+  async function surveyContext(
+    survey: NonNullable<IngestHandlerDeps['survey']>,
+    deckId: string,
+    role: MemberRole,
+  ): Promise<SurveyContext> {
+    const personalDeck = await survey.isPersonalDeck(deckId);
+    return {
+      allowed: can(role, 'survey.manage') && !personalDeck,
+      personalDeck,
+      deadlineMaxDays: survey.deadlineMaxDays,
+      now: now(),
+    };
+  }
+
   async function assetDimensions(publicId: string) {
     const asset = await deps.assets?.byPublicId(publicId);
     return asset?.width && asset.height ? { width: asset.width, height: asset.height } : null;
@@ -421,6 +440,7 @@ export function createIngestHandler(deps: IngestHandlerDeps) {
       const validate: ValidateContext = {
         ...(await validateBase(job.raw, source)),
         categoryIds: deckCategories.map((c) => c.id),
+        ...(deps.survey ? { survey: await surveyContext(deps.survey, job.deckId, role) } : {}),
         ...(deps.events
           ? { event: await eventContext(deps.events, job.deckId, job.raw, source) }
           : {}),
@@ -453,9 +473,19 @@ export function createIngestHandler(deps: IngestHandlerDeps) {
         jobRef,
         extractCtx,
         outcome.item,
-        outcome.summary,
+        {
+          ...outcome.summary,
+          ...(outcome.surveyDecision ? { survey: outcome.surveyDecision } : {}),
+        },
         opts?.signal,
       );
+      if (outcome.surveyDecision) {
+        logSurveyExtract(
+          logger,
+          { jobId: job.id, deckId: job.deckId, userId: job.userId, itemId: proposed.item.id },
+          outcome.surveyDecision,
+        );
+      }
       if (outcome.eventDecision) {
         logEventExtract(
           logger,

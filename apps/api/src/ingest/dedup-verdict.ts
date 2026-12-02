@@ -4,6 +4,7 @@ import {
   DEDUP_UPDATE_SIMILARITY,
   type DedupVerdict,
 } from '@gobbit/shared';
+import { surveyDedupKey } from '@gobbit/shared/surveys';
 
 /** Signals gathered from the database before deciding how to treat an ingested source. */
 export interface DedupSignals {
@@ -125,6 +126,20 @@ export function eventDedupVerdict(
     return { action: 'possible_duplicate', itemId: byTitle.id, similarity: null, via: 'title' };
   }
   return { action: 'new', itemId: null, similarity: null, via: 'none' };
+}
+
+/** D529: a survey proposal against the deck's surveys; same question and answer set → possible duplicate. */
+export function surveyDedupVerdict(
+  proposal: { title: string; answers: readonly string[] },
+  candidates: readonly { id: string; title: string; answers: readonly string[] }[],
+): DedupVerdict {
+  const key = surveyDedupKey(proposal.title, proposal.answers);
+  const hit = candidates.find(
+    (c) => c.answers.length > 0 && surveyDedupKey(c.title, c.answers) === key,
+  );
+  return hit
+    ? { action: 'possible_duplicate', itemId: hit.id, similarity: null, via: 'title' }
+    : { action: 'new', itemId: null, similarity: null, via: 'none' };
 }
 
 /**

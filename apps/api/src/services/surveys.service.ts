@@ -39,6 +39,28 @@ export class SurveyRefusal extends HttpError {
 const refuse = (reason: SurveyWriteReason, e: HttpError) => new SurveyRefusal(reason, e);
 const time = (iso: string | null) => (iso === null ? null : new Date(iso).getTime());
 
+/** D529: a proposed survey is published only with a deadline still ahead (or No deadline). */
+export function assertPublishable(item: { type: string; payload: unknown }, now: Date): void {
+  if (item.type !== 'survey') return;
+  const p = surveyPayloadSchema.parse(item.payload);
+  if (p.deadline === null) {
+    if (p.noDeadline) return;
+    throw refuse(
+      'deadline_required',
+      unprocessable('Set a deadline or choose No deadline', '/problems/survey-deadline-required'),
+    );
+  }
+  if (time(p.deadline)! <= now.getTime()) {
+    throw refuse(
+      'deadline_past',
+      unprocessable('The deadline has passed', '/problems/survey-deadline-past'),
+    );
+  }
+}
+
+export const surveyMergeRefusal = () =>
+  refuse('merge', conflict("A survey can't be merged with another card", '/problems/survey-merge'));
+
 /**
  * D521: checks a survey write (`before` absent on create) and returns the payload to store. The
  * deadline is checked only when set or changed; once `hasResponses` the locked fields can't move.

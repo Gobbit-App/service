@@ -154,3 +154,41 @@ test('visitors see an opted-in survey on the public page, without a form @full',
   expect(html).toContain(title);
   expect(html).not.toContain('<form');
 });
+
+test('a proposed survey cannot be published without a deadline @full', async ({
+  page,
+  api,
+  webDeck,
+}) => {
+  const title = `Proposed ${webDeck.slug}`;
+  const cats = await api.get(`decks/${webDeck.id}/categories`);
+  const { data } = (await cats.json()) as { data: { id: string; isDefault: boolean }[] };
+  const res = await api.post(`decks/${webDeck.slug}/items`, {
+    data: {
+      type: 'survey',
+      title,
+      status: 'proposed',
+      categoryIds: data.filter((c) => c.isDefault).map((c) => c.id),
+      payload: { answers: ['Pizza', 'Falafel'], deadline: null },
+    },
+  });
+  expect(res.status(), 'create proposed survey').toBe(201);
+  const { id } = (await res.json()) as { id: string };
+
+  await page.goto(`/d/${webDeck.slug}/review`);
+  const card = page.getByRole('article', { name: title });
+  await card.getByRole('button', { name: 'Publish' }).click();
+  await expect(card.getByRole('alert')).toBeVisible();
+
+  const deadline = new Date(Date.now() + 3 * 86_400_000).toISOString();
+  const patched = await api.patch(`items/${id}`, { data: { payload: { deadline } } });
+  expect(patched.status(), 'set deadline').toBe(200);
+
+  await page.reload();
+  const again = page.getByRole('article', { name: title });
+  await again.getByRole('button', { name: 'Publish' }).click();
+  await expect(again).toHaveCount(0);
+
+  await page.goto(`/d/${webDeck.slug}`);
+  await expect(page.getByRole('article').filter({ hasText: title })).toBeVisible();
+});

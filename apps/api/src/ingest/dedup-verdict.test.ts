@@ -3,6 +3,7 @@ import {
   dedupVerdict,
   eventDedupVerdict,
   normalizeSourceUrl,
+  surveyDedupVerdict,
   type DedupSignals,
 } from './dedup-verdict';
 
@@ -190,5 +191,46 @@ describe('eventDedupVerdict (D376)', () => {
 
   it('is new when nothing on that day shares its link or title', () => {
     expect(eventDedupVerdict(proposal, [other]).action).toBe('new');
+  });
+});
+
+describe('surveyDedupVerdict (D529)', () => {
+  const proposal = { title: 'Which day?', answers: ['Saturday', 'Sunday'] };
+  const candidate = { id: 's1', ...proposal };
+
+  it('is new with no survey candidates', () => {
+    expect(surveyDedupVerdict(proposal, [])).toEqual({
+      action: 'new',
+      itemId: null,
+      similarity: null,
+      via: 'none',
+    });
+  });
+
+  it('matches the same question and answer set, ignoring case, spacing and order', () => {
+    const v = surveyDedupVerdict({ title: ' which  DAY? ', answers: ['sunday', 'Saturday '] }, [
+      candidate,
+    ]);
+    expect(v).toEqual({
+      action: 'possible_duplicate',
+      itemId: 's1',
+      similarity: null,
+      via: 'title',
+    });
+  });
+
+  it('does not match a different answer set or question', () => {
+    expect(
+      surveyDedupVerdict(proposal, [{ ...candidate, answers: ['Saturday', 'Monday'] }]).action,
+    ).toBe('new');
+    expect(surveyDedupVerdict(proposal, [{ ...candidate, title: 'Which time?' }]).action).toBe(
+      'new',
+    );
+  });
+
+  it('never matches a non-survey card (no answers)', () => {
+    expect(
+      surveyDedupVerdict(proposal, [{ id: 't1', title: 'Which day?', answers: [] }]).action,
+    ).toBe('new');
   });
 });

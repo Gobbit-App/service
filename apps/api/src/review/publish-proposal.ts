@@ -7,6 +7,7 @@ import { createIngestJobsRepo, type IngestJobsRepo } from '../repositories/inges
 import { createItemsRepo, type ItemsRepo } from '../repositories/items.repo';
 import type { EventNoticeHook } from '../services/event-cards.service';
 import type { MediaReferenceCheck } from '../services/media-reference';
+import { assertPublishable } from '../services/surveys.service';
 
 export const NOT_PROPOSED = 'Only proposed items can be reviewed';
 
@@ -64,6 +65,7 @@ export interface PublishProposalInput {
 export function createPublishProposal(deps: PublishProposalDeps) {
   return async function publishProposal(input: PublishProposalInput): Promise<string> {
     const { item } = input;
+    assertPublishable(item, deps.now());
     const payload = await deps.mediaReference(
       item.deckId,
       item.type,

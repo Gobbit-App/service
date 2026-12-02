@@ -474,7 +474,7 @@ proposed survey appears in review. The same share by an editor becomes a text ca
 
 ### Tests for User Story 6
 
-- [ ] T069 [P] [US6] [unit] Ingestion unit tests (FR-028, FR-029, FR-030, FR-031):
+- [X] T069 [P] [US6] [unit] Ingestion unit tests (FR-028, FR-029, FR-030, FR-031):
   - **Validation** (apps/api/src/ai/extract-validate.test.ts):
     - a survey kept only with `ValidateContext.survey.allowed`;
     - fallback reasons `not_allowed`, `answers_count`, `answers_invalid` and `personal_deck`;
@@ -482,7 +482,7 @@ proposed survey appears in review. The same share by an editor becomes a text ca
   - **Dedup** (apps/api/src/ingest/dedup-verdict.test.ts): the same question and answer set matches a survey; non-surveys never match surveys.
   - **Auto-publish** (apps/api/src/ingest/auto-publish.test.ts): a survey is held as `held_survey`.
   - **Held line** (apps/web/src/review/held-line.test.ts): `held_survey` copy.
-- [ ] T070 [P] [US6] [int] apps/api/test/ingest-surveys.int.test.ts, using the fake extractor:
+- [X] T070 [P] [US6] [int] apps/api/test/ingest-surveys.int.test.ts, using the fake extractor:
   - a maintainer share → a proposed survey with no deadline, plus `ingest.survey_extract` `survey_proposed`;
   - an editor share and a personal-deck share → a text proposal (`survey_fallback`);
   - a stated future deadline is kept;
@@ -490,25 +490,25 @@ proposed survey appears in review. The same share by an editor becomes a text ca
   - the duplicate flag works;
   - publishing without a deadline → 422 `survey-deadline-required`, and with a passed deadline → 422 `survey-deadline-past` (`POST /review/{id}/publish`, and per-item in publish-many);
   - a merge with a survey → 409 `survey-merge`.
-- [ ] T071 [US6] [e2e:full] Add to e2e/tests/full/surveys.spec.ts (review journey): a proposed survey created through an API fixture; Publish shows the deadline error until a deadline is set, then publishes
+- [X] T071 [US6] [e2e:full] Add to e2e/tests/full/surveys.spec.ts (review journey): a proposed survey created through an API fixture; Publish shows the deadline error until a deadline is set, then publishes
 
 ### Implementation for User Story 6
 
-- [ ] T072 [US6] `surveys.assertPublishable(item, now)`:
+- [X] T072 [US6] `surveys.assertPublishable(item, now)`:
   - called from apps/api/src/review/publish-proposal.ts (`createPublishProposal`) and from the proposed → published PATCH in items.service;
   - refuses with `survey-deadline-required` or `survey-deadline-past`, logged as `survey.write`;
   - merge refusal → 409 `survey-merge` in apps/api/src/services/review.service.ts.
-- [ ] T073 [US6] Extraction for surveys:
+- [X] T073 [US6] Extraction for surveys:
   - the `survey` variant of `propose_card` (`{ question, answers[], multi?, deadline? }`) in apps/api/src/ai/extract-prompt.ts;
   - validation, fallback and the deadline drop with `ValidateContext.survey.allowed` in apps/api/src/ai/extract-validate.ts;
   - a fake-extractor case in apps/api/src/ai/fake-extractor.ts;
   - the `ingest.survey_extract` logger in apps/api/src/ingest/survey-extract.ts.
-- [ ] T074 [US6] Pass `survey: { allowed: can(role, 'survey.manage') && deck.kind !== 'personal' }` at all three `validateProposal` calls in apps/api/src/jobs/ingest.ts and apps/api/src/ingest/preview-fallback.ts
-- [ ] T075 [P] [US6] Survey-only dedup:
+- [X] T074 [US6] Pass `survey: { allowed: can(role, 'survey.manage') && deck.kind !== 'personal' }` at all three `validateProposal` calls in apps/api/src/jobs/ingest.ts and apps/api/src/ingest/preview-fallback.ts
+- [X] T075 [P] [US6] Survey-only dedup:
   - the key is question plus answer set, normalised, in packages/shared/src/surveys/dedup-key.ts with a unit test;
   - candidates in apps/api/src/repositories/dedup.repo.ts;
   - the verdict in apps/api/src/ingest/dedup-verdict.ts and run-dedup.ts.
-- [ ] T076 [P] [US6] Auto-publish and review copy:
+- [X] T076 [P] [US6] Auto-publish and review copy:
   - `held_survey` in apps/api/src/ingest/auto-publish.ts (the `HELD_REASON` copy is already in from T016);
   - the share result line "Proposed survey" in apps/web/src/shares/share-state.ts;
   - the review queue renders the proposal through `SurveyCard` (preview) and `SurveyFields`.
