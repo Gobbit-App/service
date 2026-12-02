@@ -152,7 +152,8 @@ test('visitors see an opted-in survey on the public page, without a form @full',
   expect(res.status()).toBe(200);
   const html = await res.text();
   expect(html).toContain(title);
-  expect(html).not.toContain('<form');
+  // the page keeps its search form; a survey adds no answer inputs
+  expect(html).not.toMatch(/type="(radio|checkbox)"/);
 });
 
 test('a proposed survey cannot be published without a deadline @full', async ({
@@ -178,10 +179,12 @@ test('a proposed survey cannot be published without a deadline @full', async ({
   await page.goto(`/d/${webDeck.slug}/review`);
   const card = page.getByRole('article', { name: title });
   await card.getByRole('button', { name: 'Publish' }).click();
-  await expect(card.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'deadline' })).toBeVisible();
 
   const deadline = new Date(Date.now() + 3 * 86_400_000).toISOString();
-  const patched = await api.patch(`items/${id}`, { data: { payload: { deadline } } });
+  const patched = await api.patch(`items/${id}`, {
+    data: { payload: { answers: ['Pizza', 'Falafel'], deadline } },
+  });
   expect(patched.status(), 'set deadline').toBe(200);
 
   await page.reload();
