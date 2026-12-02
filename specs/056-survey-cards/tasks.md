@@ -519,11 +519,11 @@ proposed survey appears in review. The same share by an editor becomes a text ca
 
 ## Phase 9: Close-out
 
-- [ ] T077 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int` plus `pnpm build:web && pnpm budget` (initial bundle ≤ 150 KB gzip; `SurveyFields` and `SurveyCard` stay in lazy chunks)
+- [X] T077 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int` plus `pnpm build:web && pnpm budget` (initial bundle ≤ 150 KB gzip; `SurveyFields` and `SurveyCard` stay in lazy chunks)
 - [ ] T078 e2e: `@smoke` passes in CI; the `@full` surveys spec passes with `pnpm test:e2e --grep @full`
-- [ ] T079 [P] docs/design/surveys.md (new): detail, a runbook for the `SURVEY_*` limits and the decision events, and the "Deviations" list from implementation-notes.md
-- [ ] T080 [P] docs/adr.md: ADR-089 (responses table and locking, answering route). docs/architecture.md: one line and an index row, staying under 250 lines
-- [ ] T081 [P] CLAUDE.md: a short ground-rule line for surveys (`survey.manage`, responses only through `surveys.respond`, visitor rule in `itemRevealedWhere`/`shareMode`)
+- [X] T079 [P] docs/design/surveys.md (new): detail, a runbook for the `SURVEY_*` limits and the decision events, and the "Deviations" list from implementation-notes.md
+- [X] T080 [P] docs/adr.md: ADR-089 (responses table and locking, answering route). docs/architecture.md: one line and an index row, staying under 250 lines
+- [X] T081 [P] CLAUDE.md: a short ground-rule line for surveys (`survey.manage`, responses only through `surveys.respond`, visitor rule in `itemRevealedWhere`/`shareMode`)
 - [ ] T082 PLAN.md: tick the 056 line once deployed
 - [ ] T083 Run the quickstart.md manual scenarios 1–8 (SC-001 and SC-002 are timed by hand)
 - [ ] T084 `/speckit-converge` until Converged, then `/ponytail:ponytail-review`
