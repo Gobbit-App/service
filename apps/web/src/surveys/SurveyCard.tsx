@@ -158,9 +158,14 @@ export function SurveyCard({
         </div>
       ) : (
         !state.resultsVisible && (
-          <p className="card-muted">
-            {state.open ? 'Results show when the survey closes' : 'Results are hidden'}
-          </p>
+          <>
+            <p className="card-muted">
+              {state.open ? 'Results show when the survey closes' : 'Results are hidden'}
+            </p>
+            <p className="card-muted">
+              {state.total ?? 0} {state.total === 1 ? 'person' : 'people'} answered
+            </p>
+          </>
         )
       )}
       {list && open && !mine && (

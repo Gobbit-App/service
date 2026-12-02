@@ -133,8 +133,9 @@ describe('SurveyCard results (056 US3)', () => {
   });
 
   it('says results show when the survey closes while hidden', () => {
-    show({ open: true, resultsVisible: false });
+    show({ open: true, resultsVisible: false, total: 3 });
     expect(screen.getByText('Results show when the survey closes')).toBeInTheDocument();
+    expect(screen.getByText('3 people answered')).toBeInTheDocument();
   });
 
   it('loads the Other detail on "See Other answers"', async () => {
