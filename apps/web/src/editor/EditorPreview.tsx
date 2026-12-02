@@ -30,6 +30,9 @@ export function previewItem(draft: Draft, base: Item | null, deckId: string): It
     sourceUrl: sourceUrl === '' ? null : sourceUrl,
     entities: draft.entities ?? {},
     cover: draft.cover ?? null,
+    ...(draft.type === 'survey' && !base?.survey
+      ? { survey: { open: true, resultsVisible: false, total: null, results: null, mine: null } }
+      : {}),
   } as Item;
 }
 

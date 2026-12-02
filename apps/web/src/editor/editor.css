@@ -112,7 +112,7 @@
 }
 
 /* Line up the remove button with the input, below the label. */
-.survey-fields__row > .button {
+.survey-fields__row > .icon-button {
   margin-block-start: calc(1lh + var(--space-1));
 }
 
