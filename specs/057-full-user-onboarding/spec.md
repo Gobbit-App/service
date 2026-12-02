@@ -24,11 +24,19 @@ What a person invited to the community deck sees today, and what stays:
 
 So a reader of the community deck can use Gobbit for months without learning that they have a deck of their own.
 
+## Clarifications
+
+### Session 2026-12-02
+
+- Q: When should the "you have a deck of your own" note first appear on the invited deck? → A: On a later day: the first open of the deck after a day has passed since its welcome was closed; never on the same visit as the welcome.
+- Q: Should people invited before this feature ships (the alpha testers) also see the note? → A: Yes: any account registered through an invite, before or after release, that matches FR-001; accounts with no recorded door are left out.
+- Q: Should people whose sign-up opened their personal deck first (a sign-in link with an invite waiting, or a waitlist invite with no deck) still get the note once they accept a deck invite? → A: Yes, under the same rules. The note's copy is written for anyone: it presents what a deck of your own offers (a light, inviting pitch), not "you haven't found your deck yet", so it never reads as aimed at people who missed it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The inviting deck mentions your own deck, after day one (Priority: P1)
 
-Dana joined the community deck through a curator's link on Monday, closed the welcome and read a few cards. On Wednesday she opens the app, which lands on the community deck as before. Above the cards, a short note in Hebrew (the deck's language) says that she also has a deck of her own, where she can keep her own cards, which only she sees, and from where she can start a deck to share with family or friends. It has two actions: "Open my deck" and "Got it". She taps "Open my deck" and her personal deck opens. The note never comes back, on her phone or her laptop.
+Dana joined the community deck through a curator's link on Monday, closed the welcome and read a few cards. On Wednesday she opens the app, which lands on the community deck as before. Above the cards, a short note in Hebrew (the deck's language) sells her on her own deck: a private place for the things she wants to keep, only for her, and the start of decks she can share with family or friends. It has two actions: "Open my deck" and "Got it". She taps "Open my deck" and her personal deck opens. The note never comes back, on her phone or her laptop.
 
 **Why this priority**: this is the feature. The cohort comes in through the community deck, and this note is how they learn that Gobbit is theirs too. Keeping it off day one protects 053's "nothing else to decide on day one".
 
@@ -36,7 +44,7 @@ Dana joined the community deck through a curator's link on Monday, closed the we
 
 **Acceptance Scenarios**:
 
-1. **Given** a person who registered through an invite that brought them a shared or communal deck, and who closed that deck's welcome on an earlier day, **When** they open that deck, **Then** a note says they have a deck of their own for their own cards, which only they see, and that they can start decks to share. It offers "Open my deck" and a way to dismiss it.
+1. **Given** a person who registered through an invite that brought them a shared or communal deck, and who closed that deck's welcome on an earlier day, **When** they open that deck, **Then** a note presents what their own deck offers: their own cards, which only they see, and decks they can start to share. It offers "Open my deck" and a way to dismiss it.
 2. **Given** the note, **When** the person chooses "Open my deck", **Then** their personal deck opens and the note is done for them.
 3. **Given** the note, **When** the person dismisses it, **Then** it closes, the deck shows as it does today and the note is done for them.
 4. **Given** a person for whom the note is done, **When** they open any deck, on this or another device, **Then** the note does not show.
@@ -100,14 +108,14 @@ The note is for people who came in through someone else's deck and have not foun
 
 **Who and when**
 
-- **FR-001**: The note MUST show only to a person whose registration came through an invite (deck invite, link invite or waitlist invite) and who has no card in their personal deck and whose account owns no shared or communal deck.
+- **FR-001**: The note MUST show only to a person whose registration came through an invite (deck invite, link invite or waitlist invite; accounts registered before this feature count, accounts with no recorded door do not) and who has no card in their personal deck and whose account owns no shared or communal deck.
 - **FR-002**: The note MUST show only on a shared or communal deck the person was invited to, and only when that deck's welcome (053) was closed on an earlier day, or, for a membership accepted before 053 that never had a welcome, from its next open. It MUST NOT show on the same visit as the consent question, the welcome or "How to browse".
 - **FR-003**: The note MUST show at most once per person: after "Open my deck" or a dismissal, it MUST NOT show again on any deck or device.
 - **FR-004**: The note MUST NOT be an overlay or ask for a choice: the deck stays readable and usable around it, in Browse and on card lists.
 
 **What it says**
 
-- **FR-005**: The note MUST say, in one or two short sentences, that the person has a deck of their own, that only they see what they keep in it, and that they can start decks to share. It MUST NOT talk about adding cards to the deck it shows on.
+- **FR-005**: The note MUST present, in one or two short, inviting sentences, what the person gains from their own deck: a private place for their own cards, which only they see, and the start of decks they can share. It MUST read as an offer to anyone, not as a reminder to someone who has missed their deck (no "you haven't…", "don't forget…" or "did you know you have…"). It MUST NOT talk about adding cards to the deck it shows on.
 - **FR-006**: The note MUST offer "Open my deck", which opens the person's personal deck, and a dismissal.
 - **FR-007**: The note MUST use the language of the deck it shows on (English or Hebrew, 054), with whole-sentence copy and a right-to-left frame for Hebrew.
 
@@ -132,7 +140,7 @@ The note is for people who came in through someone else's deck and have not foun
 
 ### Key Entities
 
-- **Own-deck note**: a one-time, non-blocking note on an invited deck telling an invited person they have a deck of their own, with "Open my deck" and a dismissal.
+- **Own-deck note**: a one-time, non-blocking note on an invited deck presenting what the person's own deck offers, with "Open my deck" and a dismissal.
 - **Note done**: the fact that a person has acted on the note. It belongs to the person (not a membership or a device) and never resets.
 - **Personal deck empty state**: what an empty personal deck says and offers; for every owner of an empty personal deck, invited or not.
 
@@ -149,11 +157,11 @@ The note is for people who came in through someone else's deck and have not foun
 
 ## Assumptions
 
-- **From a later day, not right after the welcome** (open for `/speckit-clarify`): 053 promises nothing else to decide on day one, and a note under a welcome that has just closed is noise. The other option, a line inside the welcome or a note straight after it, reaches people who never come back but crowds the first visit.
-- **Accounts registered through an invite before this feature ships count** (open for `/speckit-clarify`): the alpha testers came in through invites before H8 and are exactly the people who have not found their personal deck. The note is one non-blocking message, so showing it once to them costs little. Accounts with no recorded door (from before the door was recorded) are left out.
+- **From a later day, not right after the welcome** (clarified 2026-12-02): 053 promises nothing else to decide on day one, and a note under a welcome that has just closed is noise. The other option, a line inside the welcome or a note straight after it, reaches people who never come back but crowds the first visit.
+- **Accounts registered through an invite before this feature ships count** (clarified 2026-12-02): the alpha testers came in through invites before H8 and are exactly the people who have not found their personal deck. The note is one non-blocking message, so showing it once to them costs little. Accounts with no recorded door (from before the door was recorded) are left out.
 - **"Has found their own deck" is read from data already held**: a card in the personal deck (any card there that is not deleted, archived included), or ownership of a shared or communal deck. Merely having opened the personal deck is not recorded today and is not tracked by this feature.
 - **The empty personal deck copy changes for everyone**, not only invited people: it is a better empty state for any owner, and it adds no tracking.
-- **People whose registration opened the personal deck get the note too** once they accept an invite (Story 3, scenario 3; open for `/speckit-clarify`): they did not first meet Gobbit through someone else's deck, and the empty personal deck (Story 2) may already have told them. The other option leaves them out and relies on Story 2.
+- **People whose registration opened the personal deck get the note too** once they accept an invite (Story 3, scenario 3; clarified 2026-12-02). They may have seen their deck already, which is why the note's copy is an offer about what the deck gives them, not a pointer to something they missed (FR-005).
 - **One note in total**, not one per invited deck: the fact it teaches is about the person, not the deck.
 - **The welcome (053) is unchanged**: it stays about the deck.
 - **The deck switcher and deck list are unchanged**: "My deck" stays where it is. The note links straight to the personal deck, so a reader in Browse does not have to find the switcher.
