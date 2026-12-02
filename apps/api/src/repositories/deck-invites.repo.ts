@@ -65,6 +65,16 @@ export function createDeckInvitesRepo(db: DbExecutor) {
       return row ?? null;
     },
 
+    /** D532: a resend renews only an open row; null when it is closed. */
+    async renew(tx: DbExecutor, id: string, expiresAt: Date): Promise<DeckInviteRow | null> {
+      const [row] = await tx
+        .update(deckInvites)
+        .set({ expiresAt })
+        .where(and(eq(deckInvites.id, id), open))
+        .returning();
+      return row ?? null;
+    },
+
     async findById(id: string): Promise<DeckInviteRow | null> {
       const [row] = await db.select().from(deckInvites).where(eq(deckInvites.id, id)).limit(1);
       return row ?? null;

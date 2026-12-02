@@ -2,6 +2,7 @@ import { check, index, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-c
 import { sql } from 'drizzle-orm';
 import { tstz, waitlistKindEnum, waitlistSourceEnum, waitlistStatusEnum } from './common';
 import { users } from './users';
+import { deckInvites } from './deck-invites';
 
 /**
  * D217: one live entry per email (`removed` entries may repeat). Status transitions live in
@@ -24,6 +25,10 @@ export const waitlistEntries = pgTable(
     invitedAt: tstz(),
     invitedBy: uuid().references(() => users.id, { onDelete: 'set null' }),
     userId: uuid().references(() => users.id, { onDelete: 'set null' }),
+    inviteExpiresAt: tstz(),
+    deckInviteId: uuid().references(() => deckInvites.id, { onDelete: 'set null' }),
+    inviteMailedAt: tstz(),
+    registeredAt: tstz(),
     removedAt: tstz(),
     removedBy: uuid().references(() => users.id, { onDelete: 'set null' }),
     createdAt: tstz().notNull().defaultNow(),
@@ -56,6 +61,10 @@ export const waitlistEntries = pgTable(
       sql`${t.status} NOT IN ('confirmed', 'invited') OR ${t.confirmedAt} IS NOT NULL`,
     ),
     check('waitlist_invited_has_time', sql`${t.status} <> 'invited' OR ${t.invitedAt} IS NOT NULL`),
+    check(
+      'waitlist_registered_is_invited',
+      sql`${t.registeredAt} IS NULL OR ${t.status} = 'invited'`,
+    ),
     check('waitlist_removed_has_time', sql`${t.status} <> 'removed' OR ${t.removedAt} IS NOT NULL`),
   ],
 );

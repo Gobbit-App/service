@@ -1,6 +1,7 @@
 import { createRoute, z, type OpenAPIHono } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import {
+  adminWaitlistInviteBodySchema,
   adminWaitlistInviteResultSchema,
   adminWaitlistPageSchema,
   adminWaitlistQuerySchema,
@@ -57,9 +58,22 @@ export function registerAdminWaitlistRoutes(app: OpenAPIHono<AppEnv>, services: 
     path: '/admin/waitlist/{id}/invite',
     tags: ['admin'],
     security: AUTH_SECURITY,
-    request: { params: idParam },
+    // An empty body (resend, plain invite) may still carry a JSON content type; drop it so the optional body is skipped.
+    middleware: [
+      async (c, next) => {
+        if (!(await c.req.text()).trim()) c.req.raw.headers.delete('content-type');
+        await next();
+      },
+    ],
+    request: {
+      params: idParam,
+      body: {
+        required: false,
+        content: { 'application/json': { schema: adminWaitlistInviteBodySchema } },
+      },
+    },
     responses: {
-      ...problems('unauthorized', 'not-found', 'conflict'),
+      ...problems('bad-request', 'unauthorized', 'not-found', 'conflict'),
       201: {
         content: { 'application/json': { schema: adminWaitlistInviteResultSchema } },
         description: 'Invited: the account exists and the sign-in link was mailed (see `mailSent`)',
@@ -95,6 +109,7 @@ export function registerAdminWaitlistRoutes(app: OpenAPIHono<AppEnv>, services: 
       getAdmin(c),
       c.req.valid('param').id,
       { requestId: c.get('requestId') },
+      c.req.valid('json') ?? {},
     );
     return first ? c.json(result, 201) : c.json(result, 200);
   });

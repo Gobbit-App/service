@@ -99,6 +99,7 @@ describe('WaitlistScreen', () => {
     respond.mockResolvedValueOnce(page());
     renderWithClient(<WaitlistScreen />);
     fireEvent.click(await screen.findByRole('button', { name: 'Invite person@example.test' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Send/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'person@example.test is invited, but the email couldn’t be sent',
     );

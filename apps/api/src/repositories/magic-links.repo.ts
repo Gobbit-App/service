@@ -9,6 +9,7 @@ export interface NewMagicLink {
   membershipId?: string | null;
   inviteLinkId?: string | null;
   deckInviteId?: string | null;
+  waitlistEntryId?: string | null;
   next?: string | null;
   expiresAt: Date;
   requestedIp?: string | null;
@@ -26,6 +27,7 @@ export function createMagicLinksRepo(db: DbExecutor) {
           membershipId: v.membershipId ?? null,
           inviteLinkId: v.inviteLinkId ?? null,
           deckInviteId: v.deckInviteId ?? null,
+          waitlistEntryId: v.waitlistEntryId ?? null,
           next: v.next ?? null,
           expiresAt: v.expiresAt,
           requestedIp: v.requestedIp ?? null,
@@ -79,6 +81,30 @@ export function createMagicLinksRepo(db: DbExecutor) {
             gt(magicLinks.expiresAt, now),
           ),
         );
+    },
+
+    /** D532: a resend leaves only its newest link usable. */
+    async expireUnusedForWaitlistEntry(entryId: string, now: Date): Promise<void> {
+      await db
+        .update(magicLinks)
+        .set({ expiresAt: now })
+        .where(
+          and(
+            eq(magicLinks.waitlistEntryId, entryId),
+            isNull(magicLinks.usedAt),
+            gt(magicLinks.expiresAt, now),
+          ),
+        );
+    },
+
+    /** True when a later link exists for the entry, i.e. this one was replaced by a resend. */
+    async hasNewerForWaitlistEntry(entryId: string, after: Date): Promise<boolean> {
+      const [row] = await db
+        .select({ id: magicLinks.id })
+        .from(magicLinks)
+        .where(and(eq(magicLinks.waitlistEntryId, entryId), gt(magicLinks.createdAt, after)))
+        .limit(1);
+      return !!row;
     },
 
     /** Only used to classify why a consume failed. */

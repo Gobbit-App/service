@@ -33,6 +33,7 @@ describe('createUsersService', () => {
   let repo: any;
   let decksRepo: any;
   let deckInvitesRepo: any;
+  let waitlistRepo: any;
   const tx = { tx: true };
   let service: ReturnType<typeof createUsersService>;
   let capture: ReturnType<typeof captureLogger>;
@@ -42,6 +43,7 @@ describe('createUsersService', () => {
       users: repo,
       decks: decksRepo,
       deckInvites: deckInvitesRepo,
+      waitlist: waitlistRepo,
       mode,
       logHash: createLogHash('k'.repeat(32)),
       decisions: decisionLogger<AuthDecisions>('users', { parent: capture.logger }),
@@ -55,6 +57,7 @@ describe('createUsersService', () => {
       transaction: vi.fn((fn: (t: unknown) => unknown) => fn(tx)),
     };
     deckInvitesRepo = { convertForAddress: vi.fn().mockResolvedValue([]) };
+    waitlistRepo = { markRegistered: vi.fn().mockResolvedValue(null) };
     decksRepo = { ensureDefault: vi.fn() };
     capture = captureLogger();
     service = build('waitlist');
@@ -114,6 +117,23 @@ describe('createUsersService', () => {
       expect(
         expectDecision(capture.lines, 'waitlist.registered', { outcome: 'removed' }),
       ).toMatchObject({ entryId: 'w1', userId: 'u1', via: reason, requestId: 'req-1' });
+    });
+
+    it('marks an invited entry registered with the door as via (D511)', async () => {
+      repo.findByEmail.mockResolvedValue(null);
+      repo.createWithAccount.mockResolvedValue({ user, waitlistEntryId: null });
+      waitlistRepo.markRegistered.mockResolvedValue('w2');
+
+      await service.register('Jane@example.com', 'link_invite', ctx);
+
+      expect(waitlistRepo.markRegistered).toHaveBeenCalledWith(tx, {
+        email: 'jane@example.com',
+        now: expect.any(Date),
+      });
+      await capture.flush();
+      expect(
+        expectDecision(capture.lines, 'waitlist.registered', { outcome: 'registered' }),
+      ).toMatchObject({ entryId: 'w2', userId: 'u1', via: 'link_invite' });
     });
 
     it('logs nothing when no entry was removed', async () => {

@@ -33,6 +33,23 @@ export function createMembershipsRepo(db: DbExecutor) {
       return row ?? null;
     },
 
+    /** True when the address has a live membership (pending or accepted) on the deck. */
+    async hasLive(deckId: string, email: string): Promise<boolean> {
+      const [row] = await db
+        .select({ id: memberships.id })
+        .from(memberships)
+        .innerJoin(users, eq(users.id, memberships.userId))
+        .where(
+          and(
+            eq(memberships.deckId, deckId),
+            eq(users.email, email),
+            isNull(memberships.deletedAt),
+          ),
+        )
+        .limit(1);
+      return !!row;
+    },
+
     /** True only for the first dismissal of an accepted, live membership; later calls change nothing. */
     async dismissWelcome(id: string, now: Date): Promise<boolean> {
       const rows = await db
