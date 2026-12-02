@@ -63,6 +63,7 @@ These are the only ways to render:
 | A body | `@gobbit/shared/rich-text` |
 | A panel | `ui/sheet/Sheet` |
 | A field error | `.field__error`, with `role="alert"` |
+| An on/off choice | a plain `<input type="checkbox">` inside a `<label>`; `styles.css` draws every checkbox as a toggle (accent fill when on, thumb flips in RTL). Never restyle it per feature, never use `accent-color` or a custom tick, and add `role="switch"` only for a setting that applies at once (not for a selection or a form field) |
 
 A new primitive belongs in `ui/` and needs an entry in this page.
 

@@ -38,11 +38,6 @@
   font-size: 1.1rem;
 }
 
-.dismiss-dialog__done input {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-
 .dismiss-dialog textarea {
   width: 100%;
 }
