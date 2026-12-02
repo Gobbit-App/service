@@ -22,6 +22,7 @@
 }
 
 /* Words fit here: keep labels on phones (as .sheet and .consent-prompt do). */
+.survey-card > .button--icon .button__label,
 .survey-form .button--icon .button__label,
 .survey-notice .button--icon .button__label,
 .survey-results .button--icon .button__label,

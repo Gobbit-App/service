@@ -38,12 +38,14 @@ function TypedBody({
   image,
   deckSlug,
   preview,
+  list,
 }: {
   item: Item;
   cloudName: string | null;
   image?: ImageLoading;
   deckSlug: string;
   preview: boolean;
+  list: boolean;
 }): ReactElement | null {
   // D387: items cached by a pre-045 build say `image`.
   const type = isMediaType(item.type) ? 'media' : item.type;
@@ -108,7 +110,13 @@ function TypedBody({
       const payload = asSurveyPayload(item.payload);
       return payload ? (
         <Suspense fallback={<p className="card-muted">Loading survey…</p>}>
-          <SurveyCard item={item} payload={payload} deckSlug={deckSlug} preview={preview} />
+          <SurveyCard
+            item={item}
+            payload={payload}
+            deckSlug={deckSlug}
+            preview={preview}
+            list={list}
+          />
         </Suspense>
       ) : (
         <Invalid />
@@ -125,6 +133,7 @@ export function CardBody({
   image,
   deckSlug = '',
   preview = false,
+  list = false,
 }: {
   item: Item;
   cloudName: string | null;
@@ -133,6 +142,8 @@ export function CardBody({
   /** Survey answers refresh this deck's lists. */
   deckSlug?: string;
   preview?: boolean;
+  /** A clamped list card: a survey shows a "Take survey" link instead of its form. */
+  list?: boolean;
 }): ReactElement {
   const body = item.body?.trim() ?? '';
   return (
@@ -143,6 +154,7 @@ export function CardBody({
         image={image}
         deckSlug={deckSlug}
         preview={preview}
+        list={list}
       />
       {body !== '' && <TextCard body={body} />}
     </div>

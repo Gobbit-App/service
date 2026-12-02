@@ -22,9 +22,15 @@ const withState = (survey: Record<string, unknown>) =>
   makeItem({ id: 's1', type: 'survey', payload: base, survey } as never);
 const open = { open: true, resultsVisible: false };
 
-function show(survey: Record<string, unknown>, payload = base, preview = false) {
+function show(survey: Record<string, unknown>, payload = base, preview = false, list = false) {
   renderWithClient(
-    <SurveyCard item={withState(survey)} payload={payload} deckSlug="family" preview={preview} />,
+    <SurveyCard
+      item={withState(survey)}
+      payload={payload}
+      deckSlug="family"
+      preview={preview}
+      list={list}
+    />,
   );
 }
 
@@ -35,6 +41,13 @@ describe('SurveyCard answer states (056 FR-014, FR-015)', () => {
     show(open);
     expect(screen.getAllByRole('radio')).toHaveLength(3);
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('in a list card shows a Take survey link instead of the form', () => {
+    show(open, base, false, true);
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Send answer' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Take survey' })).toHaveAttribute('href', '/i/s1');
   });
 
   it('uses checkboxes when multi', () => {

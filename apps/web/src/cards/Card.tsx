@@ -79,6 +79,7 @@ export function Card({
         image={image}
         deckSlug={deckSlug}
         preview={preview}
+        list={clamp}
       />
     </>
   );
@@ -96,11 +97,7 @@ export function Card({
           )}
         </h2>
       </header>
-      {clamp && item.type !== 'survey' ? (
-        <CardClamp title={item.title}>{content}</CardClamp>
-      ) : (
-        content
-      )}
+      {clamp ? <CardClamp title={item.title}>{content}</CardClamp> : content}
       {source && <CardSourceLink item={item} />}
       {(meta ? chips.length > 0 || age || item.creator : item.creator) && (
         <footer className="card__meta">

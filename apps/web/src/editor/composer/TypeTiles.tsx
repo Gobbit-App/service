@@ -81,12 +81,8 @@ export function TypeTiles({
             className="type-tile"
             aria-checked={value === type}
             aria-disabled={unavailable ? true : undefined}
-            data-tip={type === 'survey' && unavailable ? reason : undefined}
-            data-tip-tap={type === 'survey' && unavailable ? '' : undefined}
             aria-labelledby={nameId}
-            aria-describedby={
-              unavailable && type === 'survey' ? `${hintId} ${hintId}-reason` : hintId
-            }
+            aria-describedby={hintId}
             tabIndex={index === focusIndex ? 0 : -1}
             onFocus={() => setFocusIndex(index)}
             onClick={() => {
@@ -98,13 +94,8 @@ export function TypeTiles({
               {TYPE_LABELS[type]}
             </span>
             <span id={hintId} className="type-tile__hint">
-              {unavailable && type !== 'survey' ? reason : TYPE_HINTS[type]}
+              {unavailable ? reason : TYPE_HINTS[type]}
             </span>
-            {unavailable && type === 'survey' && (
-              <span id={`${hintId}-reason`} className="visually-hidden">
-                {reason}
-              </span>
-            )}
           </button>
         );
       })}

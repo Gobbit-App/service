@@ -32,12 +32,15 @@ export function SurveyCard({
   payload,
   deckSlug,
   preview = false,
+  list = false,
 }: {
   item: Item;
   payload: SurveyCardPayload;
   deckSlug: string;
   /** The editor's preview: the form is shown but inert. */
   preview?: boolean;
+  /** A clamped list card: no form, a link to the full card instead. */
+  list?: boolean;
 }): ReactElement {
   const qc = useQueryClient();
   const now = useMinuteClock();
@@ -160,7 +163,10 @@ export function SurveyCard({
           </p>
         )
       )}
-      {open && !mine && (
+      {list && open && !mine && (
+        <ButtonLink href={`/i/${item.id}`} icon="list" label="Take survey" />
+      )}
+      {!list && open && !mine && (
         <form
           className="survey-form"
           onSubmit={(e) => {

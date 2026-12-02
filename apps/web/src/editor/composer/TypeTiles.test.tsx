@@ -31,9 +31,8 @@ describe('TypeTiles survey tile (056)', () => {
   it('is disabled with a hint for an editor', () => {
     const { onPick, tile } = renderSurvey('editor');
     expect(tile).toHaveAttribute('aria-disabled', 'true');
-    expect(tile).toHaveAttribute('data-tip', SURVEY_ADMINS_ONLY);
-    expect(tile).toHaveAttribute('data-tip-tap');
-    expect(tile).toHaveAccessibleDescription(`${TYPE_HINTS.survey} ${SURVEY_ADMINS_ONLY}`);
+    expect(tile).toHaveAccessibleDescription(SURVEY_ADMINS_ONLY);
+    expect(tile).not.toHaveAttribute('data-tip');
     fireEvent.click(tile);
     expect(onPick).not.toHaveBeenCalled();
   });

@@ -705,6 +705,7 @@ test('a maintainer creates a survey that shows its question, answers and deadlin
   await expect(page).toHaveURL(new RegExp(`/d/${webDeck.slug}$`));
   const card = page.getByRole('article').filter({ hasText: title });
   await expect(card).toContainText('closes');
+  await card.getByRole('link', { name: 'Take survey' }).click();
   for (const answer of ['Pizza', 'Falafel', 'Soup']) {
     await expect(card.locator('fieldset').getByText(answer, { exact: true })).toBeVisible();
   }
@@ -731,6 +732,7 @@ test('a reader answers a survey and sees their answer @smoke', async ({ webDeck,
   const page = await reader.context.newPage();
   await page.goto(webUrl(`/d/${webDeck.slug}`));
   const card = page.getByRole('article').filter({ hasText: title });
+  await card.getByRole('link', { name: 'Take survey' }).click();
   await card.getByLabel('Falafel', { exact: true }).check();
   await card.getByRole('button', { name: 'Send answer' }).click();
   await expect(card).toContainText('You answered: Falafel');

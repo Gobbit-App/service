@@ -29,6 +29,7 @@ test('closed results stay hidden until the maintainer shows them now @full', asy
   webDeck,
   member,
 }) => {
+  test.setTimeout(30_000);
   const maintainer = await member(webDeck, 'maintainer');
   const author = await maintainer.context.newPage();
   const title = `Closed ${webDeck.slug}`;
@@ -38,6 +39,7 @@ test('closed results stay hidden until the maintainer shows them now @full', asy
   const readerPage = await reader.context.newPage();
   await readerPage.goto(`/d/${webDeck.slug}`);
   const readerCard = readerPage.getByRole('article').filter({ hasText: title });
+  await readerCard.getByRole('link', { name: 'Take survey' }).click();
   await readerCard.getByLabel('Falafel', { exact: true }).check();
   await readerCard.getByRole('button', { name: 'Send answer' }).click();
   await expect(readerCard).toContainText('You answered: Falafel');
@@ -71,6 +73,7 @@ test('a named survey needs a username, then lists who answered @full', async ({
   const page = await reader.context.newPage();
   await page.goto(`/d/${webDeck.slug}`);
   const card = page.getByRole('article').filter({ hasText: title });
+  await card.getByRole('link', { name: 'Take survey' }).click();
   await expect(card).toContainText('Not anonymous: your username shows with your answer');
   await expect(card).toContainText('You need a username to answer this survey.');
   await expect(card.getByRole('link', { name: 'Set a username' })).toBeVisible();
@@ -91,30 +94,21 @@ test('a named survey needs a username, then lists who answered @full', async ({
   await expect(answerCard).toContainText(username);
 });
 
-test('an editor sees the Survey tile disabled, with its reason on focus and tap @full', async ({
+test('an editor sees the Survey tile disabled, with its reason on the tile @full', async ({
   webDeck,
   member,
 }) => {
   const editor = await member(webDeck, 'editor');
   const page = await editor.context.newPage();
   const reason = 'Only deck admins (owners and maintainers) can create surveys';
-  const tipDisplay = (tile: ReturnType<Page['getByRole']>) =>
-    tile.evaluate((el) => getComputedStyle(el, '::after').display);
-
   // D302: `?type=survey` falls back to the chooser for someone who can't create one.
   await page.goto(`/d/${webDeck.slug}/new?type=survey`);
   const tile = page.getByRole('radio', { name: 'Survey' });
   await expect(tile).toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByLabel('Title', { exact: true })).toHaveCount(0);
 
-  await tile.focus();
-  await expect(tile).toHaveAttribute('data-tip', reason);
-  expect(await tipDisplay(tile)).not.toBe('none');
-
-  await page.getByRole('radio', { name: 'Text' }).focus();
-  expect(await tipDisplay(tile)).toBe('none');
-  // `force`: Playwright never clicks an aria-disabled element; a tap must still open the reason.
+  await expect(tile).toContainText(reason);
+  // `force`: Playwright never clicks an aria-disabled element; a tap must not pick it.
   await tile.click({ force: true });
-  await expect(tile).toHaveAttribute('data-tip-open', '');
   await expect(page).toHaveURL(/\?type=survey$/);
 });
