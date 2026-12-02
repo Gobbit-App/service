@@ -1213,9 +1213,10 @@ h2 {
 
 /* ---------- Card types (§4) ---------- */
 
+/* Each li picks its own direction (dir=auto) and its marker hangs outside, so both sides get room. */
 .text-card ul,
 .text-card ol {
-  padding-inline-start: 1.25em;
+  padding-inline: 1.75em;
 }
 
 .link-card {
