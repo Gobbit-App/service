@@ -26,6 +26,10 @@ describe('parseReason', () => {
     expect(parseReason('invite_gone')).toBe('invite_gone');
   });
 
+  it('should return "replaced" for "replaced"', () => {
+    expect(parseReason('replaced')).toBe('replaced');
+  });
+
   it('should return "unknown" for undefined', () => {
     expect(parseReason(undefined)).toBe('unknown');
   });
@@ -76,6 +80,12 @@ describe('authErrorCopy', () => {
     const copy = authErrorCopy('invite_gone');
     expect(copy.title).toBe('That invite is no longer valid');
     expect(copy.body).toContain('Join the waitlist');
+  });
+
+  it('should say a newer invite was sent for "replaced"', () => {
+    const copy = authErrorCopy('replaced');
+    expect(copy.title).toBe('A newer invite was sent');
+    expect(copy.body).toContain('newer');
   });
 
   it('should explain the registration gate for "closed" (D222)', () => {

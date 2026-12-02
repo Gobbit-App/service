@@ -25,11 +25,10 @@ export const inviteCreateSchema = z.union([
 /** D185: `PATCH /decks/{id}/members/{userId}`; the response is the updated `Member`. */
 export const memberRolePatchSchema = z.object({ role: z.enum(memberRoles) }).strict();
 
-export const inviteResponseSchema = z.object({ membership: membershipSchema });
-
 /** A `GET /decks/:id/members` row; `implicit` marks owners by account (D33), who have no membership row. */
 export const memberSchema = z.object({
-  userId: z.string(),
+  userId: z.string().nullable(),
+  inviteId: z.string().nullable(),
   email: z.string().nullable(),
   displayName: z.string(),
   username: memberSummarySchema.shape.username,
@@ -40,7 +39,10 @@ export const memberSchema = z.object({
   invitedBy: z.string().nullable(),
   acceptedAt: z.string().nullable(),
   implicit: z.boolean(),
+  expired: z.boolean(),
 });
+
+export const inviteResponseSchema = z.object({ member: memberSchema });
 
 export const memberListSchema = z.object({ data: z.array(memberSchema) });
 

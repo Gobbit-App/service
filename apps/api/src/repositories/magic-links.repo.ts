@@ -8,6 +8,7 @@ export interface NewMagicLink {
   purpose: MagicLinkPurpose;
   membershipId?: string | null;
   inviteLinkId?: string | null;
+  deckInviteId?: string | null;
   next?: string | null;
   expiresAt: Date;
   requestedIp?: string | null;
@@ -24,6 +25,7 @@ export function createMagicLinksRepo(db: DbExecutor) {
           purpose: v.purpose,
           membershipId: v.membershipId ?? null,
           inviteLinkId: v.inviteLinkId ?? null,
+          deckInviteId: v.deckInviteId ?? null,
           next: v.next ?? null,
           expiresAt: v.expiresAt,
           requestedIp: v.requestedIp ?? null,
@@ -59,6 +61,20 @@ export function createMagicLinksRepo(db: DbExecutor) {
         .where(
           and(
             eq(magicLinks.membershipId, membershipId),
+            isNull(magicLinks.usedAt),
+            gt(magicLinks.expiresAt, now),
+          ),
+        );
+    },
+
+    /** D37 for an address invite: only the newest link of the invite stays usable. */
+    async expireUnusedForDeckInvite(deckInviteId: string, now: Date): Promise<void> {
+      await db
+        .update(magicLinks)
+        .set({ expiresAt: now })
+        .where(
+          and(
+            eq(magicLinks.deckInviteId, deckInviteId),
             isNull(magicLinks.usedAt),
             gt(magicLinks.expiresAt, now),
           ),

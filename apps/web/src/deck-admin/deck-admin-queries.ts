@@ -135,6 +135,20 @@ export function useChangeRole(deck: DeckRef) {
   });
 }
 
+/** Cancel an address invite (`DELETE /decks/{id}/invites/{inviteId}`). */
+export function useCancelInvite(deck: DeckRef) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (inviteId: string) =>
+      unwrap(
+        api.DELETE('/decks/{id}/invites/{inviteId}', {
+          params: { path: { id: deck.id, inviteId } },
+        }),
+      ),
+    onSettled: () => invalidateBoth(qc, deck, queryKeys.members),
+  });
+}
+
 /** Remove a member or cancel a pending invite (`DELETE /decks/{id}/members/{userId}`). */
 export function useRemoveMember(deck: DeckRef) {
   const qc = useQueryClient();

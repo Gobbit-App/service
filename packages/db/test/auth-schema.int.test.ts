@@ -19,6 +19,7 @@ const EXPECTED: Record<string, string[]> = {
     `deleted_at:${TSTZ}:YES`,
     'invited_by_email:boolean:NO',
     `welcome_dismissed_at:${TSTZ}:YES`,
+    `expires_at:${TSTZ}:YES`,
   ],
   sessions: [
     'id:uuid:NO',
@@ -43,6 +44,7 @@ const EXPECTED: Record<string, string[]> = {
     'requested_ip:text:YES',
     `created_at:${TSTZ}:NO`,
     'invite_link_id:uuid:YES',
+    'deck_invite_id:uuid:YES',
   ],
   rate_limit_counters: ['key:text:NO', `window_start:${TSTZ}:NO`, 'count:integer:NO'],
 };

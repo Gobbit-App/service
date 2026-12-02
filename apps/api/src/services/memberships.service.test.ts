@@ -3,6 +3,8 @@ import { HttpError } from '../errors/http-errors';
 import { ROLE_COPY } from '@gobbit/shared/authz';
 import { createMembershipsService } from './memberships.service';
 
+const DAY = 86_400_000;
+
 const NOW = new Date('2026-01-10T12:00:00.000Z');
 const UUID = '11111111-1111-4111-8111-111111111111';
 const CTX = { requestId: 'req-1' };
@@ -31,6 +33,10 @@ describe('createMembershipsService', () => {
   let mailer: any;
   let decisions: any;
   let rateLimits: any;
+  let deckInvites: any;
+  let inviteDecisions: any;
+  let tx: any;
+  let deps: any;
   let service: ReturnType<typeof createMembershipsService>;
 
   beforeEach(() => {
@@ -51,8 +57,25 @@ describe('createMembershipsService', () => {
     decisions = { record: vi.fn() };
     rateLimits = { check: vi.fn().mockResolvedValue({ allowed: true, retryAfterSeconds: 0 }) };
 
-    service = createMembershipsService({
-      env: { API_URL: 'https://api.test', INVITE_TTL_DAYS: 7 },
+    tx = { tx: true };
+    deckInvites = {
+      listForDeck: vi.fn().mockResolvedValue([]),
+      cancel: vi.fn(),
+      upsert: vi.fn().mockResolvedValue({
+        invite: { id: 'di1', role: 'editor', invitedAt: NOW, expiresAt: NOW },
+        wasExpired: false,
+      }),
+    };
+    inviteDecisions = { record: vi.fn() };
+    users.findByEmail = vi.fn().mockResolvedValue(null);
+    users.lockAddress = vi.fn().mockResolvedValue(undefined);
+    magicLinks.expireUnusedForDeckInvite = vi.fn();
+
+    deps = {
+      env: { API_URL: 'https://api.test', INVITE_TTL_DAYS: 7, MEMBER_INVITE_TTL_DAYS: 14 },
+      deckInvites,
+      inviteDecisions,
+      transaction: vi.fn((fn: (t: unknown) => unknown) => fn(tx)),
       now: () => NOW,
       mailer,
       decks,
@@ -79,7 +102,8 @@ describe('createMembershipsService', () => {
       decisions,
       rateLimits,
       lookupRatePerHour: 30,
-    });
+    };
+    service = createMembershipsService(deps);
   });
 
   describe('list', () => {
@@ -205,28 +229,28 @@ describe('createMembershipsService', () => {
 
   describe('remove', () => {
     it('rejects removing yourself with 400', async () => {
-      const err = await service.remove(caller, UUID, 'caller').catch((e) => e);
+      const err = await service.remove(caller, UUID, 'caller', { requestId: 'r1' }).catch((e) => e);
       expect(err).toBeInstanceOf(HttpError);
       expect(err.status).toBe(400);
     });
 
     it('rejects removing a user of the owner account with 400', async () => {
       users.findById.mockResolvedValue({ ...invitee, accountId: 'acc-owner' });
-      const err = await service.remove(caller, UUID, 'inv').catch((e) => e);
+      const err = await service.remove(caller, UUID, 'inv', { requestId: 'r1' }).catch((e) => e);
       expect(err.status).toBe(400);
       expect(memberships.softDelete).not.toHaveBeenCalled();
     });
 
     it('404s when there is no active membership', async () => {
       users.findById.mockResolvedValue(invitee);
-      const err = await service.remove(caller, UUID, 'inv').catch((e) => e);
+      const err = await service.remove(caller, UUID, 'inv', { requestId: 'r1' }).catch((e) => e);
       expect(err.status).toBe(404);
     });
 
     it('soft-deletes an existing membership', async () => {
       users.findById.mockResolvedValue(invitee);
       memberships.findActive.mockResolvedValue(membershipRow());
-      await service.remove(caller, UUID, 'inv');
+      await service.remove(caller, UUID, 'inv', { requestId: 'r1' });
       expect(memberships.softDelete).toHaveBeenCalledWith('m1', NOW);
     });
   });
@@ -244,17 +268,14 @@ describe('createMembershipsService', () => {
     });
 
     it('rejects inviting yourself with 400', async () => {
-      usersService.register.mockResolvedValue({ user: caller, created: false });
+      users.findByEmail.mockResolvedValue(caller);
       const err = await service.invite(caller, UUID, input, CTX).catch((e) => e);
       expect(err.status).toBe(400);
       expect(mailer.send).not.toHaveBeenCalled();
     });
 
     it('rejects users of the owner account with 400', async () => {
-      usersService.register.mockResolvedValue({
-        user: { ...invitee, accountId: 'acc-owner' },
-        created: false,
-      });
+      users.findByEmail.mockResolvedValue({ ...invitee, accountId: 'acc-owner' });
       const err = await service.invite(caller, UUID, input, CTX).catch((e) => e);
       expect(err.status).toBe(400);
     });
@@ -296,6 +317,7 @@ describe('createMembershipsService', () => {
 
     it('invites by username: mail goes to the member, the DTO carries no new email field', async () => {
       users.findByUsername = vi.fn().mockResolvedValue({ ...invitee, username: 'newbie' });
+      users.findByEmail.mockResolvedValue(invitee);
       memberships.create.mockResolvedValue(membershipRow({ role: 'editor' }));
 
       const result = await service.invite(
@@ -306,24 +328,9 @@ describe('createMembershipsService', () => {
       );
 
       expect(users.findByUsername).toHaveBeenCalledWith('newbie');
-      expect(usersService.register).toHaveBeenCalledWith('new@x.co', 'deck_invite', {
-        requestId: 'req-1',
-        actorId: 'caller',
-      });
       expect(mailer.send.mock.calls[0][0].to).toBe('new@x.co');
-      expect(result.membership.email).toBeNull();
-      expect(Object.keys(result.membership).sort()).toEqual(
-        [
-          'acceptedAt',
-          'deckId',
-          'displayName',
-          'email',
-          'id',
-          'invitedAt',
-          'role',
-          'userId',
-        ].sort(),
-      );
+      expect(result.member.email).toBeNull();
+      expect(result.member.userId).toBe('inv');
       expect(result.created).toBe(true);
     });
 
@@ -378,6 +385,7 @@ describe('createMembershipsService', () => {
     });
 
     it('409s for an accepted member', async () => {
+      users.findByEmail.mockResolvedValue(invitee);
       memberships.findActive.mockResolvedValue(membershipRow({ acceptedAt: NOW }));
       const err = await service.invite(caller, UUID, input, CTX).catch((e) => e);
       expect(err.status).toBe(409);
@@ -386,19 +394,21 @@ describe('createMembershipsService', () => {
     });
 
     it('resends for a pending member: new role, older links expired, no new membership', async () => {
+      users.findByEmail.mockResolvedValue(invitee);
       memberships.findActive.mockResolvedValue(membershipRow());
       memberships.reinvite.mockResolvedValue(membershipRow({ role: 'editor' }));
 
       const result = await service.invite(caller, UUID, input, CTX);
 
       expect(result.created).toBe(false);
-      expect(result.membership.role).toBe('editor');
+      expect(result.member.role).toBe('editor');
       expect(memberships.create).not.toHaveBeenCalled();
       expect(magicLinks.expireUnusedForMembership).toHaveBeenCalledWith('m1', NOW);
       expect(memberships.reinvite).toHaveBeenCalledWith('m1', {
         role: 'editor',
         invitedBy: 'caller',
         invitedByEmail: true,
+        expiresAt: new Date(NOW.getTime() + 14 * DAY),
         now: NOW,
       });
       expect(magicLinks.expireUnusedForMembership.mock.invocationCallOrder[0]).toBeLessThan(
@@ -408,24 +418,21 @@ describe('createMembershipsService', () => {
       expect(magicLinks.create).toHaveBeenCalledTimes(1);
     });
 
-    it('creates a membership and sends the invite for a new member', async () => {
+    it('creates a membership and sends the invite for an existing account', async () => {
+      users.findByEmail.mockResolvedValue(invitee);
       memberships.create.mockResolvedValue(membershipRow({ role: 'editor' }));
 
       const result = await service.invite(caller, UUID, input, CTX);
 
       expect(result.created).toBe(true);
-      expect(result.membership).toMatchObject({ id: 'm1', email: 'new@x.co', role: 'editor' });
-      // D241: invites always register, recorded as a deck invite by the inviter.
-      expect(usersService.register).toHaveBeenCalledWith('new@x.co', 'deck_invite', {
-        requestId: 'req-1',
-        actorId: 'caller',
-      });
+      expect(result.member).toMatchObject({ userId: 'inv', email: 'new@x.co', role: 'editor' });
       expect(memberships.create).toHaveBeenCalledWith({
         deckId: UUID,
         userId: 'inv',
         role: 'editor',
         invitedBy: 'caller',
         invitedByEmail: true,
+        expiresAt: new Date(NOW.getTime() + 14 * DAY),
         now: NOW,
       });
       expect(magicLinks.create).toHaveBeenCalledWith(
@@ -433,7 +440,7 @@ describe('createMembershipsService', () => {
           purpose: 'invite',
           membershipId: 'm1',
           next: '/d/family',
-          expiresAt: new Date(NOW.getTime() + 7 * 86_400_000),
+          expiresAt: new Date(NOW.getTime() + 14 * DAY),
         }),
       );
 
@@ -441,6 +448,140 @@ describe('createMembershipsService', () => {
       expect(mail.to).toBe('new@x.co');
       expect(mail.text).toContain('Family Deck');
       expect(mail.text).toContain('https://api.test/auth/callback?token=');
+    });
+  });
+
+  describe('invite: address with no account, existing account (055)', () => {
+    const input = { email: 'new@x.co', role: 'editor' as const };
+    const sendEvents = () =>
+      inviteDecisions.record.mock.calls.filter((c: any[]) => c[0] === 'deck_invite.send');
+
+    it('upserts a deck invite and never registers', async () => {
+      await service.invite(caller, UUID, input, CTX);
+
+      expect(usersService.register).not.toHaveBeenCalled();
+      expect(memberships.create).not.toHaveBeenCalled();
+      expect(deckInvites.upsert).toHaveBeenCalledWith(
+        tx,
+        expect.objectContaining({
+          deckId: UUID,
+          email: 'new@x.co',
+          role: 'editor',
+          invitedBy: 'caller',
+          invitedByEmail: true,
+          expiresAt: new Date(NOW.getTime() + 7 * DAY),
+        }),
+      );
+      expect(mailer.send).toHaveBeenCalledTimes(1);
+    });
+
+    it('gives an existing account a membership that expires after MEMBER_INVITE_TTL_DAYS', async () => {
+      users.findByEmail.mockResolvedValue(invitee);
+      memberships.create.mockResolvedValue(membershipRow({ role: 'editor' }));
+
+      await service.invite(caller, UUID, input, CTX);
+
+      expect(deckInvites.upsert).not.toHaveBeenCalled();
+      expect(memberships.create).toHaveBeenCalledWith(
+        expect.objectContaining({ expiresAt: new Date(NOW.getTime() + 14 * DAY) }),
+      );
+      expect(magicLinks.create).toHaveBeenCalledWith(
+        expect.objectContaining({ expiresAt: new Date(NOW.getTime() + 14 * DAY) }),
+      );
+    });
+
+    it('records sent for a new address invite, without the address', async () => {
+      await service.invite(caller, UUID, input, CTX);
+
+      expect(sendEvents()).toEqual([
+        [
+          'deck_invite.send',
+          expect.objectContaining({
+            outcome: 'sent',
+            reason: 'address',
+            requestId: 'req-1',
+            deckId: UUID,
+            inviteId: 'di1',
+            actorId: 'caller',
+            role: 'editor',
+          }),
+        ],
+      ]);
+    });
+
+    it('records resent with wasExpired when the invite had lapsed', async () => {
+      deckInvites.upsert.mockResolvedValue({
+        invite: { id: 'di1', role: 'editor', invitedAt: NOW, expiresAt: NOW },
+        wasExpired: true,
+      });
+      await service.invite(caller, UUID, input, CTX);
+
+      expect(sendEvents()[0][1]).toMatchObject({
+        outcome: 'resent',
+        reason: 'address',
+        wasExpired: true,
+      });
+    });
+
+    it('records resent for a pending existing account, with the account reason', async () => {
+      users.findByEmail.mockResolvedValue(invitee);
+      memberships.findActive.mockResolvedValue(membershipRow({ expiresAt: new Date(0) }));
+      memberships.reinvite.mockResolvedValue(membershipRow({ role: 'editor' }));
+      await service.invite(caller, UUID, input, CTX);
+
+      expect(sendEvents()[0][1]).toMatchObject({
+        outcome: 'resent',
+        reason: 'account',
+        membershipId: 'm1',
+        wasExpired: true,
+      });
+    });
+
+    it.each([
+      [
+        'already_member',
+        async () => {
+          users.findByEmail.mockResolvedValue(invitee);
+          memberships.findActive.mockResolvedValue(membershipRow({ acceptedAt: NOW }));
+        },
+      ],
+      [
+        'own_address',
+        async () => {
+          users.findByEmail.mockResolvedValue(caller);
+        },
+      ],
+      [
+        'personal_deck',
+        async () => {
+          decks.findById.mockResolvedValue({ ...deck, isDefault: true, kind: 'personal' });
+        },
+      ],
+    ])('records refused %s', async (reason, arrange) => {
+      await arrange();
+      await service.invite(caller, UUID, input, CTX).catch(() => {});
+
+      expect(sendEvents()).toHaveLength(1);
+      expect(sendEvents()[0][1]).toMatchObject({
+        outcome: 'refused',
+        reason,
+        requestId: 'req-1',
+        actorId: 'caller',
+      });
+      expect(deckInvites.upsert).not.toHaveBeenCalled();
+      expect(mailer.send).not.toHaveBeenCalled();
+    });
+
+    it('puts no address in any event', async () => {
+      const hashing = createMembershipsService({ ...deps, logHash: (k: string) => `hash-${k}` });
+      await hashing.invite(caller, UUID, input, CTX);
+      users.findByEmail.mockResolvedValue(caller);
+      await hashing.invite(caller, UUID, input, CTX).catch(() => {});
+
+      const logged = JSON.stringify(inviteDecisions.record.mock.calls);
+      expect(logged).not.toContain('new@x.co');
+      expect(logged).not.toContain('o@x.co');
+      expect(sendEvents()[0][1]).toMatchObject({ emailHash: 'hash-email' });
     });
   });
 });

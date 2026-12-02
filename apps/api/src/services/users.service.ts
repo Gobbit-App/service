@@ -3,10 +3,12 @@ import type { RegistrationMode, RegistrationReason } from '@gobbit/shared/auth';
 import type { DeckRow } from '@gobbit/db';
 import type { UsersRepo } from '../repositories/users.repo';
 import type { DecksRepo } from '../repositories/decks.repo';
+import type { DeckInvitesRepo } from '../repositories/deck-invites.repo';
 import type { CurrentUser } from '../types';
 import type { LogHash } from '../lib/log-hash';
 import { decisionLogger, type DecisionLogger } from '../lib/decision-event';
 import { AUTH_DECISION_LEVELS, type AuthDecisions } from './auth.events';
+import { DECK_INVITE_DECISION_LEVELS, type DeckInviteDecisions } from './deck-invites.events';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -38,15 +40,19 @@ export class RegistrationClosed extends Error {
 export function createUsersService({
   users,
   decks,
+  deckInvites,
   mode,
   logHash,
-  decisions = decisionLogger<AuthDecisions>('users', { levels: AUTH_DECISION_LEVELS }),
+  decisions = decisionLogger<AuthDecisions & DeckInviteDecisions>('users', {
+    levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
+  }),
 }: {
-  users: Pick<UsersRepo, 'findByEmail' | 'createWithAccount'>;
+  users: Pick<UsersRepo, 'findByEmail' | 'createWithAccount' | 'transaction' | 'lockAddress'>;
   decks: Pick<DecksRepo, 'ensureDefault'>;
+  deckInvites: Pick<DeckInvitesRepo, 'convertForAddress'>;
   mode: RegistrationMode;
   logHash: LogHash;
-  decisions?: DecisionLogger<AuthDecisions>;
+  decisions?: DecisionLogger<AuthDecisions & DeckInviteDecisions>;
 }) {
   const findByEmail = (email: string) => users.findByEmail(normalizeEmail(email));
 
@@ -98,14 +104,36 @@ export function createUsersService({
         throw new RegistrationClosed();
       }
       try {
-        const { user, waitlistEntryId } = await users.createWithAccount({
-          email,
-          displayName: displayNameFromEmail(email),
-          via: reason,
-          by: ctx.actorId ?? null,
-          // D477: someone who got an account outside the waitlist flow is no longer waiting.
-          releaseWaitlist: reason !== 'waitlist_invite',
+        const { user, waitlistEntryId, converted } = await users.transaction(async (tx) => {
+          await users.lockAddress(tx, email);
+          const created = await users.createWithAccount(
+            {
+              email,
+              displayName: displayNameFromEmail(email),
+              via: reason,
+              by: ctx.actorId ?? null,
+              // D477: someone who got an account outside the waitlist flow is no longer waiting.
+              releaseWaitlist: reason !== 'waitlist_invite',
+            },
+            tx,
+          );
+          const converted = await deckInvites.convertForAddress(tx, {
+            email,
+            userId: created.user.id,
+            now: new Date(),
+          });
+          return { ...created, converted };
         });
+        for (const c of converted) {
+          decisions.record('deck_invite.convert', {
+            outcome: c.outcome,
+            reason: c.reason,
+            inviteId: c.inviteId,
+            membershipId: c.membershipId ?? undefined,
+            userId: user.id,
+            requestId: ctx.requestId,
+          });
+        }
         decisions.record('users.register', { outcome: 'created', userId: user.id, ...fields });
         if (waitlistEntryId) {
           decisions.record('waitlist.registered', {

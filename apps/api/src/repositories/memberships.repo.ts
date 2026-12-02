@@ -77,6 +77,7 @@ export function createMembershipsRepo(db: DbExecutor) {
       role: MemberRole;
       invitedBy: string | null;
       invitedByEmail?: boolean;
+      expiresAt?: Date;
       now: Date;
     }): Promise<MembershipRow> {
       const [row] = await db
@@ -88,6 +89,7 @@ export function createMembershipsRepo(db: DbExecutor) {
           invitedBy: v.invitedBy,
           invitedByEmail: v.invitedByEmail ?? false,
           invitedAt: v.now,
+          expiresAt: v.expiresAt ?? null,
         })
         .returning();
       return row;
@@ -96,7 +98,13 @@ export function createMembershipsRepo(db: DbExecutor) {
     /** D37 resend to a pending member: the new invite's role, inviter and time replace the old. */
     async reinvite(
       id: string,
-      v: { role: MemberRole; invitedBy: string; invitedByEmail: boolean; now: Date },
+      v: {
+        role: MemberRole;
+        invitedBy: string;
+        invitedByEmail: boolean;
+        expiresAt?: Date;
+        now: Date;
+      },
     ): Promise<MembershipRow> {
       const [row] = await db
         .update(memberships)
@@ -105,6 +113,7 @@ export function createMembershipsRepo(db: DbExecutor) {
           invitedBy: v.invitedBy,
           invitedByEmail: v.invitedByEmail,
           invitedAt: v.now,
+          ...(v.expiresAt ? { expiresAt: v.expiresAt } : {}),
         })
         .where(and(eq(memberships.id, id), isNull(memberships.acceptedAt)))
         .returning();

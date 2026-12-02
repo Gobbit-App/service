@@ -115,6 +115,12 @@ How users came in (rows from before the gate show `NULL`):
 SELECT registered_via, count(*) FROM users GROUP BY 1;
 ```
 
+### Registration (055)
+
+| Event | Query | Alert when (default) |
+| --- | --- | --- |
+| Invite opened | `jq -c 'select(.event=="deck_invite.open") \| [.outcome,.reason]' \| sort \| uniq -c` | `refused` > 20 per hour |
+
 ## Landing analytics
 
 Self-hosted [Umami](https://umami.is) (v3, PostgreSQL only, pinned in `docker-compose.yml`) counts landing-page visitors (D231–D233, ADR-062). The browser loads `/stats/script.js` and posts to `/stats/api/send` on the app origin; Caddy proxies only those two paths to `ANALYTICS_UPSTREAM`, by default the container of the Umami that several projects share (`services-umami-4viuzs-umami-1:3000`, its own Dokploy project, reached over `dokploy-network`; D341). That project owns Umami's image, database, secrets and dashboard hostname; this Compose only points at it. If the shared container is renamed, change the default in `docker-compose.yml`. Nothing carries the tag unless `ANALYTICS_SITE_ID` is set. Then the landing page, public pages and share previews carry it, and the SPA loads it for signed-in members; every payload is reduced to route patterns, screen names, the member id and four content events (033, ADR-066).

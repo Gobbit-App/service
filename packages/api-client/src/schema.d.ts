@@ -2820,7 +2820,8 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: {
-                                userId: string;
+                                userId: string | null;
+                                inviteId: string | null;
                                 email: string | null;
                                 displayName: string;
                                 username: string | null;
@@ -2836,6 +2837,7 @@ export interface paths {
                                 invitedBy: string | null;
                                 acceptedAt: string | null;
                                 implicit: boolean;
+                                expired: boolean;
                             }[];
                         };
                     };
@@ -3084,7 +3086,8 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            userId: string;
+                            userId: string | null;
+                            inviteId: string | null;
                             email: string | null;
                             displayName: string;
                             username: string | null;
@@ -3100,6 +3103,7 @@ export interface paths {
                             invitedBy: string | null;
                             acceptedAt: string | null;
                             implicit: boolean;
+                            expired: boolean;
                         };
                     };
                 };
@@ -3278,16 +3282,25 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            membership: {
-                                id: string;
-                                deckId: string;
-                                userId: string;
+                            member: {
+                                userId: string | null;
+                                inviteId: string | null;
                                 email: string | null;
                                 displayName: string;
+                                username: string | null;
+                                initials: string;
+                                photo: {
+                                    publicId: string;
+                                    width?: number;
+                                    height?: number;
+                                } | null;
                                 /** @enum {string} */
                                 role: "owner" | "maintainer" | "editor" | "reader";
-                                invitedAt: string;
+                                invitedAt: string | null;
+                                invitedBy: string | null;
                                 acceptedAt: string | null;
+                                implicit: boolean;
+                                expired: boolean;
                             };
                         };
                     };
@@ -3299,16 +3312,25 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            membership: {
-                                id: string;
-                                deckId: string;
-                                userId: string;
+                            member: {
+                                userId: string | null;
+                                inviteId: string | null;
                                 email: string | null;
                                 displayName: string;
+                                username: string | null;
+                                initials: string;
+                                photo: {
+                                    publicId: string;
+                                    width?: number;
+                                    height?: number;
+                                } | null;
                                 /** @enum {string} */
                                 role: "owner" | "maintainer" | "editor" | "reader";
-                                invitedAt: string;
+                                invitedAt: string | null;
+                                invitedBy: string | null;
                                 acceptedAt: string | null;
+                                implicit: boolean;
+                                expired: boolean;
                             };
                         };
                     };
@@ -3441,6 +3463,142 @@ export interface paths {
             };
         };
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/decks/{id}/invites/{inviteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    inviteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Address invite cancelled and its unused links expired */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;

@@ -79,6 +79,9 @@ export const MAGIC_LINK_TTL_MINUTES_DEFAULT = 15;
 /** Invite link lifetime in days (override: INVITE_TTL_DAYS). */
 export const INVITE_TTL_DAYS_DEFAULT = 7;
 
+/** Member (deck) invite lifetime in days (override: MEMBER_INVITE_TTL_DAYS). */
+export const MEMBER_INVITE_TTL_DAYS_DEFAULT = 30;
+
 /** Waiting invite links per deck (override: INVITE_LINKS_WAITING_MAX). */
 export const INVITE_LINKS_WAITING_MAX_DEFAULT = 10;
 

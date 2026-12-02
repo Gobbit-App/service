@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { ingestJobs, type DeckRow, type UserRow } from '@gobbit/db';
 import { addMember, createAccountUser, createDeck, createItem } from '@gobbit/db/test';
 import type { DeckKind } from '@gobbit/shared';
-import { OWNER_EMAIL, json, setupApiTest } from './helpers';
+import { OWNER_EMAIL, json, setupApiTest, tokenFromMail } from './helpers';
 
 /** 051 SC-001: no member answer carries a member's address, whatever the viewer's role or deck kind. */
 describe('member email privacy (051)', () => {
@@ -129,7 +129,7 @@ describe('member email privacy (051)', () => {
           });
           expect(res.status, 'email invite').toBe(201);
           await scan('invite {email}', res.clone());
-          expect((await json(res)).membership.email).toBe(address); // the one allowed case
+          expect((await json(res)).member.email).toBe(address); // the one allowed case
         }
         if (viewer === 'owner' && kind !== 'personal') {
           const res = await call(viewer, 'POST', `${base}/invites`, {
@@ -298,7 +298,7 @@ describe('member email privacy (051)', () => {
       const res = await call(as, 'GET', `/decks/${deck.id}/members`);
       expect(res.status).toBe(200);
       const found = ((await json(res)).data as Array<Record<string, any>>).find(
-        (r) => r.userId === userId,
+        (r) => (r.userId ?? r.inviteId) === userId,
       );
       expect(found, `${as} sees the row`).toBeDefined();
       return found!;
@@ -309,6 +309,15 @@ describe('member email privacy (051)', () => {
         [deck.id, userId],
       );
     const addr = () => `pend${++seq}.zq@example.test`;
+    /** Opens the invite mail just sent: registers the address, accepts, and returns the new user id. */
+    const open = async (email: string) => {
+      const res = await ctx.app.request(
+        `/auth/callback?token=${encodeURIComponent(tokenFromMail(ctx.mailer))}`,
+      );
+      expect(res.status).toBeGreaterThanOrEqual(300);
+      return (await ctx.t.pool.query('SELECT id FROM users WHERE email = $1', [email])).rows[0]
+        .id as string;
+    };
 
     // T025
     it('only the inviter sees the typed address on the pending row; none after accept', async () => {
@@ -316,11 +325,15 @@ describe('member email privacy (051)', () => {
       const email = addr();
       const res = await invite(deck, 'owner', { email });
       expect(res.status).toBe(201);
-      const { userId } = (await json(res)).membership;
+      const { inviteId } = (await json(res)).member;
+      expect(inviteId).toBeTruthy();
       for (const v of WHO) {
-        expect((await row(deck, v, userId)).email, v).toBe(v === 'owner' ? email : null);
+        const r = await row(deck, v, inviteId);
+        expect(r.userId, v).toBeNull();
+        expect(r.displayName, v).toBe('Member');
+        expect(r.email, v).toBe(v === 'owner' ? email : null);
       }
-      await accept(deck, userId);
+      const userId = await open(email);
       for (const v of WHO) {
         const r = await row(deck, v, userId);
         expect(r.email, `after accept, ${v}`).toBeNull();
@@ -331,10 +344,10 @@ describe('member email privacy (051)', () => {
     it('a re-invite by the co-owner by address moves the address to the co-owner', async () => {
       const deck = await newDeck();
       const email = addr();
-      const { userId } = (await json(await invite(deck, 'owner', { email }))).membership;
-      expect((await invite(deck, 'coOwner', { email })).status).toBe(200);
-      expect((await row(deck, 'coOwner', userId)).email).toBe(email);
-      expect((await row(deck, 'owner', userId)).email).toBeNull();
+      const { inviteId } = (await json(await invite(deck, 'owner', { email }))).member;
+      expect((await invite(deck, 'coOwner', { email })).status).toBe(201);
+      expect((await row(deck, 'coOwner', inviteId)).email).toBe(email);
+      expect((await row(deck, 'owner', inviteId)).email).toBeNull();
     });
 
     it('a re-invite by username clears the address for everyone', async () => {
@@ -351,7 +364,7 @@ describe('member email privacy (051)', () => {
     it('a demoted inviter still sees the address', async () => {
       const deck = await newDeck();
       const email = addr();
-      const { userId } = (await json(await invite(deck, 'coOwner', { email }))).membership;
+      const { inviteId } = (await json(await invite(deck, 'coOwner', { email }))).member;
       const patched = await call(
         'owner',
         'PATCH',
@@ -361,7 +374,7 @@ describe('member email privacy (051)', () => {
         },
       );
       expect(patched.status).toBe(200);
-      expect((await row(deck, 'coOwner', userId)).email).toBe(email);
+      expect((await row(deck, 'coOwner', inviteId)).email).toBe(email);
     });
 
     it('a pending invite created before the flag shows no address', async () => {
@@ -388,7 +401,7 @@ describe('member email privacy (051)', () => {
       const res = await invite(deck, 'owner', { email: existing.email });
       expect(res.status).toBe(201);
       const body = await json(res);
-      expect(body.membership.displayName).toBe('Member');
+      expect(body.member.displayName).toBe('Member');
       expect(JSON.stringify(body)).not.toMatch(/ivy/i);
       for (const v of WHO) {
         expect(await row(deck, v, existing.id), v).toMatchObject({
@@ -435,10 +448,13 @@ describe('member email privacy (051)', () => {
         const res = await ctx.app.request(`/decks/${deck.id}/invites`, {
           method: 'POST',
           headers: ctx.as(inviter.email),
-          body: JSON.stringify({ email: addr(), role: 'reader' }),
+          body: JSON.stringify({
+            email: (await createAccountUser(ctx.t.db, { email: addr() })).email,
+            role: 'reader',
+          }),
         });
         expect(res.status).toBe(201);
-        return { deck, userId: (await json(res)).membership.userId as string };
+        return { deck, userId: (await json(res)).member.userId as string };
       };
 
       it('shows the inviter name to owners only; null to others and on accepted rows', async () => {

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { test, expect } from '../../fixtures/identity';
-import { webUrl } from '../../lib/stack';
+import { stack, webUrl } from '../../lib/stack';
+import { waitForCallbackLink } from '../../lib/mailbox';
 import { EMAIL_DOMAIN } from '../../lib/stack-config';
 
 /** 046: a username unique per run (lowercase letters and digits only). */
@@ -20,8 +21,8 @@ test('inviting a reader creates a pending membership @smoke', async ({ api, smok
     data: { email, role: 'reader' },
   });
   expect(res.status()).toBe(201);
-  const { membership } = await res.json();
-  expect(membership).toMatchObject({ email, role: 'reader', acceptedAt: null });
+  const { member } = await res.json();
+  expect(member).toMatchObject({ email, role: 'reader', acceptedAt: null });
 });
 
 test('an anonymous request for a deck is 401 @smoke', async ({ anon, smokeDeck }) => {
@@ -69,4 +70,53 @@ test('inviting by username adds the member without their email @smoke', async ({
     .filter({ hasText: `@${username}` });
   await expect(row).toBeVisible();
   await expect(row).not.toContainText(/[^@\s]+@[^@\s]+\.[^@\s]+/);
+});
+
+/** 055: an address with no account is invited by mail; opening it registers, accepts and welcomes; a cancelled invite reads as gone. */
+test('a fresh address is invited by mail, and a cancelled invite is gone @smoke', async ({
+  page,
+  api,
+  smokeDeck,
+  browser,
+}) => {
+  const inviterName = `ruth${randomUUID().slice(0, 6)}`;
+  expect((await api.patch('me/profile', { data: { username: inviterName } })).status()).toBe(200);
+  const fresh = (tag: string): string => `${tag}-${randomUUID().slice(0, 8)}@${EMAIL_DOMAIN}`;
+  const [address, cancelled] = [fresh('invited'), fresh('cancelled')];
+  for (const email of [address, cancelled]) {
+    const res = await api.post(`decks/${smokeDeck.slug}/invites`, {
+      data: { email, role: 'reader' },
+    });
+    expect(res.status()).toBe(201);
+  }
+
+  await page.goto(webUrl(`/d/${smokeDeck.slug}/settings`));
+  const members = page.getByRole('list', { name: 'Members' });
+  const row = (email: string) => members.getByRole('listitem').filter({ hasText: email });
+  await expect(row(address)).toBeVisible();
+
+  await row(cancelled)
+    .getByRole('button', { name: /^Cancel invite/ })
+    .click();
+  await row(cancelled).getByRole('button', { name: 'Cancel the invite' }).click();
+  await expect(row(cancelled)).toHaveCount(0);
+
+  const context = await browser.newContext({ baseURL: stack.webUrl });
+  try {
+    const guest = await context.newPage();
+    await guest.goto(await waitForCallbackLink(stack.mailboxUrl, address));
+    await expect(guest).toHaveURL(new RegExp(`/d/${smokeDeck.slug}$`));
+    const wall = guest.getByRole('dialog', { name: 'Help improve Gobbit?' });
+    const welcome = guest.getByRole('dialog', { name: /^Welcome to/ });
+    await expect(wall).toBeVisible();
+    await wall.getByRole('button', { name: 'No thanks' }).click();
+    await expect(welcome).toContainText(`${inviterName} invited you`);
+
+    await guest.goto(await waitForCallbackLink(stack.mailboxUrl, cancelled));
+    await expect(
+      guest.getByRole('heading', { name: 'That invite is no longer valid' }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
+  }
 });

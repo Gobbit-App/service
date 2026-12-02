@@ -1,7 +1,9 @@
 import { can, MEMBER_NAME } from '@gobbit/shared';
 import type { InviteCreate, Member, MemberRole, Membership } from '@gobbit/shared';
 import type { Language } from '@gobbit/shared/i18n';
-import type { DeckRow, MembershipRow } from '@gobbit/db';
+import type { DbTx, DeckRow, MembershipRow } from '@gobbit/db';
+import type { DeckInvitesRepo } from '../repositories/deck-invites.repo';
+import type { DeckInviteDecisions } from './deck-invites.events';
 import type { Env } from '../env';
 import type { Mailer } from '../mail/mailer';
 import { inviteEmail } from '../mail/templates';
@@ -22,7 +24,6 @@ import {
 } from '../errors/http-errors';
 import { rateKeys } from '../lib/rate-window';
 import type { RateLimitService } from './rate-limit.service';
-import type { UsersService } from './users.service';
 import type { DecisionLogger } from '../lib/decision-event';
 import type { LogHash } from '../lib/log-hash';
 import type { MemberSummaries } from './member-summaries';
@@ -53,7 +54,7 @@ export function toMembershipDto(m: MembershipRow, user: MemberUser): Membership 
   };
 }
 
-export type MembershipsEnv = Pick<Env, 'API_URL' | 'INVITE_TTL_DAYS'>;
+export type MembershipsEnv = Pick<Env, 'API_URL' | 'INVITE_TTL_DAYS' | 'MEMBER_INVITE_TTL_DAYS'>;
 
 export function createMembershipsService(deps: {
   env: MembershipsEnv;
@@ -63,14 +64,16 @@ export function createMembershipsService(deps: {
   memberships: MembershipsRepo;
   magicLinks: MagicLinksRepo;
   users: UsersRepo;
-  usersService: UsersService;
+  deckInvites: DeckInvitesRepo;
+  inviteDecisions: DecisionLogger<DeckInviteDecisions>;
+  transaction: <T>(fn: (tx: DbTx) => Promise<T>) => Promise<T>;
   summaries: Pick<MemberSummaries, 'summaries'>;
   logHash: LogHash;
   decisions: DecisionLogger<ProfileDecisions>;
   rateLimits: Pick<RateLimitService, 'check'>;
   lookupRatePerHour: number;
 }) {
-  const { env, now, mailer, decks, memberships, magicLinks, users, usersService } = deps;
+  const { env, now, mailer, decks, memberships, magicLinks, users } = deps;
 
   /** Profile fields of a member list, from the shared summary builder (no email, initials via initialsFor). */
   async function profileOf(ids: string[]) {
@@ -86,32 +89,32 @@ export function createMembershipsService(deps: {
     };
   }
 
-  /** D37: a fresh single-use link bound to the membership, landing on the deck. */
+  /** D37: a fresh single-use link bound to the membership or address invite, landing on the deck. */
   async function sendInvite(
     inviter: CurrentUser,
     deck: DeckRow,
-    membership: MembershipRow,
-    invitee: MemberUser,
+    to: { email: string; role: MemberRole; expiresAt: Date; ttlDays: number },
+    bound: { membershipId: string } | { deckInviteId: string },
   ): Promise<void> {
     const token = generateToken();
     await magicLinks.create({
-      email: invitee.email,
+      email: to.email,
       tokenHash: hashToken(token),
       purpose: 'invite',
-      membershipId: membership.id,
+      ...bound,
       next: `/d/${deck.slug}`,
-      expiresAt: new Date(now().getTime() + env.INVITE_TTL_DAYS * DAY_MS),
+      expiresAt: to.expiresAt,
     });
 
     const link = `${env.API_URL}/auth/callback?token=${encodeURIComponent(token)}`;
     await mailer.send({
-      to: invitee.email,
+      to: to.email,
       ...inviteEmail({
         link,
         deckName: deck.name,
         inviterName: inviter.displayName,
-        role: membership.role,
-        ttlDays: env.INVITE_TTL_DAYS,
+        role: to.role,
+        ttlDays: to.ttlDays,
         language: deck.language as Language,
       }),
     });
@@ -125,6 +128,8 @@ export function createMembershipsService(deps: {
 
       const owners = await users.listByAccount(deck.ownerAccountId);
       const rows = await memberships.listByDeck(deck.id);
+      const invites = await deps.deckInvites.listForDeck(deck.id);
+      const at = now();
 
       const profile = await profileOf([...owners.map((o) => o.id), ...rows.map((r) => r.user.id)]);
 
@@ -134,6 +139,7 @@ export function createMembershipsService(deps: {
           .filter((r) => r.membership.acceptedAt)
           .map((r) => [r.user.id, r.user.displayName] as const),
       ]);
+      const canManage = can(viewerRole, 'member.invite');
 
       return [
         ...owners.map((o) => ({
@@ -143,8 +149,10 @@ export function createMembershipsService(deps: {
           role: 'owner' as const,
           invitedAt: null,
           invitedBy: null,
+          inviteId: null,
           acceptedAt: null,
           implicit: true,
+          expired: false,
         })),
         ...rows.map(({ membership, user: u }) => {
           // D462: a pending typed-address row is anonymous to everyone.
@@ -152,6 +160,7 @@ export function createMembershipsService(deps: {
           const p = profile(u.id);
           return {
             userId: u.id,
+            inviteId: null,
             displayName: anon ? MEMBER_NAME : u.displayName,
             ...p,
             ...(anon ? { username: null, initials: '', photo: null } : {}),
@@ -166,8 +175,25 @@ export function createMembershipsService(deps: {
                 : null,
             acceptedAt: membership.acceptedAt?.toISOString() ?? null,
             implicit: false,
+            expired: !membership.acceptedAt && !!membership.expiresAt && membership.expiresAt <= at,
           };
         }),
+        // D461/D462: nothing derived from the address goes to anyone but the inviter.
+        ...invites.map((i) => ({
+          userId: null,
+          inviteId: i.id,
+          email: i.invitedByEmail && i.invitedBy === user.id ? i.email : null,
+          displayName: MEMBER_NAME,
+          username: null,
+          initials: '',
+          photo: null,
+          role: i.role,
+          invitedAt: i.invitedAt.toISOString(),
+          invitedBy: canManage ? (shownNames.get(i.invitedBy ?? '') ?? MEMBER_NAME) : null,
+          acceptedAt: null,
+          implicit: false,
+          expired: i.expiresAt <= at,
+        })),
       ];
     },
 
@@ -226,12 +252,19 @@ export function createMembershipsService(deps: {
         role: updated.role,
         invitedAt: updated.invitedAt.toISOString(),
         invitedBy: null,
+        inviteId: null,
         acceptedAt: updated.acceptedAt?.toISOString() ?? null,
         implicit: false,
+        expired: false,
       };
     },
 
-    async remove(user: CurrentUser, idOrSlug: string, userId: string): Promise<void> {
+    async remove(
+      user: CurrentUser,
+      idOrSlug: string,
+      userId: string,
+      ctx: { requestId: string },
+    ): Promise<void> {
       const deck = await resolveDeck(decks, idOrSlug, user);
       await authorize(user, deck, 'member.remove', memberships);
 
@@ -248,28 +281,85 @@ export function createMembershipsService(deps: {
         throw notFound('Member not found');
       }
       await memberships.softDelete(membership.id, now());
+      if (!membership.acceptedAt) {
+        deps.inviteDecisions.record('deck_invite.cancel', {
+          outcome: 'cancelled',
+          requestId: ctx.requestId,
+          deckId: deck.id,
+          membershipId: membership.id,
+          actorId: user.id,
+        });
+      }
+    },
+
+    /** Owners cancel an address invite; every miss is the same 404. */
+    async cancelInvite(
+      user: CurrentUser,
+      idOrSlug: string,
+      inviteId: string,
+      ctx: { requestId: string },
+    ): Promise<void> {
+      const deck = await resolveDeck(decks, idOrSlug, user);
+      await authorize(user, deck, 'member.remove', memberships);
+
+      const at = now();
+      const cancelled = await deps.transaction((tx) =>
+        deps.deckInvites.cancel(tx, { deckId: deck.id, inviteId, actorId: user.id, now: at }),
+      );
+      if (!cancelled) {
+        throw notFound('Invite not found');
+      }
+      await magicLinks.expireUnusedForDeckInvite(inviteId, at);
+      deps.inviteDecisions.record('deck_invite.cancel', {
+        outcome: 'cancelled',
+        requestId: ctx.requestId,
+        deckId: deck.id,
+        inviteId,
+        actorId: user.id,
+      });
     },
 
     /**
-     * D37: creates the user when needed (D241: `deck_invite`, registered by the inviter; the
-     * gate never refuses an invite). Resending to a pending member replaces the earlier
-     * invite: the new role applies and every older invite link stops working.
+     * D503/D509: an address with no account gets a deck invite (no user is created); an existing
+     * account or username gets a pending membership. Resending replaces the earlier invite: the
+     * new role applies and every older invite link stops working (D37).
      */
     async invite(
       user: CurrentUser,
       idOrSlug: string,
       input: InviteCreate,
       ctx: { requestId: string },
-    ): Promise<{ membership: Membership; created: boolean }> {
+    ): Promise<{ member: Member; created: boolean }> {
       const deck = await resolveDeck(decks, idOrSlug, user);
       await authorize(user, deck, 'member.invite', memberships);
+
+      const byUsername = 'username' in input;
+      let email = byUsername ? undefined : input.email.toLowerCase();
+      const record = (
+        outcome: 'sent' | 'resent' | 'refused',
+        reason: DeckInviteDecisions['deck_invite.send']['reason'],
+        extra: Record<string, string | boolean | null | undefined> = {},
+      ) =>
+        deps.inviteDecisions.record('deck_invite.send', {
+          outcome,
+          reason,
+          requestId: ctx.requestId,
+          deckId: deck.id,
+          actorId: user.id,
+          role: input.role,
+          ...(email ? { emailHash: deps.logHash('email', email) } : {}),
+          ...extra,
+        });
+      const refuse = (reason: 'already_member' | 'own_address' | 'personal_deck') =>
+        record('refused', reason);
+
       // Phase 3B: the personal deck is never shared (D33: owner-only, no memberships).
       if (deck.isDefault) {
+        refuse('personal_deck');
         throw conflict("The personal deck can't be shared", PERSONAL_DECK_PROBLEM);
       }
 
-      let email: string;
-      const byUsername = 'username' in input;
+      let invitee: Awaited<ReturnType<typeof users.findByEmail>>;
       if ('username' in input) {
         // Same budget as /members/lookup, so inviting cannot enumerate usernames past it.
         const gate = await deps.rateLimits.check(
@@ -300,52 +390,131 @@ export function createMembershipsService(deps: {
           throw notFound('Member not found');
         }
         email = found.email;
+        invitee = await users.findByEmail(email);
       } else {
-        email = input.email;
+        invitee = await users.findByEmail(email!);
       }
-      const { user: invitee } = await usersService.register(email, 'deck_invite', {
-        requestId: ctx.requestId,
-        actorId: user.id,
-      });
-      if (invitee.id === user.id) {
+      const to = email!;
+
+      if (invitee?.id === user.id) {
+        refuse('own_address');
         throw badRequest('You cannot invite yourself');
       }
-      if (invitee.accountId === deck.ownerAccountId) {
+      if (invitee && invitee.accountId === deck.ownerAccountId) {
+        refuse('already_member');
         throw badRequest('Users of the deck owner account are already owners');
       }
 
+      const at = now();
+      const base = { invitedBy: user.id, invitedByEmail: !byUsername, now: at };
+      const shownBy = user.displayName;
+
+      const addressExpiresAt = new Date(at.getTime() + env.INVITE_TTL_DAYS * DAY_MS);
+      // The address lock orders this against a registration of the same address (D505).
+      const opened = invitee
+        ? null
+        : await deps.transaction(async (tx) => {
+            await users.lockAddress(tx, to);
+            if (await users.findByEmail(to)) return null;
+            return deps.deckInvites.upsert(tx, {
+              deckId: deck.id,
+              email: to,
+              role: input.role,
+              invitedBy: user.id,
+              invitedByEmail: true,
+              expiresAt: addressExpiresAt,
+            });
+          });
+      invitee ??= await users.findByEmail(to);
+
+      if (opened) {
+        const { invite, wasExpired } = opened;
+        await magicLinks.expireUnusedForDeckInvite(invite.id, at);
+        await sendInvite(
+          user,
+          deck,
+          {
+            email: to,
+            role: invite.role,
+            expiresAt: invite.expiresAt,
+            ttlDays: env.INVITE_TTL_DAYS,
+          },
+          { deckInviteId: invite.id },
+        );
+        record(wasExpired ? 'resent' : 'sent', 'address', { inviteId: invite.id, wasExpired });
+        return {
+          created: true,
+          member: {
+            userId: null,
+            inviteId: invite.id,
+            email: to,
+            displayName: MEMBER_NAME,
+            username: null,
+            initials: '',
+            photo: null,
+            role: invite.role,
+            invitedAt: invite.invitedAt.toISOString(),
+            invitedBy: shownBy,
+            acceptedAt: null,
+            implicit: false,
+            expired: false,
+          },
+        };
+      }
+
+      if (!invitee) throw notFound('Member not found');
       const existing = await memberships.findActive(deck.id, invitee.id);
       if (existing?.acceptedAt) {
+        refuse('already_member');
         throw conflict('This user is already a member of the deck', '/problems/already-member');
       }
 
+      const expiresAt = new Date(at.getTime() + env.MEMBER_INVITE_TTL_DAYS * DAY_MS);
       let membership;
       if (existing) {
-        await magicLinks.expireUnusedForMembership(existing.id, now());
+        await magicLinks.expireUnusedForMembership(existing.id, at);
         membership = await memberships.reinvite(existing.id, {
           role: input.role,
-          invitedBy: user.id,
-          invitedByEmail: !byUsername,
-          now: now(),
+          ...base,
+          expiresAt,
         });
       } else {
         membership = await memberships.create({
           deckId: deck.id,
           userId: invitee.id,
           role: input.role,
-          invitedBy: user.id,
-          invitedByEmail: !byUsername,
-          now: now(),
+          ...base,
+          expiresAt,
         });
       }
 
-      await sendInvite(user, deck, membership, invitee);
-      // Spec 5.3/7.6: a username invite never echoes the address; D462: a typed one never the name.
-      const dto = toMembershipDto(
-        membership,
-        byUsername ? invitee : { ...invitee, displayName: MEMBER_NAME },
+      await sendInvite(
+        user,
+        deck,
+        { email: to, role: membership.role, expiresAt, ttlDays: env.MEMBER_INVITE_TTL_DAYS },
+        { membershipId: membership.id },
       );
-      return { membership: byUsername ? { ...dto, email: null } : dto, created: !existing };
+      const wasExpired = !!existing?.expiresAt && existing.expiresAt <= at;
+      record(existing ? 'resent' : 'sent', 'account', { membershipId: membership.id, wasExpired });
+
+      // D462: a typed address never shows the name; a username invite never echoes the address.
+      const p = (await profileOf([invitee.id]))(invitee.id);
+      return {
+        created: !existing,
+        member: {
+          userId: invitee.id,
+          inviteId: null,
+          ...p,
+          ...(byUsername ? {} : { username: null, initials: '', photo: null, email: to }),
+          displayName: byUsername ? invitee.displayName : MEMBER_NAME,
+          role: membership.role,
+          invitedAt: membership.invitedAt.toISOString(),
+          invitedBy: shownBy,
+          acceptedAt: null,
+          implicit: false,
+          expired: false,
+        },
+      };
     },
   };
 }

@@ -51,6 +51,33 @@ A deck owner makes a link (`POST /decks/{id}/invite-links { name, role }`, never
 - The invite-link forms and rows reuse the invite/member-row classes, so there is no new CSS; Revoke asks first, like removing a member.
 - The invite name field uses the literal 60 (`INVITE_LINK_NAME_MAX`) because `@gobbit/shared` has no limits subpath export.
 
+### Address invites (055, ADR-088)
+
+A mail invite to an address with no account writes a `deck_invites` row (no user). An invite to an existing account stays a pending membership with `memberships.expires_at`. Contract: `specs/055-one-registration-flow/contracts/deck-invites.md`.
+
+- **TTLs** (D508): address invites live `INVITE_TTL_DAYS` (7), invites to accounts `MEMBER_INVITE_TTL_DAYS` (30); a converted invite keeps its expiry (D507). Expiry is derived and refused when met, no sweep (D516).
+- **Doors and the address lock** (D505): every door that can register (invite callback, sign-in callback, link invite, waitlist) takes the per-address lock before any invite or entry row; `register()` takes it again, re-entrant. The invite callback locks, checks (cancelled, expired, deck deleted, inviter gone, D531), finds or registers the user (`deck_invite`), converts (D504) and accepts, in one transaction.
+- **Conversion** (D504, D533): `register()` makes the address's open invites pending memberships and re-points their unused links to the membership; the callback reads `membership_id` before `deck_invite_id`.
+- **Sign-in link** (D512): an unknown address with a waiting invite gets a sign-in link in any mode (`auth.magic_link` `via = deck_invite`); the callback registers it through the newest invite, accepts nothing and lands on the personal deck.
+- **Inviter** (D531): refused `inviter_gone` once the inviter is deleted or no longer an owner.
+- **Runbook** (D516), invites that expired unopened in the last 7 days:
+
+```sql
+select count(*) from deck_invites
+where converted_at is null and cancelled_at is null
+  and expires_at between now() - interval '7 days' and now();
+```
+
+Invites renewed after they expired leave this count; add the `deck_invite.send` events with `outcome = resent` and `wasExpired: true` from the logs.
+- **Decision events**: `deck_invite.send`, `deck_invite.cancel`, `deck_invite.open`, `deck_invite.convert`; `auth.magic_link` with `via`. Alerts: `infra/README.md` § Registration.
+
+#### Deviations
+
+- Migrations are `0033_deck_invites` and `0034_link_invite_reason` (`0032_deck_language` already existed); PR 2's is `0035`.
+- The invite callback redirects with `303`, not `302`.
+- `consume()` takes the address lock before locking the link row (D505 order); the contract listed the link first.
+- See `specs/055-one-registration-flow/implementation-notes.md` for the rest.
+
 ### Platform admins (D234)
 
 - **Who**: `PLATFORM_ADMINS`, a comma-separated email list (trimmed, lower-cased, empty by default). No column, no UI to grant it; a compromised session can't widen it. `admin.config` records the count (never the emails) at start-up, at `warn` when production has none.

@@ -10,6 +10,10 @@ here in the same PR. Mark entries that stop a deploy from starting without actio
 
 ## Unreleased
 
+### 2026-12-02 — One registration flow (055)
+
+- New optional `MEMBER_INVITE_TTL_DAYS` (default `30`): how long a deck member invite stays valid. Not a deploy blocker; no action required. Pending invites already sent now show "expires in 30 days".
+
 ### 2026-11-24 — Invite by link (052, D475)
 
 - New optional `INVITE_LINKS_WAITING_MAX` (default `10`): most waiting invite links per deck. Not a deploy blocker; no action required.
