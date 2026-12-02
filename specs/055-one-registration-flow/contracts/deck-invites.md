@@ -40,7 +40,7 @@ Schemas live in `@gobbit/shared` (`schemas/membership.ts`). Errors are `applicat
 
 | Link | Outcome |
 |------|---------|
-| `invite` + `deck_invite_id`, invite waiting | register if needed (`deck_invite`, actor = inviter), accept the membership the invite became, session, 302 `/d/{slug}` |
+| `invite` + `deck_invite_id`, invite waiting | register if needed (`deck_invite`, actor = inviter), accept the membership the invite became, session, 303 `/d/{slug}` |
 | `invite` + `deck_invite_id`, still open, account already exists (a registration raced the invite) | convert for the address (D504), then accept as below |
 | `invite` + `membership_id`, membership removed or deck deleted | failure page, reason `invite_gone` |
 | `invite` + `membership_id` or `deck_invite_id`, inviter deleted or no longer an owner of the deck (D531) | failure page, reason `invite_gone` (event reason `inviter_gone`), nothing created |

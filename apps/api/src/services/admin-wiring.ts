@@ -8,6 +8,7 @@ import { createWaitlistRepo } from '../repositories/waitlist.repo';
 import { createMagicLinksRepo } from '../repositories/magic-links.repo';
 import { createUsersRepo } from '../repositories/users.repo';
 import { createDecksRepo } from '../repositories/decks.repo';
+import { createDeckInvitesRepo } from '../repositories/deck-invites.repo';
 import { createUsersService } from './users.service';
 import { createWaitlistAdminService, type WaitlistAdminTxRepos } from './waitlist-admin.service';
 import {
@@ -18,7 +19,10 @@ import {
 } from './waitlist-admin.events';
 
 /** What the users service needs besides its repos (D222, D241). */
-export type RegistrationDeps = Omit<Parameters<typeof createUsersService>[0], 'users' | 'decks'>;
+export type RegistrationDeps = Omit<
+  Parameters<typeof createUsersService>[0],
+  'users' | 'decks' | 'deckInvites'
+>;
 
 export function adminTxRepos(tx: DbTx, registration: RegistrationDeps): WaitlistAdminTxRepos {
   return {
@@ -27,6 +31,7 @@ export function adminTxRepos(tx: DbTx, registration: RegistrationDeps): Waitlist
     usersService: createUsersService({
       users: createUsersRepo(tx),
       decks: createDecksRepo(tx),
+      deckInvites: createDeckInvitesRepo(tx),
       ...registration,
     }),
   };

@@ -1,11 +1,12 @@
 /** Possible auth error reasons. */
 export type AuthErrorReason =
-  'invalid' | 'used' | 'expired' | 'onboarding' | 'closed' | 'invite_gone' | 'unknown';
+  'invalid' | 'used' | 'expired' | 'replaced' | 'onboarding' | 'closed' | 'invite_gone' | 'unknown';
 
 const KNOWN_REASONS: readonly AuthErrorReason[] = [
   'invalid',
   'used',
   'expired',
+  'replaced',
   'onboarding',
   'closed',
   'invite_gone',
@@ -36,6 +37,11 @@ export function authErrorCopy(reason: AuthErrorReason): { title: string; body: s
       return {
         title: 'That link has expired',
         body: 'Sign-in links last 15 minutes. Request a new one below.',
+      };
+    case 'replaced':
+      return {
+        title: 'A newer invite was sent',
+        body: 'This link was replaced by a newer invite. Open the latest email, or request a new sign-in link below.',
       };
     case 'onboarding':
       return {

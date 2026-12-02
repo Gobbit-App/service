@@ -114,11 +114,12 @@ describe('registration gate in waitlist mode (D222, D241)', () => {
     });
     expect(invite.status).toBe(201);
 
+    expect(await h.user(invitee)).toBeUndefined();
+    expect((await h.callback(tokenFromMail(ctx.mailer))).status).toBe(303);
     expect(await h.user(invitee)).toMatchObject({
       registered_via: 'deck_invite',
       registered_by: owner!.id,
     });
-    expect((await h.callback(tokenFromMail(ctx.mailer))).status).toBe(303);
 
     ctx.mailer.clear();
     await h.requestLink(invitee);
@@ -179,6 +180,129 @@ describe('registration gate in open mode (D222)', () => {
   });
 });
 
+/** 055 FR-007, FR-010, D512: a waiting deck invite is a door in waitlist mode. */
+describe('sign-in through a waiting deck invite (055, D512)', () => {
+  const capture = captureLogger();
+  const ctx = setupApiTest({ env: { CLIENT_IP_HEADER: IP_HEADER }, logger: capture.logger });
+  const h = harness(ctx);
+
+  beforeEach(() => {
+    ctx.mailer.clear();
+    capture.lines.length = 0;
+  });
+
+  async function invite(
+    email: string,
+    o: {
+      inviter?: { id: string; accountId: string };
+      deckId?: string;
+      invitedAt?: Date;
+      expiresAt?: Date;
+      cancelled?: boolean;
+      deckDeleted?: boolean;
+    } = {},
+  ) {
+    const inviter = o.inviter ?? ctx.world.owner;
+    const deckId = o.deckId ?? (await createDeck(ctx.t.db, inviter)).id;
+    if (o.deckDeleted)
+      await ctx.t.pool.query('UPDATE decks SET deleted_at = now() WHERE id = $1', [deckId]);
+    const now = ctx.clock.now();
+    const { rows } = await ctx.t.pool.query(
+      `INSERT INTO deck_invites (deck_id, email, role, invited_by, invited_at, expires_at, cancelled_at)
+       VALUES ($1, $2, 'reader', $3, $4, $5, $6) RETURNING id`,
+      [
+        deckId,
+        email,
+        inviter.id,
+        o.invitedAt ?? now,
+        o.expiresAt ?? new Date(now.getTime() + 24 * HOUR_MS),
+        o.cancelled ? now : null,
+      ],
+    );
+    return { id: rows[0].id as string, deckId };
+  }
+
+  it('sends a sign-in link, identical to the waitlist answer, and registers on opening', async () => {
+    const email = nextEmail();
+    const other = await createAccountUser(ctx.t.db, { email: nextEmail() });
+    await createDeck(ctx.t.db, other);
+    const older = await invite(email, {
+      invitedAt: new Date(ctx.clock.now().getTime() - HOUR_MS),
+    });
+    const newer = await invite(email, { inviter: other, invitedAt: ctx.clock.now() });
+
+    const waitlisted = await h.requestLink(nextEmail());
+    ctx.mailer.clear();
+    const res = await h.requestLink(email);
+    expect(res.status).toBe(waitlisted.status);
+    expect(await json(res)).toEqual(await json(waitlisted));
+    expect(await h.links(email)).toHaveLength(1);
+    const { rows: entries } = await ctx.t.pool.query(
+      'SELECT 1 FROM waitlist_entries WHERE email = $1',
+      [email],
+    );
+    expect(entries).toHaveLength(0);
+
+    expect((await h.callback(tokenFromMail(ctx.mailer))).status).toBe(303);
+
+    expect(await h.user(email)).toMatchObject({
+      registered_via: 'deck_invite',
+      registered_by: other.id,
+    });
+    const { rows: personal } = await ctx.t.pool.query(
+      `SELECT d.slug FROM decks d JOIN users u ON u.account_id = d.owner_account_id
+       WHERE u.email = $1 AND d.is_default`,
+      [email],
+    );
+    expect(personal).toHaveLength(1);
+    const { rows: ms } = await ctx.t.pool.query(
+      `SELECT m.deck_id, m.accepted_at FROM memberships m JOIN users u ON u.id = m.user_id
+       WHERE u.email = $1 AND m.deck_id = ANY($2)`,
+      [email, [older.deckId, newer.deckId]],
+    );
+    expect(ms).toHaveLength(2);
+    expect(ms.every((m) => m.accepted_at === null)).toBe(true);
+  });
+
+  const refused: [string, (email: string) => Promise<unknown>][] = [
+    ['expired', (e) => invite(e, { expiresAt: new Date(ctx.clock.now().getTime() - HOUR_MS) })],
+    ['cancelled', (e) => invite(e, { cancelled: true })],
+    ['on a deleted deck', (e) => invite(e, { deckDeleted: true })],
+    [
+      'from an inviter who is not an owner',
+      async (e) => {
+        const stranger = await createAccountUser(ctx.t.db, { email: nextEmail() });
+        const deck = await createDeck(ctx.t.db, ctx.world.owner);
+        return invite(e, { inviter: stranger, deckId: deck.id });
+      },
+    ],
+  ];
+  it.each(refused)('an invite that is %s gets the waitlist and no user', async (_n, plant) => {
+    const email = nextEmail();
+    await plant(email);
+
+    expect((await h.requestLink(email)).status).toBeLessThan(300);
+
+    expect(await h.links(email)).toHaveLength(0);
+    expect(await h.user(email)).toBeUndefined();
+    const { rows } = await ctx.t.pool.query(
+      'SELECT source FROM waitlist_entries WHERE email = $1',
+      [email],
+    );
+    expect(rows).toEqual([{ source: 'sign_in' }]);
+  });
+
+  it('registers without waitlist approval (FR-010)', async () => {
+    const email = nextEmail();
+    await invite(email);
+    await h.requestLink(email);
+    expect((await h.callback(tokenFromMail(ctx.mailer))).status).toBe(303);
+    expect((await h.user(email))?.registered_via).toBe('deck_invite');
+    await capture.flush();
+    expectDecision(capture.lines, 'users.register', { outcome: 'created' });
+  });
+});
+
 /** 052 D477 / FR-018: registering outside the waitlist flow takes the address off the list. */
 describe('waitlist tidy on registration (052, D477)', () => {
   const ADMIN = 'gate-admin@example.test';
@@ -216,6 +340,8 @@ describe('waitlist tidy on registration (052, D477)', () => {
       body: JSON.stringify({ email, role: 'reader' }),
     });
     expect(res.status).toBe(201);
+    expect(await entry(id)).toEqual({ status: 'confirmed', removed_by: null });
+    expect((await h.callback(tokenFromMail(ctx.mailer))).status).toBe(303);
     expect(await entry(id)).toEqual({ status: 'removed', removed_by: null });
     expect(await events(id)).toEqual([{ action: 'removed', actor_id: null }]);
   });
@@ -240,7 +366,7 @@ describe('waitlist tidy on registration (052, D477)', () => {
     expect(sent.status).toBe(200);
     expect((await h.callback(tokenFromMail(ctx.mailer))).status).toBe(303);
 
-    expect((await h.user(email))?.registered_via).toBe('deck_invite');
+    expect((await h.user(email))?.registered_via).toBe('link_invite');
     expect(await entry(id)).toEqual({ status: 'removed', removed_by: null });
     expect(await events(id)).toEqual([{ action: 'removed', actor_id: null }]);
   });
@@ -248,17 +374,19 @@ describe('waitlist tidy on registration (052, D477)', () => {
   it('a failing removed event rolls back the user and the removal together', async () => {
     const email = nextEmail();
     const id = await waiting(email);
+    const sent = await ctx.app.request('/decks/family/invites', {
+      method: 'POST',
+      headers: ctx.as(),
+      body: JSON.stringify({ email, role: 'reader' }),
+    });
+    expect(sent.status).toBe(201);
     await ctx.t.pool.query(`
       CREATE FUNCTION fail_removed_event() RETURNS trigger LANGUAGE plpgsql AS
       $$ BEGIN RAISE EXCEPTION 'removed event refused'; END $$;
       CREATE TRIGGER fail_removed_event BEFORE INSERT ON waitlist_events
       FOR EACH ROW EXECUTE FUNCTION fail_removed_event()`);
     try {
-      const res = await ctx.app.request('/decks/family/invites', {
-        method: 'POST',
-        headers: ctx.as(),
-        body: JSON.stringify({ email, role: 'reader' }),
-      });
+      const res = await h.callback(tokenFromMail(ctx.mailer));
       expect(res.status).toBeGreaterThanOrEqual(500);
     } finally {
       await ctx.t.pool.query(

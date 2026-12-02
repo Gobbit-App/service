@@ -148,6 +148,8 @@ describe('migrations: 0022_events down (042, T008)', () => {
     await runMigrations(ctx.pool);
     // 0026 (card cover) and 0025 (media cards) have nothing to refuse on an empty database; 0024 (body limit, D384) and
     // 0023 (events ingestion, T093) only change CHECKs.
+    expect(await rollbackLatest(ctx.pool)).toBe('0034_link_invite_reason');
+    expect(await rollbackLatest(ctx.pool)).toBe('0033_deck_invites');
     expect(await rollbackLatest(ctx.pool)).toBe('0032_deck_language');
     expect(await rollbackLatest(ctx.pool)).toBe('0031_membership_welcome');
     expect(await rollbackLatest(ctx.pool)).toBe('0030_deck_invite_links');
@@ -204,6 +206,8 @@ describe('migrations: 0024_card_body_2000 down (D384)', () => {
     await insertBody('a'.repeat(2000));
     await expect(insertBody('a'.repeat(2001))).rejects.toThrow(/items_body_len_chk/);
 
+    expect(await rollbackLatest(ctx.pool)).toBe('0034_link_invite_reason');
+    expect(await rollbackLatest(ctx.pool)).toBe('0033_deck_invites');
     expect(await rollbackLatest(ctx.pool)).toBe('0032_deck_language');
     expect(await rollbackLatest(ctx.pool)).toBe('0031_membership_welcome');
     expect(await rollbackLatest(ctx.pool)).toBe('0030_deck_invite_links');
@@ -219,7 +223,7 @@ describe('migrations: 0024_card_body_2000 down (D384)', () => {
     await expect(insertBody('a'.repeat(601))).rejects.toThrow(/items_body_len_chk/);
 
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0032_deck_language');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0034_link_invite_reason');
   });
 });
 
@@ -238,6 +242,8 @@ describe('migrations: 0025_media_cards (045, D386, D398)', () => {
 
   it('reshapes photo cards into one-photo galleries without moving updated_at, and back', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0034_link_invite_reason');
+    expect(await rollbackLatest(ctx.pool)).toBe('0033_deck_invites');
     expect(await rollbackLatest(ctx.pool)).toBe('0032_deck_language');
     expect(await rollbackLatest(ctx.pool)).toBe('0031_membership_welcome');
     expect(await rollbackLatest(ctx.pool)).toBe('0030_deck_invite_links');
@@ -260,7 +266,7 @@ describe('migrations: 0025_media_cards (045, D386, D398)', () => {
     const id = inserted.rows[0].id as string;
 
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0032_deck_language');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0034_link_invite_reason');
     const up = await ctx.pool.query(
       `SELECT type::text, payload, updated_at, search_text FROM items WHERE id = $1`,
       [id],
@@ -277,6 +283,8 @@ describe('migrations: 0025_media_cards (045, D386, D398)', () => {
     const bare = await ctx.pool.query(`SELECT payload FROM items WHERE title = 'Bare'`);
     expect(bare.rows[0].payload).toEqual({ kind: 'image', images: [{ publicId: 'p2' }] });
 
+    expect(await rollbackLatest(ctx.pool)).toBe('0034_link_invite_reason');
+    expect(await rollbackLatest(ctx.pool)).toBe('0033_deck_invites');
     expect(await rollbackLatest(ctx.pool)).toBe('0032_deck_language');
     expect(await rollbackLatest(ctx.pool)).toBe('0031_membership_welcome');
     expect(await rollbackLatest(ctx.pool)).toBe('0030_deck_invite_links');
@@ -298,6 +306,8 @@ describe('migrations: 0025_media_cards (045, D386, D398)', () => {
 
   it('refuses to roll back while a PDF card, a gallery or a video asset exists', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0034_link_invite_reason');
+    expect(await rollbackLatest(ctx.pool)).toBe('0033_deck_invites');
     expect(await rollbackLatest(ctx.pool)).toBe('0032_deck_language');
     expect(await rollbackLatest(ctx.pool)).toBe('0031_membership_welcome');
     expect(await rollbackLatest(ctx.pool)).toBe('0030_deck_invite_links');
@@ -337,6 +347,8 @@ describe('migrations: 0026_card_cover (044, D406)', () => {
 
   it('drops the cover column and check on rollback and restores them', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0034_link_invite_reason');
+    expect(await rollbackLatest(ctx.pool)).toBe('0033_deck_invites');
     expect(await rollbackLatest(ctx.pool)).toBe('0032_deck_language');
     expect(await rollbackLatest(ctx.pool)).toBe('0031_membership_welcome');
     expect(await rollbackLatest(ctx.pool)).toBe('0030_deck_invite_links');
@@ -372,6 +384,8 @@ describe('migrations: 0027_member_profile (046, D417)', () => {
       [user.rows[0].id],
     );
 
+    expect(await rollbackLatest(ctx.pool)).toBe('0034_link_invite_reason');
+    expect(await rollbackLatest(ctx.pool)).toBe('0033_deck_invites');
     expect(await rollbackLatest(ctx.pool)).toBe('0032_deck_language');
     expect(await rollbackLatest(ctx.pool)).toBe('0031_membership_welcome');
     expect(await rollbackLatest(ctx.pool)).toBe('0030_deck_invite_links');
@@ -385,7 +399,7 @@ describe('migrations: 0027_member_profile (046, D417)', () => {
     expect(gone.rowCount).toBe(0);
 
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0032_deck_language');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0034_link_invite_reason');
     const back = await ctx.pool.query(
       `SELECT 1 FROM pg_constraint WHERE conname = 'assets_scope_chk'`,
     );
@@ -398,6 +412,8 @@ describe('migrations: 0028_smart_share (050)', () => {
 
   it('adds smart_share = false for existing users, drops on down, and re-applies', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0034_link_invite_reason');
+    expect(await rollbackLatest(ctx.pool)).toBe('0033_deck_invites');
     expect(await rollbackLatest(ctx.pool)).toBe('0032_deck_language');
     expect(await rollbackLatest(ctx.pool)).toBe('0031_membership_welcome');
     expect(await rollbackLatest(ctx.pool)).toBe('0030_deck_invite_links');
@@ -412,6 +428,8 @@ describe('migrations: 0028_smart_share (050)', () => {
     const up = await ctx.pool.query(`SELECT smart_share FROM users`);
     expect(up.rows).toEqual([{ smart_share: false }]);
 
+    expect(await rollbackLatest(ctx.pool)).toBe('0034_link_invite_reason');
+    expect(await rollbackLatest(ctx.pool)).toBe('0033_deck_invites');
     expect(await rollbackLatest(ctx.pool)).toBe('0032_deck_language');
     expect(await rollbackLatest(ctx.pool)).toBe('0031_membership_welcome');
     expect(await rollbackLatest(ctx.pool)).toBe('0030_deck_invite_links');
@@ -434,6 +452,8 @@ describe('migrations: 0031_membership_welcome (053, D478)', () => {
 
   it('backfills accepted rows, leaves pending null, and round-trips', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0034_link_invite_reason');
+    expect(await rollbackLatest(ctx.pool)).toBe('0033_deck_invites');
     expect(await rollbackLatest(ctx.pool)).toBe('0032_deck_language');
     expect(await rollbackLatest(ctx.pool)).toBe('0031_membership_welcome');
     const gone = await ctx.pool.query(
@@ -476,10 +496,12 @@ describe('migrations: 0031_membership_welcome (053, D478)', () => {
     expect(accepted.welcome_dismissed_at).toEqual(accepted.accepted_at);
     expect(byUser.get(u3.rows[0].id).welcome_dismissed_at).toBeNull();
 
+    expect(await rollbackLatest(ctx.pool)).toBe('0034_link_invite_reason');
+    expect(await rollbackLatest(ctx.pool)).toBe('0033_deck_invites');
     expect(await rollbackLatest(ctx.pool)).toBe('0032_deck_language');
     expect(await rollbackLatest(ctx.pool)).toBe('0031_membership_welcome');
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0032_deck_language');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0034_link_invite_reason');
   });
 });
 
@@ -488,6 +510,8 @@ describe('migrations: 0032_deck_language (054, D490)', () => {
 
   it('defaults existing decks to en, checks both rules, and round-trips', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0034_link_invite_reason');
+    expect(await rollbackLatest(ctx.pool)).toBe('0033_deck_invites');
     expect(await rollbackLatest(ctx.pool)).toBe('0032_deck_language');
     const account = await ctx.pool.query(`INSERT INTO accounts (name) VALUES ('T') RETURNING id`);
     const accountId = account.rows[0].id;
@@ -497,7 +521,7 @@ describe('migrations: 0032_deck_language (054, D490)', () => {
     );
 
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0032_deck_language');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0034_link_invite_reason');
     const up = await ctx.pool.query(`SELECT language FROM decks WHERE slug = 'lang-old'`);
     expect(up.rows).toEqual([{ language: 'en' }]);
 
@@ -512,12 +536,14 @@ describe('migrations: 0032_deck_language (054, D490)', () => {
       /decks_personal_language/,
     );
 
+    expect(await rollbackLatest(ctx.pool)).toBe('0034_link_invite_reason');
+    expect(await rollbackLatest(ctx.pool)).toBe('0033_deck_invites');
     expect(await rollbackLatest(ctx.pool)).toBe('0032_deck_language');
     const gone = await ctx.pool.query(
       `SELECT 1 FROM information_schema.columns WHERE table_name = 'decks' AND column_name = 'language'`,
     );
     expect(gone.rowCount).toBe(0);
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0032_deck_language');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0034_link_invite_reason');
   });
 });

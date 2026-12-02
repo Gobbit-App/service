@@ -24,6 +24,8 @@ const member = (displayName: string, overrides: Partial<Member> = {}): Member =>
   invitedBy: null,
   acceptedAt: '2026-01-02T00:00:00.000Z',
   implicit: false,
+  inviteId: null,
+  expired: false,
   ...overrides,
 });
 
