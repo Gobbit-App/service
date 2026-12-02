@@ -152,7 +152,13 @@ export function buildServices({
   // D180: rendered public pages; every write that changes public content purges its deck.
   const pageCache = createPageCache();
   const purgeDeck = (deckId: string) => pageCache.purgeDeck(deckId);
-  const publicDecks = createPublicDeckService({ decks, categories, items });
+  const publicDecks = createPublicDeckService({
+    decks,
+    categories,
+    items,
+    surveys: createSurveysRepo(db),
+    now,
+  });
   const share = buildShareService(db, env, shareWiring);
 
   // D239: keyed hashes for decision events (emailHash, ipHash).

@@ -171,6 +171,38 @@ describe('renderItem (D177)', () => {
     expect(out).toContain('Summer fair');
   });
 
+  it('survey: answers, open with absolute deadline, no form', () => {
+    const payload = { answers: ['Red', 'Blue <b>'], multi: false, allowOther: false };
+    const out = render(
+      item({
+        type: 'survey',
+        payload,
+        survey: { open: true, deadline: '2030-06-01T18:00:00Z', results: null },
+      }),
+    );
+    expect(out).toContain('<ul class="survey-answers"><li dir="auto">Red</li>');
+    expect(out).toContain('Blue &lt;b&gt;');
+    expect(out).toMatch(/Open · closes [^<]*2030[^<]*UTC/);
+    expect(out).toContain('Join the deck to take part');
+    expect(out).not.toContain('survey-bar');
+    expect(out).not.toMatch(/<(form|input|button)/);
+  });
+
+  it('survey: closed shows bars and counts only with results', () => {
+    const out = render(
+      item({
+        type: 'survey',
+        payload: { answers: ['Red', 'Blue'], multi: false, allowOther: false },
+        survey: { open: false, deadline: null, results: { counts: [3, 1], other: 0, total: 4 } },
+      }),
+    );
+    expect(out).toContain('Closed');
+    expect(out).toContain('3 · 75%');
+    expect(out).toContain('scaleX(0.25)');
+    expect(out).toContain('4 people answered');
+    expect(out).not.toMatch(/<(form|input|button)/);
+  });
+
   it('event without a link or location renders the when only', () => {
     const out = render(
       item({

@@ -1,5 +1,6 @@
 import type { CategoryRow, ItemRow } from '@gobbit/db';
 import type { LinkPayload, PublicItem } from '@gobbit/shared';
+import { surveyPublicPayload, type PublicSurveyState } from '@gobbit/shared/surveys';
 import { eventPublicPayload } from '@gobbit/shared/event-constants';
 import { mediaImagesOf, mediaKindOf } from '@gobbit/shared/media-constants';
 
@@ -10,6 +11,11 @@ export type PublicCategorySource = Pick<CategoryRow, 'slug' | 'name' | 'visibili
  * D365: an event's `notify` (times and audience) never leaves the deck.
  */
 function publicPayload(row: ItemRow): ItemRow['payload'] {
+  if (row.type === 'survey') {
+    return surveyPublicPayload(
+      row.payload as unknown as Parameters<typeof surveyPublicPayload>[0],
+    ) as unknown as ItemRow['payload'];
+  }
   if (row.type === 'media') return mediaPublicPayload(row.payload);
   if (row.type === 'event') {
     return eventPublicPayload(
@@ -54,7 +60,11 @@ export function mediaPublicPayload(payload: Record<string, unknown>): Record<str
  * D174: the public card is an allow-list, built field by field so a new `ItemRow` column never
  * reaches strangers by accident. Only the card's `public` categories are listed.
  */
-export function toPublicItem(row: ItemRow, categories: PublicCategorySource[]): PublicItem {
+export function toPublicItem(
+  row: ItemRow,
+  categories: PublicCategorySource[],
+  survey?: PublicSurveyState,
+): PublicItem {
   return {
     id: row.id,
     type: row.type,
@@ -69,5 +79,6 @@ export function toPublicItem(row: ItemRow, categories: PublicCategorySource[]): 
     categories: categories
       .filter((c) => c.visibility === 'public')
       .map((c) => ({ slug: c.slug, name: c.name })),
+    ...(survey ? { survey } : {}),
   };
 }

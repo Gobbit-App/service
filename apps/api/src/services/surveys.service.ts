@@ -227,7 +227,7 @@ export function createSurveysService(deps: {
           if (err instanceof HttpError && err.status === 409) log('already_answered');
           throw err;
         }
-        showToVisitors = p.showToVisitors;
+        showToVisitors = p.showToVisitors && row.publicSurveys;
       });
 
       log();

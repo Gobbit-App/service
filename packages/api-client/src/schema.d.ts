@@ -2555,6 +2555,7 @@ export interface paths {
                         autoPublishShares?: boolean;
                         /** @enum {string} */
                         language?: "en" | "he";
+                        surveysPublic?: boolean;
                     };
                 };
             };
@@ -12874,6 +12875,15 @@ export interface paths {
                                     slug: string;
                                     name: string;
                                 }[];
+                                survey?: {
+                                    open: boolean;
+                                    deadline: string | null;
+                                    results: {
+                                        counts: number[];
+                                        other: number;
+                                        total: number;
+                                    } | null;
+                                };
                             }[];
                             nextCursor: string | null;
                         };
@@ -13017,6 +13027,15 @@ export interface paths {
                                 slug: string;
                                 name: string;
                             }[];
+                            survey?: {
+                                open: boolean;
+                                deadline: string | null;
+                                results: {
+                                    counts: number[];
+                                    other: number;
+                                    total: number;
+                                } | null;
+                            };
                         };
                     };
                 };
@@ -13165,6 +13184,15 @@ export interface paths {
                                         slug: string;
                                         name: string;
                                     }[];
+                                    survey?: {
+                                        open: boolean;
+                                        deadline: string | null;
+                                        results: {
+                                            counts: number[];
+                                            other: number;
+                                            total: number;
+                                        } | null;
+                                    };
                                 };
                                 /** @enum {string} */
                                 why: "text" | "semantic" | "both";

@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../fixtures/identity';
+import { webUrl } from '../../lib/stack';
 
 /** 056 surveys (`@full`): closed results stay hidden until a maintainer shows them now. */
 
@@ -9,7 +10,7 @@ async function createSurvey(
   page: Page,
   slug: string,
   title: string,
-  opts: { closed?: boolean; named?: boolean } = { closed: true },
+  opts: { closed?: boolean; named?: boolean; visitors?: boolean } = { closed: true },
 ): Promise<void> {
   await page.goto(`/d/${slug}/new?type=survey`);
   await page.getByLabel('Title', { exact: true }).fill(title);
@@ -21,6 +22,7 @@ async function createSurvey(
     .fill(`${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}T18:00`);
   await page.getByRole('radio', { name: opts.closed ? /^Closed/ : /^Open/ }).check();
   if (opts.named) await page.getByLabel('Anonymous answers', { exact: true }).uncheck();
+  if (opts.visitors) await page.getByLabel('Show to visitors', { exact: true }).check();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page).toHaveURL(new RegExp(`/d/${slug}$`));
 }
@@ -111,4 +113,44 @@ test('an editor sees the Survey tile disabled, with its reason on the tile @full
   // `force`: Playwright never clicks an aria-disabled element; a tap must not pick it.
   await tile.click({ force: true });
   await expect(page).toHaveURL(/\?type=survey$/);
+});
+
+test('visitors see an opted-in survey on the public page, without a form @full', async ({
+  page,
+  api,
+  anon,
+  member,
+}) => {
+  test.setTimeout(60_000);
+  const slug = `smoke-${Math.random().toString(36).slice(2, 10)}`;
+  const created = await api.post('decks', {
+    data: { name: `Public ${slug}`, slug, kind: 'communal' },
+  });
+  expect(created.status(), 'create communal deck').toBe(201);
+  const deck = (await created.json()) as { id: string };
+  const { data: cats } = (await (await api.get(`decks/${deck.id}/categories`)).json()) as {
+    data: { id: string }[];
+  };
+  for (const { id } of cats) {
+    await api.patch(`decks/${slug}/categories/${id}`, { data: { visibility: 'public' } });
+  }
+  expect((await api.patch(`decks/${slug}`, { data: { isPublic: true } })).status()).toBe(200);
+
+  await page.goto(`/d/${slug}/settings`);
+  const patch = page.waitForResponse(
+    (res) => res.request().method() === 'PATCH' && res.url().endsWith(`/decks/${deck.id}`),
+  );
+  await page.getByRole('switch', { name: 'Show surveys to visitors' }).click();
+  expect((await patch).status(), 'deck PATCH').toBe(200);
+
+  const maintainer = await member(deck, 'maintainer');
+  const author = await maintainer.context.newPage();
+  const title = `Visitors ${slug}`;
+  await createSurvey(author, slug, title, { closed: false, visitors: true });
+
+  const res = await anon.get(webUrl(`/p/${slug}`), { maxRedirects: 0 });
+  expect(res.status()).toBe(200);
+  const html = await res.text();
+  expect(html).toContain(title);
+  expect(html).not.toContain('<form');
 });

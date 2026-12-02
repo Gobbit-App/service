@@ -430,7 +430,7 @@ setting off, appears nowhere.
 
 ### Tests for User Story 5
 
-- [ ] T059 [P] [US5] [int] apps/api/test/surveys-public.int.test.ts, part 2:
+- [X] T059 [P] [US5] [int] apps/api/test/surveys-public.int.test.ts, part 2:
   - **Deck flag** (FR-022, FR-023, FR-024, FR-025, SC-006):
     - `PATCH /decks/{id}` `surveysPublic` by a maintainer → 403;
     - on a shared deck → 422 `surveys-public-communal-only`;
@@ -441,25 +441,25 @@ setting off, appears nowhere.
     - turning the deck flag back on shows the same surveys.
   - **Public shape**: counts only once visible to every member; never Other texts, usernames or `mine`.
   - **Purge** (D525): a response to a visitor-visible survey calls `purgeDeck`.
-- [ ] T060 [P] [US5] [unit] `toPublicItem` survey shape in apps/api/src/services/public-dtos.test.ts and the `render-item` survey case in apps/api/src/public/render-item.test.ts: answers list, open or closed with the absolute deadline, bars only with results, "Join the deck to take part", and no form
-- [ ] T061 [P] [US5] [unit] `SurveysPublicSwitch` in apps/web/src/deck-admin/SurveysPublicSwitch.test.tsx: communal decks only, disabled for non-owners and offline
+- [X] T060 [P] [US5] [unit] `toPublicItem` survey shape in apps/api/src/services/public-dtos.test.ts and the `render-item` survey case in apps/api/src/public/render-item.test.ts: answers list, open or closed with the absolute deadline, bars only with results, "Join the deck to take part", and no form
+- [X] T061 [P] [US5] [unit] `SurveysPublicSwitch` in apps/web/src/deck-admin/SurveysPublicSwitch.test.tsx: communal decks only, disabled for non-owners and offline
 - [ ] T062 [US5] [e2e:full] Add to e2e/tests/full/surveys.spec.ts (visitor journey): the owner turns on the deck switch, a maintainer creates a survey with Show to visitors, and an anonymous context sees it on `/p/{slug}` with no form
 
 ### Implementation for User Story 5
 
-- [ ] T063 [US5] Deck flag API:
+- [X] T063 [US5] Deck flag API:
   - `surveysPublic` in `decks.service.update` (owner-only, as `autoPublishShares`; non-communal → 422 `surveys-public-communal-only`) in apps/api/src/services/decks.service.ts;
   - `surveysPublic` in `deckPatchSchema` (packages/shared/src/schemas/deck.ts);
   - a `deck.survey_visitors` decision event (`changed` from → to; `refused` with `not_owner` or `not_communal`) in apps/api/src/services/decks.events.ts.
-- [ ] T064 [US5] `PublicItem.survey` (counts only, `surveyResultsVisible` with `canManage = false`) and `surveyPublicPayload` in apps/api/src/services/public-dtos.ts and public-deck.service.ts. Then `pnpm api:openapi`
-- [ ] T065 [US5] In `respond`, call `purgeDeck(deckId)` after commit when the survey is visitor-visible (deck flag + survey flag + public deck), in apps/api/src/services/surveys.service.ts
-- [ ] T066 [US5] `SurveysPublicSwitch` in apps/web/src/deck-admin/SurveysPublicSwitch.tsx, mounted in DeckSection.tsx for communal decks:
+- [X] T064 [US5] `PublicItem.survey` (counts only, `surveyResultsVisible` with `canManage = false`) and `surveyPublicPayload` in apps/api/src/services/public-dtos.ts and public-deck.service.ts. Then `pnpm api:openapi`
+- [X] T065 [US5] In `respond`, call `purgeDeck(deckId)` after commit when the survey is visitor-visible (deck flag + survey flag + public deck), in apps/api/src/services/surveys.service.ts
+- [X] T066 [US5] `SurveysPublicSwitch` in apps/web/src/deck-admin/SurveysPublicSwitch.tsx, mounted in DeckSection.tsx for communal decks:
   - copies `AutoPublishSwitch`;
   - the help line is "Each survey still chooses whether visitors see it";
   - saves through `useUpdateDeck`.
 
   Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `AutoPublishSwitch`.
-- [ ] T067 [US5] Show the "Show to visitors" checkbox in `SurveyFields` only when `deck.surveysPublic` (set up in T032; check it reads the deck DTO field)
+- [X] T067 [US5] Show the "Show to visitors" checkbox in `SurveyFields` only when `deck.surveysPublic` (set up in T032; check it reads the deck DTO field)
 - [ ] T068 [US5] Full `survey` case in apps/api/src/public/render-item.ts, with styles in apps/api/src/public/styles.ts. It copies `renderEvent`: answers as a `ul`, the open or closed line with the absolute deadline, bars and numbers when results are present, and "Join the deck to take part". Screenshots of `/p/{slug}/i/{id}`: phone 412 px + desktop 1280 px, light + dark, compared with a public event page
 
 ---

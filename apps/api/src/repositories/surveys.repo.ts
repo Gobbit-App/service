@@ -1,5 +1,5 @@
 import { asc, eq, sql } from 'drizzle-orm';
-import { items, surveyResponses, users, type Db, type DbTx } from '@gobbit/db';
+import { decks, items, surveyResponses, users, type Db, type DbTx } from '@gobbit/db';
 import { conflict } from '../errors/http-errors';
 import { findPgError } from '../errors/pg-error-map';
 
@@ -102,6 +102,7 @@ export function createSurveysRepo(db: Db) {
           status: items.status,
           deletedAt: items.deletedAt,
           payload: items.payload,
+          publicSurveys: sql<boolean>`exists (select 1 from ${decks} d where d.id = ${items.deckId} and d.deleted_at is null and d.is_public and d.surveys_public and d.kind = 'communal')`,
           now: sql<Date>`now()`.mapWith((v) => new Date(v)),
         })
         .from(items)
