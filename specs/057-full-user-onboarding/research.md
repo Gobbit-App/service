@@ -38,17 +38,20 @@ Decisions D534–D543 (reserved in `specs/README.md`). None becomes an ADR: they
 
 ## D537 — Decided once per deck visit, after the first-run sheets
 
-- **Decision**: `DeckLayout` (`routes/d.$slug.tsx`) decides once, when the deck's data is first available for this visit. The visit covers the whole time the deck's layout is mounted, including moves between Browse and the card lists. The decision does not change on a refetch, at midnight, or when another sheet closes. The note is skipped for that visit when any of these holds:
+- **Decision**: `DeckLayout` (`routes/d.$slug.tsx`) decides once, when the deck's data is first available for this visit. The visit covers the whole time the deck's layout is mounted, including moves between Browse and the card lists. The latch is one-way. Once the visit starts without the note, nothing turns it on: not a refetch, not midnight, not another sheet closing. Once the note is on, a deck detail from the server with `ownDeckNote: null` always turns it off. This covers a done from another device, a first card or a new deck. The note is skipped for that visit when any of these holds:
   - The consent wall is pending, using `DeckHeader`'s own `consentPending` rule.
   - The deck still has a `welcome`, including one dismissed on this device but not yet sent.
-  - "How to browse" is due on this device (`shouldShowHint()`).
+  - The visit starts in Browse and "How to browse" is due on this device (`shouldShowHint()`).
   - This device holds a pending done for the signed-in user (D538).
 - **Rationale**:
   - FR-002 says the note never shows on the same visit as the consent question, the welcome or "How to browse".
   - Edge cases say it never appears partway through reading.
-  - "How to browse" is per device, so on a second device the note waits one visit.
+  - "How to browse" shows only in Browse and clears only there. Maintainers and co-owners land on the card list (D268, `opensInBrowse`), so a gate on the hint alone could hide the note from them for good. The hint therefore gates the note only when the visit starts in Browse.
+  - If the note is showing on a card list and the person moves into Browse while "How to browse" is due, the note turns off for the rest of the visit, and the hint shows as it does today (FR-014). The two never appear together, and the note comes back on a later visit.
+  - With a persisted cache, a second device would otherwise keep a note that the server has already closed. The one-way-off rule fixes that on the first refetch (FR-003).
 - **Alternatives considered**:
   - A decision in each screen (Browse, card list): rejected. Switching screens would reopen the question partway through a visit.
+  - Holding "How to browse" back by one visit when the note showed first: rejected, because it changes "How to browse" (FR-014).
 
 ## D538 — Done offline: hide everywhere, keep a pending mark, retry
 
@@ -57,7 +60,7 @@ Decisions D534–D543 (reserved in `specs/README.md`). None becomes an ADR: they
   - It keeps `{ userId, action }` in `gobbit:own-deck-note-done:v1`, using the `welcome-store` pattern on `defaultStore()`.
   - It sends the PUT.
 
-  A failed send retries when the browser comes `online` and on the next deck visit. It is sent only while the pending entry belongs to the signed-in user, because the route acts for whoever is signed in, as 053's D481 guard does. A 401 or 404 drops the entry. "Open my deck" navigates whether the send succeeds or not.
+  A failed send retries when the browser comes `online` and on the next deck visit. It is sent only while the pending entry belongs to the signed-in user, because the route acts for whoever is signed in, as 053's D481 guard does. A 204 or 400 drops the entry. A 401 or a network error keeps it, so a session that expired before the send cannot bring the note back. The entry is keyed by user, so it is never sent for anyone else. "Open my deck" navigates whether the send succeeds or not.
 - **Rationale**: this meets FR-013 and copies 053's tested pattern (`welcome-store.ts`, `sendDismissal`).
 - **Alternatives considered**:
   - A persisted TanStack mutation queue: rejected. The app has none for this kind of write, and 053 chose the store for the same reason.
@@ -80,7 +83,7 @@ Decisions D534–D543 (reserved in `specs/README.md`). None becomes an ADR: they
 
 - **Decision**: the note is a full-width strip in normal flow, with text, a primary "Open my deck" `Button` and a close `IconButton` ("Got it"). It is placed as follows:
   - **Card lists**: between the deck header and `<main>`.
-  - **Browse**: above the stage. `.browse--note` turns `.browse` into a column, the note takes its own height and the stage takes the rest. The note pads for the top safe area, and the stage resets `--safe-top` to 0, so the Browse top bar does not pad twice.
+  - **Browse**: above the stage. `.browse--note` turns `.browse` into a column, the note takes its own height and the stage takes the rest. The note pads for the top safe area. `.browse--note` sets `--browse-top: 60px`, which drops the safe-area part, so the Browse top bar and the pages do not pad twice. The property must be set on `.browse--note`: `--browse-top` is computed on `.browse`, so resetting `--safe-top` on the stage would not change it.
 
   `DeckLayout` makes the note element and passes it to the Browse route through a small React context, because the layout renders Browse as a bare `<Outlet/>`. The UI siblings are:
   - `UpdatePrompt` for the content: a text span, a primary `Button` and an `IconButton` close.

@@ -47,13 +47,15 @@ or `"ownDeckNote": null`. The rules are in [data-model.md](../data-model.md#deck
   - The local day of `welcomeClosedAt` is before today.
   - The consent wall is not pending.
   - The deck has no `welcome`, and no welcome dismissal is pending.
-  - "How to browse" is not due on this device.
+  - If the visit starts in Browse, "How to browse" is not due on this device.
   - No done is pending for this user.
 - **Content** (deck language, `lang`/`dir` from the deck as 053's welcome does):
   - One short message.
   - A primary button, "Open my deck", which marks the note done as `opened` and navigates to `/d/me`.
   - A close icon button, "Got it" (its accessible name), which marks it done as `dismissed`.
-- **After either action**: the note is gone from every deck at once, even offline, and never returns on any device.
+- **After either action**: the note is gone from every deck at once, even offline. Other devices drop it on their next deck-detail refetch, because a server `null` always turns the note off mid-visit. It never shows again.
+- **Turns off mid-visit** (never on): when the server answers `ownDeckNote: null`, or when the person moves from a card list into Browse while "How to browse" is due.
+- **Accessibility** (FR-012): it is a labelled region in reading order. Both actions are real buttons reachable by Tab. When the note closes, focus goes to the deck content's first focusable element, never to `body`.
 
 **Draft copy** (to be reviewed before the UI task; the tone is an offer, never "you missed this"; the personal deck is never named):
 

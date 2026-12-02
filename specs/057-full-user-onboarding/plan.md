@@ -1,6 +1,6 @@
 # Implementation Plan: Invited people learn they are full users
 
-**Branch**: `feat/057-full-user-onboarding` | **Date**: 2026-12-02 | **Spec**: [spec.md](spec.md) | **Roadmap**: `PLAN.md` § Phase 10, go-list H8
+**Branch**: `feat/057-full-user-onboarding` | **Date**: 2026-12-02 | **Spec**: [spec.md](spec.md) | **Roadmap**: `PLAN.md` § Phase 16 item 4, go-list H8 (G19)
 
 **Input**: Feature specification from `specs/057-full-user-onboarding/spec.md`
 
@@ -97,10 +97,10 @@ Full reasoning is in [research.md](research.md).
 | D534 | `users.own_deck_note_done_at`, set once by `PUT /me/own-deck-note` `{ action: 'opened' \| 'dismissed' }`. No backfill. | no |
 | D535 | `ownDeckNote: { welcomeClosedAt } \| null` on `GET /decks/{id}`. Non-null for an invited deck whose welcome is closed and whose person is due. The person check is one query in `users.repo`. | no |
 | D536 | "An earlier day" means the device's local calendar day. e2e uses `page.clock`. | no |
-| D537 | Decided once per deck visit in `DeckLayout`. Skipped while the consent wall, the welcome (or a pending dismissal of it), "How to browse" or a pending done applies. | no |
-| D538 | Done hides the note in every cached deck detail, keeps a pending `{ userId, action }` in `gobbit:own-deck-note-done:v1`, and retries on `online` and on the next visit, for the same user only. | no |
+| D537 | Decided once per deck visit in `DeckLayout`. One-way latch: never turned on mid-visit, always turned off by a server `null`. Skipped while the consent wall, the welcome (or a pending dismissal of it), a pending done or, for a visit that starts in Browse, "How to browse" applies. | no |
+| D538 | Done hides the note in every cached deck detail, keeps a pending `{ userId, action }` in `gobbit:own-deck-note-done:v1`, and retries on `online` and on the next visit, for the same user only. A 204 or 400 drops the entry; a 401 keeps it. | no |
 | D539 | Due means: an invite door (`deck_invite`, `link_invite`, `waitlist_invite`), not done, no non-deleted item in the default deck, and owns no live non-personal deck. | no |
-| D540 | An in-flow strip above the deck screen. On card lists it sits under the header. In Browse it sits above the stage (`.browse--note` column) and is passed to the Browse route through a context. | no |
+| D540 | An in-flow strip above the deck screen. On card lists it sits under the header. In Browse it sits above the stage (`.browse--note` column, `--browse-top: 60px`) and is passed to the Browse route through a context. | no |
 | D541 | Event `me.own_deck_note` (`opened`, `dismissed`, `already_done`). Whether the note is offered is derived, with no per-read event. | no |
 | D542 | `OWN_DECK_NOTE_COPY: Record<Language, …>`. The empty personal deck copy is English only. | no |
 | D543 | The empty default deck on the All view shows "Your own deck" with "Add a card" (`/d/me/new`) and "Start a deck to share" (`NewDeckForm` in place). Applies to both Browse and the card list. | no |
@@ -168,14 +168,21 @@ docs/architecture.md                            # ≤ 1 line
 | FR-001 not owners, not personal deck, welcome closed | service `decks.get` | `own-deck-note.int.test.ts`, int |
 | FR-002 pre-053 members count as welcome closed | migration 0031 backfill (existing) | `own-deck-note.int.test.ts` (membership with `welcome_dismissed_at = accepted_at`), int |
 | FR-002 / D536 not on the welcome's day | web gate | `own-deck-note-gate.test.ts` (same day, earlier day, timezone midnight), unit; `own-deck-note.spec.ts`, full |
-| FR-002 / D537 not with consent, welcome or How to browse; never mid-visit | web gate + `DeckLayout` | `own-deck-note-gate.test.ts`, unit; `DeckLayout` component test (refetch doesn't flip it), unit |
+| FR-002 / D537 not with consent, welcome or How to browse; never turned on mid-visit; server `null` turns it off; list → Browse with hint due turns it off | web gate + `DeckLayout` | `own-deck-note-gate.test.ts` (hint gates only a Browse start), unit; `DeckLayout` component test (refetch to non-null doesn't show it, refetch to null hides it), unit |
 | FR-003 / D534 once per person, every device | DB column + service | `own-deck-note.int.test.ts` (second PUT → `already_done`, field null afterwards on any deck), int |
 | FR-004 / D540 never covers content | CSS in-flow strip | screenshots (phone + desktop, Browse + list), UI task |
-| FR-005 / FR-007 / D542 copy tone and deck language | copy file | `own-deck-note-copy` typecheck (Record completeness); e2e checks `lang` on a Hebrew deck, full |
+| FR-005 / FR-007 / D542 copy tone and deck language | copy file + `OwnDeckNote` | typecheck (Record completeness); `OwnDeckNote.test.tsx` (Hebrew deck → `lang="he" dir="rtl"`, names in `<bdi>`), unit |
+| FR-012 keyboard and screen reader | `OwnDeckNote`, `PersonalDeckEmpty` | `OwnDeckNote.test.tsx` (labelled region, buttons by role and name, focus moves to the content on close), unit; e2e uses role-based locators only, full |
+| FR-014 nothing else changes | — | existing `@smoke` invite journey and the 053 `@full` welcome specs pass unchanged, smoke + full |
 | FR-006 Open my deck → `/d/me` and done | `OwnDeckNote` | `own-deck-note.spec.ts`, full |
 | FR-008–FR-011 / D543 empty personal deck explains itself | `PersonalDeckEmpty` | `PersonalDeckEmpty.test.tsx` (all filter only, other filters unchanged, form in place), unit; `own-deck-note.spec.ts`, full |
 | FR-013 / D538 done offline | web store + retry | `own-deck-note-store.test.ts`, `OwnDeckNote.test.tsx` (pending hides, retry on online, other user ignored), unit |
 | D541 decision event per action | service | `own-deck-note.int.test.ts` asserts `me.own_deck_note` outcomes, int |
+| SC-001 / SC-003 shown from a later day, never on the first day | gate + eligibility | `own-deck-note.spec.ts` (same day: none; +1 day: shown in Browse), full |
+| SC-002 one tap to own deck, editor or form | `OwnDeckNote`, `PersonalDeckEmpty` | `own-deck-note.spec.ts`, full |
+| SC-004 none outside FR-001 | repo + service | eligibility int tests above, int |
+| SC-005 at most once across decks and devices | column + one-way latch | `own-deck-note.int.test.ts` (second deck → null after done), int; latch component test, unit |
+| SC-006 testers can say they have their own deck | — | cohort walkthrough (manual, go-list stage 4), not automated |
 
 ## Accountability
 
@@ -198,9 +205,10 @@ docs/architecture.md                            # ≤ 1 line
 
 | Risk | Likelihood / impact | Mitigation |
 | --- | --- | --- |
-| A stale cached deck detail shows the note right after the person added their first personal card, or offline | M / L | Done is one tap and the copy is an offer, not a reminder (clarification Q3). The next refetch clears the field. |
+| A stale cached deck detail shows the note right after the person added their first personal card, or on a second device after done elsewhere | M / L | A server `null` turns the note off mid-visit (D537), so the first refetch clears it. Until then, done is one tap and the copy is an offer, not a reminder (clarification Q3). |
 | `page.clock` interacts badly with the service worker or the session expiry in e2e | L / M | Install the clock before the next navigation and move it only one day. Sessions outlive a day. Fall back to `clock.setSystemTime` if `install` disturbs the timers. |
-| The Browse column layout breaks scroll-snap or the floating top bar positions | M / M | `--safe-top: 0` inside the stage under `.browse--note` keeps the bar's padding right. Screenshot phone and desktop, check keep-place after closing the note, and check RTL. |
+| The Browse column layout breaks scroll-snap or the floating top bar positions | M / M | `--browse-top` is computed on `.browse`, so `.browse--note` sets `--browse-top: 60px` itself. Resetting `--safe-top` on the stage would not reach it. Take phone and desktop screenshots, check keep-place after closing the note, and check RTL. |
+| Maintainers and co-owners never open Browse, so "How to browse" stays due for them | M / M | The hint gates the note only for a visit that starts in Browse (D537). |
 | 056 lands a migration first and takes the same number | M / L | Number it at implement time. Drizzle's journal conflicts loudly. |
 | `ownDeckNoteDue` runs on every deck read for due people | L / L | It runs only past the cheap deck-level checks. It uses `EXISTS` on indexed `items(deck_id)` and `decks(account_id)`, and stops for good once done. |
 

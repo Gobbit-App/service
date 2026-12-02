@@ -49,7 +49,7 @@ It is non-null only when all of these hold (D535):
 
 | Key | Value | Lifetime |
 | --- | --- | --- |
-| `gobbit:own-deck-note-done:v1` | `{ userId: string, action: 'opened' \| 'dismissed' } \| absent` | Written on either action. Removed after a 204, 401 or 404. Ignored when `userId` is not the signed-in user. Uses `defaultStore()`, following the `welcome-store.ts` pattern. |
+| `gobbit:own-deck-note-done:v1` | `{ userId: string, action: 'opened' \| 'dismissed' } \| absent` | Written on either action. Removed after a 204 or 400. Kept on a 401 or a network error. Ignored when `userId` is not the signed-in user. Uses `defaultStore()`, following the `welcome-store.ts` pattern. |
 
 Sign-out leaves the entry in place. It is harmless, because it only ever sends for the same user.
 
