@@ -1,8 +1,15 @@
+import type { DeckKind, MemberRole } from '@gobbit/shared';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { Icon } from '../../ui/icons/Icon';
 import { CREATABLE_TYPES, type CreatableType } from '../creatable-types';
 import { rovingIndex } from './roving-index';
-import { IMAGES_UNAVAILABLE, TYPE_HINTS, TYPE_ICONS, TYPE_LABELS } from './type-tiles';
+import {
+  IMAGES_UNAVAILABLE,
+  SURVEY_ADMINS_ONLY,
+  TYPE_HINTS,
+  TYPE_ICONS,
+  TYPE_LABELS,
+} from './type-tiles';
 import './type-tiles.css';
 
 export type TypeTilesProps = {
@@ -13,6 +20,9 @@ export type TypeTilesProps = {
   imagesOff: boolean;
   /** Focus the checked (else first) tile on mount. */
   autoFocus?: boolean;
+  /** Surveys are for shared decks, set up by owners and maintainers. */
+  deckKind?: DeckKind;
+  role?: MemberRole;
 };
 
 /**
@@ -24,10 +34,16 @@ export function TypeTiles({
   onPick,
   imagesOff,
   autoFocus = false,
+  deckKind,
+  role,
 }: TypeTilesProps): ReactElement {
   const id = useId();
+  const types = CREATABLE_TYPES.filter(
+    (t) => t !== 'survey' || (!!deckKind && deckKind !== 'personal'),
+  );
+  const canSurvey = role === 'owner' || role === 'maintainer';
   const tiles = useRef<(HTMLButtonElement | null)[]>([]);
-  const start = Math.max(0, value ? CREATABLE_TYPES.indexOf(value) : 0);
+  const start = Math.max(0, value ? types.indexOf(value) : 0);
   const [focusIndex, setFocusIndex] = useState(start);
 
   useEffect(() => {
@@ -40,7 +56,7 @@ export function TypeTiles({
   }, []);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const next = rovingIndex(event.key, focusIndex, CREATABLE_TYPES.length);
+    const next = rovingIndex(event.key, focusIndex, types.length);
     if (next === null) return;
     event.preventDefault();
     setFocusIndex(next);
@@ -49,8 +65,9 @@ export function TypeTiles({
 
   return (
     <div role="radiogroup" aria-label="Card type" className="type-tiles" onKeyDown={onKeyDown}>
-      {CREATABLE_TYPES.map((type, index) => {
-        const unavailable = type === 'media' && imagesOff;
+      {types.map((type, index) => {
+        const unavailable = (type === 'media' && imagesOff) || (type === 'survey' && !canSurvey);
+        const reason = type === 'survey' ? SURVEY_ADMINS_ONLY : IMAGES_UNAVAILABLE;
         const nameId = `${id}-${type}-name`;
         const hintId = `${id}-${type}-hint`;
         return (
@@ -64,8 +81,12 @@ export function TypeTiles({
             className="type-tile"
             aria-checked={value === type}
             aria-disabled={unavailable ? true : undefined}
+            data-tip={type === 'survey' && unavailable ? reason : undefined}
+            data-tip-tap={type === 'survey' && unavailable ? '' : undefined}
             aria-labelledby={nameId}
-            aria-describedby={hintId}
+            aria-describedby={
+              unavailable && type === 'survey' ? `${hintId} ${hintId}-reason` : hintId
+            }
             tabIndex={index === focusIndex ? 0 : -1}
             onFocus={() => setFocusIndex(index)}
             onClick={() => {
@@ -77,8 +98,13 @@ export function TypeTiles({
               {TYPE_LABELS[type]}
             </span>
             <span id={hintId} className="type-tile__hint">
-              {unavailable ? IMAGES_UNAVAILABLE : TYPE_HINTS[type]}
+              {unavailable && type !== 'survey' ? reason : TYPE_HINTS[type]}
             </span>
+            {unavailable && type === 'survey' && (
+              <span id={`${hintId}-reason`} className="visually-hidden">
+                {reason}
+              </span>
+            )}
           </button>
         );
       })}

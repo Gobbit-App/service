@@ -59,6 +59,15 @@
   box-shadow: none;
 }
 
+/* A disabled tile's reason tooltip wraps inside the tile instead of overflowing the screen. */
+.type-tile[data-tip]::after {
+  left: 0;
+  width: max-content;
+  max-width: 100%;
+  white-space: normal;
+  transform: none;
+}
+
 .type-tile__icon {
   grid-area: icon;
   color: var(--color-accent);

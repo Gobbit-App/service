@@ -73,7 +73,13 @@ export function Card({
   const content = (
     <>
       <CoverBar cover={item.cover} cloudName={cloudName} loading={coverLoading} />
-      <CardBody item={item} cloudName={cloudName} image={image} />
+      <CardBody
+        item={item}
+        cloudName={cloudName}
+        image={image}
+        deckSlug={deckSlug}
+        preview={preview}
+      />
     </>
   );
 
@@ -90,7 +96,11 @@ export function Card({
           )}
         </h2>
       </header>
-      {clamp ? <CardClamp title={item.title}>{content}</CardClamp> : content}
+      {clamp && item.type !== 'survey' ? (
+        <CardClamp title={item.title}>{content}</CardClamp>
+      ) : (
+        content
+      )}
       {source && <CardSourceLink item={item} />}
       {(meta ? chips.length > 0 || age || item.creator : item.creator) && (
         <footer className="card__meta">

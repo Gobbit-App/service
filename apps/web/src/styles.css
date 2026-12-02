@@ -1771,6 +1771,7 @@ h2 {
 .card-editor input,
 .card-editor textarea,
 .card-editor select,
+.survey-form .field > input,
 .profile-form input,
 .field > select,
 .admin-form__row > input,
@@ -1787,6 +1788,7 @@ h2 {
 
 .card-editor input:not([type='radio']):not([type='checkbox']),
 .card-editor select,
+.survey-form .field > input,
 .profile-form input,
 .field > select,
 .admin-form__row > input,
@@ -1798,6 +1800,7 @@ h2 {
 /* Fields draw focus on their own edge (2 px, over the border) instead of a halo 3 px outside it. */
 .card-editor input:not([type='radio'], [type='checkbox']):focus-visible,
 .profile-form input:focus-visible,
+.survey-form .field > input:focus-visible,
 .card-editor textarea:focus-visible,
 .card-editor select:focus-visible {
   outline: 2px solid var(--color-accent);

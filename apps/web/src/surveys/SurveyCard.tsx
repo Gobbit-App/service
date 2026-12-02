@@ -1,0 +1,243 @@
+import { useEffect, useRef, useState } from 'react';
+import type { ReactElement } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Item } from '@gobbit/shared';
+import { codePointLength } from '@gobbit/shared/card-limits';
+import { SURVEY_OTHER_MAX } from '@gobbit/shared/survey-constants';
+import { meQuery } from '../api/queries';
+import { queryKeys } from '../api/query-keys';
+import { useSurveyResults } from '../api/survey-results';
+import type { SurveyCardPayload } from '../cards/payload-guards';
+import { LimitMeter } from '../editor/fields/LimitMeter';
+import { TextInput } from '../editor/fields/TextInput';
+import { useMinuteClock } from '../lib/use-minute-clock';
+import { Button } from '../ui/buttons/Button';
+import { ButtonLink } from '../ui/buttons/ButtonLink';
+import { surveyResponseErrorMessage, useSurveyResponse } from './use-survey-response';
+import './surveys.css';
+
+const NAMED_NOTICE = 'Not anonymous: your username shows with your answer';
+const who = (u: string | null) => u ?? 'Member';
+
+function statusLine(open: boolean, deadline: string | null): string {
+  if (!open) return 'Closed';
+  return deadline
+    ? `Open · closes ${new Date(deadline).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`
+    : 'Open';
+}
+
+/** 056: the status line, the answer form for a member who has not answered, and "You answered". */
+export function SurveyCard({
+  item,
+  payload,
+  deckSlug,
+  preview = false,
+}: {
+  item: Item;
+  payload: SurveyCardPayload;
+  deckSlug: string;
+  /** The editor's preview: the form is shown but inert. */
+  preview?: boolean;
+}): ReactElement {
+  const qc = useQueryClient();
+  const now = useMinuteClock();
+  const state = item.survey;
+  const response = useSurveyResponse(deckSlug, item.id);
+  const [picks, setPicks] = useState<number[]>([]);
+  const [otherOn, setOtherOn] = useState(false);
+  const [other, setOther] = useState('');
+  const [showOther, setShowOther] = useState(false);
+  const otherAnswers = useSurveyResults(item.id, showOther && !preview);
+  const refreshed = useRef(false);
+  const me = useQuery(meQuery());
+  const named = !payload.anonymous;
+  const noUsername = named && !!me.data && !me.data.profile.username;
+
+  const deadlineMs = payload.deadline ? Date.parse(payload.deadline) : null;
+  const passed = deadlineMs !== null && now.getTime() >= deadlineMs;
+  useEffect(() => {
+    if (preview || !state?.open || !passed || refreshed.current) return;
+    refreshed.current = true;
+    void qc.invalidateQueries({ queryKey: queryKeys.item(item.id) });
+  }, [preview, state?.open, passed, qc, item.id]);
+
+  if (!state) return <p className="card-muted">This survey isn't available.</p>;
+
+  const open = state.open && !passed;
+  const mine = state.mine;
+  const inputType = payload.multi ? 'checkbox' : 'radio';
+  const otherText = other.trim();
+  const ready =
+    (picks.length > 0 || (otherOn && otherText !== '')) && !(otherOn && otherText === '');
+
+  const toggle = (index: number) =>
+    setPicks((p) =>
+      payload.multi ? (p.includes(index) ? p.filter((i) => i !== index) : [...p, index]) : [index],
+    );
+  const toggleOther = () => {
+    if (!payload.multi) setPicks([]);
+    setOtherOn((on) => (payload.multi ? !on : true));
+  };
+
+  return (
+    <div className="survey-card">
+      <p className={`event-status${open ? '' : ' event-status--muted'}`}>
+        {statusLine(open, payload.deadline)}
+      </p>
+      {named && mine && <p className="survey-notice">{NAMED_NOTICE}</p>}
+      {mine && (
+        <p className="survey-mine">
+          You answered:{' '}
+          {[
+            ...mine.choices.map((i) => payload.answers[i]),
+            ...(mine.other ? [mine.other] : []),
+          ].join(', ')}
+        </p>
+      )}
+      {state.results ? (
+        <div className="survey-results">
+          <ul className="survey-results__list">
+            {payload.answers.map((answer, i) => {
+              const count = state.results?.counts[i] ?? 0;
+              return (
+                <li key={i} className="survey-bar">
+                  <span className="survey-bar__label" dir="auto">
+                    {answer}
+                  </span>
+                  <span className="survey-bar__count">
+                    {count} · {state.total ? Math.round((count / state.total) * 100) : 0}%
+                  </span>
+                  <span className="survey-bar__track" aria-hidden="true">
+                    <span
+                      className="survey-bar__fill"
+                      style={{ transform: `scaleX(${state.total ? count / state.total : 0})` }}
+                    />
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="card-muted">
+            {state.total ?? 0} {state.total === 1 ? 'person' : 'people'} answered
+          </p>
+          {state.results.other > 0 && <p className="card-muted">Other: {state.results.other}</p>}
+          {(state.results.other > 0 || (named && (state.total ?? 0) > 0)) &&
+            (showOther ? (
+              <ul className="survey-results__other">
+                {otherAnswers.isError && <li role="alert">Couldn't load the answers.</li>}
+                {otherAnswers.data?.named
+                  ? [
+                      ...payload.answers.map((a, i) => (
+                        <li key={i} dir="auto">
+                          {a}: {(otherAnswers.data?.named?.byAnswer[i] ?? []).map(who).join(', ')}
+                        </li>
+                      )),
+                      ...otherAnswers.data.named.other.map((o, i) => (
+                        <li key={`o${i}`} dir="auto">
+                          {who(o.username)}: {o.text}
+                        </li>
+                      )),
+                    ]
+                  : otherAnswers.data?.otherTexts.map((t, i) => (
+                      <li key={i} dir="auto">
+                        {t}
+                      </li>
+                    ))}
+              </ul>
+            ) : (
+              <Button
+                variant="ghost"
+                icon="list"
+                label={named ? 'See who answered' : 'See Other answers'}
+                onClick={() => setShowOther(true)}
+              />
+            ))}
+        </div>
+      ) : (
+        !state.resultsVisible && (
+          <p className="card-muted">
+            {state.open ? 'Results show when the survey closes' : 'Results are hidden'}
+          </p>
+        )
+      )}
+      {open && !mine && (
+        <form
+          className="survey-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (preview || !ready) return;
+            response.mutate({ choices: picks, ...(otherOn ? { other: otherText } : {}) });
+          }}
+        >
+          {named && <p className="survey-notice">{NAMED_NOTICE}</p>}
+          {noUsername && (
+            <p className="survey-notice survey-notice--blocked">
+              You need a username to answer this survey.{' '}
+              <ButtonLink
+                href="/settings/profile"
+                icon="user"
+                label="Set a username"
+                variant="ghost"
+              />
+            </p>
+          )}
+          <fieldset className="survey-form__answers" disabled={preview || noUsername}>
+            <legend className="visually-hidden">Your answer</legend>
+            {payload.answers.map((answer, i) => (
+              <label key={i} className="survey-option">
+                <input
+                  type={inputType}
+                  name={`survey-${item.id}`}
+                  checked={picks.includes(i)}
+                  onChange={() => {
+                    toggle(i);
+                    if (!payload.multi) setOtherOn(false);
+                  }}
+                />
+                <span dir="auto">{answer}</span>
+              </label>
+            ))}
+            {payload.allowOther && (
+              <label className="survey-option">
+                <input
+                  type={inputType}
+                  name={`survey-${item.id}`}
+                  checked={otherOn}
+                  onChange={toggleOther}
+                />
+                <span>Other</span>
+              </label>
+            )}
+          </fieldset>
+          {payload.allowOther && otherOn && (
+            <TextInput
+              label="Other answer"
+              value={other}
+              onChange={setOther}
+              disabled={preview}
+              hint={<LimitMeter used={codePointLength(other)} max={SURVEY_OTHER_MAX} />}
+            />
+          )}
+          {response.isError && (
+            <p role="alert" className="survey-error">
+              {surveyResponseErrorMessage(response.error)}
+            </p>
+          )}
+          <Button
+            type="submit"
+            icon="send"
+            label="Send answer"
+            disabled={
+              preview ||
+              noUsername ||
+              !ready ||
+              codePointLength(other) > SURVEY_OTHER_MAX ||
+              response.isPending
+            }
+            disabledReason={preview ? null : response.offline}
+          />
+        </form>
+      )}
+    </div>
+  );
+}

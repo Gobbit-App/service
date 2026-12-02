@@ -19,6 +19,7 @@ import {
   canAddToCalendar,
   downloadEventIcs,
 } from '../event-cards/add-to-calendar';
+import { canRevealResults, RevealDialog, SHOW_RESULTS_LABEL } from '../surveys/RevealDialog';
 import { showToast } from '../ui/toast-store';
 import { useEventMuteToggle } from '../event-cards/use-event-mute-toggle';
 
@@ -72,6 +73,7 @@ export function CardActionBar({
   const linkActions = linkCheckActions(item, role);
   const offline = online ? null : OFFLINE_REASON;
   const [dismissing, setDismissing] = useState(false);
+  const [revealing, setRevealing] = useState(false);
   const mute = useEventMuteToggle(item, deckSlug);
 
   if (item.deletedAt !== undefined) {
@@ -101,6 +103,15 @@ export function CardActionBar({
       icon: mute.icon,
       disabledReason: offline,
       onSelect: mute.toggle,
+    });
+  }
+  if (can(role, 'survey.manage') && canRevealResults(item)) {
+    menu.push({
+      key: 'reveal',
+      label: SHOW_RESULTS_LABEL,
+      icon: 'eye',
+      disabledReason: offline,
+      onSelect: () => setRevealing(true),
     });
   }
   if (can(role, 'event.list')) {
@@ -156,6 +167,9 @@ export function CardActionBar({
       )}
       {dismissing && (
         <DismissDialog item={item} deckSlug={deckSlug} onClose={() => setDismissing(false)} />
+      )}
+      {revealing && (
+        <RevealDialog item={item} deckSlug={deckSlug} onClose={() => setRevealing(false)} />
       )}
       {barAction && (
         <IconButton

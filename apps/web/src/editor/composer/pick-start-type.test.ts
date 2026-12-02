@@ -22,6 +22,33 @@ describe('pickStartType (D302)', () => {
     });
   });
 
+  it('shows the chooser for ?type=survey when surveys are off, and ignores a survey draft', () => {
+    expect(
+      pickStartType({ urlType: 'survey', draftType: null, imagesOff: false, surveyOff: true }),
+    ).toEqual({ kind: 'chooser' });
+    expect(
+      pickStartType({ urlType: undefined, draftType: 'survey', imagesOff: false, surveyOff: true }),
+    ).toEqual({ kind: 'chooser' });
+    expect(pickStartType({ urlType: 'survey', draftType: null, imagesOff: false })).toEqual({
+      kind: 'composer',
+      type: 'survey',
+    });
+  });
+
+  it.each(['an editor', 'a personal deck'])(
+    'returns ?type=survey to the chooser for %s (surveyOff from the route)',
+    () => {
+      expect(
+        pickStartType({
+          urlType: 'survey',
+          draftType: 'survey',
+          imagesOff: false,
+          surveyOff: true,
+        }),
+      ).toEqual({ kind: 'chooser' });
+    },
+  );
+
   it('resumes an unsaved draft type when the URL names none', () => {
     expect(pickStartType({ urlType: undefined, draftType: 'calc', imagesOff: false })).toEqual({
       kind: 'composer',

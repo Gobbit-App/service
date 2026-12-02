@@ -8,8 +8,9 @@ const GET = vi.fn();
 const POST = vi.fn();
 const DELETE = vi.fn();
 const PUT = vi.fn();
+const PATCH = vi.fn();
 const unwrap = vi.fn();
-vi.mock('../api/client', () => ({ api: { GET, POST, DELETE, PUT }, unwrap }));
+vi.mock('../api/client', () => ({ api: { GET, POST, DELETE, PUT, PATCH }, unwrap }));
 const { CardActionBar, OFFLINE_REASON } = await import('./CardActionBar');
 const { DELETE_CONFIRM } = await import('../items/use-card-lifecycle');
 
@@ -31,6 +32,7 @@ beforeEach(() => {
   POST.mockReset();
   DELETE.mockReset();
   PUT.mockReset();
+  PATCH.mockReset();
   unwrap.mockReset().mockResolvedValue(undefined);
 });
 
@@ -330,6 +332,48 @@ describe('CardActionBar (D213)', () => {
       const item = screen.getByRole('menuitem', { name: /Mute notifications/ });
       fireEvent.click(item);
       expect(PUT).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('survey reveal (056)', () => {
+    const survey = (payload: Record<string, unknown>) =>
+      makeItem({ id: 's1', type: 'survey', payload: { answers: ['a', 'b'], ...payload } });
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+    const past = new Date(Date.now() - 86_400_000).toISOString();
+
+    it('offers Show results now to managers of a closed survey before its deadline', async () => {
+      unwrap.mockResolvedValue(survey({}));
+      renderWithClient(
+        <CardActionBar
+          item={survey({ deadline: future, resultsOpen: false })}
+          deckSlug="family"
+          role="owner"
+        />,
+      );
+      openMenu();
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Show results now' }));
+      expect(
+        screen.getByText("Show results to everyone now? This can't be undone."),
+      ).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Show results now' }));
+      await waitFor(() =>
+        expect(PATCH).toHaveBeenCalledWith(
+          '/items/{id}',
+          expect.objectContaining({
+            body: { payload: expect.objectContaining({ resultsOpen: true }) },
+          }),
+        ),
+      );
+    });
+
+    it.each([
+      ['reader', 'reader', { deadline: future }],
+      ['open results', 'owner', { deadline: future, resultsOpen: true }],
+      ['passed deadline', 'owner', { deadline: past }],
+    ] as const)('hides it for %s', (_n, role, payload) => {
+      renderWithClient(<CardActionBar item={survey(payload)} deckSlug="family" role={role} />);
+      if (role === 'owner') openMenu();
+      expect(screen.queryByRole('menuitem', { name: 'Show results now' })).not.toBeInTheDocument();
     });
   });
 });

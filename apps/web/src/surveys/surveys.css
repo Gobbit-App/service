@@ -1,0 +1,110 @@
+/* 056 survey cards: reader card */
+
+.survey-card,
+.survey-form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.survey-form__answers {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.survey-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Words fit here: keep labels on phones (as .sheet and .consent-prompt do). */
+.survey-form .button--icon .button__label,
+.survey-notice .button--icon .button__label,
+.survey-results .button--icon .button__label,
+.dismiss-dialog .button--icon .button__label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+.survey-form .button--icon[data-tip]:not([aria-disabled='true'])::after,
+.survey-notice .button--icon[data-tip]:not([aria-disabled='true'])::after,
+.survey-results .button--icon[data-tip]:not([aria-disabled='true'])::after,
+.dismiss-dialog .button--icon[data-tip]:not([aria-disabled='true'])::after {
+  display: none;
+}
+
+.survey-mine {
+  margin: 0;
+  font-weight: 600;
+}
+
+.survey-error {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.survey-results,
+.survey-results__list,
+.survey-results__other {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.survey-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1);
+}
+
+.survey-bar__count {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.survey-bar__track {
+  grid-column: 1 / -1;
+  height: var(--space-1);
+  overflow: hidden;
+}
+
+.survey-bar__fill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent-fill);
+  transform-origin: left center;
+  transition: transform 250ms ease-out;
+}
+
+/* copies .reminder-status--warning, bold */
+.survey-notice {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-danger);
+}
+
+.survey-notice--blocked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+[dir='rtl'] .survey-bar__fill {
+  transform-origin: right center;
+}
+
+.survey-bar__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { CreatableType } from '../creatable-types';
-import { IMAGES_UNAVAILABLE, TYPE_HINTS } from './type-tiles';
+import { IMAGES_UNAVAILABLE, SURVEY_ADMINS_ONLY, TYPE_HINTS } from './type-tiles';
 import { TypeTiles } from './TypeTiles';
 
 function renderTiles(
@@ -18,6 +18,33 @@ function renderTiles(
   );
   return { onPick, group: screen.getByRole('radiogroup', { name: 'Card type' }) };
 }
+
+describe('TypeTiles survey tile (056)', () => {
+  const renderSurvey = (role: 'editor' | 'maintainer') => {
+    const onPick = vi.fn();
+    render(
+      <TypeTiles value={null} imagesOff={false} deckKind="shared" role={role} onPick={onPick} />,
+    );
+    return { onPick, tile: screen.getByRole('radio', { name: 'Survey' }) };
+  };
+
+  it('is disabled with a hint for an editor', () => {
+    const { onPick, tile } = renderSurvey('editor');
+    expect(tile).toHaveAttribute('aria-disabled', 'true');
+    expect(tile).toHaveAttribute('data-tip', SURVEY_ADMINS_ONLY);
+    expect(tile).toHaveAttribute('data-tip-tap');
+    expect(tile).toHaveAccessibleDescription(`${TYPE_HINTS.survey} ${SURVEY_ADMINS_ONLY}`);
+    fireEvent.click(tile);
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it('is enabled for a maintainer', () => {
+    const { onPick, tile } = renderSurvey('maintainer');
+    expect(tile).not.toHaveAttribute('aria-disabled');
+    fireEvent.click(tile);
+    expect(onPick).toHaveBeenCalledWith('survey');
+  });
+});
 
 describe('TypeTiles (D301)', () => {
   it('names each tile by its label and describes it by its hint', () => {

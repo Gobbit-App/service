@@ -19,6 +19,7 @@ import type { ImagePayload, MediaPayload, TablePayload } from '../cards/payload-
 import { normalizeUrlInput } from '../lib/url-input';
 import { checkReminder, type ReminderDraftPayload } from './reminder-draft';
 import { checkEvent, type EventDraftPayload } from './event-draft';
+import { checkSurvey, type SurveyDraftPayload } from './survey-draft';
 
 /** Errors keyed by dotted path, the same syntax as `problem.errors[].path` (e.g. `payload.rows.3.1`). */
 export type FieldErrors = Partial<Record<string, string>>;
@@ -190,6 +191,9 @@ export function validateDraft(draft: Draft, options: ValidateOptions = {}): Fiel
     case 'event':
       checkEvent(draft.payload as EventDraftPayload, errors, options.now);
       checkEventLink(draft.payload as EventDraftPayload, errors);
+      break;
+    case 'survey':
+      checkSurvey(draft.payload as SurveyDraftPayload, errors, draft.title, options.now);
       break;
     case 'text':
       break;

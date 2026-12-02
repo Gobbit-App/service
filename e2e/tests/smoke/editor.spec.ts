@@ -679,3 +679,60 @@ test('an event added from the editor shows its status line and location @smoke',
   await expect(card).toContainText('18:00–20:00');
   await expect(card).toContainText('Town hall');
 });
+
+/** 056 (T023): a maintainer makes a survey with three answers and a deadline; the card shows them. */
+test('a maintainer creates a survey that shows its question, answers and deadline @smoke', async ({
+  webDeck,
+  member,
+}) => {
+  const maintainer = await member(webDeck, 'maintainer');
+  const page = await maintainer.context.newPage();
+  const title = `Survey ${webDeck.slug}`;
+  await page.goto(webUrl(`/d/${webDeck.slug}/new?type=survey`));
+  await expect(page.getByRole('button', { name: 'Card type: Survey' })).toBeVisible();
+  await page.getByLabel('Title', { exact: true }).fill(title);
+  await page.getByLabel('Answer 1', { exact: true }).fill('Pizza');
+  await page.getByLabel('Answer 2', { exact: true }).fill('Falafel');
+  await page.getByRole('button', { name: 'Add answer' }).click();
+  await page.getByLabel('Answer 3', { exact: true }).fill('Soup');
+  const day = new Date(Date.now() + 3 * 86_400_000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  await page
+    .getByLabel('Deadline', { exact: true })
+    .fill(`${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}T18:00`);
+  await save(page).click();
+
+  await expect(page).toHaveURL(new RegExp(`/d/${webDeck.slug}$`));
+  const card = page.getByRole('article').filter({ hasText: title });
+  await expect(card).toContainText('closes');
+  for (const answer of ['Pizza', 'Falafel', 'Soup']) {
+    await expect(card.locator('fieldset').getByText(answer, { exact: true })).toBeVisible();
+  }
+});
+
+/** 056 (T035): a reader picks an answer and sends it; the card shows "You answered" and no form. */
+test('a reader answers a survey and sees their answer @smoke', async ({ webDeck, member }) => {
+  const maintainer = await member(webDeck, 'maintainer');
+  const author = await maintainer.context.newPage();
+  const title = `Poll ${webDeck.slug}`;
+  await author.goto(webUrl(`/d/${webDeck.slug}/new?type=survey`));
+  await author.getByLabel('Title', { exact: true }).fill(title);
+  await author.getByLabel('Answer 1', { exact: true }).fill('Pizza');
+  await author.getByLabel('Answer 2', { exact: true }).fill('Falafel');
+  const day = new Date(Date.now() + 3 * 86_400_000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  await author
+    .getByLabel('Deadline', { exact: true })
+    .fill(`${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}T18:00`);
+  await save(author).click();
+  await expect(author).toHaveURL(new RegExp(`/d/${webDeck.slug}$`));
+
+  const reader = await member(webDeck, 'reader');
+  const page = await reader.context.newPage();
+  await page.goto(webUrl(`/d/${webDeck.slug}`));
+  const card = page.getByRole('article').filter({ hasText: title });
+  await card.getByLabel('Falafel', { exact: true }).check();
+  await card.getByRole('button', { name: 'Send answer' }).click();
+  await expect(card).toContainText('You answered: Falafel');
+  await expect(card.getByRole('button', { name: 'Send answer' })).toHaveCount(0);
+});
