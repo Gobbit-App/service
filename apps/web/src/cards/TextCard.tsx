@@ -8,8 +8,6 @@ import './rich-text.css';
 const components: Components = {
   a: ({ node: _node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />,
   p: ({ node: _node, ...props }) => <p {...props} dir="auto" />,
-  ul: ({ node: _node, ...props }) => <ul {...props} dir="auto" />,
-  ol: ({ node: _node, ...props }) => <ol {...props} dir="auto" />,
   li: ({ node: _node, ...props }) => <li {...props} dir="auto" />,
   h1: ({ node: _node, ...props }) => <h1 {...props} dir="auto" />,
   h2: ({ node: _node, ...props }) => <h2 {...props} dir="auto" />,

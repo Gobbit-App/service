@@ -4,7 +4,7 @@
   /* D383: theme = the device's colour scheme unless the person picks one (data-theme, Settings →
      Appearance). Every colour is defined once as light-dark(light, dark). */
   color-scheme: light dark;
-  /* Native checkboxes, radios and ranges in the 10% colour. */
+  /* Native radios and ranges in the 10% colour (checkboxes are toggles, see "input[type=checkbox]"). */
   accent-color: var(--color-accent-fill);
 
   /* D383 palette, 60 / 30 / 10 —
@@ -1213,9 +1213,10 @@ h2 {
 
 /* ---------- Card types (§4) ---------- */
 
+/* Each li picks its own direction (dir=auto) and its marker hangs outside, so both sides get room. */
 .text-card ul,
 .text-card ol {
-  padding-inline-start: 1.25em;
+  padding-inline: 1.75em;
 }
 
 .link-card {
@@ -2135,9 +2136,8 @@ h2 {
   font-weight: 600;
 }
 
-/* A native checkbox drawn as a toggle (role="switch"); the thumb moves by inset, so RTL flips with it. */
-.switch input,
-.admin-public__switch input {
+/* UI system: every checkbox is drawn as a toggle (accent fill when on), so new features inherit it. The thumb moves by inset, so RTL flips with it. */
+input[type='checkbox'] {
   appearance: none;
   position: relative;
   flex: none;
@@ -2153,8 +2153,7 @@ h2 {
     border-color var(--motion-fast) ease-out;
 }
 
-.switch input::before,
-.admin-public__switch input::before {
+input[type='checkbox']::before {
   content: '';
   position: absolute;
   inset-block: 0.1875rem;
@@ -2162,30 +2161,27 @@ h2 {
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--color-muted);
+  box-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.5));
   transition:
     inset-inline-start var(--motion-fast) ease-out,
     background-color var(--motion-fast) ease-out;
 }
 
-.switch input:checked,
-.admin-public__switch input:checked {
+input[type='checkbox']:checked {
   border-color: var(--color-accent-fill);
   background: var(--color-accent-fill);
 }
 
-.switch input:checked::before,
-.admin-public__switch input:checked::before {
+input[type='checkbox']:checked::before {
   inset-inline-start: calc(100% - 1.1875rem - 0.1875rem);
   background: var(--color-accent-text);
 }
 
-.switch input:focus-visible,
-.admin-public__switch input:focus-visible {
+input[type='checkbox']:focus-visible {
   box-shadow: var(--glow-accent);
 }
 
-.switch input:disabled,
-.admin-public__switch input:disabled {
+input[type='checkbox']:disabled {
   opacity: 0.6;
   cursor: default;
 }
@@ -3009,7 +3005,8 @@ h2 {
   gap: 8px;
 }
 
-.waitlist-admin__kind select {
+.waitlist-admin__kind select,
+.waitlist-row__invite select {
   min-height: var(--tap);
   padding: 4px 8px;
   border: 1px solid var(--color-border);
@@ -3050,6 +3047,15 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.waitlist-row__invite {
+  flex-basis: 100%;
+}
+
+.waitlist-row__notice {
+  flex-basis: 100%;
+  margin: 0;
 }
 
 .waitlist-row > .form-error {

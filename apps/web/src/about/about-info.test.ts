@@ -52,8 +52,8 @@ describe('releasedLabel and copyrightLine (D354)', () => {
   });
 
   it('dates the copyright by the build year, or leaves the year out', () => {
-    expect(copyrightLine('2026-11-06T09:30:00.000Z')).toBe('© 2026 The Gobbit authors');
-    expect(copyrightLine('')).toBe('© The Gobbit authors');
+    expect(copyrightLine('2026-11-06T09:30:00.000Z')).toBe('© 2026 The Gobbits');
+    expect(copyrightLine('')).toBe('© The Gobbits');
   });
 });
 

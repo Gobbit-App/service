@@ -11,6 +11,7 @@ export const CALLBACK_REASONS = [
   'onboarding',
   'closed',
   'invite_gone',
+  'replaced',
 ] as const;
 export const REGISTER_OUTCOMES = ['created', 'existing', 'refused'] as const;
 
@@ -20,12 +21,18 @@ export type AuthDecisions = {
   'auth.magic_link': {
     outcome: (typeof MAGIC_LINK_OUTCOMES)[number];
     reason: (typeof MAGIC_LINK_REASONS)[number];
-    via: 'invite_link';
+    via: 'invite_link' | 'deck_invite';
     linkId: string;
   };
   'auth.callback': { outcome: (typeof CALLBACK_OUTCOMES)[number]; reason: CallbackFailureReason };
   'users.register': { outcome: (typeof REGISTER_OUTCOMES)[number]; reason: 'registration_closed' };
-  'waitlist.registered': { outcome: 'removed'; entryId: string; userId: string; via: string };
+  'waitlist.registered': {
+    outcome: 'removed' | 'registered' | 'refused';
+    entryId: string;
+    userId: string;
+    via: string;
+    reason: 'expired' | 'removed' | 'inviter_gone';
+  };
   'registration.mode': { outcome: 'configured' };
 };
 

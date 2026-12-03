@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { inviteCreateSchema } from './membership';
+import { inviteCreateSchema, inviteResponseSchema, memberSchema } from './membership';
 
 describe('inviteCreateSchema', () => {
   it('defaults the role to reader', () => {
@@ -39,5 +39,39 @@ describe('inviteCreateSchema', () => {
     expect(inviteCreateSchema.safeParse({ role: 'reader' }).success).toBe(false);
     expect(inviteCreateSchema.safeParse({ username: '' }).success).toBe(false);
     expect(inviteCreateSchema.safeParse({ username: 'x'.repeat(31) }).success).toBe(false);
+  });
+});
+
+describe('memberSchema', () => {
+  const row = {
+    userId: null,
+    inviteId: 'inv_1',
+    email: null,
+    displayName: 'Member',
+    username: null,
+    initials: '',
+    photo: null,
+    role: 'reader',
+    invitedAt: '2026-01-01T00:00:00.000Z',
+    invitedBy: null,
+    acceptedAt: null,
+    implicit: false,
+    expired: true,
+  };
+
+  it('accepts an address-invite row with no user', () => {
+    expect(memberSchema.safeParse(row).success).toBe(true);
+  });
+
+  it('requires inviteId and expired', () => {
+    const { inviteId: _inviteId, ...noInvite } = row;
+    const { expired: _expired, ...noExpired } = row;
+    expect(memberSchema.safeParse(noInvite).success).toBe(false);
+    expect(memberSchema.safeParse(noExpired).success).toBe(false);
+  });
+
+  it('wraps the invite response member', () => {
+    expect(inviteResponseSchema.safeParse({ member: row }).success).toBe(true);
+    expect(inviteResponseSchema.safeParse({ membership: row }).success).toBe(false);
   });
 });

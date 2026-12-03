@@ -437,7 +437,7 @@ describe.each([
     expect(cb.headers.get('Location')).toBe(`${APP_URL}/d/${deck.slug}`);
     const user = await userRow(email);
     expect(user).toMatchObject({
-      registered_via: 'deck_invite',
+      registered_via: 'link_invite',
       registered_by: ctx.world.owner.id,
     });
     expect(await roleOf(deck.id, email)).toMatchObject({ role: 'reader', accepted: true });

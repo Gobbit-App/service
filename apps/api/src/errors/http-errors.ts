@@ -152,6 +152,8 @@ export const WAITLIST_PROBLEMS = {
   notConfirmed: '/problems/waitlist-not-confirmed',
   removed: '/problems/waitlist-removed',
   invited: '/problems/waitlist-invited',
+  deckNotCommunal: '/problems/deck-not-communal',
+  inviteRole: '/problems/invite-role',
 } as const;
 
 export function unprocessable(detail?: string, type = '/problems/unprocessable'): HttpError {

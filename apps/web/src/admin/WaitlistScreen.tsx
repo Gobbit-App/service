@@ -22,6 +22,7 @@ export function WaitlistScreen(): ReactElement {
   const [status, setStatus] = useState<WaitlistStatus>('confirmed');
   const [kind, setKind] = useState<WaitlistKind | null>(null);
   const [mailFailed, setMailFailed] = useState<AdminWaitlistEntry[]>([]);
+  const [skipped, setSkipped] = useState<{ entry: AdminWaitlistEntry; notice: string }[]>([]);
   const online = useOnline();
   const query = useInfiniteQuery(adminWaitlistQuery(status, kind));
   const pages = query.data?.pages ?? [];
@@ -49,7 +50,12 @@ export function WaitlistScreen(): ReactElement {
               {counts && (
                 <>
                   {' '}
-                  <span className="waitlist-admin__count">{counts[s]}</span>
+                  <span className="waitlist-admin__count">
+                    {counts[s]}
+                    {s === 'invited' &&
+                      counts.registered > 0 &&
+                      ` · ${counts.registered} registered`}
+                  </span>
                 </>
               )}
             </button>
@@ -73,6 +79,11 @@ export function WaitlistScreen(): ReactElement {
         </label>
       </div>
 
+      {skipped.map(({ entry, notice }) => (
+        <p key={entry.id} className="muted" role="status">
+          {entry.email}: {notice}
+        </p>
+      ))}
       {mailFailed.map((entry) => (
         <p key={entry.id} className="form-error" role="alert">
           {entry.email} is invited, but the email couldn’t be sent — resend it from Invited.
@@ -101,6 +112,12 @@ export function WaitlistScreen(): ReactElement {
               now={now}
               online={online}
               onMailFailed={onMailFailed}
+              onDeckSkipped={(e, notice) =>
+                setSkipped((list) => [
+                  ...list.filter((x) => x.entry.id !== e.id),
+                  { entry: e, notice },
+                ])
+              }
             />
           ))}
         </ul>

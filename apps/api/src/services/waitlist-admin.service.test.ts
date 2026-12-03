@@ -47,9 +47,7 @@ function entry(v: Partial<WaitlistEntryRow> = {}): WaitlistEntryRow {
   } as WaitlistEntryRow;
 }
 
-function setup(
-  opts: { seed?: WaitlistEntryRow | null; existingUser?: boolean; mailFails?: boolean } = {},
-) {
+function setup(opts: { seed?: WaitlistEntryRow | null; mailFails?: boolean } = {}) {
   const capture = captureLogger();
   let row: WaitlistEntryRow | null = opts.seed === undefined ? entry() : opts.seed;
   const events: (NewWaitlistEvent & { inTx: boolean })[] = [];
@@ -59,19 +57,19 @@ function setup(
 
   const register = vi.fn(async (email: string) => ({
     user: { id: 'u-new', accountId: 'a', email, displayName: 'p' },
-    created: !opts.existingUser,
+    created: true,
   }));
   const tx = {
     waitlist: {
       lockById: vi.fn(async (id: string) => (row && row.id === id ? row : null)),
-      markInvited: vi.fn(async (r: { invitedBy: string; userId: string; now: Date }) => {
+      renewInvite: vi.fn(async () => {}),
+      markInvited: vi.fn(async (r: { invitedBy: string; now: Date }) => {
         if (!row || row.status !== 'confirmed') return null;
         row = {
           ...row,
           status: 'invited',
           invitedAt: r.now,
           invitedBy: r.invitedBy,
-          userId: r.userId,
         };
         return row;
       }),
@@ -85,28 +83,47 @@ function setup(
         return {} as never;
       }),
       findForAdmin: vi.fn(async (): Promise<AdminListRow | null> =>
-        row ? { ...row, invitedByName: row.invitedBy ? 'Admin' : null } : null,
+        row
+          ? {
+              ...row,
+              invitedByName: row.invitedBy ? 'Admin' : null,
+              deckId: null,
+              deckName: null,
+              inviteRole: null,
+            }
+          : null,
       ),
     },
+    users: { findByEmail: vi.fn(async () => null) },
+    decks: { findById: vi.fn() },
+    deckInvites: { insertIfAbsent: vi.fn(), renew: vi.fn(), findById: vi.fn() },
+    memberships: { hasLive: vi.fn() },
     magicLinks: {
+      expireUnusedForWaitlistEntry: vi.fn(async () => {}),
       create: vi.fn(async (v: (typeof links)[number]) => {
         links.push(v);
         return {} as never;
       }),
     },
-    usersService: { register },
   };
   const send = vi.fn(async () => {
     mailsInTx.push(inTx);
     if (opts.mailFails) throw new TypeError('smtp down');
   });
   const listForAdmin = vi.fn(async (): Promise<AdminListRow[]> => []);
-  const countsByStatus = vi.fn(async () => ({ pending: 1, confirmed: 2, invited: 3, removed: 4 }));
+  const countsByStatus = vi.fn(async () => ({
+    pending: 1,
+    confirmed: 2,
+    invited: 3,
+    removed: 4,
+    registered: 0,
+  }));
   const service = createWaitlistAdminService({
     env: { API_URL: 'https://api.example.test', WAITLIST_INVITE_TTL_DAYS: 7 },
     now: () => NOW,
     mailer: { send },
-    waitlist: { listForAdmin, countsByStatus },
+    waitlist: { listForAdmin, countsByStatus, markMailed: vi.fn(async () => {}) },
+    platformAdmins: { is: () => false },
     transaction: async (fn) => {
       inTx = true;
       try {
@@ -147,7 +164,7 @@ async function rejection(p: Promise<unknown>): Promise<HttpError> {
 }
 
 describe('waitlistAdmin.invite (032)', () => {
-  it('confirmed → invited: registers the account, writes the event and link in the tx, mails after', async () => {
+  it('confirmed → invited: no account, writes the event and link in the tx, mails after', async () => {
     const t = setup();
     const result = await t.service.invite(ADMIN, ID, ctx);
 
@@ -157,10 +174,7 @@ describe('waitlistAdmin.invite (032)', () => {
       status: 'invited',
       invitedBy: { id: ADMIN.id, displayName: 'Admin' },
     });
-    expect(t.register).toHaveBeenCalledWith('parent@example.test', 'waitlist_invite', {
-      requestId: 'req-1',
-      actorId: ADMIN.id,
-    });
+    expect(t.register).not.toHaveBeenCalled();
     expect(t.events).toEqual([{ entryId: ID, action: 'invited', actorId: ADMIN.id, inTx: true }]);
     expect(t.links).toHaveLength(1);
     expect(t.links[0]).toMatchObject({ email: 'parent@example.test', purpose: 'sign_in' });
@@ -175,17 +189,9 @@ describe('waitlistAdmin.invite (032)', () => {
 
     await t.flush();
     const line = expectDecision(t.lines, 'waitlist.admin', { outcome: 'invited' });
-    expect(line).toMatchObject({ actorId: ADMIN.id, entryId: ID, userId: 'u-new', mailSent: true });
+    expect(line).toMatchObject({ actorId: ADMIN.id, entryId: ID, mailSent: true });
     expectDecision(t.lines, 'waitlist.mail', { outcome: 'sent' });
     expect(JSON.stringify(t.lines)).not.toContain('parent@example.test');
-  });
-
-  it('an address that already has an account is linked, not duplicated', async () => {
-    const t = setup({ existingUser: true });
-    const result = await t.service.invite(ADMIN, ID, ctx);
-    expect(result.first).toBe(true);
-    await t.flush();
-    expectDecision(t.lines, 'waitlist.admin', { outcome: 'linked_existing' });
   });
 
   it('invited → resend: a fresh link and an invite_resent event, status unchanged', async () => {
@@ -224,7 +230,7 @@ describe('waitlistAdmin.invite (032)', () => {
     expect(t.send).not.toHaveBeenCalled();
     await t.flush();
     expect(
-      expectDecision(t.lines, 'waitlist.admin', { outcome: 'refused', reason: status }),
+      expectDecision(t.lines, 'waitlist.admin', { outcome: 'refused', reason: 'not_invitable' }),
     ).toMatchObject({
       level: 'warn',
       action: 'invite',
@@ -288,6 +294,9 @@ describe('waitlistAdmin.list (032)', () => {
         confirmedAt: new Date(NOW.getTime() - i * 1000),
       }),
       invitedByName: null,
+      deckId: null,
+      deckName: null,
+      inviteRole: null,
     }));
     t.listForAdmin.mockResolvedValueOnce(rows);
     const page = await t.service.list(ADMIN, q, ctx);
@@ -298,7 +307,13 @@ describe('waitlistAdmin.list (032)', () => {
       limit: 3,
     });
     expect(page.items.map((i) => i.id)).toEqual([rows[0].id, rows[1].id]);
-    expect(page.counts).toEqual({ pending: 1, confirmed: 2, invited: 3, removed: 4 });
+    expect(page.counts).toEqual({
+      pending: 1,
+      confirmed: 2,
+      invited: 3,
+      removed: 4,
+      registered: 0,
+    });
     const cursor = decodeCursor(page.nextCursor!);
     expect(cursor).toEqual({ createdAt: rows[1].confirmedAt!.toISOString(), id: rows[1].id });
 
@@ -331,9 +346,169 @@ describe('waitlistAdmin.list (032)', () => {
 
 describe('toAdminEntry', () => {
   it('serialises dates and drops the inviter when their name is gone', () => {
-    const dto = toAdminEntry({ ...entry({ invitedBy: ADMIN.id }), invitedByName: null });
+    const dto = toAdminEntry({
+      ...entry({ invitedBy: ADMIN.id }),
+      invitedByName: null,
+      deckId: null,
+      deckName: null,
+      inviteRole: null,
+    });
     expect(dto.invitedBy).toBeNull();
     expect(dto.confirmedAt).toBe(new Date(NOW.getTime() - DAY_MS).toISOString());
     expect(dto).not.toHaveProperty('confirmTokenHash');
+  });
+});
+
+// 055 PR 2 (T037), written before T041: the deps below (platformAdmins, tx.users, tx.decks,
+// tx.deckInvites, tx.memberships) and `invite(admin, id, ctx, body)` are the shape T041 is
+// expected to take; rename here if it lands differently.
+const DECK = { id: '00000000-0000-4000-8000-0000000000d1', kind: 'communal', deletedAt: null };
+type Skip = 'already_invited' | 'already_member' | 'account_exists' | 'admin_address';
+
+function setupDeck(
+  o: {
+    seed?: WaitlistEntryRow;
+    deck?: Record<string, unknown> | null;
+    account?: boolean;
+    adminAddress?: boolean;
+    invited?: boolean;
+    member?: boolean;
+    openInvite?: { expiresAt: Date; cancelledAt?: Date | null } | null;
+  } = {},
+) {
+  const base = setup({ seed: o.seed });
+  const insertIfAbsent = vi.fn(async () =>
+    o.invited || o.member ? null : ({ id: 'inv-1' } as never),
+  );
+  const tx = {
+    ...base.tx,
+    users: { findByEmail: vi.fn(async () => (o.account ? { id: 'u-old' } : null)) },
+    decks: { findById: vi.fn(async () => (o.deck === undefined ? DECK : o.deck)) },
+    deckInvites: {
+      insertIfAbsent,
+      renew: vi.fn(),
+      findById: vi.fn(async () => o.openInvite ?? null),
+    },
+    memberships: { hasLive: vi.fn(async () => !!o.member) },
+  };
+  const service = createWaitlistAdminService({
+    env: { API_URL: 'https://api.example.test', WAITLIST_INVITE_TTL_DAYS: 7 },
+    now: () => NOW,
+    mailer: { send: base.send },
+    waitlist: {
+      listForAdmin: base.listForAdmin,
+      countsByStatus: base.countsByStatus,
+      markMailed: vi.fn(async () => {}),
+    },
+    platformAdmins: { is: () => !!o.adminAddress },
+    transaction: async (fn: (t: never) => Promise<unknown>) => fn(tx as never),
+    decisions: decisionLogger<WaitlistAdminDecisions>('waitlist-admin', {
+      parent: base.logger,
+      levels: WAITLIST_ADMIN_DECISION_LEVELS,
+    }),
+  } as never) as unknown as {
+    invite(
+      a: PlatformAdmin,
+      id: string,
+      c: typeof ctx,
+      body?: object,
+    ): Promise<{ deckSkipped: Skip | null }>;
+  };
+  return { ...base, tx, service, insertIfAbsent };
+}
+
+describe('waitlistAdmin.invite with a deck (055 T037)', () => {
+  const body = { deckId: DECK.id, role: 'reader' };
+
+  it('invited with a deck: rides along, event carries deckId and role, never registers', async () => {
+    const t = setupDeck();
+    const res = await t.service.invite(ADMIN, ID, ctx, body);
+    expect(res.deckSkipped).toBeNull();
+    expect(t.insertIfAbsent).toHaveBeenCalledTimes(1);
+    expect(t.register).not.toHaveBeenCalled();
+    await t.flush();
+    expect(expectDecision(t.lines, 'waitlist.admin', { outcome: 'invited' })).toMatchObject({
+      deckId: DECK.id,
+      role: 'reader',
+    });
+  });
+
+  it('invited without a deck has no deckId or role and does not register', async () => {
+    const t = setupDeck();
+    await t.service.invite(ADMIN, ID, ctx);
+    expect(t.insertIfAbsent).not.toHaveBeenCalled();
+    expect(t.register).not.toHaveBeenCalled();
+    await t.flush();
+    const line = expectDecision(t.lines, 'waitlist.admin', { outcome: 'invited' });
+    expect(line.deckId).toBeUndefined();
+  });
+
+  it.each([
+    ['open', { expiresAt: new Date(NOW.getTime() + DAY_MS) }, false],
+    ['expired', { expiresAt: new Date(NOW.getTime() - DAY_MS) }, true],
+  ] as const)(
+    'resent with a %s invite: wasExpired = %s, deck and role kept',
+    async (_n, openInvite, wasExpired) => {
+      const t = setupDeck({
+        seed: entry({
+          status: 'invited',
+          invitedAt: NOW,
+          invitedBy: ADMIN.id,
+          inviteExpiresAt: openInvite.expiresAt,
+          deckInviteId: 'inv-1',
+        } as never),
+        openInvite,
+      });
+      await t.service.invite(ADMIN, ID, ctx, { deckId: 'ignored', role: 'editor' });
+      expect(t.register).not.toHaveBeenCalled();
+      await t.flush();
+      expect(expectDecision(t.lines, 'waitlist.admin', { outcome: 'resent' })).toMatchObject({
+        deckId: DECK.id,
+        wasExpired,
+      });
+    },
+  );
+
+  it.each([
+    ['already_invited', { invited: true }, 'info'],
+    ['already_member', { member: true }, 'info'],
+    ['account_exists', { account: true }, 'info'],
+    ['admin_address', { adminAddress: true }, 'warn'],
+  ] as const)('deck_skipped · %s', async (reason, opts, level) => {
+    const t = setupDeck(opts);
+    const res = await t.service.invite(ADMIN, ID, ctx, body);
+    expect(res.deckSkipped).toBe(reason);
+    expect(t.register).not.toHaveBeenCalled();
+    await t.flush();
+    expect(
+      expectDecision(t.lines, 'waitlist.admin', { outcome: 'deck_skipped', reason }),
+    ).toMatchObject({
+      level,
+      entryId: ID,
+      deckId: DECK.id,
+    });
+  });
+
+  it.each([
+    ['not_invitable', { seed: entry({ status: 'pending' }) }, body],
+    ['not_invitable', { seed: entry({ status: 'removed', removedAt: NOW }) }, body],
+    ['deck_not_communal', { deck: null }, body],
+    ['deck_not_communal', { deck: { ...DECK, kind: 'shared' } }, body],
+    ['deck_not_communal', { deck: { ...DECK, deletedAt: NOW } }, body],
+    ['invite_role', {}, { deckId: DECK.id, role: 'maintainer' }],
+    ['invite_role', {}, { deckId: DECK.id, role: 'owner' }],
+  ] as const)('refused · %s', async (reason, opts, b) => {
+    const t = setupDeck(opts as never);
+    const err = await rejection(t.service.invite(ADMIN, ID, ctx, b) as Promise<unknown>);
+    expect(err.status).toBe(409);
+    expect(t.register).not.toHaveBeenCalled();
+    expect(t.send).not.toHaveBeenCalled();
+    await t.flush();
+    expect(expectDecision(t.lines, 'waitlist.admin', { outcome: 'refused', reason })).toMatchObject(
+      {
+        level: 'warn',
+        actorId: ADMIN.id,
+      },
+    );
   });
 });

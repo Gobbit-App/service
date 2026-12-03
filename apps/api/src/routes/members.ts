@@ -53,7 +53,7 @@ export function registerMembersRoutes(app: OpenAPIHono<AppEnv>, services: Servic
   app.openapi(removeRoute, async (c) => {
     const user = getUser(c);
     const { id, userId } = c.req.valid('param');
-    await services.members.remove(user, id, userId);
+    await services.members.remove(user, id, userId, { requestId: c.get('requestId') });
     return c.body(null, 204);
   });
 
@@ -123,10 +123,30 @@ export function registerMembersRoutes(app: OpenAPIHono<AppEnv>, services: Servic
     const user = getUser(c);
     const { id } = c.req.valid('param');
     const input = c.req.valid('json');
-    const { membership, created } = await services.members.invite(user, id, input, {
+    const { member, created } = await services.members.invite(user, id, input, {
       requestId: c.get('requestId'),
     });
-    return created ? c.json({ membership }, 201) : c.json({ membership }, 200);
+    return created ? c.json({ member }, 201) : c.json({ member }, 200);
+  });
+
+  const cancelInviteRoute = createRoute({
+    method: 'delete',
+    path: '/decks/{id}/invites/{inviteId}',
+    tags: ['members'],
+    security: AUTH_SECURITY,
+    request: { params: deckParams.extend({ inviteId: z.uuid() }) },
+    responses: {
+      204: { description: 'Address invite cancelled and its unused links expired' },
+      ...problems('bad-request', 'unauthorized', 'forbidden', 'not-found'),
+    },
+  });
+
+  app.openapi(cancelInviteRoute, async (c) => {
+    const { id, inviteId } = c.req.valid('param');
+    await services.members.cancelInvite(getUser(c), id, inviteId, {
+      requestId: c.get('requestId'),
+    });
+    return c.body(null, 204);
   });
 
   const lookupRoute = createRoute({

@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import type { Page } from '@playwright/test';
+import type { APIRequestContext, Browser, Page } from '@playwright/test';
 import { expect, signInByMagicLink, test as base } from '../../fixtures/identity';
 import { webUrl, stack } from '../../lib/stack';
+import { latestMessage, waitForCallbackLink } from '../../lib/mailbox';
 import { ADMIN_EMAIL, EMAIL_DOMAIN } from '../../lib/stack-config';
 
 /** A page signed in as the stack's platform admin (`ADMIN_EMAIL`, same magic-link flow as any user). */
@@ -72,4 +73,92 @@ test('a signed-in non-admin sees not-found at /admin/waitlist @full', async ({ p
   await page.goto(webUrl('/admin/waitlist'));
   await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Status' })).toHaveCount(0);
+});
+
+/** Joins through the public form and confirms through the mailed link, so the entry is "confirmed". */
+async function confirmedEntry(anon: APIRequestContext, email: string): Promise<void> {
+  const join = await anon.post('waitlist', { data: { email, kind: 'family', note: 'e2e' } });
+  expect(join.status(), 'join').toBe(202);
+  let link: string | undefined;
+  for (let i = 0; i < 80 && !link; i++) {
+    const msg = await latestMessage(stack.mailboxUrl, email);
+    link = /https?:\/\/[^\s<>"')\]]+\/waitlist\/confirm\?[^\s<>"')\]]+/
+      .exec(msg ? msg.Text + msg.HTML : '')?.[0]
+      .replace(/&amp;/g, '&');
+    if (!link) await new Promise((r) => setTimeout(r, 250));
+  }
+  expect(link, 'confirm link in the mailbox').toBeTruthy();
+  const res = await anon.get(link!, { maxRedirects: 0 });
+  expect(res.status(), 'confirm').toBe(303);
+}
+
+/** Invites the entry from its row (optionally with a deck as reader); returns the page showing the row. */
+async function inviteFromRow(page: Page, email: string, deckName?: string): Promise<void> {
+  await page.goto(webUrl('/admin/waitlist'));
+  const row = page.getByRole('listitem').filter({ hasText: email });
+  await row.getByRole('button', { name: `Invite ${email}` }).click();
+  if (deckName) {
+    await row.getByLabel('Deck').selectOption({ label: deckName });
+    await row.getByLabel('Role').selectOption('reader');
+  }
+  const sent = page.waitForResponse(
+    (r) => r.request().method() === 'POST' && /\/admin\/waitlist\/.+\/invite$/.test(r.url()),
+  );
+  await row.getByRole('button', { name: 'Send' }).click();
+  expect((await sent).status(), 'invite').toBe(200);
+}
+
+/** The invited person opens the mailed link in a fresh browser, answers the consent question and arrives. */
+async function openInvite(
+  browser: Browser,
+  email: string,
+): Promise<{ guest: Page; close(): Promise<void> }> {
+  const context = await browser.newContext({ baseURL: stack.webUrl });
+  const guest = await context.newPage();
+  await guest.goto(await waitForCallbackLink(stack.mailboxUrl, email));
+  await guest.getByRole('button', { name: 'No thanks' }).click();
+  return { guest, close: () => context.close() };
+}
+
+/** 055 FR-005 (US2): a waitlist invite registers on open, with the deck riding along. */
+test('an entry invited with a communal deck lands on it with the welcome, then shows Registered @full', async ({
+  adminPage: page,
+  anon,
+  browser,
+  playwright,
+}) => {
+  const email = `waitlist-${randomUUID().slice(0, 8)}@${EMAIL_DOMAIN}`;
+  const admin = await signInByMagicLink(playwright, ADMIN_EMAIL);
+  const name = `Ride-along ${randomUUID().slice(0, 6)}`;
+  const slug = `ride-${randomUUID().slice(0, 8)}`;
+  const deck = await admin.api.post('decks', { data: { name, slug, kind: 'communal' } });
+  expect(deck.status(), 'create communal deck').toBe(201);
+  await admin.api.dispose();
+
+  await confirmedEntry(anon, email);
+  await inviteFromRow(page, email, name);
+
+  const { guest, close } = await openInvite(browser, email);
+  await expect(guest).toHaveURL(new RegExp(`/d/${slug}`));
+  await expect(guest.getByRole('dialog', { name: /^Welcome to / })).toBeVisible();
+  await close();
+
+  await page.goto(webUrl('/admin/waitlist'));
+  await page.getByRole('button', { name: /^Invited/ }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: email })).toContainText('Registered');
+});
+
+test('an entry invited with no deck lands on the personal deck @full', async ({
+  adminPage: page,
+  anon,
+  browser,
+}) => {
+  const email = `waitlist-${randomUUID().slice(0, 8)}@${EMAIL_DOMAIN}`;
+  await confirmedEntry(anon, email);
+  await inviteFromRow(page, email);
+
+  const { guest, close } = await openInvite(browser, email);
+  await expect(guest).toHaveURL(/\/d\/me/);
+  await expect(guest.getByRole('dialog', { name: /^Welcome to / })).toHaveCount(0);
+  await close();
 });

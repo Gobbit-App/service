@@ -3,6 +3,8 @@ import { sql } from 'drizzle-orm';
 import { magicLinkPurposeEnum, tstz } from './common';
 import { memberships } from './memberships';
 import { deckInviteLinks } from './deck-invite-links';
+import { deckInvites } from './deck-invites';
+import { waitlistEntries } from './waitlist-entries';
 
 /** D23: single-use sign-in and invite links; only the sha256 of the token is stored. */
 export const magicLinks = pgTable(
@@ -14,6 +16,8 @@ export const magicLinks = pgTable(
     purpose: magicLinkPurposeEnum().notNull(),
     membershipId: uuid().references(() => memberships.id, { onDelete: 'cascade' }),
     inviteLinkId: uuid().references(() => deckInviteLinks.id, { onDelete: 'set null' }),
+    deckInviteId: uuid().references(() => deckInvites.id, { onDelete: 'cascade' }),
+    waitlistEntryId: uuid().references(() => waitlistEntries.id, { onDelete: 'cascade' }),
     next: text(),
     expiresAt: tstz().notNull(),
     usedAt: tstz(),
@@ -26,6 +30,14 @@ export const magicLinks = pgTable(
     check(
       'magic_links_invite_link_sign_in',
       sql`${t.inviteLinkId} is null or ${t.purpose} = 'sign_in'`,
+    ),
+    check(
+      'magic_links_deck_invite_invite',
+      sql`${t.deckInviteId} is null or ${t.purpose} = 'invite'`,
+    ),
+    check(
+      'magic_links_waitlist_sign_in',
+      sql`${t.waitlistEntryId} is null or ${t.purpose} = 'sign_in'`,
     ),
   ],
 );

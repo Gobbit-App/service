@@ -14,10 +14,15 @@ export function makeWaitlistEntry(overrides: Partial<AdminWaitlistEntry> = {}): 
     invitedAt: null,
     removedAt: null,
     invitedBy: null,
+    deck: null,
+    role: null,
+    inviteExpiresAt: null,
+    inviteMailedAt: null,
+    registeredAt: null,
     ...overrides,
   };
 }
 
 export function makeCounts(overrides: Partial<AdminWaitlistCounts> = {}): AdminWaitlistCounts {
-  return { pending: 0, confirmed: 0, invited: 0, removed: 0, ...overrides };
+  return { pending: 0, confirmed: 0, invited: 0, removed: 0, registered: 0, ...overrides };
 }

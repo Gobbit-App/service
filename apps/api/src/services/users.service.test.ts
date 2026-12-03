@@ -32,6 +32,9 @@ describe('displayNameFromEmail', () => {
 describe('createUsersService', () => {
   let repo: any;
   let decksRepo: any;
+  let deckInvitesRepo: any;
+  let waitlistRepo: any;
+  const tx = { tx: true };
   let service: ReturnType<typeof createUsersService>;
   let capture: ReturnType<typeof captureLogger>;
 
@@ -39,13 +42,22 @@ describe('createUsersService', () => {
     createUsersService({
       users: repo,
       decks: decksRepo,
+      deckInvites: deckInvitesRepo,
+      waitlist: waitlistRepo,
       mode,
       logHash: createLogHash('k'.repeat(32)),
       decisions: decisionLogger<AuthDecisions>('users', { parent: capture.logger }),
     });
 
   beforeEach(() => {
-    repo = { findByEmail: vi.fn(), createWithAccount: vi.fn() };
+    repo = {
+      findByEmail: vi.fn(),
+      createWithAccount: vi.fn(),
+      lockAddress: vi.fn().mockResolvedValue(undefined),
+      transaction: vi.fn((fn: (t: unknown) => unknown) => fn(tx)),
+    };
+    deckInvitesRepo = { convertForAddress: vi.fn().mockResolvedValue([]) };
+    waitlistRepo = { markRegistered: vi.fn().mockResolvedValue(null) };
     decksRepo = { ensureDefault: vi.fn() };
     capture = captureLogger();
     service = build('waitlist');
@@ -99,11 +111,29 @@ describe('createUsersService', () => {
 
       expect(repo.createWithAccount).toHaveBeenCalledWith(
         expect.objectContaining({ releaseWaitlist: release }),
+        tx,
       );
       await capture.flush();
       expect(
         expectDecision(capture.lines, 'waitlist.registered', { outcome: 'removed' }),
       ).toMatchObject({ entryId: 'w1', userId: 'u1', via: reason, requestId: 'req-1' });
+    });
+
+    it('marks an invited entry registered with the door as via (D511)', async () => {
+      repo.findByEmail.mockResolvedValue(null);
+      repo.createWithAccount.mockResolvedValue({ user, waitlistEntryId: null });
+      waitlistRepo.markRegistered.mockResolvedValue('w2');
+
+      await service.register('Jane@example.com', 'link_invite', ctx);
+
+      expect(waitlistRepo.markRegistered).toHaveBeenCalledWith(tx, {
+        email: 'jane@example.com',
+        now: expect.any(Date),
+      });
+      await capture.flush();
+      expect(
+        expectDecision(capture.lines, 'waitlist.registered', { outcome: 'registered' }),
+      ).toMatchObject({ entryId: 'w2', userId: 'u1', via: 'link_invite' });
     });
 
     it('logs nothing when no entry was removed', async () => {
@@ -136,6 +166,7 @@ describe('createUsersService', () => {
     it.each([
       ['deck_invite', 'waitlist', 'inviter-1'],
       ['waitlist_invite', 'waitlist', 'admin-1'],
+      ['link_invite', 'waitlist', 'inviter-1'],
       ['deck_invite', 'open', 'inviter-1'],
       ['waitlist_invite', 'open', 'admin-1'],
       ['open_sign_in', 'open', undefined],
@@ -147,13 +178,16 @@ describe('createUsersService', () => {
       await expect(
         svc.register(' Jane@Example.com ', reason, { ...ctx, actorId }),
       ).resolves.toEqual({ user, created: true });
-      expect(repo.createWithAccount).toHaveBeenCalledWith({
-        email: 'jane@example.com',
-        displayName: 'jane',
-        via: reason,
-        by: actorId ?? null,
-        releaseWaitlist: reason !== 'waitlist_invite',
-      });
+      expect(repo.createWithAccount).toHaveBeenCalledWith(
+        {
+          email: 'jane@example.com',
+          displayName: 'jane',
+          via: reason,
+          by: actorId ?? null,
+          releaseWaitlist: reason !== 'waitlist_invite',
+        },
+        tx,
+      );
       await capture.flush();
       const line = expectDecision(capture.lines, 'users.register', { outcome: 'created' });
       expect(line).toMatchObject({ userId: 'u1', via: reason, emailHash: expect.any(String) });
@@ -174,6 +208,70 @@ describe('createUsersService', () => {
       });
       expect(line).toMatchObject({ via: 'open_sign_in', requestId: 'req-1' });
       expect(JSON.stringify(capture.lines)).not.toContain('jane@example.com');
+    });
+
+    it('takes the address lock on the lowercased address before creating', async () => {
+      repo.findByEmail.mockResolvedValue(null);
+      repo.createWithAccount.mockResolvedValue({ user, waitlistEntryId: null });
+
+      await service.register(' Jane@Example.com ', 'deck_invite', ctx);
+
+      expect(repo.lockAddress).toHaveBeenCalledWith(tx, 'jane@example.com');
+      expect(repo.lockAddress.mock.invocationCallOrder[0]).toBeLessThan(
+        repo.createWithAccount.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('converts waiting invites once for a created user and records each outcome', async () => {
+      repo.findByEmail.mockResolvedValue(null);
+      repo.createWithAccount.mockResolvedValue({ user, waitlistEntryId: null });
+      deckInvitesRepo.convertForAddress.mockResolvedValue([
+        { inviteId: 'i1', membershipId: 'm1', outcome: 'converted' },
+        { inviteId: 'i2', membershipId: null, outcome: 'skipped', reason: 'already_member' },
+      ]);
+
+      await service.register('jane@example.com', 'deck_invite', ctx);
+
+      expect(deckInvitesRepo.convertForAddress).toHaveBeenCalledTimes(1);
+      expect(deckInvitesRepo.convertForAddress).toHaveBeenCalledWith(
+        tx,
+        expect.objectContaining({ email: 'jane@example.com', userId: 'u1' }),
+      );
+      await capture.flush();
+      const lines = capture.lines.filter((l: any) => l.event === 'deck_invite.convert');
+      expect(lines).toHaveLength(2);
+      expect(lines[0]).toMatchObject({
+        outcome: 'converted',
+        inviteId: 'i1',
+        membershipId: 'm1',
+        userId: 'u1',
+        requestId: 'req-1',
+      });
+      expect(lines[1]).toMatchObject({
+        outcome: 'skipped',
+        reason: 'already_member',
+        inviteId: 'i2',
+      });
+      expect(JSON.stringify(lines)).not.toContain('jane@example.com');
+    });
+
+    it('converts nothing for an existing user', async () => {
+      repo.findByEmail.mockResolvedValue(user);
+
+      await service.register('jane@example.com', 'deck_invite', ctx);
+
+      expect(deckInvitesRepo.convertForAddress).not.toHaveBeenCalled();
+    });
+
+    it('accepts link_invite in waitlist mode and still refuses open_sign_in', async () => {
+      repo.findByEmail.mockResolvedValue(null);
+      repo.createWithAccount.mockResolvedValue({ user, waitlistEntryId: null });
+      await expect(
+        service.register('jane@example.com', 'link_invite', { ...ctx, actorId: 'o1' }),
+      ).resolves.toMatchObject({ created: true });
+      await expect(
+        service.register('jane@example.com', 'open_sign_in', ctx),
+      ).rejects.toBeInstanceOf(RegistrationClosed);
     });
 
     it('falls back to the winner on a unique violation race', async () => {
