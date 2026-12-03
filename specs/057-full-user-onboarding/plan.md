@@ -48,7 +48,7 @@ The approach extends 053's welcome:
 
 **Project Type**: pnpm monorepo — API + worker, PWA, shared packages
 
-**Performance Goals**: no extra query for owners, for the personal deck, or for members who have not closed the welcome. Otherwise one indexed query per deck detail read, until the person is done.
+**Performance Goals**: no extra query for owners, for the personal deck, or for members who have not closed the welcome. Otherwise one query per deck detail read, until the person is done.
 
 **Constraints**:
 
@@ -97,7 +97,7 @@ Full reasoning is in [research.md](research.md).
 | D534 | `users.own_deck_note_done_at`, set once by `PUT /me/own-deck-note` `{ action: 'opened' \| 'dismissed' }`. No backfill. | no |
 | D535 | `ownDeckNote: { welcomeClosedAt } \| null` on `GET /decks/{id}`. Non-null for an invited deck whose welcome is closed and whose person is due. The person check is one query in `users.repo`. | no |
 | D536 | "An earlier day" means the device's local calendar day. e2e uses `page.clock`. | no |
-| D537 | Decided once per deck visit in `DeckLayout`. One-way latch: never turned on mid-visit, always turned off by a server `null`. Skipped while the consent wall, the welcome (or a pending dismissal of it), a pending done or, for a visit that starts in Browse, "How to browse" applies. | no |
+| D537 | Decided once per deck visit, keyed by slug, in `DeckLayout`, on the visit's first fresh server answer (the cache decides only offline). One-way latch: never turned on mid-visit, always turned off by a server `null`. Skipped while the consent wall, the welcome (or a pending dismissal of it), a pending done or, for a visit that starts in Browse, "How to browse" applies. | no |
 | D538 | Done hides the note in every cached deck detail, keeps a pending `{ userId, action }` in `gobbit:own-deck-note-done:v1`, and retries on `online` and on the next visit, for the same user only. A 204 or 400 drops the entry; a 401 keeps it. | no |
 | D539 | Due means: an invite door (`deck_invite`, `link_invite`, `waitlist_invite`), not done, no non-deleted item in the default deck, and owns no live non-personal deck. | no |
 | D540 | An in-flow strip above the deck screen. On card lists it sits under the header. In Browse it sits above the stage (`.browse--note` column, `--browse-top: 60px`) and is passed to the Browse route through a context. | no |
@@ -168,7 +168,7 @@ docs/architecture.md                            # ≤ 1 line
 | FR-001 not owners, not personal deck, welcome closed | service `decks.get` | `own-deck-note.int.test.ts`, int |
 | FR-002 pre-053 members count as welcome closed | migration 0031 backfill (existing) | `own-deck-note.int.test.ts` (membership with `welcome_dismissed_at = accepted_at`), int |
 | FR-002 / D536 not on the welcome's day | web gate | `own-deck-note-gate.test.ts` (same day, earlier day, timezone midnight), unit; `own-deck-note.spec.ts`, full |
-| FR-002 / D537 not with consent, welcome or How to browse; never turned on mid-visit; server `null` turns it off; list → Browse with hint due turns it off | web gate + `DeckLayout` | `own-deck-note-gate.test.ts` (hint gates only a Browse start), unit; `DeckLayout` component test (refetch to non-null doesn't show it, refetch to null hides it), unit |
+| FR-002 / D537 not with consent, welcome or How to browse; never turned on mid-visit; server `null` turns it off; list → Browse with hint due turns it off | web gate + `DeckLayout` | `own-deck-note-gate.test.ts` (hint gates only a Browse start), unit; `DeckLayout` component test (a cached `null` followed by a fresh due answer shows it; a later refetch to non-null doesn't show it; a refetch to null hides it; moving to another deck decides again), unit |
 | FR-003 / D534 once per person, every device | DB column + service | `own-deck-note.int.test.ts` (second PUT → `already_done`, field null afterwards on any deck), int |
 | FR-004 / D540 never covers content | CSS in-flow strip | screenshots (phone + desktop, Browse + list), UI task |
 | FR-005 / FR-007 / D542 copy tone and deck language | copy file + `OwnDeckNote` | typecheck (Record completeness); `OwnDeckNote.test.tsx` (Hebrew deck → `lang="he" dir="rtl"`, names in `<bdi>`), unit |
@@ -210,7 +210,7 @@ docs/architecture.md                            # ≤ 1 line
 | The Browse column layout breaks scroll-snap or the floating top bar positions | M / M | `--browse-top` is computed on `.browse`, so `.browse--note` sets `--browse-top: 60px` itself. Resetting `--safe-top` on the stage would not reach it. Take phone and desktop screenshots, check keep-place after closing the note, and check RTL. |
 | Maintainers and co-owners never open Browse, so "How to browse" stays due for them | M / M | The hint gates the note only for a visit that starts in Browse (D537). |
 | 056 lands a migration first and takes the same number | M / L | Number it at implement time. Drizzle's journal conflicts loudly. |
-| `ownDeckNoteDue` runs on every deck read for due people | L / L | It runs only past the cheap deck-level checks. It uses `EXISTS` on indexed `items(deck_id)` and `decks(account_id)`, and stops for good once done. |
+| `ownDeckNoteDue` runs on every deck read for due people | L / L | It runs only past the cheap deck-level checks and stops for good once done. The card check uses `items_list_idx` (leading `deck_id`) and the default deck is found through `decks_default_per_account_uq`. The "owns a deck" check has no index on `decks.owner_account_id` and scans `decks`, which is fine at a few hundred decks. Add an index only if decks grow by orders of magnitude. |
 
 ## Settle before starting
 

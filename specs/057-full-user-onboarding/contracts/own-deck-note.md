@@ -43,7 +43,7 @@ or `"ownDeckNote": null`. The rules are in [data-model.md](../data-model.md#deck
   - Browse: above the card stage.
 
   It is in normal flow, so content moves down. It never overlays.
-- **Shown when**: `ownDeckNote` is non-null, and all of these hold, decided once per deck visit (D536, D537):
+- **Shown when**: `ownDeckNote` is non-null, and all of these hold, decided once per deck visit on the first fresh server answer, from the cache only when offline (D536, D537):
   - The local day of `welcomeClosedAt` is before today.
   - The consent wall is not pending.
   - The deck has no `welcome`, and no welcome dismissal is pending.
