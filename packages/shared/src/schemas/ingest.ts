@@ -11,6 +11,7 @@ import {
   eventDateSources,
   eventZoneSources,
   extractionFallbacks,
+  surveyExtractFallbackReasons,
   ingestFailureCodes,
   dedupActions,
   dedupVias,
@@ -168,6 +169,19 @@ export const extractionSummarySchema = z.object({
   fallback: z.enum(extractionFallbacks).optional(),
   /** D456: the shared text was cut to fit the model's input. */
   bodyCut: z.boolean().optional(),
+  /** D529: what the survey rules decided for a share tried as a survey. */
+  survey: z
+    .discriminatedUnion('outcome', [
+      z.object({
+        outcome: z.literal('survey_proposed'),
+        deadline: z.enum(['kept', 'dropped', 'none']),
+      }),
+      z.object({
+        outcome: z.literal('survey_fallback'),
+        reason: z.enum(surveyExtractFallbackReasons),
+      }),
+    ])
+    .optional(),
   /** D375: for an event proposal, where its date came from and which zone read it. */
   event: z
     .object({ dateSource: z.enum(eventDateSources), zoneSource: z.enum(eventZoneSources) })

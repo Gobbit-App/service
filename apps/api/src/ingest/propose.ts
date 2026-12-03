@@ -100,6 +100,9 @@ export async function proposeItem(deps: ProposeDeps, input: ProposeInput): Promi
         title: created.title,
         sourceUrl: created.sourceUrl,
         ...(created.type === 'event' ? { type: created.type, url: urlOf(created.payload) } : {}),
+        ...(created.type === 'survey'
+          ? { type: created.type, answers: (created.payload as { answers: string[] }).answers }
+          : {}),
         ...(created.type === 'media' ? { filePublicIds: mediaPublicIdsOf(created.payload) } : {}),
         jobId: job.id,
         userId: job.userId,

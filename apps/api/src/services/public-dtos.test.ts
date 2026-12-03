@@ -47,7 +47,25 @@ describe('toPublicItem (D174)', () => {
         'verifiedAt',
       ].sort(),
     );
-    expect(Object.keys(dto).sort()).toEqual(Object.keys(publicItemSchema.shape).sort());
+    expect(Object.keys(dto).sort()).toEqual(
+      Object.keys(publicItemSchema.shape)
+        .filter((k) => k !== 'survey')
+        .sort(),
+    );
+  });
+
+  it('survey payload is an allow-list and carries the counts-only state', () => {
+    const payload = {
+      answers: ['a', 'b'],
+      multi: false,
+      allowOther: false,
+      resultsOpen: true,
+      showToVisitors: true,
+    };
+    const state = { open: true, deadline: null, results: null };
+    const dto = toPublicItem({ ...row, type: 'survey', payload }, [], state);
+    expect(dto.payload).toEqual({ answers: ['a', 'b'], multi: false, allowOther: false });
+    expect(dto.survey).toEqual(state);
   });
 
   it('never carries member, review or ingest data', () => {

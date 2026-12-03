@@ -167,7 +167,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 - **Delete, undelete, prune**: a deleted survey keeps its responses for the 30-day undelete window and returns with them; when the card is pruned its responses are removed with it.
 - **Creator no longer an admin**: if the creator leaves or is moved to editor or reader, deck admins still manage the survey; the creator keeps only what their current role allows (answering, and seeing results when they are visible to members).
 - **Time zones**: the deadline is a single moment, shown in each viewer's own time zone; the editor takes it in the author's time zone.
-- **Very long deadlines**: a deadline more than 1 year ahead is refused (operator-tunable).
+- **Very long deadlines**: a deadline more than 1 year ahead is refused (a fixed limit).
 - **Deck changes**: a deck that stops being public, or a category that stops being public, removes its surveys from visitors at once like any card.
 - **Text direction**: Hebrew questions, answers and Other texts display right to left like other card content.
 - **Other text content**: Other texts are plain text; links and formatting in them are shown as typed and never rendered.
@@ -239,7 +239,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 
 - **FR-033**: Creating, editing (field names only), revealing results, changing either visitor setting, archiving, restoring and deleting a survey MUST appear in the deck's activity log like other card changes. Individual responses MUST NOT.
 - **FR-034**: Every decision the feature makes MUST leave a named record identifying people by id only: response accepted; response refused and why (closed, already answered, not published, no access, no username on a named survey, invalid); creation or edit refused for role or lock; publishing refused for a missing deadline; results revealed early by a person (results opening at the deadline is a rule, not a decision, and needs no record); visitor settings changed; and every ingestion decision about a survey (proposed as a survey, fell back and why, held in review).
-- **FR-035**: Limits that shape the experience MUST be operator-tunable with documented defaults: most answers (10), fewest answers (2), answer length (100), Other length (200) and furthest deadline (1 year).
+- **FR-035**: Limits that shape the experience MUST be fixed code constants in `@gobbit/shared/survey-constants`, not env vars: most answers (10), answer length (100), Other length (200) and furthest deadline (1 year).
 
 ### Key Entities
 

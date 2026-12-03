@@ -1,6 +1,6 @@
 # Research: Survey cards (056)
 
-Decisions continue the project-wide `D` series. This feature reserves **D518–D530** and **ADR-089**
+Decisions continue the project-wide `D` series. This feature reserves **D518–D530** and **ADR-090**
 (`specs/README.md`); D530 is held for implementation. Each entry gives the decision, the rationale
 and the alternatives considered.
 
@@ -106,7 +106,7 @@ responses.
 - Storing responses in the payload. That breaks the payload budget, exposes responses to every item
   read, and lets payload PATCHes rewrite them.
 
-→ **ADR-089** (with D524).
+→ **ADR-090** (with D524).
 
 ## D520 — `survey.manage`: one permission for every survey write
 
@@ -273,7 +273,7 @@ persisted cache, and the payload grows with membership.
   and the picks stay on screen (FR-015).
 - **No rate limit**: once per survey per member bounds it already.
 
-→ **ADR-089** (with D519).
+→ **ADR-090** (with D519).
 
 **Alternatives**: a generic `PATCH /items/{id}` for responses. It mixes reader writes into an
 editor route, and its permission is `item.update`.
@@ -434,17 +434,9 @@ are lazy, to hold the 150 KB budget.
 **Hold**: auto-publish always holds a survey with `held_survey`, so
 `ingest_jobs_auto_publish_chk` is widened.
 
-**Limits** (env, read in `env.ts`; the env may lower a cap, never raise it):
+**Limits** (code constants, no env vars): answers 2–10, answer 100, Other 200, furthest deadline 365 days.
 
-| Variable | Kind | Default |
-|----------|------|---------|
-| `SURVEY_ANSWERS_MAX` | `cappedInt` | 10 |
-| `SURVEY_ANSWERS_MIN` | `positiveInt` | 2 |
-| `SURVEY_ANSWER_MAX` | `cappedInt` | 100 |
-| `SURVEY_OTHER_MAX` | `cappedInt` | 200 |
-| `SURVEY_DEADLINE_MAX_DAYS` | `positiveInt` | 365 |
-
-The defaults live in `@gobbit/shared/surveys` constants. The DB CHECKs use the caps.
+They live in `@gobbit/shared/survey-constants`. The DB CHECKs use the caps.
 
 **Rationale**:
 

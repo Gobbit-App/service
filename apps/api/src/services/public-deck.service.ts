@@ -12,6 +12,9 @@ import type { CategoriesRepo } from '../repositories/categories.repo';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { ItemsRepo } from '../repositories/items.repo';
 import { isUuid } from '../lib/resolve-deck';
+import type { SurveysRepo } from '../repositories/surveys.repo';
+import type { SurveyPayload } from '@gobbit/shared/surveys';
+import { surveyOpen, surveyResultsVisible } from '@gobbit/shared/survey-rules';
 import { toPublicItem } from './public-dtos';
 
 /** D174: anonymous readers have no role, so every read below sees `public` categories only. */
@@ -28,10 +31,14 @@ export function createPublicDeckService({
   decks,
   categories,
   items,
+  surveys,
+  now = () => new Date(),
 }: {
   decks: Pick<DecksRepo, 'findBySlug' | 'findById'>;
   categories: Pick<CategoriesRepo, 'listByDeck' | 'countPublished' | 'findBySlug'>;
   items: Pick<ItemsRepo, 'list' | 'findById' | 'isVisibleTo' | 'categoryIdsFor'>;
+  surveys: Pick<SurveysRepo, 'statesFor'>;
+  now?: () => Date;
 }) {
   /** D174: every "not public" reason answers the member routes' one 404. */
   async function resolvePublicDeck(slug: string): Promise<PublicDeckRow> {
@@ -52,11 +59,36 @@ export function createPublicDeckService({
       ANONYMOUS,
     );
 
+    const surveyRows = rows.filter((r) => r.type === 'survey');
+    // nil uuid: visitors have no response of their own
+    const counts = await surveys.statesFor(
+      '00000000-0000-0000-0000-000000000000',
+      surveyRows.map((r) => r.id),
+    );
+    const at = now();
+
     return rows.map((row) => {
       const cats = (idsByItem.get(row.id) ?? [])
         .map((id) => byId.get(id))
         .filter((c): c is CategoryRow => c !== undefined);
-      return toPublicItem(row, cats);
+      let survey;
+      if (row.type === 'survey') {
+        const payload = row.payload as SurveyPayload;
+        const c = counts.get(row.id);
+        const visible = surveyResultsVisible({ payload, now: at, canManage: false });
+        survey = {
+          open: surveyOpen({ status: row.status, deletedAt: row.deletedAt, payload, now: at }),
+          deadline: payload.deadline ?? null,
+          results: visible
+            ? {
+                counts: payload.answers.map((_, i) => c?.counts[i] ?? 0),
+                other: c?.other ?? 0,
+                total: c?.total ?? 0,
+              }
+            : null,
+        };
+      }
+      return toPublicItem(row, cats, survey);
     });
   }
 

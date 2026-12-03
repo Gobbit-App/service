@@ -61,6 +61,8 @@ export const deckPatchSchema = z
     /** D192: owners only. */
     autoPublishShares: z.boolean().optional(),
     language: deckLanguageSchema.optional(),
+    /** Communal decks only; owners only. */
+    surveysPublic: z.boolean().optional(),
   })
   .strict()
   .refine((v) => Object.keys(v).length > 0, 'At least one field is required');

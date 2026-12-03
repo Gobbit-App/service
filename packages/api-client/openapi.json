@@ -7139,6 +7139,9 @@
                       "en",
                       "he"
                     ]
+                  },
+                  "surveysPublic": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -32053,6 +32056,7 @@
                             "link",
                             "media",
                             "event",
+                            "survey",
                             "image"
                           ]
                         },
@@ -32085,6 +32089,57 @@
                         },
                         "bodyCut": {
                           "type": "boolean"
+                        },
+                        "survey": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "outcome": {
+                                  "type": "string",
+                                  "enum": [
+                                    "survey_proposed"
+                                  ]
+                                },
+                                "deadline": {
+                                  "type": "string",
+                                  "enum": [
+                                    "kept",
+                                    "dropped",
+                                    "none"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "outcome",
+                                "deadline"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "outcome": {
+                                  "type": "string",
+                                  "enum": [
+                                    "survey_fallback"
+                                  ]
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "not_allowed",
+                                    "personal_deck",
+                                    "answers_count",
+                                    "answers_invalid"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "outcome",
+                                "reason"
+                              ]
+                            }
+                          ]
                         },
                         "event": {
                           "type": "object",
@@ -43757,6 +43812,50 @@
                                 "name"
                               ]
                             }
+                          },
+                          "survey": {
+                            "type": "object",
+                            "properties": {
+                              "open": {
+                                "type": "boolean"
+                              },
+                              "deadline": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "results": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "counts": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "other": {
+                                    "type": "integer"
+                                  },
+                                  "total": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "counts",
+                                  "other",
+                                  "total"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "open",
+                              "deadline",
+                              "results"
+                            ]
                           }
                         },
                         "required": [
@@ -44232,6 +44331,50 @@
                           "name"
                         ]
                       }
+                    },
+                    "survey": {
+                      "type": "object",
+                      "properties": {
+                        "open": {
+                          "type": "boolean"
+                        },
+                        "deadline": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "results": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "counts": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer"
+                              }
+                            },
+                            "other": {
+                              "type": "integer"
+                            },
+                            "total": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "counts",
+                            "other",
+                            "total"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "open",
+                        "deadline",
+                        "results"
+                      ]
                     }
                   },
                   "required": [
@@ -44715,6 +44858,50 @@
                                     "name"
                                   ]
                                 }
+                              },
+                              "survey": {
+                                "type": "object",
+                                "properties": {
+                                  "open": {
+                                    "type": "boolean"
+                                  },
+                                  "deadline": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "results": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "properties": {
+                                      "counts": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "integer"
+                                        }
+                                      },
+                                      "other": {
+                                        "type": "integer"
+                                      },
+                                      "total": {
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "required": [
+                                      "counts",
+                                      "other",
+                                      "total"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "open",
+                                  "deadline",
+                                  "results"
+                                ]
                               }
                             },
                             "required": [

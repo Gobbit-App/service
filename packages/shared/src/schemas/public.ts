@@ -4,6 +4,7 @@ import { pageSchema } from './pagination';
 import { itemTypes } from '../enums';
 import { entitiesSchema } from '../ingest/entities';
 import { PAGE_LIMIT_DEFAULT, PUBLIC_PAGE_LIMIT_MAX } from '../limits';
+import { publicSurveyStateSchema } from '../surveys/schema';
 
 /** D174: a public category as strangers see it, with its published card count. */
 export const publicCategorySchema = z.object({
@@ -42,6 +43,8 @@ export const publicItemSchema = z.object({
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
   categories: z.array(publicCategoryRefSchema),
+  /** 056: counts only; present on visitor-visible survey cards. */
+  survey: publicSurveyStateSchema.optional(),
 });
 
 export const publicItemPageSchema = pageSchema(publicItemSchema);

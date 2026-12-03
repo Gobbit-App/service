@@ -145,6 +145,7 @@ export function createDecksRepo(db: DbExecutor) {
         isPublic?: boolean;
         autoPublishShares?: boolean;
         language?: 'en' | 'he';
+        surveysPublic?: boolean;
       },
     ): Promise<DeckRow> {
       const [row] = await db.update(decks).set(patch).where(eq(decks.id, id)).returning();

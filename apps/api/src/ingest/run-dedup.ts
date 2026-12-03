@@ -3,7 +3,13 @@ import type { Embedder } from '../ai/embedder';
 import { recordLlmCall, type LlmCallSink } from '../ai/llm-calls';
 import type { DedupRepo } from '../repositories/dedup.repo';
 import type { EmbeddingsRepo } from '../repositories/embeddings.repo';
-import { dedupVerdict, eventDedupVerdict, fileVerdict, normalizeSourceUrl } from './dedup-verdict';
+import {
+  dedupVerdict,
+  eventDedupVerdict,
+  fileVerdict,
+  normalizeSourceUrl,
+  surveyDedupVerdict,
+} from './dedup-verdict';
 import { lineSink } from '../lib/logger';
 
 export interface RunDedupDeps {
@@ -24,6 +30,8 @@ export interface RunDedupInput {
   type?: ItemType;
   /** D396: the files a media proposal holds (every gallery photo, or its one file). */
   filePublicIds?: readonly string[];
+  /** D529: a survey proposal's answers, compared with the deck's surveys only. */
+  answers?: readonly string[];
   /** The event's own link (`payload.url`). */
   url?: string | null;
   jobId: string;
@@ -59,6 +67,11 @@ export async function runDedup(deps: RunDedupDeps, input: RunDedupInput): Promis
       { title: input.title, url: input.url ?? null, sourceUrl: input.sourceUrl },
       candidates,
     );
+  }
+
+  if (input.type === 'survey') {
+    const candidates = await deps.dedup.surveyCandidates(input.deckId, input.itemId);
+    return surveyDedupVerdict({ title: input.title, answers: input.answers ?? [] }, candidates);
   }
 
   async function sourceUrlMatch(): Promise<string | null> {

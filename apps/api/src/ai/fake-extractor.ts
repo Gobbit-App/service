@@ -59,6 +59,17 @@ function derive(input: ExtractInput, confidence: number): ProposeCardInput {
         },
       }
     : {};
+  // D529: a "Poll: question? a / b / c" share is proposed as a survey.
+  const poll = /^poll:\s*(.+?)\?\s*(.+)$/is.exec(source.text.trim());
+  const survey = poll
+    ? {
+        type: 'survey' as const,
+        survey: {
+          question: `${poll[1]}?`,
+          answers: poll[2]!.split('/').map((a) => a.trim()),
+        },
+      }
+    : {};
   const phones = [...new Set(Array.from(source.text.matchAll(PHONE_PATTERN), (m) => m[0].trim()))];
   const first = input.categories[0];
   const categoryIds = first ? [first.id] : [];
@@ -71,6 +82,7 @@ function derive(input: ExtractInput, confidence: number): ProposeCardInput {
     ...link,
     ...event,
     ...entities,
+    ...survey,
     categoryIds,
     newCategory: null,
     language: 'en',

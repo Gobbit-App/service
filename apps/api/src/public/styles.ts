@@ -36,6 +36,13 @@ dl.calc dt{color:var(--muted)}
 dl.calc dd{margin:0}
 .result{font-size:1.25rem;font-weight:700}
 .link-host{color:var(--muted);font-size:.85rem}
+ul.survey-answers{display:grid;gap:.5rem;margin:.5rem 0;padding:0;list-style:none}
+.survey-bar{display:grid;grid-template-columns:1fr auto;gap:.25rem}
+.survey-bar__label{min-width:0;overflow-wrap:anywhere}
+.survey-bar__count{color:var(--muted);font-variant-numeric:tabular-nums}
+.survey-bar__track{grid-column:1/-1;height:.25rem;overflow:hidden;background:var(--line)}
+.survey-bar__fill{display:block;height:100%;background:var(--accent);transform-origin:left center}
+[dir=rtl] .survey-bar__fill{transform-origin:right center}
 .pager{margin-block-start:1.25rem}
 form.search{display:flex;gap:.5rem;margin-block:.75rem}
 form.search input{flex:1;min-width:0;font:inherit;padding:.4rem .6rem;border:1px solid var(--line);border-radius:.5rem;background:var(--card);color:var(--fg)}

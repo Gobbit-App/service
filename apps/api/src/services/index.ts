@@ -160,7 +160,13 @@ export function buildServices({
   // D180: rendered public pages; every write that changes public content purges its deck.
   const pageCache = createPageCache();
   const purgeDeck = (deckId: string) => pageCache.purgeDeck(deckId);
-  const publicDecks = createPublicDeckService({ decks, categories, items });
+  const publicDecks = createPublicDeckService({
+    decks,
+    categories,
+    items,
+    surveys: createSurveysRepo(db),
+    now,
+  });
   const share = buildShareService(db, env, shareWiring);
 
   // D239: keyed hashes for decision events (emailHash, ipHash).
@@ -326,12 +332,6 @@ export function buildServices({
     reminders,
     eventCards,
     surveys: {
-      limits: {
-        answersMin: env.SURVEY_ANSWERS_MIN,
-        answersMax: env.SURVEY_ANSWERS_MAX,
-        answerMax: env.SURVEY_ANSWER_MAX,
-        deadlineMaxDays: env.SURVEY_DEADLINE_MAX_DAYS,
-      },
       repo: surveysRepo,
       decisions: decisionLogger<SurveyDecisions>('surveys', {
         parent: logger,

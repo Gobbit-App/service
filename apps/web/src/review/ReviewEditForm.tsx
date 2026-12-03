@@ -6,6 +6,8 @@ import { draftFromItem, toPatch, type Draft, type LinkDraftPayload } from '../ed
 import { BodyField } from '../editor/fields/BodyField';
 import { CategoryChips } from '../editor/fields/CategoryChips';
 import { LinkFields } from '../editor/fields/LinkFields';
+import { SurveyFields } from '../editor/fields/SurveyFields';
+import type { SurveyDraftPayload } from '../editor/survey-draft';
 import { TitleField } from '../editor/fields/TitleField';
 import { useEditorBaseline } from '../editor/use-editor-baseline';
 import { useLeaveGuard } from '../editor/use-leave-guard';
@@ -18,7 +20,9 @@ const FORM_FIELDS = new Set(['title', 'body', 'categoryIds']);
 function formErrors(errors: FieldErrors, type: Draft['type']): FieldErrors {
   return Object.fromEntries(
     Object.entries(errors).filter(
-      ([path]) => FORM_FIELDS.has(path) || (type === 'link' && path.startsWith('payload.')),
+      ([path]) =>
+        FORM_FIELDS.has(path) ||
+        ((type === 'link' || type === 'survey') && path.startsWith('payload.')),
     ),
   );
 }
@@ -86,6 +90,16 @@ export function ReviewEditForm({
           payload={draft.payload as LinkDraftPayload}
           onChange={(payload) => update({ payload })}
           errors={shown}
+          deck={deck}
+          disabled={saving}
+        />
+      )}
+      {draft.type === 'survey' && (
+        <SurveyFields
+          payload={draft.payload as SurveyDraftPayload}
+          onChange={(payload) => update({ payload })}
+          errors={shown}
+          item={item}
           deck={deck}
           disabled={saving}
         />

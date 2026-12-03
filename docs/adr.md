@@ -813,3 +813,16 @@ Revises D167/D168 (015's locked-host rules).
 - **Ride-along** (D532): reader or editor only (409 `invite-role` otherwise), only to an address with no account and never to a platform admin's; otherwise the invite goes plain with `deckSkipped`. Owners see it as the admin's pending invite, never the address, and their re-invite takes it over.
 
 **Rationale**: one mechanism for the deck whichever door brings the person in, and least privilege for a role granted without an owner's say. Details: `specs/055-one-registration-flow/research.md`, `docs/design/waitlist.md`.
+
+## ADR-090: Survey cards: one response row per member, edit locks, one reveal rule, visitors by deck and card flag (D519–D525, D529)
+
+**Decision**: A `survey` card asks one question with 2–10 answers; members answer once, and results follow one visibility rule.
+
+- **Responses**: side table `survey_responses`, one row per member per survey, with `UNIQUE (item_id, user_id)` so once-only holds under concurrency (a unique violation answers 409 `survey-already-answered`). `user_id` points at `users`, not `memberships`, so leaving and rejoining does not allow a second answer. Rows cascade with the item (D519).
+- **Edit lock**: the response transaction takes `FOR SHARE` on the item row, an edit takes `FOR UPDATE`, so they serialise. Once a response exists, `answers`, `multi`, `allowOther`, `anonymous` and `noDeadline` cannot change and `resultsOpen` can only go false to true. A published survey has exactly one of a deadline or No deadline, enforced by `items_survey_deadline_chk` on every publish path (D519, D521).
+- **Answering**: only through `surveys.respond`, reached by `POST /items/{id}/survey-response`. No generic `PATCH` writes a response, and every other survey write needs `survey.manage` (D520, D524).
+- **Results**: `surveyResultsVisible` is true for `survey.manage`, when `resultsOpen` is set, or when the deadline has passed (computed at read time, no sweep). "Show results now" is a payload PATCH that is permanent; there is no `revealed_at`, the activity log and the `survey.reveal` decision event record it (D522).
+- **Visitors**: only on a communal deck with the deck flag `decks.surveys_public` (`CHECK NOT surveys_public OR kind = 'communal'`, owner-only) and the card's `showToVisitors`. Both live in `itemRevealedWhere(null)`, so every anonymous surface (public list, permalink, search, sitemap, counts) and the `/s` share preview, through `shareMode()`, follow one rule. Visitors get counts only, never Other texts, names or their own answer, and cannot answer (D525).
+- **Ingestion**: a shared poll becomes a survey proposal only when the sharer has `survey.manage` in a non-personal deck and the shape is valid; otherwise it falls back to a text card (`survey_fallback`). Auto-publish always holds it (`held_survey`). Dedup compares only with surveys (same question and answer set), and best-effort shares never propose one (D529).
+
+**Rationale**: The unique key makes "once" a database invariant, and an explicit row lock is needed because a plain `UPDATE items` does not conflict with the key-share lock the foreign key takes. One predicate is the existing seam that keeps hidden card types off every public surface. Details: `docs/design/surveys.md`, `specs/056-survey-cards/research.md`.

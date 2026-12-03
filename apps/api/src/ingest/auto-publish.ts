@@ -48,11 +48,14 @@ export function autoPublishHold(input: {
   verdict: DedupVerdict | null;
   /** Set for an event proposal: its date and zone sources (none → unverified). */
   event?: ExtractionSummary['event'] | null;
+  /** D529: a survey proposal always needs a person to set its deadline. */
+  survey?: boolean;
 }): Exclude<AutoPublishOutcome, 'published' | 'held_publish_failed'> | null {
   if (!input.role || !can(input.role, 'item.publish')) return 'held_not_publisher';
   if (input.categoryIds.length === 0) return 'held_needs_category';
   if (!input.verdict) return 'held_duplicate_check_failed';
   if (input.verdict.action !== 'new') return 'held_duplicate';
+  if (input.survey) return 'held_survey';
   // D375: only an event read from structured data in the sharer's own zone skips a person's look.
   if (
     input.event !== undefined &&
@@ -85,6 +88,7 @@ export async function autoPublish(
       role,
       categoryIds: input.categoryIds,
       verdict: input.verdict,
+      survey: proposal.type === 'survey',
       ...(proposal.type === 'event' ? { event: input.event ?? null } : {}),
     });
     if (hold) {

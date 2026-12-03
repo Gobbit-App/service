@@ -52,6 +52,15 @@ describe('problemMessages', () => {
     expect(problemMessages(err)).toEqual(['Bad']);
   });
 
+  it.each([
+    ['/problems/survey-deadline-required', 'Set a deadline'],
+    ['/problems/survey-deadline-past', 'already passed'],
+    ['/problems/survey-merge', "can't be merged"],
+  ])('gives the survey problem %s its own copy', (type, fragment) => {
+    const err = new ApiError(422, { type, title: 'x', detail: 'server words' });
+    expect(problemMessages(err)[0]).toContain(fragment);
+  });
+
   it('returns the generic line for network failures and unknown errors', () => {
     expect(problemMessages(new TypeError('Failed to fetch'))).toEqual([GENERIC_SAVE_ERROR]);
     expect(problemMessages(new ApiError(500, null))).toEqual([GENERIC_SAVE_ERROR]);

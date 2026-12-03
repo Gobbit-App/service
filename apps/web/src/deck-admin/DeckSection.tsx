@@ -5,6 +5,7 @@ import { CopyButton } from '../settings/CopyButton';
 import { SettingsSection } from '../settings/SettingsSection';
 import { AdminError } from './AdminError';
 import { AutoPublishSwitch } from './AutoPublishSwitch';
+import { SurveysPublicSwitch } from './SurveysPublicSwitch';
 import { useUpdateDeck } from './deck-admin-queries';
 import { PublicSwitchDialog } from './PublicSwitchDialog';
 import { Button } from '../ui/buttons/Button';
@@ -121,6 +122,13 @@ export function DeckSection({
           disabled={!isOwner || !online || update.isPending}
           onChange={(autoPublishShares) => update.mutate({ autoPublishShares })}
         />
+        {deck.kind === 'communal' && (
+          <SurveysPublicSwitch
+            checked={deck.surveysPublic}
+            disabled={!isOwner || !online || update.isPending}
+            onChange={(surveysPublic) => update.mutate({ surveysPublic })}
+          />
+        )}
         {!isOwner && <p className="muted">Only co-owners can change these settings.</p>}
         <AdminError error={update.error} />
       </div>

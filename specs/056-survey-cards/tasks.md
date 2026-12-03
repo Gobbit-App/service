@@ -125,14 +125,7 @@ the flags exist.
 
 ### API plumbing
 
-- [X] T013 Five optional limits in apps/api/src/env.ts, with `cappedInt` against the shared caps (as the `EVENT_*` limits):
-  - `SURVEY_ANSWERS_MAX`;
-  - `SURVEY_ANSWERS_MIN`;
-  - `SURVEY_ANSWER_MAX`;
-  - `SURVEY_OTHER_MAX`;
-  - `SURVEY_DEADLINE_MAX_DAYS`.
-
-  Add a case to apps/api/src/env.test.ts (FR-035). In the same PR: the five vars in the README.md env table and the infra Compose `x-api-env`, and a CHANGELOG.md entry (not **Action required**).
+- [X] T013 Survey limits are code constants in `@gobbit/shared/survey-constants`, no env vars (FR-035): `SURVEY_ANSWERS_MAX`, `SURVEY_ANSWER_MAX`, `SURVEY_OTHER_MAX`, `SURVEY_DEADLINE_MAX_DAYS` are used directly by the service, ingestion and web; no README, Compose or CHANGELOG entry.
 - [X] T014 Visitor rule (D525), which denies by default:
   - **SQL clause**: `itemRevealedWhere(null)` in apps/api/src/access/visibility.ts adds `items.type::text <> 'survey' OR (items.payload->>'showToVisitors' = 'true' AND EXISTS (SELECT 1 FROM decks d WHERE d.id = items.deck_id AND d.kind = 'communal' AND d.surveys_public))`.
   - **Share previews**: `shareMode()` in apps/api/src/share/mode.ts applies the same rule. `ShareSubject` gains `deckKind`, `surveysPublic` and `showToVisitors`, filled by the share repository record in apps/api/src/share/share.service.ts.
@@ -177,7 +170,7 @@ shown in the deck with its question, answers and deadline.
     - closed results with noDeadline → 422 `payload.resultsOpen`.
   - **Decision events**: each refusal above writes `survey.write` `refused` with its reason (`personal_deck`, `deadline_past`, `deadline_too_far`); a locked-field PATCH writes `locked_field`.
   - **Update**: the deadline is checked only when it changes (an untouched passed deadline doesn't block a body edit).
-  - **Limits**: one limit lowered by env is applied (FR-035).
+  - **Limits**: the answer cap is applied (FR-035).
   - **Type change** to or from survey → 409 `type-change-not-supported` (FR-007).
   - **Prune** removes responses; **undelete** keeps them.
 - [X] T018 [US1] [int] `survey.manage` in apps/api/test/surveys.int.test.ts (FR-008, SC-003). An editor is refused 403 on:
@@ -430,7 +423,7 @@ setting off, appears nowhere.
 
 ### Tests for User Story 5
 
-- [ ] T059 [P] [US5] [int] apps/api/test/surveys-public.int.test.ts, part 2:
+- [X] T059 [P] [US5] [int] apps/api/test/surveys-public.int.test.ts, part 2:
   - **Deck flag** (FR-022, FR-023, FR-024, FR-025, SC-006):
     - `PATCH /decks/{id}` `surveysPublic` by a maintainer → 403;
     - on a shared deck → 422 `surveys-public-communal-only`;
@@ -441,25 +434,25 @@ setting off, appears nowhere.
     - turning the deck flag back on shows the same surveys.
   - **Public shape**: counts only once visible to every member; never Other texts, usernames or `mine`.
   - **Purge** (D525): a response to a visitor-visible survey calls `purgeDeck`.
-- [ ] T060 [P] [US5] [unit] `toPublicItem` survey shape in apps/api/src/services/public-dtos.test.ts and the `render-item` survey case in apps/api/src/public/render-item.test.ts: answers list, open or closed with the absolute deadline, bars only with results, "Join the deck to take part", and no form
-- [ ] T061 [P] [US5] [unit] `SurveysPublicSwitch` in apps/web/src/deck-admin/SurveysPublicSwitch.test.tsx: communal decks only, disabled for non-owners and offline
+- [X] T060 [P] [US5] [unit] `toPublicItem` survey shape in apps/api/src/services/public-dtos.test.ts and the `render-item` survey case in apps/api/src/public/render-item.test.ts: answers list, open or closed with the absolute deadline, bars only with results, "Join the deck to take part", and no form
+- [X] T061 [P] [US5] [unit] `SurveysPublicSwitch` in apps/web/src/deck-admin/SurveysPublicSwitch.test.tsx: communal decks only, disabled for non-owners and offline
 - [ ] T062 [US5] [e2e:full] Add to e2e/tests/full/surveys.spec.ts (visitor journey): the owner turns on the deck switch, a maintainer creates a survey with Show to visitors, and an anonymous context sees it on `/p/{slug}` with no form
 
 ### Implementation for User Story 5
 
-- [ ] T063 [US5] Deck flag API:
+- [X] T063 [US5] Deck flag API:
   - `surveysPublic` in `decks.service.update` (owner-only, as `autoPublishShares`; non-communal → 422 `surveys-public-communal-only`) in apps/api/src/services/decks.service.ts;
   - `surveysPublic` in `deckPatchSchema` (packages/shared/src/schemas/deck.ts);
   - a `deck.survey_visitors` decision event (`changed` from → to; `refused` with `not_owner` or `not_communal`) in apps/api/src/services/decks.events.ts.
-- [ ] T064 [US5] `PublicItem.survey` (counts only, `surveyResultsVisible` with `canManage = false`) and `surveyPublicPayload` in apps/api/src/services/public-dtos.ts and public-deck.service.ts. Then `pnpm api:openapi`
-- [ ] T065 [US5] In `respond`, call `purgeDeck(deckId)` after commit when the survey is visitor-visible (deck flag + survey flag + public deck), in apps/api/src/services/surveys.service.ts
-- [ ] T066 [US5] `SurveysPublicSwitch` in apps/web/src/deck-admin/SurveysPublicSwitch.tsx, mounted in DeckSection.tsx for communal decks:
+- [X] T064 [US5] `PublicItem.survey` (counts only, `surveyResultsVisible` with `canManage = false`) and `surveyPublicPayload` in apps/api/src/services/public-dtos.ts and public-deck.service.ts. Then `pnpm api:openapi`
+- [X] T065 [US5] In `respond`, call `purgeDeck(deckId)` after commit when the survey is visitor-visible (deck flag + survey flag + public deck), in apps/api/src/services/surveys.service.ts
+- [X] T066 [US5] `SurveysPublicSwitch` in apps/web/src/deck-admin/SurveysPublicSwitch.tsx, mounted in DeckSection.tsx for communal decks:
   - copies `AutoPublishSwitch`;
   - the help line is "Each survey still chooses whether visitors see it";
   - saves through `useUpdateDeck`.
 
   Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `AutoPublishSwitch`.
-- [ ] T067 [US5] Show the "Show to visitors" checkbox in `SurveyFields` only when `deck.surveysPublic` (set up in T032; check it reads the deck DTO field)
+- [X] T067 [US5] Show the "Show to visitors" checkbox in `SurveyFields` only when `deck.surveysPublic` (set up in T032; check it reads the deck DTO field)
 - [ ] T068 [US5] Full `survey` case in apps/api/src/public/render-item.ts, with styles in apps/api/src/public/styles.ts. It copies `renderEvent`: answers as a `ul`, the open or closed line with the absolute deadline, bars and numbers when results are present, and "Join the deck to take part". Screenshots of `/p/{slug}/i/{id}`: phone 412 px + desktop 1280 px, light + dark, compared with a public event page
 
 ---
@@ -474,7 +467,7 @@ proposed survey appears in review. The same share by an editor becomes a text ca
 
 ### Tests for User Story 6
 
-- [ ] T069 [P] [US6] [unit] Ingestion unit tests (FR-028, FR-029, FR-030, FR-031):
+- [X] T069 [P] [US6] [unit] Ingestion unit tests (FR-028, FR-029, FR-030, FR-031):
   - **Validation** (apps/api/src/ai/extract-validate.test.ts):
     - a survey kept only with `ValidateContext.survey.allowed`;
     - fallback reasons `not_allowed`, `answers_count`, `answers_invalid` and `personal_deck`;
@@ -482,7 +475,7 @@ proposed survey appears in review. The same share by an editor becomes a text ca
   - **Dedup** (apps/api/src/ingest/dedup-verdict.test.ts): the same question and answer set matches a survey; non-surveys never match surveys.
   - **Auto-publish** (apps/api/src/ingest/auto-publish.test.ts): a survey is held as `held_survey`.
   - **Held line** (apps/web/src/review/held-line.test.ts): `held_survey` copy.
-- [ ] T070 [P] [US6] [int] apps/api/test/ingest-surveys.int.test.ts, using the fake extractor:
+- [X] T070 [P] [US6] [int] apps/api/test/ingest-surveys.int.test.ts, using the fake extractor:
   - a maintainer share → a proposed survey with no deadline, plus `ingest.survey_extract` `survey_proposed`;
   - an editor share and a personal-deck share → a text proposal (`survey_fallback`);
   - a stated future deadline is kept;
@@ -490,25 +483,25 @@ proposed survey appears in review. The same share by an editor becomes a text ca
   - the duplicate flag works;
   - publishing without a deadline → 422 `survey-deadline-required`, and with a passed deadline → 422 `survey-deadline-past` (`POST /review/{id}/publish`, and per-item in publish-many);
   - a merge with a survey → 409 `survey-merge`.
-- [ ] T071 [US6] [e2e:full] Add to e2e/tests/full/surveys.spec.ts (review journey): a proposed survey created through an API fixture; Publish shows the deadline error until a deadline is set, then publishes
+- [X] T071 [US6] [e2e:full] Add to e2e/tests/full/surveys.spec.ts (review journey): a proposed survey created through an API fixture; Publish shows the deadline error until a deadline is set, then publishes
 
 ### Implementation for User Story 6
 
-- [ ] T072 [US6] `surveys.assertPublishable(item, now)`:
+- [X] T072 [US6] `surveys.assertPublishable(item, now)`:
   - called from apps/api/src/review/publish-proposal.ts (`createPublishProposal`) and from the proposed → published PATCH in items.service;
   - refuses with `survey-deadline-required` or `survey-deadline-past`, logged as `survey.write`;
   - merge refusal → 409 `survey-merge` in apps/api/src/services/review.service.ts.
-- [ ] T073 [US6] Extraction for surveys:
+- [X] T073 [US6] Extraction for surveys:
   - the `survey` variant of `propose_card` (`{ question, answers[], multi?, deadline? }`) in apps/api/src/ai/extract-prompt.ts;
   - validation, fallback and the deadline drop with `ValidateContext.survey.allowed` in apps/api/src/ai/extract-validate.ts;
   - a fake-extractor case in apps/api/src/ai/fake-extractor.ts;
   - the `ingest.survey_extract` logger in apps/api/src/ingest/survey-extract.ts.
-- [ ] T074 [US6] Pass `survey: { allowed: can(role, 'survey.manage') && deck.kind !== 'personal' }` at all three `validateProposal` calls in apps/api/src/jobs/ingest.ts and apps/api/src/ingest/preview-fallback.ts
-- [ ] T075 [P] [US6] Survey-only dedup:
+- [X] T074 [US6] Pass `survey: { allowed: can(role, 'survey.manage') && deck.kind !== 'personal' }` at all three `validateProposal` calls in apps/api/src/jobs/ingest.ts and apps/api/src/ingest/preview-fallback.ts
+- [X] T075 [P] [US6] Survey-only dedup:
   - the key is question plus answer set, normalised, in packages/shared/src/surveys/dedup-key.ts with a unit test;
   - candidates in apps/api/src/repositories/dedup.repo.ts;
   - the verdict in apps/api/src/ingest/dedup-verdict.ts and run-dedup.ts.
-- [ ] T076 [P] [US6] Auto-publish and review copy:
+- [X] T076 [P] [US6] Auto-publish and review copy:
   - `held_survey` in apps/api/src/ingest/auto-publish.ts (the `HELD_REASON` copy is already in from T016);
   - the share result line "Proposed survey" in apps/web/src/shares/share-state.ts;
   - the review queue renders the proposal through `SurveyCard` (preview) and `SurveyFields`.
@@ -519,11 +512,11 @@ proposed survey appears in review. The same share by an editor becomes a text ca
 
 ## Phase 9: Close-out
 
-- [ ] T077 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int` plus `pnpm build:web && pnpm budget` (initial bundle ≤ 150 KB gzip; `SurveyFields` and `SurveyCard` stay in lazy chunks)
+- [X] T077 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int` plus `pnpm build:web && pnpm budget` (initial bundle ≤ 150 KB gzip; `SurveyFields` and `SurveyCard` stay in lazy chunks)
 - [ ] T078 e2e: `@smoke` passes in CI; the `@full` surveys spec passes with `pnpm test:e2e --grep @full`
-- [ ] T079 [P] docs/design/surveys.md (new): detail, a runbook for the `SURVEY_*` limits and the decision events, and the "Deviations" list from implementation-notes.md
-- [ ] T080 [P] docs/adr.md: ADR-089 (responses table and locking, answering route). docs/architecture.md: one line and an index row, staying under 250 lines
-- [ ] T081 [P] CLAUDE.md: a short ground-rule line for surveys (`survey.manage`, responses only through `surveys.respond`, visitor rule in `itemRevealedWhere`/`shareMode`)
+- [X] T079 [P] docs/design/surveys.md (new): detail, a runbook for the `SURVEY_*` limits and the decision events, and the "Deviations" list from implementation-notes.md
+- [X] T080 [P] docs/adr.md: ADR-090 (responses table and locking, answering route). docs/architecture.md: one line and an index row, staying under 250 lines
+- [X] T081 [P] CLAUDE.md: a short ground-rule line for surveys (`survey.manage`, responses only through `surveys.respond`, visitor rule in `itemRevealedWhere`/`shareMode`)
 - [ ] T082 PLAN.md: tick the 056 line once deployed
 - [ ] T083 Run the quickstart.md manual scenarios 1–8 (SC-001 and SC-002 are timed by hand)
 - [ ] T084 `/speckit-converge` until Converged, then `/ponytail:ponytail-review`
@@ -537,7 +530,7 @@ proposed survey appears in review. The same share by an editor becomes a text ca
 - **PR2** = the web tasks of US1, US2, US3 and US3a, all of US4, the smoke spec and the first `@full` journeys (T021–T023, T030–T032, T034–T035, T040–T041, T043–T044, T047–T048, T050–T051, T053–T058). T044 creates e2e/tests/full/surveys.spec.ts; T051, T056, T062 and T071 add to it.
 - **PR3** = US5 (T059–T068). It depends on US2 (`respond` for the purge) and on T032 (the fields).
 - **PR4** = US6 (T069–T076). It depends on US1 and on T032/T040 for review rendering.
-- **Close-out** (T077–T084) runs with the last PR shipped. The env-var docs and CHANGELOG are not close-out: they ship in PR1 with T013.
+- **Close-out** (T077–T084) runs with the last PR shipped.
 
 ### Within each story
 
@@ -555,3 +548,9 @@ Tests first (failing) → schema → repository → service → route → `api:o
 - **MVP** = Phase 1 + US1 + US2 (create and answer). US3 completes the P1 set, and PR2 makes them usable in the app.
 - **Later PRs**: PR3 opens surveys to visitors, and PR4 turns shared polls into proposals.
 - Each PR leaves main deployable.
+
+---
+
+## Phase 10: Convergence
+
+- [ ] T085 Add a unit test for the fake extractor's `Poll: question? a / b / c` case in apps/api/src/ai/fake-extractor.ts (a derived survey, and a share without that prefix stays text), since the int tests use a scripted extractor and leave this branch uncovered per FR-028 (partial)

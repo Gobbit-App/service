@@ -59,6 +59,13 @@ export function savedAsSentLine(share: Pick<ShareSummary, 'state' | 'savedAsSent
   return 'Saved as you sent it. Smart share is coming soon.';
 }
 
+/** 056 (D529): "Proposed survey" for a share that became a survey card; null for any other card. */
+export function shareSurveyLine(share: Pick<ShareSummary, 'state' | 'item'>): string | null {
+  if (share.item?.type !== 'survey' || share.item.deleted) return null;
+  if (share.state === 'published') return 'Published survey';
+  return share.state === 'in_review' ? 'Proposed survey' : null;
+}
+
 /**
  * D377: "Proposed as an event: Thu 3 Dec, 18:00" for a share that became an event card (times in
  * the viewer's zone, all-day dates as written); null for any other card.

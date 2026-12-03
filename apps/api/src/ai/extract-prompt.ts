@@ -23,9 +23,9 @@ export const PROPOSE_CARD_TOOL = {
     properties: {
       type: {
         type: 'string',
-        enum: ['text', 'link', 'image', 'event'],
+        enum: ['text', 'link', 'image', 'event', 'survey'],
         description:
-          'Card type: event for one dated happening, link for a web page worth revisiting, image for an attached image, else text.',
+          'Card type: survey for one question with 2 to 10 listed answers, event for one dated happening, link for a web page worth revisiting, image for an attached image, else text.',
       },
       title: {
         type: 'string',
@@ -65,6 +65,27 @@ export const PROPOSE_CARD_TOOL = {
         required: ['start', 'allDay'],
         description: 'When the card is an event: its date, time and place, taken from the source.',
       },
+      survey: {
+        type: 'object',
+        properties: {
+          question: { type: 'string', description: "The question, in the source's words." },
+          answers: {
+            type: 'array',
+            items: { type: 'string' },
+            description: "2 to 10 answers listed in the source, in the source's words.",
+          },
+          multi: {
+            type: 'boolean',
+            description: 'True only when the source allows several picks.',
+          },
+          deadline: {
+            type: 'string',
+            description: 'ISO 8601 date-time, only when the source states when voting closes.',
+          },
+        },
+        required: ['question', 'answers'],
+        description: 'When the card is a survey. Never invent a question, answer or deadline.',
+      },
       entities: {
         type: 'object',
         properties: entityProperties,
@@ -100,7 +121,7 @@ export const PROPOSE_CARD_TOOL = {
  * optional field accepts it, as does an entity list.
  */
 export const proposeCardInputSchema = z.object({
-  type: z.enum(['text', 'link', 'image', 'event']),
+  type: z.enum(['text', 'link', 'image', 'event', 'survey']),
   title: z.string(),
   body: z.string(),
   link: z.object({ url: z.string().nullish() }).nullish(),
@@ -113,6 +134,15 @@ export const proposeCardInputSchema = z.object({
       location: z.string().nullish(),
       /** D405: lenient; only the value "yearly" counts (see `proposeEvent`). */
       repeat: z.string().nullish(),
+    })
+    .nullish(),
+  /** D529: lenient; counts and wording are checked in `proposeSurvey`. */
+  survey: z
+    .object({
+      question: z.string().nullish(),
+      answers: z.array(z.string()).nullish(),
+      multi: z.boolean().nullish(),
+      deadline: z.string().nullish(),
     })
     .nullish(),
   entities: z.record(z.string(), z.array(z.string()).nullish()).nullish(),
@@ -173,6 +203,9 @@ export function buildExtractPrompt(input: ExtractInput): {
     // D370: structured data first, never an invented date.
     'For an event, fill "event" from <event_data> when present, else from the source text. Never ' +
       'invent a date or time: if the source gives no date, the card is not an event.',
+    // D529: never an invented question, answer or deadline.
+    'Type "survey" only when the content clearly holds one question with 2 to 10 listed answers; ' +
+      'fill "survey" using the source\'s wording and never invent a question, an answer or a deadline.',
     `Pick up to ${EXTRACT_MAX_CATEGORIES} category ids ONLY from <categories>.`,
     'Suggest newCategory only when no category fits.',
     `Extract entities (${entityKinds.join(', ')}) verbatim.`,

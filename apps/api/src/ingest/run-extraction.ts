@@ -34,12 +34,15 @@ export interface RunExtractionInput {
   signal?: AbortSignal;
 }
 
+import type { SurveyDecision } from '../ai/extract-survey';
+
 export type ExtractionOutcome =
   | {
       ok: true;
       item: ItemCreateResolved;
       summary: ExtractionSummary;
       eventDecision?: EventDecision;
+      surveyDecision?: SurveyDecision;
     }
   | { ok: false; error: string };
 
@@ -107,6 +110,7 @@ export async function runExtraction(
     item: p.item,
     summary: { model, escalated, ...p.summary },
     ...(p.eventDecision ? { eventDecision: p.eventDecision } : {}),
+    ...(p.surveyDecision ? { surveyDecision: p.surveyDecision } : {}),
   });
 
   let primary = await attempt(deps.model, 'extract');

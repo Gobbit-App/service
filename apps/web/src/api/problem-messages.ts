@@ -11,12 +11,21 @@ function fieldMessages(errors: unknown): string[] {
   });
 }
 
+/** D529: why a survey can't be published or merged yet. */
+const SURVEY_PUBLISH_COPY: Readonly<Record<string, string>> = {
+  '/problems/survey-deadline-required': 'Set a deadline, or choose No deadline, before publishing.',
+  '/problems/survey-deadline-past': 'The deadline has already passed. Pick a later one.',
+  '/problems/survey-merge': "A survey can't be merged with another card. Publish it as new.",
+};
+
 /**
  * Messages to show for a failed save: the API's field messages, else the problem detail,
  * else its title, else a generic line (network failures and unknown errors).
  */
 export function problemMessages(err: unknown): string[] {
   if (!isApiError(err) || !err.problem) return [GENERIC_SAVE_ERROR];
+  const survey = err.problem.type ? SURVEY_PUBLISH_COPY[err.problem.type] : undefined;
+  if (survey) return [survey];
   const fields = fieldMessages(err.problem.errors);
   if (fields.length > 0) return fields;
   if (err.problem.detail) return [err.problem.detail];
