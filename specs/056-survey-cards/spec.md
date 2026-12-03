@@ -239,7 +239,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 
 - **FR-033**: Creating, editing (field names only), revealing results, changing either visitor setting, archiving, restoring and deleting a survey MUST appear in the deck's activity log like other card changes. Individual responses MUST NOT.
 - **FR-034**: Every decision the feature makes MUST leave a named record identifying people by id only: response accepted; response refused and why (closed, already answered, not published, no access, no username on a named survey, invalid); creation or edit refused for role or lock; publishing refused for a missing deadline; results revealed early by a person (results opening at the deadline is a rule, not a decision, and needs no record); visitor settings changed; and every ingestion decision about a survey (proposed as a survey, fell back and why, held in review).
-- **FR-035**: Limits that shape the experience MUST be operator-tunable with documented defaults: most answers (10), fewest answers (2), answer length (100), Other length (200) and furthest deadline (1 year).
+- **FR-035**: Limits that shape the experience MUST be operator-tunable with documented defaults: most answers (10), answer length (100), Other length (200) and furthest deadline (1 year).
 
 ### Key Entities
 

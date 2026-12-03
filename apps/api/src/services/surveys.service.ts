@@ -8,6 +8,7 @@ import {
   type SurveyResultsDetail,
   type SurveyResponseBody,
 } from '@gobbit/shared/surveys';
+import { SURVEY_ANSWERS_MIN } from '@gobbit/shared/survey-constants';
 import { HttpError, conflict, unprocessableField, unprocessable } from '../errors/http-errors';
 import type { DecisionLogger } from '../lib/decision-event';
 import type { createSurveysRepo } from '../repositories/surveys.repo';
@@ -20,7 +21,6 @@ const DAY_MS = 86_400_000;
 
 /** D521/D529: env-tunable limits (may only lower the shared caps). */
 export interface SurveyLimits {
-  answersMin: number;
   answersMax: number;
   answerMax: number;
   deadlineMaxDays: number;
@@ -74,10 +74,10 @@ export function checkPayload(
   if (!input.title?.trim()) throw unprocessableField('title', 'A survey needs a question');
 
   const p = surveyPayloadSchema.parse(input.payload);
-  if (p.answers.length < limits.answersMin || p.answers.length > limits.answersMax) {
+  if (p.answers.length < SURVEY_ANSWERS_MIN || p.answers.length > limits.answersMax) {
     throw unprocessableField(
       'payload.answers',
-      `Between ${limits.answersMin} and ${limits.answersMax} answers`,
+      `Between ${SURVEY_ANSWERS_MIN} and ${limits.answersMax} answers`,
     );
   }
   if (p.answers.some((a) => codePointLength(a) > limits.answerMax)) {

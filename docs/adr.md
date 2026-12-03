@@ -788,7 +788,7 @@ Revises D167/D168 (015's locked-host rules).
 
 **Rationale**: The language belongs to the deck, and a defaulted column with CHECKs is the smallest durable form. The existing PATCH and purge path need no new route. Localizing only answers that already depend on a known public deck keeps the existence of private decks unobservable. Details: `specs/054-hebrew-chrome/research.md`.
 
-## ADR-089: Survey cards: one response row per member, edit locks, one reveal rule, visitors by deck and card flag (D519–D525, D529)
+## ADR-090: Survey cards: one response row per member, edit locks, one reveal rule, visitors by deck and card flag (D519–D525, D529)
 
 **Decision**: A `survey` card asks one question with 2–10 answers; members answer once, and results follow one visibility rule.
 

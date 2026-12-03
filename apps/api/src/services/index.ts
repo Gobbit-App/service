@@ -323,7 +323,6 @@ export function buildServices({
     eventCards,
     surveys: {
       limits: {
-        answersMin: env.SURVEY_ANSWERS_MIN,
         answersMax: env.SURVEY_ANSWERS_MAX,
         answerMax: env.SURVEY_ANSWER_MAX,
         deadlineMaxDays: env.SURVEY_DEADLINE_MAX_DAYS,

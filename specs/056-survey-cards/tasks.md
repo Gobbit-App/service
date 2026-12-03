@@ -125,14 +125,13 @@ the flags exist.
 
 ### API plumbing
 
-- [X] T013 Five optional limits in apps/api/src/env.ts, with `cappedInt` against the shared caps (as the `EVENT_*` limits):
+- [X] T013 Four optional limits in apps/api/src/env.ts, with `cappedInt` against the shared caps (as the `EVENT_*` limits):
   - `SURVEY_ANSWERS_MAX`;
-  - `SURVEY_ANSWERS_MIN`;
   - `SURVEY_ANSWER_MAX`;
   - `SURVEY_OTHER_MAX`;
   - `SURVEY_DEADLINE_MAX_DAYS`.
 
-  Add a case to apps/api/src/env.test.ts (FR-035). In the same PR: the five vars in the README.md env table and the infra Compose `x-api-env`, and a CHANGELOG.md entry (not **Action required**).
+  Add a case to apps/api/src/env.test.ts (FR-035). In the same PR: the four vars in the README.md env table and the infra Compose `x-api-env`, and a CHANGELOG.md entry (not **Action required**).
 - [X] T014 Visitor rule (D525), which denies by default:
   - **SQL clause**: `itemRevealedWhere(null)` in apps/api/src/access/visibility.ts adds `items.type::text <> 'survey' OR (items.payload->>'showToVisitors' = 'true' AND EXISTS (SELECT 1 FROM decks d WHERE d.id = items.deck_id AND d.kind = 'communal' AND d.surveys_public))`.
   - **Share previews**: `shareMode()` in apps/api/src/share/mode.ts applies the same rule. `ShareSubject` gains `deckKind`, `surveysPublic` and `showToVisitors`, filled by the share repository record in apps/api/src/share/share.service.ts.
@@ -522,7 +521,7 @@ proposed survey appears in review. The same share by an editor becomes a text ca
 - [X] T077 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int` plus `pnpm build:web && pnpm budget` (initial bundle ≤ 150 KB gzip; `SurveyFields` and `SurveyCard` stay in lazy chunks)
 - [ ] T078 e2e: `@smoke` passes in CI; the `@full` surveys spec passes with `pnpm test:e2e --grep @full`
 - [X] T079 [P] docs/design/surveys.md (new): detail, a runbook for the `SURVEY_*` limits and the decision events, and the "Deviations" list from implementation-notes.md
-- [X] T080 [P] docs/adr.md: ADR-089 (responses table and locking, answering route). docs/architecture.md: one line and an index row, staying under 250 lines
+- [X] T080 [P] docs/adr.md: ADR-090 (responses table and locking, answering route). docs/architecture.md: one line and an index row, staying under 250 lines
 - [X] T081 [P] CLAUDE.md: a short ground-rule line for surveys (`survey.manage`, responses only through `surveys.respond`, visitor rule in `itemRevealedWhere`/`shareMode`)
 - [ ] T082 PLAN.md: tick the 056 line once deployed
 - [ ] T083 Run the quickstart.md manual scenarios 1–8 (SC-001 and SC-002 are timed by hand)

@@ -170,7 +170,7 @@ describe('createItemsService', () => {
         now: () => NOW,
       }),
       surveys: {
-        limits: { answersMin: 2, answersMax: 12, answerMax: 80, deadlineMaxDays: 365 },
+        limits: { answersMax: 12, answerMax: 80, deadlineMaxDays: 365 },
         repo: {
           hasResponses: vi.fn().mockResolvedValue(false),
           lockItem: vi.fn(),

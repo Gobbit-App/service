@@ -1,7 +1,7 @@
 # Surveys (056)
 
 Plan: [`specs/056-survey-cards`](../../specs/056-survey-cards/plan.md) · Decisions D518–D529 ·
-[ADR-089](../adr.md)
+[ADR-090](../adr.md)
 
 A survey is a card type (`type = 'survey'`): the question (`items.title`), an optional description
 (`items.body`) and a fixed list of answers. Members answer once; the result is counts per answer
@@ -99,14 +99,13 @@ public communal deck. Ingestion proposes one when a publisher shares a poll.
 
 ## Limits and runbook (D529)
 
-The defaults live in `@gobbit/shared/survey-constants`. All five env vars are optional, may only
+The defaults live in `@gobbit/shared/survey-constants`. All four env vars are optional, may only
 lower the shared value (the DB CHECKs hold the shared caps), and an out-of-range value stops the API
 and worker at boot.
 
 | Env var | Default | Lowering it | Raising it |
 | --- | --- | --- | --- |
 | `SURVEY_ANSWERS_MAX` | 10 | fewer answers on new and edited surveys | refused at boot (cap) |
-| `SURVEY_ANSWERS_MIN` | 2 | not supported below 2: the DB CHECK needs 2 or more, so 1 passes boot but the insert fails | refused at boot (cap) |
 | `SURVEY_ANSWER_MAX` | 100 | shorter answers (code points) | refused at boot (cap) |
 | `SURVEY_OTHER_MAX` | 200 | shorter Other texts | refused at boot (cap) |
 | `SURVEY_DEADLINE_MAX_DAYS` | 365 | nearer furthest deadline; also drops more ingested deadlines | refused at boot (cap) |

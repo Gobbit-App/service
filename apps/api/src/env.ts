@@ -43,7 +43,6 @@ import {
 import {
   SURVEY_ANSWER_MAX,
   SURVEY_ANSWERS_MAX,
-  SURVEY_ANSWERS_MIN,
   SURVEY_DEADLINE_MAX_DAYS,
   SURVEY_OTHER_MAX,
 } from '@gobbit/shared/survey-constants';
@@ -208,7 +207,6 @@ const baseSchema = z.object({
   EVENT_LOCATION_MAX: cappedInt(EVENT_LOCATION_MAX),
   /** 056: survey limits (may only lower the shared caps). */
   SURVEY_ANSWERS_MAX: cappedInt(SURVEY_ANSWERS_MAX),
-  SURVEY_ANSWERS_MIN: cappedInt(SURVEY_ANSWERS_MIN),
   SURVEY_ANSWER_MAX: cappedInt(SURVEY_ANSWER_MAX),
   SURVEY_OTHER_MAX: cappedInt(SURVEY_OTHER_MAX),
   SURVEY_DEADLINE_MAX_DAYS: cappedInt(SURVEY_DEADLINE_MAX_DAYS),

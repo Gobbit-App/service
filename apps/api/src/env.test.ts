@@ -214,7 +214,6 @@ describe('env', () => {
     it('defaults to the shared caps and may only lower them', () => {
       const env = parseEnv({ DATABASE_URL: validUrl, SURVEY_ANSWERS_MAX: '5' });
       expect(env.SURVEY_ANSWERS_MAX).toBe(5);
-      expect(env.SURVEY_ANSWERS_MIN).toBe(2);
       expect(env.SURVEY_ANSWER_MAX).toBe(100);
       expect(env.SURVEY_OTHER_MAX).toBe(200);
       expect(env.SURVEY_DEADLINE_MAX_DAYS).toBe(365);

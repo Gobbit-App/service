@@ -3,7 +3,6 @@ import { HttpError } from '../errors/http-errors';
 import { checkPayload, createSurveysService, type SurveyLimits } from './surveys.service';
 
 const limits: SurveyLimits = {
-  answersMin: 2,
   answersMax: 10,
   answerMax: 100,
   deadlineMaxDays: 365,
