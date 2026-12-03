@@ -19,6 +19,8 @@ export const decks = pgTable(
     autoPublishShares: boolean().notNull().default(false),
     /** D490: the deck's chrome language. */
     language: text().notNull().default('en'),
+    /** D525: communal decks only; lets survey cards show on public surfaces. */
+    surveysPublic: boolean().notNull().default(false),
     ...timestamps,
   },
   (t) => [
@@ -32,5 +34,6 @@ export const decks = pgTable(
     check('decks_slug_not_reserved', sql`${t.slug} <> 'me'`), // personal-deck
     check('decks_language_known', sql`${t.language} IN ('en', 'he')`),
     check('decks_personal_language', sql`(${t.kind} <> 'personal' OR ${t.language} = 'en')`),
+    check('decks_surveys_public_chk', sql`(NOT ${t.surveysPublic} OR ${t.kind} = 'communal')`),
   ],
 );

@@ -41,6 +41,12 @@ export const itemEventFields = [
   'notify',
   /** D410 */
   'cover',
+  'answers',
+  'choices',
+  'anonymous',
+  'deadline',
+  'results',
+  'visitors',
 ] as const;
 export type ItemEventField = (typeof itemEventFields)[number];
 

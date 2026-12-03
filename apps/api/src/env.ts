@@ -41,6 +41,13 @@ import {
   EVENT_START_MAX_DAYS,
   INGEST_DEFAULT_TIME_ZONE,
 } from '@gobbit/shared/event-constants';
+import {
+  SURVEY_ANSWER_MAX,
+  SURVEY_ANSWERS_MAX,
+  SURVEY_ANSWERS_MIN,
+  SURVEY_DEADLINE_MAX_DAYS,
+  SURVEY_OTHER_MAX,
+} from '@gobbit/shared/survey-constants';
 import { isTimeZone } from '@gobbit/shared/reminders';
 import { registrationModes } from '@gobbit/shared/auth';
 import { cloudNameFrom } from './lib/cloudinary-url';
@@ -201,6 +208,12 @@ const baseSchema = z.object({
   EVENT_START_MAX_DAYS: cappedInt(EVENT_START_MAX_DAYS),
   /** D371: longest event location, in characters (may only lower the shared cap). */
   EVENT_LOCATION_MAX: cappedInt(EVENT_LOCATION_MAX),
+  /** 056: survey limits (may only lower the shared caps). */
+  SURVEY_ANSWERS_MAX: cappedInt(SURVEY_ANSWERS_MAX),
+  SURVEY_ANSWERS_MIN: cappedInt(SURVEY_ANSWERS_MIN),
+  SURVEY_ANSWER_MAX: cappedInt(SURVEY_ANSWER_MAX),
+  SURVEY_OTHER_MAX: cappedInt(SURVEY_OTHER_MAX),
+  SURVEY_DEADLINE_MAX_DAYS: cappedInt(SURVEY_DEADLINE_MAX_DAYS),
   /** D371: hour (0–23, event zone) all-day event notices go out. */
   EVENT_ALLDAY_NOTICE_HOUR: z.coerce
     .number()

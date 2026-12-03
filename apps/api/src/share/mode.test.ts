@@ -3,6 +3,23 @@ import { shareMode } from './mode';
 import type { ShareSubject } from './mode';
 
 describe('shareMode', () => {
+  it('shows a survey only when card and communal deck opt in', () => {
+    const base: ShareSubject = {
+      type: 'survey',
+      status: 'published',
+      deletedAt: null,
+      deckIsPublic: true,
+      categoryVisibilities: ['public'],
+      deckKind: 'communal',
+      surveysPublic: true,
+      showToVisitors: true,
+    };
+    expect(shareMode(base)).toBe('public');
+    expect(shareMode({ ...base, showToVisitors: false })).toBe('private');
+    expect(shareMode({ ...base, surveysPublic: false })).toBe('private');
+    expect(shareMode({ ...base, deckKind: 'personal' })).toBe('private');
+  });
+
   it('returns private for null subject', () => {
     expect(shareMode(null)).toBe('private');
   });

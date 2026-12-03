@@ -53,12 +53,16 @@ import type { EventCardsService } from './event-cards.service';
 import type { CoverRefusal, MediaReferenceCheck } from './media-reference';
 import { MEDIA_DECISION_LEVELS } from './media.events';
 import { supportsCover, type CardCover } from '@gobbit/shared/card-cover';
-import { createItemDtoMapper } from './item-dtos';
+import { createItemDtoMapper, createSurveyStates } from './item-dtos';
 import type { MemberSummaries } from './member-summaries';
 import type { LinkChecksService } from './link-checks.service';
 import type { LinkPreviewFields } from './link-preview-fields';
 import type { RateLimitService } from './rate-limit.service';
 import type { Actor, CurrentUser } from '../types';
+import type { SurveyPayload } from '@gobbit/shared/surveys';
+import { checkPayload as checkSurvey, SurveyRefusal, type SurveyLimits } from './surveys.service';
+import { logSurveyRefusal, type SurveyDecisions, type SurveyWriteReason } from './surveys.events';
+import type { createSurveysRepo } from '../repositories/surveys.repo';
 import { diffFields, itemFields } from '../events/diff-fields';
 import { eventFrom, type ItemEventInput } from '../events/item-event';
 
@@ -112,6 +116,12 @@ export function createItemsService(deps: {
   reminders: RemindersService;
   /** 042: event payload rules, notice sync and the `event` DTO field (D356–D363). */
   eventCards: EventCardsService;
+  /** 056: survey rules (D519–D521). */
+  surveys: {
+    limits: SurveyLimits;
+    repo: Pick<ReturnType<typeof createSurveysRepo>, 'hasResponses' | 'lockItem' | 'statesFor'>;
+    decisions: DecisionLogger<SurveyDecisions>;
+  };
   /** D132: clock for publish/delete timestamps and the undo window (tests inject one). */
   now?: () => Date;
   undeleteDays?: number;
@@ -131,11 +141,50 @@ export function createItemsService(deps: {
     links,
     reminders,
     eventCards,
+    surveys,
     now = () => new Date(),
     undeleteDays = ITEM_UNDELETE_DAYS,
     purgeDeck = () => {},
     decisions = decisionLogger<ItemDecisions>('items', { levels: MEDIA_DECISION_LEVELS }),
   } = deps;
+
+  function surveyRefused(
+    actor: Actor,
+    reason: SurveyWriteReason,
+    deckId: string,
+    itemId?: string,
+  ): void {
+    logSurveyRefusal(surveys.decisions, reason, {
+      requestId: actor.requestId,
+      userId: actor.user.id,
+      deckId,
+      itemId,
+    });
+  }
+
+  /** FR-008: only owners and maintainers write surveys (403, logged). */
+  function assertSurveyManage(actor: Actor, role: MemberRole, deckId: string, itemId?: string) {
+    if (can(role, 'survey.manage')) return;
+    surveyRefused(actor, 'role', deckId, itemId);
+    throw forbidden('survey.manage', role);
+  }
+
+  /** D521: the survey payload to store; refusals the rules own are logged here. */
+  async function surveyPayload(
+    actor: Actor,
+    deckId: string,
+    itemId: string | undefined,
+    input: { title: string | null | undefined; payload: unknown; status: ItemStatus },
+    before: SurveyPayload | null,
+    hasResponses: boolean,
+  ): Promise<SurveyPayload> {
+    try {
+      return checkSurvey(input, { before, limits: surveys.limits, now: now(), hasResponses });
+    } catch (err) {
+      if (err instanceof SurveyRefusal) surveyRefused(actor, err.reason, deckId, itemId);
+      throw err;
+    }
+  }
 
   /** D387: records an old client's use of the `image` name; the alias is retired once silent. */
   function recordAlias(actor: Actor, deckId: string | null, route: 'create' | 'update' | 'list') {
@@ -204,6 +253,7 @@ export function createItemsService(deps: {
     summaries,
     reminderStates: reminders.states,
     eventStates: eventCards.states,
+    surveyStates: createSurveyStates({ repo: surveys.repo, now }),
   });
   const ITEM_NOT_FOUND = 'Item not found';
 
@@ -548,7 +598,17 @@ export function createItemsService(deps: {
       const verifiedAt = status === 'published' ? now() : null;
       const sourceKind = input.type === 'link' || input.sourceUrl ? 'link' : 'manual';
       let payload: Record<string, unknown>;
-      if (input.type === 'reminder') {
+      if (input.type === 'survey') {
+        assertSurveyManage(actor, role, deck.id);
+        if (deck.kind === 'personal') {
+          surveyRefused(actor, 'personal_deck', deck.id);
+          throw unprocessable(
+            'Surveys need a shared or communal deck',
+            '/problems/survey-personal-deck',
+          );
+        }
+        payload = await surveyPayload(actor, deck.id, undefined, { ...input, status }, null, false);
+      } else if (input.type === 'reminder') {
         payload = await reminders.checkPayload({ actor, role, deck }, input.payload);
       } else if (input.type === 'event') {
         const checked = await eventCards.checkPayload({ actor, role, deck }, input.payload);
@@ -632,6 +692,7 @@ export function createItemsService(deps: {
         };
       }
       const patchType = patch.type && canonicalType(patch.type);
+      if (item.type === 'survey') assertSurveyManage(actor, role, item.deckId, item.id);
 
       // D12: the type never changes; naming the same type is harmless
       if (patchType !== undefined && patchType !== item.type) {
@@ -644,8 +705,36 @@ export function createItemsService(deps: {
       }
       let payload: Record<string, unknown> | undefined;
       let notifyChanged = false;
+      let surveyRecheck: InTx | undefined;
       if (patch.payload === undefined) payload = undefined;
-      else if (item.type === 'reminder') {
+      else if (item.type === 'survey') {
+        const before = item.payload as SurveyPayload;
+        const input = {
+          title: patch.title ?? item.title,
+          payload: patch.payload,
+          status: patch.status ?? item.status,
+        };
+        payload = await surveyPayload(
+          actor,
+          item.deckId,
+          item.id,
+          input,
+          before,
+          await surveys.repo.hasResponses(item.id),
+        );
+        // D519: under the row lock, so an answer can't slip in between check and write
+        surveyRecheck = async (tx) => {
+          await surveys.repo.lockItem(tx, item.id, 'update');
+          await surveyPayload(
+            actor,
+            item.deckId,
+            item.id,
+            input,
+            before,
+            await surveys.repo.hasResponses(item.id),
+          );
+        };
+      } else if (item.type === 'reminder') {
         payload = await reminders.checkPayload({ actor, role, deck }, patch.payload, { item });
       } else if (item.type === 'event') {
         const checked = await eventCards.checkPayload({ actor, role, deck }, patch.payload, {
@@ -713,6 +802,7 @@ export function createItemsService(deps: {
         patch.categoryIds !== undefined ? resultingCategoryIds : undefined,
         patchEvents(actor, item.status, resultingStatus, changes),
         composeInTx(
+          surveyRecheck,
           publishing ? reminderHook(item, markNotifiedIfPast) : undefined,
           // D359: notices follow the saved payload; a publish skips the moments already past.
           payload !== undefined || publishing
@@ -725,6 +815,20 @@ export function createItemsService(deps: {
         ),
       );
       if (notifyChanged) eventCards.notifyChanged({ actor, role, deck }, item.id);
+      if (
+        item.type === 'survey' &&
+        payload &&
+        !(item.payload as SurveyPayload).resultsOpen &&
+        (payload as SurveyPayload).resultsOpen
+      ) {
+        surveys.decisions.record('survey.reveal', {
+          outcome: 'accepted',
+          requestId: actor.requestId ?? 'internal',
+          actorId: actor.user.id,
+          itemId: item.id,
+          deckId: item.deckId,
+        } as never);
+      }
       await afterWrite(updatedItem);
 
       return toDto(user, updatedItem, role);
@@ -736,6 +840,7 @@ export function createItemsService(deps: {
      */
     async remove(actor: Actor, itemId: string): Promise<void> {
       const { item, role } = await loadItem(actor.user, itemId, 'item.read');
+      if (item.type === 'survey') assertSurveyManage(actor, role, item.deckId, item.id);
       reminders.assertCanDelete(actor, item, role);
       await items.softDelete(item.id, now(), [eventFrom(actor, 'deleted')]);
       purgeDeck(item.deckId);
@@ -745,6 +850,7 @@ export function createItemsService(deps: {
     async archive(actor: Actor, itemId: string): Promise<Item> {
       const { user } = actor;
       const { item, role } = await loadItem(user, itemId, 'item.archive');
+      if (item.type === 'survey') assertSurveyManage(actor, role, item.deckId, item.id);
       assertNotProposal(item, 'archived');
 
       if (item.status === 'archived') return toDto(user, item, role);
@@ -760,6 +866,7 @@ export function createItemsService(deps: {
     async restore(actor: Actor, itemId: string): Promise<Item> {
       const { user } = actor;
       const { item, role } = await loadItem(user, itemId, 'item.archive');
+      if (item.type === 'survey') assertSurveyManage(actor, role, item.deckId, item.id);
       assertNotProposal(item, 'restored');
 
       if (item.status === 'published') return toDto(user, item, role);
@@ -785,10 +892,12 @@ export function createItemsService(deps: {
      */
     async undelete(actor: Actor, itemId: string): Promise<Item> {
       const { user } = actor;
-      const { item, role } = await loadItem(user, itemId, 'item.delete', {
+      const { item, role } = await loadItem(user, itemId, 'item.read', {
         includeDeleted: true,
       });
 
+      if (item.type === 'survey') assertSurveyManage(actor, role, item.deckId, item.id);
+      else if (!can(role, 'item.delete')) throw forbidden('item.delete', role);
       if (!item.deletedAt) return toDto(user, item, role);
       if (item.status === 'proposed') throw notFound(ITEM_NOT_FOUND);
 

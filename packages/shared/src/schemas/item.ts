@@ -12,6 +12,7 @@ import {
 import { reminderPayloadSchema, reminderStateSchema } from '../reminders/schema';
 import { cardCreatorSchema } from './profile';
 import { eventPayloadSchema, eventStateSchema } from '../events-cards/schema';
+import { surveyPayloadSchema, surveyStateSchema } from '../surveys/schema';
 import { pageSchema, limitSchema } from './pagination';
 import { CARD_BODY_MAX, CARD_TITLE_MAX, PAYLOAD_MAX_BYTES } from '../limits';
 import {
@@ -138,6 +139,14 @@ const eventCreateSchema = z
   })
   .strict();
 
+const surveyCreateSchema = z
+  .object({
+    type: z.literal('survey'),
+    payload: surveyPayloadSchema,
+    ...commonCreateFields,
+  })
+  .strict();
+
 export const itemCreateSchema = z
   .discriminatedUnion('type', [
     textCreateSchema,
@@ -148,6 +157,7 @@ export const itemCreateSchema = z
     calcCreateSchema,
     reminderCreateSchema,
     eventCreateSchema,
+    surveyCreateSchema,
   ])
   .superRefine((v, ctx) => {
     if (!payloadWithinBudget(v.payload)) {
@@ -221,6 +231,8 @@ export const itemSchema = z.object({
   reminder: reminderStateSchema.optional(),
   /** 042: present only on event cards, member paths only. */
   event: eventStateSchema.optional(),
+  /** 056: present only on survey cards, member paths only. */
+  survey: surveyStateSchema.optional(),
 });
 
 export type Item = z.infer<typeof itemSchema>;

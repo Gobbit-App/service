@@ -21,6 +21,7 @@ export const PERMISSION_MATRIX: Readonly<Record<Permission, readonly MemberRole[
   'member.remove': ['owner'],
   /** D188: the deck's activity log. */
   'event.list': ['owner', 'maintainer'],
+  'survey.manage': ['owner', 'maintainer'],
 };
 
 /** Pure, table-driven permission check. */

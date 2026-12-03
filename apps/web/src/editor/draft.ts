@@ -53,6 +53,7 @@ export type DraftPayloadByType = {
   reminder: ReminderDraftPayload;
   /** 042 (D356): times as local inputs while editing, link and notify settings. */
   event: EventDraftPayload;
+  survey: Record<string, unknown>;
 };
 
 export type DraftPayload = DraftPayloadByType[ItemType];
@@ -91,6 +92,8 @@ export function blankPayload(type: ItemType): DraftPayload {
       return newReminderPayload();
     case 'event':
       return newEventPayload();
+    case 'survey':
+      return {};
   }
 }
 
@@ -169,6 +172,8 @@ function payloadFromItem(item: Item): DraftPayload {
       return reminderDraftFromPayload(raw);
     case 'event':
       return eventDraftFromPayload(raw);
+    case 'survey':
+      return structuredClone(raw);
   }
 }
 
@@ -269,6 +274,7 @@ export function toPayload(draft: Pick<Draft, 'type' | 'payload'>): Record<string
     case 'event':
       return eventToPayload(draft.payload as EventDraftPayload);
     case 'table':
+    case 'survey':
       return draft.payload as Record<string, unknown>;
   }
 }

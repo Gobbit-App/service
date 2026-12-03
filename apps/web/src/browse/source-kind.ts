@@ -25,6 +25,7 @@ const TYPE_LABELS: Record<Item['type'], string> = {
   calc: 'Calculator',
   reminder: 'Reminder',
   event: 'Event',
+  survey: 'Survey',
 };
 
 export function itemTypeLabel(type: Item['type']): string {

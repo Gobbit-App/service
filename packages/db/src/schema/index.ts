@@ -31,6 +31,7 @@ export * from './event-cards';
 export * from './event-notices';
 export * from './event-mutes';
 export * from './deck-invite-links';
+export * from './survey-responses';
 export * from './deck-invites';
 
 import { accounts } from './accounts';
@@ -61,6 +62,7 @@ import { eventCards } from './event-cards';
 import { eventNotices } from './event-notices';
 import { eventMutes } from './event-mutes';
 import { deckInviteLinks } from './deck-invite-links';
+import { surveyResponses } from './survey-responses';
 import { deckInvites } from './deck-invites';
 
 export type AccountRow = typeof accounts.$inferSelect;
@@ -92,6 +94,7 @@ export type EventCardRow = typeof eventCards.$inferSelect;
 export type EventNoticeRow = typeof eventNotices.$inferSelect;
 export type EventMuteRow = typeof eventMutes.$inferSelect;
 export type DeckInviteLinkRow = typeof deckInviteLinks.$inferSelect;
+export type SurveyResponseRow = typeof surveyResponses.$inferSelect;
 export type DeckInviteRow = typeof deckInvites.$inferSelect;
 
 export type NewDeckRow = typeof decks.$inferInsert;

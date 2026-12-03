@@ -14,6 +14,10 @@ here in the same PR. Mark entries that stop a deploy from starting without actio
 
 - New optional `MEMBER_INVITE_TTL_DAYS` (default `30`): how long a deck member invite stays valid. Not a deploy blocker; no action required. Pending invites already sent now show "expires in 30 days".
 
+### 2026-12-02 — Survey cards limits (056, FR-035)
+
+- New optional `SURVEY_ANSWERS_MAX` (10), `SURVEY_ANSWERS_MIN` (2), `SURVEY_ANSWER_MAX` (100), `SURVEY_OTHER_MAX` (200) and `SURVEY_DEADLINE_MAX_DAYS` (365); each may only lower the shared default. Not a deploy blocker; no action required.
+
 ### 2026-11-24 — Invite by link (052, D475)
 
 - New optional `INVITE_LINKS_WAITING_MAX` (default `10`): most waiting invite links per deck. Not a deploy blocker; no action required.

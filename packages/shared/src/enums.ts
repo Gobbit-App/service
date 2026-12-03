@@ -5,7 +5,16 @@ export const categoryVisibilities = ['private', 'shared', 'public'] as const;
 export type CategoryVisibility = (typeof categoryVisibilities)[number];
 
 /** D386: `media` was `image` before 045; `image` is still accepted as an input alias (D387). */
-export const itemTypes = ['text', 'link', 'media', 'table', 'calc', 'reminder', 'event'] as const;
+export const itemTypes = [
+  'text',
+  'link',
+  'media',
+  'table',
+  'calc',
+  'reminder',
+  'event',
+  'survey',
+] as const;
 export type ItemType = (typeof itemTypes)[number];
 /** D387: the pre-045 name of `media`, accepted on input for one release. */
 export const LEGACY_IMAGE_TYPE = 'image' as const;

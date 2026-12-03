@@ -53,6 +53,7 @@ describe('0035 legacy backfill (055)', () => {
 
   it('round-trips and backfills invite_expires_at and registered_at on invited entries', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0036_surveys');
     expect(await rollbackLatest(ctx.pool)).toBe('0035_waitlist_invite_deck');
     expect(await getLatestMigrationTag(ctx.pool)).toBe('0034_link_invite_reason');
     const gone = await ctx.pool.query(
@@ -74,7 +75,7 @@ describe('0035 legacy backfill (055)', () => {
     );
 
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0035_waitlist_invite_deck');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0036_surveys');
     const rows = await ctx.pool.query(
       'SELECT email, registered_at, invite_expires_at FROM waitlist_entries',
     );

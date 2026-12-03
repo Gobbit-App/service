@@ -112,6 +112,12 @@ describe('payloadText', () => {
     expect(payloadText('text', { a: '', b: 'only', c: '' })).toBe('only');
   });
 
+  it("lists only a survey's answers", () => {
+    expect(
+      payloadText('survey', { answers: ['Pizza', 'Soup'], multi: true, anonymous: false }),
+    ).toBe('Pizza Soup');
+  });
+
   it('returns an empty string for non-object payloads', () => {
     expect(payloadText('text', null)).toBe('');
     expect(payloadText('text', 42)).toBe('');

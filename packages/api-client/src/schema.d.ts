@@ -175,7 +175,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -200,7 +200,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -258,7 +258,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -283,7 +283,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -308,7 +308,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -368,7 +368,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -393,7 +393,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -451,7 +451,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -476,7 +476,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -539,7 +539,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -564,7 +564,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -632,6 +632,7 @@ export interface paths {
                                 autoPublishShares: boolean;
                                 /** @enum {string} */
                                 language: "en" | "he";
+                                surveysPublic: boolean;
                                 ownerAccountId: string;
                                 createdAt: string;
                                 updatedAt: string;
@@ -665,7 +666,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -741,7 +742,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -766,7 +767,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -791,7 +792,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -879,7 +880,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -904,7 +905,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -929,7 +930,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -954,7 +955,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1020,7 +1021,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1045,7 +1046,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1070,7 +1071,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1145,7 +1146,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1170,7 +1171,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1195,7 +1196,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1323,7 +1324,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1348,7 +1349,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1373,7 +1374,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1398,7 +1399,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1423,7 +1424,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1526,7 +1527,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1598,7 +1599,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1623,7 +1624,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1648,7 +1649,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1673,7 +1674,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1722,7 +1723,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1747,7 +1748,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1772,7 +1773,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1797,7 +1798,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1858,7 +1859,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1883,7 +1884,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1908,7 +1909,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1933,7 +1934,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -1993,7 +1994,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2046,7 +2047,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2071,7 +2072,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2096,7 +2097,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2148,6 +2149,7 @@ export interface paths {
                                 autoPublishShares: boolean;
                                 /** @enum {string} */
                                 language: "en" | "he";
+                                surveysPublic: boolean;
                                 ownerAccountId: string;
                                 createdAt: string;
                                 updatedAt: string;
@@ -2173,7 +2175,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2221,6 +2223,7 @@ export interface paths {
                             autoPublishShares: boolean;
                             /** @enum {string} */
                             language: "en" | "he";
+                            surveysPublic: boolean;
                             ownerAccountId: string;
                             createdAt: string;
                             updatedAt: string;
@@ -2257,7 +2260,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2282,7 +2285,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2307,7 +2310,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2359,6 +2362,7 @@ export interface paths {
                             autoPublishShares: boolean;
                             /** @enum {string} */
                             language: "en" | "he";
+                            surveysPublic: boolean;
                             ownerAccountId: string;
                             createdAt: string;
                             updatedAt: string;
@@ -2398,7 +2402,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2423,7 +2427,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2470,7 +2474,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2495,7 +2499,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2520,7 +2524,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2572,6 +2576,7 @@ export interface paths {
                             autoPublishShares: boolean;
                             /** @enum {string} */
                             language: "en" | "he";
+                            surveysPublic: boolean;
                             ownerAccountId: string;
                             createdAt: string;
                             updatedAt: string;
@@ -2596,7 +2601,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2621,7 +2626,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2646,7 +2651,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2671,7 +2676,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2696,7 +2701,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2753,7 +2758,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2778,7 +2783,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2858,7 +2863,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2883,7 +2888,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2908,7 +2913,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2972,7 +2977,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -2997,7 +3002,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3022,7 +3027,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3047,7 +3052,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3123,7 +3128,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3148,7 +3153,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3173,7 +3178,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3198,7 +3203,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3223,7 +3228,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3351,7 +3356,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3376,7 +3381,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3401,7 +3406,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3426,7 +3431,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3451,7 +3456,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3513,7 +3518,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3538,7 +3543,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3563,7 +3568,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3588,7 +3593,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3666,7 +3671,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3691,7 +3696,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3716,7 +3721,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3789,7 +3794,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3814,7 +3819,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3839,7 +3844,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3908,7 +3913,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3933,7 +3938,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3958,7 +3963,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -3983,7 +3988,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -4008,7 +4013,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -4033,7 +4038,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -4120,7 +4125,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -4145,7 +4150,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -4170,7 +4175,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -4195,7 +4200,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -4220,7 +4225,7 @@ export interface paths {
                 query?: {
                     category?: string;
                     status?: "proposed" | "published" | "archived" | "deleted" | "upcoming";
-                    type?: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "image";
+                    type?: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey" | "image";
                     favorite?: "true";
                     flag?: "link";
                     cursor?: string;
@@ -4247,7 +4252,7 @@ export interface paths {
                                 /** Format: uuid */
                                 deckId: string;
                                 /** @enum {string} */
-                                type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                                type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                                 /** @enum {string} */
                                 status: "proposed" | "published" | "archived";
                                 title: string;
@@ -4326,6 +4331,19 @@ export interface paths {
                                     inAudience: boolean;
                                     canEditNotify: boolean;
                                 };
+                                survey?: {
+                                    open: boolean;
+                                    resultsVisible: boolean;
+                                    total: number | null;
+                                    results: {
+                                        counts: number[];
+                                        other: number;
+                                    } | null;
+                                    mine: {
+                                        choices: number[];
+                                        other: string | null;
+                                    } | null;
+                                };
                             }[];
                             nextCursor: string | null;
                         };
@@ -4347,7 +4365,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -4372,7 +4390,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -4397,7 +4415,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -4422,7 +4440,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -4836,6 +4854,52 @@ export interface paths {
                         cover?: {
                             publicId: string;
                         };
+                    } | {
+                        /** @enum {string} */
+                        type: "survey";
+                        payload: {
+                            answers: string[];
+                            /** @default false */
+                            multi?: boolean;
+                            /** @default false */
+                            allowOther?: boolean;
+                            /**
+                             * Format: date-time
+                             * @default null
+                             */
+                            deadline?: string | null;
+                            /** @default false */
+                            noDeadline?: boolean;
+                            /** @default false */
+                            resultsOpen?: boolean;
+                            /** @default true */
+                            anonymous?: boolean;
+                            /** @default false */
+                            showToVisitors?: boolean;
+                        };
+                        title: string;
+                        /**
+                         * @description Card body, max 2000 characters (Unicode code points)
+                         * @default
+                         */
+                        body?: string;
+                        categoryIds?: string[];
+                        /** Format: uri */
+                        sourceUrl?: string;
+                        /** @enum {string} */
+                        status?: "proposed" | "published" | "archived";
+                        entities?: {
+                            phones?: string[];
+                            addresses?: string[];
+                            hours?: string[];
+                            prices?: string[];
+                            dates?: string[];
+                            people?: string[];
+                            urls?: string[];
+                        };
+                        cover?: {
+                            publicId: string;
+                        };
                     };
                 };
             };
@@ -4852,7 +4916,7 @@ export interface paths {
                             /** Format: uuid */
                             deckId: string;
                             /** @enum {string} */
-                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                             /** @enum {string} */
                             status: "proposed" | "published" | "archived";
                             title: string;
@@ -4931,6 +4995,19 @@ export interface paths {
                                 inAudience: boolean;
                                 canEditNotify: boolean;
                             };
+                            survey?: {
+                                open: boolean;
+                                resultsVisible: boolean;
+                                total: number | null;
+                                results: {
+                                    counts: number[];
+                                    other: number;
+                                } | null;
+                                mine: {
+                                    choices: number[];
+                                    other: string | null;
+                                } | null;
+                            };
                         };
                     };
                 };
@@ -4950,7 +5027,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -4975,7 +5052,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5000,7 +5077,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5025,7 +5102,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5050,7 +5127,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5075,7 +5152,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5122,7 +5199,7 @@ export interface paths {
                             /** Format: uuid */
                             deckId: string;
                             /** @enum {string} */
-                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                             /** @enum {string} */
                             status: "proposed" | "published" | "archived";
                             title: string;
@@ -5201,6 +5278,19 @@ export interface paths {
                                 inAudience: boolean;
                                 canEditNotify: boolean;
                             };
+                            survey?: {
+                                open: boolean;
+                                resultsVisible: boolean;
+                                total: number | null;
+                                results: {
+                                    counts: number[];
+                                    other: number;
+                                } | null;
+                                mine: {
+                                    choices: number[];
+                                    other: string | null;
+                                } | null;
+                            };
                         };
                     };
                 };
@@ -5220,7 +5310,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5245,7 +5335,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5270,7 +5360,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5317,7 +5407,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5342,7 +5432,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5367,7 +5457,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5393,7 +5483,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        type?: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "image";
+                        type?: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey" | "image";
                         title?: string;
                         /** @description Card body, max 2000 characters (Unicode code points) */
                         body?: string;
@@ -5433,7 +5523,7 @@ export interface paths {
                             /** Format: uuid */
                             deckId: string;
                             /** @enum {string} */
-                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                             /** @enum {string} */
                             status: "proposed" | "published" | "archived";
                             title: string;
@@ -5512,6 +5602,19 @@ export interface paths {
                                 inAudience: boolean;
                                 canEditNotify: boolean;
                             };
+                            survey?: {
+                                open: boolean;
+                                resultsVisible: boolean;
+                                total: number | null;
+                                results: {
+                                    counts: number[];
+                                    other: number;
+                                } | null;
+                                mine: {
+                                    choices: number[];
+                                    other: string | null;
+                                } | null;
+                            };
                         };
                     };
                 };
@@ -5531,7 +5634,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5556,7 +5659,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5581,7 +5684,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5606,7 +5709,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5631,7 +5734,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5656,7 +5759,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5701,7 +5804,7 @@ export interface paths {
                             /** Format: uuid */
                             deckId: string;
                             /** @enum {string} */
-                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                             /** @enum {string} */
                             status: "proposed" | "published" | "archived";
                             title: string;
@@ -5780,6 +5883,19 @@ export interface paths {
                                 inAudience: boolean;
                                 canEditNotify: boolean;
                             };
+                            survey?: {
+                                open: boolean;
+                                resultsVisible: boolean;
+                                total: number | null;
+                                results: {
+                                    counts: number[];
+                                    other: number;
+                                } | null;
+                                mine: {
+                                    choices: number[];
+                                    other: string | null;
+                                } | null;
+                            };
                         };
                     };
                 };
@@ -5799,7 +5915,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5824,7 +5940,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5849,7 +5965,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5874,7 +5990,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -5923,7 +6039,7 @@ export interface paths {
                             /** Format: uuid */
                             deckId: string;
                             /** @enum {string} */
-                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                             /** @enum {string} */
                             status: "proposed" | "published" | "archived";
                             title: string;
@@ -6002,6 +6118,19 @@ export interface paths {
                                 inAudience: boolean;
                                 canEditNotify: boolean;
                             };
+                            survey?: {
+                                open: boolean;
+                                resultsVisible: boolean;
+                                total: number | null;
+                                results: {
+                                    counts: number[];
+                                    other: number;
+                                } | null;
+                                mine: {
+                                    choices: number[];
+                                    other: string | null;
+                                } | null;
+                            };
                         };
                     };
                 };
@@ -6021,7 +6150,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6046,7 +6175,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6071,7 +6200,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6096,7 +6225,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6152,7 +6281,7 @@ export interface paths {
                             /** Format: uuid */
                             deckId: string;
                             /** @enum {string} */
-                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                             /** @enum {string} */
                             status: "proposed" | "published" | "archived";
                             title: string;
@@ -6231,6 +6360,19 @@ export interface paths {
                                 inAudience: boolean;
                                 canEditNotify: boolean;
                             };
+                            survey?: {
+                                open: boolean;
+                                resultsVisible: boolean;
+                                total: number | null;
+                                results: {
+                                    counts: number[];
+                                    other: number;
+                                } | null;
+                                mine: {
+                                    choices: number[];
+                                    other: string | null;
+                                } | null;
+                            };
                         };
                     };
                 };
@@ -6250,7 +6392,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6275,7 +6417,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6300,7 +6442,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6325,7 +6467,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6350,7 +6492,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6375,7 +6517,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6424,7 +6566,7 @@ export interface paths {
                             /** Format: uuid */
                             deckId: string;
                             /** @enum {string} */
-                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                             /** @enum {string} */
                             status: "proposed" | "published" | "archived";
                             title: string;
@@ -6503,6 +6645,19 @@ export interface paths {
                                 inAudience: boolean;
                                 canEditNotify: boolean;
                             };
+                            survey?: {
+                                open: boolean;
+                                resultsVisible: boolean;
+                                total: number | null;
+                                results: {
+                                    counts: number[];
+                                    other: number;
+                                } | null;
+                                mine: {
+                                    choices: number[];
+                                    other: string | null;
+                                } | null;
+                            };
                         };
                     };
                 };
@@ -6522,7 +6677,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6547,7 +6702,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6572,7 +6727,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6597,7 +6752,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6622,7 +6777,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6671,7 +6826,7 @@ export interface paths {
                             /** Format: uuid */
                             deckId: string;
                             /** @enum {string} */
-                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                             /** @enum {string} */
                             status: "proposed" | "published" | "archived";
                             title: string;
@@ -6750,6 +6905,19 @@ export interface paths {
                                 inAudience: boolean;
                                 canEditNotify: boolean;
                             };
+                            survey?: {
+                                open: boolean;
+                                resultsVisible: boolean;
+                                total: number | null;
+                                results: {
+                                    counts: number[];
+                                    other: number;
+                                } | null;
+                                mine: {
+                                    choices: number[];
+                                    other: string | null;
+                                } | null;
+                            };
                         };
                     };
                 };
@@ -6769,7 +6937,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6794,7 +6962,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6819,7 +6987,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6844,7 +7012,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6869,7 +7037,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6880,6 +7048,419 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/items/{id}/survey-response": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        choices: number[];
+                        other?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Answer recorded (D524); the survey with survey.mine set */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            deckId: string;
+                            /** @enum {string} */
+                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
+                            /** @enum {string} */
+                            status: "proposed" | "published" | "archived";
+                            title: string;
+                            body: string;
+                            payload: {
+                                [key: string]: unknown;
+                            };
+                            entities: {
+                                phones?: string[];
+                                addresses?: string[];
+                                hours?: string[];
+                                prices?: string[];
+                                dates?: string[];
+                                people?: string[];
+                                urls?: string[];
+                            };
+                            sourceUrl: string | null;
+                            /** @enum {string} */
+                            sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
+                            verifiedAt: string | null;
+                            createdBy: string | null;
+                            creator: {
+                                /** Format: uuid */
+                                id: string | null;
+                                name: string | null;
+                                username: string | null;
+                                initials: string;
+                                photo: {
+                                    publicId: string;
+                                    width?: number;
+                                    height?: number;
+                                } | null;
+                            } | null;
+                            createdAt: string;
+                            updatedAt: string;
+                            categoryIds: string[];
+                            isFavorite: boolean;
+                            deletedAt?: string;
+                            linkHealth: {
+                                /** @enum {string} */
+                                status: "dead" | "changed";
+                                checkedAt: string;
+                            } | null;
+                            cover: {
+                                publicId: string;
+                                width?: number;
+                                height?: number;
+                            } | null;
+                            reminder?: {
+                                deadline: string;
+                                revealAt: string;
+                                timeZone: string;
+                                /** @enum {string} */
+                                state: "pending" | "done" | "dismissed";
+                                dismissedBy: string | null;
+                                dismissedAt: string | null;
+                                resolution: string | null;
+                                hidden: boolean;
+                                canDismiss: boolean;
+                                canChangeDismissers: boolean;
+                            };
+                            event?: {
+                                startsAt: string;
+                                endsAt: string;
+                                allDay: boolean;
+                                timeZone: string;
+                                notices: {
+                                    amount: number;
+                                    /** @enum {string} */
+                                    unit: "minutes" | "hours" | "days";
+                                    fireAt: string;
+                                    /** @enum {string} */
+                                    state: "pending" | "planned" | "skipped";
+                                }[];
+                                muted: boolean;
+                                inAudience: boolean;
+                                canEditNotify: boolean;
+                            };
+                            survey?: {
+                                open: boolean;
+                                resultsVisible: boolean;
+                                total: number | null;
+                                results: {
+                                    counts: number[];
+                                    other: number;
+                                } | null;
+                                mine: {
+                                    choices: number[];
+                                    other: string | null;
+                                } | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/items/{id}/survey-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Other texts and, for a named survey, who picked what (D523) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            otherTexts: string[];
+                            named: {
+                                byAnswer: (string | null)[][];
+                                other: {
+                                    username: string | null;
+                                    text: string;
+                                }[];
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6930,7 +7511,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6955,7 +7536,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -6980,7 +7561,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7038,7 +7619,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7063,7 +7644,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7088,7 +7669,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7134,7 +7715,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7159,7 +7740,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7184,7 +7765,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7243,7 +7824,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7268,7 +7849,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7313,7 +7894,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7338,7 +7919,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7390,7 +7971,7 @@ export interface paths {
                                     /** Format: uuid */
                                     deckId: string;
                                     /** @enum {string} */
-                                    type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                                    type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                                     /** @enum {string} */
                                     status: "proposed" | "published" | "archived";
                                     title: string;
@@ -7469,6 +8050,19 @@ export interface paths {
                                         inAudience: boolean;
                                         canEditNotify: boolean;
                                     };
+                                    survey?: {
+                                        open: boolean;
+                                        resultsVisible: boolean;
+                                        total: number | null;
+                                        results: {
+                                            counts: number[];
+                                            other: number;
+                                        } | null;
+                                        mine: {
+                                            choices: number[];
+                                            other: string | null;
+                                        } | null;
+                                    };
                                 };
                                 /** @enum {string} */
                                 why: "text" | "semantic" | "both";
@@ -7494,7 +8088,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7519,7 +8113,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7544,7 +8138,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7569,7 +8163,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7648,7 +8242,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7673,7 +8267,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7698,7 +8292,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7723,7 +8317,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7748,7 +8342,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7773,7 +8367,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7798,7 +8392,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7878,7 +8472,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7903,7 +8497,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7928,7 +8522,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7953,7 +8547,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -7978,7 +8572,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8003,7 +8597,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8133,7 +8727,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8158,7 +8752,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8183,7 +8777,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8208,7 +8802,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8233,7 +8827,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8258,7 +8852,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8283,7 +8877,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8353,7 +8947,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8378,7 +8972,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8403,7 +8997,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8428,7 +9022,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8453,7 +9047,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8530,7 +9124,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8555,7 +9149,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8580,7 +9174,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8605,7 +9199,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8630,7 +9224,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8710,7 +9304,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8735,7 +9329,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8760,7 +9354,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8785,7 +9379,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8810,7 +9404,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8835,7 +9429,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -8989,7 +9583,7 @@ export interface paths {
                             /** @enum {string|null} */
                             failureCode: "content_expired" | "sharer_left" | "fetch_failed" | "unreadable_answer" | "assistant_unavailable" | "image_unavailable" | "unknown" | null;
                             /** @enum {string|null} */
-                            autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | null;
+                            autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | null;
                             attempts: number;
                             retryCount: number;
                             costUsd: number;
@@ -9018,7 +9612,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9043,7 +9637,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9114,7 +9708,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9178,7 +9772,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9203,7 +9797,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9228,7 +9822,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9253,7 +9847,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9278,7 +9872,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9339,7 +9933,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9364,7 +9958,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9414,7 +10008,7 @@ export interface paths {
                                     /** Format: uuid */
                                     deckId: string;
                                     /** @enum {string} */
-                                    type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                                    type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                                     /** @enum {string} */
                                     status: "proposed" | "published" | "archived";
                                     title: string;
@@ -9492,6 +10086,19 @@ export interface paths {
                                         muted: boolean;
                                         inAudience: boolean;
                                         canEditNotify: boolean;
+                                    };
+                                    survey?: {
+                                        open: boolean;
+                                        resultsVisible: boolean;
+                                        total: number | null;
+                                        results: {
+                                            counts: number[];
+                                            other: number;
+                                        } | null;
+                                        mine: {
+                                            choices: number[];
+                                            other: string | null;
+                                        } | null;
                                     };
                                 };
                                 job: {
@@ -9526,7 +10133,7 @@ export interface paths {
                                     newCategory: string | null;
                                     sourcePreview: string | null;
                                     /** @enum {string|null} */
-                                    autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | null;
+                                    autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | null;
                                     /** @enum {string|null} */
                                     extractionFallback: "preview" | "no_smart_share" | null;
                                     extractionBodyCut: boolean;
@@ -9537,7 +10144,7 @@ export interface paths {
                                     /** Format: uuid */
                                     deckId: string;
                                     /** @enum {string} */
-                                    type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                                    type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                                     /** @enum {string} */
                                     status: "proposed" | "published" | "archived";
                                     title: string;
@@ -9616,6 +10223,19 @@ export interface paths {
                                         inAudience: boolean;
                                         canEditNotify: boolean;
                                     };
+                                    survey?: {
+                                        open: boolean;
+                                        resultsVisible: boolean;
+                                        total: number | null;
+                                        results: {
+                                            counts: number[];
+                                            other: number;
+                                        } | null;
+                                        mine: {
+                                            choices: number[];
+                                            other: string | null;
+                                        } | null;
+                                    };
                                 } | null;
                             }[];
                             count: number;
@@ -9638,7 +10258,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9663,7 +10283,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9688,7 +10308,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9713,7 +10333,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9777,7 +10397,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9802,7 +10422,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9827,7 +10447,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -9889,7 +10509,7 @@ export interface paths {
                             /** Format: uuid */
                             deckId: string;
                             /** @enum {string} */
-                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                             /** @enum {string} */
                             status: "proposed" | "published" | "archived";
                             title: string;
@@ -9968,6 +10588,19 @@ export interface paths {
                                 inAudience: boolean;
                                 canEditNotify: boolean;
                             };
+                            survey?: {
+                                open: boolean;
+                                resultsVisible: boolean;
+                                total: number | null;
+                                results: {
+                                    counts: number[];
+                                    other: number;
+                                } | null;
+                                mine: {
+                                    choices: number[];
+                                    other: string | null;
+                                } | null;
+                            };
                         };
                     };
                 };
@@ -9987,7 +10620,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10012,7 +10645,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10037,7 +10670,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10062,7 +10695,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10087,7 +10720,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10112,7 +10745,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10188,7 +10821,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10213,7 +10846,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10238,7 +10871,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10263,7 +10896,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10334,7 +10967,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10359,7 +10992,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10384,7 +11017,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10409,7 +11042,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10469,7 +11102,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10494,7 +11127,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10519,7 +11152,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10544,7 +11177,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10609,14 +11242,14 @@ export interface paths {
                                 failureCode: "content_expired" | "sharer_left" | "fetch_failed" | "unreadable_answer" | "assistant_unavailable" | "image_unavailable" | "unknown" | null;
                                 canRetry: boolean;
                                 /** @enum {string|null} */
-                                autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | null;
+                                autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | null;
                                 item: {
                                     /** Format: uuid */
                                     id: string;
                                     title: string;
                                     deleted: boolean;
                                     /** @enum {string} */
-                                    type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                                    type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                                     event: {
                                         startsAt: string;
                                         allDay: boolean;
@@ -10656,7 +11289,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10681,7 +11314,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10706,7 +11339,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10772,14 +11405,14 @@ export interface paths {
                             failureCode: "content_expired" | "sharer_left" | "fetch_failed" | "unreadable_answer" | "assistant_unavailable" | "image_unavailable" | "unknown" | null;
                             canRetry: boolean;
                             /** @enum {string|null} */
-                            autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | null;
+                            autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | null;
                             item: {
                                 /** Format: uuid */
                                 id: string;
                                 title: string;
                                 deleted: boolean;
                                 /** @enum {string} */
-                                type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                                type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                                 event: {
                                     startsAt: string;
                                     allDay: boolean;
@@ -10818,7 +11451,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10843,7 +11476,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10911,14 +11544,14 @@ export interface paths {
                             failureCode: "content_expired" | "sharer_left" | "fetch_failed" | "unreadable_answer" | "assistant_unavailable" | "image_unavailable" | "unknown" | null;
                             canRetry: boolean;
                             /** @enum {string|null} */
-                            autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | null;
+                            autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | null;
                             item: {
                                 /** Format: uuid */
                                 id: string;
                                 title: string;
                                 deleted: boolean;
                                 /** @enum {string} */
-                                type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                                type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                                 event: {
                                     startsAt: string;
                                     allDay: boolean;
@@ -10957,7 +11590,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -10982,7 +11615,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11007,7 +11640,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11032,7 +11665,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11057,7 +11690,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11082,7 +11715,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11107,7 +11740,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11243,7 +11876,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11268,7 +11901,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11293,7 +11926,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11318,7 +11951,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11343,7 +11976,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11431,7 +12064,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11456,7 +12089,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11481,7 +12114,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11506,7 +12139,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11578,7 +12211,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11603,7 +12236,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11678,7 +12311,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11703,7 +12336,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11728,7 +12361,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11825,7 +12458,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11850,7 +12483,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11875,7 +12508,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11966,7 +12599,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -11991,7 +12624,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12016,7 +12649,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12041,7 +12674,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12066,7 +12699,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12128,7 +12761,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12153,7 +12786,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12178,7 +12811,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12203,7 +12836,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12273,7 +12906,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12298,7 +12931,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12323,7 +12956,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12376,7 +13009,7 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                                type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                                 title: string;
                                 body: string;
                                 payload: {
@@ -12420,7 +13053,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12445,7 +13078,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12470,7 +13103,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12519,7 +13152,7 @@ export interface paths {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                             title: string;
                             body: string;
                             payload: {
@@ -12561,7 +13194,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12586,7 +13219,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12611,7 +13244,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12667,7 +13300,7 @@ export interface paths {
                                     /** Format: uuid */
                                     id: string;
                                     /** @enum {string} */
-                                    type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event";
+                                    type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
                                     title: string;
                                     body: string;
                                     payload: {
@@ -12715,7 +13348,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12740,7 +13373,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12765,7 +13398,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12841,7 +13474,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12866,7 +13499,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12966,7 +13599,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -12991,7 +13624,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -13016,7 +13649,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -13162,7 +13795,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -13187,7 +13820,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -13212,7 +13845,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -13237,7 +13870,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -13298,7 +13931,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -13323,7 +13956,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -13348,7 +13981,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -13411,7 +14044,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {
@@ -13436,7 +14069,7 @@ export interface paths {
                                 message: string;
                             }[];
                             /** @enum {string} */
-                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list";
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
                             /** @enum {string} */
                             role?: "owner" | "maintainer" | "editor" | "reader";
                             deck?: {

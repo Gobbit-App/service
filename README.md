@@ -88,6 +88,11 @@ A collaborative, categorizable knowledge repository supporting multiple item typ
 | `EVENT_START_MAX_DAYS` | `1826` | Furthest event start from now, in days (may only lower the default) |
 | `EVENT_LOCATION_MAX` | `200` | Longest event location, in characters (may only lower the default) |
 | `EVENT_ALLDAY_NOTICE_HOUR` | `9` | Hour (0–23, in the event's zone) at which all-day event notices are sent |
+| `SURVEY_ANSWERS_MAX` | `10` | Most answers per survey (may only lower the default) |
+| `SURVEY_ANSWERS_MIN` | `2` | Fewest answers per survey (may only lower the default) |
+| `SURVEY_ANSWER_MAX` | `100` | Longest survey answer, in characters (may only lower the default) |
+| `SURVEY_OTHER_MAX` | `200` | Longest free-text "other" reply, in characters (may only lower the default) |
+| `SURVEY_DEADLINE_MAX_DAYS` | `365` | Furthest survey deadline from now, in days (may only lower the default) |
 | `EVENT_NOTICE_GRACE_MINUTES` | `5` | How late after an event's start a notice may still be sent (after downtime) |
 | `INGEST_DEFAULT_TIME_ZONE` | `UTC` | IANA zone for shared events whose share carries no `timeZone`; an unknown zone stops boot |
 | `INGEST_EMAIL_DOMAIN` / `RESEND_WEBHOOK_SECRET` | — | Email-in (D104, off by default). On only when both and `RESEND_API_KEY` are set: mail to `<token>@INGEST_EMAIL_DOMAIN` becomes a share via the Resend inbound webhook |

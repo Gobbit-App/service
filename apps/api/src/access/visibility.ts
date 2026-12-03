@@ -1,6 +1,6 @@
 import { eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { can, type MemberRole } from '@gobbit/shared';
-import { categories, itemCategories, items } from '@gobbit/db';
+import { categories, decks, itemCategories, items } from '@gobbit/db';
 
 /** True when `role` may see `private` categories (and the cards only they hold). */
 export function canSeePrivate(role: MemberRole | null): boolean {
@@ -38,6 +38,9 @@ export function itemHasVisibleCategory(role: MemberRole | null): SQL {
  * roles still open it by id, and in Upcoming); anonymous readers never see reminders at all.
  */
 export function itemRevealedWhere(role: MemberRole | null): SQL {
-  if (role === null) return sql`${items.type} <> 'reminder'`;
+  if (role === null) {
+    // D525: surveys show to visitors only when the card and its communal deck both opt in.
+    return sql`(${items.type} <> 'reminder' and (${items.type}::text <> 'survey' or (${items.payload}->>'showToVisitors' = 'true' and exists (select 1 from ${decks} d where d.id = ${items.deckId} and d.kind = 'communal' and d.surveys_public))))`;
+  }
   return sql`(${items.revealAt} is null or ${items.revealAt} <= now())`;
 }

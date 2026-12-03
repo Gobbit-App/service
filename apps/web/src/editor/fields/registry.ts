@@ -26,4 +26,5 @@ export const fieldsByType: Record<ItemType, ComponentType<FieldsProps<any>>> = {
   calc: CalcFields,
   reminder: ReminderFields,
   event: EventFields,
+  survey: TextFields, // placeholder until T032
 };

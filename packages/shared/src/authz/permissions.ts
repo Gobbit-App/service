@@ -18,6 +18,7 @@ export const permissions = [
   'member.invite',
   'member.remove',
   'event.list',
+  'survey.manage',
 ] as const;
 
 export type Permission = (typeof permissions)[number];

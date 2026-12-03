@@ -39,10 +39,25 @@ const EVENT_FIELD_GROUPS = {
   notify: ['notify'],
 } as const satisfies Partial<Record<ItemEventField, readonly string[]>>;
 
+/** The survey payload keys behind each survey sub-field group. */
+export const SURVEY_FIELD_GROUPS = {
+  answers: ['answers'],
+  choices: ['multi', 'allowOther'],
+  anonymous: ['anonymous'],
+  deadline: ['deadline', 'noDeadline'],
+  results: ['resultsOpen'],
+  visitors: ['showToVisitors'],
+} as const satisfies Partial<Record<ItemEventField, readonly string[]>>;
+
 type EventFieldGroup = keyof typeof EVENT_FIELD_GROUPS;
+type SurveyFieldGroup = keyof typeof SURVEY_FIELD_GROUPS;
 
 function isEventGroup(field: ItemEventField): field is EventFieldGroup {
   return field in EVENT_FIELD_GROUPS;
+}
+
+function isSurveyGroup(field: ItemEventField): field is SurveyFieldGroup {
+  return field in SURVEY_FIELD_GROUPS;
 }
 
 function payloadPart(fields: ItemFields, keys: readonly string[]): unknown[] {
@@ -57,8 +72,14 @@ function sameValue(field: ItemEventField, before: ItemFields, after: ItemFields)
     const keys = EVENT_FIELD_GROUPS[field];
     return isDeepStrictEqual(payloadPart(before, keys), payloadPart(after, keys));
   }
-  // D369: an event's payload change is named by its groups instead.
-  if (field === 'payload' && isEvent) return true;
+  const isSurvey = after.type === 'survey';
+  if (isSurveyGroup(field)) {
+    if (!isSurvey) return true;
+    const keys = SURVEY_FIELD_GROUPS[field];
+    return isDeepStrictEqual(payloadPart(before, keys), payloadPart(after, keys));
+  }
+  // D369: an event's or survey's payload change is named by its groups instead.
+  if (field === 'payload' && (isEvent || isSurvey)) return true;
   switch (field) {
     case 'categories': {
       const a = new Set(before.categoryIds);
