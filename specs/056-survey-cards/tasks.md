@@ -548,3 +548,9 @@ Tests first (failing) → schema → repository → service → route → `api:o
 - **MVP** = Phase 1 + US1 + US2 (create and answer). US3 completes the P1 set, and PR2 makes them usable in the app.
 - **Later PRs**: PR3 opens surveys to visitors, and PR4 turns shared polls into proposals.
 - Each PR leaves main deployable.
+
+---
+
+## Phase 10: Convergence
+
+- [ ] T085 Add a unit test for the fake extractor's `Poll: question? a / b / c` case in apps/api/src/ai/fake-extractor.ts (a derived survey, and a share without that prefix stays text), since the int tests use a scripted extractor and leave this branch uncovered per FR-028 (partial)
