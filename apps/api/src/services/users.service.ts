@@ -3,6 +3,7 @@ import type { RegistrationMode, RegistrationReason } from '@gobbit/shared/auth';
 import type { DeckRow } from '@gobbit/db';
 import type { UsersRepo } from '../repositories/users.repo';
 import type { DecksRepo } from '../repositories/decks.repo';
+import type { WaitlistRepo } from '../repositories/waitlist.repo';
 import type { DeckInvitesRepo } from '../repositories/deck-invites.repo';
 import type { CurrentUser } from '../types';
 import type { LogHash } from '../lib/log-hash';
@@ -41,6 +42,7 @@ export function createUsersService({
   users,
   decks,
   deckInvites,
+  waitlist,
   mode,
   logHash,
   decisions = decisionLogger<AuthDecisions & DeckInviteDecisions>('users', {
@@ -50,6 +52,7 @@ export function createUsersService({
   users: Pick<UsersRepo, 'findByEmail' | 'createWithAccount' | 'transaction' | 'lockAddress'>;
   decks: Pick<DecksRepo, 'ensureDefault'>;
   deckInvites: Pick<DeckInvitesRepo, 'convertForAddress'>;
+  waitlist: Pick<WaitlistRepo, 'markRegistered'>;
   mode: RegistrationMode;
   logHash: LogHash;
   decisions?: DecisionLogger<AuthDecisions & DeckInviteDecisions>;
@@ -104,26 +107,29 @@ export function createUsersService({
         throw new RegistrationClosed();
       }
       try {
-        const { user, waitlistEntryId, converted } = await users.transaction(async (tx) => {
-          await users.lockAddress(tx, email);
-          const created = await users.createWithAccount(
-            {
+        const { user, waitlistEntryId, registeredEntryId, converted } = await users.transaction(
+          async (tx) => {
+            await users.lockAddress(tx, email);
+            const created = await users.createWithAccount(
+              {
+                email,
+                displayName: displayNameFromEmail(email),
+                via: reason,
+                by: ctx.actorId ?? null,
+                // D477: someone who got an account outside the waitlist flow is no longer waiting.
+                releaseWaitlist: reason !== 'waitlist_invite',
+              },
+              tx,
+            );
+            const converted = await deckInvites.convertForAddress(tx, {
               email,
-              displayName: displayNameFromEmail(email),
-              via: reason,
-              by: ctx.actorId ?? null,
-              // D477: someone who got an account outside the waitlist flow is no longer waiting.
-              releaseWaitlist: reason !== 'waitlist_invite',
-            },
-            tx,
-          );
-          const converted = await deckInvites.convertForAddress(tx, {
-            email,
-            userId: created.user.id,
-            now: new Date(),
-          });
-          return { ...created, converted };
-        });
+              userId: created.user.id,
+              now: new Date(),
+            });
+            const registeredEntryId = await waitlist.markRegistered(tx, { email, now: new Date() });
+            return { ...created, converted, registeredEntryId };
+          },
+        );
         for (const c of converted) {
           decisions.record('deck_invite.convert', {
             outcome: c.outcome,
@@ -139,6 +145,15 @@ export function createUsersService({
           decisions.record('waitlist.registered', {
             outcome: 'removed',
             entryId: waitlistEntryId,
+            userId: user.id,
+            via: reason,
+            requestId: ctx.requestId,
+          });
+        }
+        if (registeredEntryId) {
+          decisions.record('waitlist.registered', {
+            outcome: 'registered',
+            entryId: registeredEntryId,
             userId: user.id,
             via: reason,
             requestId: ctx.requestId,

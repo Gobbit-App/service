@@ -1,4 +1,4 @@
-import type { AdminWaitlistEntry } from '@gobbit/shared';
+import type { AdminWaitlistEntry, AdminWaitlistInviteResult } from '@gobbit/shared';
 import { isApiError } from '../api/api-error';
 import { GENERIC_SAVE_ERROR, problemMessages } from '../api/problem-messages';
 import { relativeTime } from '../lib/relative-time';
@@ -20,6 +20,15 @@ export function waitlistErrorMessages(err: unknown): string[] {
   return problemMessages(err).map((m) => (m === GENERIC_SAVE_ERROR ? FALLBACK : m));
 }
 
+export const DECK_SKIPPED_COPY: Readonly<
+  Record<NonNullable<AdminWaitlistInviteResult['deckSkipped']>, string>
+> = {
+  already_invited: 'The deck was not added: they already have an invite to it.',
+  already_member: 'The deck was not added: they are already a member.',
+  account_exists: 'The deck was not added: they already have an account.',
+  admin_address: 'The deck was not added: this is an admin address.',
+};
+
 /** Which actions a row offers: invite (confirmed), resend (invited), remove (not yet invited). */
 export function waitlistActions(status: AdminWaitlistEntry['status']): {
   invite: 'invite' | 'resend' | null;
@@ -35,6 +44,15 @@ export function waitlistActions(status: AdminWaitlistEntry['status']): {
     case 'removed':
       return { invite: null, remove: false };
   }
+}
+
+/** The row's muted meta: kind, when, the deck riding along, and whether they registered or got no mail. */
+export function waitlistMeta(entry: AdminWaitlistEntry, kindLabel: string, now: Date): string {
+  const parts = [kindLabel, waitlistWhen(entry, now)];
+  if (entry.deck) parts.push(`${entry.deck.name} (${entry.role})`);
+  if (entry.registeredAt) parts.push('Registered');
+  if (entry.status === 'invited' && !entry.inviteMailedAt) parts.push('Not mailed');
+  return parts.join(' · ');
 }
 
 /** The row's "when" line: the step that put the entry in its current tab. */

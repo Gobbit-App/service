@@ -45,6 +45,7 @@ const EXPECTED: Record<string, string[]> = {
     `created_at:${TSTZ}:NO`,
     'invite_link_id:uuid:YES',
     'deck_invite_id:uuid:YES',
+    'waitlist_entry_id:uuid:YES',
   ],
   rate_limit_counters: ['key:text:NO', `window_start:${TSTZ}:NO`, 'count:integer:NO'],
 };

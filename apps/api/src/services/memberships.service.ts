@@ -3,6 +3,7 @@ import type { InviteCreate, Member, MemberRole, Membership } from '@gobbit/share
 import type { Language } from '@gobbit/shared/i18n';
 import type { DbTx, DeckRow, MembershipRow } from '@gobbit/db';
 import type { DeckInvitesRepo } from '../repositories/deck-invites.repo';
+import type { WaitlistRepo } from '../repositories/waitlist.repo';
 import type { DeckInviteDecisions } from './deck-invites.events';
 import type { Env } from '../env';
 import type { Mailer } from '../mail/mailer';
@@ -65,6 +66,7 @@ export function createMembershipsService(deps: {
   magicLinks: MagicLinksRepo;
   users: UsersRepo;
   deckInvites: DeckInvitesRepo;
+  waitlist: Pick<WaitlistRepo, 'detachDeckInvite'>;
   inviteDecisions: DecisionLogger<DeckInviteDecisions>;
   transaction: <T>(fn: (tx: DbTx) => Promise<T>) => Promise<T>;
   summaries: Pick<MemberSummaries, 'summaries'>;
@@ -416,7 +418,7 @@ export function createMembershipsService(deps: {
         : await deps.transaction(async (tx) => {
             await users.lockAddress(tx, to);
             if (await users.findByEmail(to)) return null;
-            return deps.deckInvites.upsert(tx, {
+            const res = await deps.deckInvites.upsert(tx, {
               deckId: deck.id,
               email: to,
               role: input.role,
@@ -424,6 +426,8 @@ export function createMembershipsService(deps: {
               invitedByEmail: true,
               expiresAt: addressExpiresAt,
             });
+            await deps.waitlist.detachDeckInvite(tx, res.invite.id);
+            return res;
           });
       invitee ??= await users.findByEmail(to);
 

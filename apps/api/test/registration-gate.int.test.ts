@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createAccountUser, createDeck } from '@gobbit/db/test';
 import { generateToken, hashToken } from '../src/lib/tokens';
 import { captureLogger, expectDecision } from './capture-logger';
+import { RATE_MAGIC_LINK_PER_EMAIL } from '@gobbit/shared';
+import { RATE_WINDOW_MS, windowStart } from '../src/lib/rate-window';
 import { json, OWNER_EMAIL, setupApiTest, tokenFromMail, type ApiTestContext } from './helpers';
 
 const IP_HEADER = 'x-test-ip';
@@ -420,5 +422,360 @@ describe('waitlist tidy on registration (052, D477)', () => {
     expect(await h.user(email)).toBeUndefined();
     expect(await entry(id)).toEqual({ status: 'confirmed', removed_by: null });
     expect(await events(id)).toEqual([]);
+  });
+});
+
+/** 055 FR-007, FR-019, D511, D512: an invited waitlist entry is a door; every door marks it registered. */
+describe('invited waitlist entry as a door (055)', () => {
+  const ADMIN = 'gate-wl-admin@example.test';
+  const capture = captureLogger();
+  const ctx = setupApiTest({
+    env: { CLIENT_IP_HEADER: IP_HEADER, PLATFORM_ADMINS: ADMIN, APP_URL },
+    logger: capture.logger,
+  });
+  const h = harness(ctx);
+  let admin: Awaited<ReturnType<typeof createAccountUser>> | undefined;
+
+  beforeEach(() => {
+    ctx.mailer.clear();
+    capture.lines.length = 0;
+    const at = ctx.clock.now();
+    ctx.clock.advance(windowStart(at).getTime() + RATE_WINDOW_MS - at.getTime() + 1_000);
+  });
+
+  /** An entry the admin invited, with or without a ride-along deck invite. */
+  async function invitedEntry(email: string, o: { rideAlong?: boolean; expired?: boolean } = {}) {
+    admin ??= await createAccountUser(ctx.t.db, { email: ADMIN });
+    const now = ctx.clock.now();
+    const expires = new Date(now.getTime() + (o.expired ? -HOUR_MS : 24 * HOUR_MS));
+    let deckInviteId: string | null = null;
+    let deckId: string | null = null;
+    if (o.rideAlong) {
+      deckId = (await createDeck(ctx.t.db, admin)).id;
+      const { rows } = await ctx.t.pool.query(
+        `INSERT INTO deck_invites (deck_id, email, role, invited_by, invited_at, expires_at)
+         VALUES ($1, $2, 'reader', $3, $4, $5) RETURNING id`,
+        [deckId, email, admin.id, now, expires],
+      );
+      deckInviteId = rows[0].id;
+    }
+    const { rows } = await ctx.t.pool.query(
+      `INSERT INTO waitlist_entries (email, kind, source, status, confirmed_at, invited_at, invited_by,
+                                     invite_expires_at, deck_invite_id, invite_mailed_at)
+       VALUES ($1, 'family', 'landing', 'invited', $2, $2, $3, $4, $5, $2) RETURNING id`,
+      [email, now, admin.id, expires, deckInviteId],
+    );
+    return { id: rows[0].id as string, admin, deckId };
+  }
+  const entry = async (id: string) =>
+    (
+      await ctx.t.pool.query('SELECT status, registered_at FROM waitlist_entries WHERE id = $1', [
+        id,
+      ])
+    ).rows[0] as { status: string; registered_at: Date | null };
+
+  it('a deck-invite mail registers the address and marks the entry registered (FR-019)', async () => {
+    const email = nextEmail();
+    const { id } = await invitedEntry(email);
+    const sent = await ctx.app.request('/decks/family/invites', {
+      method: 'POST',
+      headers: ctx.as(),
+      body: JSON.stringify({ email, role: 'reader' }),
+    });
+    expect(sent.status).toBe(201);
+    expect((await h.callback(tokenFromMail(ctx.mailer))).status).toBe(303);
+
+    expect((await h.user(email))?.registered_via).toBe('deck_invite');
+    const row = await entry(id);
+    expect(row.status).toBe('invited');
+    expect(row.registered_at).not.toBeNull();
+    await capture.flush();
+    expect(
+      expectDecision(capture.lines, 'waitlist.registered', {
+        outcome: 'registered',
+        via: 'deck_invite',
+      }),
+    ).toMatchObject({ entryId: id });
+  });
+
+  it('a link invite registers the address and marks the entry registered (FR-019)', async () => {
+    const email = nextEmail();
+    const { id } = await invitedEntry(email);
+    const deck = await createDeck(ctx.t.db, ctx.world.owner);
+    const made = await json(
+      await ctx.app.request(`/decks/${deck.id}/invite-links`, {
+        method: 'POST',
+        headers: ctx.as(),
+        body: JSON.stringify({ name: 'Cousins', role: 'reader' }),
+      }),
+    );
+    const invite = new URL(made.url).searchParams.get('t');
+    const sent = await ctx.app.request('/auth/magic-link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', [IP_HEADER]: nextIp() },
+      body: JSON.stringify({ email, invite }),
+    });
+    expect(sent.status).toBe(200);
+    expect((await h.callback(tokenFromMail(ctx.mailer))).status).toBe(303);
+
+    expect((await h.user(email))?.registered_via).toBe('link_invite');
+    const row = await entry(id);
+    expect(row.status).toBe('invited');
+    expect(row.registered_at).not.toBeNull();
+    await capture.flush();
+    expectDecision(capture.lines, 'waitlist.registered', {
+      outcome: 'registered',
+      via: 'link_invite',
+    });
+  });
+
+  it('opening a waitlist sign-in link registers waitlist_invite by the admin (FR-007, D512)', async () => {
+    const email = nextEmail();
+    const { id, admin, deckId } = await invitedEntry(email, { rideAlong: true });
+
+    const waitlisted = await h.requestLink(nextEmail());
+    ctx.mailer.clear();
+    const res = await h.requestLink(email);
+    expect(res.status).toBe(waitlisted.status);
+    expect(await json(res)).toEqual(await json(waitlisted));
+    expect(await h.links(email)).toHaveLength(1);
+    const { rows: tied } = await ctx.t.pool.query(
+      'SELECT waitlist_entry_id FROM magic_links WHERE email = $1',
+      [email],
+    );
+    expect(tied).toEqual([{ waitlist_entry_id: id }]);
+    await capture.flush();
+    expectDecision(capture.lines, 'auth.magic_link', { outcome: 'sent', via: 'waitlist_invite' });
+
+    const cb = await h.callback(tokenFromMail(ctx.mailer));
+    expect(cb.status).toBe(303);
+    expect(cb.headers.get('Location')).toBe(`${APP_URL}/`);
+
+    expect(await h.user(email)).toMatchObject({
+      registered_via: 'waitlist_invite',
+      registered_by: admin.id,
+    });
+    const row = await entry(id);
+    expect(row.status).toBe('invited');
+    expect(row.registered_at).not.toBeNull();
+    const { rows: ms } = await ctx.t.pool.query(
+      `SELECT m.accepted_at FROM memberships m JOIN users u ON u.id = m.user_id
+       WHERE u.email = $1 AND m.deck_id = $2`,
+      [email, deckId],
+    );
+    expect(ms).toEqual([{ accepted_at: null }]);
+    await capture.flush();
+    expectDecision(capture.lines, 'waitlist.registered', {
+      outcome: 'registered',
+      via: 'waitlist_invite',
+    });
+  });
+
+  it('over the per-email limit an invited unknown address gets 429 and no link', async () => {
+    const email = nextEmail();
+    await invitedEntry(email);
+    for (let i = 0; i < RATE_MAGIC_LINK_PER_EMAIL; i++) {
+      expect((await h.requestLink(email)).status).toBe(200);
+    }
+    ctx.mailer.clear();
+
+    const res = await h.requestLink(email);
+
+    expect(res.status).toBe(429);
+    expect(await h.links(email)).toHaveLength(RATE_MAGIC_LINK_PER_EMAIL);
+    expect(ctx.mailer.sent).toHaveLength(0);
+  });
+});
+
+describe('sign-in link on an invited entry in open mode (055 FR-019)', () => {
+  const ctx = setupApiTest({
+    env: { CLIENT_IP_HEADER: IP_HEADER, REGISTRATION_MODE: 'open' },
+  });
+  const h = harness(ctx);
+
+  it('registers open_sign_in and marks the entry registered, still invited', async () => {
+    const email = nextEmail();
+    const admin = await createAccountUser(ctx.t.db, { email: nextEmail() });
+    const now = ctx.clock.now();
+    const { rows } = await ctx.t.pool.query(
+      `INSERT INTO waitlist_entries (email, kind, source, status, confirmed_at, invited_at, invited_by, invite_expires_at)
+       VALUES ($1, 'family', 'landing', 'invited', $2, $2, $3, $4) RETURNING id`,
+      [email, now, admin.id, new Date(now.getTime() + 24 * HOUR_MS)],
+    );
+
+    await h.requestLink(email);
+    expect((await h.callback(tokenFromMail(ctx.mailer))).status).toBe(303);
+
+    expect((await h.user(email))?.registered_via).toBe('open_sign_in');
+    const { rows: after } = await ctx.t.pool.query(
+      'SELECT status, registered_at FROM waitlist_entries WHERE id = $1',
+      [rows[0].id],
+    );
+    expect(after[0].status).toBe('invited');
+    expect(after[0].registered_at).not.toBeNull();
+  });
+});
+
+/** 055 US3, SC-004, SC-006: every door gives one user, one personal deck, the right provenance and landing. */
+describe('every registration door ends alike (055 US3)', () => {
+  const ADMIN = 'gate-doors-admin@example.test';
+  const ctx = setupApiTest({
+    env: { CLIENT_IP_HEADER: IP_HEADER, PLATFORM_ADMINS: ADMIN, APP_URL },
+  });
+  const h = harness(ctx);
+
+  beforeEach(() => {
+    ctx.mailer.clear();
+    const at = ctx.clock.now();
+    ctx.clock.advance(windowStart(at).getTime() + RATE_WINDOW_MS - at.getTime() + 1_000);
+  });
+
+  let admin: Awaited<ReturnType<typeof createAccountUser>> | undefined;
+  async function invitedEntry(email: string, deckId?: string) {
+    admin ??= await createAccountUser(ctx.t.db, { email: ADMIN });
+    const now = ctx.clock.now();
+    const expires = new Date(now.getTime() + 24 * HOUR_MS);
+    let deckInviteId: string | null = null;
+    if (deckId) {
+      const { rows } = await ctx.t.pool.query(
+        `INSERT INTO deck_invites (deck_id, email, role, invited_by, invited_at, expires_at)
+         VALUES ($1, $2, 'reader', $3, $4, $5) RETURNING id`,
+        [deckId, email, ctx.world.owner.id, now, expires],
+      );
+      deckInviteId = rows[0].id;
+    }
+    await ctx.t.pool.query(
+      `INSERT INTO waitlist_entries (email, kind, source, status, confirmed_at, invited_at, invited_by,
+                                     invite_expires_at, deck_invite_id, invite_mailed_at)
+       VALUES ($1, 'family', 'landing', 'invited', $2, $2, $3, $4, $5, $2)`,
+      [email, now, admin.id, expires, deckInviteId],
+    );
+    return admin!;
+  }
+  const slugOf = async (deckId: string) =>
+    (await ctx.t.pool.query('SELECT slug FROM decks WHERE id = $1', [deckId])).rows[0]
+      .slug as string;
+
+  type Outcome = {
+    loc: string | null;
+    via: string;
+    by: string | null;
+    lands: 'personal' | string;
+    second?: string;
+  };
+  const doors: [string, (email: string) => Promise<Outcome>][] = [
+    [
+      'deck-invite mail',
+      async (email) => {
+        const second = await createDeck(
+          ctx.t.db,
+          await createAccountUser(ctx.t.db, { email: nextEmail() }),
+        );
+        await ctx.t.pool.query(
+          `INSERT INTO deck_invites (deck_id, email, role, invited_by, invited_at, expires_at)
+           VALUES ($1, $2, 'reader', $3, $4, $5)`,
+          [
+            second.id,
+            email,
+            ctx.world.owner.id,
+            ctx.clock.now(),
+            new Date(ctx.clock.now().getTime() + HOUR_MS),
+          ],
+        );
+        const sent = await ctx.app.request('/decks/family/invites', {
+          method: 'POST',
+          headers: ctx.as(),
+          body: JSON.stringify({ email, role: 'reader' }),
+        });
+        expect(sent.status).toBe(201);
+        const cb = await h.callback(tokenFromMail(ctx.mailer));
+        return {
+          loc: cb.headers.get('Location'),
+          via: 'deck_invite',
+          by: ctx.world.owner.id,
+          lands: 'family',
+          second: second.id,
+        };
+      },
+    ],
+    [
+      'link invite',
+      async (email) => {
+        const deck = await createDeck(ctx.t.db, ctx.world.owner);
+        const made = await json(
+          await ctx.app.request(`/decks/${deck.id}/invite-links`, {
+            method: 'POST',
+            headers: ctx.as(),
+            body: JSON.stringify({ name: 'Cousins', role: 'reader' }),
+          }),
+        );
+        const res = await ctx.app.request('/auth/magic-link', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', [IP_HEADER]: nextIp() },
+          body: JSON.stringify({ email, invite: new URL(made.url).searchParams.get('t') }),
+        });
+        expect(res.status).toBe(200);
+        const cb = await h.callback(tokenFromMail(ctx.mailer));
+        return {
+          loc: cb.headers.get('Location'),
+          via: 'link_invite',
+          by: ctx.world.owner.id,
+          lands: await slugOf(deck.id),
+        };
+      },
+    ],
+    [
+      'waitlist invite with a deck',
+      async (email) => {
+        const deck = await createDeck(ctx.t.db, ctx.world.owner);
+        const admin = await invitedEntry(email, deck.id);
+        await h.requestLink(email);
+        const cb = await h.callback(tokenFromMail(ctx.mailer));
+        return {
+          loc: cb.headers.get('Location'),
+          via: 'waitlist_invite',
+          by: admin.id,
+          lands: 'personal',
+          second: deck.id,
+        };
+      },
+    ],
+    [
+      'waitlist invite without a deck',
+      async (email) => {
+        const admin = await invitedEntry(email);
+        await h.requestLink(email);
+        const cb = await h.callback(tokenFromMail(ctx.mailer));
+        return {
+          loc: cb.headers.get('Location'),
+          via: 'waitlist_invite',
+          by: admin.id,
+          lands: 'personal',
+        };
+      },
+    ],
+  ];
+
+  it.each(doors)('%s', async (_name, run) => {
+    const email = nextEmail();
+    const out = await run(email);
+
+    const { rows: users } = await ctx.t.pool.query(
+      'SELECT id, account_id, registered_via, registered_by FROM users WHERE email = $1',
+      [email],
+    );
+    expect(users).toHaveLength(1);
+    expect(users[0]).toMatchObject({ registered_via: out.via, registered_by: out.by });
+    const { rows: personal } = await ctx.t.pool.query(
+      'SELECT slug FROM decks WHERE owner_account_id = $1 AND is_default',
+      [users[0].account_id],
+    );
+    expect(personal).toHaveLength(1);
+    const { rows: mine } = await ctx.t.pool.query(
+      'SELECT deck_id, accepted_at FROM memberships WHERE user_id = $1',
+      [users[0].id],
+    );
+    if (out.second) expect(mine.find((m) => m.deck_id === out.second)?.accepted_at).toBeNull();
+    expect(out.loc).toBe(`${APP_URL}${out.lands === 'personal' ? '/' : `/d/${out.lands}`}`);
   });
 });

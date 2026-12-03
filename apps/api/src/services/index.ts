@@ -119,10 +119,12 @@ export function buildCallbackRepos(tx: DbTx, registration: RegistrationDeps): Ca
     users,
     tx,
     deckInvites: createDeckInvitesRepo(tx),
+    waitlist: createWaitlistRepo(tx),
     usersService: createUsersService({
       users,
       decks,
       deckInvites: createDeckInvitesRepo(tx),
+      waitlist: createWaitlistRepo(tx),
       ...registration,
     }),
     acceptInvite: (v) => createInviteLinksRepo(tx).accept(tx, v),
@@ -173,6 +175,7 @@ export function buildServices({
     users,
     decks,
     deckInvites: createDeckInvitesRepo(db),
+    waitlist: createWaitlistRepo(db),
     ...registration,
   });
   const rateLimits = createRateLimitService({ repo: createRateLimitsRepo(db), now });
@@ -290,6 +293,8 @@ export function buildServices({
     }),
   });
 
+  const adminServices = buildAdminServices({ db, env, mailer, now, logger });
+
   return {
     users: usersService,
     profile: createProfileService({
@@ -348,7 +353,7 @@ export function buildServices({
         levels: PUSH_SUBSCRIPTION_DECISION_LEVELS,
       }),
     }),
-    ...buildAdminServices({ db, env, mailer, now, logger, registration }),
+    ...adminServices,
     auth: createAuthService({
       env,
       now,
@@ -360,6 +365,8 @@ export function buildServices({
       usersService,
       waitlist,
       deckInvites: createDeckInvitesRepo(db),
+      platformAdmins: adminServices.platformAdmins,
+      waitlistEntries: createWaitlistRepo(db),
       inviterStillOwner: async (inviterId, deckId) => {
         const deck = await decks.findById(deckId);
         return !!deck && inviterStillOwner({ users, memberships }, inviterId, deck);
@@ -381,6 +388,7 @@ export function buildServices({
       magicLinks,
       users,
       deckInvites: createDeckInvitesRepo(db),
+      waitlist: createWaitlistRepo(db),
       transaction: (fn) => db.transaction(fn),
       inviteDecisions: decisionLogger<DeckInviteDecisions>('deck-invite', {
         parent: logger,

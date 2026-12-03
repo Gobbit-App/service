@@ -3005,7 +3005,8 @@ input[type='checkbox']:disabled {
   gap: 8px;
 }
 
-.waitlist-admin__kind select {
+.waitlist-admin__kind select,
+.waitlist-row__invite select {
   min-height: var(--tap);
   padding: 4px 8px;
   border: 1px solid var(--color-border);
@@ -3046,6 +3047,15 @@ input[type='checkbox']:disabled {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.waitlist-row__invite {
+  flex-basis: 100%;
+}
+
+.waitlist-row__notice {
+  flex-basis: 100%;
+  margin: 0;
 }
 
 .waitlist-row > .form-error {

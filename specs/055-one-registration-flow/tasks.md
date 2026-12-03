@@ -252,7 +252,7 @@ Each PR ships green and deployable on its own.
 
 ### Schema and shared (PR 2)
 
-- [ ] T031 [US2] packages/db/src/schema/waitlist-entries.ts, columns as data-model.md § `waitlist_entries`:
+- [X] T031 [US2] packages/db/src/schema/waitlist-entries.ts, columns as data-model.md § `waitlist_entries`:
   - `invite_expires_at` tstz;
   - `deck_invite_id` uuid FK `deck_invites` on delete set null;
   - `invite_mailed_at` tstz;
@@ -260,17 +260,17 @@ Each PR ships green and deployable on its own.
   - CHECK `waitlist_registered_is_invited`: `registered_at is null or status = 'invited'`.
   
   In packages/db/src/schema/magic-links.ts, add `waitlistEntryId` (`waitlist_entry_id` uuid FK `waitlist_entries` on delete cascade) and CHECK `magic_links_waitlist_sign_in`: `waitlist_entry_id is null or purpose = 'sign_in'`.
-- [ ] T032 [US2] `pnpm db:generate` → packages/db/migrations/0034_waitlist_invite_deck.sql. Append the legacy backfill for invited entries:
+- [X] T032 [US2] `pnpm db:generate` → packages/db/migrations/0034_waitlist_invite_deck.sql. Append the legacy backfill for invited entries:
   - `invite_expires_at = invited_at + interval '7 days'`;
   - `registered_at` = the earliest `magic_links.used_at` for that address, set only where one exists.
   
   Hand-write packages/db/migrations/down/0034_waitlist_invite_deck.down.sql.
-- [ ] T033 [P] [US2] [int] packages/db/test/waitlist-invite-deck.int.test.ts:
+- [X] T033 [P] [US2] [int] packages/db/test/waitlist-invite-deck.int.test.ts:
   - 0034 round-trips;
   - `registered_at` on a confirmed entry is refused;
   - `waitlist_entry_id` on an `invite` link is refused;
   - the legacy backfill gives an invited entry with a used link `registered_at` and one without a link none, and both get `invite_expires_at`.
-- [ ] T034 [P] [US2] [unit] packages/shared/src/schemas/waitlist-admin.ts:
+- [X] T034 [P] [US2] [unit] packages/shared/src/schemas/waitlist-admin.ts:
   - invite body `{ deckId?: uuid, role?: 'reader' | 'editor' }`, strict, with `role` required when `deckId` is set (D532);
   - the entry gains `deck: { id, name } | null`, `role`, `inviteExpiresAt`, `inviteMailedAt` and `registeredAt`;
   - the invite answer gains `deckSkipped: 'already_invited' | 'already_member' | 'account_exists' | 'admin_address' | null`;
@@ -281,7 +281,7 @@ Each PR ships green and deployable on its own.
 
 ### Tests for User Story 2 (PR 2)
 
-- [ ] T035 [P] [US2] [int] apps/api/test/admin-waitlist.int.test.ts:
+- [X] T035 [P] [US2] [int] apps/api/test/admin-waitlist.int.test.ts:
   - **Invite**:
     - It leaves 0 `users` rows for the address (FR-002), sets `invite_expires_at`, and sets `invite_mailed_at` once the mail is sent.
     - With a communal deck and reader, it writes a `deck_invites` row with `invited_by` = the admin, and `entry.deck` is set. It works when the admin is not a member.
@@ -311,7 +311,7 @@ Each PR ships green and deployable on its own.
   - **Counts and decks**:
     - `counts.registered` counts invited entries with `registered_at`;
     - `GET /admin/decks` lists only live communal decks, sorted by name, and non-admins are refused.
-- [ ] T036 [P] [US2] [int] In apps/api/test/registration-gate.int.test.ts:
+- [X] T036 [P] [US2] [int] In apps/api/test/registration-gate.int.test.ts:
   - **FR-019**: an invited entry's address that registers through a deck-invite mail, a link invite or a sign-in link gets `registered_at`, keeps `status = 'invited'`, and records `waitlist.registered` with the door.
   - **FR-007**: an unknown address with an unexpired invited entry gets a sign-in link in waitlist mode. Opening it:
     - registers `waitlist_invite` by the admin, never `deck_invite` by the admin (D512);
@@ -319,23 +319,23 @@ Each PR ships green and deployable on its own.
     - leaves the ride-along as a pending membership, not accepted;
     - lands on the personal deck.
   - Over the per-email limit, an unknown address with an unexpired invited entry gets 429 and no link.
-- [ ] T037 [P] [US2] [unit] `waitlist.admin` events in apps/api/src/services/waitlist-admin.service.test.ts:
+- [X] T037 [P] [US2] [unit] `waitlist.admin` events in apps/api/src/services/waitlist-admin.service.test.ts:
   - invited and resent, with `deckId` and `role` when attached and `wasExpired` on resent;
   - `deck_skipped · already_invited|already_member|account_exists`, and `deck_skipped · admin_address` at warn;
   - refused · `not_invitable`, `deck_not_communal`, `invite_role`;
   - `register` is never called.
-- [ ] T038 [P] [US2] [unit] apps/web/src/admin/WaitlistRow.test.tsx:
+- [X] T038 [P] [US2] [unit] apps/web/src/admin/WaitlistRow.test.tsx:
   - Invite reveals the deck select (from `GET /admin/decks`, "No deck" first) and a role select with Reader and Editor only, with Send and Cancel. Send posts `{ deckId, role }`, or no body for no deck.
   - An invited row shows "Registered" with no resend when `registeredAt` is set, and "Not mailed" when `inviteMailedAt` is null.
   - `deckSkipped` shows the reason.
-- [ ] T039 [P] [US2] [e2e:full] In e2e/tests/full/waitlist-admin.spec.ts (`@full`):
+- [X] T039 [P] [US2] [e2e:full] In e2e/tests/full/waitlist-admin.spec.ts (`@full`):
   - **Happy path**: a confirmed entry is invited from its row with a communal deck and reader. Opening the mail from the mailbox, then the consent question, lands on the deck with the welcome. The row then shows Registered.
   - **Negative path**: an entry invited with no deck lands on the personal deck.
 
 ### Implementation for User Story 2 (PR 2)
 
-- [ ] T040 [US2] In `register()` in apps/api/src/services/users.service.ts, every created user sets `registered_at` on the address's invited entry and records `waitlist.registered` with `via` = the door (D511, FR-019). Add `markRegistered(tx, { email, now })` in apps/api/src/repositories/waitlist.repo.ts.
-- [ ] T041 [US2] Rewrite `invite()` in apps/api/src/services/waitlist-admin.service.ts per contracts/waitlist-admin.md § `POST /admin/waitlist/{id}/invite`:
+- [X] T040 [US2] In `register()` in apps/api/src/services/users.service.ts, every created user sets `registered_at` on the address's invited entry and records `waitlist.registered` with `via` = the door (D511, FR-019). Add `markRegistered(tx, { email, now })` in apps/api/src/repositories/waitlist.repo.ts.
+- [X] T041 [US2] Rewrite `invite()` in apps/api/src/services/waitlist-admin.service.ts per contracts/waitlist-admin.md § `POST /admin/waitlist/{id}/invite`:
   - **No `register()`**.
   - Validate the deck: live, with `kind = 'communal'`. Refuse any role but `reader` or `editor` (`invite_role`, D532).
   - Set `invite_expires_at = now + WAITLIST_INVITE_TTL_DAYS`.
@@ -352,20 +352,20 @@ Each PR ships green and deployable on its own.
   Factor the per-entry step into one function, so the cohort in T053 reuses it.
 
   In apps/api/src/services/memberships.service.ts, an owner re-invite that updates a ride-along row clears `waitlist_entries.deck_invite_id` in the same transaction (`detachDeckInvite(tx, inviteId)` in apps/api/src/repositories/waitlist.repo.ts, D532).
-- [ ] T042 [US2] Waitlist door in `consume()` in apps/api/src/services/auth.service.ts, per contracts/waitlist-admin.md § Callback:
+- [X] T042 [US2] Waitlist door in `consume()` in apps/api/src/services/auth.service.ts, per contracts/waitlist-admin.md § Callback:
   1. Take the address lock, then lock the entry.
   2. Refuse when it is past `invite_expires_at` (`expired`), removed (`invite_gone`), or its `invited_by` is not a live user who is still a platform admin (`invite_gone`, event reason `inviter_gone`, D531). Wire `platformAdmins` into the auth service.
   3. Find or `register(email,'waitlist_invite',{ actorId: invited_by })`. When the account already exists, set `registered_at` on the entry here (`markRegistered`), because `register()` only sets it for a created user.
   4. Accept the ride-along's membership (`membership_id` of `entry.deck_invite_id`) if it is live and the deck is not deleted, and set `next` to `/d/{slug}`. Otherwise land on the personal deck.
   5. Record `waitlist.registered` (registered, or refused · expired, removed, inviter_gone).
-- [ ] T043 [US2] `GET /admin/decks` in apps/api/src/routes/admin-decks.ts:
+- [X] T043 [US2] `GET /admin/decks` in apps/api/src/routes/admin-decks.ts:
   - platform-admin only (`createPlatformAdmins`);
   - backed by `listLiveCommunal()` in apps/api/src/repositories/decks.repo.ts, sorted by name, with `limit 200` and a `shortcut:` comment;
   - mounted in apps/api/src/app.ts.
   
   apps/api/src/routes/admin-waitlist.ts accepts the invite body and returns `deckSkipped`. `counts.registered` comes from apps/api/src/repositories/waitlist.repo.ts.
-- [ ] T044 [US2] `pnpm api:openapi` (regenerate packages/api-client)
-- [ ] T045 [US2] Web:
+- [X] T044 [US2] `pnpm api:openapi` (regenerate packages/api-client)
+- [X] T045 [US2] Web:
   - `useAdminDecks` and the invite mutation body in apps/web/src/admin/waitlist-queries.ts;
   - inline deck and role selects with Send and Cancel after Invite, plus "Registered" / "Not mailed" in the muted meta line and the `deckSkipped` notice, in apps/web/src/admin/WaitlistRow.tsx;
   - copy in apps/web/src/admin/waitlist-copy.ts;
@@ -373,7 +373,7 @@ Each PR ships green and deployable on its own.
   
   It copies the `InviteForm` role `<select>` in a `.field-group` and the `WaitlistRow` meta line, with a CSS rule for every new class.
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `InviteForm` and the current `WaitlistRow`.
-- [ ] T046 [US2] Add waitlist candidates to D512 in apps/api/src/services/auth.service.ts:
+- [X] T046 [US2] Add waitlist candidates to D512 in apps/api/src/services/auth.service.ts:
   - `requestMagicLink` also lets through an unknown address with an unexpired invited entry whose admin is still a platform admin (D531), with `via = waitlist_invite`.
   - `signInUser`'s candidates become open `deck_invites` that no unexpired invited entry points to, plus unexpired invited entries, newest first.
   - A ride-along counts as its entry: the door is `waitlist_invite` by the admin.
@@ -459,7 +459,7 @@ Each PR ships green and deployable on its own.
   - it registers with `'link_invite'` (D513);
   - existing link-invite tests in apps/api/test/auth.int.test.ts expect `link_invite` from now on.
 - [X] T059 [P] [US3] [unit] Every reason records `users.register` with `registered_via` and `registered_by` in apps/api/src/services/users.service.test.ts (PR 1).
-- [ ] T060 [US3] [int] Cross-door check in apps/api/test/registration-gate.int.test.ts (PR 2, needs T042).
+- [X] T060 [US3] [int] Cross-door check in apps/api/test/registration-gate.int.test.ts (PR 2, needs T042).
   - Doors: deck-invite mail, link invite, waitlist invite with and without a deck, a sign-in link through a waiting invite, and open sign-in (open mode).
   - Each door gives:
     - exactly one user and one personal deck;

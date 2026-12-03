@@ -802,3 +802,14 @@ Revises D167/D168 (015's locked-host rules).
 - **Reason**: `link_invite` is a new `registration_reason`, recorded from now on with no backfill (D513).
 
 **Rationale**: A pending row grants nothing, so only the not-yet-a-person case needed a new home. Converting inside `register()` puts the rule in the one place every account is created. Details: `specs/055-one-registration-flow/research.md`, `docs/design/auth.md`.
+
+## ADR-089: A waitlist invite registers on opening; its deck rides as a deck invite (D510, D511, D515, D532)
+
+**Decision**: A waitlist invite creates no account. It mails a sign-in link, and `register()` runs when the link is opened.
+
+- **Entry** (D510): `invite_expires_at`, `deck_invite_id`, `invite_mailed_at`, `registered_at`. The callback takes the address lock, refuses an expired entry or one whose admin is no longer a platform admin (D531), registers, accepts the entry's own ride-along and lands on its deck, else the personal deck.
+- **Registered** (D511): a timestamp on the invited entry set by `register()` through any door, not a new status (a pgEnum change would touch every CHECK and tab).
+- **Picker** (D515): `GET /admin/decks` lists communal decks for the invite form.
+- **Ride-along** (D532): reader or editor only (409 `invite-role` otherwise), only to an address with no account and never to a platform admin's; otherwise the invite goes plain with `deckSkipped`. Owners see it as the admin's pending invite, never the address, and their re-invite takes it over.
+
+**Rationale**: one mechanism for the deck whichever door brings the person in, and least privilege for a role granted without an owner's say. Details: `specs/055-one-registration-flow/research.md`, `docs/design/waitlist.md`.
