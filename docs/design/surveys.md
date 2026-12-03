@@ -80,8 +80,8 @@ public communal deck. Ingestion proposes one when a publisher shares a poll.
 
 - **Proposal**: `propose_card` may return `type: 'survey'` (question, answers, optional deadline,
   `multi`, other) only when the sharer has `survey.manage` in a non-personal deck. `ValidateContext.survey`
-  carries `{ allowed, personalDeck, deadlineMaxDays, now }`; the ingest handler takes
-  `survey: { deadlineMaxDays, isPersonalDeck }`.
+  carries `{ allowed, personalDeck, now }`; the ingest handler takes
+  `survey: { isPersonalDeck }`.
 - **Fallback**: a share that can't become a survey becomes a text card, logged
   `survey_fallback` with the reason `not_allowed`, `personal_deck`, `answers_count` or
   `answers_invalid`.
@@ -99,20 +99,12 @@ public communal deck. Ingestion proposes one when a publisher shares a poll.
 
 ## Limits and runbook (D529)
 
-The defaults live in `@gobbit/shared/survey-constants`. All four env vars are optional, may only
-lower the shared value (the DB CHECKs hold the shared caps), and an out-of-range value stops the API
-and worker at boot.
-
-| Env var | Default | Lowering it | Raising it |
-| --- | --- | --- | --- |
-| `SURVEY_ANSWERS_MAX` | 10 | fewer answers on new and edited surveys | refused at boot (cap) |
-| `SURVEY_ANSWER_MAX` | 100 | shorter answers (code points) | refused at boot (cap) |
-| `SURVEY_OTHER_MAX` | 200 | shorter Other texts | refused at boot (cap) |
-| `SURVEY_DEADLINE_MAX_DAYS` | 365 | nearer furthest deadline; also drops more ingested deadlines | refused at boot (cap) |
+The limits are code constants in `@gobbit/shared/survey-constants` (answers 2–10, answer 100 code
+points, Other 200, furthest deadline 365 days); there are no env vars. Changing one is a code change
+and the DB CHECKs and the card payload limits must stay compatible with it.
 
 Existing surveys are not rewritten; the limits apply when a payload is written or changes (and to
-ingested proposals). To go beyond a default you need a code change and a migration of the CHECKs.
-
+ingested proposals). 
 - **Fallback share**: `ingest.survey_extract` `survey_fallback` for `not_allowed` above half of a
   deck's survey-looking shares means members who share polls lack `survey.manage`; `answers_*`
   means the model or source gives bad lists.
@@ -160,7 +152,7 @@ From [`specs/056-survey-cards/implementation-notes.md`](../../specs/056-survey-c
   total only together with results.
 - `survey.write` and `survey.response` log the actor as `userId` and `actorId` respectively (the
   existing field names of each logger).
-- `ValidateContext.survey` carries `{ allowed, personalDeck, deadlineMaxDays, now }`, and the ingest
-  handler's dependency is `survey: { deadlineMaxDays, isPersonalDeck }`.
+- `ValidateContext.survey` carries `{ allowed, personalDeck, now }`, and the ingest
+  handler's dependency is `survey: { isPersonalDeck }`.
 - Merge and publish refusals use 422 `survey-deadline-required`, 422 `survey-deadline-past` and 409
   `survey-merge`; `publish-many` skips use the generic `publish-failed` reason.

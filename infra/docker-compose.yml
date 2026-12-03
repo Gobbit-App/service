@@ -79,11 +79,6 @@ x-api-env: &api-env
   EVENT_LOCATION_MAX: ${EVENT_LOCATION_MAX:-}
   EVENT_ALLDAY_NOTICE_HOUR: ${EVENT_ALLDAY_NOTICE_HOUR:-}
   EVENT_NOTICE_GRACE_MINUTES: ${EVENT_NOTICE_GRACE_MINUTES:-}
-  # 056 surveys (FR-035): unset → the defaults in @gobbit/shared/survey-constants.
-  SURVEY_ANSWERS_MAX: ${SURVEY_ANSWERS_MAX:-}
-  SURVEY_ANSWER_MAX: ${SURVEY_ANSWER_MAX:-}
-  SURVEY_OTHER_MAX: ${SURVEY_OTHER_MAX:-}
-  SURVEY_DEADLINE_MAX_DAYS: ${SURVEY_DEADLINE_MAX_DAYS:-}
   INGEST_DEFAULT_TIME_ZONE: ${INGEST_DEFAULT_TIME_ZONE:-}
   # Email-in stays off unless both are set plus RESEND_API_KEY (D104); the webhook secret is a
   # Dokploy secret.

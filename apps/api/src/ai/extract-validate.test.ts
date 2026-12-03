@@ -428,7 +428,7 @@ describe('extract-validate surveys (D529)', () => {
   const now = new Date('2026-11-01T12:00:00.000Z');
   const surveyCtx = (overrides: Partial<NonNullable<ValidateContext['survey']>> = {}) => ({
     ...defaultCtx,
-    survey: { allowed: true, personalDeck: false, deadlineMaxDays: 365, now, ...overrides },
+    survey: { allowed: true, personalDeck: false, now, ...overrides },
   });
   const surveyRaw = (survey: Record<string, unknown> | null = {}) => ({
     ...baseRaw,

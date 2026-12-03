@@ -125,13 +125,7 @@ the flags exist.
 
 ### API plumbing
 
-- [X] T013 Four optional limits in apps/api/src/env.ts, with `cappedInt` against the shared caps (as the `EVENT_*` limits):
-  - `SURVEY_ANSWERS_MAX`;
-  - `SURVEY_ANSWER_MAX`;
-  - `SURVEY_OTHER_MAX`;
-  - `SURVEY_DEADLINE_MAX_DAYS`.
-
-  Add a case to apps/api/src/env.test.ts (FR-035). In the same PR: the four vars in the README.md env table and the infra Compose `x-api-env`, and a CHANGELOG.md entry (not **Action required**).
+- [X] T013 Survey limits are code constants in `@gobbit/shared/survey-constants`, no env vars (FR-035): `SURVEY_ANSWERS_MAX`, `SURVEY_ANSWER_MAX`, `SURVEY_OTHER_MAX`, `SURVEY_DEADLINE_MAX_DAYS` are used directly by the service, ingestion and web; no README, Compose or CHANGELOG entry.
 - [X] T014 Visitor rule (D525), which denies by default:
   - **SQL clause**: `itemRevealedWhere(null)` in apps/api/src/access/visibility.ts adds `items.type::text <> 'survey' OR (items.payload->>'showToVisitors' = 'true' AND EXISTS (SELECT 1 FROM decks d WHERE d.id = items.deck_id AND d.kind = 'communal' AND d.surveys_public))`.
   - **Share previews**: `shareMode()` in apps/api/src/share/mode.ts applies the same rule. `ShareSubject` gains `deckKind`, `surveysPublic` and `showToVisitors`, filled by the share repository record in apps/api/src/share/share.service.ts.
@@ -176,7 +170,7 @@ shown in the deck with its question, answers and deadline.
     - closed results with noDeadline → 422 `payload.resultsOpen`.
   - **Decision events**: each refusal above writes `survey.write` `refused` with its reason (`personal_deck`, `deadline_past`, `deadline_too_far`); a locked-field PATCH writes `locked_field`.
   - **Update**: the deadline is checked only when it changes (an untouched passed deadline doesn't block a body edit).
-  - **Limits**: one limit lowered by env is applied (FR-035).
+  - **Limits**: the answer cap is applied (FR-035).
   - **Type change** to or from survey → 409 `type-change-not-supported` (FR-007).
   - **Prune** removes responses; **undelete** keeps them.
 - [X] T018 [US1] [int] `survey.manage` in apps/api/test/surveys.int.test.ts (FR-008, SC-003). An editor is refused 403 on:
@@ -536,7 +530,7 @@ proposed survey appears in review. The same share by an editor becomes a text ca
 - **PR2** = the web tasks of US1, US2, US3 and US3a, all of US4, the smoke spec and the first `@full` journeys (T021–T023, T030–T032, T034–T035, T040–T041, T043–T044, T047–T048, T050–T051, T053–T058). T044 creates e2e/tests/full/surveys.spec.ts; T051, T056, T062 and T071 add to it.
 - **PR3** = US5 (T059–T068). It depends on US2 (`respond` for the purge) and on T032 (the fields).
 - **PR4** = US6 (T069–T076). It depends on US1 and on T032/T040 for review rendering.
-- **Close-out** (T077–T084) runs with the last PR shipped. The env-var docs and CHANGELOG are not close-out: they ship in PR1 with T013.
+- **Close-out** (T077–T084) runs with the last PR shipped.
 
 ### Within each story
 

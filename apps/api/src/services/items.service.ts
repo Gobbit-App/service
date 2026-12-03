@@ -60,12 +60,7 @@ import type { LinkPreviewFields } from './link-preview-fields';
 import type { RateLimitService } from './rate-limit.service';
 import type { Actor, CurrentUser } from '../types';
 import type { SurveyPayload } from '@gobbit/shared/surveys';
-import {
-  assertPublishable,
-  checkPayload as checkSurvey,
-  SurveyRefusal,
-  type SurveyLimits,
-} from './surveys.service';
+import { assertPublishable, checkPayload as checkSurvey, SurveyRefusal } from './surveys.service';
 import { logSurveyRefusal, type SurveyDecisions, type SurveyWriteReason } from './surveys.events';
 import type { createSurveysRepo } from '../repositories/surveys.repo';
 import { diffFields, itemFields } from '../events/diff-fields';
@@ -123,7 +118,6 @@ export function createItemsService(deps: {
   eventCards: EventCardsService;
   /** 056: survey rules (D519–D521). */
   surveys: {
-    limits: SurveyLimits;
     repo: Pick<ReturnType<typeof createSurveysRepo>, 'hasResponses' | 'lockItem' | 'statesFor'>;
     decisions: DecisionLogger<SurveyDecisions>;
   };
@@ -184,7 +178,7 @@ export function createItemsService(deps: {
     hasResponses: boolean,
   ): Promise<SurveyPayload> {
     try {
-      return checkSurvey(input, { before, limits: surveys.limits, now: now(), hasResponses });
+      return checkSurvey(input, { before, now: now(), hasResponses });
     } catch (err) {
       if (err instanceof SurveyRefusal) surveyRefused(actor, err.reason, deckId, itemId);
       throw err;

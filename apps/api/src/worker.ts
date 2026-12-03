@@ -266,7 +266,6 @@ async function main() {
         return u !== null && (u.smartShare || admins.is({ email: u.email }));
       },
       survey: {
-        deadlineMaxDays: env.SURVEY_DEADLINE_MAX_DAYS,
         isPersonalDeck: async (deckId) => (await decks.findById(deckId))?.kind === 'personal',
       },
       // D370/D374: shares recognised as events become event proposals.

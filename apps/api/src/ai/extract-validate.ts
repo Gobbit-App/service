@@ -237,7 +237,7 @@ export function validateProposal(raw: unknown, ctx: ValidateContext): ValidatedP
   if (!lockedHost && input.type === 'survey') {
     const proposed = proposeSurvey(
       input,
-      ctx.survey ?? { allowed: false, personalDeck: false, deadlineMaxDays: 0, now: new Date() },
+      ctx.survey ?? { allowed: false, personalDeck: false, now: new Date() },
     );
     surveyDecision = proposed.decision;
     if (proposed.ok) {

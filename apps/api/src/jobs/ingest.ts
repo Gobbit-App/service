@@ -69,7 +69,7 @@ export interface IngestHandlerDeps {
   /** D370/D374: event rules; omitted → shares are never proposed as events. */
   events?: IngestEventDeps;
   /** D529: survey rules; omitted → a proposed survey becomes a text card. */
-  survey?: { deadlineMaxDays: number; isPersonalDeck: (deckId: string) => Promise<boolean> };
+  survey?: { isPersonalDeck: (deckId: string) => Promise<boolean> };
   /** D167: dimensions of the shared image for a locked-host preview; omitted → none. */
   assets?: Pick<AssetsRepo, 'byPublicId'>;
   /**
@@ -291,7 +291,6 @@ export function createIngestHandler(deps: IngestHandlerDeps) {
     return {
       allowed: can(role, 'survey.manage') && !personalDeck,
       personalDeck,
-      deadlineMaxDays: survey.deadlineMaxDays,
       now: now(),
     };
   }

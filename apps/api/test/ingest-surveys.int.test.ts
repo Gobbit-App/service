@@ -125,7 +125,6 @@ describe('ingest surveys (D529)', () => {
           input,
         ),
       survey: {
-        deadlineMaxDays: 365,
         isPersonalDeck: async (id) => (await decks.findById(id))?.kind === 'personal',
       },
     });

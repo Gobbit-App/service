@@ -2,6 +2,7 @@ import {
   SURVEY_ANSWERS_MAX,
   SURVEY_ANSWERS_MIN,
   SURVEY_ANSWER_MAX,
+  SURVEY_DEADLINE_MAX_DAYS,
 } from '@gobbit/shared/survey-constants';
 import { codePointLength, type SurveyExtractFallbackReason } from '@gobbit/shared';
 import type { ProposeCardInput } from './extract-prompt';
@@ -13,7 +14,6 @@ export interface SurveyContext {
   /** Public communal deck with a publisher sharing (D529); else a survey becomes text. */
   allowed: boolean;
   personalDeck: boolean;
-  deadlineMaxDays: number;
   now: Date;
 }
 
@@ -60,7 +60,7 @@ export function proposeSurvey(input: ProposeCardInput, ctx: SurveyContext): Prop
   const valid =
     Number.isFinite(at) &&
     at > ctx.now.getTime() &&
-    at <= ctx.now.getTime() + ctx.deadlineMaxDays * DAY_MS;
+    at <= ctx.now.getTime() + SURVEY_DEADLINE_MAX_DAYS * DAY_MS;
   return {
     ok: true,
     question,

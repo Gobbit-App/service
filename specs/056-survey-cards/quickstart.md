@@ -7,7 +7,7 @@ Shapes and rules are in [data-model.md](data-model.md), [contracts/api.md](contr
 
 ```bash
 pnpm install && pnpm db:migrate && pnpm dev
-# no new required env; SURVEY_* limits are optional (defaults in @gobbit/shared/surveys)
+# no new env; survey limits are code constants in @gobbit/shared/survey-constants
 ```
 
 ## Automated

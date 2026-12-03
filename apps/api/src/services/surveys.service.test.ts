@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HttpError } from '../errors/http-errors';
-import { checkPayload, createSurveysService, type SurveyLimits } from './surveys.service';
+import { checkPayload, createSurveysService } from './surveys.service';
 
-const limits: SurveyLimits = {
-  answersMax: 10,
-  answerMax: 100,
-  deadlineMaxDays: 365,
-};
 const now = new Date('2026-01-01T00:00:00Z');
 const base = { answers: ['a', 'b'], deadline: '2026-02-01T00:00:00Z', anonymous: true };
 const run = (
@@ -15,7 +10,7 @@ const run = (
 ) =>
   checkPayload(
     { title: o.title ?? 'Q?', payload },
-    { before: o.before as never, limits, now, hasResponses: o.hasResponses ?? false },
+    { before: o.before as never, now, hasResponses: o.hasResponses ?? false },
   );
 
 describe('surveys.checkPayload', () => {
@@ -35,7 +30,7 @@ describe('surveys.checkPayload', () => {
     expect(() =>
       checkPayload(
         { title: 'Q', payload: base },
-        { before, limits, now: new Date('2026-03-01'), hasResponses: false },
+        { before, now: new Date('2026-03-01'), hasResponses: false },
       ),
     ).not.toThrow();
   });

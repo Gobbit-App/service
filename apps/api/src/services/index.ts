@@ -322,11 +322,6 @@ export function buildServices({
     reminders,
     eventCards,
     surveys: {
-      limits: {
-        answersMax: env.SURVEY_ANSWERS_MAX,
-        answerMax: env.SURVEY_ANSWER_MAX,
-        deadlineMaxDays: env.SURVEY_DEADLINE_MAX_DAYS,
-      },
       repo: surveysRepo,
       decisions: decisionLogger<SurveyDecisions>('surveys', {
         parent: logger,

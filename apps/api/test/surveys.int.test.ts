@@ -10,6 +10,7 @@ import {
 } from '@gobbit/db/test';
 import { createItemsRepo } from '../src/repositories/items.repo';
 import { createProfileRepo } from '../src/repositories/profile.repo';
+import { SURVEY_ANSWERS_MAX } from '@gobbit/shared/survey-constants';
 import { createPruneDeletedItems } from '../src/jobs/prune-deleted-items';
 import { captureLogger, expectDecision } from './capture-logger';
 import { json, setupApiTest } from './helpers';
@@ -233,13 +234,13 @@ describe('survey create and update (056)', () => {
   });
 });
 
-describe('survey limits from env (056, FR-035)', () => {
-  const ctx = setupApiTest({ env: { SURVEY_ANSWERS_MAX: '3' } });
+describe('survey limits (056, FR-035)', () => {
+  const ctx = setupApiTest();
   beforeAll(async () => {
-    await createDeck(ctx.t.db, ctx.world.owner, { slug: 'lowlimit', kind: 'communal' });
+    await createDeck(ctx.t.db, ctx.world.owner, { slug: 'answercap', kind: 'communal' });
   });
   const create = (answers: string[]) =>
-    ctx.app.request('/decks/lowlimit/items', {
+    ctx.app.request('/decks/answercap/items', {
       method: 'POST',
       headers: ctx.as(),
       body: JSON.stringify({
@@ -249,13 +250,11 @@ describe('survey limits from env (056, FR-035)', () => {
       }),
     });
 
-  it('applies the lowered answer cap', async () => {
-    expect((await create(['a', 'b', 'c'])).status).toBe(201);
-    const res = await create(['a', 'b', 'c', 'd']);
-    expect(res.status).toBe(422);
-    expect((await json(res)).errors.map((e: { path: string }) => e.path)).toContain(
-      'payload.answers',
-    );
+  it('applies the answer cap', async () => {
+    const answers = (n: number) => Array.from({ length: n }, (_, i) => `a${i}`);
+    expect((await create(answers(SURVEY_ANSWERS_MAX))).status).toBe(201);
+    const res = await create(answers(SURVEY_ANSWERS_MAX + 1));
+    expect(res.status).toBe(400);
   });
 });
 

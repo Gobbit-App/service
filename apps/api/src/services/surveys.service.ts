@@ -8,7 +8,12 @@ import {
   type SurveyResultsDetail,
   type SurveyResponseBody,
 } from '@gobbit/shared/surveys';
-import { SURVEY_ANSWERS_MIN } from '@gobbit/shared/survey-constants';
+import {
+  SURVEY_ANSWERS_MAX,
+  SURVEY_ANSWERS_MIN,
+  SURVEY_ANSWER_MAX,
+  SURVEY_DEADLINE_MAX_DAYS,
+} from '@gobbit/shared/survey-constants';
 import { HttpError, conflict, unprocessableField, unprocessable } from '../errors/http-errors';
 import type { DecisionLogger } from '../lib/decision-event';
 import type { createSurveysRepo } from '../repositories/surveys.repo';
@@ -18,13 +23,6 @@ import type { SurveyDecisions, SurveyResponseRefusal, SurveyWriteReason } from '
 export const SURVEY_LOCKED_PROBLEM = '/problems/survey-locked';
 
 const DAY_MS = 86_400_000;
-
-/** D521/D529: env-tunable limits (may only lower the shared caps). */
-export interface SurveyLimits {
-  answersMax: number;
-  answerMax: number;
-  deadlineMaxDays: number;
-}
 
 /** An HttpError that says why, so the caller can log `survey.write` with the request's context. */
 export class SurveyRefusal extends HttpError {
@@ -68,22 +66,22 @@ export const surveyMergeRefusal = () =>
  */
 export function checkPayload(
   input: { title: string | null | undefined; payload: unknown; status?: string },
-  opts: { before?: SurveyPayload | null; limits: SurveyLimits; now: Date; hasResponses: boolean },
+  opts: { before?: SurveyPayload | null; now: Date; hasResponses: boolean },
 ): SurveyPayload {
-  const { before = null, limits, now, hasResponses } = opts;
+  const { before = null, now, hasResponses } = opts;
   if (!input.title?.trim()) throw unprocessableField('title', 'A survey needs a question');
 
   const p = surveyPayloadSchema.parse(input.payload);
-  if (p.answers.length < SURVEY_ANSWERS_MIN || p.answers.length > limits.answersMax) {
+  if (p.answers.length < SURVEY_ANSWERS_MIN || p.answers.length > SURVEY_ANSWERS_MAX) {
     throw unprocessableField(
       'payload.answers',
-      `Between ${SURVEY_ANSWERS_MIN} and ${limits.answersMax} answers`,
+      `Between ${SURVEY_ANSWERS_MIN} and ${SURVEY_ANSWERS_MAX} answers`,
     );
   }
-  if (p.answers.some((a) => codePointLength(a) > limits.answerMax)) {
+  if (p.answers.some((a) => codePointLength(a) > SURVEY_ANSWER_MAX)) {
     throw unprocessableField(
       'payload.answers',
-      `An answer is at most ${limits.answerMax} characters`,
+      `An answer is at most ${SURVEY_ANSWER_MAX} characters`,
     );
   }
 
@@ -114,12 +112,12 @@ export function checkPayload(
         unprocessableField('payload.deadline', 'The deadline must be in the future'),
       );
     }
-    if (at > now.getTime() + limits.deadlineMaxDays * DAY_MS) {
+    if (at > now.getTime() + SURVEY_DEADLINE_MAX_DAYS * DAY_MS) {
       throw refuse(
         'deadline_too_far',
         unprocessableField(
           'payload.deadline',
-          `The deadline can be at most ${limits.deadlineMaxDays} days ahead`,
+          `The deadline can be at most ${SURVEY_DEADLINE_MAX_DAYS} days ahead`,
         ),
       );
     }

@@ -210,17 +210,6 @@ describe('env', () => {
     });
   });
 
-  describe('survey limits (FR-035)', () => {
-    it('defaults to the shared caps and may only lower them', () => {
-      const env = parseEnv({ DATABASE_URL: validUrl, SURVEY_ANSWERS_MAX: '5' });
-      expect(env.SURVEY_ANSWERS_MAX).toBe(5);
-      expect(env.SURVEY_ANSWER_MAX).toBe(100);
-      expect(env.SURVEY_OTHER_MAX).toBe(200);
-      expect(env.SURVEY_DEADLINE_MAX_DAYS).toBe(365);
-      expect(() => parseEnv({ DATABASE_URL: validUrl, SURVEY_ANSWERS_MAX: '11' })).toThrow();
-    });
-  });
-
   describe('waitlist and log hashing (D219, D239)', () => {
     it('defaults the waitlist limits from limits.ts and the dev log-hash key', () => {
       const env = parseEnv({ DATABASE_URL: validUrl });

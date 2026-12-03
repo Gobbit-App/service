@@ -135,8 +135,8 @@ respondents per survey (D523).
 | IV. Private by default | Visitors see surveys only through `itemRevealedWhere(null)` with the deck `EXISTS` (one predicate for every public surface). `toPublicItem` uses a counts-only allow-list. Results are hidden until `surveyResultsVisible`. Other texts and usernames come only from the gated detail route, ordered by text. Usernames only, never email or profile name. Responses are never in search, Ask, the activity log or decision events |
 | V. Tests at the right tier | Pure rules are unit tested; DB, locks, races and visibility are integration tested; e2e is smoke (create + answer) and full (variants). See the traceability table below |
 | VI. Lean, offline-first web | Lazy editor and card chunks, and a zod-free rules subpath. Counts come from the persisted query cache, so they read offline. Answering and reveal are disabled offline with `OFFLINE_REASON`; picks stay on screen. The minute clock invalidates once at the deadline |
-| VII. Simple, optional, deployable | No new dependency, service or job. The four `SURVEY_*` env vars are optional with defaults (a CHANGELOG entry, not **Action required**) |
-| VIII. Accountable by default | Decision events `survey.response`, `survey.write`, `survey.reveal`, `deck.survey_visitors` and `ingest.survey_extract`, plus the `ingest_jobs.auto_publish = held_survey` audit and `item_events` for survey changes (Accountability table below). Ids only; no choice or Other text in any event. Limits are env-tunable |
+| VII. Simple, optional, deployable | No new dependency, service or job. No new env vars: the survey limits are code constants |
+| VIII. Accountable by default | Decision events `survey.response`, `survey.write`, `survey.reveal`, `deck.survey_visitors` and `ingest.survey_extract`, plus the `ingest_jobs.auto_publish = held_survey` audit and `item_events` for survey changes (Accountability table below). Ids only; no choice or Other text in any event. Limits are fixed code constants |
 | IX. Reuse before writing | Reused: the items routes and lifecycle, `checkPayload`/DTO-callback/public-allow-list seams, `itemRevealedWhere`, `purgeDeck`, `diffFields`, `member-summaries` (username only), `useMinuteClock`, `OFFLINE_REASON`, tooltip `data-tip`, `CalcFields` rows, the `AutoPublishSwitch` and `DismissDialog` patterns, the extraction, dedup and auto-publish seams. New only where nothing fits: the responses table, `survey.manage` and two routes. Pruned list in [research.md](research.md#pruned-in-planning-constitution-ix) |
 | X. One UI system | The UI reference line names a sibling for every control. Tokens and `ui/` primitives only; one new icon (`survey`) in `ui/icons`. No new breakpoint, colour or layout pattern. Phone and desktop screenshots, light and dark, per UI task |
 
@@ -157,7 +157,7 @@ Full reasoning is in [research.md](research.md).
 | D526 | `item_search_text` survey arm = answers; `payloadText` lists answers; responses are never indexed | no |
 | D527 | Activity-log groups `answers`, `choices`, `anonymous`, `deadline`, `results`, `visitors`. Responses aren't logged. The deck flag is a decision event only | no |
 | D528 | Web: picker gate (kind + role) copying the Media tile, lazy `SurveyFields`/`SurveyCard`, invalidation at the deadline, inert in preview | no |
-| D529 | Ingestion: `propose_card` survey only when the sharer has `survey.manage` in a non-personal deck; text fallback; survey-only dedup on question + answer set; `held_survey`; four `SURVEY_*` limits | no |
+| D529 | Ingestion: `propose_card` survey only when the sharer has `survey.manage` in a non-personal deck; text fallback; survey-only dedup on question + answer set; `held_survey`; limits are code constants | no |
 
 D530 is held for implementation.
 
@@ -215,7 +215,6 @@ apps/api/src/
 ├── ingest/auto-publish.ts             # held_survey
 ├── review/publish-proposal.ts, services/review.service.ts  # assertPublishable, merge refusal
 ├── jobs/ingest.ts, ingest/preview-fallback.ts  # survey context at the three validateProposal calls
-└── env.ts                             # SURVEY_* limits
 apps/api/test/                         # surveys.int.test.ts, surveys-public.int.test.ts, ingest-surveys.int.test.ts, migration round trip
 
 apps/web/src/
@@ -277,7 +276,7 @@ README.md env table, infra Compose x-api-env, CHANGELOG.md
 | FR-028–031 ingestion gate, fallback, deadline drop, hold, dedup | `extract-validate`, `auto-publish`, `dedup-verdict`, `assertPublishable` | `extract-validate.test.ts`, `dedup-verdict.test.ts`, `auto-publish.test.ts` (unit); `ingest-surveys.int.test.ts` (int) |
 | FR-033 activity log names survey groups; responses absent | `diffFields` | `diff-fields.test.ts` (unit); `surveys.int.test.ts` (int) |
 | FR-032 bulk import unchanged | `importCardTypes` is its own list (text, link, media), not `itemTypes` | none needed: no code changes |
-| FR-035 limits are env-tunable with defaults | `env.ts` `cappedInt`/`positiveInt` | `env.test.ts` (unit); `surveys.int.test.ts` (int, one lowered limit) |
+| FR-035 limits are fixed code constants | `@gobbit/shared/survey-constants` | `surveys.service.test.ts` (unit); `surveys.int.test.ts` (int, answer cap) |
 | SC-004 / SC-005 no early results; no identity on anonymous surveys | FR-017–021 rows | covered by those rows |
 | SC-007 the reason is reachable by mouse, touch, keyboard and screen reader | `TypeTiles` | `TypeTiles.test.tsx` (unit, `aria-describedby`); `surveys.spec.ts` (full) |
 | SC-001 / SC-002 create in under a minute; answer in 2 taps | web | quickstart manual 1 and 3 (time and tap budgets aren't automated) |
@@ -306,15 +305,7 @@ README.md env table, infra Compose x-api-env, CHANGELOG.md
 
 No event carries a choice, an Other text or a username.
 
-**Operator controls**: all four are optional and read in `apps/api/src/env.ts`. The defaults are in
-`@gobbit/shared/surveys` constants. A runbook entry goes in `docs/design/surveys.md`.
-
-| Variable | Default | Notes |
-|----------|---------|-------|
-| `SURVEY_ANSWERS_MAX` | 10 | capped at 10 |
-| `SURVEY_ANSWER_MAX` | 100 | capped at 100 |
-| `SURVEY_OTHER_MAX` | 200 | capped at 200 |
-| `SURVEY_DEADLINE_MAX_DAYS` | 365 | |
+**Limits**: fixed code constants in `@gobbit/shared/survey-constants` (answers 2–10, answer 100, Other 200, furthest deadline 365 days); no env vars. The DB CHECKs use the same caps.
 
 ## Rollout
 
@@ -353,8 +344,7 @@ Other details:
 - **Migrations**: `0032_surveys`. It is reversible while no survey rows exist, and the `item_type`
   value stays. No backfill (`surveys_public` defaults to false).
 - **Env / config**:
-  - add the four optional `SURVEY_*` vars to the README env table and Compose `x-api-env`;
-  - add a `CHANGELOG.md` entry, not **Action required**.
+  - none: the survey limits are code constants, so no README, Compose or CHANGELOG entry.
 - **API client**: `pnpm api:openapi` in PRs 1, 3 and 4.
 - **Deploy order / flags**: the normal CI → Dokploy flow. If PR 1 deploys before PR 2, surveys exist
   only through the API. Older web builds render an unknown type through `CardBody`'s `Invalid`

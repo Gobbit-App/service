@@ -434,16 +434,9 @@ are lazy, to hold the 150 KB budget.
 **Hold**: auto-publish always holds a survey with `held_survey`, so
 `ingest_jobs_auto_publish_chk` is widened.
 
-**Limits** (env, read in `env.ts`; the env may lower a cap, never raise it):
+**Limits** (code constants, no env vars): answers 2–10, answer 100, Other 200, furthest deadline 365 days.
 
-| Variable | Kind | Default |
-|----------|------|---------|
-| `SURVEY_ANSWERS_MAX` | `cappedInt` | 10 |
-| `SURVEY_ANSWER_MAX` | `cappedInt` | 100 |
-| `SURVEY_OTHER_MAX` | `cappedInt` | 200 |
-| `SURVEY_DEADLINE_MAX_DAYS` | `positiveInt` | 365 |
-
-The defaults live in `@gobbit/shared/surveys` constants. The DB CHECKs use the caps.
+They live in `@gobbit/shared/survey-constants`. The DB CHECKs use the caps.
 
 **Rationale**:
 
