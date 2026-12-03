@@ -43,3 +43,12 @@ export function lifecycleErrorMessage(err: unknown, fallback: string): string {
   if (err.status === 404) return 'This card is no longer available.';
   return err.problem?.detail ?? fallback;
 }
+
+/** D524: copy for the survey-response problem types. */
+export const SURVEY_PROBLEM_COPY: Readonly<Record<string, string>> = {
+  '/problems/survey-not-published': "This survey isn't open for answers.",
+  '/problems/survey-closed': 'This survey has closed.',
+  '/problems/survey-already-answered': 'You already answered this survey.',
+  '/problems/survey-username-required': 'Set a username in your profile to answer a named survey.',
+  '/problems/survey-invalid-response': 'Check your answer and try again.',
+};

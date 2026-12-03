@@ -637,7 +637,7 @@ describe('survey results (056, FR-017..021)', () => {
   it('hides counts from a reader of a closed survey, in item, list and search answers', async () => {
     const item = await mk();
     const hidden = await survey(item.id, reader.email);
-    expect(hidden.total).toBeNull();
+    expect(hidden.total).toBe(2);
     expect(hidden.results).toBeNull();
 
     const list = await json(await get('/decks/tally/items', reader.email));

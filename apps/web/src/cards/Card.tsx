@@ -73,7 +73,14 @@ export function Card({
   const content = (
     <>
       <CoverBar cover={item.cover} cloudName={cloudName} loading={coverLoading} />
-      <CardBody item={item} cloudName={cloudName} image={image} />
+      <CardBody
+        item={item}
+        cloudName={cloudName}
+        image={image}
+        deckSlug={deckSlug}
+        preview={preview}
+        list={clamp}
+      />
     </>
   );
 

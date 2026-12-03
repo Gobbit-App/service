@@ -9,6 +9,7 @@ const CHOOSER: StartScreen = { kind: 'chooser' };
  * D302 (039): what `/d/{slug}/new` opens on.
  * - `?type=` naming a type the deck can use → the composer on it;
  * - `?type=image` without image storage → the chooser (Image shows why it's unavailable);
+ * - `?type=survey` where the member can't create surveys (056) → the chooser;
  * - no `?type=` but an unsaved new-card draft → the composer on that draft's type (its restore offer shows);
  * - otherwise the chooser.
  */
@@ -16,12 +17,15 @@ export function pickStartType({
   urlType,
   draftType,
   imagesOff,
+  surveyOff = false,
 }: {
   urlType: CreatableType | undefined;
   draftType: CreatableType | null;
   imagesOff: boolean;
+  surveyOff?: boolean;
 }): StartScreen {
-  const usable = (type: CreatableType) => !(type === 'media' && imagesOff);
+  const usable = (type: CreatableType) =>
+    !((type === 'media' && imagesOff) || (type === 'survey' && surveyOff));
   if (urlType) return usable(urlType) ? { kind: 'composer', type: urlType } : CHOOSER;
   if (draftType && usable(draftType)) return { kind: 'composer', type: draftType };
   return CHOOSER;

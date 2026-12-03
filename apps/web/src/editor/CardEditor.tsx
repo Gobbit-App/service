@@ -332,6 +332,8 @@ export function CardEditor(props: CardEditorProps): ReactElement {
                 hasContent={payloadHasContent(draft)}
                 hasCover={!!draft.cover}
                 imagesOff={imagesOff}
+                deckKind={props.deck.kind}
+                role={props.deck.role}
                 disabled={saving}
                 onChange={changeType}
               />

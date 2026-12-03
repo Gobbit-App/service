@@ -3,3 +3,5 @@
 - Migration number is 0036_surveys (rebased over main's 0033–0035 deck-invite and waitlist-invite migrations; it was 0033 when written).
 - Shape rules (answer count/length/duplicates, noDeadline combos) answer 400 via the shared zod validation hook, not 422 as tasks.md T017 says; service rules (personal deck, deadline past/too far, locks) are 422/409.
 - T052 (named-survey API) landed inside T037/T046; verified by T049.
+- PR2: survey cards clamp like any card; in a clamped list card the form is replaced by a "Take survey" link to the full card (/i/:id), and the form shows in the full view and Browse (user decision after review); labels stay visible on phone inside .survey-form/.survey-notice/.survey-results/.dismiss-dialog (Button hides labels below 480px by design); the disabled Survey tile shows its reason in place of its description (as the Image tile does), no tooltip.
+- T055 only exercises pickStartType(surveyOff); the role/personal rule lives in d.$slug.new.tsx.

@@ -192,16 +192,16 @@ shown in the deck with its question, answers and deadline.
 - [X] T020 [P] [US1] [unit] Unit tests:
   - `diffFields` survey groups in apps/api/src/events/diff-fields.test.ts;
   - `payloadText` lists answers in apps/api/src/ai/payload-text.test.ts (FR-027).
-- [ ] T021 [P] [US1] [unit] Editor draft tests in apps/web/src/editor/survey-draft.test.ts:
+- [X] T021 [P] [US1] [unit] Editor draft tests in apps/web/src/editor/survey-draft.test.ts:
   - draft ↔ payload;
   - `checkSurvey` mirrors every server rule, with errors keyed `payload.answers.N`, `payload.deadline` and `payload.resultsOpen`;
   - noDeadline clears the deadline and forces open results.
-- [ ] T022 [P] [US1] [unit] `SurveyFields` in apps/web/src/editor/fields/SurveyFields.test.tsx:
+- [X] T022 [P] [US1] [unit] `SurveyFields` in apps/web/src/editor/fields/SurveyFields.test.tsx:
   - add, move and remove answers (remove disabled at the min, add disabled at the max);
   - noDeadline disables the deadline and the Results radios;
   - Anonymous is on by default;
   - Show to visitors appears only when `deck.surveysPublic`.
-- [ ] T023 [US1] [e2e:smoke] In e2e/tests/smoke/editor.spec.ts: a maintainer (`member(deck, 'maintainer')`) creates a survey with 3 answers and a deadline; the card shows the question, the answers and "Closes …". The reader half is in T035. Ships in PR2
+- [X] T023 [US1] [e2e:smoke] In e2e/tests/smoke/editor.spec.ts: a maintainer (`member(deck, 'maintainer')`) creates a survey with 3 answers and a deadline; the card shows the question, the answers and "Closes …". The reader half is in T035. Ships in PR2
 
 ### Implementation for User Story 1
 
@@ -221,18 +221,18 @@ shown in the deck with its question, answers and deadline.
 - [X] T027 [P] [US1] `SURVEY_FIELD_GROUPS` in apps/api/src/events/diff-fields.ts: `answers`, `choices` (multi or allowOther), `anonymous`, `deadline` (deadline or noDeadline), `results`, `visitors`
 - [X] T028 [P] [US1] The `survey` case in apps/api/src/ai/payload-text.ts lists the answers
 - [X] T029 [US1] `pnpm api:openapi` (regenerate @gobbit/api-client)
-- [ ] T030 [US1] Picker for owners and maintainers. The sibling is the Event tile.
+- [X] T030 [US1] Picker for owners and maintainers. The sibling is the Event tile.
   - Add `survey` after `event` in `CREATABLE_TYPES` (apps/web/src/editor/creatable-types.ts), with the hint "Ask the deck a question".
   - Hide it when `deckKind === 'personal'` in apps/web/src/editor/composer/TypeTiles.tsx and TypeChooser.tsx.
   - Pass `deckKind` and `role` from apps/web/src/routes/d.$slug.new.tsx.
 
   Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the Event tile.
-- [ ] T031 [US1] `editor/survey-draft.ts` (apps/web/src/editor/survey-draft.ts):
+- [X] T031 [US1] `editor/survey-draft.ts` (apps/web/src/editor/survey-draft.ts):
   - draft ↔ payload;
   - zod-free `checkSurvey`, using limits from `@gobbit/shared/surveys` constants through a zod-free import;
   - wired into the switch in apps/web/src/editor/validate.ts;
   - a sample payload in apps/web/src/editor/sample-payloads.ts.
-- [ ] T032 [US1] Lazy `SurveyFields` in apps/web/src/editor/fields/SurveyFields.tsx, registered in fields/registry.ts:
+- [X] T032 [US1] Lazy `SurveyFields` in apps/web/src/editor/fields/SurveyFields.tsx, registered in fields/registry.ts:
   - **Answer rows**: copy the `CalcFields` rows, with `LimitMeter` at 100.
   - **Checkboxes**: "Allow more than one answer", "Allow Other", "No deadline", "Anonymous answers" and "Show to visitors", in `label.card-editor__choice` as in `EventFields`.
   - **Deadline**: `datetime-local` with the zone hint, as `EventFields` Starts.
@@ -268,7 +268,7 @@ and accepts no other.
   - **Leave and rejoin**: a member who left and rejoined still can't answer again.
   - **Locks** (FR-016): an **edit racing a response** serialises; after the response, a locked-field PATCH → 409 `survey-locked`, and body and category edits still save.
   - **Logging**: responses never appear in `item_events`; each outcome above writes `survey.response` (`accepted`, or `refused` with `closed`, `already_answered`, `not_published` or `invalid`), with no choice or Other text.
-- [ ] T034 [P] [US2] [unit] `SurveyCard` answer states in apps/web/src/surveys/SurveyCard.test.tsx (FR-014, FR-015):
+- [X] T034 [P] [US2] [unit] `SurveyCard` answer states in apps/web/src/surveys/SurveyCard.test.tsx (FR-014, FR-015):
   - radio vs checkbox;
   - Other reveals the input;
   - "You answered: …" when `mine` is set;
@@ -276,7 +276,7 @@ and accepts no other.
   - offline disables Send with `OFFLINE_REASON` and keeps the picks;
   - inert in preview;
   - problem types map to copy.
-- [ ] T035 [US2] [e2e:smoke] Add to e2e/tests/smoke/editor.spec.ts, after T023: a reader (`member(deck, 'reader')`) opens the survey, picks an answer and sends it; the card shows "You answered: …" and no form. Ships in PR2
+- [X] T035 [US2] [e2e:smoke] Add to e2e/tests/smoke/editor.spec.ts, after T023: a reader (`member(deck, 'reader')`) opens the survey, picks an answer and sends it; the card shows "You answered: …" and no form. Ships in PR2
 
 ### Implementation for User Story 2
 
@@ -291,7 +291,7 @@ and accepts no other.
   It returns the Item.
 - [X] T038 [US2] Route `POST /items/{id}/survey-response` with OpenAPI in apps/api/src/routes/items.ts. The body schema comes from `@gobbit/shared/surveys`; the answer is 201 `Item`
 - [X] T039 [US2] `surveyStates` callback in apps/api/src/services/item-dtos.ts and apps/api/src/lib/mappers.ts. It is batched through `statesFor`, attaches `Item.survey.open` and `mine` on member paths only, and runs `pnpm api:openapi`
-- [ ] T040 [US2] Lazy `SurveyCard` in apps/web/src/surveys/SurveyCard.tsx + surveys.css, loaded through apps/web/src/cards/CardBody.tsx as `CalcCard` is. Sections:
+- [X] T040 [US2] Lazy `SurveyCard` in apps/web/src/surveys/SurveyCard.tsx + surveys.css, loaded through apps/web/src/cards/CardBody.tsx as `CalcCard` is. Sections:
   - cover, title and body;
   - the status line, reusing `.event-status`;
   - the answer form: a radio or checkbox fieldset, Other with `LimitMeter` at 200, and a "Send answer" `Button`;
@@ -300,7 +300,7 @@ and accepts no other.
   Uses `useMinuteClock` and invalidates the item query once when the deadline passes.
 
   Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the event card.
-- [ ] T041 [US2] `useSurveyResponse` in apps/web/src/surveys/use-survey-response.ts, calling the route through apps/web/src/api/survey-response.ts (as apps/web/src/api/event-mute.ts):
+- [X] T041 [US2] `useSurveyResponse` in apps/web/src/surveys/use-survey-response.ts, calling the route through apps/web/src/api/survey-response.ts (as apps/web/src/api/event-mute.ts):
   - not optimistic, as `use-dismiss`;
   - disabled offline with `OFFLINE_REASON`;
   - updates the item in the cache from the 201 body.
@@ -329,13 +329,13 @@ too.
     - open results → everyone gets counts.
   - **Reveal** (FR-019): PATCH `resultsOpen` true by a maintainer → reveal, plus `item_events ∋ results` and `survey.reveal`; true → false afterwards → 409 `survey-locked`; an editor → 403.
   - **Detail route** (FR-020): `GET /items/{id}/survey-results` → 403 `survey-results-hidden` while hidden; once visible, `otherTexts` ordered by text and `named: null` on anonymous surveys.
-- [ ] T043 [P] [US3] [unit] `SurveyCard` results in apps/web/src/surveys/SurveyCard.test.tsx:
+- [X] T043 [P] [US3] [unit] `SurveyCard` results in apps/web/src/surveys/SurveyCard.test.tsx:
   - rows with count, percentage and bar (bar `aria-hidden`);
   - "Other: N";
   - "N people answered";
   - the hidden line "Results show when the survey closes";
   - "See Other answers" loads the detail.
-- [ ] T044 [US3] [e2e:full] Create e2e/tests/full/surveys.spec.ts with the closed-results journey: a maintainer creates a closed-results survey, a reader answers and sees "Results show when the survey closes", the maintainer uses Show results now, and the reader then sees the bars. Ships in PR2
+- [X] T044 [US3] [e2e:full] Create e2e/tests/full/surveys.spec.ts with the closed-results journey: a maintainer creates a closed-results survey, a reader answers and sees "Results show when the survey closes", the maintainer uses Show results now, and the reader then sees the bars. Ships in PR2
 
 ### Implementation for User Story 3
 
@@ -343,12 +343,12 @@ too.
   - `statesFor` results go through `surveyResultsVisible` (`canManage` = `can(role, 'survey.manage')`) in apps/api/src/services/item-dtos.ts, setting `resultsVisible`, `total` and `results` (null while hidden);
   - a reveal in `items.service` update (`resultsOpen` false → true) writes the `survey.reveal` decision event.
 - [X] T046 [US3] `surveys.repo.resultsDetail(itemId)` (Other texts ordered by `other`) and `surveys.resultsDetail(actor, itemId)` (403 `survey-results-hidden` while hidden). Route `GET /items/{id}/survey-results` in apps/api/src/routes/items.ts, then `pnpm api:openapi`
-- [ ] T047 [US3] Results section of `SurveyCard`:
+- [X] T047 [US3] Results section of `SurveyCard`:
   - bars copy the `.browse-top__progress` track and fill (apps/web/src/browse/browse.css:57–72), with the RTL origin rule;
   - "See Other answers" (ghost `Button`) uses apps/web/src/api/survey-results.ts.
 
   Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `.browse-top__progress`.
-- [ ] T048 [US3] "Show results now" in apps/web/src/cards/CardActionBar.tsx:
+- [X] T048 [US3] "Show results now" in apps/web/src/cards/CardActionBar.tsx:
   - shown when `can(role, 'survey.manage')`, results are closed and the deadline is in the future;
   - a confirm that copies `DismissDialog` ("Show results to everyone now? This can't be undone.");
   - PATCHes `resultsOpen: true`;
@@ -377,18 +377,18 @@ username can't answer.
   - a member who cleared their username → `null`;
   - anonymous surveys never return `named`;
   - Anonymous can't change once answered → 409 `survey-locked`.
-- [ ] T050 [P] [US3a] [unit] `SurveyCard` named states in apps/web/src/surveys/SurveyCard.test.tsx:
+- [X] T050 [P] [US3a] [unit] `SurveyCard` named states in apps/web/src/surveys/SurveyCard.test.tsx:
   - the bold notice shows before and after answering;
   - no username → the fieldset is disabled, with the message and a `/settings/profile` link;
   - "See who answered" lists usernames, and `null` shows as "Member".
-- [ ] T051 [US3a] [e2e:full] Add to e2e/tests/full/surveys.spec.ts (named journey): a survey with Anonymous answers off shows the bold notice; a member without a username sees the disabled form and the profile link; after setting one they answer, and "See who answered" lists them. Ships in PR2
+- [X] T051 [US3a] [e2e:full] Add to e2e/tests/full/surveys.spec.ts (named journey): a survey with Anonymous answers off shows the bold notice; a member without a username sees the disabled form and the profile link; after setting one they answer, and "See who answered" lists them. Ships in PR2
 
 ### Implementation for User Story 3a
 
 - [X] T052 [US3a] API for named surveys:
   - `respond` refuses `anonymous = false` when the caller has no username (`survey.response` refused `username_required`);
   - `resultsDetail` joins `users.username` where `deleted_at IS NULL` on named surveys only, in apps/api/src/services/surveys.service.ts and apps/api/src/repositories/surveys.repo.ts.
-- [ ] T053 [US3a] Named UI in `SurveyCard`:
+- [X] T053 [US3a] Named UI in `SurveyCard`:
   - the notice "Not anonymous: your username shows with your answer", in bold, copying `.reminder-status--warning`;
   - the no-username block, with the username read from `meQuery`;
   - "See who answered".
@@ -407,16 +407,16 @@ hover, tap and keyboard focus. As a maintainer it is enabled.
 
 ### Tests for User Story 4
 
-- [ ] T054 [P] [US4] [unit] Disabled tile in apps/web/src/editor/composer/TypeTiles.test.tsx (FR-009, SC-007):
+- [X] T054 [P] [US4] [unit] Disabled tile in apps/web/src/editor/composer/TypeTiles.test.tsx (FR-009, SC-007):
   - the editor's tile has `aria-disabled="true"`, ignores clicks, and has an `aria-describedby` hint plus `data-tip`/`data-tip-tap`;
   - the maintainer's tile is enabled.
-- [ ] T055 [P] [US4] [unit] In apps/web/src/editor/composer/pick-start-type.test.ts: `?type=survey` returns to the chooser for an editor and in a personal deck
-- [ ] T056 [US4] [e2e:full] Add to e2e/tests/full/surveys.spec.ts (editor journey): as an editor the Survey tile is disabled and its reason shows on keyboard focus and tap; `?type=survey` returns to the chooser. Ships in PR2
+- [X] T055 [P] [US4] [unit] In apps/web/src/editor/composer/pick-start-type.test.ts: `?type=survey` returns to the chooser for an editor and in a personal deck
+- [X] T056 [US4] [e2e:full] Add to e2e/tests/full/surveys.spec.ts (editor journey): as an editor the Survey tile is disabled and its reason shows on keyboard focus and tap; `?type=survey` returns to the chooser. Ships in PR2
 
 ### Implementation for User Story 4
 
-- [ ] T057 [US4] Disabled Survey tile for roles without `survey.manage` in apps/web/src/editor/composer/TypeTiles.tsx. It copies the Media tile when images are off (`TypeTiles.tsx:56–87`) plus the tooltip `data-tip`/`data-tip-tap` (apps/web/src/styles.css:613–690). The hint is "Only deck admins (owners and maintainers) can create surveys". Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the Media tile when images are off
-- [ ] T058 [US4] Deep-link guard in apps/web/src/editor/composer/pick-start-type.ts (and apps/web/src/editor/composer/use-start-screen.ts if it reads the param)
+- [X] T057 [US4] Disabled Survey tile for roles without `survey.manage` in apps/web/src/editor/composer/TypeTiles.tsx. It copies the Media tile when images are off (`TypeTiles.tsx:56–87`) plus the tooltip `data-tip`/`data-tip-tap` (apps/web/src/styles.css:613–690). The hint is "Only deck admins (owners and maintainers) can create surveys". Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the Media tile when images are off
+- [X] T058 [US4] Deep-link guard in apps/web/src/editor/composer/pick-start-type.ts (and apps/web/src/editor/composer/use-start-screen.ts if it reads the param)
 
 ---
 

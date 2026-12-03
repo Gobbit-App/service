@@ -39,7 +39,15 @@ function NewCard() {
   const [picked, setPicked] = useState(false);
   // FR-015: a failed config read counts as no image storage, like before.
   const imagesOff = !config.data?.cloudinaryCloudName;
-  const start = useStartScreen({ deckId: deck.data?.id ?? '', urlType: type, imagesOff });
+  const surveyOff =
+    deck.data?.kind === 'personal' ||
+    (deck.data?.role !== 'owner' && deck.data?.role !== 'maintainer');
+  const start = useStartScreen({
+    deckId: deck.data?.id ?? '',
+    urlType: type,
+    imagesOff,
+    surveyOff,
+  });
 
   // The deck layout already shows loading and access errors for the deck itself.
   if (!deck.data) return null;
@@ -73,6 +81,8 @@ function NewCard() {
         deckName={deck.data.name}
         closeHref={backHref}
         imagesOff={imagesOff}
+        deckKind={deck.data.kind}
+        role={deck.data.role}
         onPick={(next) => {
           setPicked(true);
           // Replace: Back from the composer leaves instead of returning to the chooser.

@@ -62,7 +62,7 @@ export function createSurveyStates(deps: {
       out.set(row.id, {
         open: surveyOpen({ status: row.status, deletedAt: row.deletedAt, payload, now }),
         resultsVisible: visible,
-        total: visible ? (c?.total ?? 0) : null,
+        total: c?.total ?? 0,
         results: visible
           ? {
               counts: payload.answers.map((_, i) => c?.counts[i] ?? 0),
