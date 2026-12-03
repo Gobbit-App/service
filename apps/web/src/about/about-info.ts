@@ -49,7 +49,7 @@ export function releasedLabel(iso: string, locale?: string): string | null {
 /** The copyright line, dated by the build (falls back to no year). */
 export function copyrightLine(iso: string): string {
   const year = parseDate(iso)?.getUTCFullYear();
-  return year ? `© ${year} The Gobbit authors` : '© The Gobbit authors';
+  return year ? `© ${year} The Gobbits` : '© The Gobbits';
 }
 
 export interface Credit {

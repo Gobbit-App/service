@@ -199,6 +199,28 @@ alerts: `infra/README.md` § Waitlist admin.
 - The `@full` e2e journey removes a pending entry (e2e can't read mail); invite → first sign-in is
   an integration test. Details: `specs/032-waitlist-admin/implementation-notes.md`.
 
+## Invite with a deck, Registered (055, D510, D511, D532, ADR-089)
+
+A waitlist invite no longer creates the account. It mails a `sign_in` link (`waitlist_entry_id`) and the account is made when the link is opened, through `users.service.register(email, 'waitlist_invite', { actorId })` under the address lock.
+
+- **Entry columns**: `invite_expires_at` (`WAITLIST_INVITE_TTL_DAYS`), `deck_invite_id` (FK, set null), `invite_mailed_at`, `registered_at`. Migration `0035_waitlist_invite_deck`.
+- **Invite body**: optional `{ deckId, role }` (strict; the body may be blank). `GET /admin/decks` feeds the picker (communal decks only).
+- **Ride-along deck** (D532): written as a `deck_invites` row by the admin. Role must be `reader` or `editor` (else 409 `/problems/invite-role`). It rides only to an address with no account and never to a platform admin's address; otherwise the invite goes out plain with `deckSkipped` = `account_exists` | `admin_address`. An open invite or a membership on that deck for the address gives `already_invited` | `already_member`. Every skip is a `waitlist.admin` `deck_skipped` decision event.
+- **Owners** see the ride-along as a pending invite from the admin (the address is never shown to them) and can cancel it; their re-invite takes it over and detaches it from the entry.
+- **Opening the link**: lock the address, then the entry; refuse when it is not invited, expired or its admin is no longer a platform admin (D531). Register, accept the entry's own ride-along if live, land on that deck, else on the personal deck.
+- **Resend** renews `invite_expires_at` and the open ride-along, expires older unused links, and makes the resender the inviter.
+- **Registered** (D511): `register()` sets `registered_at` on the address's invited entry through any door. Status stays `invited`; the list counts `registered`, the row shows "Registered" and offers no resend. Decision event `waitlist.registered`.
+- **A link the person asked for** (sign-in form) signs in only; it is told apart from the admin-mailed link by `requested_ip` being null (a marked shortcut in `auth.service.ts`).
+
+**Runbook** (invites that expired unregistered; renewed invites leave this count, so add the `resent` `waitlist.admin` events with `wasExpired: true` from the logs):
+
+```sql
+select count(*) from waitlist_entries
+where status = 'invited' and registered_at is null and invite_expires_at < now();
+```
+
+**Legacy overcount**: entries invited before 055 already have an account and no `registered_at`, so "invited, not registered" overcounts them; they keep the plain resend and never carry a deck.
+
 ## Deviations from the 028 plan
 
 - The confirm keeps the token hash on the row (status moves to `confirmed`), so a reused link reads

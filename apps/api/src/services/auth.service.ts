@@ -5,7 +5,9 @@ import {
 } from '@gobbit/shared';
 import type { RegistrationMode } from '@gobbit/shared/auth';
 import type { Language } from '@gobbit/shared/i18n';
-import type { DeckInviteLinkRow, MagicLinkRow, SessionRow } from '@gobbit/db';
+import type { DbTx, DeckInviteLinkRow, DeckRow, MagicLinkRow, SessionRow } from '@gobbit/db';
+import type { DeckInvitesRepo } from '../repositories/deck-invites.repo';
+import { inviterStillOwner } from '../access/inviter';
 import type { AcceptUser, InviteAcceptResult } from '../repositories/invite-links.repo';
 import type { Env } from '../env';
 import type { Mailer } from '../mail/mailer';
@@ -14,7 +16,9 @@ import type { SessionsRepo } from '../repositories/sessions.repo';
 import type { MagicLinksRepo } from '../repositories/magic-links.repo';
 import type { MembershipsRepo } from '../repositories/memberships.repo';
 import type { DecksRepo } from '../repositories/decks.repo';
-import type { UsersRepo } from '../repositories/users.repo';
+import type { createWaitlistRepo } from '../repositories/waitlist.repo';
+import type { PlatformAdmins } from '../access/platform-admin';
+import { lockAddress, type UsersRepo } from '../repositories/users.repo';
 import type { Authenticated, CredentialSource, CurrentUser } from '../types';
 import { generateToken, hashesEqual, hashToken } from '../lib/tokens';
 import { rateKeys } from '../lib/rate-window';
@@ -31,6 +35,7 @@ import {
   type AuthDecisions,
   type CallbackFailureReason,
 } from './auth.events';
+import { DECK_INVITE_DECISION_LEVELS, type DeckInviteDecisions } from './deck-invites.events';
 
 const DAY_MS = 86_400_000;
 const MINUTE_MS = 60_000;
@@ -40,18 +45,32 @@ export type MagicLinkFailureReason = CallbackFailureReason;
 
 /** A magic link that can't be consumed; the route decides between redirect and problem (D26). */
 export class MagicLinkFailure extends Error {
-  constructor(public readonly reason: MagicLinkFailureReason) {
+  constructor(
+    public readonly reason: MagicLinkFailureReason,
+    /** Set for an invite door's refusal: the `deck_invite.open` reason (D531 `inviter_gone`). */
+    public readonly openReason?: DeckInviteOpenReason,
+    /** Set for a waitlist door's refusal: the `waitlist.registered` event to record. */
+    public readonly waitlistRefusal?: { entryId: string; reason: WaitlistRefusal },
+  ) {
     super(`Magic link ${reason}`);
     this.name = 'MagicLinkFailure';
   }
 }
 
-/** Why `consume` returned nothing, from the row it couldn't update (D23). */
+type WaitlistRefusal = 'expired' | 'removed' | 'inviter_gone';
+type DeckInviteOpenReason = Extract<DeckInviteDecisions['deck_invite.open']['reason'], string>;
+
+/**
+ * Why `consume` returned nothing, from the row it couldn't update (D23). D505: an expired link
+ * whose invite was re-sent after the link was made is `replaced`.
+ */
 export function classifyMagicLinkFailure(
-  row: Pick<MagicLinkRow, 'usedAt'> | null,
+  row: (Pick<MagicLinkRow, 'usedAt'> & { createdAt?: Date }) | null,
+  invitedAt?: Date | null,
 ): MagicLinkFailureReason {
   if (!row) return 'invalid';
-  return row.usedAt ? 'used' : 'expired';
+  if (row.usedAt) return 'used';
+  return invitedAt && row.createdAt && invitedAt > row.createdAt ? 'replaced' : 'expired';
 }
 
 export type AuthEnv = Pick<
@@ -71,6 +90,10 @@ export interface CallbackRepos {
   decks: DecksRepo;
   users: UsersRepo;
   usersService: UsersService;
+  /** 055: the transaction handle the deck-invite repo and address lock need (D505). */
+  tx: DbTx;
+  deckInvites: DeckInvitesRepo;
+  waitlist: ReturnType<typeof createWaitlistRepo>;
   /** 052: accept an invite link inside this transaction. */
   acceptInvite: (v: {
     by: { id: string };
@@ -94,6 +117,13 @@ export function createAuthService(deps: {
   usersService: Pick<UsersService, 'findExisting'>;
   waitlist: Pick<WaitlistService, 'join'>;
   /** 052: tells whether an invite token still waits (D472). */
+  deckInvites: Pick<DeckInvitesRepo, 'waitingFor'>;
+  /** D531: the inviter of a deck invite still resolves to owner of its deck. */
+  inviterStillOwner: (inviterId: string | null, deckId: string) => Promise<boolean>;
+  /** D531: a waitlist invite works only while its admin is still a platform admin. */
+  platformAdmins: Pick<PlatformAdmins, 'is'>;
+  /** D512: an unknown address with an unexpired invited entry may ask for a link. */
+  waitlistEntries: Pick<ReturnType<typeof createWaitlistRepo>, 'findInvitedUnexpired'>;
   invites: {
     findWaiting(token: string): Promise<{ id: string; language: Language } | null>;
     recordJoin(
@@ -103,13 +133,16 @@ export function createAuthService(deps: {
   };
   mode: RegistrationMode;
   logHash: LogHash;
-  decisions?: DecisionLogger<AuthDecisions>;
+  decisions?: DecisionLogger<AuthDecisions & DeckInviteDecisions>;
   log?: (message: string, err?: unknown) => void;
 }) {
   const { env, now, mailer, sessions, magicLinks, transaction, log = lineSink('auth') } = deps;
   const { logHash, mode } = deps;
   const decisions =
-    deps.decisions ?? decisionLogger<AuthDecisions>('auth', { levels: AUTH_DECISION_LEVELS });
+    deps.decisions ??
+    decisionLogger<AuthDecisions & DeckInviteDecisions>('auth', {
+      levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
+    });
   const sessionTtlMs = env.SESSION_TTL_DAYS * DAY_MS;
 
   async function openSessionWith(
@@ -134,20 +167,143 @@ export function createAuthService(deps: {
   const openSession = (userId: string, kind: SessionKind, userAgent: string | null) =>
     openSessionWith(sessions, userId, kind, userAgent);
 
-  /** The user a membership-bound invite signs in, or null when the invite no longer applies. */
+  /** D531: an invite is its inviter's delegated authority; gone once they can't invite. */
+  const inviterGone = async (r: CallbackRepos, inviterId: string | null, deck: DeckRow) =>
+    !(await inviterStillOwner(r, inviterId, deck));
+
+  const refuse = (reason: MagicLinkFailureReason, open: DeckInviteOpenReason): never => {
+    throw new MagicLinkFailure(reason, open);
+  };
+
+  /** D533: a membership-bound invite signs in the person it was made for and accepts it. */
   async function inviteUser(
     r: CallbackRepos,
-    membershipId: string | null,
-  ): Promise<CurrentUser | null> {
-    if (!membershipId) return null;
+    membershipId: string,
+  ): Promise<{ user: CurrentUser; membershipId: string }> {
     const membership = await r.memberships.findById(membershipId);
-    if (!membership || membership.deletedAt) return null;
+    if (!membership || membership.deletedAt) return refuse('invite_gone', 'cancelled');
     const deck = await r.decks.findById(membership.deckId);
-    if (!deck) return null;
+    if (!deck || deck.deletedAt) return refuse('invite_gone', 'deck_gone');
+    if (membership.expiresAt && membership.expiresAt <= now()) return refuse('expired', 'expired');
+    if (await inviterGone(r, membership.invitedBy, deck)) {
+      return refuse('invite_gone', 'inviter_gone');
+    }
     const user = await r.users.findById(membership.userId);
-    if (!user) return null;
+    if (!user) throw new MagicLinkFailure('invalid');
     await r.memberships.accept(membership.id, now());
-    return user;
+    return { user, membershipId };
+  }
+
+  /** D505 steps 2-5 for a link that still points at its invite; the address lock is already held. */
+  async function deckInviteUser(
+    r: CallbackRepos,
+    row: MagicLinkRow,
+    requestId: string,
+  ): Promise<{
+    user: CurrentUser;
+    created: boolean;
+    next: string;
+    inviteId: string;
+    converted: Awaited<ReturnType<DeckInvitesRepo['convertForAddress']>>;
+  }> {
+    const invite = await r.deckInvites.lockById(r.tx, row.deckInviteId!);
+    // A converted invite skipped as already_member (no membership id) still lands the member.
+    if (!invite || invite.cancelledAt || invite.membershipId) {
+      return refuse('invite_gone', 'cancelled');
+    }
+    const deck = await r.decks.findById(invite.deckId);
+    if (!deck || deck.deletedAt) return refuse('invite_gone', 'deck_gone');
+    if (invite.expiresAt <= now()) return refuse('expired', 'expired');
+    if (await inviterGone(r, invite.invitedBy, deck)) return refuse('invite_gone', 'inviter_gone');
+
+    let created = false;
+    let user = await r.usersService.findExisting(row.email);
+    if (!user) {
+      if (invite.convertedAt) return refuse('invite_gone', 'cancelled');
+      try {
+        ({ user } = await r.usersService.register(row.email, 'deck_invite', {
+          requestId,
+          actorId: invite.invitedBy ?? undefined,
+        }));
+        created = true;
+      } catch (err) {
+        if (err instanceof RegistrationClosed) throw new MagicLinkFailure('closed');
+        throw err;
+      }
+    }
+    const converted = invite.convertedAt
+      ? []
+      : await r.deckInvites.convertForAddress(r.tx, {
+          email: row.email,
+          userId: user.id,
+          now: now(),
+        });
+    const membershipId =
+      converted.find((c) => c.inviteId === invite.id)?.membershipId ??
+      (await r.memberships.findActive(deck.id, user.id))?.id;
+    if (!membershipId) {
+      if (invite.convertedAt) return refuse('invite_gone', 'cancelled');
+      throw new MagicLinkFailure('invalid');
+    }
+    await r.memberships.accept(membershipId, now());
+    return { user, created, next: `/d/${deck.slug}`, inviteId: invite.id, converted };
+  }
+
+  /** D510: a waitlist invite link registers (or signs in) its address and takes the ride-along. */
+  async function waitlistUser(
+    r: CallbackRepos,
+    row: MagicLinkRow,
+    requestId: string,
+  ): Promise<{ user: CurrentUser; created: boolean; next: string; entryId: string }> {
+    const entryId = row.waitlistEntryId!;
+    const refuseEntry = (reason: MagicLinkFailureReason, why: WaitlistRefusal): never => {
+      throw new MagicLinkFailure(reason, undefined, { entryId, reason: why });
+    };
+    const entry = await r.waitlist.lockById(entryId);
+    if (!entry || entry.status !== 'invited') return refuseEntry('invite_gone', 'removed');
+    if (entry.inviteExpiresAt && entry.inviteExpiresAt <= now()) {
+      return refuseEntry('expired', 'expired');
+    }
+    const admin = entry.invitedBy ? await r.users.findById(entry.invitedBy) : null;
+    if (!admin || !deps.platformAdmins.is(admin)) return refuseEntry('invite_gone', 'inviter_gone');
+
+    let user = await r.usersService.findExisting(row.email);
+    let created = false;
+    if (!user) {
+      try {
+        ({ user, created } = await r.usersService.register(row.email, 'waitlist_invite', {
+          requestId,
+          actorId: admin.id,
+        }));
+      } catch (err) {
+        if (err instanceof RegistrationClosed) throw new MagicLinkFailure('closed');
+        throw err;
+      }
+    }
+    let invite = entry.deckInviteId ? await r.deckInvites.findById(entry.deckInviteId) : null;
+    if (invite && !invite.cancelledAt && !invite.convertedAt) {
+      await r.deckInvites.convertForAddress(r.tx, {
+        email: row.email,
+        userId: user.id,
+        now: now(),
+      });
+      invite = await r.deckInvites.findById(invite.id);
+    }
+    const membership = invite?.membershipId
+      ? await r.memberships.findById(invite.membershipId)
+      : null;
+    const deck =
+      membership && !membership.deletedAt ? await r.decks.findById(membership.deckId) : null;
+    await r.usersService.ensurePersonalDeck(user);
+    let slug = 'me';
+    if (membership && deck && !deck.deletedAt) {
+      await r.memberships.accept(membership.id, now());
+      slug = deck.slug;
+    }
+    const markedId = created
+      ? null
+      : await r.waitlist.markRegistered(r.tx, { email: row.email, now: now() });
+    return { user, created, next: `/d/${slug}`, entryId: markedId ?? '' };
   }
 
   /**
@@ -172,8 +328,36 @@ export function createAuthService(deps: {
   ): Promise<{ user: CurrentUser; created: boolean }> {
     const existing = await r.usersService.findExisting(email);
     if (existing) return { user: existing, created: false };
+    // D512: an unknown address with a live invite (deck invite or waitlist entry, newest first)
+    // registers as its invitee; nothing is accepted. A ride-along counts as its entry.
+    await lockAddress(r.tx, email);
+    const entry = await r.waitlist.findInvitedUnexpired(email, now());
+    const adminOk = !!entry && deps.platformAdmins.is({ email: entry.inviterEmail ?? '' });
+    const candidates: { at: Date; via: 'deck_invite' | 'waitlist_invite'; by: string | null }[] =
+      [];
+    if (entry && adminOk) {
+      candidates.push({
+        at: entry.invitedAt ?? entry.createdAt,
+        via: 'waitlist_invite',
+        by: entry.invitedBy,
+      });
+    }
+    for (const inv of await r.deckInvites.waitingFor(email, now())) {
+      if (entry && inv.id === entry.deckInviteId) continue;
+      const deck = await r.decks.findById(inv.deckId);
+      if (deck && !(await inviterGone(r, inv.invitedBy, deck))) {
+        candidates.push({ at: inv.invitedAt, via: 'deck_invite', by: inv.invitedBy });
+      }
+    }
+    candidates.sort((a, b) => b.at.getTime() - a.at.getTime());
+    const pick = candidates[0];
     try {
-      return await r.usersService.register(email, 'open_sign_in', { requestId });
+      return pick
+        ? await r.usersService.register(email, pick.via, {
+            requestId,
+            actorId: pick.by ?? undefined,
+          })
+        : await r.usersService.register(email, 'open_sign_in', { requestId });
     } catch (err) {
       if (err instanceof RegistrationClosed) throw new MagicLinkFailure(closedReason);
       throw err;
@@ -192,6 +376,8 @@ export function createAuthService(deps: {
     join: InviteAcceptResult;
   }> {
     let registered: { user: CurrentUser; created: boolean } | undefined;
+    // D505: the address lock comes before the link row is locked, like the deck-invite door.
+    await lockAddress(r.tx, row.email);
     const res = await r.acceptInvite({
       by: { id: row.inviteLinkId! },
       now: now(),
@@ -200,7 +386,7 @@ export function createAuthService(deps: {
           (await r.usersService
             .findExisting(row.email)
             .then((u) => u && { user: u, created: false })) ||
-          (await r.usersService.register(row.email, 'deck_invite', {
+          (await r.usersService.register(row.email, 'link_invite', {
             requestId,
             actorId: link.createdBy ?? undefined,
           }));
@@ -230,19 +416,67 @@ export function createAuthService(deps: {
   }): Promise<{ token: string; next: string | null; user: CurrentUser; created: boolean }> {
     const tokenHash = hashToken(input.token);
     let join: InviteAcceptResult | undefined;
+    let opened: { inviteId?: string; membershipId?: string; registered: boolean } | undefined;
+    let converted: Awaited<ReturnType<DeckInvitesRepo['convertForAddress']>> = [];
+    let waitlistMarked: string | undefined;
     const out = await transaction(async (r) => {
       join = undefined;
+      opened = undefined;
+      converted = [];
+      waitlistMarked = undefined;
+      // D505: the address lock comes before the link is touched, so a concurrent conversion
+      // (which re-points unused links) never waits on a row we hold while we wait on the lock.
+      const peek = await r.magicLinks.findByTokenHash(tokenHash);
+      if (peek?.deckInviteId || peek?.waitlistEntryId) await lockAddress(r.tx, peek.email);
       const row = await r.magicLinks.consume(tokenHash, now());
       if (!row) {
+        let invitedAt: Date | null | undefined;
+        if (peek?.purpose === 'invite') {
+          const target = peek.membershipId
+            ? await r.memberships.findById(peek.membershipId)
+            : await r.deckInvites.findById(peek.deckInviteId!);
+          // Cancelling expires the links, so a gone invite is told apart here, not as expired.
+          const gone = target && ('deletedAt' in target ? target.deletedAt : target.cancelledAt);
+          if (!peek.usedAt && gone) throw new MagicLinkFailure('invite_gone', 'cancelled');
+          invitedAt = target?.invitedAt;
+        }
+        if (peek?.waitlistEntryId && !peek.usedAt) {
+          const resent = await r.magicLinks.hasNewerForWaitlistEntry(
+            peek.waitlistEntryId,
+            peek.createdAt,
+          );
+          if (resent) invitedAt = now();
+        }
+        const reason = classifyMagicLinkFailure(peek, invitedAt);
         throw new MagicLinkFailure(
-          classifyMagicLinkFailure(await r.magicLinks.findByTokenHash(tokenHash)),
+          reason,
+          peek?.purpose === 'invite' && (reason === 'expired' || reason === 'replaced')
+            ? reason
+            : undefined,
         );
       }
 
       let next = row.next;
       let resolved: { user: CurrentUser | null; created: boolean };
-      if (row.purpose === 'invite') {
-        resolved = { user: await inviteUser(r, row.membershipId), created: false };
+      if (row.purpose === 'invite' && row.membershipId) {
+        const res = await inviteUser(r, row.membershipId);
+        resolved = { user: res.user, created: false };
+        opened = { membershipId: res.membershipId, registered: false };
+      } else if (row.purpose === 'invite' && row.deckInviteId) {
+        const res = await deckInviteUser(r, row, input.requestId);
+        resolved = res;
+        next = res.next;
+        converted = res.converted;
+        opened = { inviteId: res.inviteId, registered: res.created };
+      } else if (row.purpose === 'invite') {
+        resolved = { user: null, created: false };
+      } else if (row.waitlistEntryId && !row.requestedIp) {
+        // shortcut: a null requested_ip marks the admin-mailed link (self-requested ones carry the IP); add a column if another mailer appears
+        // A link the admin mailed (no request ip); one the person asked for signs in only (D512).
+        const res = await waitlistUser(r, row, input.requestId);
+        resolved = res;
+        next = res.next;
+        if (res.entryId) waitlistMarked = res.entryId;
       } else if (row.inviteLinkId) {
         const res = await inviteLinkUser(r, row, input.requestId);
         resolved = res;
@@ -260,6 +494,33 @@ export function createAuthService(deps: {
       const { token } = await openSessionWith(r.sessions, user.id, 'cookie', input.userAgent);
       return { token, next, user, created };
     });
+    if (opened) {
+      decisions.record('deck_invite.open', {
+        outcome: 'accepted',
+        userId: out.user.id,
+        requestId: input.requestId,
+        ...opened,
+      });
+      for (const c of converted) {
+        decisions.record('deck_invite.convert', {
+          outcome: c.outcome,
+          reason: c.reason,
+          inviteId: c.inviteId,
+          membershipId: c.membershipId ?? undefined,
+          userId: out.user.id,
+          requestId: input.requestId,
+        });
+      }
+    }
+    if (waitlistMarked) {
+      decisions.record('waitlist.registered', {
+        outcome: 'registered',
+        entryId: waitlistMarked,
+        userId: out.user.id,
+        via: 'waitlist_invite',
+        requestId: input.requestId,
+      });
+    }
     if (join) {
       deps.invites.recordJoin(join, {
         userId: out.user.id,
@@ -356,11 +617,28 @@ export function createAuthService(deps: {
       }
 
       const existing = await deps.usersService.findExisting(email);
+      let deckInviteWaiting = false;
+      let entryWaiting: { id: string; deckInviteId: string | null } | undefined;
+      if (!existing) {
+        const entry = await deps.waitlistEntries.findInvitedUnexpired(email, now());
+        if (entry && deps.platformAdmins.is({ email: entry.inviterEmail ?? '' })) {
+          entryWaiting = entry;
+        }
+        for (const inv of await deps.deckInvites.waitingFor(email, now())) {
+          if (
+            inv.id !== entryWaiting?.deckInviteId &&
+            (await deps.inviterStillOwner(inv.invitedBy, inv.deckId))
+          ) {
+            deckInviteWaiting = true;
+            break;
+          }
+        }
+      }
       // D496: the mail follows the invite deck's language, for existing accounts too.
       const found = input.invite ? await deps.invites.findWaiting(input.invite) : null;
       // D472: an existing account lands on the join page; an unknown one carries the waiting link.
       const waiting = existing ? null : found;
-      if (!existing && !waiting && mode === 'waitlist') {
+      if (!existing && !waiting && !deckInviteWaiting && !entryWaiting && mode === 'waitlist') {
         // The magic-link limits above already bound this path (D222).
         await deps.waitlist.join({
           email,
@@ -386,6 +664,7 @@ export function createAuthService(deps: {
           existing && input.invite ? `/join?t=${encodeURIComponent(input.invite)}` : input.next,
         ),
         inviteLinkId: waiting?.id,
+        waitlistEntryId: waiting ? undefined : entryWaiting?.id,
       });
 
       const link = `${env.API_URL}/auth/callback?token=${encodeURIComponent(token)}`;
@@ -402,6 +681,8 @@ export function createAuthService(deps: {
         outcome: 'sent',
         userId: existing?.id,
         ...(waiting && { via: 'invite_link', linkId: waiting.id }),
+        ...(!waiting && entryWaiting && { via: 'waitlist_invite' }),
+        ...(!waiting && !entryWaiting && deckInviteWaiting && { via: 'deck_invite' }),
         ...subject,
       });
     },
@@ -434,6 +715,20 @@ export function createAuthService(deps: {
       } catch (err) {
         if (err instanceof MagicLinkFailure) {
           decisions.record('auth.callback', { outcome: 'failed', reason: err.reason, ...subject });
+          if (err.waitlistRefusal) {
+            decisions.record('waitlist.registered', {
+              outcome: 'refused',
+              ...err.waitlistRefusal,
+              ...subject,
+            });
+          }
+          if (err.openReason) {
+            decisions.record('deck_invite.open', {
+              outcome: 'refused',
+              reason: err.openReason,
+              ...subject,
+            });
+          }
         }
         throw err;
       }

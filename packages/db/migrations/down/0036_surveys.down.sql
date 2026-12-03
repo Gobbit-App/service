@@ -1,11 +1,11 @@
--- Back to 0032: surveys, their responses and the deck flag are dropped.
+-- Back to 0035: surveys, their responses and the deck flag are dropped.
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM "items" WHERE "type"::text = 'survey') THEN
-    RAISE EXCEPTION 'items still has survey cards; delete them before rolling back 0033_surveys';
+    RAISE EXCEPTION 'items still has survey cards; delete them before rolling back 0036_surveys';
   END IF;
   IF EXISTS (SELECT 1 FROM "ingest_jobs" WHERE "auto_publish" = 'held_survey') THEN
-    RAISE EXCEPTION 'ingest_jobs still has held_survey rows; clear them before rolling back 0033_surveys';
+    RAISE EXCEPTION 'ingest_jobs still has held_survey rows; clear them before rolling back 0036_surveys';
   END IF;
 END $$;
 DROP TABLE IF EXISTS "survey_responses";

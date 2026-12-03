@@ -23,6 +23,8 @@ const member = (name: string, overrides: Partial<Member> = {}): Member => ({
   invitedBy: null,
   acceptedAt: STAMP,
   implicit: false,
+  inviteId: null,
+  expired: false,
   ...overrides,
 });
 
@@ -39,6 +41,7 @@ function setup(deck: Partial<Deck> = {}, online = true) {
     if (request === 'GET /decks/{id}/invite-links') return { links: [] };
     if (request === 'PATCH /decks/{id}/members/{userId}') return member('Rita', { role: 'editor' });
     if (request === 'DELETE /decks/{id}/members/{userId}') return undefined;
+    if (request === 'DELETE /decks/{id}/invites/{inviteId}') return undefined;
     throw new Error(`unexpected ${request}`);
   });
   return renderWithClient(<MembersSection deck={makeDeck(deck)} meId="user-me" online={online} />);
@@ -143,6 +146,83 @@ describe('MembersSection (D184, D185)', () => {
     expect(within(await row('Rita')).getByText('Reader')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Remove/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Send invite' })).toBeDisabled();
+  });
+});
+
+describe('MembersSection address invites (055)', () => {
+  const invite = (id: string, overrides: Partial<Member> = {}) =>
+    member('Member', {
+      userId: null,
+      inviteId: id,
+      email: null,
+      username: null,
+      initials: '',
+      acceptedAt: null,
+      ...overrides,
+    });
+  const inviteRow = async () =>
+    (await screen.findAllByText('Member', { selector: 'strong' }))[0].closest('li') as HTMLElement;
+  const withInvites = (...rows: Member[]) => {
+    members.push(...rows);
+    setup();
+    return () => members.splice(members.length - rows.length, rows.length);
+  };
+
+  beforeEach(() => {
+    respond.mockReset();
+    requests.mockClear();
+  });
+
+  it('an expired pending row shows Expired in the meta line', async () => {
+    const done = withInvites(invite('inv-1', { expired: true }));
+    const li = await inviteRow();
+    expect(li.querySelector('.admin-member__who .muted')?.textContent).toContain('Expired');
+    done();
+  });
+
+  it('cancelling an address invite confirms, then DELETEs the invite', async () => {
+    const done = withInvites(invite('inv-2', { email: 'new@example.test' }));
+    const li = await inviteRow();
+    fireEvent.click(within(li).getByRole('button', { name: /Cancel invite/ }));
+    expect(requests.mock.calls.some(([r]) => r.startsWith('DELETE'))).toBe(false);
+    fireEvent.click(within(li).getByRole('button', { name: 'Cancel the invite' }));
+    await waitFor(() =>
+      expect(requests).toHaveBeenCalledWith('DELETE /decks/{id}/invites/{inviteId}', {
+        params: { path: { id: makeDeck().id, inviteId: 'inv-2' } },
+      }),
+    );
+    done();
+  });
+
+  it('a pending membership still uses the member DELETE', async () => {
+    withInvites();
+    const pat = await row('Pat');
+    fireEvent.click(within(pat).getByRole('button', { name: 'Cancel invite Pat' }));
+    fireEvent.click(within(pat).getByRole('button', { name: 'Cancel the invite' }));
+    await waitFor(() =>
+      expect(requests.mock.calls.some(([r]) => r === 'DELETE /decks/{id}/members/{userId}')).toBe(
+        true,
+      ),
+    );
+    expect(requests.mock.calls.some(([r]) => r === 'DELETE /decks/{id}/invites/{inviteId}')).toBe(
+      false,
+    );
+  });
+
+  it('keys rows by userId ?? inviteId: several address invites render without key warnings', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const done = withInvites(invite('inv-a'), invite('inv-b'));
+    await inviteRow();
+    expect(spy.mock.calls.some(([m]) => String(m).includes('same key'))).toBe(false);
+    spy.mockRestore();
+    done();
+  });
+
+  it('shows no address unless email is set', async () => {
+    const done = withInvites(invite('inv-c'));
+    const li = await inviteRow();
+    expect(li.textContent).not.toContain('@');
+    done();
   });
 });
 

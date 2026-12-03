@@ -34,6 +34,16 @@ export function createDecksRepo(db: DbExecutor) {
   return {
     listByOwner,
 
+    /** Admin deck picker (055); shortcut: capped at 200, add a search when communal decks outgrow it. */
+    async listLiveCommunal(): Promise<{ id: string; name: string; slug: string }[]> {
+      return db
+        .select({ id: decks.id, name: decks.name, slug: decks.slug })
+        .from(decks)
+        .where(and(eq(decks.kind, 'communal'), isNull(decks.deletedAt)))
+        .orderBy(decks.name, decks.id)
+        .limit(200);
+    },
+
     /** D33: decks the user's account owns (implicit owner) ∪ decks with an accepted membership. */
     async listForUser(
       userId: string,

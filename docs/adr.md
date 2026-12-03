@@ -254,6 +254,8 @@ Full text of every ADR; the one-line index is in [architecture.md](architecture.
 
 ## ADR-027: An invite creates the user (D25, D37)
 
+> Superseded by ADR-088 for addresses with no account: a mail invite now writes a `deck_invites` row and the account is made when the mail is opened.
+
 **Decision**: `POST /decks/:id/invites` creates the user (`register(email, 'deck_invite')` since ADR-061; originally `findOrCreateByEmail()`), so a pending membership always has a non-null `user_id`.
 
 **Rationale**: One code path creates users (Phase 9 can gate registration there); memberships stay simple FKs; the invite link only has to accept.
@@ -787,6 +789,30 @@ Revises D167/D168 (015's locked-host rules).
 - **Narrowed answers**: unknown slug, private deck, a missing or non-public card and the rate limiter stay in uniform English, because a localized 404 would reveal that a private address exists and its language (D174). A Hebrew not-found or bad-request appears only after the deck is known public (unknown category, bad cursor).
 
 **Rationale**: The language belongs to the deck, and a defaulted column with CHECKs is the smallest durable form. The existing PATCH and purge path need no new route. Localizing only answers that already depend on a known public deck keeps the existence of private decks unobservable. Details: `specs/054-hebrew-chrome/research.md`.
+
+## ADR-088: One registration flow: invites to unregistered addresses are rows, not accounts (D503, D504, D512, D531, D533)
+
+**Decision**: A mail invite to an address with no account creates no user. It writes a `deck_invites` row, and registration happens when the invite is opened.
+
+- **Table** (D503): `deck_invites` (deck, address, role, inviter, typed-address flag, expiry, `membership_id`, `converted_at`, `cancelled_at`). Invites to existing accounts stay pending `memberships` rows.
+- **Conversion** (D504): `users.service.register()` turns the address's open invites on live decks into pending memberships in its own transaction, so every door (invite mail, link invite, waitlist invite, sign-in link, open sign-in) behaves alike. Every registering door takes the address lock first.
+- **Sign-in link** (D512): an unknown address with a waiting invite gets a sign-in link in any registration mode; the newest invite is the door and nothing is accepted.
+- **Inviter authority** (D531): an invite works only while its inviter is a live user who is still an owner (`inviterStillOwner`); a waitlist invite needs its admin to still be a platform admin. Otherwise the open is refused (`inviter_gone`).
+- **Links** (D533): conversion re-points the invite's unused links to the new membership (`magic_links.membership_id`), so the membership door decides afterwards.
+- **Reason**: `link_invite` is a new `registration_reason`, recorded from now on with no backfill (D513).
+
+**Rationale**: A pending row grants nothing, so only the not-yet-a-person case needed a new home. Converting inside `register()` puts the rule in the one place every account is created. Details: `specs/055-one-registration-flow/research.md`, `docs/design/auth.md`.
+
+## ADR-089: A waitlist invite registers on opening; its deck rides as a deck invite (D510, D511, D515, D532)
+
+**Decision**: A waitlist invite creates no account. It mails a sign-in link, and `register()` runs when the link is opened.
+
+- **Entry** (D510): `invite_expires_at`, `deck_invite_id`, `invite_mailed_at`, `registered_at`. The callback takes the address lock, refuses an expired entry or one whose admin is no longer a platform admin (D531), registers, accepts the entry's own ride-along and lands on its deck, else the personal deck.
+- **Registered** (D511): a timestamp on the invited entry set by `register()` through any door, not a new status (a pgEnum change would touch every CHECK and tab).
+- **Picker** (D515): `GET /admin/decks` lists communal decks for the invite form.
+- **Ride-along** (D532): reader or editor only (409 `invite-role` otherwise), only to an address with no account and never to a platform admin's; otherwise the invite goes plain with `deckSkipped`. Owners see it as the admin's pending invite, never the address, and their re-invite takes it over.
+
+**Rationale**: one mechanism for the deck whichever door brings the person in, and least privilege for a role granted without an owner's say. Details: `specs/055-one-registration-flow/research.md`, `docs/design/waitlist.md`.
 
 ## ADR-090: Survey cards: one response row per member, edit locks, one reveal rule, visitors by deck and card flag (D519–D525, D529)
 

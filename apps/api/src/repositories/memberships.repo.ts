@@ -33,6 +33,23 @@ export function createMembershipsRepo(db: DbExecutor) {
       return row ?? null;
     },
 
+    /** True when the address has a live membership (pending or accepted) on the deck. */
+    async hasLive(deckId: string, email: string): Promise<boolean> {
+      const [row] = await db
+        .select({ id: memberships.id })
+        .from(memberships)
+        .innerJoin(users, eq(users.id, memberships.userId))
+        .where(
+          and(
+            eq(memberships.deckId, deckId),
+            eq(users.email, email),
+            isNull(memberships.deletedAt),
+          ),
+        )
+        .limit(1);
+      return !!row;
+    },
+
     /** True only for the first dismissal of an accepted, live membership; later calls change nothing. */
     async dismissWelcome(id: string, now: Date): Promise<boolean> {
       const rows = await db
@@ -77,6 +94,7 @@ export function createMembershipsRepo(db: DbExecutor) {
       role: MemberRole;
       invitedBy: string | null;
       invitedByEmail?: boolean;
+      expiresAt?: Date;
       now: Date;
     }): Promise<MembershipRow> {
       const [row] = await db
@@ -88,6 +106,7 @@ export function createMembershipsRepo(db: DbExecutor) {
           invitedBy: v.invitedBy,
           invitedByEmail: v.invitedByEmail ?? false,
           invitedAt: v.now,
+          expiresAt: v.expiresAt ?? null,
         })
         .returning();
       return row;
@@ -96,7 +115,13 @@ export function createMembershipsRepo(db: DbExecutor) {
     /** D37 resend to a pending member: the new invite's role, inviter and time replace the old. */
     async reinvite(
       id: string,
-      v: { role: MemberRole; invitedBy: string; invitedByEmail: boolean; now: Date },
+      v: {
+        role: MemberRole;
+        invitedBy: string;
+        invitedByEmail: boolean;
+        expiresAt?: Date;
+        now: Date;
+      },
     ): Promise<MembershipRow> {
       const [row] = await db
         .update(memberships)
@@ -105,6 +130,7 @@ export function createMembershipsRepo(db: DbExecutor) {
           invitedBy: v.invitedBy,
           invitedByEmail: v.invitedByEmail,
           invitedAt: v.now,
+          ...(v.expiresAt ? { expiresAt: v.expiresAt } : {}),
         })
         .where(and(eq(memberships.id, id), isNull(memberships.acceptedAt)))
         .returning();

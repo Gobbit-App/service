@@ -2,7 +2,8 @@ import { MEMBER_NAME } from '@gobbit/shared';
 import type { InviteLink, InvitePreview } from '@gobbit/shared';
 import type { Language } from '@gobbit/shared/i18n';
 import type { DbTx, DeckInviteLinkRow, DeckRow } from '@gobbit/db';
-import { resolveRole, authorize, type MembershipLookup } from '../access/authorize';
+import { authorize, type MembershipLookup } from '../access/authorize';
+import { inviterStillOwner } from '../access/inviter';
 import { conflict, HttpError, notFound } from '../errors/http-errors';
 import type { Env } from '../env';
 import type { DecisionLogger } from '../lib/decision-event';
@@ -55,13 +56,7 @@ export function createInviteLinksService(deps: {
   async function stillValid(link: DeckInviteLinkRow): Promise<DeckRow | null> {
     const deck = await decks.findById(link.deckId);
     if (!deck || deck.deletedAt || deck.kind === 'personal' || !link.createdBy) return null;
-    const creator = await users.findById(link.createdBy);
-    if (!creator) return null;
-    const m =
-      deck.ownerAccountId === creator.accountId
-        ? null
-        : await memberships.findActive(deck.id, creator.id);
-    return resolveRole(creator, deck, m) === 'owner' ? deck : null;
+    return (await inviterStillOwner({ users, memberships }, link.createdBy, deck)) ? deck : null;
   }
 
   async function toDtos(

@@ -7,6 +7,8 @@ import { createItemsRepo } from '../repositories/items.repo';
 import { createFavoritesRepo } from '../repositories/favorites.repo';
 import { createUsersRepo } from '../repositories/users.repo';
 import { createMembershipsRepo } from '../repositories/memberships.repo';
+import { inviterStillOwner } from '../access/inviter';
+import { createDeckInvitesRepo } from '../repositories/deck-invites.repo';
 import { createSessionsRepo } from '../repositories/sessions.repo';
 import { createMagicLinksRepo } from '../repositories/magic-links.repo';
 import { createRateLimitsRepo } from '../repositories/rate-limits.repo';
@@ -37,6 +39,7 @@ import { PUSH_SUBSCRIPTION_DECISION_LEVELS, type PushSubscriptionDecisions } fro
 import { logger as rootLogger, type Logger } from '../lib/logger';
 import { WAITLIST_DECISION_LEVELS, type WaitlistDecisions } from './waitlist.events';
 import { AUTH_DECISION_LEVELS, type AuthDecisions } from './auth.events';
+import { DECK_INVITE_DECISION_LEVELS, type DeckInviteDecisions } from './deck-invites.events';
 import {
   ANALYTICS_CONSENT_DECISION_LEVELS,
   type AnalyticsConsentDecisions,
@@ -117,9 +120,14 @@ export function buildCallbackRepos(tx: DbTx, registration: RegistrationDeps): Ca
     memberships: createMembershipsRepo(tx),
     decks,
     users,
+    tx,
+    deckInvites: createDeckInvitesRepo(tx),
+    waitlist: createWaitlistRepo(tx),
     usersService: createUsersService({
       users,
       decks,
+      deckInvites: createDeckInvitesRepo(tx),
+      waitlist: createWaitlistRepo(tx),
       ...registration,
     }),
     acceptInvite: (v) => createInviteLinksRepo(tx).accept(tx, v),
@@ -167,14 +175,16 @@ export function buildServices({
   const registration: RegistrationDeps = {
     mode: env.REGISTRATION_MODE,
     logHash,
-    decisions: decisionLogger<AuthDecisions>('users', {
+    decisions: decisionLogger<AuthDecisions & DeckInviteDecisions>('users', {
       parent: logger,
-      levels: AUTH_DECISION_LEVELS,
+      levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
     }),
   };
   const usersService = createUsersService({
     users,
     decks,
+    deckInvites: createDeckInvitesRepo(db),
+    waitlist: createWaitlistRepo(db),
     ...registration,
   });
   const rateLimits = createRateLimitService({ repo: createRateLimitsRepo(db), now });
@@ -331,6 +341,7 @@ export function buildServices({
     now,
     purgeDeck,
   });
+  const adminServices = buildAdminServices({ db, env, mailer, now, logger });
 
   return {
     users: usersService,
@@ -390,7 +401,7 @@ export function buildServices({
         levels: PUSH_SUBSCRIPTION_DECISION_LEVELS,
       }),
     }),
-    ...buildAdminServices({ db, env, mailer, now, logger, registration }),
+    ...adminServices,
     auth: createAuthService({
       env,
       now,
@@ -401,12 +412,19 @@ export function buildServices({
       rateLimits,
       usersService,
       waitlist,
+      deckInvites: createDeckInvitesRepo(db),
+      platformAdmins: adminServices.platformAdmins,
+      waitlistEntries: createWaitlistRepo(db),
+      inviterStillOwner: async (inviterId, deckId) => {
+        const deck = await decks.findById(deckId);
+        return !!deck && inviterStillOwner({ users, memberships }, inviterId, deck);
+      },
       invites: inviteLinks,
       mode: env.REGISTRATION_MODE,
       logHash,
-      decisions: decisionLogger<AuthDecisions>('auth', {
+      decisions: decisionLogger<AuthDecisions & DeckInviteDecisions>('auth', {
         parent: logger,
-        levels: AUTH_DECISION_LEVELS,
+        levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
       }),
     }),
     members: createMembershipsService({
@@ -417,7 +435,13 @@ export function buildServices({
       memberships,
       magicLinks,
       users,
-      usersService,
+      deckInvites: createDeckInvitesRepo(db),
+      waitlist: createWaitlistRepo(db),
+      transaction: (fn) => db.transaction(fn),
+      inviteDecisions: decisionLogger<DeckInviteDecisions>('deck-invite', {
+        parent: logger,
+        levels: DECK_INVITE_DECISION_LEVELS,
+      }),
       summaries: memberSummaries,
       logHash,
       decisions: createProfileDecisions(logger),

@@ -538,3 +538,87 @@ describe('invite links, revoke and stopping (052)', () => {
     expect((await ctx.app.request(url, { method: 'DELETE', headers: ctx.as() })).status).toBe(204);
   });
 });
+
+/** 055 FR-006, FR-008: the link door registers as `link_invite`. */
+describe('invite links, registration door (055)', () => {
+  const APP_URL = 'http://app.test';
+  const ctx = setupApiTest({ env: { APP_URL, CLIENT_IP_HEADER: 'x-test-ip' } });
+  let ip = 0;
+  let seq = 0;
+  const newEmail = () => `lk-${++seq}-${Date.now()}@example.test`;
+  const q = async (sql: string, args: unknown[] = []) => (await ctx.t.pool.query(sql, args)).rows;
+  const tokenOf = (i = ctx.mailer.sent.length - 1) =>
+    /[?&]token=([A-Za-z0-9_-]+)/.exec(ctx.mailer.sent[i].text)![1];
+  const click = (token: string) =>
+    ctx.app.request('/auth/callback?token=' + encodeURIComponent(token), {
+      headers: { 'x-test-ip': '10.7.0.' + ++ip },
+    });
+
+  beforeAll(async () => {
+    await ctx.sessionFor(ctx.world.owner);
+  });
+
+  async function makeLink() {
+    const deck = await createDeck(ctx.t.db, ctx.world.owner);
+    const res = await ctx.app.request(`/decks/${deck.id}/invite-links`, {
+      method: 'POST',
+      headers: ctx.as(),
+      body: JSON.stringify({ name: 'Cousins', role: 'reader' }),
+    });
+    return { deck, t: new URL((await json(res)).url).searchParams.get('t')! };
+  }
+  const mailVia = async (email: string, invite: string) => {
+    const res = await ctx.app.request('/auth/magic-link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-test-ip': '10.8.0.' + ++ip },
+      body: JSON.stringify({ email, invite }),
+    });
+    expect(res.status).toBe(200);
+    return tokenOf();
+  };
+  const inviteByMail = async (deckId: string, email: string) => {
+    const res = await ctx.app.request(`/decks/${deckId}/invites`, {
+      method: 'POST',
+      headers: ctx.as(),
+      body: JSON.stringify({ email, role: 'editor' }),
+    });
+    expect([200, 201]).toContain(res.status);
+    return tokenOf();
+  };
+  const memberships = (email: string) =>
+    q(
+      'SELECT m.deck_id, (m.accepted_at IS NOT NULL) AS accepted FROM memberships m JOIN users u ON u.id = m.user_id WHERE u.email = $1',
+      [email],
+    );
+
+  it('an unknown address registers link_invite by the link creator; other deck invites stay pending (FR-006, FR-008)', async () => {
+    const { deck, t } = await makeLink();
+    const other = await createDeck(ctx.t.db, ctx.world.owner);
+    const email = newEmail();
+    await inviteByMail(other.id, email);
+    const token = await mailVia(email, t);
+
+    expect((await click(token)).status).toBe(303);
+    const [user] = await q('SELECT * FROM users WHERE email = $1', [email]);
+    expect(user).toMatchObject({
+      registered_via: 'link_invite',
+      registered_by: ctx.world.owner.id,
+    });
+    const rows = await memberships(email);
+    expect(rows.find((m) => m.deck_id === deck.id)?.accepted).toBe(true);
+    expect(rows.find((m) => m.deck_id === other.id)?.accepted).toBe(false);
+  });
+
+  it('a link and a deck-invite mail opened together give one user and no deadlock', async () => {
+    const { t } = await makeLink();
+    const other = await createDeck(ctx.t.db, ctx.world.owner);
+    const email = newEmail();
+    const linkToken = await mailVia(email, t);
+    const inviteToken = await inviteByMail(other.id, email);
+
+    const res = await Promise.all([click(linkToken), click(inviteToken)]);
+    expect(res.map((r) => r.status)).toEqual([303, 303]);
+    expect(await q('SELECT id FROM users WHERE email = $1', [email])).toHaveLength(1);
+    expect((await memberships(email)).length).toBeGreaterThanOrEqual(1);
+  });
+});
