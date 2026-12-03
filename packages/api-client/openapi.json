@@ -8239,7 +8239,16 @@
                         "type": "object",
                         "properties": {
                           "userId": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "inviteId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "email": {
                             "type": [
@@ -8308,10 +8317,14 @@
                           },
                           "implicit": {
                             "type": "boolean"
+                          },
+                          "expired": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
                           "userId",
+                          "inviteId",
                           "email",
                           "displayName",
                           "username",
@@ -8321,7 +8334,8 @@
                           "invitedAt",
                           "invitedBy",
                           "acceptedAt",
-                          "implicit"
+                          "implicit",
+                          "expired"
                         ]
                       }
                     }
@@ -9078,7 +9092,16 @@
                   "type": "object",
                   "properties": {
                     "userId": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "inviteId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "email": {
                       "type": [
@@ -9147,10 +9170,14 @@
                     },
                     "implicit": {
                       "type": "boolean"
+                    },
+                    "expired": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "userId",
+                    "inviteId",
                     "email",
                     "displayName",
                     "username",
@@ -9160,7 +9187,8 @@
                     "invitedAt",
                     "invitedBy",
                     "acceptedAt",
-                    "implicit"
+                    "implicit",
+                    "expired"
                   ]
                 }
               }
@@ -9715,17 +9743,20 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "membership": {
+                    "member": {
                       "type": "object",
                       "properties": {
-                        "id": {
-                          "type": "string"
-                        },
-                        "deckId": {
-                          "type": "string"
-                        },
                         "userId": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "inviteId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "email": {
                           "type": [
@@ -9735,6 +9766,35 @@
                         },
                         "displayName": {
                           "type": "string"
+                        },
+                        "username": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "initials": {
+                          "type": "string"
+                        },
+                        "photo": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "publicId": {
+                              "type": "string"
+                            },
+                            "width": {
+                              "type": "integer"
+                            },
+                            "height": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "publicId"
+                          ]
                         },
                         "role": {
                           "type": "string",
@@ -9746,29 +9806,49 @@
                           ]
                         },
                         "invitedAt": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "invitedBy": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "acceptedAt": {
                           "type": [
                             "string",
                             "null"
                           ]
+                        },
+                        "implicit": {
+                          "type": "boolean"
+                        },
+                        "expired": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
-                        "id",
-                        "deckId",
                         "userId",
+                        "inviteId",
                         "email",
                         "displayName",
+                        "username",
+                        "initials",
+                        "photo",
                         "role",
                         "invitedAt",
-                        "acceptedAt"
+                        "invitedBy",
+                        "acceptedAt",
+                        "implicit",
+                        "expired"
                       ]
                     }
                   },
                   "required": [
-                    "membership"
+                    "member"
                   ]
                 }
               }
@@ -9781,17 +9861,20 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "membership": {
+                    "member": {
                       "type": "object",
                       "properties": {
-                        "id": {
-                          "type": "string"
-                        },
-                        "deckId": {
-                          "type": "string"
-                        },
                         "userId": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "inviteId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "email": {
                           "type": [
@@ -9801,6 +9884,35 @@
                         },
                         "displayName": {
                           "type": "string"
+                        },
+                        "username": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "initials": {
+                          "type": "string"
+                        },
+                        "photo": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "publicId": {
+                              "type": "string"
+                            },
+                            "width": {
+                              "type": "integer"
+                            },
+                            "height": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "publicId"
+                          ]
                         },
                         "role": {
                           "type": "string",
@@ -9812,29 +9924,49 @@
                           ]
                         },
                         "invitedAt": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "invitedBy": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "acceptedAt": {
                           "type": [
                             "string",
                             "null"
                           ]
+                        },
+                        "implicit": {
+                          "type": "boolean"
+                        },
+                        "expired": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
-                        "id",
-                        "deckId",
                         "userId",
+                        "inviteId",
                         "email",
                         "displayName",
+                        "username",
+                        "initials",
+                        "photo",
                         "role",
                         "invitedAt",
-                        "acceptedAt"
+                        "invitedBy",
+                        "acceptedAt",
+                        "implicit",
+                        "expired"
                       ]
                     }
                   },
                   "required": [
-                    "membership"
+                    "member"
                   ]
                 }
               }
@@ -10206,6 +10338,410 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    },
+                    "permission": {
+                      "type": "string",
+                      "enum": [
+                        "deck.read",
+                        "deck.update",
+                        "deck.delete",
+                        "category.read",
+                        "category.read_private",
+                        "category.create",
+                        "category.update",
+                        "item.read",
+                        "item.create",
+                        "item.update",
+                        "item.archive",
+                        "item.delete",
+                        "item.publish",
+                        "item.favorite",
+                        "member.list",
+                        "member.invite",
+                        "member.remove",
+                        "event.list",
+                        "survey.manage"
+                      ]
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "maintainer",
+                        "editor",
+                        "reader"
+                      ]
+                    },
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/decks/{id}/invites/{inviteId}": {
+      "delete": {
+        "tags": [
+          "members"
+        ],
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
+            "BearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "inviteId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Address invite cancelled and its unused links expired"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    },
+                    "permission": {
+                      "type": "string",
+                      "enum": [
+                        "deck.read",
+                        "deck.update",
+                        "deck.delete",
+                        "category.read",
+                        "category.read_private",
+                        "category.create",
+                        "category.update",
+                        "item.read",
+                        "item.create",
+                        "item.update",
+                        "item.archive",
+                        "item.delete",
+                        "item.publish",
+                        "item.favorite",
+                        "member.list",
+                        "member.invite",
+                        "member.remove",
+                        "event.list",
+                        "survey.manage"
+                      ]
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "maintainer",
+                        "editor",
+                        "reader"
+                      ]
+                    },
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    },
+                    "permission": {
+                      "type": "string",
+                      "enum": [
+                        "deck.read",
+                        "deck.update",
+                        "deck.delete",
+                        "category.read",
+                        "category.read_private",
+                        "category.create",
+                        "category.update",
+                        "item.read",
+                        "item.create",
+                        "item.update",
+                        "item.archive",
+                        "item.delete",
+                        "item.publish",
+                        "item.favorite",
+                        "member.list",
+                        "member.invite",
+                        "member.remove",
+                        "event.list",
+                        "survey.manage"
+                      ]
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "maintainer",
+                        "editor",
+                        "reader"
+                      ]
+                    },
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    },
+                    "permission": {
+                      "type": "string",
+                      "enum": [
+                        "deck.read",
+                        "deck.update",
+                        "deck.delete",
+                        "category.read",
+                        "category.read_private",
+                        "category.create",
+                        "category.update",
+                        "item.read",
+                        "item.create",
+                        "item.update",
+                        "item.archive",
+                        "item.delete",
+                        "item.publish",
+                        "item.favorite",
+                        "member.list",
+                        "member.invite",
+                        "member.remove",
+                        "event.list",
+                        "survey.manage"
+                      ]
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "maintainer",
+                        "editor",
+                        "reader"
+                      ]
+                    },
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -44905,6 +45441,53 @@
                               "id",
                               "displayName"
                             ]
+                          },
+                          "deck": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ]
+                          },
+                          "role": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "reader",
+                              "editor",
+                              null
+                            ]
+                          },
+                          "inviteExpiresAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "inviteMailedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "registeredAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -44918,7 +45501,12 @@
                           "confirmedAt",
                           "invitedAt",
                           "removedAt",
-                          "invitedBy"
+                          "invitedBy",
+                          "deck",
+                          "role",
+                          "inviteExpiresAt",
+                          "inviteMailedAt",
+                          "registeredAt"
                         ]
                       }
                     },
@@ -44942,13 +45530,17 @@
                         },
                         "removed": {
                           "type": "integer"
+                        },
+                        "registered": {
+                          "type": "integer"
                         }
                       },
                       "required": [
                         "pending",
                         "confirmed",
                         "invited",
-                        "removed"
+                        "removed",
+                        "registered"
                       ]
                     }
                   },
@@ -45261,6 +45853,32 @@
             "in": "path"
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "deckId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "owner",
+                      "maintainer",
+                      "editor",
+                      "reader"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Already invited: a fresh sign-in link was mailed (see `mailSent`)",
@@ -45347,6 +45965,53 @@
                             "id",
                             "displayName"
                           ]
+                        },
+                        "deck": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ]
+                        },
+                        "role": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "reader",
+                            "editor",
+                            null
+                          ]
+                        },
+                        "inviteExpiresAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "inviteMailedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "registeredAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -45360,16 +46025,35 @@
                         "confirmedAt",
                         "invitedAt",
                         "removedAt",
-                        "invitedBy"
+                        "invitedBy",
+                        "deck",
+                        "role",
+                        "inviteExpiresAt",
+                        "inviteMailedAt",
+                        "registeredAt"
                       ]
                     },
                     "mailSent": {
                       "type": "boolean"
+                    },
+                    "deckSkipped": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "already_invited",
+                        "already_member",
+                        "account_exists",
+                        "admin_address",
+                        null
+                      ]
                     }
                   },
                   "required": [
                     "entry",
-                    "mailSent"
+                    "mailSent",
+                    "deckSkipped"
                   ]
                 }
               }
@@ -45460,6 +46144,53 @@
                             "id",
                             "displayName"
                           ]
+                        },
+                        "deck": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ]
+                        },
+                        "role": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "reader",
+                            "editor",
+                            null
+                          ]
+                        },
+                        "inviteExpiresAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "inviteMailedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "registeredAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -45473,16 +46204,126 @@
                         "confirmedAt",
                         "invitedAt",
                         "removedAt",
-                        "invitedBy"
+                        "invitedBy",
+                        "deck",
+                        "role",
+                        "inviteExpiresAt",
+                        "inviteMailedAt",
+                        "registeredAt"
                       ]
                     },
                     "mailSent": {
                       "type": "boolean"
+                    },
+                    "deckSkipped": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "already_invited",
+                        "already_member",
+                        "account_exists",
+                        "admin_address",
+                        null
+                      ]
                     }
                   },
                   "required": [
                     "entry",
-                    "mailSent"
+                    "mailSent",
+                    "deckSkipped"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    },
+                    "permission": {
+                      "type": "string",
+                      "enum": [
+                        "deck.read",
+                        "deck.update",
+                        "deck.delete",
+                        "category.read",
+                        "category.read_private",
+                        "category.create",
+                        "category.update",
+                        "item.read",
+                        "item.create",
+                        "item.update",
+                        "item.archive",
+                        "item.delete",
+                        "item.publish",
+                        "item.favorite",
+                        "member.list",
+                        "member.invite",
+                        "member.remove",
+                        "event.list",
+                        "survey.manage"
+                      ]
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "maintainer",
+                        "editor",
+                        "reader"
+                      ]
+                    },
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
                   ]
                 }
               }
@@ -45976,6 +46817,242 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    },
+                    "permission": {
+                      "type": "string",
+                      "enum": [
+                        "deck.read",
+                        "deck.update",
+                        "deck.delete",
+                        "category.read",
+                        "category.read_private",
+                        "category.create",
+                        "category.update",
+                        "item.read",
+                        "item.create",
+                        "item.update",
+                        "item.archive",
+                        "item.delete",
+                        "item.publish",
+                        "item.favorite",
+                        "member.list",
+                        "member.invite",
+                        "member.remove",
+                        "event.list",
+                        "survey.manage"
+                      ]
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "maintainer",
+                        "editor",
+                        "reader"
+                      ]
+                    },
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/decks": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
+            "BearerToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Live communal decks sorted by name (at most 200)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "slug": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "slug"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    },
+                    "permission": {
+                      "type": "string",
+                      "enum": [
+                        "deck.read",
+                        "deck.update",
+                        "deck.delete",
+                        "category.read",
+                        "category.read_private",
+                        "category.create",
+                        "category.update",
+                        "item.read",
+                        "item.create",
+                        "item.update",
+                        "item.archive",
+                        "item.delete",
+                        "item.publish",
+                        "item.favorite",
+                        "member.list",
+                        "member.invite",
+                        "member.remove",
+                        "event.list",
+                        "survey.manage"
+                      ]
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "maintainer",
+                        "editor",
+                        "reader"
+                      ]
+                    },
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {

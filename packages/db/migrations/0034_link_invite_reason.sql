@@ -1,0 +1,1 @@
+ALTER TYPE "public"."registration_reason" ADD VALUE 'link_invite' BEFORE 'waitlist_invite';

@@ -49,6 +49,27 @@ describe('classifyMagicLinkFailure', () => {
   it('is expired when the row is unused', () => {
     expect(classifyMagicLinkFailure({ usedAt: null })).toBe('expired');
   });
+
+  describe('replaced (055, D505)', () => {
+    const created = new Date('2026-01-01T00:00:00.000Z');
+    const row = { usedAt: null, createdAt: created };
+
+    it('is replaced when the invite was re-sent after the link was made', () => {
+      expect(classifyMagicLinkFailure(row, new Date('2026-01-02T00:00:00.000Z'))).toBe('replaced');
+    });
+
+    it.each([new Date('2025-12-31T00:00:00.000Z'), created, null, undefined])(
+      'is expired when the invite was not re-sent after it (%s)',
+      (invitedAt) => {
+        expect(classifyMagicLinkFailure(row, invitedAt)).toBe('expired');
+      },
+    );
+
+    it('stays used for a consumed link', () => {
+      const used = { usedAt: new Date(), createdAt: created };
+      expect(classifyMagicLinkFailure(used, new Date('2026-01-02T00:00:00.000Z'))).toBe('used');
+    });
+  });
 });
 
 describe('createAuthService', () => {
@@ -61,15 +82,19 @@ describe('createAuthService', () => {
   let memberships: any;
   let decks: any;
   let users: any;
+  let waitlistEntries: any;
   let transaction: any;
   let waitlist: any;
   let invites: any;
+  let deckInvites: any;
+  let inviterStillOwner: any;
   let capture: ReturnType<typeof captureLogger>;
   let service: ReturnType<typeof createAuthService>;
 
   const build = (
     mode: RegistrationMode,
     limits: { MAGIC_LINK_PER_IP_PER_HOUR?: number; CALLBACK_PER_IP_PER_HOUR?: number } = {},
+    platformAdmins: { is: () => boolean } = { is: () => true },
   ) =>
     createAuthService({
       env: {
@@ -89,6 +114,10 @@ describe('createAuthService', () => {
       usersService,
       waitlist,
       invites,
+      deckInvites,
+      inviterStillOwner,
+      platformAdmins,
+      waitlistEntries,
       mode,
       logHash: createLogHash('k'.repeat(32)),
       decisions: decisionLogger<AuthDecisions>('auth', {
@@ -121,9 +150,10 @@ describe('createAuthService', () => {
     };
     memberships = {
       findById: vi.fn(),
+      findActive: vi.fn().mockResolvedValue(null),
       accept: vi.fn().mockResolvedValue(undefined),
     };
-    decks = { findById: vi.fn().mockResolvedValue({ id: 'd1' }) };
+    decks = { findById: vi.fn().mockResolvedValue({ id: 'd1', ownerAccountId: user.accountId }) };
     users = { findById: vi.fn().mockResolvedValue(user) };
     // Fake transaction: runs the callback against the same fakes (rollback is covered by the int test).
     const repos = {
@@ -133,12 +163,18 @@ describe('createAuthService', () => {
       decks,
       users,
       usersService,
+      tx: { execute: vi.fn() },
+      deckInvites: { findById: vi.fn(), waitingFor: vi.fn().mockResolvedValue([]) },
+      waitlist: { findInvitedUnexpired: vi.fn().mockResolvedValue(null) },
       acceptInvite: vi.fn(),
     };
     transaction = vi.fn((fn) => fn(repos));
 
     waitlist = { join: vi.fn().mockResolvedValue('created') };
     invites = { findWaiting: vi.fn().mockResolvedValue({ id: 'link-1' }), recordJoin: vi.fn() };
+    deckInvites = { waitingFor: vi.fn().mockResolvedValue([]) };
+    waitlistEntries = { findInvitedUnexpired: vi.fn().mockResolvedValue(null) };
+    inviterStillOwner = vi.fn().mockResolvedValue(true);
     capture = captureLogger();
     log = vi.fn();
     service = build('waitlist');
@@ -396,6 +432,7 @@ describe('createAuthService', () => {
         id: 'm1',
         deckId: 'd1',
         userId: 'u1',
+        invitedBy: 'u1',
         deletedAt: null,
       });
 
@@ -497,6 +534,100 @@ describe('createAuthService', () => {
     });
   });
 
+  describe('requestMagicLink with a waiting deck invite (055, D512)', () => {
+    const request = { email: 'New@Example.test', ip: '1.2.3.4', requestId: 'req-1' };
+    const waiting = { id: 'di-1', deckId: 'd1', invitedBy: 'u9' };
+
+    beforeEach(() => {
+      usersService.findExisting.mockResolvedValue(null);
+      deckInvites.waitingFor.mockResolvedValue([waiting]);
+    });
+
+    it.each(['waitlist', 'open'] as const)(
+      'mails an unknown address a link, via deck_invite, in %s mode',
+      async (mode) => {
+        service = build(mode);
+
+        await service.requestMagicLink(request);
+
+        expect(deckInvites.waitingFor).toHaveBeenCalledWith('new@example.test', NOW);
+        expect(inviterStillOwner).toHaveBeenCalledWith('u9', 'd1');
+        expect(waitlist.join).not.toHaveBeenCalled();
+        expect(magicLinks.create.mock.calls[0][0]).toMatchObject({
+          email: 'new@example.test',
+          purpose: 'sign_in',
+        });
+        expect(mailer.send).toHaveBeenCalledTimes(1);
+        await capture.flush();
+        expectDecision(capture.lines, 'auth.magic_link', { outcome: 'sent', via: 'deck_invite' });
+        expect(JSON.stringify(capture.lines)).not.toContain('example.test');
+      },
+    );
+
+    it.each([
+      ['per_email', 0],
+      ['per_ip', 1],
+    ] as const)('refuses %s with 429 before any invite lookup', async (reason, passed) => {
+      for (let i = 0; i < passed; i++) {
+        rateLimits.check.mockResolvedValueOnce({ allowed: true, retryAfterSeconds: 60 });
+      }
+      rateLimits.check.mockResolvedValueOnce({ allowed: false, retryAfterSeconds: 42 });
+
+      const err = await service.requestMagicLink(request).catch((e) => e);
+
+      expect(err).toBeInstanceOf(HttpError);
+      expect(err.status).toBe(429);
+      expect(deckInvites.waitingFor).not.toHaveBeenCalled();
+      expect(magicLinks.create).not.toHaveBeenCalled();
+      expect(mailer.send).not.toHaveBeenCalled();
+      await capture.flush();
+      expectDecision(capture.lines, 'auth.magic_link', { outcome: 'refused', reason });
+    });
+
+    it('lets an unexpired invited entry through, tied to the link, via waitlist_invite', async () => {
+      deckInvites.waitingFor.mockResolvedValue([]);
+      waitlistEntries.findInvitedUnexpired.mockResolvedValue({
+        id: 'w1',
+        deckInviteId: null,
+        inviterEmail: 'a@x.test',
+      });
+
+      await service.requestMagicLink(request);
+
+      expect(waitlist.join).not.toHaveBeenCalled();
+      expect(magicLinks.create.mock.calls[0][0]).toMatchObject({ waitlistEntryId: 'w1' });
+      await capture.flush();
+      expectDecision(capture.lines, 'auth.magic_link', { outcome: 'sent', via: 'waitlist_invite' });
+    });
+
+    it('does not take an invited entry whose admin is no longer a platform admin', async () => {
+      deckInvites.waitingFor.mockResolvedValue([]);
+      waitlistEntries.findInvitedUnexpired.mockResolvedValue({
+        id: 'w1',
+        deckInviteId: null,
+        inviterEmail: 'a@x.test',
+      });
+      service = build('waitlist', {}, { is: () => false });
+
+      await service.requestMagicLink(request);
+
+      expect(magicLinks.create).not.toHaveBeenCalled();
+      expect(waitlist.join).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not take an invite whose inviter is no longer an owner as a candidate', async () => {
+      inviterStillOwner.mockResolvedValue(false);
+
+      await service.requestMagicLink(request);
+
+      expect(magicLinks.create).not.toHaveBeenCalled();
+      expect(mailer.send).not.toHaveBeenCalled();
+      expect(waitlist.join).toHaveBeenCalledTimes(1);
+      await capture.flush();
+      expectDecision(capture.lines, 'auth.magic_link', { outcome: 'waitlisted' });
+    });
+  });
+
   describe('sign-in mail language (054, D496)', () => {
     const request = { email: 'a@b.co', ip: '1.2.3.4', requestId: 'req-1', invite: 'tok-secret' };
     const languageSent = () => vi.mocked(signInEmail).mock.calls.at(-1)?.[0] as any;
@@ -540,6 +671,7 @@ describe('createAuthService', () => {
         users,
         usersService,
         acceptInvite: vi.fn().mockResolvedValue(res),
+        tx: { execute: vi.fn() },
       };
       transaction.mockImplementationOnce((fn: (r: unknown) => unknown) => fn(repos));
       magicLinks.consume.mockResolvedValue({

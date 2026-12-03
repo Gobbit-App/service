@@ -1,5 +1,5 @@
 {
-  "id": "de58131e-bbfb-4bf6-9ee3-896d5f1ee298",
+  "id": "26a97b87-77eb-400d-8eb6-be1f0e9897e4",
   "prevId": "a34ecb73-1043-43be-bd5d-0f69d5bee0f7",
   "version": "7",
   "dialect": "postgresql",
@@ -389,13 +389,6 @@
           "notNull": true,
           "default": "'en'"
         },
-        "surveys_public": {
-          "name": "surveys_public",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp (3) with time zone",
@@ -485,10 +478,6 @@
         "decks_personal_language": {
           "name": "decks_personal_language",
           "value": "(\"decks\".\"kind\" <> 'personal' OR \"decks\".\"language\" = 'en')"
-        },
-        "decks_surveys_public_chk": {
-          "name": "decks_surveys_public_chk",
-          "value": "(NOT \"decks\".\"surveys_public\" OR \"decks\".\"kind\" = 'communal')"
         }
       },
       "isRLSEnabled": false
@@ -956,14 +945,6 @@
           "name": "items_event_payload_chk",
           "value": "\"items\".\"type\"::text <> 'event' OR coalesce(jsonb_typeof(\"items\".\"payload\"->'allDay') = 'boolean' AND jsonb_typeof(\"items\".\"payload\"->'start') = 'string' AND jsonb_typeof(\"items\".\"payload\"->'timeZone') = 'string' AND (NOT \"items\".\"payload\" ? 'location' OR char_length(\"items\".\"payload\"->>'location') <= 200) AND jsonb_typeof(\"items\".\"payload\"#>'{notify,before}') = 'array' AND jsonb_array_length(\"items\".\"payload\"#>'{notify,before}') <= 3, false)"
         },
-        "items_survey_payload_chk": {
-          "name": "items_survey_payload_chk",
-          "value": "\"items\".\"type\"::text <> 'survey' OR coalesce(jsonb_typeof(\"items\".\"payload\"->'answers') = 'array' AND jsonb_array_length(\"items\".\"payload\"->'answers') BETWEEN 2 AND 10 AND jsonb_typeof(\"items\".\"payload\"->'multi') = 'boolean' AND jsonb_typeof(\"items\".\"payload\"->'allowOther') = 'boolean' AND jsonb_typeof(\"items\".\"payload\"->'noDeadline') = 'boolean' AND jsonb_typeof(\"items\".\"payload\"->'resultsOpen') = 'boolean' AND jsonb_typeof(\"items\".\"payload\"->'anonymous') = 'boolean' AND jsonb_typeof(\"items\".\"payload\"->'showToVisitors') = 'boolean' AND (NOT (\"items\".\"payload\"->>'noDeadline')::boolean OR ((\"items\".\"payload\"->>'resultsOpen')::boolean AND (\"items\".\"payload\"->>'deadline') IS NULL)), false)"
-        },
-        "items_survey_deadline_chk": {
-          "name": "items_survey_deadline_chk",
-          "value": "\"items\".\"type\"::text <> 'survey' OR \"items\".\"status\" = 'proposed' OR ((\"items\".\"payload\"->>'deadline') IS NOT NULL) <> (\"items\".\"payload\"->>'noDeadline')::boolean"
-        },
         "items_media_kind_check": {
           "name": "items_media_kind_check",
           "value": "\"items\".\"type\"::text <> 'media' OR coalesce(\"items\".\"payload\"->>'kind' IN ('image', 'pdf', 'audio', 'video'), false)"
@@ -974,7 +955,7 @@
         },
         "items_cover_chk": {
           "name": "items_cover_chk",
-          "value": "\"items\".\"cover\" IS NULL OR (\"items\".\"type\"::text IN ('text','reminder','event','table','calc','survey') AND jsonb_typeof(\"items\".\"cover\") = 'object' AND \"items\".\"cover\" ? 'publicId' AND jsonb_typeof(\"items\".\"cover\"->'publicId') = 'string' AND char_length(\"items\".\"cover\"->>'publicId') BETWEEN 1 AND 255 AND (NOT \"items\".\"cover\" ? 'width' OR jsonb_typeof(\"items\".\"cover\"->'width') = 'number') AND (NOT \"items\".\"cover\" ? 'height' OR jsonb_typeof(\"items\".\"cover\"->'height') = 'number'))"
+          "value": "\"items\".\"cover\" IS NULL OR (\"items\".\"type\"::text IN ('text','reminder','event','table','calc') AND jsonb_typeof(\"items\".\"cover\") = 'object' AND \"items\".\"cover\" ? 'publicId' AND jsonb_typeof(\"items\".\"cover\"->'publicId') = 'string' AND char_length(\"items\".\"cover\"->>'publicId') BETWEEN 1 AND 255 AND (NOT \"items\".\"cover\" ? 'width' OR jsonb_typeof(\"items\".\"cover\"->'width') = 'number') AND (NOT \"items\".\"cover\" ? 'height' OR jsonb_typeof(\"items\".\"cover\"->'height') = 'number'))"
         },
         "items_body_len_chk": {
           "name": "items_body_len_chk",
@@ -1207,6 +1188,12 @@
         },
         "accepted_at": {
           "name": "accepted_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expires_at": {
+          "name": "expires_at",
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -1482,6 +1469,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "deck_invite_id": {
+          "name": "deck_invite_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "next": {
           "name": "next",
           "type": "text",
@@ -1578,6 +1571,19 @@
           ],
           "onDelete": "set null",
           "onUpdate": "no action"
+        },
+        "magic_links_deck_invite_id_deck_invites_id_fk": {
+          "name": "magic_links_deck_invite_id_deck_invites_id_fk",
+          "tableFrom": "magic_links",
+          "tableTo": "deck_invites",
+          "columnsFrom": [
+            "deck_invite_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1587,6 +1593,10 @@
         "magic_links_invite_link_sign_in": {
           "name": "magic_links_invite_link_sign_in",
           "value": "\"magic_links\".\"invite_link_id\" is null or \"magic_links\".\"purpose\" = 'sign_in'"
+        },
+        "magic_links_deck_invite_invite": {
+          "name": "magic_links_deck_invite_invite",
+          "value": "\"magic_links\".\"deck_invite_id\" is null or \"magic_links\".\"purpose\" = 'invite'"
         }
       },
       "isRLSEnabled": false
@@ -2297,7 +2307,7 @@
         },
         "ingest_jobs_auto_publish_chk": {
           "name": "ingest_jobs_auto_publish_chk",
-          "value": "\"ingest_jobs\".\"auto_publish\" IS NULL OR \"ingest_jobs\".\"auto_publish\" IN ('published', 'held_not_publisher', 'held_needs_category', 'held_duplicate', 'held_duplicate_check_failed', 'held_publish_failed', 'held_event_unverified', 'held_survey')"
+          "value": "\"ingest_jobs\".\"auto_publish\" IS NULL OR \"ingest_jobs\".\"auto_publish\" IN ('published', 'held_not_publisher', 'held_needs_category', 'held_duplicate', 'held_duplicate_check_failed', 'held_publish_failed', 'held_event_unverified')"
         },
         "ingest_jobs_retry_count_chk": {
           "name": "ingest_jobs_retry_count_chk",
@@ -4633,8 +4643,8 @@
       },
       "isRLSEnabled": false
     },
-    "public.survey_responses": {
-      "name": "survey_responses",
+    "public.deck_invites": {
+      "name": "deck_invites",
       "schema": "",
       "columns": {
         "id": {
@@ -4644,27 +4654,72 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "item_id": {
-          "name": "item_id",
+        "deck_id": {
+          "name": "deck_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "user_id": {
-          "name": "user_id",
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "member_role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "invited_by": {
+          "name": "invited_by",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },
-        "choices": {
-          "name": "choices",
-          "type": "smallint[]",
+        "invited_by_email": {
+          "name": "invited_by_email",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "invited_at": {
+          "name": "invited_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": true
         },
-        "other": {
-          "name": "other",
-          "type": "text",
+        "converted_at": {
+          "name": "converted_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "membership_id": {
+          "name": "membership_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancelled_at": {
+          "name": "cancelled_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancelled_by": {
+          "name": "cancelled_by",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },
@@ -4674,16 +4729,62 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "deck_invites_deck_email_live_uq": {
+          "name": "deck_invites_deck_email_live_uq",
+          "columns": [
+            {
+              "expression": "deck_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "converted_at is null and cancelled_at is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "deck_invites_email_live_idx": {
+          "name": "deck_invites_email_live_idx",
+          "columns": [
+            {
+              "expression": "email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "converted_at is null and cancelled_at is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
-        "survey_responses_item_id_items_id_fk": {
-          "name": "survey_responses_item_id_items_id_fk",
-          "tableFrom": "survey_responses",
-          "tableTo": "items",
+        "deck_invites_deck_id_decks_id_fk": {
+          "name": "deck_invites_deck_id_decks_id_fk",
+          "tableFrom": "deck_invites",
+          "tableTo": "decks",
           "columnsFrom": [
-            "item_id"
+            "deck_id"
           ],
           "columnsTo": [
             "id"
@@ -4691,12 +4792,38 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "survey_responses_user_id_users_id_fk": {
-          "name": "survey_responses_user_id_users_id_fk",
-          "tableFrom": "survey_responses",
+        "deck_invites_invited_by_users_id_fk": {
+          "name": "deck_invites_invited_by_users_id_fk",
+          "tableFrom": "deck_invites",
           "tableTo": "users",
           "columnsFrom": [
-            "user_id"
+            "invited_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "deck_invites_membership_id_memberships_id_fk": {
+          "name": "deck_invites_membership_id_memberships_id_fk",
+          "tableFrom": "deck_invites",
+          "tableTo": "memberships",
+          "columnsFrom": [
+            "membership_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "deck_invites_cancelled_by_users_id_fk": {
+          "name": "deck_invites_cancelled_by_users_id_fk",
+          "tableFrom": "deck_invites",
+          "tableTo": "users",
+          "columnsFrom": [
+            "cancelled_by"
           ],
           "columnsTo": [
             "id"
@@ -4706,29 +4833,16 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "survey_responses_once_uq": {
-          "name": "survey_responses_once_uq",
-          "nullsNotDistinct": false,
-          "columns": [
-            "item_id",
-            "user_id"
-          ]
-        }
-      },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "survey_responses_other_chk": {
-          "name": "survey_responses_other_chk",
-          "value": "\"survey_responses\".\"other\" IS NULL OR char_length(\"survey_responses\".\"other\") BETWEEN 1 AND 200"
+        "deck_invites_email_lower": {
+          "name": "deck_invites_email_lower",
+          "value": "\"deck_invites\".\"email\" = lower(\"deck_invites\".\"email\")"
         },
-        "survey_responses_some_chk": {
-          "name": "survey_responses_some_chk",
-          "value": "cardinality(\"survey_responses\".\"choices\") > 0 OR \"survey_responses\".\"other\" IS NOT NULL"
-        },
-        "survey_responses_index_chk": {
-          "name": "survey_responses_index_chk",
-          "value": "\"survey_responses\".\"choices\" <@ ARRAY[0,1,2,3,4,5,6,7,8,9]::smallint[]"
+        "deck_invites_closed_once": {
+          "name": "deck_invites_closed_once",
+          "value": "\"deck_invites\".\"converted_at\" is null or \"deck_invites\".\"cancelled_at\" is null"
         }
       },
       "isRLSEnabled": false
@@ -4796,8 +4910,7 @@
         "table",
         "calc",
         "reminder",
-        "event",
-        "survey"
+        "event"
       ]
     },
     "public.magic_link_purpose": {

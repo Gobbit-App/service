@@ -7,7 +7,7 @@ import {
   waitlistEntries,
   waitlistEvents,
 } from '@gobbit/db';
-import type { DbExecutor } from '@gobbit/db';
+import type { Db, DbExecutor } from '@gobbit/db';
 import type { RegistrationReason } from '@gobbit/shared/auth';
 import type { AnalyticsConsentChoice, AnalyticsConsentSource } from '@gobbit/shared/analytics';
 import type { CurrentUser } from '../types';
@@ -68,6 +68,11 @@ export type UserSummaryRow = Pick<
   ProfileRow,
   'id' | 'firstName' | 'lastName' | 'username' | 'avatar'
 >;
+
+/** D505: serialises registering doors per address; `email` is already lowercased. Held to the end of `tx`. */
+export async function lockAddress(tx: DbExecutor, email: string): Promise<void> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext('register:' || ${email}))`);
+}
 
 export function createUsersRepo(db: DbExecutor) {
   return {
@@ -243,51 +248,59 @@ export function createUsersRepo(db: DbExecutor) {
      * D25: account and user in one transaction; the account is named after the user. Only
      * `users.service.register` calls it (D241: `via` and `by` record why and by whom).
      */
-    async createWithAccount(v: {
-      email: string;
-      displayName: string;
-      via: RegistrationReason;
-      by: string | null;
-      /** D477: also takes a live waitlist entry for this address off the list, in the same transaction. */
-      releaseWaitlist?: boolean;
-    }): Promise<{ user: CurrentUser; waitlistEntryId: string | null }> {
-      return db.transaction(async (tx) => {
-        const [account] = await tx
-          .insert(accounts)
-          .values({ name: v.displayName })
-          .returning({ id: accounts.id });
-        const [user] = await tx
-          .insert(users)
-          .values({
-            accountId: account.id,
-            email: v.email,
-            displayName: v.displayName,
-            registeredVia: v.via,
-            registeredBy: v.by,
-          })
-          .returning(currentUserColumns);
-        let waitlistEntryId: string | null = null;
-        if (v.releaseWaitlist) {
-          const [entry] = await tx
-            .update(waitlistEntries)
-            .set({ status: 'removed', removedAt: new Date(), removedBy: null })
-            .where(
-              and(
-                eq(waitlistEntries.email, v.email),
-                inArray(waitlistEntries.status, ['pending', 'confirmed']),
-              ),
-            )
-            .returning({ id: waitlistEntries.id });
-          if (entry) {
-            await tx
-              .insert(waitlistEvents)
-              .values({ entryId: entry.id, action: 'removed', actorId: null });
-            waitlistEntryId = entry.id;
-          }
+    async createWithAccount(
+      v: {
+        email: string;
+        displayName: string;
+        via: RegistrationReason;
+        by: string | null;
+        /** D477: also takes a live waitlist entry for this address off the list, in the same transaction. */
+        releaseWaitlist?: boolean;
+      },
+      tx: DbExecutor,
+    ): Promise<{ user: CurrentUser; waitlistEntryId: string | null }> {
+      const [account] = await tx
+        .insert(accounts)
+        .values({ name: v.displayName })
+        .returning({ id: accounts.id });
+      const [user] = await tx
+        .insert(users)
+        .values({
+          accountId: account.id,
+          email: v.email,
+          displayName: v.displayName,
+          registeredVia: v.via,
+          registeredBy: v.by,
+        })
+        .returning(currentUserColumns);
+      let waitlistEntryId: string | null = null;
+      if (v.releaseWaitlist) {
+        const [entry] = await tx
+          .update(waitlistEntries)
+          .set({ status: 'removed', removedAt: new Date(), removedBy: null })
+          .where(
+            and(
+              eq(waitlistEntries.email, v.email),
+              inArray(waitlistEntries.status, ['pending', 'confirmed']),
+            ),
+          )
+          .returning({ id: waitlistEntries.id });
+        if (entry) {
+          await tx
+            .insert(waitlistEvents)
+            .values({ entryId: entry.id, action: 'removed', actorId: null });
+          waitlistEntryId = entry.id;
         }
-        return { user, waitlistEntryId };
-      });
+      }
+      return { user, waitlistEntryId };
     },
+
+    /** D505: nested on a transaction handle it becomes a savepoint. */
+    transaction<T>(fn: (tx: DbExecutor) => Promise<T>): Promise<T> {
+      return (db as Db).transaction(fn);
+    },
+
+    lockAddress,
   };
 }
 

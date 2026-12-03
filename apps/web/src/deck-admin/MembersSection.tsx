@@ -6,7 +6,12 @@ import { memberRoles } from '@gobbit/shared/enums';
 import { SettingsSection } from '../settings/SettingsSection';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
 import { AdminError } from './AdminError';
-import { membersQuery, useChangeRole, useRemoveMember } from './deck-admin-queries';
+import {
+  membersQuery,
+  useCancelInvite,
+  useChangeRole,
+  useRemoveMember,
+} from './deck-admin-queries';
 import { InviteForm } from './InviteForm';
 import { InviteLinkForm } from './InviteLinkForm';
 import { InviteLinks } from './InviteLinks';
@@ -39,10 +44,10 @@ export function MembersSection({
         <ul className="admin-list" aria-label="Members">
           {members.data.map((member) => (
             <MemberRow
-              key={member.userId}
+              key={member.userId ?? member.inviteId}
               deck={deck}
               member={member}
-              isMe={member.userId === meId}
+              isMe={member.userId !== null && member.userId === meId}
               manage={manage && online}
             />
           ))}
@@ -77,10 +82,12 @@ function MemberRow({
   manage: boolean;
 }): ReactElement {
   const changeRole = useChangeRole(deck);
-  const remove = useRemoveMember(deck);
+  const removeMember = useRemoveMember(deck);
+  const cancelInvite = useCancelInvite(deck);
+  const remove = member.userId === null ? cancelInvite : removeMember;
   const [confirming, setConfirming] = useState(false);
   const pending = member.acceptedAt === null;
-  const controls = manage && !member.implicit && !isMe;
+  const controls = manage && !member.implicit && !isMe && !!(member.userId ?? member.inviteId);
   const busy = changeRole.isPending || remove.isPending;
   const removeLabel = pending ? 'Cancel invite' : 'Remove';
 
@@ -91,7 +98,7 @@ function MemberRow({
           size="md"
           ariaLabel={member.displayName}
           member={{
-            id: member.userId,
+            id: member.userId ?? member.inviteId ?? '',
             initials: member.initials,
             photo: member.photo,
             username: member.username,
@@ -104,14 +111,19 @@ function MemberRow({
             {isMe && ' (you)'}
           </strong>
           <span className="muted">
-            {member.email ??
-              ([
-                member.username && `@${member.username}`,
-                member.invitedBy && `Invited by ${member.invitedBy}`,
-              ]
-                .filter(Boolean)
-                .join(' · ') ||
-                null)}
+            {[
+              member.email ??
+                ([
+                  member.username && `@${member.username}`,
+                  member.invitedBy && `Invited by ${member.invitedBy}`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ') ||
+                  null),
+              member.expired && 'Expired',
+            ]
+              .filter(Boolean)
+              .join(' · ') || null}
           </span>
         </div>
       </div>
@@ -122,7 +134,7 @@ function MemberRow({
           disabled={busy}
           onChange={(event) =>
             changeRole.mutate({
-              userId: member.userId,
+              userId: member.userId as string,
               role: event.currentTarget.value as MemberRole,
             })
           }
@@ -145,7 +157,9 @@ function MemberRow({
               variant="danger"
               disabled={busy}
               onClick={() =>
-                remove.mutate(member.userId, { onSettled: () => setConfirming(false) })
+                remove.mutate((member.userId ?? member.inviteId) as string, {
+                  onSettled: () => setConfirming(false),
+                })
               }
             />
             <Button

@@ -116,6 +116,7 @@ A collaborative, categorizable knowledge repository supporting multiple item typ
 | `INGEST_MAX_BYTES_VIDEO` | `25165824` | Largest video a share may carry, in bytes (045, D393) |
 | `MAGIC_LINK_TTL_MINUTES` | `15` | Sign-in link lifetime |
 | `INVITE_TTL_DAYS` | `7` | Invite link lifetime |
+| `MEMBER_INVITE_TTL_DAYS` | `30` | Days a typed or username invite to an existing account stays valid (055); link invites use `INVITE_TTL_DAYS` |
 | `USERNAME_HOLD_DAYS` | `30` | Days a released username stays reserved for its previous owner (046) |
 | `PROFILE_LOOKUP_RATE_PER_HOUR` | `30` | Profile lookups per member per hour (046) |
 | `PROFILE_UPDATE_RATE_PER_HOUR` | `30` | Profile saves per member per hour (046) |
