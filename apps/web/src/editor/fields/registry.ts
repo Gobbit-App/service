@@ -12,6 +12,9 @@ const ReminderFields = lazy(async () => ({
   default: (await import('./ReminderFields')).ReminderFields,
 }));
 const EventFields = lazy(async () => ({ default: (await import('./EventFields')).EventFields }));
+const SurveyFields = lazy(async () => ({
+  default: (await import('./SurveyFields')).SurveyFields,
+}));
 
 /**
  * D138: one payload editor per card type (`media` since 045, was `image` since 008, D133).
@@ -26,4 +29,5 @@ export const fieldsByType: Record<ItemType, ComponentType<FieldsProps<any>>> = {
   calc: CalcFields,
   reminder: ReminderFields,
   event: EventFields,
+  survey: SurveyFields,
 };

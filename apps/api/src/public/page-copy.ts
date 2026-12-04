@@ -35,6 +35,14 @@ const EN = {
   event: {
     everyYear: 'every year',
   },
+  survey: {
+    open: 'Open',
+    openUntil: (p: { when: string }) => `Open · closes ${p.when}`,
+    closed: 'Closed',
+    answered: (p: { count: number }) =>
+      p.count === 1 ? '1 person answered' : `${p.count} people answered`,
+    join: 'Join the deck to take part',
+  },
 };
 
 const HE: typeof EN = {
@@ -70,6 +78,13 @@ const HE: typeof EN = {
   },
   event: {
     everyYear: 'כל שנה',
+  },
+  survey: {
+    open: 'פתוח',
+    openUntil: (p) => `פתוח · נסגר ב-${p.when}`,
+    closed: 'סגור',
+    answered: (p) => (p.count === 1 ? 'אדם אחד ענה' : `${p.count} אנשים ענו`),
+    join: 'מצטרפים לחבילה כדי להשתתף',
   },
 };
 

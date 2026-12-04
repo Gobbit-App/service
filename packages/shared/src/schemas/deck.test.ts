@@ -7,6 +7,7 @@ const validDeckDto = {
   slug: 'me',
   name: 'My deck',
   isPublic: false,
+  surveysPublic: false,
   isDefault: true,
   autoPublishShares: true,
   language: 'en',

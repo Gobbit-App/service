@@ -232,6 +232,34 @@
       "when": 1795961714162,
       "tag": "0032_deck_language",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796162894874,
+      "tag": "0033_deck_invites",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796162994224,
+      "tag": "0034_link_invite_reason",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796220640416,
+      "tag": "0035_waitlist_invite_deck",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796319532089,
+      "tag": "0036_surveys",
+      "breakpoints": true
     }
   ]
 }

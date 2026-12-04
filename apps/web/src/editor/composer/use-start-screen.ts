@@ -11,11 +11,13 @@ export function useStartScreen({
   deckId,
   urlType,
   imagesOff,
+  surveyOff,
   kv,
 }: {
   deckId: string;
   urlType: CreatableType | undefined;
   imagesOff: boolean;
+  surveyOff?: boolean;
   kv?: DraftsKv;
 }): StartScreen | null {
   const [draftType, setDraftType] = useState<{ deckId: string; type: CreatableType | null } | null>(
@@ -37,5 +39,5 @@ export function useStartScreen({
   }, [deckId, needsDrafts, kv]);
 
   if (needsDrafts && draftType?.deckId !== deckId) return null;
-  return pickStartType({ urlType, draftType: draftType?.type ?? null, imagesOff });
+  return pickStartType({ urlType, draftType: draftType?.type ?? null, imagesOff, surveyOff });
 }

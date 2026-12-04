@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import type { DeckKind, MemberRole } from '@gobbit/shared';
 import type { CreatableType } from '../creatable-types';
 import { ComposerHeader } from './ComposerHeader';
 import { TypeTiles } from './TypeTiles';
@@ -12,11 +13,15 @@ export function TypeChooser({
   deckName,
   closeHref,
   imagesOff,
+  deckKind,
+  role,
   onPick,
 }: {
   deckName: string;
   closeHref: string;
   imagesOff: boolean;
+  deckKind: DeckKind;
+  role: MemberRole;
   onPick: (type: CreatableType) => void;
 }): ReactElement {
   return (
@@ -24,7 +29,14 @@ export function TypeChooser({
       <ComposerHeader heading="New card" deckName={deckName} closeHref={closeHref} />
       <main className="composer__canvas type-chooser">
         <p className="type-chooser__lead">What kind of card?</p>
-        <TypeTiles value={null} onPick={onPick} imagesOff={imagesOff} autoFocus />
+        <TypeTiles
+          value={null}
+          onPick={onPick}
+          imagesOff={imagesOff}
+          deckKind={deckKind}
+          role={role}
+          autoFocus
+        />
       </main>
     </div>
   );

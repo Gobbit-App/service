@@ -24,6 +24,7 @@ export const deckSchema = z.object({
   /** D192: publishers' shares skip review when they pass the reviewer's checks. */
   autoPublishShares: z.boolean(),
   language: deckLanguageSchema,
+  surveysPublic: z.boolean(),
   ownerAccountId: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -60,6 +61,8 @@ export const deckPatchSchema = z
     /** D192: owners only. */
     autoPublishShares: z.boolean().optional(),
     language: deckLanguageSchema.optional(),
+    /** Communal decks only; owners only. */
+    surveysPublic: z.boolean().optional(),
   })
   .strict()
   .refine((v) => Object.keys(v).length > 0, 'At least one field is required');

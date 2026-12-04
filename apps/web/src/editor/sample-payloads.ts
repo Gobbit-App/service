@@ -1,5 +1,6 @@
 import type { TablePayload } from '../cards/payload-guards';
 import type { CalcDraftPayload } from './draft';
+export { sampleSurvey } from './survey-draft';
 
 /**
  * D270: a new table or calc card starts from a small sample that teaches the format; Clear

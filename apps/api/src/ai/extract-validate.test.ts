@@ -423,3 +423,84 @@ describe('extract-validate events (D370, D375)', () => {
     expect(r.item.payload).toMatchObject({ notify: { audience: { mode: 'me' } } });
   });
 });
+
+describe('extract-validate surveys (D529)', () => {
+  const now = new Date('2026-11-01T12:00:00.000Z');
+  const surveyCtx = (overrides: Partial<NonNullable<ValidateContext['survey']>> = {}) => ({
+    ...defaultCtx,
+    survey: { allowed: true, personalDeck: false, now, ...overrides },
+  });
+  const surveyRaw = (survey: Record<string, unknown> | null = {}) => ({
+    ...baseRaw,
+    type: 'survey',
+    title: 'Which day for the picnic?',
+    survey: survey && {
+      question: 'Which day for the picnic?',
+      answers: ['Saturday', 'Sunday'],
+      ...survey,
+    },
+  });
+
+  it('proposes a survey with no deadline when allowed', () => {
+    const r = okResult(surveyRaw(), surveyCtx());
+    expect(r.item.type).toBe('survey');
+    expect(r.item.payload).toMatchObject({ answers: ['Saturday', 'Sunday'], deadline: null });
+    expect(r.surveyDecision).toEqual({ outcome: 'survey_proposed', deadline: 'none' });
+  });
+
+  it('keeps a multi flag and a stated future deadline', () => {
+    const r = okResult(surveyRaw({ multi: true, deadline: '2026-11-20T18:00:00Z' }), surveyCtx());
+    expect(r.item.payload).toMatchObject({ multi: true, deadline: '2026-11-20T18:00:00.000Z' });
+    expect(r.surveyDecision).toEqual({ outcome: 'survey_proposed', deadline: 'kept' });
+  });
+
+  it.each([
+    ['past', '2026-10-01T00:00:00Z'],
+    ['beyond the max', '2028-01-01T00:00:00Z'],
+  ])('drops a deadline that is %s, never moving it', (_n, deadline) => {
+    const r = okResult(surveyRaw({ deadline }), surveyCtx());
+    expect(r.item.type).toBe('survey');
+    expect(r.item.payload).toMatchObject({ deadline: null });
+    expect(r.surveyDecision).toEqual({ outcome: 'survey_proposed', deadline: 'dropped' });
+  });
+
+  it('falls back to a text card without survey.allowed', () => {
+    for (const ctx of [surveyCtx({ allowed: false }), defaultCtx]) {
+      const r = okResult(surveyRaw(), ctx);
+      expect(r.item.type).toBe('text');
+      expect(r.summary.type).toBe('text');
+    }
+    expect(okResult(surveyRaw(), surveyCtx({ allowed: false })).surveyDecision).toEqual({
+      outcome: 'survey_fallback',
+      reason: 'not_allowed',
+    });
+  });
+
+  it('falls back as personal_deck on a personal deck', () => {
+    const r = okResult(surveyRaw(), surveyCtx({ allowed: false, personalDeck: true }));
+    expect(r.item.type).toBe('text');
+    expect(r.surveyDecision).toEqual({ outcome: 'survey_fallback', reason: 'personal_deck' });
+  });
+
+  it.each([[['only one']], [Array.from({ length: 11 }, (_, i) => `a${i}`)]])(
+    'falls back as answers_count for %j',
+    (answers) => {
+      const r = okResult(surveyRaw({ answers }), surveyCtx());
+      expect(r.item.type).toBe('text');
+      expect(r.surveyDecision).toEqual({ outcome: 'survey_fallback', reason: 'answers_count' });
+    },
+  );
+
+  it.each([[['Yes', 'yes']], [['Yes', ' ']], [['Yes', 'x'.repeat(101)]]])(
+    'falls back as answers_invalid for %j',
+    (answers) => {
+      const r = okResult(surveyRaw({ answers }), surveyCtx());
+      expect(r.item.type).toBe('text');
+      expect(r.surveyDecision).toEqual({ outcome: 'survey_fallback', reason: 'answers_invalid' });
+    },
+  );
+
+  it('never reports a survey decision for other cards', () => {
+    expect(okResult(baseRaw, surveyCtx()).surveyDecision).toBeUndefined();
+  });
+});

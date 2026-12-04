@@ -9,6 +9,7 @@ export const SECTION_TITLES: Record<ItemType, string | null> = {
   calc: 'Calculator',
   reminder: 'Reminder',
   event: 'Event',
+  survey: 'Survey',
 };
 
 /** Types whose fields lead the canvas (above the title): a link starts from its URL. */

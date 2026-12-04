@@ -13,12 +13,17 @@ import {
   asMediaPayload,
   isMediaType,
   asLinkPayload,
+  asSurveyPayload,
   asTablePayload,
 } from './payload-guards';
 import { ReminderStatus } from '../reminders/ReminderStatus';
 
 /** D57: the calculator (and the expression evaluator) loads only when a calc card renders. */
 const CalcCard = lazy(async () => ({ default: (await import('./CalcCard')).CalcCard }));
+
+const SurveyCard = lazy(async () => ({
+  default: (await import('../surveys/SurveyCard')).SurveyCard,
+}));
 
 export const INVALID_CARD_COPY = "This card can't be shown.";
 
@@ -31,10 +36,16 @@ function TypedBody({
   item,
   cloudName,
   image,
+  deckSlug,
+  preview,
+  list,
 }: {
   item: Item;
   cloudName: string | null;
   image?: ImageLoading;
+  deckSlug: string;
+  preview: boolean;
+  list: boolean;
 }): ReactElement | null {
   // D387: items cached by a pre-045 build say `image`.
   const type = isMediaType(item.type) ? 'media' : item.type;
@@ -95,6 +106,22 @@ function TypedBody({
         <Invalid />
       );
     }
+    case 'survey': {
+      const payload = asSurveyPayload(item.payload);
+      return payload ? (
+        <Suspense fallback={<p className="card-muted">Loading survey…</p>}>
+          <SurveyCard
+            item={item}
+            payload={payload}
+            deckSlug={deckSlug}
+            preview={preview}
+            list={list}
+          />
+        </Suspense>
+      ) : (
+        <Invalid />
+      );
+    }
     default:
       return <Invalid />;
   }
@@ -104,16 +131,31 @@ export function CardBody({
   item,
   cloudName,
   image,
+  deckSlug = '',
+  preview = false,
+  list = false,
 }: {
   item: Item;
   cloudName: string | null;
   /** Image loading hints for image cards (D144). */
   image?: ImageLoading;
+  /** Survey answers refresh this deck's lists. */
+  deckSlug?: string;
+  preview?: boolean;
+  /** A clamped list card: a survey shows a "Take survey" link instead of its form. */
+  list?: boolean;
 }): ReactElement {
   const body = item.body?.trim() ?? '';
   return (
     <div className="card__body">
-      <TypedBody item={item} cloudName={cloudName} image={image} />
+      <TypedBody
+        item={item}
+        cloudName={cloudName}
+        image={image}
+        deckSlug={deckSlug}
+        preview={preview}
+        list={list}
+      />
       {body !== '' && <TextCard body={body} />}
     </div>
   );

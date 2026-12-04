@@ -1,7 +1,8 @@
 import { devices, type Browser, type Page } from '@playwright/test';
 import { expect, test } from '../../fixtures/identity';
 import { EMAIL_DOMAIN } from '../../lib/stack-config';
-import { webUrl } from '../../lib/stack';
+import { stack, webUrl } from '../../lib/stack';
+import { waitForCallbackLink } from '../../lib/mailbox';
 
 const { defaultBrowserType: _ignored, ...PIXEL_7 } = devices['Pixel 7'];
 
@@ -48,5 +49,39 @@ test.describe('registration gate @full', () => {
       await page.getByRole('link', { name: 'Join the waitlist' }).click();
       await expect(page).toHaveURL(/\/welcome$/);
     });
+  });
+});
+
+/** 055 FR-007: asking for a sign-in link with a waiting deck invite signs in; the invite stays pending. */
+test.describe('invited address asks for a link @full', () => {
+  test('gets a sign-in mail, lands on the personal deck, invite stays pending', async ({
+    api,
+    page,
+    smokeDeck,
+    browser,
+  }) => {
+    const address = `asker-${Date.now().toString(36)}@${EMAIL_DOMAIN}`;
+    const res = await api.post(`decks/${smokeDeck.slug}/invites`, {
+      data: { email: address, role: 'reader' },
+    });
+    expect(res.status()).toBe(201);
+
+    await stranger(browser, async (guest) => {
+      await guest.goto(webUrl('/sign-in'));
+      await guest.getByLabel(/email/i).fill(address);
+      await guest.getByRole('button', { name: /sign-in link/i }).click();
+      await expect(guest.getByRole('status')).toContainText('Check your inbox');
+      await guest.goto(await waitForCallbackLink(stack.mailboxUrl, address));
+      await guest.goto(webUrl('/d/me'));
+      await expect(guest).toHaveURL(/\/d\/me$/);
+    });
+
+    await page.goto(webUrl(`/d/${smokeDeck.slug}/settings`));
+    const row = page
+      .getByRole('list', { name: 'Members' })
+      .getByRole('listitem')
+      .filter({ hasText: address });
+    await expect(row).toBeVisible();
+    await expect(row.getByRole('button', { name: /^Cancel invite/ })).toBeVisible();
   });
 });

@@ -95,6 +95,10 @@ map) and `docs/design/` (per-area detail).
   make a feature hard-require an AI key [ADR-044].
 - Prefer an established library over custom code, and an existing dependency over a new one; add a
   new one only with a reason recorded in `research.md`.
+- No new environment variable (add, rename, or make required) without the maintainer's explicit
+  approval first. A plan that needs one lists it (name, purpose, default, optional or required) under
+  "Needs approval" and stops there; implementation starts only after the maintainer approves, and
+  the PR links the approval.
 - `main` is always deployable: CI builds the images, Dokploy deploys the image CI built, and smoke
   waits for `/health` to report the commit [ADR-033, ADR-038].
 
@@ -199,4 +203,4 @@ controls. The rules live in `docs/design/ui-system.md` [ADR-079].
 - Amendments are PRs that edit this file and, if needed, the matching ADR. Versioning: MAJOR when a
   principle is removed or redefined, MINOR when one is added or materially expanded, PATCH for wording.
 
-**Version**: 1.6.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-11-19
+**Version**: 1.7.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-03

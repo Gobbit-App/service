@@ -7,7 +7,14 @@ import { Avatar } from '../ui/Avatar';
 import { NavLink } from '../ui/NavLink';
 import { failureCopy, pasteAgainCopy } from './failure-copy';
 import { deviceTimeZone } from '../lib/device-time-zone';
-import { heldReason, savedAsSentLine, shareEventLine, shareTitle, stateLabel } from './share-state';
+import {
+  heldReason,
+  savedAsSentLine,
+  shareEventLine,
+  shareSurveyLine,
+  shareTitle,
+  stateLabel,
+} from './share-state';
 import { useRetryShare } from './shares-queries';
 import { Button } from '../ui/buttons/Button';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
@@ -109,7 +116,7 @@ export function ShareDetail({
   /** Tests pin the zone. */
   viewerTimeZone?: string;
 }): ReactElement | null {
-  const eventLine = shareEventLine(share, viewerTimeZone, now);
+  const eventLine = shareEventLine(share, viewerTimeZone, now) ?? shareSurveyLine(share);
   const savedLine = savedAsSentLine(share);
   const card = (label: string) =>
     share.item ? (

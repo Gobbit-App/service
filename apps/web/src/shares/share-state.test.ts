@@ -8,6 +8,7 @@ import {
   heldReason,
   savedAsSentLine,
   shareEventLine,
+  shareSurveyLine,
   shareTitle,
   stateLabel,
 } from './share-state';
@@ -179,5 +180,30 @@ describe('savedAsSentLine (FR-008)', () => {
 
   it('says nothing for an extracted share', () => {
     expect(savedAsSentLine(makeShare({ state: 'in_review', savedAsSent: false }))).toBeNull();
+  });
+});
+
+describe('shareSurveyLine (D529)', () => {
+  const surveyItem = (deleted = false) => ({
+    id: makeShare().id,
+    title: 'Pick a day',
+    deleted,
+    type: 'survey' as const,
+    event: null,
+  });
+
+  it('names a survey proposal and a published survey', () => {
+    expect(shareSurveyLine(makeShare({ state: 'in_review', item: surveyItem() }))).toBe(
+      'Proposed survey',
+    );
+    expect(shareSurveyLine(makeShare({ state: 'published', item: surveyItem() }))).toBe(
+      'Published survey',
+    );
+  });
+
+  it('says nothing for other cards, deleted ones or other states', () => {
+    expect(shareSurveyLine(makeShare({ state: 'in_review' }))).toBeNull();
+    expect(shareSurveyLine(makeShare({ state: 'in_review', item: surveyItem(true) }))).toBeNull();
+    expect(shareSurveyLine(makeShare({ state: 'not_added', item: surveyItem() }))).toBeNull();
   });
 });

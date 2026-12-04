@@ -1,5 +1,7 @@
-import { infiniteQueryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { infiniteQueryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
+  AdminDeckList,
+  AdminWaitlistInviteBody,
   AdminWaitlistInviteResult,
   AdminWaitlistPage,
   WaitlistKind,
@@ -30,12 +32,32 @@ export const adminWaitlistQuery = (status: WaitlistStatus, kind: WaitlistKind | 
     refetchOnWindowFocus: 'always',
   });
 
-/** Invite a confirmed entry, or resend the link of an invited one. */
+/** 055: the live communal decks for the invite's deck select; fetched once the form opens. */
+export function useAdminDecks(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.adminDecks,
+    queryFn: (): Promise<AdminDeckList> => unwrap(api.GET('/admin/decks')),
+    enabled,
+  });
+}
+
+/** Invite a confirmed entry (optionally with a deck), or resend the link of an invited one. */
 export function useInviteEntry() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string): Promise<AdminWaitlistInviteResult> =>
-      unwrap(api.POST('/admin/waitlist/{id}/invite', { params: { path: { id } } })),
+    mutationFn: ({
+      id,
+      body,
+    }: {
+      id: string;
+      body?: AdminWaitlistInviteBody;
+    }): Promise<AdminWaitlistInviteResult> =>
+      unwrap(
+        api.POST('/admin/waitlist/{id}/invite', {
+          params: { path: { id } },
+          ...(body ? { body } : {}),
+        }),
+      ),
     onSettled: () => qc.invalidateQueries({ queryKey: queryKeys.adminWaitlistAll }),
   });
 }

@@ -20,8 +20,11 @@ export const DISMISSERS_LOCKED =
   'Only the person who created this reminder can change who can dismiss it.';
 
 /** D293: people who can be picked are the deck's live writers. */
-export function pickableWriters(members: readonly Member[]): Member[] {
-  return members.filter((m) => can(m.role, 'item.update') && (m.implicit || m.acceptedAt !== null));
+export function pickableWriters(members: readonly Member[]): (Member & { userId: string })[] {
+  return members.filter(
+    (m): m is Member & { userId: string } =>
+      m.userId !== null && can(m.role, 'item.update') && (m.implicit || m.acceptedAt !== null),
+  );
 }
 
 function FieldError({ id, message }: { id: string; message: string | undefined }) {

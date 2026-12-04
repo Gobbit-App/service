@@ -2,6 +2,7 @@ import {
   decodeCursor,
   encodeCursor,
   type AdminWaitlistEntry,
+  type AdminWaitlistInviteBody,
   type AdminWaitlistInviteResult,
   type AdminWaitlistPage,
   type AdminWaitlistQuery,
@@ -9,14 +10,17 @@ import {
 import type { Env } from '../env';
 import type { Mailer } from '../mail/mailer';
 import { waitlistInviteEmail } from '../mail/templates';
-import type { PlatformAdmin } from '../access/platform-admin';
+import type { PlatformAdmin, createPlatformAdmins } from '../access/platform-admin';
+import type { DecksRepo } from '../repositories/decks.repo';
+import type { DeckInvitesRepo } from '../repositories/deck-invites.repo';
+import type { MembershipsRepo } from '../repositories/memberships.repo';
+import type { UsersRepo } from '../repositories/users.repo';
 import {
   adminSortValue,
   type AdminListRow,
   type WaitlistRepo,
 } from '../repositories/waitlist.repo';
 import type { MagicLinksRepo } from '../repositories/magic-links.repo';
-import type { UsersService } from './users.service';
 import { generateToken, hashToken } from '../lib/tokens';
 import { isUuid } from '../lib/resolve-deck';
 import { decisionLogger, type DecisionLogger } from '../lib/decision-event';
@@ -35,10 +39,20 @@ export type WaitlistAdminEnv = Pick<Env, 'API_URL' | 'WAITLIST_INVITE_TTL_DAYS'>
 export interface WaitlistAdminTxRepos {
   waitlist: Pick<
     WaitlistRepo,
-    'lockById' | 'markInvited' | 'remove' | 'insertEvent' | 'findForAdmin'
+    'lockById' | 'markInvited' | 'renewInvite' | 'remove' | 'insertEvent' | 'findForAdmin'
   >;
-  magicLinks: Pick<MagicLinksRepo, 'create'>;
-  usersService: Pick<UsersService, 'register'>;
+  magicLinks: Pick<MagicLinksRepo, 'create' | 'expireUnusedForWaitlistEntry'>;
+  /** Takes the address lock (D505) before it reads. */
+  users: Pick<UsersRepo, 'findByEmail'>;
+  decks: Pick<DecksRepo, 'findById'>;
+  deckInvites: {
+    insertIfAbsent: (
+      v: Parameters<DeckInvitesRepo['insertIfAbsent']>[1],
+    ) => ReturnType<DeckInvitesRepo['insertIfAbsent']>;
+    renew: (id: string, expiresAt: Date) => ReturnType<DeckInvitesRepo['renew']>;
+    findById: DeckInvitesRepo['findById'];
+  };
+  memberships: Pick<MembershipsRepo, 'hasLive'>;
 }
 
 export type WaitlistAdminTransaction = <T>(
@@ -51,6 +65,8 @@ export interface AdminCtx {
 
 /** `first`: the entry went `confirmed` → `invited` (201); otherwise a resend (200). */
 export type InviteResult = AdminWaitlistInviteResult & { first: boolean };
+
+type Skip = NonNullable<AdminWaitlistInviteResult['deckSkipped']>;
 
 export function toAdminEntry(row: AdminListRow): AdminWaitlistEntry {
   const iso = (d: Date | null) => (d ? d.toISOString() : null);
@@ -65,6 +81,11 @@ export function toAdminEntry(row: AdminListRow): AdminWaitlistEntry {
     confirmedAt: iso(row.confirmedAt),
     invitedAt: iso(row.invitedAt),
     removedAt: iso(row.removedAt),
+    deck: row.deckId && row.deckName ? { id: row.deckId, name: row.deckName } : null,
+    role: row.deckId ? (row.inviteRole as 'reader' | 'editor') : null,
+    inviteExpiresAt: iso(row.inviteExpiresAt),
+    inviteMailedAt: iso(row.inviteMailedAt),
+    registeredAt: iso(row.registeredAt),
     invitedBy:
       row.invitedBy && row.invitedByName !== null
         ? { id: row.invitedBy, displayName: row.invitedByName }
@@ -81,11 +102,12 @@ export function createWaitlistAdminService(deps: {
   env: WaitlistAdminEnv;
   now: () => Date;
   mailer: Mailer;
-  waitlist: Pick<WaitlistRepo, 'listForAdmin' | 'countsByStatus'>;
+  waitlist: Pick<WaitlistRepo, 'listForAdmin' | 'countsByStatus' | 'markMailed'>;
+  platformAdmins: Pick<ReturnType<typeof createPlatformAdmins>, 'is'>;
   transaction: WaitlistAdminTransaction;
   decisions?: DecisionLogger<WaitlistAdminDecisions>;
 }) {
-  const { env, now, mailer, waitlist, transaction } = deps;
+  const { env, now, mailer, waitlist, platformAdmins, transaction } = deps;
   const decisions =
     deps.decisions ??
     decisionLogger<WaitlistAdminDecisions>('waitlist-admin', {
@@ -96,7 +118,13 @@ export function createWaitlistAdminService(deps: {
   function refuse(
     reason: WaitlistAdminRefusal,
     error: HttpError,
-    r: { action: 'invite' | 'remove'; admin: PlatformAdmin; entryId: string; ctx: AdminCtx },
+    r: {
+      action: 'invite' | 'remove';
+      admin: PlatformAdmin;
+      entryId: string;
+      ctx: AdminCtx;
+      deckId?: string;
+    },
   ): HttpError {
     decisions.record('waitlist.admin', {
       outcome: 'refused',
@@ -105,6 +133,7 @@ export function createWaitlistAdminService(deps: {
       actorId: r.admin.id,
       // A malformed id is path text the admin typed; only real ids reach the log.
       entryId: isUuid(r.entryId) ? r.entryId : undefined,
+      deckId: r.deckId,
       requestId: r.ctx.requestId,
     });
     return error;
@@ -140,6 +169,130 @@ export function createWaitlistAdminService(deps: {
     }
   }
 
+  /** The per-entry invite step, inside the caller's transaction (the cohort reuses it). */
+  async function inviteEntry(
+    tx: WaitlistAdminTxRepos,
+    admin: PlatformAdmin,
+    id: string,
+    body: AdminWaitlistInviteBody,
+    ctx: AdminCtx,
+  ) {
+    const refusal = { action: 'invite' as const, admin, entryId: id, ctx, deckId: body.deckId };
+    const entry = await tx.waitlist.lockById(id);
+    if (!entry) throw refuse('not_found', notFound('Waitlist entry not found'), refusal);
+    if (entry.status === 'pending') {
+      throw refuse(
+        'not_invitable',
+        conflict('The address is not confirmed yet', WAITLIST_PROBLEMS.notConfirmed),
+        refusal,
+      );
+    }
+    if (entry.status === 'removed') {
+      throw refuse(
+        'not_invitable',
+        conflict('The entry was removed', WAITLIST_PROBLEMS.removed),
+        refusal,
+      );
+    }
+
+    const first = entry.status === 'confirmed';
+    const at = now();
+    const expiresAt = new Date(at.getTime() + env.WAITLIST_INVITE_TTL_DAYS * DAY_MS);
+    let deckInviteId: string | null = null;
+    let deckId: string | undefined;
+    let role: string | undefined;
+    let wasExpired = false;
+    let deckSkipped: Skip | null = null;
+
+    if (first && body.deckId && body.role) {
+      if (body.role !== 'reader' && body.role !== 'editor') {
+        throw refuse(
+          'invite_role',
+          conflict('Only reader or editor can ride along', WAITLIST_PROBLEMS.inviteRole),
+          refusal,
+        );
+      }
+      const deck = await tx.decks.findById(body.deckId);
+      if (!deck || deck.deletedAt || deck.kind !== 'communal') {
+        throw refuse(
+          'deck_not_communal',
+          conflict('The deck must be a communal deck', WAITLIST_PROBLEMS.deckNotCommunal),
+          refusal,
+        );
+      }
+      deckId = deck.id;
+      role = body.role;
+      const account = await tx.users.findByEmail(entry.email);
+      if (platformAdmins.is({ email: entry.email })) deckSkipped = 'admin_address';
+      else if (account) deckSkipped = 'account_exists';
+      else {
+        const invite = await tx.deckInvites.insertIfAbsent({
+          deckId: deck.id,
+          email: entry.email,
+          role: body.role,
+          invitedBy: admin.id,
+          invitedByEmail: false,
+          expiresAt,
+        });
+        if (invite) deckInviteId = invite.id;
+        else {
+          deckSkipped = (await tx.memberships.hasLive(deck.id, entry.email))
+            ? 'already_member'
+            : 'already_invited';
+        }
+      }
+    }
+
+    if (first) {
+      const invited = await tx.waitlist.markInvited({
+        id,
+        invitedBy: admin.id,
+        now: at,
+        expiresAt,
+        deckInviteId,
+      });
+      // The row is locked and was confirmed a moment ago; anything else is a bug.
+      if (!invited) throw new Error(`waitlist entry ${id} changed under its lock`);
+    } else {
+      await tx.waitlist.renewInvite({ id, invitedBy: admin.id, expiresAt });
+      await tx.magicLinks.expireUnusedForWaitlistEntry(id, at);
+      const invite = entry.deckInviteId ? await tx.deckInvites.findById(entry.deckInviteId) : null;
+      if (invite && !invite.cancelledAt) {
+        wasExpired = invite.expiresAt <= at;
+        if (!invite.convertedAt) await tx.deckInvites.renew(invite.id, expiresAt);
+        deckId = (await tx.decks.findById(invite.deckId))?.id;
+        role = invite.role;
+      }
+    }
+    await tx.waitlist.insertEvent({
+      entryId: id,
+      action: first ? 'invited' : 'invite_resent',
+      actorId: admin.id,
+    });
+    const token = generateToken();
+    await tx.magicLinks.create({
+      email: entry.email,
+      tokenHash: hashToken(token),
+      purpose: 'sign_in',
+      waitlistEntryId: id,
+      expiresAt,
+    });
+    const view = await tx.waitlist.findForAdmin(id);
+    if (!view) throw new Error(`waitlist entry ${id} vanished under its lock`);
+    if (deckSkipped) {
+      decisions.record('waitlist.admin', {
+        outcome: 'deck_skipped',
+        reason: deckSkipped,
+        action: 'invite',
+        actorId: admin.id,
+        entryId: id,
+        deckId,
+        requestId: ctx.requestId,
+      });
+    }
+    return { view, first, token, deckId, role, wasExpired, deckSkipped };
+  }
+
   return {
     async list(
       admin: PlatformAdmin,
@@ -173,74 +326,42 @@ export function createWaitlistAdminService(deps: {
     },
 
     /**
-     * `confirmed` → `invited` with an account (`waitlist_invite`, linked when the address already
-     * has one) and a `sign_in` link; `invited` → a fresh link (resend). No deck is made here: the
-     * first sign-in makes the personal deck (Phase 3B).
+     * `confirmed` → `invited` (no account yet, D510) with a sign-in link carrying the entry; `invited`
+     * → a fresh link (resend). A deck rides along as a `deck_invites` row only for an address with
+     * no account (D532).
      */
-    async invite(admin: PlatformAdmin, id: string, ctx: AdminCtx): Promise<InviteResult> {
-      const token = generateToken();
-      const refusal = { action: 'invite' as const, admin, entryId: id, ctx };
+    async invite(
+      admin: PlatformAdmin,
+      id: string,
+      ctx: AdminCtx,
+      body: AdminWaitlistInviteBody = {},
+    ): Promise<InviteResult> {
+      const refusal = { action: 'invite' as const, admin, entryId: id, ctx, deckId: body.deckId };
       if (!isUuid(id)) throw refuse('not_found', notFound('Waitlist entry not found'), refusal);
-      const result = await transaction(async (tx) => {
-        const entry = await tx.waitlist.lockById(id);
-        if (!entry) throw refuse('not_found', notFound('Waitlist entry not found'), refusal);
-        if (entry.status === 'pending') {
-          throw refuse(
-            'pending',
-            conflict('The address is not confirmed yet', WAITLIST_PROBLEMS.notConfirmed),
-            refusal,
-          );
-        }
-        if (entry.status === 'removed') {
-          throw refuse(
-            'removed',
-            conflict('The entry was removed', WAITLIST_PROBLEMS.removed),
-            refusal,
-          );
-        }
-
-        const first = entry.status === 'confirmed';
-        const { user, created } = await tx.usersService.register(entry.email, 'waitlist_invite', {
-          requestId: ctx.requestId,
-          actorId: admin.id,
-        });
-        if (first) {
-          const invited = await tx.waitlist.markInvited({
-            id,
-            invitedBy: admin.id,
-            userId: user.id,
-            now: now(),
-          });
-          // The row is locked and was confirmed a moment ago; anything else is a bug.
-          if (!invited) throw new Error(`waitlist entry ${id} changed under its lock`);
-        }
-        await tx.waitlist.insertEvent({
-          entryId: id,
-          action: first ? 'invited' : 'invite_resent',
-          actorId: admin.id,
-        });
-        await tx.magicLinks.create({
-          email: entry.email,
-          tokenHash: hashToken(token),
-          purpose: 'sign_in',
-          expiresAt: new Date(now().getTime() + env.WAITLIST_INVITE_TTL_DAYS * DAY_MS),
-        });
-        const view = await tx.waitlist.findForAdmin(id);
-        if (!view) throw new Error(`waitlist entry ${id} vanished under its lock`);
-        return { view, first, created, userId: user.id };
-      });
-
-      const mailSent = await sendInvite(result.view.email, token, { entryId: id, ctx });
+      const result = await transaction((tx) => inviteEntry(tx, admin, id, body, ctx));
+      const t = now();
+      const mailSent = await sendInvite(result.view.email, result.token, { entryId: id, ctx });
+      if (mailSent) {
+        await waitlist.markMailed(id, t);
+        result.view.inviteMailedAt = t;
+      }
       decisions.record('waitlist.admin', {
-        outcome: !result.first ? 'resent' : result.created ? 'invited' : 'linked_existing',
+        outcome: result.first ? 'invited' : 'resent',
         action: 'invite',
         actorId: admin.id,
         entryId: id,
-        userId: result.userId,
+        deckId: result.deckId,
+        role: result.role,
+        wasExpired: result.wasExpired,
         mailSent,
         requestId: ctx.requestId,
       });
-      return { entry: toAdminEntry(result.view), mailSent, first: result.first };
+      return {
+        entry: toAdminEntry(result.view),
+        mailSent,
+        first: result.first,
+        deckSkipped: result.deckSkipped,
+      };
     },
 
     /** Pending or confirmed → `removed`; already removed is a no-op; invited is refused. */

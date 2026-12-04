@@ -23,6 +23,7 @@ const AUTO_PUBLISH_COPY: Readonly<Record<AutoPublishOutcome, string>> = {
   held_duplicate_check_failed: "the duplicate check didn't finish",
   held_publish_failed: "it couldn't be published directly",
   held_event_unverified: 'check the date and time before publishing',
+  held_survey: 'set a deadline first',
 };
 
 export function autoPublishCopy(outcome: AutoPublishOutcome): string {
@@ -56,6 +57,13 @@ export function anyProcessing(shares: readonly Pick<ShareSummary, 'state'>[] | u
 export function savedAsSentLine(share: Pick<ShareSummary, 'state' | 'savedAsSent'>): string | null {
   if (!share.savedAsSent || share.state === 'processing' || share.state === 'failed') return null;
   return 'Saved as you sent it. Smart share is coming soon.';
+}
+
+/** 056 (D529): "Proposed survey" for a share that became a survey card; null for any other card. */
+export function shareSurveyLine(share: Pick<ShareSummary, 'state' | 'item'>): string | null {
+  if (share.item?.type !== 'survey' || share.item.deleted) return null;
+  if (share.state === 'published') return 'Published survey';
+  return share.state === 'in_review' ? 'Proposed survey' : null;
 }
 
 /**

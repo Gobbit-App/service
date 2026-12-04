@@ -23,6 +23,7 @@ import {
   conflict,
   ownerRequired,
   PERSONAL_DECK_PROBLEM,
+  unprocessable,
 } from '../errors/http-errors';
 
 type WelcomeMemberships = {
@@ -171,6 +172,26 @@ export function createDecksService({
         refuse('not_owner');
         throw ownerRequired('Only a deck owner can change the deck language');
       }
+      if (patch.surveysPublic !== undefined) {
+        const reason =
+          role !== 'owner' ? 'not_owner' : deck.kind !== 'communal' ? 'not_communal' : null;
+        if (reason) {
+          if (ctx) {
+            decisions.record('deck.survey_visitors', {
+              outcome: 'refused',
+              reason,
+              ...base,
+              ...ctx,
+            });
+          }
+          throw reason === 'not_owner'
+            ? ownerRequired('Only a deck owner can change whether visitors may answer surveys')
+            : unprocessable(
+                'Visitor surveys are only available on communal decks',
+                '/problems/surveys-public-communal-only',
+              );
+        }
+      }
       const updated = await decks.update(deck.id, patch);
       purgeDeck(deck.id);
       const changes = (Object.keys(patch) as (keyof DeckPatch)[]).filter(
@@ -181,6 +202,15 @@ export function createDecksService({
           outcome: 'updated',
           changes,
           ...(changes.includes('language') && { language: patch.language }),
+          ...base,
+          ...ctx,
+        });
+      }
+      if (ctx && patch.surveysPublic !== undefined && patch.surveysPublic !== deck.surveysPublic) {
+        decisions.record('deck.survey_visitors', {
+          outcome: 'changed',
+          from: deck.surveysPublic,
+          enabled: patch.surveysPublic,
           ...base,
           ...ctx,
         });

@@ -58,6 +58,8 @@ export function ReviewCard({
     () => (mode.kind === 'new' ? [] : reviewDiff(item, mode.target)),
     [item, mode],
   );
+  // A proposed survey reads as it will once published: its form, inert.
+  const previewItem = item.survey ? { ...item, survey: { ...item.survey, open: true } } : item;
   const titleId = `review-title-${item.id}`;
   const source = sourceLine(job, now);
   const held = heldLine(job);
@@ -110,7 +112,7 @@ export function ReviewCard({
             {item.title}
           </h2>
           <CoverBar cover={item.cover} cloudName={cloudName} />
-          <CardBody item={item} cloudName={cloudName} />
+          <CardBody item={previewItem} cloudName={cloudName} preview />
           <EntityChips entities={item.entities} />
           {chips.length > 0 && (
             <ul className="card__chips" aria-label="Categories">

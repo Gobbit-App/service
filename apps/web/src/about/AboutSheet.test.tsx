@@ -52,7 +52,7 @@ describe('AboutSheet (D354)', () => {
       'dateTime',
       BUILD.builtAt,
     );
-    expect(within(dialog).getByText('© 2026 The Gobbit authors')).toBeInTheDocument();
+    expect(within(dialog).getByText('© 2026 The Gobbits')).toBeInTheDocument();
   });
 
   it('hides the server row while the server runs the same commit', () => {
@@ -103,7 +103,7 @@ describe('AboutSheet (D354)', () => {
     expect(fact(dialog, 'Version')).toHaveTextContent('Development build');
     expect(within(dialog).queryByText('Released', { selector: 'dt' })).toBeNull();
     expect(within(dialog).queryByRole('region', { name: 'Services we use' })).toBeNull();
-    expect(within(dialog).getByText('© The Gobbit authors')).toBeInTheDocument();
+    expect(within(dialog).getByText('© The Gobbits')).toBeInTheDocument();
   });
 
   it('focuses Close on open and closes from it', async () => {

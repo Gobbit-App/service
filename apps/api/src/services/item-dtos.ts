@@ -1,5 +1,9 @@
 import type { ItemRow } from '@gobbit/db';
+import { can } from '@gobbit/shared';
 import type { Item, MemberRole, ReminderState } from '@gobbit/shared';
+import { surveyOpen, surveyResultsVisible } from '@gobbit/shared/survey-rules';
+import type { SurveyPayload, SurveyState } from '@gobbit/shared/surveys';
+import type { SurveysRepo } from '../repositories/surveys.repo';
 import type { EventState } from '@gobbit/shared/events-cards';
 import { isLinkBearing } from '@gobbit/shared/links';
 import type { DecksRepo } from '../repositories/decks.repo';
@@ -30,6 +34,48 @@ export type EventStates = (
   role: MemberRole,
 ) => Promise<Map<string, EventState>>;
 
+/** 056: each survey row's state as the caller sees it (member paths only, D523). */
+export type SurveyStates = (
+  user: CurrentUser,
+  rows: ItemRow[],
+  role: MemberRole,
+) => Promise<Map<string, SurveyState>>;
+
+export function createSurveyStates(deps: {
+  repo: Pick<SurveysRepo, 'statesFor'>;
+  now: () => Date;
+}): SurveyStates {
+  return async (user, rows, role) => {
+    const out = new Map<string, SurveyState>();
+    const surveys = rows.filter((r) => r.type === 'survey');
+    if (surveys.length === 0) return out;
+    const counts = await deps.repo.statesFor(
+      user.id,
+      surveys.map((r) => r.id),
+    );
+    const now = deps.now();
+    const canManage = can(role, 'survey.manage');
+    for (const row of surveys) {
+      const payload = row.payload as SurveyPayload;
+      const c = counts.get(row.id);
+      const visible = surveyResultsVisible({ payload, now, canManage });
+      out.set(row.id, {
+        open: surveyOpen({ status: row.status, deletedAt: row.deletedAt, payload, now }),
+        resultsVisible: visible,
+        total: c?.total ?? 0,
+        results: visible
+          ? {
+              counts: payload.answers.map((_, i) => c?.counts[i] ?? 0),
+              other: c?.other ?? 0,
+            }
+          : null,
+        mine: c?.mine ?? null,
+      });
+    }
+    return out;
+  };
+}
+
 /**
  * Rows → DTOs with the categories `role` can see, the user's favorite flag and the link's active
  * check flag (D165); shared by items, review and search.
@@ -45,8 +91,11 @@ export function createItemDtoMapper(deps: {
   reminderStates?: ReminderStates;
   /** 042: the `event` field of event cards (omitted in tests that don't need it). */
   eventStates?: EventStates;
+  /** 056: the `survey` field of survey cards (omitted in tests that don't need it). */
+  surveyStates?: SurveyStates;
 }): ItemDtoMapper {
   const { items, favorites, linkChecks, decks, summaries, reminderStates, eventStates } = deps;
+  const { surveyStates } = deps;
 
   return async (user, rows, role) => {
     if (rows.length === 0) return [];
@@ -67,6 +116,12 @@ export function createItemDtoMapper(deps: {
         ? await eventStates(user, eventRows, role)
         : new Map<string, EventState>();
 
+    const surveyRows = rows.filter((r) => r.type === 'survey');
+    const surveys =
+      surveyStates && surveyRows.length > 0
+        ? await surveyStates(user, surveyRows, role)
+        : new Map<string, SurveyState>();
+
     const [kinds, people] = await Promise.all([
       decks.kindsByIds([...new Set(rows.map((r) => r.deckId))]),
       summaries.summaries(rows.flatMap((r) => r.createdBy ?? [])),
@@ -83,6 +138,7 @@ export function createItemDtoMapper(deps: {
         events.get(row.id) ?? null,
         // unknown deck: treat as shared so the placeholder shows rather than hiding a creator
         summaries.cardCreator(row.createdBy, kinds.get(row.deckId) ?? 'shared', people),
+        surveys.get(row.id) ?? null,
       );
     });
   };

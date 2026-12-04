@@ -1,5 +1,5 @@
 import { useId, useState, type ReactElement } from 'react';
-import type { ItemType } from '@gobbit/shared';
+import type { DeckKind, ItemType, MemberRole } from '@gobbit/shared';
 import { Icon } from '../../ui/icons/Icon';
 import { Sheet } from '../../ui/sheet/Sheet';
 import { isCreatableType, type CreatableType } from '../creatable-types';
@@ -22,6 +22,8 @@ export function TypeControl({
   hasCover = false,
   imagesOff,
   disabled = false,
+  deckKind,
+  role,
   onChange,
 }: {
   value: ItemType;
@@ -30,6 +32,8 @@ export function TypeControl({
   hasCover?: boolean;
   imagesOff: boolean;
   disabled?: boolean;
+  deckKind?: DeckKind;
+  role?: MemberRole;
   onChange: (type: CreatableType) => void;
 }): ReactElement {
   const [step, setStep] = useState<Step>({ kind: 'closed' });
@@ -68,6 +72,8 @@ export function TypeControl({
             value={isCreatableType(value) ? value : null}
             onPick={pick}
             imagesOff={imagesOff}
+            deckKind={deckKind}
+            role={role}
             autoFocus
           />
         </Sheet>

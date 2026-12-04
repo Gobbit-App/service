@@ -28,8 +28,8 @@ export const terminalIngestJobStatuses: readonly IngestJobStatus[] = [
 export const ingestChannels = ['pwa', 'shortcut', 'email', 'paste', 'mcp', 'import'] as const;
 export type IngestChannel = (typeof ingestChannels)[number];
 
-/** D100: the agent proposes only these card types; D370 adds events. */
-export const ingestCardTypes = ['text', 'link', 'media', 'event'] as const;
+/** D100: the agent proposes only these card types; D370 adds events, D529 surveys. */
+export const ingestCardTypes = ['text', 'link', 'media', 'event', 'survey'] as const;
 export type IngestCardType = (typeof ingestCardTypes)[number];
 
 /**
@@ -205,6 +205,7 @@ export const autoPublishOutcomes = [
   'held_publish_failed',
   /** D375: an event whose date or zone wasn't confirmed by structured data and the sharer. */
   'held_event_unverified',
+  'held_survey',
 ] as const;
 export type AutoPublishOutcome = (typeof autoPublishOutcomes)[number];
 
@@ -232,3 +233,12 @@ export const SHARE_POLL_MS = 3000;
 export const RETRYABLE_FAILURES: readonly IngestFailureCode[] = ingestFailureCodes.filter(
   (code) => code !== 'sharer_left' && code !== 'content_expired',
 );
+
+/** D529: why a share recognised as a survey became a text card instead. */
+export const surveyExtractFallbackReasons = [
+  'not_allowed',
+  'personal_deck',
+  'answers_count',
+  'answers_invalid',
+] as const;
+export type SurveyExtractFallbackReason = (typeof surveyExtractFallbackReasons)[number];

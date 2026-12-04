@@ -9,6 +9,7 @@
   - **full**: secondary path, role variant, extra negative, async or costly third-party work, cross-browser or offline
   - **none**: pure logic with no new UI or flow (unit/integration tests only)
 - [ ] Unit / integration tests for new logic
+- [ ] Adds, renames or requires an env var: the maintainer approved it first (link), with a `CHANGELOG.md` entry
 - [ ] Bug fix only: a regression test at the tier and in the environment that would have caught it
 
 ## Docs

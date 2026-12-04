@@ -228,6 +228,27 @@ export type EventCardPayload = {
   link?: LinkPayload;
 };
 
+/** 056: the reader's view of a survey payload. */
+export type SurveyCardPayload = {
+  answers: string[];
+  multi: boolean;
+  allowOther: boolean;
+  anonymous: boolean;
+  deadline: string | null;
+};
+
+export function asSurveyPayload(p: unknown): SurveyCardPayload | null {
+  if (!isRecord(p) || !Array.isArray(p.answers) || !p.answers.every((a) => typeof a === 'string'))
+    return null;
+  return {
+    answers: p.answers,
+    multi: p.multi === true,
+    allowOther: p.allowOther === true,
+    anonymous: p.anonymous !== false,
+    deadline: typeof p.deadline === 'string' ? p.deadline : null,
+  };
+}
+
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**

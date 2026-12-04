@@ -65,6 +65,7 @@ export const ICON_PATHS = {
   'bell-off': 'M6 16V11A6 6 0 0 1 15.5 6.1 M18 10.5V16L19.5 17.5H8 M10 20H14 M4 4L20 20',
   // 042: event cards (type tile, Add to calendar, location).
   calendar: 'M4 6H20V20H4Z M4 10H20 M8 3.5V7.5M16 3.5V7.5',
+  survey: 'M4 20V4 M4 20H20 M8 16V11 M12 16V7 M16 16V13',
   'calendar-plus': 'M4 6H20V12 M12 20H4V6 M4 10H20 M8 3.5V7.5M16 3.5V7.5 M18 14.5V20.5M15 17.5H21',
   'map-pin':
     'M12 21C12 21 5 14.5 5 9.5A7 7 0 0 1 19 9.5C19 14.5 12 21 12 21Z M12 7A2.5 2.5 0 1 0 12 12A2.5 2.5 0 1 0 12 7Z',

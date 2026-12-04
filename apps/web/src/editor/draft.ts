@@ -11,6 +11,12 @@ import {
 import { supportsCover, type CardCover } from '@gobbit/shared/card-cover';
 import { normalizeUrlInput } from '../lib/url-input';
 import { jsonEqual, sameIds } from './equal';
+import {
+  newSurveyPayload,
+  surveyDraftFromPayload,
+  surveyToPayload,
+  type SurveyDraftPayload,
+} from './survey-draft';
 import { blankCalc, blankTable, sampleCalc, sampleTable } from './sample-payloads';
 import {
   newReminderPayload,
@@ -53,6 +59,7 @@ export type DraftPayloadByType = {
   reminder: ReminderDraftPayload;
   /** 042 (D356): times as local inputs while editing, link and notify settings. */
   event: EventDraftPayload;
+  survey: SurveyDraftPayload;
 };
 
 export type DraftPayload = DraftPayloadByType[ItemType];
@@ -91,6 +98,8 @@ export function blankPayload(type: ItemType): DraftPayload {
       return newReminderPayload();
     case 'event':
       return newEventPayload();
+    case 'survey':
+      return newSurveyPayload();
   }
 }
 
@@ -169,6 +178,8 @@ function payloadFromItem(item: Item): DraftPayload {
       return reminderDraftFromPayload(raw);
     case 'event':
       return eventDraftFromPayload(raw);
+    case 'survey':
+      return surveyDraftFromPayload(raw);
   }
 }
 
@@ -268,6 +279,8 @@ export function toPayload(draft: Pick<Draft, 'type' | 'payload'>): Record<string
       return reminderToPayload(draft.payload as ReminderDraftPayload);
     case 'event':
       return eventToPayload(draft.payload as EventDraftPayload);
+    case 'survey':
+      return surveyToPayload(draft.payload as SurveyDraftPayload);
     case 'table':
       return draft.payload as Record<string, unknown>;
   }

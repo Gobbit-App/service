@@ -11,12 +11,21 @@ function fieldMessages(errors: unknown): string[] {
   });
 }
 
+/** D529: why a survey can't be published or merged yet. */
+const SURVEY_PUBLISH_COPY: Readonly<Record<string, string>> = {
+  '/problems/survey-deadline-required': 'Set a deadline, or choose No deadline, before publishing.',
+  '/problems/survey-deadline-past': 'The deadline has already passed. Pick a later one.',
+  '/problems/survey-merge': "A survey can't be merged with another card. Publish it as new.",
+};
+
 /**
  * Messages to show for a failed save: the API's field messages, else the problem detail,
  * else its title, else a generic line (network failures and unknown errors).
  */
 export function problemMessages(err: unknown): string[] {
   if (!isApiError(err) || !err.problem) return [GENERIC_SAVE_ERROR];
+  const survey = err.problem.type ? SURVEY_PUBLISH_COPY[err.problem.type] : undefined;
+  if (survey) return [survey];
   const fields = fieldMessages(err.problem.errors);
   if (fields.length > 0) return fields;
   if (err.problem.detail) return [err.problem.detail];
@@ -43,3 +52,12 @@ export function lifecycleErrorMessage(err: unknown, fallback: string): string {
   if (err.status === 404) return 'This card is no longer available.';
   return err.problem?.detail ?? fallback;
 }
+
+/** D524: copy for the survey-response problem types. */
+export const SURVEY_PROBLEM_COPY: Readonly<Record<string, string>> = {
+  '/problems/survey-not-published': "This survey isn't open for answers.",
+  '/problems/survey-closed': 'This survey has closed.',
+  '/problems/survey-already-answered': 'You already answered this survey.',
+  '/problems/survey-username-required': 'Set a username in your profile to answer a named survey.',
+  '/problems/survey-invalid-response': 'Check your answer and try again.',
+};

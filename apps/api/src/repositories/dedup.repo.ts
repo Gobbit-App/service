@@ -36,6 +36,8 @@ export function createDedupRepo(db: Db) {
       ne(items.type, 'reminder'),
       // D376: an event is compared only with events (eventCandidates)
       ne(items.type, 'event'),
+      // D529: a survey is compared only with surveys (surveyCandidates)
+      ne(items.type, 'survey'),
     )!;
   }
 
@@ -144,6 +146,32 @@ export function createDedupRepo(db: Db) {
         .orderBy(sql`${items.status} = 'published' desc`, desc(items.createdAt))
         .limit(EVENT_CANDIDATES);
       return rows;
+    },
+
+    /** D529: live and proposed surveys in the deck with their answers, published first. */
+    async surveyCandidates(
+      deckId: string,
+      excludeId: string,
+    ): Promise<{ id: string; title: string; answers: string[] }[]> {
+      const rows = await db
+        .select({
+          id: items.id,
+          title: items.title,
+          answers: sql<string[] | null>`${items.payload}->'answers'`,
+        })
+        .from(items)
+        .where(
+          and(
+            eq(items.deckId, deckId),
+            eq(items.type, 'survey'),
+            inArray(items.status, ['published', 'proposed']),
+            isNull(items.deletedAt),
+            ne(items.id, excludeId),
+          ),
+        )
+        .orderBy(sql`${items.status} = 'published' desc`, desc(items.createdAt))
+        .limit(EVENT_CANDIDATES);
+      return rows.map((r) => ({ ...r, answers: r.answers ?? [] }));
     },
 
     /** Keyless fallback: the most similar title (`word_similarity` over normalized titles). */

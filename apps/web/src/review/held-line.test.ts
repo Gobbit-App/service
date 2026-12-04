@@ -22,4 +22,8 @@ describe('heldLine (D193)', () => {
       'Not published directly: it needs a category',
     );
   });
+
+  it('asks for a deadline for a held survey', () => {
+    expect(heldLine(job('held_survey'))).toBe('Not published directly: set a deadline first');
+  });
 });

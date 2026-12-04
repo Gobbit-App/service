@@ -85,6 +85,21 @@ describe('autoPublishHold (D193)', () => {
     ).toBe('held_duplicate');
   });
 
+  it('holds a survey as held_survey even from a publisher (D529)', () => {
+    expect(autoPublishHold({ ...base, survey: true })).toBe('held_survey');
+    expect(autoPublishHold({ ...base, survey: false })).toBeNull();
+  });
+
+  it('holds a duplicate survey as a duplicate first', () => {
+    expect(
+      autoPublishHold({
+        ...base,
+        verdict: { ...fresh, action: 'possible_duplicate' },
+        survey: true,
+      }),
+    ).toBe('held_duplicate');
+  });
+
   it('checks rights before category before duplicates', () => {
     expect(autoPublishHold({ role: 'editor', categoryIds: [], verdict: null })).toBe(
       'held_not_publisher',

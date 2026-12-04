@@ -15,6 +15,7 @@ function makeRow(overrides: Partial<DeckRow> = {}): DeckRow {
     isDefault: false,
     autoPublishShares: false,
     language: 'en',
+    surveysPublic: false,
     createdAt: new Date(),
     updatedAt: new Date(),
     deletedAt: null,

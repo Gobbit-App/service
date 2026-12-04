@@ -7,6 +7,8 @@ import { createItemsRepo } from '../repositories/items.repo';
 import { createFavoritesRepo } from '../repositories/favorites.repo';
 import { createUsersRepo } from '../repositories/users.repo';
 import { createMembershipsRepo } from '../repositories/memberships.repo';
+import { inviterStillOwner } from '../access/inviter';
+import { createDeckInvitesRepo } from '../repositories/deck-invites.repo';
 import { createSessionsRepo } from '../repositories/sessions.repo';
 import { createMagicLinksRepo } from '../repositories/magic-links.repo';
 import { createRateLimitsRepo } from '../repositories/rate-limits.repo';
@@ -24,6 +26,9 @@ import { createEventCardsService } from './event-cards.service';
 import { EVENT_CARD_DECISION_LEVELS, type EventCardDecisions } from './event-cards.events';
 import { createLogHash } from '../lib/log-hash';
 import { decisionLogger } from '../lib/decision-event';
+import { createSurveysService } from './surveys.service';
+import { createSurveysRepo } from '../repositories/surveys.repo';
+import { SURVEY_DECISION_LEVELS, type SurveyDecisions } from './surveys.events';
 import type { ItemDecisions } from './items.events';
 import { MEDIA_DECISION_LEVELS } from './media.events';
 import type { PushSender } from '../push/push-sender';
@@ -34,6 +39,7 @@ import { PUSH_SUBSCRIPTION_DECISION_LEVELS, type PushSubscriptionDecisions } fro
 import { logger as rootLogger, type Logger } from '../lib/logger';
 import { WAITLIST_DECISION_LEVELS, type WaitlistDecisions } from './waitlist.events';
 import { AUTH_DECISION_LEVELS, type AuthDecisions } from './auth.events';
+import { DECK_INVITE_DECISION_LEVELS, type DeckInviteDecisions } from './deck-invites.events';
 import {
   ANALYTICS_CONSENT_DECISION_LEVELS,
   type AnalyticsConsentDecisions,
@@ -56,7 +62,7 @@ import { createAuthService, type CallbackRepos, type CallbackTransaction } from 
 import { createMembershipsService } from './memberships.service';
 import { buildShareService, type ShareWiring } from '../share/wiring';
 import { analyticsHead } from '../public/analytics';
-import { createItemDtoMapper } from './item-dtos';
+import { createItemDtoMapper, createSurveyStates } from './item-dtos';
 import { createCoverReference, createMediaReferenceCheck } from './media-reference';
 import { createLinkPreviewFields } from './link-preview-fields';
 import { createLinkChecksService, createLinkProbe } from './link-checks.service';
@@ -114,9 +120,14 @@ export function buildCallbackRepos(tx: DbTx, registration: RegistrationDeps): Ca
     memberships: createMembershipsRepo(tx),
     decks,
     users,
+    tx,
+    deckInvites: createDeckInvitesRepo(tx),
+    waitlist: createWaitlistRepo(tx),
     usersService: createUsersService({
       users,
       decks,
+      deckInvites: createDeckInvitesRepo(tx),
+      waitlist: createWaitlistRepo(tx),
       ...registration,
     }),
     acceptInvite: (v) => createInviteLinksRepo(tx).accept(tx, v),
@@ -149,7 +160,13 @@ export function buildServices({
   // D180: rendered public pages; every write that changes public content purges its deck.
   const pageCache = createPageCache();
   const purgeDeck = (deckId: string) => pageCache.purgeDeck(deckId);
-  const publicDecks = createPublicDeckService({ decks, categories, items });
+  const publicDecks = createPublicDeckService({
+    decks,
+    categories,
+    items,
+    surveys: createSurveysRepo(db),
+    now,
+  });
   const share = buildShareService(db, env, shareWiring);
 
   // D239: keyed hashes for decision events (emailHash, ipHash).
@@ -158,14 +175,16 @@ export function buildServices({
   const registration: RegistrationDeps = {
     mode: env.REGISTRATION_MODE,
     logHash,
-    decisions: decisionLogger<AuthDecisions>('users', {
+    decisions: decisionLogger<AuthDecisions & DeckInviteDecisions>('users', {
       parent: logger,
-      levels: AUTH_DECISION_LEVELS,
+      levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
     }),
   };
   const usersService = createUsersService({
     users,
     decks,
+    deckInvites: createDeckInvitesRepo(db),
+    waitlist: createWaitlistRepo(db),
     ...registration,
   });
   const rateLimits = createRateLimitService({ repo: createRateLimitsRepo(db), now });
@@ -202,6 +221,7 @@ export function buildServices({
     now,
   });
   const memberSummaries = createMemberSummaries({ users });
+  const surveysRepo = createSurveysRepo(db);
   const toDtos = createItemDtoMapper({
     items,
     favorites,
@@ -210,6 +230,7 @@ export function buildServices({
     summaries: memberSummaries,
     reminderStates: reminders.states,
     eventStates: eventCards.states,
+    surveyStates: createSurveyStates({ repo: surveysRepo, now }),
   });
   const searchServices = buildSearchServices({
     db,
@@ -283,6 +304,45 @@ export function buildServices({
     }),
   });
 
+  const itemsService = createItemsService({
+    decks,
+    categories,
+    items,
+    favorites,
+    summaries: memberSummaries,
+    memberships,
+    embedQueue: resolveEmbedQueue(search),
+    mediaReference,
+    coverReference: createCoverReference(assets),
+    decisions: decisionLogger<ItemDecisions>('items', {
+      parent: logger,
+      levels: MEDIA_DECISION_LEVELS,
+    }),
+    links: {
+      checks: linkChecks,
+      checker: createLinkChecksService({
+        linkChecks,
+        probe: createLinkProbe({ safeFetch: resolveLinkCheckFetch(media), extract: extractPage }),
+        now,
+      }),
+      previewFields: createLinkPreviewFields(assets),
+      snapshotQueue: resolveLinkSnapshotQueue(media),
+      rateLimits,
+    },
+    reminders,
+    eventCards,
+    surveys: {
+      repo: surveysRepo,
+      decisions: decisionLogger<SurveyDecisions>('surveys', {
+        parent: logger,
+        levels: SURVEY_DECISION_LEVELS,
+      }),
+    },
+    now,
+    purgeDeck,
+  });
+  const adminServices = buildAdminServices({ db, env, mailer, now, logger });
+
   return {
     users: usersService,
     profile: createProfileService({
@@ -341,7 +401,7 @@ export function buildServices({
         levels: PUSH_SUBSCRIPTION_DECISION_LEVELS,
       }),
     }),
-    ...buildAdminServices({ db, env, mailer, now, logger, registration }),
+    ...adminServices,
     auth: createAuthService({
       env,
       now,
@@ -352,12 +412,19 @@ export function buildServices({
       rateLimits,
       usersService,
       waitlist,
+      deckInvites: createDeckInvitesRepo(db),
+      platformAdmins: adminServices.platformAdmins,
+      waitlistEntries: createWaitlistRepo(db),
+      inviterStillOwner: async (inviterId, deckId) => {
+        const deck = await decks.findById(deckId);
+        return !!deck && inviterStillOwner({ users, memberships }, inviterId, deck);
+      },
       invites: inviteLinks,
       mode: env.REGISTRATION_MODE,
       logHash,
-      decisions: decisionLogger<AuthDecisions>('auth', {
+      decisions: decisionLogger<AuthDecisions & DeckInviteDecisions>('auth', {
         parent: logger,
-        levels: AUTH_DECISION_LEVELS,
+        levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
       }),
     }),
     members: createMembershipsService({
@@ -368,7 +435,13 @@ export function buildServices({
       memberships,
       magicLinks,
       users,
-      usersService,
+      deckInvites: createDeckInvitesRepo(db),
+      waitlist: createWaitlistRepo(db),
+      transaction: (fn) => db.transaction(fn),
+      inviteDecisions: decisionLogger<DeckInviteDecisions>('deck-invite', {
+        parent: logger,
+        levels: DECK_INVITE_DECISION_LEVELS,
+      }),
       summaries: memberSummaries,
       logHash,
       decisions: createProfileDecisions(logger),
@@ -406,34 +479,15 @@ export function buildServices({
       search: searchServices.search,
       analytics: analyticsHead(env),
     }),
-    items: createItemsService({
-      decks,
-      categories,
-      items,
-      favorites,
-      summaries: memberSummaries,
-      memberships,
-      embedQueue: resolveEmbedQueue(search),
-      mediaReference,
-      coverReference: createCoverReference(assets),
-      decisions: decisionLogger<ItemDecisions>('items', {
+    items: itemsService,
+    surveys: createSurveysService({
+      db,
+      repo: surveysRepo,
+      getItem: (actor, id) => itemsService.get(actor, id),
+      decisions: decisionLogger<SurveyDecisions>('surveys', {
         parent: logger,
-        levels: MEDIA_DECISION_LEVELS,
+        levels: SURVEY_DECISION_LEVELS,
       }),
-      links: {
-        checks: linkChecks,
-        checker: createLinkChecksService({
-          linkChecks,
-          probe: createLinkProbe({ safeFetch: resolveLinkCheckFetch(media), extract: extractPage }),
-          now,
-        }),
-        previewFields: createLinkPreviewFields(assets),
-        snapshotQueue: resolveLinkSnapshotQueue(media),
-        rateLimits,
-      },
-      reminders,
-      eventCards,
-      now,
       purgeDeck,
     }),
     favorites: createFavoritesService({ decks, items, favorites, memberships }),

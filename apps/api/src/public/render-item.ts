@@ -16,6 +16,7 @@ import {
 import { FLOW_CLASS } from '@gobbit/shared/rich-text';
 import type { EventPublicPayload } from '@gobbit/shared/event-constants';
 import type { Language } from '@gobbit/shared/i18n';
+import { frameOf } from '@gobbit/shared/i18n';
 import { eventWhenLine } from './event-summary';
 import { h, type Html } from './html';
 import { renderMarkdown } from './markdown';
@@ -82,6 +83,38 @@ function renderEvent(item: PublicItem, imageUrl: ImageUrlFor, language: Language
   return h`<p class="event-when">${when}</p>
 ${payload.location?.trim() ? h`<p class="event-location">${payload.location.trim()}</p>` : ''}
 ${payload.url ? renderLinkFields({ url: payload.url, preview: payload.preview }, imageUrl) : ''}`;
+}
+
+/** 056: the answers as a list, open or closed with the absolute deadline, counts when shown; never a form. */
+function renderSurvey(item: PublicItem, language: Language): Html | string {
+  const copy = PAGE_COPY[language].survey;
+  const answers = (item.payload as { answers?: unknown }).answers;
+  const state = item.survey;
+  if (!Array.isArray(answers) || !state) return '';
+  const when = state.deadline
+    ? new Date(state.deadline).toLocaleString(frameOf(language).dateLocale, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'UTC',
+        timeZoneName: 'short',
+      })
+    : null;
+  const status = !state.open ? copy.closed : when ? copy.openUntil({ when }) : copy.open;
+  const res = state.results;
+  const total = res?.total ?? 0;
+  const list = answers.map((a, i) => {
+    const count = res?.counts[i] ?? 0;
+    return res
+      ? h`<li class="survey-bar"><span class="survey-bar__label" dir="auto">${String(a)}</span><span class="survey-bar__count">${count} · ${total ? Math.round((count / total) * 100) : 0}%</span><span class="survey-bar__track" aria-hidden="true"><span class="survey-bar__fill" style="transform:scaleX(${total ? count / total : 0})"></span></span></li>`
+      : h`<li dir="auto">${String(a)}</li>`;
+  });
+  return h`<p class="event-when">${status}</p>
+<ul class="survey-answers">${list}</ul>
+${res ? h`<p class="muted">${copy.answered({ count: total })}</p>` : ''}
+<p class="muted">${copy.join}</p>`;
 }
 
 /** `m:ss` (or `h:mm:ss`) for a duration in milliseconds. */
@@ -224,6 +257,9 @@ export function renderItem(
       break;
     case 'event':
       content = renderEvent(item, imageUrl, language);
+      break;
+    case 'survey':
+      content = renderSurvey(item, language);
       break;
     case 'text':
       break;

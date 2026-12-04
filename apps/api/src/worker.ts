@@ -265,6 +265,9 @@ async function main() {
         const u = await usersRepo.smartShareOf(userId);
         return u !== null && (u.smartShare || admins.is({ email: u.email }));
       },
+      survey: {
+        isPersonalDeck: async (deckId) => (await decks.findById(deckId))?.kind === 'personal',
+      },
       // D370/D374: shares recognised as events become event proposals.
       events: {
         defaultTimeZone: env.INGEST_DEFAULT_TIME_ZONE,

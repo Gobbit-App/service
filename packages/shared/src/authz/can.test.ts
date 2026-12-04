@@ -25,13 +25,14 @@ describe('can (authz)', () => {
     'member.invite': [true, false, false, false],
     'member.remove': [true, false, false, false],
     'event.list': [true, true, false, false],
+    'survey.manage': [true, true, false, false],
   };
 
   console.table(expectedTable);
 
-  it('permissions should have 18 unique entries', () => {
-    expect(permissions).toHaveLength(18);
-    expect(new Set(permissions).size).toBe(18);
+  it('permissions should have 19 unique entries', () => {
+    expect(permissions).toHaveLength(19);
+    expect(new Set(permissions).size).toBe(19);
   });
 
   it('PERMISSION_MATRIX keys should equal permissions', () => {

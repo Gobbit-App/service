@@ -15,7 +15,14 @@ export type ShareRecord = {
     /** 044: the card's cover; its `publicId` is the share preview's visual. */
     cover: { publicId: string } | null;
   };
-  deck: { slug: string; name: string; kind: DeckKind; isPublic: boolean; isDefault: boolean };
+  deck: {
+    slug: string;
+    name: string;
+    kind: DeckKind;
+    isPublic: boolean;
+    surveysPublic: boolean;
+    isDefault: boolean;
+  };
   /** Default category first, then by position. */
   categories: { name: string; visibility: CategoryVisibility }[];
 };
@@ -41,6 +48,7 @@ export function createShareRepo(db: Db) {
           deckIsDefault: decks.isDefault,
           deckKind: decks.kind,
           deckIsPublic: decks.isPublic,
+          deckSurveysPublic: decks.surveysPublic,
         })
         .from(items)
         .innerJoin(decks, eq(decks.id, items.deckId))
@@ -72,6 +80,7 @@ export function createShareRepo(db: Db) {
           name: row.deckName,
           kind: row.deckKind,
           isPublic: row.deckIsPublic,
+          surveysPublic: row.deckSurveysPublic,
           isDefault: row.deckIsDefault,
         },
         categories: cats,

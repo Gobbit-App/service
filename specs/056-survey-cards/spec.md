@@ -71,7 +71,7 @@ The maintainer created the survey with results **closed**, so members don't foll
 **Acceptance Scenarios**:
 
 1. **Given** a survey with open results, **When** any member who can read it opens it, **Then** they see each answer's count and share of responses and the total number of respondents, whether or not they have answered.
-2. **Given** a survey with closed results before its deadline, **When** a member who is neither its creator nor a deck admin opens it, **Then** they see no counts, percentages, totals or Other texts, only a note that results show when the survey closes.
+2. **Given** a survey with closed results before its deadline, **When** a member who is neither its creator nor a deck admin opens it, **Then** they see no per-answer counts, percentages or Other texts, only a note that results show when the survey closes and the total number of people who answered.
 3. **Given** the same survey, **When** its creator or a deck admin opens it, **Then** they see the full results.
 4. **Given** a closed-results survey, **When** its creator or a deck admin chooses "Show results now", **Then** everyone who can read the card sees the results from then on; this cannot be undone.
 5. **Given** a closed-results survey, **When** its deadline passes, **Then** the results are shown to everyone who can read it, without anyone acting.
@@ -167,7 +167,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 - **Delete, undelete, prune**: a deleted survey keeps its responses for the 30-day undelete window and returns with them; when the card is pruned its responses are removed with it.
 - **Creator no longer an admin**: if the creator leaves or is moved to editor or reader, deck admins still manage the survey; the creator keeps only what their current role allows (answering, and seeing results when they are visible to members).
 - **Time zones**: the deadline is a single moment, shown in each viewer's own time zone; the editor takes it in the author's time zone.
-- **Very long deadlines**: a deadline more than 1 year ahead is refused (operator-tunable).
+- **Very long deadlines**: a deadline more than 1 year ahead is refused (a fixed limit).
 - **Deck changes**: a deck that stops being public, or a category that stops being public, removes its surveys from visitors at once like any card.
 - **Text direction**: Hebrew questions, answers and Other texts display right to left like other card content.
 - **Other text content**: Other texts are plain text; links and formatting in them are shown as typed and never rendered.
@@ -213,7 +213,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 - **FR-020**: On an anonymous survey, no one, the creator and deck admins included, MUST be able to see which member gave which response or wrote which Other text. Only each member's own response is shown back to them.
 - **FR-020a**: On a survey with anonymous answers off, the card MUST show a bold notice, above the answers and before anyone answers, that answers show the member's username. Whoever can see the results (FR-018) MUST also see, for each answer and each Other text, the usernames of the members who gave them.
 - **FR-020b**: A member with no username MUST NOT be able to answer a survey with anonymous answers off: the answer form is disabled with a message and a link to set a username in their profile, and the server refuses such a response. Names on answers MUST be usernames only, never email addresses or profile names.
-- **FR-021**: Results MUST never be served to anyone, member or visitor, before they are visible to them (no counts in list views, search results, share previews or any other answer).
+- **FR-021**: Results (per-answer counts, shares, the Other count and Other texts) MUST never be served to anyone, member or visitor, before they are visible to them (not in list views, search results, share previews or any other answer). The total number of respondents is not a result: every member who can read the card sees it always; visitors see it only with results.
 
 **Visitors (public communal decks)**
 
@@ -239,7 +239,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 
 - **FR-033**: Creating, editing (field names only), revealing results, changing either visitor setting, archiving, restoring and deleting a survey MUST appear in the deck's activity log like other card changes. Individual responses MUST NOT.
 - **FR-034**: Every decision the feature makes MUST leave a named record identifying people by id only: response accepted; response refused and why (closed, already answered, not published, no access, no username on a named survey, invalid); creation or edit refused for role or lock; publishing refused for a missing deadline; results revealed early by a person (results opening at the deadline is a rule, not a decision, and needs no record); visitor settings changed; and every ingestion decision about a survey (proposed as a survey, fell back and why, held in review).
-- **FR-035**: Limits that shape the experience MUST be operator-tunable with documented defaults: most answers (10), fewest answers (2), answer length (100), Other length (200) and furthest deadline (1 year).
+- **FR-035**: Limits that shape the experience MUST be fixed code constants in `@gobbit/shared/survey-constants`, not env vars: most answers (10), answer length (100), Other length (200) and furthest deadline (1 year).
 
 ### Key Entities
 
@@ -254,7 +254,7 @@ A maintainer shares a message from a group chat that asks "Which day for the cle
 - **SC-001**: A deck admin can create a survey with 3 answers and a deadline in under 1 minute on a phone.
 - **SC-002**: A member can answer a survey in 2 taps (pick, submit) for single choice, and sees their answer confirmed immediately after.
 - **SC-003**: In testing, 100% of second answers from the same member, answers after the deadline and creation attempts by editors are refused by the server.
-- **SC-004**: In testing, no member who isn't the creator or a deck admin, and no visitor, receives any count, share or Other text of a closed-results survey before its deadline or reveal, on any surface.
+- **SC-004**: In testing, no member who isn't the creator or a deck admin, and no visitor, receives any per-answer count, share or Other text of a closed-results survey before its deadline or reveal, on any surface.
 - **SC-005**: In testing, no response to an anonymous survey is ever shown with the identity of the member who gave it, except to that member; every named survey shows its notice to 100% of members before they answer, and 0 members without a username can answer one.
 - **SC-006**: In testing, a survey not allowed for visitors appears on 0 public pages, public search results or sitemap entries.
 - **SC-007**: Every editor who opens the type picker can learn why Survey is unavailable without leaving the picker, by mouse, touch, keyboard or screen reader.

@@ -97,6 +97,42 @@ describe('diffFields (D187)', () => {
     });
   });
 
+  describe('survey cards', () => {
+    const survey: ItemFields = {
+      ...base,
+      type: 'survey',
+      payload: { answers: ['A', 'B'], multi: false, anonymous: false, deadline: null },
+    };
+    const withPayload = (p: Record<string, unknown>): ItemFields => ({
+      ...survey,
+      payload: { ...(survey.payload as object), ...p },
+    });
+
+    it('names each group instead of payload', () => {
+      expect(diffFields(survey, withPayload({ answers: ['A'] }))).toEqual(['answers']);
+      expect(diffFields(survey, withPayload({ multi: true, allowOther: true }))).toEqual([
+        'choices',
+      ]);
+      expect(diffFields(survey, withPayload({ anonymous: true }))).toEqual(['anonymous']);
+      expect(diffFields(survey, withPayload({ deadline: 'x' }))).toEqual(['deadline']);
+      expect(diffFields(survey, withPayload({ noDeadline: true }))).toEqual(['deadline']);
+      expect(diffFields(survey, withPayload({ resultsOpen: true }))).toEqual(['results']);
+      expect(diffFields(survey, withPayload({ showToVisitors: true }))).toEqual(['visitors']);
+    });
+
+    it('names several groups in order and nothing for an identical payload', () => {
+      expect(diffFields(survey, withPayload({ anonymous: true, answers: ['Z'] }))).toEqual([
+        'answers',
+        'anonymous',
+      ]);
+      expect(diffFields(survey, withPayload({}))).toEqual([]);
+    });
+
+    it('keeps other cards on payload', () => {
+      expect(diffFields(base, { ...base, payload: { multi: true } })).toEqual(['payload']);
+    });
+  });
+
   it('names cover on add, replace and remove, not for the same publicId (D410)', () => {
     const a = { publicId: 'a', width: 1, height: 1 };
     const withA = { ...base, cover: a };

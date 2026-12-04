@@ -33,8 +33,11 @@ const MODE_LABELS: Record<EventAudienceMode, string> = {
 };
 
 /** D361: anyone who can read the deck can be notified (readers included), once they've joined. */
-export function pickableMembers(members: readonly Member[]): Member[] {
-  return members.filter((m) => m.implicit || m.acceptedAt !== null);
+export function pickableMembers(members: readonly Member[]): (Member & { userId: string })[] {
+  return members.filter(
+    (m): m is Member & { userId: string } =>
+      m.userId !== null && (m.implicit || m.acceptedAt !== null),
+  );
 }
 
 function FieldError({ id, message }: { id: string; message: string | undefined }) {

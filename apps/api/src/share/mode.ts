@@ -1,4 +1,4 @@
-import type { CategoryVisibility, ItemStatus, ItemType } from '@gobbit/shared';
+import type { CategoryVisibility, DeckKind, ItemStatus, ItemType } from '@gobbit/shared';
 
 /** Describes a shareable item's visibility context. */
 export type ShareSubject = {
@@ -7,6 +7,10 @@ export type ShareSubject = {
   status: ItemStatus;
   deletedAt: Date | null;
   deckIsPublic: boolean;
+  /** D525: a survey is public only in a communal deck with surveys public and the card opted in. */
+  deckKind?: DeckKind;
+  surveysPublic?: boolean;
+  showToVisitors?: boolean;
   categoryVisibilities: readonly CategoryVisibility[];
 };
 
@@ -21,6 +25,8 @@ export function shareMode(subject: ShareSubject | null): ShareMode {
 
   const isPublic =
     subject.type !== 'reminder' &&
+    (subject.type !== 'survey' ||
+      (subject.deckKind === 'communal' && subject.surveysPublic && subject.showToVisitors)) &&
     subject.status === 'published' &&
     subject.deletedAt === null &&
     subject.deckIsPublic &&

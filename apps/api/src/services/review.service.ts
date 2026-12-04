@@ -46,6 +46,8 @@ import type { ItemDtoMapper } from './item-dtos';
 import type { MemberSummaries } from './member-summaries';
 import { childLogger, type Logger } from '../lib/logger';
 import { decisionLogger } from '../lib/decision-event';
+import { SurveyRefusal, surveyMergeRefusal } from './surveys.service';
+import { logSurveyRefusal, SURVEY_DECISION_LEVELS, type SurveyDecisions } from './surveys.events';
 
 const log = childLogger('review');
 
@@ -101,6 +103,10 @@ export function createReviewService(deps: {
     now,
   } = deps;
   const publishProposal = createPublishProposal(deps);
+  const surveyDecisions = decisionLogger<SurveyDecisions>('surveys', {
+    parent: deps.logger,
+    levels: SURVEY_DECISION_LEVELS,
+  });
 
   async function reviewerDeck(user: CurrentUser, idOrSlug: string) {
     const deck = await resolveDeck(decks, idOrSlug, user);
@@ -203,6 +209,7 @@ export function createReviewService(deps: {
       if (!target || target.deckId !== item.deckId) {
         throw conflict('The card this proposal updates no longer exists');
       }
+      if (target.type === 'survey') throw surveyMergeRefusal();
       if (target.status !== 'published') {
         throw conflict('The card this proposal updates is archived or deleted');
       }
@@ -325,24 +332,37 @@ export function createReviewService(deps: {
         : undefined;
 
       let resultId: string;
-      if (req.mode === 'update') {
-        const targetId = dedupTargetId(job?.dedup);
-        if (!targetId) throw badRequest('This proposal has no card to update');
-        resultId = await mergeIntoTarget(
-          actor,
-          loaded.item,
-          targetId,
-          job?.id ?? null,
-          ensureSuggested,
-        );
-      } else {
-        resultId = await publishProposal({
-          item: loaded.item,
-          jobId: job?.id ?? null,
-          event: eventFrom(actor, 'published'),
-          reviewerId: user.id,
-          extraCategories: ensureSuggested,
-        });
+      try {
+        if (req.mode === 'update') {
+          const targetId = dedupTargetId(job?.dedup);
+          if (!targetId) throw badRequest('This proposal has no card to update');
+          if (loaded.item.type === 'survey') throw surveyMergeRefusal();
+          resultId = await mergeIntoTarget(
+            actor,
+            loaded.item,
+            targetId,
+            job?.id ?? null,
+            ensureSuggested,
+          );
+        } else {
+          resultId = await publishProposal({
+            item: loaded.item,
+            jobId: job?.id ?? null,
+            event: eventFrom(actor, 'published'),
+            reviewerId: user.id,
+            extraCategories: ensureSuggested,
+          });
+        }
+      } catch (err) {
+        if (err instanceof SurveyRefusal) {
+          logSurveyRefusal(surveyDecisions, err.reason, {
+            requestId: actor.requestId,
+            userId: user.id,
+            deckId: loaded.item.deckId,
+            itemId,
+          });
+        }
+        throw err;
       }
       const item = loaded.item;
 

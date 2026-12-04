@@ -9,6 +9,7 @@ function fakeRepo(overrides: Partial<DedupRepo> = {}): DedupRepo {
     titleMatch: vi.fn(async () => null),
     eventCandidates: vi.fn(async () => []),
     mediaFileMatch: vi.fn(async () => null),
+    surveyCandidates: vi.fn(async () => []),
     ...overrides,
   };
 }

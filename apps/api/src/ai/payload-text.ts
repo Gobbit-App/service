@@ -6,6 +6,8 @@ export function payloadText(type: string, payload: unknown): string {
   if (type === 'event') return eventText(payload);
   // D398/FR-029: every photo's description, a file's description and its file name.
   if (type === 'media') return mediaText(payload);
+  // D526: a survey's text is its answers; settings are not text.
+  if (type === 'survey') return surveyText(payload);
   const skipped = new Set<string>();
   if (type === 'calc') skipped.add('expression');
 
@@ -30,6 +32,13 @@ function mediaText(payload: unknown): string {
   return [...alts, p.alt, p.fileName]
     .filter((v): v is string => typeof v === 'string' && v !== '')
     .join(' ');
+}
+
+function surveyText(payload: unknown): string {
+  const answers = (payload as { answers?: unknown } | null)?.answers;
+  return Array.isArray(answers)
+    ? answers.filter((v): v is string => typeof v === 'string' && v !== '').join(' ')
+    : '';
 }
 
 function eventText(payload: unknown): string {
