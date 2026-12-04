@@ -267,7 +267,7 @@ right tier, and every row of the plan's traceability table maps to a test task.
 - [X] T040 [P] CLAUDE.md "Roles" ground rule: add one short clause on the own-deck note (`users.own_deck_note_done_at`, `PUT /me/own-deck-note`, after the welcome, from a later day).
 - [X] T041 Update PLAN.md Phase 16 item 4: mark the 057 slice built. In community-go-list.md, tick H8 on merge and add a progress-log line with the deviations.
 - [X] T042 Run the quickstart.md validation: automated commands, manual steps 1–6 and the negative checks.
-- [ ] T043 Run `/speckit-converge` until it reports Converged, then `/ponytail:ponytail-review` before the PR.
+- [X] T043 Run `/speckit-converge` until it reports Converged, then `/ponytail:ponytail-review` before the PR.
 
 ---
 
