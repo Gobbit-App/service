@@ -46,6 +46,7 @@ interface Harness {
   onChange: Mock;
   onClose: Mock;
   layers: BrowseLayer[];
+  setNote: (note: string | null) => void;
 }
 
 function renderScreen(
@@ -53,7 +54,7 @@ function renderScreen(
   initialLayer: BrowseLayer | null = null,
   note?: string,
 ): Harness {
-  const harness: Harness = { onChange: vi.fn(), onClose: vi.fn(), layers: [] };
+  const harness: Harness = { onChange: vi.fn(), onClose: vi.fn(), layers: [], setNote: () => {} };
   function Route() {
     const [address, setAddress] = useState<BrowseSearch>({ c: 'all', ...search });
     const [layer, setLayer] = useState<BrowseLayer | null>(initialLayer);
@@ -76,11 +77,16 @@ function renderScreen(
       />
     );
   }
-  renderWithClient(
-    <OwnDeckNoteSlot.Provider value={note ? <p>{note}</p> : null}>
-      <Route />
-    </OwnDeckNoteSlot.Provider>,
-  );
+  function Shell() {
+    const [text, setText] = useState(note ?? null);
+    harness.setNote = setText;
+    return (
+      <OwnDeckNoteSlot.Provider value={text ? <p>{text}</p> : null}>
+        <Route />
+      </OwnDeckNoteSlot.Provider>
+    );
+  }
+  renderWithClient(<Shell />);
   return harness;
 }
 
@@ -153,6 +159,23 @@ describe('BrowseScreen: own-deck note (D540)', () => {
     renderScreen();
     await screen.findByRole('heading', { name: 'Card 1' });
     expect(document.querySelector('.browse')).not.toHaveClass('browse--note');
+  });
+});
+
+describe('BrowseScreen: closing the own-deck note keeps the place', () => {
+  it('keeps the same stage element and current card when the note goes away', async () => {
+    const { setNote } = renderScreen({ i: 'i4' }, null, 'Your own deck');
+    expect(await screen.findByRole('heading', { name: 'Card 4' })).toBeInTheDocument();
+    const stage = document.querySelector('.browse__stage');
+    const page = pageOf('i4');
+
+    act(() => setNote(null));
+
+    expect(screen.queryByText('Your own deck')).not.toBeInTheDocument();
+    expect(document.querySelector('.browse')).not.toHaveClass('browse--note');
+    expect(document.querySelector('.browse__stage')).toBe(stage);
+    expect(pageOf('i4')).toBe(page);
+    expect(screen.getByRole('heading', { name: 'Card 4' })).toBeInTheDocument();
   });
 });
 

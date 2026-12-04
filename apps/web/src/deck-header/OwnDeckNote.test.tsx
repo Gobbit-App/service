@@ -2,7 +2,6 @@
 //   <OwnDeckNote deck={DeckDetail} userId={string} contentRef={RefObject<HTMLElement | null>} />
 //     deck.language gives copy + lang/dir; contentRef is the deck content below the note, whose first
 //     focusable element gets focus when the note closes (FR-012).
-//   useOwnDeckNoteRetry(userId): re-sends a pending done for that user on mount and on `online`.
 // API helper (api/own-deck-note.ts, T022): markOwnDeckNoteDone(action) -> PUT /me/own-deck-note { action }.
 // "Open my deck" navigates with { to: '/d/$slug', params: { slug: 'me' } }.
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
@@ -18,10 +17,9 @@ const { navigate } = vi.hoisted(() => ({ navigate: vi.fn() }));
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }));
 vi.mock('../api/client', () => import('../test/api-mock').then((m) => m.clientModule));
 const { respond, requests } = await import('../test/api-mock');
-const { OwnDeckNote, useOwnDeckNoteRetry } = await import('./OwnDeckNote');
+const { OwnDeckNote } = await import('./OwnDeckNote');
 const { OWN_DECK_NOTE_COPY } = await import('./own-deck-note-copy');
-const { readOwnDeckNoteDone, writeOwnDeckNoteDone, OWN_DECK_NOTE_DONE_KEY } =
-  await import('./own-deck-note-store');
+const { readOwnDeckNoteDone } = await import('./own-deck-note-store');
 
 const PUT = 'PUT /me/own-deck-note';
 const putCalls = () => requests.mock.calls.filter(([request]) => request === PUT);
@@ -149,38 +147,5 @@ describe('the pending entry (FR-013, D538)', () => {
     respond.mockRejectedValue(outcome);
     await closeNote();
     expect(readOwnDeckNoteDone('u1')).toBe('dismissed');
-  });
-
-  it('re-sends it on the online event and drops it on 204', async () => {
-    respond.mockRejectedValue(new TypeError('Failed to fetch'));
-    await closeNote();
-    respond.mockResolvedValue(undefined);
-    act(() => void window.dispatchEvent(new Event('online')));
-    // earlier tests leave their own once-listeners on window, so count "again", not exactly one more
-    await waitFor(() => expect(putCalls().length).toBeGreaterThan(1));
-    await waitFor(() => expect(readOwnDeckNoteDone('u1')).toBeNull());
-  });
-
-  function Retry({ userId }: { userId: string }) {
-    useOwnDeckNoteRetry(userId);
-    return null;
-  }
-
-  it('never sends an entry that belongs to another user', async () => {
-    writeOwnDeckNoteDone('someone-else', 'opened');
-    renderWithClient(<Retry userId="u1" />);
-    act(() => void window.dispatchEvent(new Event('online')));
-    await new Promise((r) => setTimeout(r, 20));
-    expect(putCalls()).toHaveLength(0);
-    expect(JSON.parse(localStorage.getItem(OWN_DECK_NOTE_DONE_KEY) ?? 'null')).toMatchObject({
-      userId: 'someone-else',
-    });
-  });
-
-  it('re-sends this user entry on mount', async () => {
-    writeOwnDeckNoteDone('u1', 'opened');
-    renderWithClient(<Retry userId="u1" />);
-    await waitFor(() => expect(putCalls()).toHaveLength(1));
-    expect(putCalls()[0]?.[1]).toMatchObject({ body: { action: 'opened' } });
   });
 });

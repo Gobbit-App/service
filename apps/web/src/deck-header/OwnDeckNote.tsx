@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { useEffect, type ReactElement, type RefObject } from 'react';
+import type { ReactElement, RefObject } from 'react';
 import type { DeckDetail } from '@gobbit/shared';
 import { frameOf } from '@gobbit/shared/i18n';
 import { isApiError } from '../api/api-error';
@@ -29,13 +29,6 @@ async function sendPending(userId: string): Promise<void> {
     if (isApiError(error) && error.status === 400) clearOwnDeckNoteDone();
     else window.addEventListener('online', () => void sendPending(userId), { once: true });
   }
-}
-
-/** Re-sends this user's pending entry on mount (a reload or sign-in after a failed send). */
-export function useOwnDeckNoteRetry(userId: string): void {
-  useEffect(() => {
-    void sendPending(userId);
-  }, [userId]);
 }
 
 export function OwnDeckNote({

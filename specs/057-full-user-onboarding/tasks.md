@@ -338,3 +338,11 @@ right tier, and every row of the plan's traceability table maps to a test task.
   - SC-005: T008, T012, T013, T033
   - SC-006: manual cohort walkthrough (go-list stage 4), not automated
   - D541 (Accountability): T008, T015
+
+---
+
+## Phase 6: Convergence
+
+- [X] T044 [unit] Add a DeckLayout component test (apps/web/src/routes/d.$slug.test.tsx or beside it) per plan traceability FR-002 / D537 (partial): a cached `ownDeckNote: null` followed by a fresh due answer shows the note; the latch waits until `me` and `config` have loaded before deciding (the cold-load bug found in T025); a later refetch to non-null does not show it; a refetch to null hides it; moving to another slug decides again
+- [X] T045 Remove `useOwnDeckNoteRetry` from apps/web/src/deck-header/OwnDeckNote.tsx, or justify it, per plan Pruned / constitution IX (unrequested): nothing mounts it and `useOwnDeckNote` already re-sends a pending entry on mount and on `online`. Move the pending-entry cases in OwnDeckNote.test.tsx to the hook's test if they only exercise the removed hook
+- [X] T046 Check keep-place after closing the note in Browse (scroll to the second card, tap "Got it", the same card stays) and add a BrowseScreen.test.tsx case if it can be asserted in jsdom, per T026 / FR-004 (partial)

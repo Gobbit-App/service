@@ -12,3 +12,4 @@
 - T035: no fixes needed; T032-T034 passed against T014/T016 unchanged. No unforeseen cases.
 - T037: `pnpm test:e2e --grep "own-deck-note|welcome|invite"` = 16 passed, 2 failed, both in e2e/tests/full/waitlist-admin.spec.ts ("an entry invited with …"): the invite route returns 201 (admin-waitlist.ts:114) where the spec expects 200. Neither file is touched by 057; not fixed here.
 - T042: quickstart steps 1-5 and the negative checks are covered by the int/e2e tests and screenshots; step 6 (go offline, tap close, PUT on reconnect, log line) was only unit-tested (OwnDeckNote.test.tsx, use-own-deck-note.test.ts), not run live. Keep-place after closing the note in Browse and safe-top on a notched device were not checked.
+- T046: stage element and current card survive removing the note (jsdom test). Whether the real scroll-snap position survives the note-height layout shift was NOT checked in a browser.
