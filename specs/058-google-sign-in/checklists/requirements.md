@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Two go-list open decisions are answered by default in Assumptions, not marked: mail stays for everyone, and a different Google address never accepts an address invite. Both are good `/speckit-clarify` candidates, with two more defaults to confirm there: a Google-proven waitlist entry counts as confirmed, and no unlink screen.
+- The four defaults (mail stays for everyone, a different Google address never accepts an address invite, a Google-proven waitlist entry counts as confirmed, no unlink screen) were confirmed in `/speckit-clarify` on 2026-12-04.

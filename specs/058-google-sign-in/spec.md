@@ -23,6 +23,15 @@ What stays true:
 
 Google changes only how the address is proven: Google vouches for it, so no mail is needed. Nothing else about who may come in, where they land or what they may do changes.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: When someone invited to a deck by address signs in with Google using a different address, should that sign-in accept the invite? → A: No, never. The invited address stays vouched for, the person gets their own account, and the invite is accepted only through its mail (FR-010).
+- Q: Should the mail sign-in link stay available for every person permanently, after they have used Google? → A: Yes, for everyone (FR-005).
+- Q: Should a waitlist entry made through Google count as confirmed with no confirm mail? → A: Yes; Google has proven the address (FR-009).
+- Q: Should this feature include a way to unlink Google? → A: No, deferred to passwords (part 2); account deletion removes the link.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A member signs in with Google, with no mail (Priority: P1)
@@ -195,13 +204,13 @@ The plan names which warrant an alert, for example a burst of refusals by reason
 ## Assumptions
 
 - **Google first, passwords later** (decided Nov 16, go list L4): this feature adds only Google; passwords are part 2. Nothing here blocks or assumes them.
-- **Mail stays for everyone** (go list open decision, answered here by default): the mail sign-in link remains for every person for good, not only until they set a method. It is the fallback if Google is unavailable and the only way to accept an address invite by registering. Revisit when passwords land.
+- **Mail stays for everyone** (go list open decision, settled in Clarifications): the mail sign-in link remains for every person for good, not only until they set a method. It is the fallback if Google is unavailable and the only way to accept an address invite by registering. Revisit when passwords land.
 - **A verified address links an existing account** (default): when Google reports an address as verified and an account has it, signing in with Google reaches that account and links the Google identity to it. This is the same trust as opening a mail, which also proves only control of the address.
-- **A different Google address never accepts an address invite** (go list open decision, default): the invited address is the one that was vouched for; the person's other address gets its own account under the gate. The invite mail remains the way to accept it. The plan may add a clear message on the invite page; it adds no way to accept.
+- **A different Google address never accepts an address invite** (go list open decision, settled in Clarifications): the invited address is the one that was vouched for; the person's other address gets its own account under the gate. The invite mail remains the way to accept it. The plan may add a clear message on the invite page; it adds no way to accept.
 - **Link invites are not address-bound** (052), so any Google address may use one.
-- **Google proves the address, so no confirm mail**: a waitlist entry made through Google counts as confirmed (FR-009), because the double opt-in exists to prove control of the address.
+- **Google proves the address, so no confirm mail** (settled in Clarifications): a waitlist entry made through Google counts as confirmed (FR-009), because the double opt-in exists to prove control of the address.
 - **No profile data from Google** (FR-012, D417–D429): names, photos and locations are the person's to enter.
-- **No disconnect screen**: the person cannot unlink Google in this feature. Mail sign-in always works, so nothing is lost; unlinking arrives with passwords (part 2) if wanted. Account deletion (E7b) removes the identity with the account.
+- **No disconnect screen** (settled in Clarifications): the person cannot unlink Google in this feature. Mail sign-in always works, so nothing is lost; unlinking arrives with passwords (part 2) if wanted. Account deletion (E7b) removes the identity with the account.
 - **Custom host and MCP**: main host only (FR-017). The MCP connect sign-in is on the main host and uses the same option and gate (PLAN Phase 13).
 - **Privacy notice**: E7a's notice names Google as the provider used for sign-in; Google sign-in is not turned on in production until it does, and the plan lists the wording needed.
 - **Operator setup**: Google needs a client registered by the operator for production and the test host, set through environment settings; the plan names them and adds a CHANGELOG entry (**Action required** when turned on).
