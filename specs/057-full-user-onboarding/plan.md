@@ -214,8 +214,8 @@ docs/architecture.md                            # ≤ 1 line
 
 ## Settle before starting
 
-- [ ] Review the note's copy in both languages, especially the Hebrew, in [contracts/own-deck-note.md](contracts/own-deck-note.md), before the UI task.
-- [ ] Bring the branch up to date with main (055 PR 1, `15a429c`) before implementing.
+- [X] Review the note's copy in both languages, especially the Hebrew, in [contracts/own-deck-note.md](contracts/own-deck-note.md), before the UI task.
+- [X] Bring the branch up to date with main (055 PR 1, `15a429c`) before implementing.
 
 ## Complexity Tracking
 

@@ -26,7 +26,7 @@ right tier, and every row of the plan's traceability table maps to a test task.
 
 ## Phase 0: Before starting
 
-- [ ] T000 Bring `feat/057-full-user-onboarding` up to date with `origin/main` (3 commits behind at plan time, `15a429c` 055 PR 1). Ask the owner whether to rebase or merge. Confirm `pnpm typecheck && pnpm test:unit` still pass. Get the owner's review of the note copy in contracts/own-deck-note.md (en + he, especially the Hebrew) and of the empty personal deck copy. Record the final text in specs/057-full-user-onboarding/implementation-notes.md and tick both items in plan.md § Settle before starting
+- [X] T000 Branch brought up to date with `origin/main` (merged, typecheck and unit tests passed). Owner reviewed the note copy in contracts/own-deck-note.md (en + he) and the empty personal deck copy; the final text is the contract's text. Both items in plan.md § Settle before starting are ticked
 
 ---
 
@@ -309,7 +309,7 @@ right tier, and every row of the plan's traceability table maps to a test task.
 ## Implementation Strategy
 
 - **MVP = Phase 1 + US1 + US3.** US1 cannot ship without US3's exclusions: the note would reach deck owners (SC-004). US3 is mostly tests over the US1 query.
-- **US2** is a separate increment and can land first or alongside. On its own it improves every empty personal deck.
+- **US2** is a separate increment. On its own it improves every empty personal deck.
 - Aim for one feature PR (#205). If it grows past a comfortable review, split it as PR 1 = US2 and PR 2 = US1 + US3, following the "small PRs per stream" convention.
 
 ## Notes
