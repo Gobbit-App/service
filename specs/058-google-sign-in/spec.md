@@ -98,7 +98,7 @@ A curator shared an invite link for the community deck. Dov, with no account, op
 2. **Given** a deck invite addressed to one address and a person signing in with Google using a different address, **When** they finish, **Then** the invite stays addressed to its address, is not accepted, and creates no account for it; the person has an account for their own Google address under the rules above.
 3. **Given** a deck invite mail, **When** the person opens it as today, **Then** it registers and accepts as today; the mail stays the only way an address invite is accepted by registering.
 4. **Given** a person with an account, **When** they open a link invite and continue with Google, **Then** they sign in and return to the invite page to join.
-5. **Given** the MCP connect page's sign-in, **When** a person continues with Google there, **Then** they pass through the same gate and return to the consent step.
+5. **Given** any page that sends a signed-out person to the sign-in page with a place to return to (for example, MCP's connect step once Phase 13 builds it), **When** the person continues with Google, **Then** they pass through the same gate and return to that place.
 
 ---
 
@@ -139,7 +139,7 @@ The operator may not have set up Google, and a person may cancel or have a probl
 
 **Signing in**
 
-- **FR-001**: The sign-in page, the invite page of a link invite, and the MCP connect sign-in MUST offer "Continue with Google" next to the mail sign-in whenever Google is configured, and MUST NOT offer it otherwise.
+- **FR-001**: The sign-in page, and the invite page of a link invite MUST offer "Continue with Google" next to the mail sign-in whenever Google is configured, and MUST NOT offer it otherwise.
 - **FR-002**: A person MUST be able to sign in to an existing account with Google when Google reports the address as verified and it equals the account's address. The result MUST be a session equal to a sign-in link's (same lifetime, same landing, same consent step), and no mail MUST be sent.
 - **FR-003**: A person who has signed in with Google MUST keep reaching the same account by Google after changing their Google address, and by mail link at their account address; a Google address change MUST NOT sign them in to a different account, nor create a second account.
 - **FR-004**: A Google account whose address Google has not verified MUST NOT sign anyone in, create an account or change one.
@@ -211,7 +211,7 @@ The plan names which warrant an alert, for example a burst of refusals by reason
 - **Google proves the address, so no confirm mail** (settled in Clarifications): a waitlist entry made through Google counts as confirmed (FR-009), because the double opt-in exists to prove control of the address.
 - **No profile data from Google** (FR-012, D417–D429): names, photos and locations are the person's to enter.
 - **No disconnect screen** (settled in Clarifications): the person cannot unlink Google in this feature. Mail sign-in always works, so nothing is lost; unlinking arrives with passwords (part 2) if wanted. Account deletion (E7b) removes the identity with the account.
-- **Custom host and MCP**: main host only (FR-017). The MCP connect sign-in is on the main host and uses the same option and gate (PLAN Phase 13).
+- **Custom host and MCP**: main host only (FR-017). MCP's connect step does not exist yet; when it does it sends signed-out people to the sign-in page with a return path, and so gets Google with no further work (PLAN Phase 13).
 - **Privacy notice**: E7a's notice names Google as the provider used for sign-in; Google sign-in is not turned on in production until it does, and the plan lists the wording needed.
 - **Operator setup**: Google needs a client registered by the operator for production and the test host, set through environment settings; the plan names them and adds a CHANGELOG entry (**Action required** when turned on).
 - **E2E tier**: smoke for signing in and registering through Google (a critical journey, with a stand-in for Google's own screen, which is outside Gobbit and cannot run in the throwaway stack); full for the failure and invite cases. The plan confirms it.
