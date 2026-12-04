@@ -20,6 +20,28 @@
   height: 100%;
 }
 
+/* D540: the own-deck note takes the top (and its safe area); the stage gets the rest. */
+.browse--note {
+  --browse-top: 60px;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.browse--note > .browse__stage {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.browse--note > .own-deck-note {
+  padding-top: calc(var(--safe-top) + var(--space-1));
+}
+
+.browse--note .browse-top {
+  padding-top: 0;
+}
+
 /* ---------- Top bar (D336): close · category · counter, then progress ---------- */
 
 .browse-top {

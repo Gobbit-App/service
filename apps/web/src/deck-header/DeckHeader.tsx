@@ -2,7 +2,7 @@ import type { Category, DeckDetail } from '@gobbit/shared';
 import { can } from '@gobbit/shared/authz';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState, type ReactElement } from 'react';
-import { configQuery, decksQuery, meQuery } from '../api/queries';
+import { decksQuery } from '../api/queries';
 import { IconButton } from '../ui/buttons/IconButton';
 import { IconLink } from '../ui/buttons/IconLink';
 import { deckHref, type ChipView } from '../ui/chip-order';
@@ -12,6 +12,7 @@ import { MoreMenu } from '../ui/MoreMenu';
 import { NavLink } from '../ui/NavLink';
 import { DeckWelcome, useWelcomeRetry } from './DeckWelcome';
 import { SearchSheet } from './SearchSheet';
+import { useConsentPending } from './use-consent-pending';
 import { categorySwitchActions, deckSwitchActions } from './switcher-actions';
 import { useSearchShortcut } from './use-search-shortcut';
 import { readPendingDismissals } from './welcome-store';
@@ -48,14 +49,8 @@ export function DeckHeader({
   const openSearch = useCallback(() => setSearchOpen(true), []);
   useSearchShortcut(Boolean(list) && !searchOpen, openSearch);
   useWelcomeRetry(deck);
-  const me = useQuery(meQuery());
-  const config = useQuery(configQuery());
+  const consentPending = useConsentPending();
   const welcomeId = deck.welcome?.membershipId;
-  // D483: wait for the consent wall to be answered, online or not
-  const consentPending =
-    !me.data ||
-    !config.data ||
-    (Boolean(config.data.analytics) && me.data.analyticsConsent?.value === 'unanswered');
   const showWelcome = Boolean(
     list && welcomeId && !consentPending && !readPendingDismissals().includes(welcomeId),
   );

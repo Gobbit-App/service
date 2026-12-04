@@ -81,6 +81,7 @@ describe('BrowseDock', () => {
     queryClient.setQueryData(deckQuery('family').queryKey, {
       ...makeDeck({ slug: 'family', role: 'editor' }),
       welcome: null,
+      ownDeckNote: null,
     });
     renderWithClient(
       <BrowseDock

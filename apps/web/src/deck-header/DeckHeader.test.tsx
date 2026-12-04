@@ -14,6 +14,7 @@ const { DeckHeader } = await import('./DeckHeader');
 const deck: DeckDetail = {
   ...makeDeck({ id: 'd1', slug: 'family', name: 'Family' }),
   welcome: null,
+  ownDeckNote: null,
 };
 const welcome = {
   membershipId: 'm1',

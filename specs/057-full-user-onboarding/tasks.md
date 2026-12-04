@@ -146,11 +146,11 @@ right tier, and every row of the plan's traceability table maps to a test task.
 - [X] T019 [P] [US1] Add apps/web/src/deck-header/own-deck-note-copy.ts: `OWN_DECK_NOTE_COPY: Record<Language, { message, open, close, label }>`, with whole sentences, in the shape of `welcome-copy.ts`. Take the text from the T000-approved copy, falling back to the draft in contracts/own-deck-note.md. It never names the personal deck (D542).
 - [X] T020 [P] [US1] apps/web/src/deck-header/own-deck-note-store.ts: the pending `{ userId, action }` in `gobbit:own-deck-note-done:v1` via `defaultStore()`, following `welcome-store.ts`. Sign-out leaves it in place (data-model § Device-local store).
 - [X] T021 [P] [US1] apps/web/src/deck-header/own-deck-note-gate.ts: the pure decision tested in T009. It compares local calendar days, with no date library unless the project already has one in the web bundle.
-- [ ] T022 [US1] Add apps/web/src/api/own-deck-note.ts, beside `deck-welcome.ts`. It sends `api.PUT('/me/own-deck-note', { body: { action } })`. A helper that applies `ownDeckNote: null` to every cached deck detail (`queryClient.setQueriesData` over the deck query key) also goes here.
-- [ ] T023 [US1] Add apps/web/src/deck-header/use-own-deck-note.ts, the latch hook tested in T012. It takes the deck query result (`data`, `isFetchedAfterMount`), the slug, `useOnline()`, consent pending (`DeckHeader`'s `consentPending` rule, reused and not copied), the welcome and its pending store, the own-deck-note store for `me.id`, and whether the visit starts in Browse with `shouldShowHint()` due.
+- [X] T022 [US1] Add apps/web/src/api/own-deck-note.ts, beside `deck-welcome.ts`. It sends `api.PUT('/me/own-deck-note', { body: { action } })`. A helper that applies `ownDeckNote: null` to every cached deck detail (`queryClient.setQueriesData` over the deck query key) also goes here.
+- [X] T023 [US1] Add apps/web/src/deck-header/use-own-deck-note.ts, the latch hook tested in T012. It takes the deck query result (`data`, `isFetchedAfterMount`), the slug, `useOnline()`, consent pending (`DeckHeader`'s `consentPending` rule, reused and not copied), the welcome and its pending store, the own-deck-note store for `me.id`, and whether the visit starts in Browse with `shouldShowHint()` due.
   - It re-sends a pending done on mount and on `online`.
   - Log in implementation-notes.md that this hook file is an addition to the plan's source tree, which put the latch inline in `DeckLayout`.
-- [ ] T024 [US1] Add apps/web/src/deck-header/OwnDeckNote.tsx plus `.own-deck-note` rules in apps/web/src/deck-header/deck-header.css:
+- [X] T024 [US1] Add apps/web/src/deck-header/OwnDeckNote.tsx plus `.own-deck-note` rules in apps/web/src/deck-header/deck-header.css:
   - **Strip.** A full-width, in-flow strip that pads for `--safe-top` like `.offline-banner`.
   - **Content, as in `UpdatePrompt`:**
     - a text span;
@@ -160,13 +160,13 @@ right tier, and every row of the plan's traceability table maps to a test task.
   - **Siblings:** `UpdatePrompt` (content) and `.offline-banner` (placement).
 
   Screenshots: phone 412 px + desktop 1280 px, light + dark, English and Hebrew, on a card list, compared with `UpdatePrompt` / `.offline-banner`.
-- [ ] T025 [US1] In apps/web/src/routes/d.$slug.tsx (`DeckLayout`):
+- [X] T025 [US1] In apps/web/src/routes/d.$slug.tsx (`DeckLayout`):
   - Use `use-own-deck-note` to build the note element.
   - On card-list screens, render it between `DeckHeader` and `<main>`.
   - For the Browse route, which renders as a bare `<Outlet/>`, provide the element through a small React context next to the layout.
 
   Screenshots: phone 412 px + desktop 1280 px, light + dark, of a card list with the note, compared with `.offline-banner`.
-- [ ] T026 [US1] In apps/web/src/browse/BrowseScreen.tsx (or the Browse route), plus apps/web/src/browse/browse.css:
+- [X] T026 [US1] In apps/web/src/browse/BrowseScreen.tsx (or the Browse route), plus apps/web/src/browse/browse.css:
   - Read the note from the context and render it above the stage.
   - Add `.browse--note`, which makes `.browse` a column and sets `--browse-top: 60px` on `.browse--note` itself. The stage takes the rest of the height (D540).
   - Check that keep-place survives closing the note, and check RTL.
@@ -185,24 +185,24 @@ right tier, and every row of the plan's traceability table maps to a test task.
 
 ### Tests for User Story 2
 
-- [ ] T027 [P] [US2] [unit] apps/web/src/items/PersonalDeckEmpty.test.tsx:
+- [X] T027 [P] [US2] [unit] apps/web/src/items/PersonalDeckEmpty.test.tsx:
   - **Copy.** Title "Your own deck" and body "Only you see the cards you keep here. Save notes, links and lists for yourself, or start a deck to share with others.".
   - **"Add a card"** is a link to `/d/me/new`.
   - **"Start a deck to share"** swaps the actions for `NewDeckForm`. Cancel brings the actions back.
   - **Accessibility.** Actions are found by role and name (FR-008, FR-012).
-- [ ] T028 [P] [US2] [unit] In apps/web/src/items/ItemList.test.tsx:
+- [X] T028 [P] [US2] [unit] In apps/web/src/items/ItemList.test.tsx:
   - The default deck on the All filter with no cards renders `PersonalDeckEmpty`.
   - The Favorites filter on the default deck, and an empty shared deck, still render `emptyListCopy`.
   - Offline with nothing loaded shows the existing offline state (FR-009, FR-010, D543).
 
 ### Implementation for User Story 2
 
-- [ ] T029 [US2] Add apps/web/src/items/PersonalDeckEmpty.tsx: `EmptyState` with the copy above in English only (FR-010, beside `empty-copy.ts`), and its `action` slot holding:
+- [X] T029 [US2] Add apps/web/src/items/PersonalDeckEmpty.tsx: `EmptyState` with the copy above in English only (FR-010, beside `empty-copy.ts`), and its `action` slot holding:
   - a `ButtonLink` to `/d/me/new`;
   - a `Button` that shows `NewDeckForm` in place, with `onClose` restoring the actions. On success the form goes to the new deck's settings, as it already does.
 
   Siblings: `EmptyState` and the deck list's `NewDeckForm`. Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the deck list's new-deck form.
-- [ ] T030 [US2] Use `PersonalDeckEmpty` in apps/web/src/items/ItemList.tsx and apps/web/src/browse/BrowseCards.tsx when the deck is the default deck (slug `me` / `isDefault`), the filter is All, and there are no cards. Every other case keeps `emptyListCopy`. Screenshots: phone 412 px + desktop 1280 px, light + dark, of the empty `/d/me` in the card list and in Browse, compared with `EmptyState` as today.
+- [X] T030 [US2] Use `PersonalDeckEmpty` in apps/web/src/items/ItemList.tsx and apps/web/src/browse/BrowseCards.tsx when the deck is the default deck (slug `me` / `isDefault`), the filter is All, and there are no cards. Every other case keeps `emptyListCopy`. Screenshots: phone 412 px + desktop 1280 px, light + dark, of the empty `/d/me` in the card list and in Browse, compared with `EmptyState` as today.
 - [ ] T031 [US2] [e2e:full] In e2e/tests/full/own-deck-note.spec.ts:
   - After "Open my deck", `/d/me` shows "Your own deck".
   - "Add a card" opens the editor on `/d/me/new`.

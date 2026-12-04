@@ -3,6 +3,7 @@ import type { Category } from '@gobbit/shared';
 import { isNetworkError } from '../api/network-state';
 import type { ItemFilter } from '../api/query-keys';
 import { emptyListCopy } from '../items/empty-copy';
+import { PersonalDeckEmpty } from '../items/PersonalDeckEmpty';
 import { EmptyState, ErrorState, LoadingState } from '../ui/StatusViews';
 import { filterKey } from './browse-params';
 import { BrowseStack, type BrowseEndProps, type StackCurrent } from './BrowseStack';
@@ -81,6 +82,7 @@ export function BrowseCards({
   }
   const first = items[0];
   if (!first) {
+    if (deckSlug === 'me' && filter.kind === 'all') return state(<PersonalDeckEmpty />);
     const copy = emptyListCopy(filter);
     return state(<EmptyState title={copy.title}>{copy.body}</EmptyState>);
   }
