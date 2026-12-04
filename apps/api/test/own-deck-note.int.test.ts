@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { UserRow } from '@gobbit/db';
-import { addMember, createAccountUser, createDeck } from '@gobbit/db/test';
+import { addMember, createAccountUser, createDeck, createItem } from '@gobbit/db/test';
 import { captureLogger, expectDecision } from './capture-logger';
 import { json, setupApiTest } from './helpers';
 
@@ -72,6 +72,105 @@ describe('own-deck note (057)', () => {
       const user = await invitee('link_invite');
       const deck = await joinDeck(user);
       expect(await note(deck.id, user)).toBeNull();
+    });
+  });
+
+  describe('exclusions (FR-001, SC-004)', () => {
+    /** Invited person on a joined deck with the welcome closed; returns what the note shows. */
+    const closedNote = async (door: string | null, setup?: (user: UserRow) => Promise<void>) => {
+      const user = await invitee(door);
+      const deck = await joinDeck(user);
+      await setup?.(user);
+      await closeWelcome(deck.id, user);
+      return note(deck.id, user);
+    };
+    const ownDefault = (user: UserRow) => createDeck(ctx.t.db, user, { isDefault: true });
+
+    it.each(['open_sign_in', null])('registered_via %s gets none', async (door) => {
+      expect(await closedNote(door)).toBeNull();
+    });
+
+    it.each(['published', 'proposed', 'archived'] as const)(
+      'a %s card in the default deck turns it off',
+      async (status) => {
+        const note = await closedNote('deck_invite', async (user) => {
+          await createItem(ctx.t.db, await ownDefault(user), { status });
+        });
+        expect(note).toBeNull();
+      },
+    );
+
+    it('a soft-deleted default-deck card does not count', async () => {
+      const result = await closedNote('deck_invite', async (user) => {
+        const item = await createItem(ctx.t.db, await ownDefault(user));
+        await q('UPDATE items SET deleted_at = now() WHERE id = $1', [item.id]);
+      });
+      expect(result).not.toBeNull();
+    });
+
+    it('owning a live shared deck turns it off', async () => {
+      const result = await closedNote('link_invite', async (user) => {
+        await createDeck(ctx.t.db, user, { kind: 'shared' });
+      });
+      expect(result).toBeNull();
+    });
+
+    it('the deck owner gets none, even from an invite door', async () => {
+      await q('UPDATE users SET registered_via = $2 WHERE id = $1', [
+        ctx.world.owner.id,
+        'deck_invite',
+      ]);
+      const deck = await createDeck(ctx.t.db, ctx.world.owner);
+      expect(await note(deck.id, ctx.world.owner)).toBeNull();
+    });
+
+    it('GET of the person own personal deck gets none', async () => {
+      const user = await invitee('deck_invite');
+      await joinDeck(user);
+      const mine = await ownDefault(user);
+      expect(await note(mine.id, user)).toBeNull();
+    });
+
+    it('a removed membership gets none', async () => {
+      const user = await invitee('deck_invite');
+      const deck = await joinDeck(user);
+      await closeWelcome(deck.id, user);
+      expect(await note(deck.id, user)).not.toBeNull();
+      await q('UPDATE memberships SET deleted_at = now() WHERE deck_id = $1', [deck.id]);
+      const res = await ctx.app.request(`/decks/${deck.id}`, { headers: ctx.as(user.email) });
+      expect(res.status).not.toBe(200);
+    });
+  });
+
+  describe('registration that opened the personal deck, several decks (US3)', () => {
+    it('a waitlist invitee with only an empty personal deck gets it once a deck welcome is closed (scenario 3)', async () => {
+      const user = await invitee('waitlist_invite');
+      await createDeck(ctx.t.db, user, { isDefault: true });
+      const deck = await joinDeck(user);
+      expect(await note(deck.id, user)).toBeNull();
+      await closeWelcome(deck.id, user);
+      expect(await note(deck.id, user)).toEqual({
+        welcomeClosedAt: (await dismissedAt(deck.id, user)).toISOString(),
+      });
+    });
+
+    it('with two invited decks both show it until the person answers, then neither does (scenario 5)', async () => {
+      const user = await invitee('deck_invite');
+      const a = await joinDeck(user);
+      const b = await joinDeck(user);
+      await closeWelcome(a.id, user);
+      await closeWelcome(b.id, user);
+      expect(await note(a.id, user)).not.toBeNull();
+      expect(await note(b.id, user)).not.toBeNull();
+
+      const res = await ctx.app.request('/me/own-deck-note', {
+        method: 'PUT',
+        headers: ctx.as(user.email),
+        body: JSON.stringify({ action: 'dismissed' }),
+      });
+      expect(res.status).toBe(204);
+      expect(await note(a.id, user)).toBeNull();
+      expect(await note(b.id, user)).toBeNull();
     });
   });
 

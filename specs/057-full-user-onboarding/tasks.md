@@ -108,7 +108,7 @@ right tier, and every row of the plan's traceability table maps to a test task.
   - A refetch to null hides a shown note.
   - Moving to another slug decides again.
   - Moving from a list into Browse while the hint is due hides it for the rest of the visit (D537, FR-014, SC-005).
-- [ ] T013 [US1] [e2e:full] e2e/tests/full/own-deck-note.spec.ts (`@full`), using role-based locators only:
+- [X] T013 [US1] [e2e:full] e2e/tests/full/own-deck-note.spec.ts (`@full`), using role-based locators only:
   - **Same day.** An owner makes a link invite. A fresh person registers through the mailbox and lands in Browse, then answers consent, closes the welcome and the hint. Reloading the deck shows no note.
   - **Next day.** `page.clock` installs one day ahead before the next navigation. The deck shows the note above the stage, and the first card stays visible.
   - **Open my deck.** "Open my deck" lands on `/d/me`. Reopening the invited deck shows no note.
@@ -203,7 +203,7 @@ right tier, and every row of the plan's traceability table maps to a test task.
 
   Siblings: `EmptyState` and the deck list's `NewDeckForm`. Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the deck list's new-deck form.
 - [X] T030 [US2] Use `PersonalDeckEmpty` in apps/web/src/items/ItemList.tsx and apps/web/src/browse/BrowseCards.tsx when the deck is the default deck (slug `me` / `isDefault`), the filter is All, and there are no cards. Every other case keeps `emptyListCopy`. Screenshots: phone 412 px + desktop 1280 px, light + dark, of the empty `/d/me` in the card list and in Browse, compared with `EmptyState` as today.
-- [ ] T031 [US2] [e2e:full] In e2e/tests/full/own-deck-note.spec.ts:
+- [X] T031 [US2] [e2e:full] In e2e/tests/full/own-deck-note.spec.ts:
   - After "Open my deck", `/d/me` shows "Your own deck".
   - "Add a card" opens the editor on `/d/me/new`.
   - Back on `/d/me`, "Start a deck to share" opens the form in place, and creating a deck lands on its settings.
@@ -223,7 +223,7 @@ right tier, and every row of the plan's traceability table maps to a test task.
 
 ### Tests for User Story 3
 
-- [ ] T032 [P] [US3] [int] In apps/api/test/own-deck-note.int.test.ts, exclusions. `ownDeckNote` is null for each of these:
+- [X] T032 [P] [US3] [int] In apps/api/test/own-deck-note.int.test.ts, exclusions. `ownDeckNote` is null for each of these:
   - **Door:**
     - `registered_via = 'open_sign_in'`;
     - `registered_via` null.
@@ -239,10 +239,10 @@ right tier, and every row of the plan's traceability table maps to a test task.
   And it is non-null again for an invited person whose only default-deck card is soft-deleted (`deleted_at` set).
 
   Covers FR-001, FR-002, SC-004 and Story 3 scenarios 1, 2 and 4.
-- [ ] T033 [US3] [int] In apps/api/test/own-deck-note.int.test.ts:
+- [X] T033 [US3] [int] In apps/api/test/own-deck-note.int.test.ts:
   - A waitlist-invite registration (personal deck only) that later accepts a deck invite gets the note once that welcome is closed (Story 3 scenario 3).
   - With two invited decks, both answer the field until done, and neither does after (scenario 5).
-- [ ] T034 [US3] [e2e:full] In e2e/tests/full/own-deck-note.spec.ts:
+- [X] T034 [US3] [e2e:full] In e2e/tests/full/own-deck-note.spec.ts:
   - A person who creates a shared deck before the clock moves sees no note on the invited deck a day later.
   - The deck owner sees no note on their deck a day later.
 
@@ -250,7 +250,7 @@ right tier, and every row of the plan's traceability table maps to a test task.
 
 ### Implementation for User Story 3
 
-- [ ] T035 [US3] Make T032–T034 pass against T014 (apps/api/src/repositories/users.repo.ts) and T016 (apps/api/src/services/decks.service.ts). Fix the eligibility query or the service gate only where a case fails, with no new rules. Log in implementation-notes.md any case the plan did not foresee.
+- [X] T035 [US3] Make T032–T034 pass against T014 (apps/api/src/repositories/users.repo.ts) and T016 (apps/api/src/services/decks.service.ts). Fix the eligibility query or the service gate only where a case fails, with no new rules. Log in implementation-notes.md any case the plan did not foresee.
 
 **Checkpoint**: US1, US2 and US3 all work. The existing invite, welcome and member suites stay green.
 
@@ -260,13 +260,13 @@ right tier, and every row of the plan's traceability table maps to a test task.
 
 **Purpose**: keep the repository's docs and gates true
 
-- [ ] T036 Run `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int` and `pnpm budget`; the note sits in the deck layout chunk. Also run `pnpm test:unit` on `ui-system.test.ts`, whose baselines must not rise.
-- [ ] T037 Run the e2e tier from the plan. Run `pnpm test:e2e --grep "own-deck-note|welcome|invite"` locally. The `@smoke` invite journey and 053's `@full` `welcome.spec.ts` must pass unchanged (FR-014).
-- [ ] T038 [P] Add an "Own-deck note (057)" section to docs/design/profile.md, after § Welcome (D534–D543). Add the `me.own_deck_note` alert threshold to "Runbook thresholds": look into it if `already_done` > 3× `opened` + `dismissed` over a day. Copy the "Deviations from the plan" list from implementation-notes.md.
-- [ ] T039 [P] docs/architecture.md: at most one line in the profile/onboarding summary. There is no new ADR (research.md: none becomes an ADR). Keep the file under 250 lines.
-- [ ] T040 [P] CLAUDE.md "Roles" ground rule: add one short clause on the own-deck note (`users.own_deck_note_done_at`, `PUT /me/own-deck-note`, after the welcome, from a later day).
-- [ ] T041 Update PLAN.md Phase 16 item 4: mark the 057 slice built. In community-go-list.md, tick H8 on merge and add a progress-log line with the deviations.
-- [ ] T042 Run the quickstart.md validation: automated commands, manual steps 1–6 and the negative checks.
+- [X] T036 Run `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int` and `pnpm budget`; the note sits in the deck layout chunk. Also run `pnpm test:unit` on `ui-system.test.ts`, whose baselines must not rise.
+- [X] T037 Run the e2e tier from the plan. Run `pnpm test:e2e --grep "own-deck-note|welcome|invite"` locally. The `@smoke` invite journey and 053's `@full` `welcome.spec.ts` must pass unchanged (FR-014).
+- [X] T038 [P] Add an "Own-deck note (057)" section to docs/design/profile.md, after § Welcome (D534–D543). Add the `me.own_deck_note` alert threshold to "Runbook thresholds": look into it if `already_done` > 3× `opened` + `dismissed` over a day. Copy the "Deviations from the plan" list from implementation-notes.md.
+- [X] T039 [P] docs/architecture.md: at most one line in the profile/onboarding summary. There is no new ADR (research.md: none becomes an ADR). Keep the file under 250 lines.
+- [X] T040 [P] CLAUDE.md "Roles" ground rule: add one short clause on the own-deck note (`users.own_deck_note_done_at`, `PUT /me/own-deck-note`, after the welcome, from a later day).
+- [X] T041 Update PLAN.md Phase 16 item 4: mark the 057 slice built. In community-go-list.md, tick H8 on merge and add a progress-log line with the deviations.
+- [X] T042 Run the quickstart.md validation: automated commands, manual steps 1–6 and the negative checks.
 - [ ] T043 Run `/speckit-converge` until it reports Converged, then `/ponytail:ponytail-review` before the PR.
 
 ---

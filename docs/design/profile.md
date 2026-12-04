@@ -82,6 +82,21 @@ A member who accepts an invite (address, username or link) sees a one-time welco
 - **Entry points**: Categories makes two history pushes (Browse, then its category layer) so Back closes only the list; Search opens the header's search sheet (D484).
 - **Sheet rule**: phones swipe the handle down to close, dialogs get the corner button when `closeLabel` is set; one dialog width, borderless list rows (D487, D489; `ui-system.md`).
 
+## Own-deck note (057, D534–D543)
+
+A person who joined through an invite and has not started using their own deck sees a one-time note pointing to it, on a later day than the welcome closed. An empty personal deck also gets its own empty state.
+
+- **State (D534)**: `users.own_deck_note_done_at`, null until done; `PUT /me/own-deck-note` with `{ action: 'opened' | 'dismissed' }`, first write wins, never reset, no backfill.
+- **Eligibility (D539)**: `registered_via` is `deck_invite`, `link_invite` or `waitlist_invite`; not done; the default deck (slug `me`) has no live card in any status; the account owns no live non-personal deck.
+- **Deck detail (D535)**: `GET /decks/{id}` carries `ownDeckNote: { welcomeClosedAt } | null`, non-null only for an accepted, active member outside the owning account, in a non-personal deck, whose welcome is closed and who is due. `users.repo.ownDeckNoteDue` runs only after those checks.
+- **Local-day gate (D536)**: the app shows it only when the local date of `welcomeClosedAt` is before today's.
+- **Per-visit latch (D537)**: `DeckLayout` decides once per deck visit, on the first fresh server answer (cache only offline), and never while the consent wall, the welcome, "How to browse" (visit starting in Browse) or a pending done is open.
+- **Pending store (D538)**: either action hides the note at once (null in every cached deck detail), keeps `{ userId, action }` in `gobbit:own-deck-note-done:v1` and retries on `online` and the next visit; 204 or 400 drops it, 401 or a network error keeps it.
+- **Placement (D540)**: a full-width strip in normal flow, between the header and `<main>` on card lists and above the stage in Browse (`.browse--note`); never an overlay.
+- **Event (D541)**: `me.own_deck_note` with outcome `opened`, `dismissed` or `already_done`; whether the note is offered is derived, not logged.
+- **Copy (D542)**: `OWN_DECK_NOTE_COPY` per language, chosen by the deck shown; it never names the personal deck.
+- **Empty personal deck (D543)**: on the All view of `me`, "Your own deck" with "Add a card" and "Start a deck to share" (swaps in `NewDeckForm`), English only.
+
 ## Environment
 
 | Variable | Default | Meaning |
@@ -115,7 +130,8 @@ Investigate when, per hour:
 - `profile.lookup` `refused:rate_limited` is above 20, or `found` is above 200 for one member (enumeration);
 - `profile.update` `refused:rate_limited` is above 20 for one member (`PROFILE_UPDATE_RATE_PER_HOUR`);
 - `profile.avatar` `refused:foreign` is above 5 (probing another member's photo);
-- `deck.welcome_dismiss` `already_dismissed` exceeds 3× `dismissed` per day (a retry loop in the web's pending set).
+- `deck.welcome_dismiss` `already_dismissed` exceeds 3× `dismissed` per day (a retry loop in the web's pending set);
+- `me.own_deck_note` `already_done` exceeds 3× (`opened` + `dismissed`) per day (a retry loop in the web's pending set).
 
 ## Deviations
 
@@ -129,3 +145,4 @@ Investigate when, per hour:
 - **E2E**: cross-member and photo cases run in e2e through per-test users (047); the removed-creator placeholder is covered only by the integration test. See [testing.md](testing.md#deviations).
 - **051 member email privacy**: `displayNameOf` has no code change (T018, D459 said two builders; only the SQL one changes). The item `creator` name stays `null` for a nameless, usernameless member (the avatar label shows "Member"). `displayNameSql` interpolates `MEMBER_NAME` as a bound parameter (`@gobbit/db` already depends on `@gobbit/shared`). `MembersSection.tsx` needed no change (`member.email ?? @username`). Open follow-up: drop `users.display_name`.
 - **053 welcome**: the two category-list history pushes must be awaited one after the other (found by e2e: unawaited, they collapse into one entry and Back leaves Browse). `decks.service` types its membership read locally (`WelcomeMemberships`) instead of widening `MembershipLookup`. The `Sheet` change (D487, D489) also gives every existing sheet the handle and swipe, and the shared dialog is 32rem instead of 28rem.
+- **057 own-deck note**: the schema sits in `schemas/own-deck-note.ts` beside `analytics-consent.ts`. The contract has no region label, so the worker wrote "Your cards" / "הכרטיסים שלכם" (does not name the personal deck; owner to confirm). `deck-header/use-own-deck-note.ts` is an addition (the plan kept the latch inline in `DeckLayout`), and the consent rule moved to `use-consent-pending.ts` with `own-deck-note-slot.ts` for Browse; the latch waits for `me` and config before deciding. On phones (<480 px) the buttons are icon-only (D211), so "Start a deck to share" has no visible label there. There is no "co-owner on the owning account" case (accounts are 1:1 with users); an owner-role member of another account gets the note, and a removed member gets a refusal, not a null note. e2e does not exercise the note above the Browse stage (a link-invite visitor lands in the card list) and its locators rely on the English label "Your cards".
