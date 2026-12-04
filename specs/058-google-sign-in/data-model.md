@@ -4,7 +4,7 @@ Migration `0038_google_sign_in` (renumber to the next free at implementation) pl
 
 ## `google_identities`
 
-One Google account linked to one Gobbit account. Created at the first Google sign-in of that person; removed with the user.
+One Google account linked to one Gobbit account. Created at the first Google sign-in of that person; removed when the user row is hard-deleted. Users are soft-deleted, so a row whose user has `deleted_at` set is ignored by every lookup and replaced when its `sub` links again.
 
 | Column | Type | Notes |
 |--------|------|-------|
@@ -13,9 +13,9 @@ One Google account linked to one Gobbit account. Created at the first Google sig
 | `subject` | text not null | Google's stable `sub`; **unique** (`google_identities_subject_uq`) |
 | `created_at` | timestamptz(3) not null | default now (the "linked at" in the registration record) |
 
-Index: `user_id` (lookup when a user is deleted or exported). No email, name, photo, access token or refresh token is stored (FR-012, FR-013); the identity says only "this Google account may sign in this person".
+Constraint: **unique** `user_id` (`google_identities_user_uq`): one identity per account, enforced in the database so two racing first trips cannot link two. No email, name, photo, access token or refresh token is stored (FR-012, FR-013); the identity says only "this Google account may sign in this person".
 
-**Rules**: a `sub` links at most one user (unique). A user may have more than one row only if they sign in with a second Google account whose address equals their own (not possible while an address is unique at Google), so no per-user uniqueness is enforced; the service links once and ignores a second identical `sub`. State: exists or not (no status; unlinking is out of scope).
+**Rules**: a `sub` links at most one user and a user has at most one `sub` (both unique). Lookups by `sub` join `users` with `deleted_at IS NULL`. Linking by address happens only when the user has no row; an account with a different `sub` is refused (`identity_conflict`). Linking a `sub` whose existing row belongs to a deleted user replaces that row (`ON CONFLICT (subject) DO UPDATE … WHERE` the old owner is deleted); a concurrent insert of the same pair is ignored. State: exists or not (no status; unlinking is out of scope).
 
 ## `google_sign_ins`
 

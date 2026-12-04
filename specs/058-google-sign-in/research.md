@@ -4,7 +4,7 @@ Decisions continue the project-wide `D` series (this feature reserves D544–D55
 
 ## D544 — Authorization-code flow, PKCE, state, nonce, one row per trip
 
-**Decision**: `GET /auth/google/start` creates a `google_sign_ins` row (hash of a random `state`, a `nonce`, a PKCE `code_verifier`, the safe `next`, an optional invite-link id, a ten-minute expiry), sets an HttpOnly `SameSite=Lax` cookie holding the state, and redirects to Google with `response_type=code`, `scope=openid email`, `code_challenge_method=S256`, `prompt=select_account`. `GET /auth/google/callback` rejects a missing or different cookie (other browser), consumes the row with one atomic `UPDATE … WHERE state_hash = $1 AND used_at IS NULL AND expires_at > now() RETURNING *` (stale or replayed), then exchanges the code.
+**Decision**: `GET /auth/google/start` creates a `google_sign_ins` row (hash of a random `state`, a `nonce`, a PKCE `code_verifier`, the safe `next`, an optional invite-link id, a ten-minute expiry), sets an HttpOnly `SameSite=Lax` cookie holding the state, and redirects to Google with `response_type=code`, `scope=openid email`, `code_challenge_method=S256`, `prompt=select_account`. `GET /auth/google/callback` rejects a missing or different cookie (other browser), consumes the row with one atomic `UPDATE … WHERE state_hash = $1 AND used_at IS NULL AND expires_at > now() RETURNING *` (stale or replayed), then exchanges the code. The exchange and the claim checks run before and outside any database transaction; only then does one short transaction resolve the person, ensure the personal deck, link the identity and open the session, so a slow Google never holds the address lock (D505).
 
 **Rationale**: it is the same single-use pattern as `magic_links` (D23), which the team already tests and monitors. The cookie is what proves "the browser that left is the browser that returned"; the row is what proves "once". A stateless signed cookie would need a signing key (a new secret) and could not detect replay.
 
@@ -18,11 +18,11 @@ Decisions continue the project-wide `D` series (this feature reserves D544–D55
 
 **Alternatives**: `jose` (a new dependency for a check the spec allows us to skip); `google-auth-library` (large, brings its own HTTP stack and credentials model).
 
-**Guard**: the issuer URL must be https in production (env validation), so the TLS premise holds. If a future feature ever accepts an ID token from the browser, it must verify signatures (recorded in ADR-091).
+**Premise**: the issuer is operator configuration (like `API_URL`). There is no https check in env validation, because the e2e stack runs the production image against an http stand-in. ADR-091 states the premise; a feature that ever accepts an ID token from the browser must verify signatures.
 
 ## D546 — Plain `fetch` to the configured issuer; discovery cached
 
-**Decision**: discovery (`/.well-known/openid-configuration`) and the token POST use `fetch` with `AbortSignal.timeout(10_000)`, no redirects followed, response capped by reading `.json()` of a small body. Discovery is cached in process for 24 hours (first use after expiry refetches; a failed refresh keeps the cached copy).
+**Decision**: discovery (`/.well-known/openid-configuration`) and the token POST use `fetch` with `AbortSignal.timeout(10_000)`, no redirects followed, response capped by reading `.json()` of a small body. Discovery is cached in process for 24 hours; a failed fetch fails that start (`google_failed`).
 
 **Rationale**: ADR-048 guards URLs a member shares; this URL is operator configuration, exactly the case the repo already treats as plain `fetch` (the dead-man ping and Resend calls). The stand-in for e2e needs the discovery indirection anyway, so it is not extra code.
 
@@ -30,7 +30,7 @@ Decisions continue the project-wide `D` series (this feature reserves D544–D55
 
 ## D547 — Identity by `sub`, then by verified address
 
-**Decision**: `google_identities(user_id, subject unique, created_at)`. On return: (1) a known `sub` signs in its user, even if the address changed (a changed address that now belongs to another account records `mismatch` and does not sign in to that account); (2) otherwise a verified address that matches an account signs in that account and inserts the identity; (3) otherwise the address is unknown and goes to D548. No email, name or photo is stored (FR-012).
+**Decision**: `google_identities(user_id, subject unique, created_at)`. On return: (1) a known `sub` whose user is not deleted signs in that user, even if the address changed (a changed address that now belongs to another account records `mismatch` and does not sign in to that account); (2) otherwise a verified address that matches an account signs in that account and inserts the identity, but only when that account has no identity yet (an account with a different `sub` is refused as `identity_conflict`, so a recycled address never takes over a linked account); (3) otherwise the address is unknown and goes to D548. Users are soft-deleted, so a row whose user has `deleted_at` set is ignored by every lookup and replaced when its `sub` links again (`ON CONFLICT (subject) DO UPDATE SET user_id = …` only while the old owner is deleted). No email, name or photo is stored (FR-012).
 
 **Rationale**: `sub` is Google's stable key; the address can change or be recycled. Matching by address second gives existing members a no-mail first sign-in, with the trust level of opening a mail (the spec's Assumption).
 
@@ -38,15 +38,15 @@ Decisions continue the project-wide `D` series (this feature reserves D544–D55
 
 ## D548 — Unknown address through the existing registration
 
-**Decision**: call `signInUser(r, email, requestId)` inside the same transaction as the identity insert, the personal-deck check and the session open. It already implements 055 FR-007/008 (D512): newest waiting deck invite or waitlist invite is the door, nothing is accepted, other invites convert to pending, otherwise `open_sign_in`, refused with `RegistrationClosed` in waitlist mode. Two additions: (a) a waiting link invite (the attempt carries its id) is the door `link_invite` with the link's creator as actor, then the person returns to `/join?t=` and taps Join (spec story 4); (b) `register()` takes `method: 'mail' | 'google'`, used only in its decision event.
+**Decision**: call `signInUser(r, email, requestId)` inside the same transaction as the identity insert, the personal-deck check and the session open. It already implements 055 FR-007/008 (D512): newest waiting deck invite or waitlist invite is the door, nothing is accepted, other invites convert to pending, otherwise `open_sign_in`, refused with `RegistrationClosed` in waitlist mode. Two additions: (a) a waiting link invite (the attempt carries its id) goes through the existing `inviteLinkUser`, fed a row-shaped value (address, link id, next): it locks the link, registers (door `link_invite`, actor the link's creator) only if the link still waits, and joins the person in the same transaction, as the mail does (D472); a link that no longer waits falls through to the normal gate (spec story 4); (b) `register()` takes `method: 'mail' | 'google'`, used only in its decision event.
 
-**Rationale**: the gate must be one piece of code (FR-007, SC-004); duplicating it is how doors drift. Auto-joining the link (as the mail does, D472) would change the spec's "three steps" and skip the person's own tap, so it is not done.
+**Rationale**: the gate must be one piece of code (FR-007, SC-004); duplicating it is how doors drift. Registering without joining would let one single-use link register many people before one of them joined (a waitlist bypass), so registering and joining stay one locked step.
 
 **Alternatives**: a second copy of door logic in a Google service; adding a `google` value to `registration_reason` (the door is who let them in, not how the address was proven; the enum and every consumer would change).
 
 ## D549 — Waitlist-only mode
 
-**Decision**: on `RegistrationClosed`, call `waitlist.join({ email, kind: 'other', source: 'sign_in', proven: true, skipRateLimits: true })`: the entry is created (or an existing one confirmed) with no confirm mail, then redirect to `/auth/error?reason=waitlisted`.
+**Decision**: on `RegistrationClosed`, call `waitlist.join({ email, kind: 'other', source: 'sign_in', proven: true, skipRateLimits: true })`: a new entry is created confirmed, and an existing `pending` entry is confirmed in place (the `proven` branch runs before the resend-the-confirm-mail path of `join`), with no mail either way; entries in other states are left as they are. Then redirect to `/auth/error?reason=waitlisted`.
 
 **Rationale**: the double opt-in exists to prove control of the address, which Google just did (spec Clarifications). Leaving the person on `/auth/error` reuses the screen; its `waitlisted` copy is a friendly confirmation, not an error.
 
@@ -74,7 +74,7 @@ Decisions continue the project-wide `D` series (this feature reserves D544–D55
 
 ## D554 — E2E stand-in
 
-**Decision**: `e2e/fake-google/server.mjs` (about 60 lines, no dependencies) serves discovery, an authorize page that immediately redirects back with a code for an email given in a query parameter the test sets through the start URL's `login_hint`, and a token endpoint returning an unsigned ID token. It runs as a service in `infra/docker-compose.e2e.yml`; the overlay sets `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_ISSUER_URL` to it. Discovery advertises the browser-reachable authorize URL and the container-internal token URL.
+**Decision**: `e2e/fake-google/server.mjs` (about 60 lines, no dependencies) serves discovery, an authorize page with a small form (email field, Continue, Cancel, an "email not verified" checkbox) that the Playwright test fills in, and a token endpoint returning an unsigned ID token. Production code never sends `login_hint`. It runs as a service in `infra/docker-compose.e2e.yml`; the overlay sets `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_ISSUER_URL` to it. Discovery advertises the browser-reachable authorize URL and the container-internal token URL.
 
 **Rationale**: constitution V allows replacing only third-party hosts at the network edge. Nothing inside Gobbit is faked, and the tests still use real sessions, the real database and the real mailbox for the mail comparisons.
 

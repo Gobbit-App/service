@@ -64,8 +64,8 @@ Reserved: D544–D555 and ADR-091 (add to `specs/README.md` at merge; 057's bran
 | D544 | Authorization-code flow with PKCE (S256), `state` and `nonce`; a `google_sign_ins` row per trip, single use, ten minutes; an HttpOnly cookie holding the state ties the return to the browser that left | yes → ADR-091 |
 | D545 | No new dependency and no signature check on the ID token: it arrives from the token endpoint over TLS (OIDC Core §3.1.3.7); `iss`, `aud`, `exp`, `nonce`, `sub`, `email`, `email_verified === true` are checked | yes → ADR-091 |
 | D546 | Plain `fetch` with a 10 s timeout to the operator-configured issuer (default Google), not `safe-fetch`; discovery document cached in process for a day | no |
-| D547 | Recognise by `sub` first, then by verified email (which links the identity); `google_identities(subject unique, user_id)`; no email, name or photo stored | yes → ADR-091 |
-| D548 | Unknown address: reuse `signInUser` (waiting invite is the door, nothing accepted, gate applied); a waiting link invite is the door `link_invite` (actor = the link's creator) and the person returns to `/join?t=` to join; `register()` takes `method: 'mail' \| 'google'` for the record only | yes → ADR-091 |
+| D547 | Recognise by `sub` first (deleted users ignored), then by verified email, which links the identity only when the account has none (`identity_conflict` otherwise); `google_identities(subject unique, user_id)`; no email, name or photo stored | yes → ADR-091 |
+| D548 | Unknown address: reuse `signInUser` (waiting invite is the door, nothing accepted, gate applied); a waiting link invite goes through the existing `inviteLinkUser` (locks the link, registers only if it still waits, joins in the same transaction, as the mail does, D472); `register()` takes `method: 'mail' \| 'google'` for the record only | yes → ADR-091 |
 | D549 | Waitlist-only mode: `waitlist.join` with a `proven` flag (entry counts as confirmed, no confirm mail); the answer is `/auth/error?reason=waitlisted` | no |
 | D550 | Landing and return use the existing `next` rules (`safeNextPath`, `callbackSuccessLocation`); `invite=<token>` becomes `next=/join?t=` as for existing accounts (D472) | no |
 | D551 | Per-IP limits reuse `MAGIC_LINK_PER_IP_PER_HOUR` (start) and `CALLBACK_PER_IP_PER_HOUR` (return) with their own keys; no new limit variable | no |
@@ -142,7 +142,10 @@ docs/design/auth.md, docs/adr.md (ADR-091), docs/architecture.md (row), README.m
 | FR-007: gate holds, waitlist-only → waitlist, no account or session | `signInUser` `RegistrationClosed` → `waitlist.join` | int; full e2e |
 | FR-008, FR-010: waiting invites are the door, none accepted, other-address invite untouched | `signInUser` (D512) | int (counts invites and memberships before and after) |
 | FR-009: Google-proven entry confirmed, invited entry marked registered | `waitlist.join({ proven })`, `markRegistered` | `waitlist.service.test.ts` (unit), int |
-| FR-011: link invite through Google | `link_invite` door, `next=/join?t=` | int; full e2e |
+| FR-009, SC-003: a `pending` entry confirmed by Google gets no confirm mail | `proven` branch runs before the resend-the-confirm-mail path | `waitlist.service.test.ts` (unit), int (mailbox stays empty) |
+| FR-003: a soft-deleted user's identity is ignored and replaced; an account that already has an identity is never linked to a second `sub` by address | lookups join `users.deleted_at IS NULL`; link only when the user has none; `google_identities_user_uq` | int |
+| D544: the Google call runs outside any database transaction | service order: cookie check, consume attempt, exchange, claims, then one transaction | unit (fake client asserts no transaction is open during the exchange) |
+| FR-011: link invite through Google registers and joins once; a used or revoked link admits nobody | `inviteLinkUser` (link row locked) | int (two strangers, one link, waitlist mode); full e2e |
 | FR-012, FR-013: only `sub` and verified address kept; no credentials | schema (no email/name column), client discards tokens | schema test in `enums.test.ts` style + int asserting stored columns |
 | FR-014: cancelled, denied, stale, replayed, forged, other-browser end on `/auth/error`, nothing created | atomic attempt consume + cookie compare + claim checks | int per reason; full e2e (cancel, replay) |
 | FR-015: rate limits and recorded refusals | `rateLimits` keys | int |
@@ -154,11 +157,9 @@ docs/design/auth.md, docs/adr.md (ADR-091), docs/architecture.md (row), README.m
 | Decision | Event / audit row | Outcomes · reasons | Fields (ids/hashes only) | Level | Watched | Alert threshold (default) | Test |
 |----------|-------------------|--------------------|--------------------------|-------|---------|---------------------------|------|
 | Google trip started or refused | `auth.google_start` | `started`; `refused` · `per_ip`, `off` | requestId, ipHash, surface (`sign_in`, `invite`), linkId | info / warn on refused | aggregate by outcome; rate | `refused · per_ip` > 20/h | `auth.service.test.ts`, int |
-| Return handled | `auth.google_callback` | `signed_in`, `registered`, `waitlisted`; `failed` · `cancelled`, `denied`, `state_mismatch`, `replayed`, `expired`, `provider_error`, `claims_invalid`, `unverified`, `closed`, `onboarding` | requestId, ipHash, userId, created, via (door) | info; warn on `failed` | aggregate by reason; finished ÷ started per hour | `failed · state_mismatch` + `replayed` > 20/h (probes); `provider_error` > 10/h; finished ÷ started < 50% over 1 h with ≥ 10 starts | int per reason |
-| Identity linked / matched by identity | `auth.google_identity` | `linked`; `matched` · `subject`; `mismatch` (sub known, address now another account's: signed in by sub) | userId, requestId, subjectHash | info; warn on `mismatch` | instance (`mismatch`) | any `mismatch` | int |
+| Return handled | `auth.google_callback` | `signed_in`, `registered`, `waitlisted`; `failed` · `cancelled`, `denied`, `state_mismatch`, `replayed`, `expired`, `provider_error`, `claims_invalid`, `unverified`, `closed`, `onboarding`, `identity_conflict` | requestId, ipHash, userId, created, via (door), identity (`linked`, `matched`, `mismatch`) | info; warn on `failed` and on `mismatch` | aggregate by reason; finished ÷ started per hour; instance for `mismatch` | `failed · state_mismatch` + `replayed` > 20/h (probes); `provider_error` > 10/h; finished ÷ started < 50% over 1 h with ≥ 10 starts; any `identity = mismatch` or `failed · identity_conflict` | int per reason |
 | Registration through Google | `users.register` (existing) with `method: 'google'` | `created`, `existing`, `refused · registration_closed` | via, actorId, emailHash, requestId | info | existing alerts | existing | `users.service.test.ts` |
 | Waitlist entry proven by Google | `waitlist.join` (existing) with `proven: true` | `accepted`, `confirmed` | entryId, emailHash | info | existing | existing | `waitlist.service.test.ts` |
-| Invites left alone | `auth.google_callback` field `invitesWaiting` (count) on `registered` / `signed_in` | n/a | count | info | aggregate | none | int |
 | Attempt cleanup | none: expired `google_sign_ins` rows are deleted at the next start, no person is affected | n/a | n/a | n/a | n/a | n/a | repo int |
 
 **Operator controls**: `MAGIC_LINK_PER_IP_PER_HOUR` and `CALLBACK_PER_IP_PER_HOUR` (existing, defaults 20 and 30) bound start and return; unsetting `GOOGLE_CLIENT_ID` turns Google off without a code change. Runbook: a new "Google sign-in (058)" table in `infra/README.md` § Registration with the `jq` queries and thresholds above.
@@ -174,9 +175,9 @@ docs/design/auth.md, docs/adr.md (ADR-091), docs/architecture.md (row), README.m
 
 | Risk | Likelihood / impact | Mitigation |
 |------|---------------------|------------|
-| Account takeover through an unverified or recycled Google address | L / H | `email_verified === true` required (FR-004); match by `sub` first, so a recycled address never reaches an account that already has an identity; `mismatch` alert; the same trust level as a mail link, which also proves only control of an address |
+| Account takeover through an unverified or recycled Google address | L / H | `email_verified === true` required (FR-004); match by `sub` first; link by address only to an account with no identity yet, so a recycled address never reaches a linked account (`identity_conflict`); `mismatch` and `conflict` alerts; the same trust level as a mail link, which also proves only control of an address |
 | Sign-in CSRF / login mix-up (attacker's Google account signed into the victim's browser) | M / M | `state` bound to the browser by cookie and to a single-use row; `nonce` and PKCE; attempt expires in ten minutes |
-| No ID-token signature check looks like a shortcut | M / L | It is the spec's allowed path for a token received straight from the token endpoint over TLS; the issuer host is operator-configured and https-only in production (env validation); recorded in ADR-091. If a later feature accepts tokens from the browser, a JWKS check is required then |
+| No ID-token signature check looks like a shortcut | M / L | It is the spec's allowed path for a token received straight from the token endpoint over TLS; the issuer host is operator configuration (like `API_URL`); there is no https check because the e2e stack runs the production image against an http stand-in; the premise is recorded in ADR-091. If a later feature accepts tokens from the browser, a JWKS check is required then |
 | The e2e stand-in drifts from Google | M / L | It implements only discovery, authorize and token with the same claims; one manual smoke against real Google is in the rollout |
 | Brand rules: Google's guidelines ask for the Google "G" on a sign-in button; our UI rule forbids logo glyphs | M / L | Ship a text button; revisit by amending ADR-059 if Google requires the mark (settle before starting) |
 | Service-worker navigation fallback swallows `/api/auth/google/*` | L / H | Check `sw-routes.ts` denylist covers `/api/`; add a case to `sw-routes.test.ts` |
@@ -185,22 +186,26 @@ docs/design/auth.md, docs/adr.md (ADR-091), docs/architecture.md (row), README.m
 
 ## Needs approval
 
-Constitution VII: no new environment variable without the maintainer's approval first. **Implementation does not start until these are approved**; the PR links the approval.
+Constitution VII: no new environment variable without the maintainer's approval first. **Approved by the maintainer on 2026-12-04**; the implementation PR links the approval.
 
 | Name | Purpose | Default | Optional / required |
 |------|---------|---------|---------------------|
 | `GOOGLE_CLIENT_ID` | OAuth client id; Google is on only when both id and secret are set | unset (Google off) | optional |
 | `GOOGLE_CLIENT_SECRET` | OAuth client secret (server side only, never in `/config`, logs or the repo) | unset | optional; required when the id is set (env validation) |
-| `GOOGLE_ISSUER_URL` | Where discovery, authorize and token live; only the e2e overlay changes it | `https://accounts.google.com` | optional; https only in production |
+| `GOOGLE_ISSUER_URL` | Where discovery, authorize and token live; only the e2e overlay changes it | `https://accounts.google.com` | optional |
 
 No other variable is added: the per-IP limits reuse `MAGIC_LINK_PER_IP_PER_HOUR` and `CALLBACK_PER_IP_PER_HOUR`.
 
 ## Settle before starting
 
-- [ ] Maintainer approves the three variables above.
+- [x] Maintainer approved the three variables above (2026-12-04).
 - [ ] A Google Cloud project and an OAuth client for production (and one for any staging host), consent screen published, redirect URI registered per host (Track J custom hosts are out of scope).
 - [ ] E7a's privacy notice names Google as the sign-in provider before Google is turned on in production.
 - [ ] Brand call: text-only button, or amend ADR-059 for the Google mark.
+
+## Pruned after review
+
+Removed from the first draft (ponytail review, 2026-12-04): the separate `auth.google_identity` event (now a field on the callback event); the `invitesWaiting` count (an extra query for a log field; the existing `deck_invite.convert` records already show it); the stale-copy fallback for the discovery cache; the https-only check on the issuer; the "return to `/join` and tap Join" step for strangers on a link invite (the existing `inviteLinkUser` already registers and joins in one locked step); the `login_hint` parameter.
 
 ## Complexity Tracking
 

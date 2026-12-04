@@ -24,11 +24,14 @@ pnpm test:e2e         # smoke: google-sign-in.spec.ts; full runs nightly
 3. **New person, registration open** (story 2.1): `REGISTRATION_MODE=open`; a fresh address through Google gives a user with `registered_via = open_sign_in`, a personal deck, the consent question, and no mail.
 4. **Waiting invite is the door, nothing accepted** (story 2.2, FR-010): have an owner invite `noa@example.test` to a deck, do **not** open the mail, sign in with Google as Noa. The user's `registered_via` is `deck_invite`, the deck invite is a pending membership, Noa lands on the personal deck.
 5. **Waitlist-only** (story 3): `REGISTRATION_MODE=waitlist`; a fresh address through Google ends on `/auth/error?reason=waitlisted`; no user, no session; a confirmed waitlist entry exists, no mail sent; repeat: still one entry.
-6. **Link invite** (story 4.1): open `/join?t=<token>` signed out, choose Google with a fresh address: registered with door `link_invite`, back on the invite page, tap Join.
+6. **Link invite** (story 4.1): open `/join?t=<token>` signed out, choose Google with a fresh address: registered with door `link_invite` and a member of the deck in the same step. Repeat with a second fresh address on the same single-use link: not admitted (waitlist mode: the waitlist answer).
 7. **Different address than the invite** (story 4.2): invite `a@example.test` by mail, sign in with Google as `b@example.test`: `b` has an account, `a`'s invite is unchanged and no `a` user exists.
 8. **Off** (story 5.1): unset the variables and restart; `/sign-in` shows no Google button; `GET /api/auth/google/start` lands on `/auth/error?reason=google_off`.
 9. **Failure paths** (story 5): at the stand-in choose cancel → `google_cancelled`; reuse a returned URL → `google_failed`; open the returned URL in a second browser → `google_failed`; choose unverified → `google_unverified`. Each leaves no new row in `users` or `google_identities`.
 10. **Records** (SC-007): `docker compose logs api | jq -c 'select(.event|startswith("auth.google"))' | jq -c '[.event,.outcome,.reason]' | sort | uniq -c` shows a start and a finish for each trip, by hash only (no address).
+
+11. **Deleted account** (FR-003): soft-delete a user that signed in with Google (`deleted_at` set in SQL), then sign in with Google again with the same Google account: a new user is created (waitlist rules permitting), no error, and the old identity row now points at the new user.
+12. **Recycled address** (FR-003): with an account linked to Google account A, sign in at the stand-in as a different `sub` with the same address: `/auth/error?reason=google_failed`, nothing changes, and an `identity_conflict` record exists.
 
 ## Before first production use
 

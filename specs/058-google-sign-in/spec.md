@@ -31,6 +31,7 @@ Google changes only how the address is proven: Google vouches for it, so no mail
 - Q: Should the mail sign-in link stay available for every person permanently, after they have used Google? → A: Yes, for everyone (FR-005).
 - Q: Should a waitlist entry made through Google count as confirmed with no confirm mail? → A: Yes; Google has proven the address (FR-009).
 - Q: Should this feature include a way to unlink Google? → A: No, deferred to passwords (part 2); account deletion removes the link.
+- Q (plan review): Should a stranger who uses Google from a link invite be registered and joined at once, as the mail does? → A: Yes. Registering without joining would let one single-use link register many people before one joined (a waitlist bypass) (FR-011).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -86,15 +87,15 @@ Registration is waitlist-only. Yael has no account and no invite. She continues 
 
 ### User Story 4 - Invites and Google meet cleanly (Priority: P2)
 
-A curator shared an invite link for the community deck. Dov, with no account, opens it and sees the deck's name and the role. He chooses "Continue with Google" instead of typing an address, registers, comes back to the invite page and taps Join as members do today. A different person, Rina, was invited by address to the same deck and opens her invite mail as today; Google is not involved. A third person, Shai, was invited by address, but signs in with Google using another address; he gets an account for that address, and the invite to his other address stays untouched.
+A curator shared an invite link for the community deck. Dov, with no account, opens it and sees the deck's name and the role. He chooses "Continue with Google" instead of typing an address, and is registered and joined to the deck in the same step, as the mail does today. A different person, Rina, was invited by address to the same deck and opens her invite mail as today; Google is not involved. A third person, Shai, was invited by address, but signs in with Google using another address; he gets an account for that address, and the invite to his other address stays untouched.
 
 **Why this priority**: the cohort mostly arrives through invites, so Google has to fit the doors; but the P1 stories already work without it.
 
-**Independent Test**: open a waiting link invite as a stranger, continue with Google, and join. Invite a second address by mail and sign in with Google using a different address: the invite is not accepted and the invited address gets no account.
+**Independent Test**: open a waiting link invite as a stranger and continue with Google: the person is registered and a member of the deck. Open the same single-use link as a second stranger: the link admits nobody. Invite a second address by mail and sign in with Google using a different address: the invite is not accepted and the invited address gets no account.
 
 **Acceptance Scenarios**:
 
-1. **Given** a waiting link invite and a person with no account, **When** they continue with Google from the invite page, **Then** they register (door: link invite, who: the link's creator) and return to the invite page to join, with the same checks as for any other person (still waiting, creator still an owner).
+1. **Given** a waiting link invite and a person with no account, **When** they continue with Google from the invite page, **Then** they are registered (door: link invite, who: the link's creator) and joined to the deck in the same step, under the checks that apply to any joiner (still waiting, creator still an owner, deck still live). A link that has been used, revoked or whose creator can no longer invite lets nobody in: the person is treated as an address with no invite, so the gate decides.
 2. **Given** a deck invite addressed to one address and a person signing in with Google using a different address, **When** they finish, **Then** the invite stays addressed to its address, is not accepted, and creates no account for it; the person has an account for their own Google address under the rules above.
 3. **Given** a deck invite mail, **When** the person opens it as today, **Then** it registers and accepts as today; the mail stays the only way an address invite is accepted by registering.
 4. **Given** a person with an account, **When** they open a link invite and continue with Google, **Then** they sign in and return to the invite page to join.
@@ -124,6 +125,7 @@ The operator may not have set up Google, and a person may cancel or have a probl
 
 - **A Google address that differs only in capitalisation** from an account's address is the same address.
 - **Two Gobbit accounts for one address** cannot exist, whichever mix of mail and Google is used (055 FR-009).
+- **An account that already has a Google identity is never linked to a second Google account by address** (for example, a company address reassigned to someone new): the newcomer is refused with the plain failure message and nothing changes; the original person still signs in by their Google account or a mail link.
 - **A person changes their Google address**: they are still recognised as the same person by their Google identity, not by the new address; if the new address belongs to another Gobbit account, they are not signed in to that one by it.
 - **An address whose account was deleted** registers as a new person under the rules above (no memory of the old account).
 - **A Google address that is on the waitlist as removed or refused**: the waitlist's existing rules decide; Google adds no way around them.
@@ -152,7 +154,7 @@ The operator may not have set up Google, and a person may cancel or have a probl
 - **FR-008**: A person who registers or signs in with Google while invites wait for their address MUST be treated as with a sign-in link (055 FR-007, FR-008): the newest waiting invite is the door, no invite is accepted, and every deck invite waits as a pending invite for them to accept.
 - **FR-009**: A waitlist entry for a Google-proven address MUST count as confirmed without a confirm mail, and an invited entry whose address registers through Google MUST be marked as registered (055 FR-019).
 - **FR-010**: Google MUST NOT accept an address invite: a deck invite is accepted only by opening its mail (055 FR-004), by the person's own action once pending, or, for a link invite, by joining on its page. A Google address that differs from an invited address MUST NOT accept, change or consume that invite, and MUST NOT create an account for the invited address.
-- **FR-011**: Link invites MUST work for a person who registers or signs in with Google: they return to the link's page to join, under the checks that apply to any joiner (waiting, creator still an owner, deck still live).
+- **FR-011**: Link invites MUST work for a person who uses Google. A person with no account is registered and joined in one step, and only if the link still waits (creator still an owner, deck still live), so one single-use link admits at most one person, as for the mail (052, D472). A person with an account signs in and returns to the link's page to join.
 
 **What Google tells us, and what we keep**
 
@@ -176,8 +178,8 @@ Every one of these is a decision about a person's access and leaves a record (co
 
 - **Google sign-in started** (surface: sign-in page, invite page, connect) and **refused** (rate limit, off).
 - **Google sign-in finished**: **signed in** (existing account, identity linked now or already), **registered** (door, who let them in), **waitlisted**, or **refused** with the reason (unverified address, cancelled, denied, stale or replayed return, other browser, provider error).
-- **Identity linked** to an account, and **identity mismatch** (a known identity returning with an address that now belongs to another account; signed in by identity, not by address).
-- **Invites left alone**: a Google registration or sign-in that did not accept a waiting invite (FR-008, FR-010), with the count.
+- **Identity linked** to an account, **identity mismatch** (a known identity returning with an address that now belongs to another account; signed in by identity, not by address) and **identity conflict** (an address match refused because that account already has a Google identity).
+- **Invites left alone**: a Google registration or sign-in never accepts a waiting invite (FR-008, FR-010); the existing invite-conversion records show which became pending.
 - **Waitlist entry confirmed by Google** (FR-009) and **registered through Google**.
 
 The plan names which warrant an alert, for example a burst of refusals by reason (a forged or replayed return is a probe) or a sudden fall in finished sign-ins (Google failing for everyone).
@@ -192,7 +194,7 @@ The plan names which warrant an alert, for example a burst of refusals by reason
 
 ### Measurable Outcomes
 
-- **SC-001**: A new person with a link invite goes from the invite page to reading the deck in three steps beyond the consent question (choose Google, approve, join), and receives no mail.
+- **SC-001**: A new person with a link invite goes from the invite page to reading the deck in two steps beyond the consent question (choose Google, approve), and receives no mail.
 - **SC-002**: An existing member signs in on a new device in under 15 seconds with no mail.
 - **SC-003**: Of people who register with Google, zero receive a sign-in or confirm mail.
 - **SC-004**: With waitlist-only registration, zero accounts exist for addresses that came through Google with no invite and no account.
