@@ -5,6 +5,7 @@ import type { MemberSummaries } from './member-summaries';
 import type { DeckDecisions } from './decks.events';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { CategoriesRepo } from '../repositories/categories.repo';
+import type { UsersRepo } from '../repositories/users.repo';
 import {
   RESERVED_DECK_SLUG,
   type Deck,
@@ -35,6 +36,7 @@ export function createDecksService({
   decks,
   categories,
   memberships,
+  users,
   decisions,
   summaries,
   now = () => new Date(),
@@ -44,6 +46,7 @@ export function createDecksService({
   decks: DecksRepo;
   categories: CategoriesRepo;
   memberships: WelcomeMemberships;
+  users: Pick<UsersRepo, 'ownDeckNoteDue'>;
   decisions: DecisionLogger<DeckDecisions>;
   summaries?: Pick<MemberSummaries, 'summaries'>;
   now?: () => Date;
@@ -97,13 +100,22 @@ export function createDecksService({
       const deck = await resolveDeck(decks, idOrSlug, user);
       const role = await authorize(user, deck, 'deck.read', memberships);
       const dto = toDeckDto(deck, role);
-      if (deck.ownerAccountId === user.accountId) return { ...dto, welcome: null };
+      const closed = { ...dto, welcome: null, ownDeckNote: null };
+      if (deck.ownerAccountId === user.accountId) return closed;
       const m = await memberships.findActive(deck.id, user.id);
-      if (!m?.acceptedAt || m.welcomeDismissedAt) return { ...dto, welcome: null };
+      if (!m?.acceptedAt) return closed;
+      if (m.welcomeDismissedAt) {
+        // D535/D539: the own-deck note follows the closed welcome, only for a shared deck
+        const due = deck.kind !== 'personal' && (await users.ownDeckNoteDue(user.id));
+        return {
+          ...closed,
+          ownDeckNote: due ? { welcomeClosedAt: m.welcomeDismissedAt.toISOString() } : null,
+        };
+      }
       const inviter = m.invitedBy
         ? ((await summaries?.summaries([m.invitedBy]))?.get(m.invitedBy) ?? null)
         : null;
-      return { ...dto, welcome: { membershipId: m.id, inviter } };
+      return { ...dto, welcome: { membershipId: m.id, inviter }, ownDeckNote: null };
     },
 
     /** D480, D481: idempotent; the real outcome is logged, the client sees the same answer. */

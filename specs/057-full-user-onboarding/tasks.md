@@ -34,16 +34,16 @@ right tier, and every row of the plan's traceability table maps to a test task.
 
 **Purpose**: the column and the shared DTOs that US1 and US3 need. US2 needs none of it.
 
-- [ ] T001 Add `ownDeckNoteDoneAt` to `users` in packages/db/src/schema/users.ts:
+- [X] T001 Add `ownDeckNoteDoneAt` to `users` in packages/db/src/schema/users.ts:
   - column `own_deck_note_done_at`, "`timestamptz(3)`", "Null: yes", "Default: null";
   - `timestamp({ withTimezone: true, precision: 3, mode: 'date' })`;
   - "Set once, when the person first takes either action on the own-deck note. It is never reset or backfilled" (data-model § users, D534);
   - "No new index: the column is read only by primary key".
-- [ ] T002 Run `pnpm db:generate` to produce packages/db/migrations/00NN_own_deck_note.sql, numbered with the next free number after `0034` and any 056 migrations already on main. Hand-write packages/db/migrations/down/00NN_own_deck_note.sql dropping the column. No backfill
-- [ ] T003 [int] In packages/db/test/migrations.int.test.ts: the migration round-trips (up → down → up), and existing users read `own_deck_note_done_at` as null (D534)
-- [ ] T004 [P] In packages/shared/src/schemas/deck.ts, add `ownDeckNote: z.object({ welcomeClosedAt: z.string().datetime() }).nullable()` to `deckDetailSchema`, plus an `OwnDeckNote` type. `deckSchema` and the public DTOs stay unchanged (data-model § Deck detail DTO).
-- [ ] T005 [P] Add `ownDeckNoteActionSchema = z.object({ action: z.enum(['opened', 'dismissed']) })` and its type. Put it in its own file, packages/shared/src/schemas/own-deck-note.ts, beside its sibling `analytics-consent.ts`, and export it the way that sibling is exported. The plan said "auth.ts (or me schema file)"; log this choice in implementation-notes.md
-- [ ] T006 [P] [unit] packages/shared/src/schemas/own-deck-note.test.ts and packages/shared/src/schemas/deck.test.ts:
+- [X] T002 Run `pnpm db:generate` to produce packages/db/migrations/00NN_own_deck_note.sql, numbered with the next free number after `0034` and any 056 migrations already on main. Hand-write packages/db/migrations/down/00NN_own_deck_note.sql dropping the column. No backfill
+- [X] T003 [int] In packages/db/test/migrations.int.test.ts: the migration round-trips (up → down → up), and existing users read `own_deck_note_done_at` as null (D534)
+- [X] T004 [P] In packages/shared/src/schemas/deck.ts, add `ownDeckNote: z.object({ welcomeClosedAt: z.string().datetime() }).nullable()` to `deckDetailSchema`, plus an `OwnDeckNote` type. `deckSchema` and the public DTOs stay unchanged (data-model § Deck detail DTO).
+- [X] T005 [P] Add `ownDeckNoteActionSchema = z.object({ action: z.enum(['opened', 'dismissed']) })` and its type. Put it in its own file, packages/shared/src/schemas/own-deck-note.ts, beside its sibling `analytics-consent.ts`, and export it the way that sibling is exported. The plan said "auth.ts (or me schema file)"; log this choice in implementation-notes.md
+- [X] T006 [P] [unit] packages/shared/src/schemas/own-deck-note.test.ts and packages/shared/src/schemas/deck.test.ts:
   - `ownDeckNoteActionSchema` accepts `opened` and `dismissed` and rejects any other value or a missing `action`;
   - `deckDetailSchema` accepts `ownDeckNote: null` and `{ welcomeClosedAt: <ISO> }`, and rejects a non-datetime string.
 
@@ -61,13 +61,13 @@ right tier, and every row of the plan's traceability table maps to a test task.
 
 > Write these first and make sure they FAIL before implementation.
 
-- [ ] T007 [P] [US1] [int] apps/api/test/own-deck-note.int.test.ts, positive path:
+- [X] T007 [P] [US1] [int] apps/api/test/own-deck-note.int.test.ts, positive path:
   - **Shown for each door.** A person registered through each of `deck_invite`, `link_invite` and `waitlist_invite` (then accepting a deck invite) has an empty default deck and owns no deck. Once `DELETE /decks/{id}/welcome` has run, `GET /decks/{id}` answers `ownDeckNote: { welcomeClosedAt }`, equal to the membership's `welcome_dismissed_at`.
   - **Pre-053 membership.** A membership with `welcome_dismissed_at = accepted_at`, as the 0031 backfill left it, also gets the field.
   - **Welcome still open.** Before the welcome is closed, `ownDeckNote` is null.
 
   Covers FR-001, FR-002 and D535.
-- [ ] T008 [US1] [int] In apps/api/test/own-deck-note.int.test.ts, the PUT:
+- [X] T008 [US1] [int] In apps/api/test/own-deck-note.int.test.ts, the PUT:
   - `PUT /me/own-deck-note` with `{ action: 'opened' }` answers 204 and sets `own_deck_note_done_at`. After it, `ownDeckNote` is null on that deck and on a second invited deck.
   - A second PUT (`dismissed`) answers 204 and keeps the first timestamp.
   - 400 for `{}` or `{ action: 'x' }`, as problem+json.
@@ -75,7 +75,7 @@ right tier, and every row of the plan's traceability table maps to a test task.
   - The decision event `me.own_deck_note` is logged with outcome `opened`, then `already_done`, and `dismissed` for a fresh user. Its fields are `requestId` and `userId` only.
 
   Covers FR-003, FR-006, D534, D541 and SC-005.
-- [ ] T009 [P] [US1] [unit] apps/web/src/deck-header/own-deck-note-gate.test.ts for the pure decision, which takes these inputs:
+- [X] T009 [P] [US1] [unit] apps/web/src/deck-header/own-deck-note-gate.test.ts for the pure decision, which takes these inputs:
   - `ownDeckNote`, today, `consentPending`, `hasWelcome`, `welcomeDismissalPending`, `donePendingForUser`, `startsInBrowse` and `hintDue`.
 
   Cases:
@@ -83,12 +83,12 @@ right tier, and every row of the plan's traceability table maps to a test task.
   - A `welcomeClosedAt` of 23:30 UTC that is already the next day in a positive-offset zone compares by the local day (D536).
   - Hidden while any of these holds: the consent wall is pending, there is a welcome, a welcome dismissal is pending, or a done is pending for this user.
   - `hintDue` hides it only when the visit starts in Browse (D537).
-- [ ] T010 [P] [US1] [unit] apps/web/src/deck-header/own-deck-note-store.test.ts:
+- [X] T010 [P] [US1] [unit] apps/web/src/deck-header/own-deck-note-store.test.ts:
   - It writes and reads `{ userId, action }` under `gobbit:own-deck-note-done:v1` via `defaultStore()`.
   - An entry for another user reads as "not pending for this user".
   - A corrupt value reads as empty.
   - `clear()` removes it (data-model § Device-local store, D538).
-- [ ] T011 [P] [US1] [unit] apps/web/src/deck-header/OwnDeckNote.test.tsx:
+- [X] T011 [P] [US1] [unit] apps/web/src/deck-header/OwnDeckNote.test.tsx:
   - **Copy and direction.** It renders `OWN_DECK_NOTE_COPY[deck.language]`. A Hebrew deck gives `lang="he" dir="rtl"` on the region (FR-005, FR-007).
   - **Accessibility.** It is a labelled region. "Open my deck" and "Got it" are found by role and name and are reachable by Tab. On close, focus goes to the deck content's first focusable element, never to `body` (FR-012).
   - **Either action:**
@@ -101,7 +101,7 @@ right tier, and every row of the plan's traceability table maps to a test task.
     - 401 or a network error keeps it.
     - On the `online` event it is re-sent.
     - An entry belonging to another user is never sent (FR-013, D538).
-- [ ] T012 [P] [US1] [unit] apps/web/src/deck-header/use-own-deck-note.test.ts covers the per-visit latch hook used by `DeckLayout`:
+- [X] T012 [P] [US1] [unit] apps/web/src/deck-header/use-own-deck-note.test.ts covers the per-visit latch hook used by `DeckLayout`:
   - A cached `ownDeckNote: null` followed by a fresh due answer (`isFetchedAfterMount`) shows the note.
   - Offline, the cached answer decides.
   - Once the visit has started without the note, a later refetch to non-null does not show it.
@@ -119,7 +119,7 @@ right tier, and every row of the plan's traceability table maps to a test task.
 
 ### Implementation for User Story 1
 
-- [ ] T014 [US1] In apps/api/src/repositories/users.repo.ts:
+- [X] T014 [US1] In apps/api/src/repositories/users.repo.ts:
   - Add `ownDeckNoteDue(userId)`. It is one query returning true only when all of these hold:
     - "`users.registered_via IN ('deck_invite','link_invite','waitlist_invite')`. Null does not count."
     - "`users.own_deck_note_done_at IS NULL`"
@@ -128,24 +128,24 @@ right tier, and every row of the plan's traceability table maps to a test task.
 
     Follow the existing user → account join that `decks.service` uses for `isDefault`, with no new relationship (D539).
   - Add `markOwnDeckNoteDone(userId)`: "`UPDATE users SET own_deck_note_done_at = now() WHERE id = $1 AND own_deck_note_done_at IS NULL RETURNING id`". It returns whether a row changed.
-- [ ] T015 [US1] Add the outcomes `opened`, `dismissed` and `already_done` for `me.own_deck_note` (level info, fields `requestId` and `userId`) in apps/api/src/services/own-deck-note.events.ts, following `analytics-consent.events.ts` (D541). In `users.service.ts`, add `closeOwnDeckNote(actor, action)`, which calls `markOwnDeckNoteDone` and records the outcome: the action when a row changed, otherwise `already_done`. Add a unit test, apps/api/src/services/users.service.test.ts (or the existing service test file), for the outcome mapping.
-- [ ] T016 [US1] In apps/api/src/services/decks.service.ts, `get` returns `ownDeckNote`. The field is non-null only when all of these hold:
+- [X] T015 [US1] Add the outcomes `opened`, `dismissed` and `already_done` for `me.own_deck_note` (level info, fields `requestId` and `userId`) in apps/api/src/services/own-deck-note.events.ts, following `analytics-consent.events.ts` (D541). In `users.service.ts`, add `closeOwnDeckNote(actor, action)`, which calls `markOwnDeckNoteDone` and records the outcome: the action when a row changed, otherwise `already_done`. Add a unit test, apps/api/src/services/users.service.test.ts (or the existing service test file), for the outcome mapping.
+- [X] T016 [US1] In apps/api/src/services/decks.service.ts, `get` returns `ownDeckNote`. The field is non-null only when all of these hold:
   - the caller is not on the deck's owning account;
   - the deck is not personal;
   - the caller's active membership has `acceptedAt` and `welcomeDismissedAt` set;
   - `ownDeckNoteDue(userId)` is true.
 
   Call `ownDeckNoteDue` only after the deck-level checks pass. `welcomeClosedAt` is `welcomeDismissedAt.toISOString()`. The public service stays untouched (D535).
-- [ ] T017 [US1] In apps/api/src/routes/me.ts, add `PUT /me/own-deck-note`:
+- [X] T017 [US1] In apps/api/src/routes/me.ts, add `PUT /me/own-deck-note`:
   - It requires session auth, and its body is `ownDeckNoteActionSchema`.
   - It answers 204, 400 or 401 per contracts/own-deck-note.md, copying the `PUT /me/analytics-consent` route.
   - It only parses and calls `closeOwnDeckNote`.
 
   `GET /decks/{id}` picks up the new field through `deckDetailSchema`.
-- [ ] T018 [US1] Run `pnpm api:openapi` to regenerate packages/api-client.
-- [ ] T019 [P] [US1] Add apps/web/src/deck-header/own-deck-note-copy.ts: `OWN_DECK_NOTE_COPY: Record<Language, { message, open, close, label }>`, with whole sentences, in the shape of `welcome-copy.ts`. Take the text from the T000-approved copy, falling back to the draft in contracts/own-deck-note.md. It never names the personal deck (D542).
-- [ ] T020 [P] [US1] apps/web/src/deck-header/own-deck-note-store.ts: the pending `{ userId, action }` in `gobbit:own-deck-note-done:v1` via `defaultStore()`, following `welcome-store.ts`. Sign-out leaves it in place (data-model § Device-local store).
-- [ ] T021 [P] [US1] apps/web/src/deck-header/own-deck-note-gate.ts: the pure decision tested in T009. It compares local calendar days, with no date library unless the project already has one in the web bundle.
+- [X] T018 [US1] Run `pnpm api:openapi` to regenerate packages/api-client.
+- [X] T019 [P] [US1] Add apps/web/src/deck-header/own-deck-note-copy.ts: `OWN_DECK_NOTE_COPY: Record<Language, { message, open, close, label }>`, with whole sentences, in the shape of `welcome-copy.ts`. Take the text from the T000-approved copy, falling back to the draft in contracts/own-deck-note.md. It never names the personal deck (D542).
+- [X] T020 [P] [US1] apps/web/src/deck-header/own-deck-note-store.ts: the pending `{ userId, action }` in `gobbit:own-deck-note-done:v1` via `defaultStore()`, following `welcome-store.ts`. Sign-out leaves it in place (data-model § Device-local store).
+- [X] T021 [P] [US1] apps/web/src/deck-header/own-deck-note-gate.ts: the pure decision tested in T009. It compares local calendar days, with no date library unless the project already has one in the web bundle.
 - [ ] T022 [US1] Add apps/web/src/api/own-deck-note.ts, beside `deck-welcome.ts`. It sends `api.PUT('/me/own-deck-note', { body: { action } })`. A helper that applies `ownDeckNote: null` to every cached deck detail (`queryClient.setQueriesData` over the deck query key) also goes here.
 - [ ] T023 [US1] Add apps/web/src/deck-header/use-own-deck-note.ts, the latch hook tested in T012. It takes the deck query result (`data`, `isFetchedAfterMount`), the slug, `useOnline()`, consent pending (`DeckHeader`'s `consentPending` rule, reused and not copied), the welcome and its pending store, the own-deck-note store for `me.id`, and whether the visit starts in Browse with `shouldShowHint()` due.
   - It re-sends a pending done on mount and on `online`.

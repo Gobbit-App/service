@@ -42,7 +42,13 @@ export const deckWelcomeSchema = z.object({
   inviter: memberSummarySchema.nullable(),
 });
 
-export const deckDetailSchema = deckSchema.extend({ welcome: deckWelcomeSchema.nullable() });
+/** 057: first-run note on the member's own deck; null until it is closed. */
+export const ownDeckNoteSchema = z.object({ welcomeClosedAt: z.string().datetime() });
+
+export const deckDetailSchema = deckSchema.extend({
+  welcome: deckWelcomeSchema.nullable(),
+  ownDeckNote: ownDeckNoteSchema.nullable(),
+});
 
 export const deckCreateSchema = z
   .object({
@@ -74,6 +80,7 @@ export const deckListSchema = z.object({
 export type Deck = z.infer<typeof deckSchema>;
 export type DeckWithCategories = z.infer<typeof deckWithCategoriesSchema>;
 export type DeckWelcome = z.infer<typeof deckWelcomeSchema>;
+export type OwnDeckNote = z.infer<typeof ownDeckNoteSchema>;
 export type DeckDetail = z.infer<typeof deckDetailSchema>;
 export type DeckCreate = z.infer<typeof deckCreateSchema>;
 export type DeckPatch = z.infer<typeof deckPatchSchema>;

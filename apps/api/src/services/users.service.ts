@@ -1,15 +1,16 @@
-import { PERSONAL_DECK_NAME } from '@gobbit/shared';
+import { PERSONAL_DECK_NAME, type OwnDeckNoteAction } from '@gobbit/shared';
 import type { RegistrationMode, RegistrationReason } from '@gobbit/shared/auth';
 import type { DeckRow } from '@gobbit/db';
 import type { UsersRepo } from '../repositories/users.repo';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { WaitlistRepo } from '../repositories/waitlist.repo';
 import type { DeckInvitesRepo } from '../repositories/deck-invites.repo';
-import type { CurrentUser } from '../types';
+import type { Actor, CurrentUser } from '../types';
 import type { LogHash } from '../lib/log-hash';
 import { decisionLogger, type DecisionLogger } from '../lib/decision-event';
 import { AUTH_DECISION_LEVELS, type AuthDecisions } from './auth.events';
 import { DECK_INVITE_DECISION_LEVELS, type DeckInviteDecisions } from './deck-invites.events';
+import { OWN_DECK_NOTE_DECISION_LEVELS, type OwnDeckNoteDecisions } from './own-deck-note.events';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -45,17 +46,24 @@ export function createUsersService({
   waitlist,
   mode,
   logHash,
-  decisions = decisionLogger<AuthDecisions & DeckInviteDecisions>('users', {
-    levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
+  decisions = decisionLogger<AuthDecisions & DeckInviteDecisions & OwnDeckNoteDecisions>('users', {
+    levels: {
+      ...AUTH_DECISION_LEVELS,
+      ...DECK_INVITE_DECISION_LEVELS,
+      ...OWN_DECK_NOTE_DECISION_LEVELS,
+    },
   }),
 }: {
-  users: Pick<UsersRepo, 'findByEmail' | 'createWithAccount' | 'transaction' | 'lockAddress'>;
+  users: Pick<
+    UsersRepo,
+    'findByEmail' | 'createWithAccount' | 'transaction' | 'lockAddress' | 'markOwnDeckNoteDone'
+  >;
   decks: Pick<DecksRepo, 'ensureDefault'>;
   deckInvites: Pick<DeckInvitesRepo, 'convertForAddress'>;
   waitlist: Pick<WaitlistRepo, 'markRegistered'>;
   mode: RegistrationMode;
   logHash: LogHash;
-  decisions?: DecisionLogger<AuthDecisions & DeckInviteDecisions>;
+  decisions?: DecisionLogger<AuthDecisions & DeckInviteDecisions & OwnDeckNoteDecisions>;
 }) {
   const findByEmail = (email: string) => users.findByEmail(normalizeEmail(email));
 
@@ -64,6 +72,16 @@ export function createUsersService({
 
     /** D222: lookup only, never creates (sign-in request and callback). */
     findExisting: findByEmail,
+
+    /** 057 (D541): the first action wins; later ones record `already_done`. */
+    async closeOwnDeckNote(actor: Actor, action: OwnDeckNoteAction['action']): Promise<void> {
+      const changed = await users.markOwnDeckNoteDone(actor.user.id);
+      decisions.record('me.own_deck_note', {
+        outcome: changed ? action : 'already_done',
+        userId: actor.user.id,
+        requestId: actor.requestId ?? 'internal',
+      });
+    },
 
     /**
      * Phase 3B: every user has exactly one personal deck. Runs on every sign-in and invite
