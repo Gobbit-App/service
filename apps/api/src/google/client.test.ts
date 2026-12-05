@@ -95,6 +95,35 @@ describe('google client', () => {
     await expect(client.exchangeCode({ code: 'k', verifier: 'v' })).rejects.toThrow(/400/);
   });
 
+  it.each([
+    [
+      'a known error code',
+      json({ error: 'invalid_grant' }, 400),
+      'google token exchange failed: 400 invalid_grant',
+    ],
+    ['an unexpected shape', json({ error: { a: 1 } }, 400), 'google token exchange failed: 400'],
+    [
+      'an odd error string',
+      json({ error: 'Bad Grant!' }, 400),
+      'google token exchange failed: 400',
+    ],
+    [
+      'a long error string',
+      json({ error: 'a'.repeat(61) }, 400),
+      'google token exchange failed: 400',
+    ],
+    [
+      'a non-JSON body',
+      new Response('<html>nope</html>', { status: 502 }),
+      'google token exchange failed: 502',
+    ],
+  ])('reports only a sanitised reason for %s', async (_n, res, message) => {
+    const { client } = setup((url) => (url.endsWith('/token') ? res : json(disco)));
+    await expect(client.exchangeCode({ code: 'k', verifier: 'v' })).rejects.toThrow(
+      new RegExp(`^${message}$`),
+    );
+  });
+
   it('rejects a response without an id_token', async () => {
     const { client } = setup((url) => (url.endsWith('/token') ? json({}) : json(disco)));
     await expect(client.exchangeCode({ code: 'k', verifier: 'v' })).rejects.toThrow(/id_token/);

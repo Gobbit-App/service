@@ -177,7 +177,7 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 - [X] T060 PLAN.md: link this spec under its phase; community-go-list.md Tracking (start, tick on merge, deviations)
 - [ ] T061 (maintainer, manual: skip in `/speckit-implement`, tick by hand at launch) Before turning it on in production: E7a privacy notice names Google; create the OAuth client (consent screen External and published, scopes `openid email`, redirect URI `${API_URL}/auth/google/callback`, privacy-policy link); set the two variables in Dokploy; one real sign-in on the deployed host (plan, Rollout)
 - [X] T062 Run quickstart.md scenarios 1–12 against the stand-in
-- [ ] T063 `/speckit-converge` until Converged, then `/ponytail:ponytail-review` before the PR
+- [X] T063 `/speckit-converge` until Converged, then `/ponytail:ponytail-review` before the PR
 
 ---
 
@@ -221,3 +221,11 @@ Tests written and FAILING before implementation; schema → repository → servi
 - [X] T067 Remove the unused callback reasons `expired` and `closed` from `GOOGLE_CALLBACK_REASONS` in apps/api/src/services/auth.events.ts (nothing emits them; unknown, used and expired attempts record as `replayed`, see implementation-notes.md) and keep typecheck green per plan: reason list (unrequested)
 - [X] T068 [US1] Add a Google integration case "signing in with Google on a device that already has a session opens a new session for the Google account" to apps/api/test/google-sign-in.existing.int.test.ts per US1/AC3 (partial)
 - [X] T069 [US5] Record a decision event when the callback query fails validation (the T065 redirect): `auth.google_callback` `failed · invalid_query` (add the reason to `auth.events.ts`, ipHash and requestId only, never the oversized values) from the per-route hook in apps/api/src/routes/auth-google.ts, with a unit case in apps/api/src/routes/auth-google.test.ts per Constitution VIII / FR-014 (partial)
+
+---
+
+## Phase 9: Review fixes
+
+- [X] T070 Reject a non-https `GOOGLE_ISSUER_URL` in apps/api/src/env.ts when `COOKIE_SECURE` is true (the production default); keep http working where `COOKIE_SECURE` is false (the e2e stack); add cases to apps/api/src/env.test.ts and confirm the e2e smoke still passes (ponytail review 1: the ID token is trusted without a signature check only because the token endpoint is reached over TLS)
+- [X] T071 [unit] `waitlist.join({ proven: true })` for an address that gets an account between the registration rollback and the join sends no mail and still answers `existing_user`, in apps/api/src/services/waitlist.service.test.ts (ponytail review 2)
+- [X] T072 [unit] On a non-OK token response, `exchangeCode` in apps/api/src/google/client.ts includes Google's short `error` code (cap about 60 characters, `[a-z_]` only; never the whole body) in the thrown message so setup mistakes can be diagnosed from the log; case in apps/api/src/google/client.test.ts (ponytail review 3)

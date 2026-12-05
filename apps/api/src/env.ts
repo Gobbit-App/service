@@ -248,6 +248,13 @@ export const envSchema = baseSchema
         message: 'GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set together',
       });
     }
+    if (data.COOKIE_SECURE && !data.GOOGLE_ISSUER_URL.startsWith('https://')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['GOOGLE_ISSUER_URL'],
+        message: 'GOOGLE_ISSUER_URL must be https unless COOKIE_SECURE=false',
+      });
+    }
     const vapid = [data.VAPID_PUBLIC_KEY, data.VAPID_PRIVATE_KEY, data.VAPID_SUBJECT];
     if (vapid.some(Boolean) && !vapid.every(Boolean)) {
       ctx.addIssue({

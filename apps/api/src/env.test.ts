@@ -39,11 +39,16 @@ describe('env', () => {
       expect(() => parseEnv({ ...base, GOOGLE_CLIENT_SECRET: 's' })).toThrow(/GOOGLE_CLIENT_ID/);
     });
 
-    it('defaults the issuer and accepts an http one', () => {
+    it('defaults the issuer and accepts http only when COOKIE_SECURE is false', () => {
       expect(parseEnv(base).GOOGLE_ISSUER_URL).toBe('https://accounts.google.com');
+      const http = { ...base, GOOGLE_ISSUER_URL: 'http://localhost:4010' };
+      expect(() => parseEnv(http)).toThrow(/GOOGLE_ISSUER_URL.*COOKIE_SECURE/);
+      expect(parseEnv({ ...http, COOKIE_SECURE: 'false' }).GOOGLE_ISSUER_URL).toBe(
+        'http://localhost:4010',
+      );
       expect(
-        parseEnv({ ...base, GOOGLE_ISSUER_URL: 'http://localhost:4010' }).GOOGLE_ISSUER_URL,
-      ).toBe('http://localhost:4010');
+        parseEnv({ ...base, GOOGLE_ISSUER_URL: 'https://idp.example.com' }).GOOGLE_ISSUER_URL,
+      ).toBe('https://idp.example.com');
     });
   });
 

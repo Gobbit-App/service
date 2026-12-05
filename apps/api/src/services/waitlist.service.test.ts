@@ -311,6 +311,18 @@ describe('waitlist.join proven (058, D549)', () => {
     expectDecision(lines, 'waitlist.join', { outcome: 'unchanged', reason });
   });
 
+  it('an existing user sends no mail and gets no entry; the unproven join still mails', async () => {
+    const a = setup({ user: true });
+    expect(await a.service.join(proven())).toBe('existing_user');
+    expect(a.send).not.toHaveBeenCalled();
+    expect(a.rows).toEqual([]);
+
+    const b = setup({ user: true });
+    expect(await b.service.join(input())).toBe('existing_user');
+    expect(b.send).toHaveBeenCalledTimes(1);
+    expect(b.rows).toEqual([]);
+  });
+
   it('a repeat changes nothing', async () => {
     const { service, rows, events, send } = setup();
     await service.join(proven());

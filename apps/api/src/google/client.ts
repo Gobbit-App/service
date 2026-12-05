@@ -75,7 +75,11 @@ export function createGoogleClient(deps: {
         signal: AbortSignal.timeout(TIMEOUT_MS),
         redirect: 'manual',
       });
-      if (!res.ok) throw new Error(`google token exchange failed: ${res.status}`);
+      if (!res.ok) {
+        const err = ((await res.json().catch(() => null)) as { error?: unknown } | null)?.error;
+        const reason = typeof err === 'string' && /^[a-z_]{1,60}$/.test(err) ? ` ${err}` : '';
+        throw new Error(`google token exchange failed: ${res.status}${reason}`);
+      }
       const body = (await res.json()) as { id_token?: unknown };
       if (typeof body.id_token !== 'string') {
         throw new Error('google token response has no id_token');
