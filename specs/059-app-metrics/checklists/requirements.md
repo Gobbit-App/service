@@ -15,4 +15,4 @@
 
 ## Notes
 
-- Env vars await maintainer approval (constitution VII) before `/speckit-plan` adds them.
+- Env vars approved by the maintainer on 2026-12-05 (constitution VII); `/speckit-plan` adds them.
