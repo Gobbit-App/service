@@ -250,12 +250,15 @@ export function createWaitlistService(deps: {
           kind: input.kind,
           ...subject,
         });
-        await sendMail(
-          email,
-          'existing_user',
-          waitlistExistingUserEmail({ signInUrl: `${appBase}/sign-in` }),
-          { requestId: input.requestId },
-        );
+        // A proven address (Google sign-in race) is already signed in; no mail.
+        if (!input.proven) {
+          await sendMail(
+            email,
+            'existing_user',
+            waitlistExistingUserEmail({ signInUrl: `${appBase}/sign-in` }),
+            { requestId: input.requestId },
+          );
+        }
         return 'existing_user';
       }
 

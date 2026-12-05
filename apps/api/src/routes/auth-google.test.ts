@@ -78,4 +78,21 @@ describe('google auth routes', () => {
     );
     expect(res.headers.getSetCookie().join('\n')).toContain('gobbit_google=;');
   });
+
+  it('callback: an oversized state redirects to google_failed, clears the cookie, skips the service', async () => {
+    let called = false;
+    const recorded: unknown[] = [];
+    const app = build({
+      finishGoogle: async () => {
+        called = true;
+      },
+      recordGoogleInvalidQuery: (i: unknown) => recorded.push(i),
+    });
+    const res = await app.request(`/auth/google/callback?code=c&state=${'s'.repeat(257)}`);
+    expect(res.status).toBe(303);
+    expect(res.headers.get('Location')).toBe('https://app.example/auth/error?reason=google_failed');
+    expect(res.headers.getSetCookie().join('\n')).toMatch(/gobbit_google=;[^\n]*Max-Age=0/);
+    expect(called).toBe(false);
+    expect(recorded).toEqual([{ ip: expect.any(String), requestId: 'req-1' }]);
+  });
 });

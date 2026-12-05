@@ -122,6 +122,14 @@ describe('google sign-in failures (058 US5)', () => {
     await expectFailure(res, before, 'google_cancelled', 'cancelled');
   });
 
+  it('google_failed for an oversized state, recorded invalid_query with no raw values', async () => {
+    const ip = nextIp();
+    const before = await snapshot();
+    const res = await callback(`code=c&state=${'s'.repeat(300)}`, ip);
+    await expectFailure(res, before, 'google_failed', 'invalid_query');
+    expect(JSON.stringify(capture.lines)).not.toContain('s'.repeat(300));
+  });
+
   it('google_failed with reason provider_error on another Google error', async () => {
     const t = await begin(unknown(3));
     const before = await snapshot();

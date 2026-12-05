@@ -167,7 +167,7 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 **Purpose**: keep the repository's docs and gates true.
 
 - [X] T052 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int` (+ `pnpm budget`: the web bundle gains only an anchor and strings)
-- [ ] T053 e2e at the plan's tier: `@smoke` passes in CI's `e2e` job; `@full` specs pass with `pnpm test:e2e --grep @full`
+- [X] T053 e2e at the plan's tier: `@smoke` passes in CI's `e2e` job; `@full` specs pass with `pnpm test:e2e --grep @full`
 - [X] T054 [P] docs/design/auth.md: "Google sign-in (058, ADR-091)" section (flow, tables, decisions D544–D555, "Deviations from the plan" from implementation-notes.md)
 - [X] T055 [P] docs/adr.md: ADR-091 (code flow with PKCE, no ID-token signature check and its premise, identity matching) and the one-line row in docs/architecture.md (keep it under 250 lines)
 - [X] T056 [P] README.md env table (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ISSUER_URL`) and CHANGELOG.md entry (optional vars, not a deploy blocker; **Action required** only for an operator who turns Google on: create the OAuth client and set the two secrets)
@@ -176,7 +176,7 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 - [X] T059 [P] CLAUDE.md ground rules: one line under Auth about Google sign-in (two API routes, `google_identities`, off unless both settings are set, mail unchanged)
 - [X] T060 PLAN.md: link this spec under its phase; community-go-list.md Tracking (start, tick on merge, deviations)
 - [ ] T061 (maintainer, manual: skip in `/speckit-implement`, tick by hand at launch) Before turning it on in production: E7a privacy notice names Google; create the OAuth client (consent screen External and published, scopes `openid email`, redirect URI `${API_URL}/auth/google/callback`, privacy-policy link); set the two variables in Dokploy; one real sign-in on the deployed host (plan, Rollout)
-- [ ] T062 Run quickstart.md scenarios 1–12 against the stand-in
+- [X] T062 Run quickstart.md scenarios 1–12 against the stand-in
 - [ ] T063 `/speckit-converge` until Converged, then `/ponytail:ponytail-review` before the PR
 
 ---
@@ -210,3 +210,14 @@ Tests written and FAILING before implementation; schema → repository → servi
 - Log decisions the plan did not make, and deviations, in `specs/058-google-sign-in/implementation-notes.md` as you go.
 - Commit after each task or logical group (conventional commits, e.g. `feat(api): …`).
 - One test file per task (the integration and e2e files are split by story on purpose), so `[P]` never means two workers editing one file. A new test task that must share a file is not `[P]`.
+
+---
+
+## Phase 8: Convergence
+
+- [X] T064 [US3] In `finishGoogle` (apps/api/src/services/auth.service.ts) wrap the `waitlist.join({ proven: true })` fallback so any error (conflict after retries, DB error) is recorded as `auth.google_callback` `failed · provider_error` and answered as `google_failed`, never a raw 5xx; an `existing_user` race result must not send a mail; add an integration case (join throws → `/auth/error?reason=google_failed`, decision recorded) to apps/api/test/google-sign-in.failures.int.test.ts per FR-014, FR-007, Accountability (partial)
+- [X] T065 [US5] Clear the attempt cookie and redirect to `/auth/error?reason=google_failed` also when the callback query fails validation (oversized `code` or `state`) in apps/api/src/routes/auth-google.ts, with a unit case in apps/api/src/routes/auth-google.test.ts per FR-014 (partial)
+- [X] T066 [US5] Record `auth.google_start` `refused · provider_error` when discovery fails or the attempt cannot be created in `startGoogle` (apps/api/src/services/auth.service.ts; add the reason to `auth.events.ts` if missing) with a unit case in apps/api/src/services/auth.service.test.ts per SC-007 / Accountability (partial)
+- [X] T067 Remove the unused callback reasons `expired` and `closed` from `GOOGLE_CALLBACK_REASONS` in apps/api/src/services/auth.events.ts (nothing emits them; unknown, used and expired attempts record as `replayed`, see implementation-notes.md) and keep typecheck green per plan: reason list (unrequested)
+- [X] T068 [US1] Add a Google integration case "signing in with Google on a device that already has a session opens a new session for the Google account" to apps/api/test/google-sign-in.existing.int.test.ts per US1/AC3 (partial)
+- [X] T069 [US5] Record a decision event when the callback query fails validation (the T065 redirect): `auth.google_callback` `failed · invalid_query` (add the reason to `auth.events.ts`, ipHash and requestId only, never the oversized values) from the per-route hook in apps/api/src/routes/auth-google.ts, with a unit case in apps/api/src/routes/auth-google.test.ts per Constitution VIII / FR-014 (partial)

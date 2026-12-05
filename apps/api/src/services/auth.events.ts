@@ -16,7 +16,7 @@ export const CALLBACK_REASONS = [
 export const REGISTER_OUTCOMES = ['created', 'existing', 'refused'] as const;
 
 export const GOOGLE_START_OUTCOMES = ['started', 'refused'] as const;
-export const GOOGLE_START_REASONS = ['per_ip', 'off'] as const;
+export const GOOGLE_START_REASONS = ['per_ip', 'off', 'provider_error'] as const;
 export const GOOGLE_CALLBACK_OUTCOMES = [
   'signed_in',
   'registered',
@@ -28,15 +28,14 @@ export const GOOGLE_CALLBACK_REASONS = [
   'denied',
   'state_mismatch',
   'replayed',
-  'expired',
   'provider_error',
   'claims_invalid',
   'unverified',
-  'closed',
   'onboarding',
   'identity_conflict',
   'per_ip',
   'off',
+  'invalid_query',
 ] as const;
 export const GOOGLE_IDENTITY_RESULTS = ['linked', 'matched', 'mismatch'] as const;
 

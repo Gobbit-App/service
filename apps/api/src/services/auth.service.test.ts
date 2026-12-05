@@ -1032,6 +1032,20 @@ describe('createAuthService', () => {
       expectDecision(capture.lines, 'auth.google_start', { outcome: 'refused', reason: 'per_ip' });
     });
 
+    it('records provider_error, without a token, when discovery fails', async () => {
+      googleClient.authorizeUrl.mockRejectedValue(new Error('discovery down'));
+      await expect(service.startGoogle(input)).rejects.toMatchObject({
+        reason: 'provider_error',
+        errorReason: 'google_failed',
+      });
+      expect(googleSignIns.createAttempt).not.toHaveBeenCalled();
+      expectDecision(capture.lines, 'auth.google_start', {
+        outcome: 'refused',
+        reason: 'provider_error',
+      });
+      expect(JSON.stringify(capture.lines)).not.toContain(input.ip);
+    });
+
     it('refuses when Google is off', async () => {
       googleClient = undefined;
       await expect(build('waitlist').startGoogle(input)).rejects.toMatchObject({

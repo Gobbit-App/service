@@ -691,15 +691,20 @@ export function createAuthService(deps: {
       }).catch(async (err) => {
         // The registration rolled back; the join runs on its own transaction after it.
         if (!(err instanceof MagicLinkFailure && err.reason === 'closed')) throw err;
-        await deps.waitlist.join({
-          email,
-          kind: 'other',
-          source: 'sign_in',
-          ip: input.ip,
-          proven: true,
-          skipRateLimits: true,
-          requestId: input.requestId,
-        });
+        try {
+          await deps.waitlist.join({
+            email,
+            kind: 'other',
+            source: 'sign_in',
+            ip: input.ip,
+            proven: true,
+            skipRateLimits: true,
+            requestId: input.requestId,
+          });
+        } catch (joinErr) {
+          log('google waitlist join failed', joinErr);
+          throw new GoogleSignInFailure('provider_error', 'google_failed');
+        }
         decisions.record('auth.google_callback', { outcome: 'waitlisted', ...subject });
         throw new GoogleSignInFailure('unknown_address', 'waitlisted');
       });
@@ -749,7 +754,7 @@ export function createAuthService(deps: {
         ipHash: logHash('ip', input.ip),
         surface: input.invite ? ('invite' as const) : ('sign_in' as const),
       };
-      const refuse = (reason: 'off' | 'per_ip', errorReason: string): never => {
+      const refuse = (reason: 'off' | 'per_ip' | 'provider_error', errorReason: string): never => {
         decisions.record('auth.google_start', { outcome: 'refused', reason, ...subject });
         throw new GoogleSignInFailure(reason, errorReason);
       };
@@ -771,23 +776,23 @@ export function createAuthService(deps: {
           nonce,
           challenge: codeChallenge(verifier),
         });
+        await deps.googleSignIns.createAttempt(
+          {
+            stateHash: hashToken(state),
+            nonce,
+            codeVerifier: verifier,
+            // An off-site or malformed next is dropped, never stored (D26).
+            next: safeNextPath(
+              input.invite ? `/join?t=${encodeURIComponent(input.invite)}` : input.next,
+            ),
+            inviteLinkId: waiting?.id,
+          },
+          new Date(),
+        );
       } catch (err) {
-        log('google discovery failed', err);
-        throw new GoogleSignInFailure('provider_error', 'google_failed');
+        log('google start failed', err);
+        return refuse('provider_error', 'google_failed');
       }
-      await deps.googleSignIns.createAttempt(
-        {
-          stateHash: hashToken(state),
-          nonce,
-          codeVerifier: verifier,
-          // An off-site or malformed next is dropped, never stored (D26).
-          next: safeNextPath(
-            input.invite ? `/join?t=${encodeURIComponent(input.invite)}` : input.next,
-          ),
-          inviteLinkId: waiting?.id,
-        },
-        new Date(),
-      );
       decisions.record('auth.google_start', {
         outcome: 'started',
         ...(waiting && { linkId: waiting.id }),
@@ -797,6 +802,16 @@ export function createAuthService(deps: {
     },
 
     finishGoogle,
+
+    /** 058: a callback whose query failed validation never reaches `finishGoogle`. */
+    recordGoogleInvalidQuery(input: { ip: string; requestId: string }): void {
+      decisions.record('auth.google_callback', {
+        outcome: 'failed',
+        reason: 'invalid_query',
+        requestId: input.requestId,
+        ipHash: logHash('ip', input.ip),
+      });
+    },
 
     /** D29: bearer wins over cookie; D27: slides `expires_at` at most once per interval. */
     async authenticate(credentials: {

@@ -129,9 +129,9 @@ Google is on only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are both se
 
 | Event | Query | Alert when (default) |
 | --- | --- | --- |
-| Trips started or refused | `jq -c 'select(.event=="auth.google_start") \| [.outcome,.reason,.surface]' \| sort \| uniq -c` | `refused` with `per_ip` > 20 per hour; any `off` while Google is meant to be on |
+| Trips started or refused | `jq -c 'select(.event=="auth.google_start") \| [.outcome,.reason,.surface]' \| sort \| uniq -c` | `refused` with `per_ip` > 20 per hour; any `provider_error` (discovery or attempt write failed); any `off` while Google is meant to be on |
 | Returns | `jq -c 'select(.event=="auth.google_callback") \| [.outcome,.reason]' \| sort \| uniq -c` | see the next rows |
-| Probes | `jq -c 'select(.event=="auth.google_callback" and .outcome=="failed" and (.reason=="state_mismatch" or .reason=="replayed"))' \| wc -l` (per hour) | > 20 per hour |
+| Probes | `jq -c 'select(.event=="auth.google_callback" and .outcome=="failed" and (.reason=="state_mismatch" or .reason=="replayed" or .reason=="invalid_query"))' \| wc -l` (per hour) | > 20 per hour |
 | Provider trouble | `jq -c 'select(.event=="auth.google_callback" and .reason=="provider_error")' \| wc -l` (per hour) | > 10 per hour |
 | Finished vs started | finished = `signed_in`, `registered` or `waitlisted` on `auth.google_callback`; started = `auth.google_start` with `outcome=="started"`; compare per hour | finished ÷ started < 50% over 1 hour with ≥ 10 starts |
 | Callback refusals | `jq -c 'select(.event=="auth.google_callback" and .outcome=="failed" and (.reason=="per_ip" or .reason=="off"))' \| wc -l` | any `off`; `per_ip` > 20 per hour |

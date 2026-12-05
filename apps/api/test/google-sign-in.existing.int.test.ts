@@ -53,7 +53,7 @@ describe('google sign-in for existing accounts (058 US1)', () => {
 
   beforeEach(() => ctx.mailer.clear());
 
-  async function trip(c: Claims) {
+  async function trip(c: Claims, extraCookie = '') {
     claims = c;
     const ip = nextIp();
     const start = await ctx.app.request('/auth/google/start', { headers: { 'x-test-ip': ip } });
@@ -62,7 +62,7 @@ describe('google sign-in for existing accounts (058 US1)', () => {
       start.headers.get('Set-Cookie') ?? '',
     )![1];
     return ctx.app.request(`/auth/google/callback?code=c&state=${state}`, {
-      headers: { 'x-test-ip': ip, Cookie: `${GOOGLE_COOKIE}=${state}` },
+      headers: { 'x-test-ip': ip, Cookie: `${GOOGLE_COOKIE}=${state}${extraCookie}` },
     });
   }
 
@@ -130,6 +130,25 @@ describe('google sign-in for existing accounts (058 US1)', () => {
     expect(await sessionCount(b.id)).toBe(0);
     expect(await identityOf(b.id)).toHaveLength(0);
     expect(capture.lines.some((l) => l.identity === 'mismatch')).toBe(true);
+  });
+
+  it('signs in as the Google account when the browser holds another account session (AC3)', async () => {
+    const x = await member('g-held-x@example.test');
+    const y = await member('g-held-y@example.test');
+    const xRes = await trip(ok(x.email, 'sub-held-x'));
+    const xToken = sessionTokenFromSetCookie(xRes)!;
+    const xCookie = `${SESSION_COOKIE}=${xToken}`;
+
+    const res = await trip(ok(y.email, 'sub-held-y'), `; ${xCookie}`);
+    expect(res.status).toBe(303);
+    const yToken = sessionTokenFromSetCookie(res)!;
+    expect(yToken).toBeTruthy();
+    expect(yToken).not.toBe(xToken);
+    expect((await json(await me(res))).user.id).toBe(y.id);
+
+    // Like a mail link, the old session is left alone.
+    const still = await ctx.app.request('/me', { headers: { Cookie: xCookie } });
+    expect((await json(still)).user.id).toBe(x.id);
   });
 
   it('refuses an unverified address and changes nothing', async () => {
