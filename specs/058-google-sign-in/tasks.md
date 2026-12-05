@@ -89,7 +89,7 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 
 - [X] T033 [P] [US2] [int] Registration open: fresh address → one user, one personal deck, `registered_via = open_sign_in`, identity linked, no mail, `users.register` event has `method: 'google'`; waiting deck invite → door `deck_invite`, membership pending (not accepted), lands on the personal deck; waiting waitlist invite → entry marked registered; two waiting invites → newest is the door and the other stays pending; concurrent double callback for one new address → one user; a soft-deleted user's identity row is replaced when the same Google account registers again as a new user (FR-003), in apps/api/test/google-sign-in.register.int.test.ts
 - [X] T034 [P] [US2] [unit] `register` records `method` in the `users.register` event and defaults to `mail`, in apps/api/src/services/users.service.test.ts
-- [ ] T035 [P] [US2] [e2e:smoke] A new person registers through Google (open sign-up), answers the consent question, lands on the personal deck, no mail arrives, in e2e/tests/smoke/google-sign-in-register.spec.ts
+- [X] T035 [P] [US2] [e2e:smoke] A new person registers through Google (open sign-up), answers the consent question, lands on the personal deck, no mail arrives, in e2e/tests/smoke/google-sign-in-register.spec.ts
 
 ### Implementation for User Story 2
 
@@ -129,8 +129,8 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 ### Tests for User Story 4
 
 - [X] T042 [P] [US4] [int] Link invite: stranger through Google → registered (door `link_invite`, actor the link's creator) and a member in one step; second stranger on the same single-use link → not joined (waitlist mode: waitlist answer); used, revoked, or creator-no-longer-owner link → falls through to the normal gate; account holder → signed in and landed on `/join?t=` to tap Join; address invite for another address untouched, no user for the invited address, in apps/api/test/google-sign-in.invites.int.test.ts
-- [ ] T043 [P] [US4] [e2e:full] A stranger opens a link invite, continues with Google through the stand-in and is a member of the deck; the same link used again by a second stranger does not add a member, in e2e/tests/full/google-sign-in-link-invite.spec.ts
-- [ ] T044 [P] [US4] [e2e:full] A deck invite sent to one address and a Google sign-in with another address: the invite stays pending (still shown to its owner), the second address has an account and lands on its personal deck, in e2e/tests/full/google-sign-in-address-invite.spec.ts
+- [X] T043 [P] [US4] [e2e:full] A stranger opens a link invite, continues with Google through the stand-in and is a member of the deck; the same link used again by a second stranger does not add a member, in e2e/tests/full/google-sign-in-link-invite.spec.ts
+- [X] T044 [P] [US4] [e2e:full] A deck invite sent to one address and a Google sign-in with another address: the invite stays pending (still shown to its owner), the second address has an account and lands on its personal deck, in e2e/tests/full/google-sign-in-address-invite.spec.ts
 
 ### Implementation for User Story 4
 
@@ -151,7 +151,7 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 
 - [X] T047 [P] [US5] [int] Each failure: `error=access_denied` and no code (`google_cancelled`), missing cookie, cookie that differs from `state`, unknown/expired/used attempt (`google_failed`), unverified (`google_unverified`), client throws (`google_failed`, `provider_error`), start and callback past the per-IP limit (`google_failed`, recorded `refused · per_ip`), Google off (`google_off`, `refused · off`); every case creates and changes nothing, clears the attempt cookie and records the exact reason, in apps/api/test/google-sign-in.failures.int.test.ts
 - [X] T048 [P] [US5] [unit] Copy and parsing for the new reasons in apps/web/src/lib/auth-error-copy.test.ts and apps/web/src/routes/auth.error.test.tsx
-- [ ] T049 [P] [US5] [e2e:full] Cancel at the stand-in → `/auth/error` message with the mail option; replaying the returned URL → "didn't complete"; unverified address → "hasn't verified"; each leaves no user created, in e2e/tests/full/google-sign-in-failures.spec.ts
+- [X] T049 [P] [US5] [e2e:full] Cancel at the stand-in → `/auth/error` message with the mail option; replaying the returned URL → "didn't complete"; unverified address → "hasn't verified"; each leaves no user created, in e2e/tests/full/google-sign-in-failures.spec.ts
 
 ### Implementation for User Story 5
 
@@ -166,15 +166,15 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 
 **Purpose**: keep the repository's docs and gates true.
 
-- [ ] T052 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int` (+ `pnpm budget`: the web bundle gains only an anchor and strings)
+- [X] T052 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int` (+ `pnpm budget`: the web bundle gains only an anchor and strings)
 - [ ] T053 e2e at the plan's tier: `@smoke` passes in CI's `e2e` job; `@full` specs pass with `pnpm test:e2e --grep @full`
-- [ ] T054 [P] docs/design/auth.md: "Google sign-in (058, ADR-091)" section (flow, tables, decisions D544–D555, "Deviations from the plan" from implementation-notes.md)
-- [ ] T055 [P] docs/adr.md: ADR-091 (code flow with PKCE, no ID-token signature check and its premise, identity matching) and the one-line row in docs/architecture.md (keep it under 250 lines)
-- [ ] T056 [P] README.md env table (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ISSUER_URL`) and CHANGELOG.md entry (optional vars, not a deploy blocker; **Action required** only for an operator who turns Google on: create the OAuth client and set the two secrets)
-- [ ] T057 [P] infra/README.md § Registration: "Google sign-in (058)" table with the `jq` queries and alert thresholds from the plan's Accountability table
-- [ ] T058 [P] specs/README.md: reserve D544–D555 and ADR-091 for `058-google-sign-in` (resolve the conflict with 057's line at merge)
-- [ ] T059 [P] CLAUDE.md ground rules: one line under Auth about Google sign-in (two API routes, `google_identities`, off unless both settings are set, mail unchanged)
-- [ ] T060 PLAN.md: link this spec under its phase; community-go-list.md Tracking (start, tick on merge, deviations)
+- [X] T054 [P] docs/design/auth.md: "Google sign-in (058, ADR-091)" section (flow, tables, decisions D544–D555, "Deviations from the plan" from implementation-notes.md)
+- [X] T055 [P] docs/adr.md: ADR-091 (code flow with PKCE, no ID-token signature check and its premise, identity matching) and the one-line row in docs/architecture.md (keep it under 250 lines)
+- [X] T056 [P] README.md env table (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ISSUER_URL`) and CHANGELOG.md entry (optional vars, not a deploy blocker; **Action required** only for an operator who turns Google on: create the OAuth client and set the two secrets)
+- [X] T057 [P] infra/README.md § Registration: "Google sign-in (058)" table with the `jq` queries and alert thresholds from the plan's Accountability table
+- [X] T058 [P] specs/README.md: reserve D544–D555 and ADR-091 for `058-google-sign-in` (resolve the conflict with 057's line at merge)
+- [X] T059 [P] CLAUDE.md ground rules: one line under Auth about Google sign-in (two API routes, `google_identities`, off unless both settings are set, mail unchanged)
+- [X] T060 PLAN.md: link this spec under its phase; community-go-list.md Tracking (start, tick on merge, deviations)
 - [ ] T061 (maintainer, manual: skip in `/speckit-implement`, tick by hand at launch) Before turning it on in production: E7a privacy notice names Google; create the OAuth client (consent screen External and published, scopes `openid email`, redirect URI `${API_URL}/auth/google/callback`, privacy-policy link); set the two variables in Dokploy; one real sign-in on the deployed host (plan, Rollout)
 - [ ] T062 Run quickstart.md scenarios 1–12 against the stand-in
 - [ ] T063 `/speckit-converge` until Converged, then `/ponytail:ponytail-review` before the PR

@@ -95,6 +95,8 @@ A collaborative, categorizable knowledge repository supporting multiple item typ
 | `COOKIE_SECURE` | `true` | `Secure` cookie flag; set `false` on plain-HTTP local dev |
 | `CORS_ORIGINS` | — | Comma-separated origins allowed for credentialed CORS and CSRF |
 | `MAIL_PROVIDER` | `console` | `console` (links logged), `resend` or `smtp` (the e2e stack's mailbox, 047) |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | — | Google sign-in (D544). Both or neither (startup fails on one); Google is off unless both are set. OAuth client: consent screen External and published, scopes `openid email`, redirect URI `${API_URL}/auth/google/callback` |
+| `GOOGLE_ISSUER_URL` | `https://accounts.google.com` | Optional; changed only for the e2e stand-in |
 | `RESEND_API_KEY` / `MAIL_FROM` | — | Required when `MAIL_PROVIDER=resend`; `smtp` also needs `MAIL_FROM` |
 | `SMTP_URL` | — | Required when `MAIL_PROVIDER=smtp`, e.g. `smtp://mailpit:1025` |
 | `MAGIC_LINK_PER_IP_PER_HOUR` / `CALLBACK_PER_IP_PER_HOUR` | `20` / `30` | Magic-link requests and callbacks per client IP per hour (the e2e stack raises them, D435) |

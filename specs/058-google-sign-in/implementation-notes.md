@@ -13,3 +13,4 @@ Decisions the plan did not make, and deviations. Copied into `docs/design/auth.m
 - **Cancelled vs denied.** `error=access_denied` records `denied`; a callback with no `code` records `cancelled`; both show `google_cancelled`.
 - **Waitlisted screen** reuses the single "Try again" action (contract: existing action only); a "Join the waitlist"-style action was not added.
 - **Issuer passed to the claim check.** `finishGoogle` passes `GOOGLE_ISSUER_URL` (trailing slash trimmed) to `checkIdToken`; found by the smoke e2e, where the stand-in issues tokens for its in-network URL.
+- **E2E runs are sequential.** Two `pnpm test:e2e` runs in one worktree clobber the shared `e2e/test-results` directory (Playwright ENOENT on traces); the stacks themselves use their own ports and project names.

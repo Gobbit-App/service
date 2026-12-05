@@ -18,11 +18,14 @@ test('a link invite joins a stranger through Google once @full', async ({
   smokeDeck,
   browser,
 }) => {
+  const name = `Google link ${randomUUID().slice(0, 6)}`;
   const created = await api.post(`decks/${smokeDeck.id}/invite-links`, {
-    data: { name: `Google link ${randomUUID().slice(0, 6)}` },
+    data: { name, role: 'reader' },
   });
   expect(created.status()).toBe(201);
-  const { url } = (await created.json()) as { url: string };
+  const list = await api.get(`decks/${smokeDeck.id}/invite-links`);
+  const { links } = (await list.json()) as { links: { name: string; url: string }[] };
+  const { url } = links.find((l) => l.name === name)!;
   const token = new URL(url).searchParams.get('t')!;
 
   const memberIds = async () =>

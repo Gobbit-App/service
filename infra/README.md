@@ -123,6 +123,22 @@ SELECT registered_via, count(*) FROM users GROUP BY 1;
 | --- | --- | --- |
 | Invite opened | `jq -c 'select(.event=="deck_invite.open") \| [.outcome,.reason]' \| sort \| uniq -c` | `refused` > 20 per hour |
 
+### Google sign-in (058)
+
+Google is on only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are both set; unsetting the id turns it off with no code change. Start and return share `MAGIC_LINK_PER_IP_PER_HOUR` and `CALLBACK_PER_IP_PER_HOUR`. Records carry ids and hashes only.
+
+| Event | Query | Alert when (default) |
+| --- | --- | --- |
+| Trips started or refused | `jq -c 'select(.event=="auth.google_start") \| [.outcome,.reason,.surface]' \| sort \| uniq -c` | `refused` with `per_ip` > 20 per hour; any `off` while Google is meant to be on |
+| Returns | `jq -c 'select(.event=="auth.google_callback") \| [.outcome,.reason]' \| sort \| uniq -c` | see the next rows |
+| Probes | `jq -c 'select(.event=="auth.google_callback" and .outcome=="failed" and (.reason=="state_mismatch" or .reason=="replayed"))' \| wc -l` (per hour) | > 20 per hour |
+| Provider trouble | `jq -c 'select(.event=="auth.google_callback" and .reason=="provider_error")' \| wc -l` (per hour) | > 10 per hour |
+| Finished vs started | finished = `signed_in`, `registered` or `waitlisted` on `auth.google_callback`; started = `auth.google_start` with `outcome=="started"`; compare per hour | finished ÷ started < 50% over 1 hour with ≥ 10 starts |
+| Callback refusals | `jq -c 'select(.event=="auth.google_callback" and .outcome=="failed" and (.reason=="per_ip" or .reason=="off"))' \| wc -l` | any `off`; `per_ip` > 20 per hour |
+| Identity mismatch | `jq -c 'select(.event=="auth.google_callback" and .outcome=="signed_in" and .identity=="mismatch") \| [.requestId,.userId]'` | any; investigate the instance |
+| Identity conflict | `jq -c 'select(.event=="auth.google_callback" and .reason=="identity_conflict") \| [.requestId,.userId]'` | any |
+| Registrations | `jq -c 'select(.event=="users.register" and .method=="google") \| [.outcome,.via]' \| sort \| uniq -c` | the existing registration alerts |
+
 ## Landing analytics
 
 Self-hosted [Umami](https://umami.is) (v3, PostgreSQL only, pinned in `docker-compose.yml`) counts landing-page visitors (D231–D233, ADR-062). The browser loads `/stats/script.js` and posts to `/stats/api/send` on the app origin; Caddy proxies only those two paths to `ANALYTICS_UPSTREAM`, by default the container of the Umami that several projects share (`services-umami-4viuzs-umami-1:3000`, its own Dokploy project, reached over `dokploy-network`; D341). That project owns Umami's image, database, secrets and dashboard hostname; this Compose only points at it. If the shared container is renamed, change the default in `docker-compose.yml`. Nothing carries the tag unless `ANALYTICS_SITE_ID` is set. Then the landing page, public pages and share previews carry it, and the SPA loads it for signed-in members; every payload is reduced to route patterns, screen names, the member id and four content events (033, ADR-066).

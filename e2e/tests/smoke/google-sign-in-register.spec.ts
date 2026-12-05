@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../fixtures/identity';
 import { latestMessage } from '../../lib/mailbox';
 import { stack } from '../../lib/stack';
 
