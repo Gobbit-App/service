@@ -48,6 +48,13 @@ function fakeRepo(seed: Partial<WaitlistEntryRow>[] = []) {
       Object.assign(row, { status: 'confirmed', confirmedAt: now });
       return row;
     },
+    // T040 contract: pending -> confirmed in place (no token needed), null when not pending
+    confirmPending: async (id: string, now: Date) => {
+      const row = rows.find((r) => r.id === id && r.status === 'pending');
+      if (!row) return null;
+      Object.assign(row, { status: 'confirmed', confirmedAt: now });
+      return row;
+    },
     findByTokenHash: async (hash: string) => rows.find((r) => r.confirmTokenHash === hash) ?? null,
     insertEvent: async (v: NewWaitlistEvent) => {
       events.push({ ...v, inTx });
@@ -248,6 +255,72 @@ describe('waitlist.join (D218, D219)', () => {
       errorName: 'TypeError',
     });
     expect(JSON.stringify(lines)).not.toContain(EMAIL);
+  });
+});
+
+describe('waitlist.join proven (058, D549)', () => {
+  const proven = (over: Partial<WaitlistJoinInput> = {}) =>
+    input({ source: 'sign_in', kind: 'other', note: undefined, proven: true, ...over } as never);
+
+  it('creates a confirmed entry with no mail', async () => {
+    const { service, rows, events, send, lines, flush } = setup();
+    expect(await service.join(proven())).toBe('created');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ email: EMAIL, status: 'confirmed', confirmedAt: NOW });
+    expect(send).not.toHaveBeenCalled();
+    expect(events.every((e) => e.inTx)).toBe(true);
+    expect(events.map((e) => e.action)).toContain('confirmed');
+    await flush();
+    expect(expectDecision(lines, 'waitlist.join', { outcome: 'created' })).toMatchObject({
+      proven: true,
+      entryId: rows[0].id,
+    });
+  });
+
+  it('confirms an existing pending entry in place with no mail and keeps its form fields', async () => {
+    const { service, rows, events, send, lines, flush } = setup({
+      seed: [{ kind: 'family', note: 'keep me' }],
+    });
+    expect(await service.join(proven())).toBe('confirmed');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      status: 'confirmed',
+      confirmedAt: NOW,
+      kind: 'family',
+      note: 'keep me',
+    });
+    expect(send).not.toHaveBeenCalled();
+    expect(events).toEqual([{ entryId: 'e0', action: 'confirmed', inTx: true }]);
+    await flush();
+    expect(expectDecision(lines, 'waitlist.join', { outcome: 'confirmed' })).toMatchObject({
+      proven: true,
+      entryId: 'e0',
+    });
+  });
+
+  it.each([
+    ['confirmed', 'already_confirmed'],
+    ['invited', 'already_invited'],
+  ] as const)('leaves a %s entry as it is', async (status, reason) => {
+    const { service, rows, events, send, lines, flush } = setup({ seed: [{ status }] });
+    expect(await service.join(proven())).toBe(reason);
+    expect(rows[0].status).toBe(status);
+    expect(send).not.toHaveBeenCalled();
+    expect(events).toEqual([]);
+    await flush();
+    expectDecision(lines, 'waitlist.join', { outcome: 'unchanged', reason });
+  });
+
+  it('a repeat changes nothing', async () => {
+    const { service, rows, events, send } = setup();
+    await service.join(proven());
+    const before = { ...rows[0] };
+    const eventCount = events.length;
+    expect(await service.join(proven())).toBe('already_confirmed');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toEqual(before);
+    expect(events).toHaveLength(eventCount);
+    expect(send).not.toHaveBeenCalled();
   });
 });
 

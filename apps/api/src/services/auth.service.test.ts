@@ -122,6 +122,7 @@ describe('createAuthService', () => {
         MAGIC_LINK_PER_IP_PER_HOUR: RATE_MAGIC_LINK_PER_IP_DEFAULT,
         CALLBACK_PER_IP_PER_HOUR: RATE_CALLBACK_PER_IP_DEFAULT,
         GOOGLE_CLIENT_ID: 'cid',
+        GOOGLE_ISSUER_URL: 'https://accounts.google.com',
         ...limits,
       },
       now: () => NOW,
@@ -970,10 +971,12 @@ describe('createAuthService', () => {
       expect(sessions.create).not.toHaveBeenCalled();
     });
 
-    it('throws unknown_address for an address with no account', async () => {
+    it('registers an address with no account through the google method', async () => {
       usersService.findExisting.mockResolvedValue(null);
-      await expect(service.finishGoogle(input)).rejects.toMatchObject({
-        reason: 'unknown_address',
+      await service.finishGoogle(input);
+      expect(usersService.register).toHaveBeenCalledWith('a@b.co', 'open_sign_in', {
+        requestId: expect.any(String),
+        method: 'google',
       });
     });
 
@@ -995,6 +998,28 @@ describe('createAuthService', () => {
       const [attempt] = googleSignIns.createAttempt.mock.calls[0];
       expect(attempt).toMatchObject({ stateHash: hashToken(state), next: '/d/x' });
       expectDecision(capture.lines, 'auth.google_start', { outcome: 'started' });
+    });
+
+    it('stores the link id and next=/join for a waiting invite, without the token in the decision', async () => {
+      const { url } = await service.startGoogle({ ...input, invite: 'tok-secret' });
+
+      expect(invites.findWaiting).toHaveBeenCalledWith('tok-secret');
+      expect(googleSignIns.createAttempt.mock.calls[0][0]).toMatchObject({
+        next: '/join?t=tok-secret',
+        inviteLinkId: 'link-1',
+      });
+      expect(url).not.toContain('tok-secret');
+      expectDecision(capture.lines, 'auth.google_start', { outcome: 'started', linkId: 'link-1' });
+      expect(JSON.stringify(capture.lines)).not.toContain('tok-secret');
+    });
+
+    it('proceeds as an ordinary sign-in, with no link id, when the invite no longer waits', async () => {
+      invites.findWaiting.mockResolvedValue(null);
+      await service.startGoogle({ ...input, invite: 'tok-secret' });
+
+      const [attempt] = googleSignIns.createAttempt.mock.calls[0];
+      expect(attempt.inviteLinkId).toBeUndefined();
+      expect(JSON.stringify(capture.lines)).not.toContain('tok-secret');
     });
 
     it('refuses over the per-IP limit', async () => {

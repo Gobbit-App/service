@@ -77,6 +77,7 @@ export type AuthDecisions = {
     userId: string;
     via: string;
     reason: 'expired' | 'removed' | 'inviter_gone';
+    method?: 'mail' | 'google';
   };
   'registration.mode': { outcome: 'configured' };
 };

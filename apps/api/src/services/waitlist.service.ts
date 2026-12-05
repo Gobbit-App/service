@@ -42,11 +42,19 @@ export interface WaitlistJoinInput {
   /** 029's gate: `POST /auth/magic-link` has already applied its own limits. */
   skipRateLimits?: boolean;
   requestId: string;
+  /** 058, D549: the caller already proved the address (Google); confirm without a mail. */
+  proven?: boolean;
 }
 
 /** How a join ended; the caller answers the same either way (D218), tests read it. */
 export type WaitlistJoinResult =
-  'created' | 'resent' | 'already_confirmed' | 'already_invited' | 'existing_user' | 'dropped';
+  | 'created'
+  | 'confirmed'
+  | 'resent'
+  | 'already_confirmed'
+  | 'already_invited'
+  | 'existing_user'
+  | 'dropped';
 
 /** Concurrent joins for one address: retry the lookup once after losing the insert race. */
 const MAX_JOIN_ATTEMPTS = 2;
@@ -159,6 +167,36 @@ export function createWaitlistService(deps: {
     return created;
   }
 
+  /** 058: proven address; new entry is created confirmed, a pending one confirmed in place. */
+  async function joinProven(
+    live: WaitlistEntryRow | null,
+    input: WaitlistJoinInput,
+    email: string,
+  ): Promise<WaitlistEntryRow | null> {
+    return transaction(async (repo) => {
+      if (live) {
+        const row = await repo.confirmPending(live.id, now());
+        if (row) await repo.insertEvent({ entryId: row.id, action: 'confirmed' });
+        return row;
+      }
+      const { tokenHash, expiresAt } = newToken();
+      const created = await repo.insertPending({
+        email,
+        kind: input.kind,
+        note: input.note ?? null,
+        source: input.source,
+        utmSource: input.utmSource ?? null,
+        confirmTokenHash: tokenHash,
+        confirmExpiresAt: expiresAt,
+      });
+      if (!created) return null;
+      await repo.insertEvent({ entryId: created.id, action: 'created', source: input.source });
+      const row = await repo.confirmPending(created.id, now());
+      if (row) await repo.insertEvent({ entryId: row.id, action: 'confirmed' });
+      return row;
+    });
+  }
+
   async function classifyInvalid(tokenHash: string): Promise<WaitlistConfirmReason> {
     const row = await waitlist.findByTokenHash(tokenHash);
     if (!row) return 'unknown';
@@ -234,13 +272,18 @@ export function createWaitlistService(deps: {
           });
           return reason;
         }
-        const row = live ? await resend(live, input, email) : await create(input, email);
+        const row = input.proven
+          ? await joinProven(live, input, email)
+          : live
+            ? await resend(live, input, email)
+            : await create(input, email);
         if (row) {
-          const outcome = live ? 'resent' : 'created';
+          const outcome = live ? (input.proven ? 'confirmed' : 'resent') : 'created';
           decisions.record('waitlist.join', {
             outcome,
             entryId: row.id,
             kind: row.kind,
+            ...(input.proven && { proven: true }),
             ...subject,
           });
           return outcome;

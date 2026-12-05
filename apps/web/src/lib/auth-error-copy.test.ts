@@ -93,4 +93,30 @@ describe('authErrorCopy', () => {
     expect(copy.title).toBe('Gobbit is invite-only for now');
     expect(copy.body).toContain('Join the waitlist');
   });
+
+  it.each(['google_cancelled', 'google_failed', 'google_unverified', 'google_off', 'waitlisted'])(
+    'should give a one-line message for "%s" (058)',
+    (reason) => {
+      const copy = authErrorCopy(parseReason(reason));
+      expect(copy.title).not.toBe('Sign-in failed');
+      expect(copy.body.length).toBeGreaterThan(0);
+      expect(copy.body).not.toContain('\n');
+    },
+  );
+
+  it('should name the waitlist for "waitlisted" and the email link for the Google reasons (058)', () => {
+    expect(authErrorCopy(parseReason('waitlisted')).body).toContain('waitlist');
+    for (const r of ['google_cancelled', 'google_failed', 'google_unverified', 'google_off']) {
+      expect(authErrorCopy(parseReason(r)).body).toContain('email link');
+    }
+  });
+});
+
+describe('parseReason Google reasons (058)', () => {
+  it.each(['google_cancelled', 'google_failed', 'google_unverified', 'google_off', 'waitlisted'])(
+    'should keep "%s"',
+    (reason) => {
+      expect(parseReason(reason)).toBe(reason);
+    },
+  );
 });

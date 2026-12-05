@@ -58,11 +58,11 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 
 > Write these first; they must FAIL before implementation.
 
-- [ ] T020 [P] [US1] [int] Existing account by verified address (no mail, session cookie, identity linked, landing and consent as for a link), by known `sub` after an address change (`identity: mismatch` when the new address belongs to another account: signed in by `sub`, not that account), unverified refused, account with another identity refused as `identity_conflict`, mail link and Google reach one user, and after a sign-in nothing from the ID token (email, name, tokens) is stored beyond `sub` and the existing user row, nor appears in any captured log line (FR-012, FR-013), in apps/api/test/google-sign-in.existing.int.test.ts (uses a fake `GoogleClient` injected through `AppDeps.googleClient`, T026)
+- [X] T020 [P] [US1] [int] Existing account by verified address (no mail, session cookie, identity linked, landing and consent as for a link), by known `sub` after an address change (`identity: mismatch` when the new address belongs to another account: signed in by `sub`, not that account), unverified refused, account with another identity refused as `identity_conflict`, mail link and Google reach one user, and after a sign-in nothing from the ID token (email, name, tokens) is stored beyond `sub` and the existing user row, nor appears in any captured log line (FR-012, FR-013), in apps/api/test/google-sign-in.existing.int.test.ts (uses a fake `GoogleClient` injected through `AppDeps.googleClient`, T026)
 - [X] T021 [P] [US1] [unit] Order of work in `finishGoogle`: cookie check → consume attempt → exchange and claims with **no transaction open** → one transaction; events recorded with hashes only, in apps/api/src/services/auth.service.test.ts
 - [X] T022 [P] [US1] [unit] `GET /config` returns `auth.google` true only when id and secret are set, in apps/api/src/routes/config.test.ts
 - [X] T023 [P] [US1] [unit] `SignInForm` shows the Google link only when given an href, and the link is a plain anchor; copy exists for `en` and `he`, in apps/web/src/ui/SignInForm.test.tsx and apps/web/src/ui/sign-in-copy.test.ts
-- [ ] T024 [P] [US1] [e2e:smoke] A member signs in with Google through the stand-in with the address they registered by mail, lands in the app, no second mail arrives in the mailbox, and a second browser context signs in to the same account, in e2e/tests/smoke/google-sign-in.spec.ts
+- [X] T024 [P] [US1] [e2e:smoke] A member signs in with Google through the stand-in with the address they registered by mail, lands in the app, no second mail arrives in the mailbox, and a second browser context signs in to the same account, in e2e/tests/smoke/google-sign-in.spec.ts
 
 ### Implementation for User Story 1
 
@@ -87,14 +87,14 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 
 ### Tests for User Story 2
 
-- [ ] T033 [P] [US2] [int] Registration open: fresh address → one user, one personal deck, `registered_via = open_sign_in`, identity linked, no mail, `users.register` event has `method: 'google'`; waiting deck invite → door `deck_invite`, membership pending (not accepted), lands on the personal deck; waiting waitlist invite → entry marked registered; two waiting invites → newest is the door and the other stays pending; concurrent double callback for one new address → one user; a soft-deleted user's identity row is replaced when the same Google account registers again as a new user (FR-003), in apps/api/test/google-sign-in.register.int.test.ts
-- [ ] T034 [P] [US2] [unit] `register` records `method` in the `users.register` event and defaults to `mail`, in apps/api/src/services/users.service.test.ts
+- [X] T033 [P] [US2] [int] Registration open: fresh address → one user, one personal deck, `registered_via = open_sign_in`, identity linked, no mail, `users.register` event has `method: 'google'`; waiting deck invite → door `deck_invite`, membership pending (not accepted), lands on the personal deck; waiting waitlist invite → entry marked registered; two waiting invites → newest is the door and the other stays pending; concurrent double callback for one new address → one user; a soft-deleted user's identity row is replaced when the same Google account registers again as a new user (FR-003), in apps/api/test/google-sign-in.register.int.test.ts
+- [X] T034 [P] [US2] [unit] `register` records `method` in the `users.register` event and defaults to `mail`, in apps/api/src/services/users.service.test.ts
 - [ ] T035 [P] [US2] [e2e:smoke] A new person registers through Google (open sign-up), answers the consent question, lands on the personal deck, no mail arrives, in e2e/tests/smoke/google-sign-in-register.spec.ts
 
 ### Implementation for User Story 2
 
-- [ ] T036 [US2] `register(email, reason, ctx)` takes an optional `method` (`mail` default, `google`) used only in the `users.register` and `waitlist.registered` events in apps/api/src/services/users.service.ts
-- [ ] T037 [US2] Unknown-address branch of `finishGoogle` in apps/api/src/services/auth.service.ts: inside the same transaction call `signInUser(r, email, requestId)` (waiting invite or waitlist invite is the door, nothing accepted, other invites become pending; `open_sign_in` when open), pass `method: 'google'`, insert the identity, then `ensureOnboarding` and the session (`register` already marks a waiting waitlist entry registered, FR-009)
+- [X] T036 [US2] `register(email, reason, ctx)` takes an optional `method` (`mail` default, `google`) used only in the `users.register` and `waitlist.registered` events in apps/api/src/services/users.service.ts
+- [X] T037 [US2] Unknown-address branch of `finishGoogle` in apps/api/src/services/auth.service.ts: inside the same transaction call `signInUser(r, email, requestId)` (waiting invite or waitlist invite is the door, nothing accepted, other invites become pending; `open_sign_in` when open), pass `method: 'google'`, insert the identity, then `ensureOnboarding` and the session (`register` already marks a waiting waitlist entry registered, FR-009)
 
 **Checkpoint**: Stories 1 and 2 both work.
 
@@ -108,13 +108,13 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 
 ### Tests for User Story 3
 
-- [ ] T038 [P] [US3] [unit] `join({ proven: true })`: new entry created confirmed with no mail; existing `pending` entry confirmed in place with no mail (the `proven` branch runs before the resend-the-confirm-mail path); `confirmed`, `invited` and other states left as they are; repeat changes nothing; events carry `proven`, in apps/api/src/services/waitlist.service.test.ts
-- [ ] T039 [P] [US3] [int] Waitlist-only mode: unknown address through Google → redirect `reason=waitlisted`, no user, no session, mailbox stays empty, entry confirmed once; address with an account still signs in; address with a waiting invite still registers, in apps/api/test/google-sign-in.waitlist.int.test.ts
+- [X] T038 [P] [US3] [unit] `join({ proven: true })`: new entry created confirmed with no mail; existing `pending` entry confirmed in place with no mail (the `proven` branch runs before the resend-the-confirm-mail path); `confirmed`, `invited` and other states left as they are; repeat changes nothing; events carry `proven`, in apps/api/src/services/waitlist.service.test.ts
+- [X] T039 [P] [US3] [int] Waitlist-only mode: unknown address through Google → redirect `reason=waitlisted`, no user, no session, mailbox stays empty, entry confirmed once; address with an account still signs in; address with a waiting invite still registers, in apps/api/test/google-sign-in.waitlist.int.test.ts
 
 ### Implementation for User Story 3
 
-- [ ] T040 [US3] `proven` option on `join` in apps/api/src/services/waitlist.service.ts and a confirm-in-place method on apps/api/src/repositories/waitlist.repo.ts (`pending` → `confirmed`, `waitlist_events` row in the same transaction); no confirm mail when `proven`
-- [ ] T041 [US3] On `RegistrationClosed` in `finishGoogle` (apps/api/src/services/auth.service.ts) call `waitlist.join({ email, kind: 'other', source: 'sign_in', proven: true, skipRateLimits: true, requestId })`, record `waitlisted`, answer `reason=waitlisted`; no account, session or identity
+- [X] T040 [US3] `proven` option on `join` in apps/api/src/services/waitlist.service.ts and a confirm-in-place method on apps/api/src/repositories/waitlist.repo.ts (`pending` → `confirmed`, `waitlist_events` row in the same transaction); no confirm mail when `proven`
+- [X] T041 [US3] On `RegistrationClosed` in `finishGoogle` (apps/api/src/services/auth.service.ts) call `waitlist.join({ email, kind: 'other', source: 'sign_in', proven: true, skipRateLimits: true, requestId })`, record `waitlisted`, answer `reason=waitlisted`; no account, session or identity
 
 **Checkpoint**: the gate holds for Google.
 
@@ -128,14 +128,14 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 
 ### Tests for User Story 4
 
-- [ ] T042 [P] [US4] [int] Link invite: stranger through Google → registered (door `link_invite`, actor the link's creator) and a member in one step; second stranger on the same single-use link → not joined (waitlist mode: waitlist answer); used, revoked, or creator-no-longer-owner link → falls through to the normal gate; account holder → signed in and landed on `/join?t=` to tap Join; address invite for another address untouched, no user for the invited address, in apps/api/test/google-sign-in.invites.int.test.ts
+- [X] T042 [P] [US4] [int] Link invite: stranger through Google → registered (door `link_invite`, actor the link's creator) and a member in one step; second stranger on the same single-use link → not joined (waitlist mode: waitlist answer); used, revoked, or creator-no-longer-owner link → falls through to the normal gate; account holder → signed in and landed on `/join?t=` to tap Join; address invite for another address untouched, no user for the invited address, in apps/api/test/google-sign-in.invites.int.test.ts
 - [ ] T043 [P] [US4] [e2e:full] A stranger opens a link invite, continues with Google through the stand-in and is a member of the deck; the same link used again by a second stranger does not add a member, in e2e/tests/full/google-sign-in-link-invite.spec.ts
 - [ ] T044 [P] [US4] [e2e:full] A deck invite sent to one address and a Google sign-in with another address: the invite stays pending (still shown to its owner), the second address has an account and lands on its personal deck, in e2e/tests/full/google-sign-in-address-invite.spec.ts
 
 ### Implementation for User Story 4
 
-- [ ] T045 [US4] In `startGoogle` (apps/api/src/services/auth.service.ts) accept `invite`: `deps.invites.findWaiting(token)`; store the link id on the attempt and `next=/join?t=<token>` (`safeNextPath`, D550)
-- [ ] T046 [US4] In `finishGoogle`: unknown address with the stored link id → the existing `inviteLinkUser` (locks the link, registers only if it still waits, joins in the same transaction, D548(a)) fed a row-shaped value (address, link id, `next`); a link that no longer waits falls through to `signInUser`; an existing account lands on `next` (`/join?t=`) and joins by its own tap
+- [X] T045 [US4] In `startGoogle` (apps/api/src/services/auth.service.ts) accept `invite`: `deps.invites.findWaiting(token)`; store the link id on the attempt and `next=/join?t=<token>` (`safeNextPath`, D550)
+- [X] T046 [US4] In `finishGoogle`: unknown address with the stored link id → the existing `inviteLinkUser` (locks the link, registers only if it still waits, joins in the same transaction, D548(a)) fed a row-shaped value (address, link id, `next`); a link that no longer waits falls through to `signInUser`; an existing account lands on `next` (`/join?t=`) and joins by its own tap
 
 **Checkpoint**: invites and Google compose; one link admits one person.
 
@@ -149,14 +149,14 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 
 ### Tests for User Story 5
 
-- [ ] T047 [P] [US5] [int] Each failure: `error=access_denied` and no code (`google_cancelled`), missing cookie, cookie that differs from `state`, unknown/expired/used attempt (`google_failed`), unverified (`google_unverified`), client throws (`google_failed`, `provider_error`), start and callback past the per-IP limit (`google_failed`, recorded `refused · per_ip`), Google off (`google_off`, `refused · off`); every case creates and changes nothing, clears the attempt cookie and records the exact reason, in apps/api/test/google-sign-in.failures.int.test.ts
-- [ ] T048 [P] [US5] [unit] Copy and parsing for the new reasons in apps/web/src/lib/auth-error-copy.test.ts and apps/web/src/routes/auth.error.test.tsx
+- [X] T047 [P] [US5] [int] Each failure: `error=access_denied` and no code (`google_cancelled`), missing cookie, cookie that differs from `state`, unknown/expired/used attempt (`google_failed`), unverified (`google_unverified`), client throws (`google_failed`, `provider_error`), start and callback past the per-IP limit (`google_failed`, recorded `refused · per_ip`), Google off (`google_off`, `refused · off`); every case creates and changes nothing, clears the attempt cookie and records the exact reason, in apps/api/test/google-sign-in.failures.int.test.ts
+- [X] T048 [P] [US5] [unit] Copy and parsing for the new reasons in apps/web/src/lib/auth-error-copy.test.ts and apps/web/src/routes/auth.error.test.tsx
 - [ ] T049 [P] [US5] [e2e:full] Cancel at the stand-in → `/auth/error` message with the mail option; replaying the returned URL → "didn't complete"; unverified address → "hasn't verified"; each leaves no user created, in e2e/tests/full/google-sign-in-failures.spec.ts
 
 ### Implementation for User Story 5
 
-- [ ] T050 [US5] Map every failure to its `/auth/error` reason in `finishGoogle` and the route (`google_cancelled`, `google_failed`, `google_unverified`, `google_off`, `waitlisted`; `closed` stays for the defensive case); without `APP_URL` answer `problem+json` like `/auth/callback`, in apps/api/src/services/auth.service.ts and apps/api/src/routes/auth-google.ts
-- [ ] T051 [US5] New reasons and one-line English messages in apps/web/src/lib/auth-error-copy.ts and apps/web/src/routes/auth.error.tsx (`google_cancelled`, `google_failed`, `google_unverified`, `google_off`, `waitlisted`; the existing "Back to sign in" action, deckless surface stays English; screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the existing `closed` reason on `/auth/error`)
+- [X] T050 [US5] Map every failure to its `/auth/error` reason in `finishGoogle` and the route (`google_cancelled`, `google_failed`, `google_unverified`, `google_off`, `waitlisted`; `closed` stays for the defensive case); without `APP_URL` answer `problem+json` like `/auth/callback`, in apps/api/src/services/auth.service.ts and apps/api/src/routes/auth-google.ts
+- [X] T051 [US5] New reasons and one-line English messages in apps/web/src/lib/auth-error-copy.ts and apps/web/src/routes/auth.error.tsx (`google_cancelled`, `google_failed`, `google_unverified`, `google_off`, `waitlisted`; the existing "Back to sign in" action, deckless surface stays English; screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the existing `closed` reason on `/auth/error`)
 
 **Checkpoint**: all five stories work; failures are quiet and recorded.
 
