@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { magicLinkRequestSchema, NEXT_PATH_MAX } from './auth';
+import {
+  googleCallbackQuerySchema,
+  googleStartQuerySchema,
+  magicLinkRequestSchema,
+  NEXT_PATH_MAX,
+} from './auth';
 import { appConfigSchema } from './config';
 
 describe('magicLinkRequestSchema', () => {
@@ -48,6 +53,7 @@ describe('appConfigSchema', () => {
         ingest: INGEST_OFF,
         analytics: null,
         push: null,
+        auth: { google: false },
         media: MEDIA,
       }).commit,
     ).toBe('dev');
@@ -61,6 +67,7 @@ describe('appConfigSchema', () => {
       ingest: INGEST_OFF,
       analytics: { siteId: 'site-1', host: 'gobbit.example', secret: 'nope' },
       push: { publicKey: 'pub', privateKey: 'nope' },
+      auth: { google: false },
       media: MEDIA,
       apiSecret: 'nope',
     });
@@ -71,7 +78,38 @@ describe('appConfigSchema', () => {
       ingest: INGEST_OFF,
       analytics: { siteId: 'site-1', host: 'gobbit.example' },
       push: { publicKey: 'pub' },
+      auth: { google: false },
       media: MEDIA,
     });
+  });
+});
+
+describe('058 google schemas', () => {
+  const base = {
+    cloudinaryCloudName: null,
+    commit: 'dev',
+    search: { semantic: false, ask: false },
+    ingest: { enabled: false, emailDomain: null, shortcutUrl: null },
+    analytics: null,
+    push: null,
+    media: { maxBytes: { image: 1, pdf: 2, audio: 3, video: 4 } },
+  };
+
+  it('config carries auth.google and requires it', () => {
+    expect(appConfigSchema.parse({ ...base, auth: { google: true } }).auth.google).toBe(true);
+    expect(appConfigSchema.safeParse(base).success).toBe(false);
+  });
+
+  it('start query bounds next and invite', () => {
+    expect(googleStartQuerySchema.safeParse({ next: '/d/x', invite: 'tok' }).success).toBe(true);
+    const next = `/${'a'.repeat(NEXT_PATH_MAX)}`;
+    expect(googleStartQuerySchema.safeParse({ next }).success).toBe(false);
+    expect(googleStartQuerySchema.safeParse({ invite: 'a'.repeat(257) }).success).toBe(false);
+  });
+
+  it('callback query bounds code, state and error', () => {
+    expect(googleCallbackQuerySchema.safeParse({ error: 'access_denied' }).success).toBe(true);
+    for (const k of ['code', 'state', 'error'])
+      expect(googleCallbackQuerySchema.safeParse({ [k]: 'a'.repeat(2049) }).success).toBe(false);
   });
 });

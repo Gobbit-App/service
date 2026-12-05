@@ -96,6 +96,10 @@ const baseSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   /** D435: required when MAIL_PROVIDER=smtp, ignored otherwise. */
   SMTP_URL: z.string().optional(),
+  /** D544: Google sign-in is on only when both id and secret are set. */
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GOOGLE_ISSUER_URL: z.url().default('https://accounts.google.com'),
   MAGIC_LINK_PER_IP_PER_HOUR: positiveInt(RATE_MAGIC_LINK_PER_IP_DEFAULT),
   CALLBACK_PER_IP_PER_HOUR: positiveInt(RATE_CALLBACK_PER_IP_DEFAULT),
   MAIL_FROM: z.string().optional(),
@@ -237,6 +241,13 @@ export const envSchema = baseSchema
     }
     if (data.MAIL_PROVIDER === 'smtp')
       require('SMTP_URL', 'SMTP_URL is required when MAIL_PROVIDER=smtp');
+    if (!data.GOOGLE_CLIENT_ID !== !data.GOOGLE_CLIENT_SECRET) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['GOOGLE_CLIENT_ID'],
+        message: 'GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set together',
+      });
+    }
     const vapid = [data.VAPID_PUBLIC_KEY, data.VAPID_PRIVATE_KEY, data.VAPID_SUBJECT];
     if (vapid.some(Boolean) && !vapid.every(Boolean)) {
       ctx.addIssue({

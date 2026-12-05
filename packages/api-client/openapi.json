@@ -240,6 +240,17 @@
                         "publicKey"
                       ]
                     },
+                    "auth": {
+                      "type": "object",
+                      "properties": {
+                        "google": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "google"
+                      ]
+                    },
                     "media": {
                       "type": "object",
                       "properties": {
@@ -279,6 +290,7 @@
                     "ingest",
                     "analytics",
                     "push",
+                    "auth",
                     "media"
                   ]
                 }

@@ -99,6 +99,9 @@ export interface paths {
                             push: {
                                 publicKey: string;
                             } | null;
+                            auth: {
+                                google: boolean;
+                            };
                             media: {
                                 maxBytes: {
                                     image: number;

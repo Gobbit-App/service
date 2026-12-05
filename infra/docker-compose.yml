@@ -39,6 +39,10 @@ x-api-env: &api-env
   RESEND_API_KEY: ${RESEND_API_KEY:-}
   MAIL_FROM: ${MAIL_FROM:-Gobbit <hello@gobbit.niranhome.win>}
   CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-cf-connecting-ip}
+  # 058 Google sign-in: off unless both the id and the secret are set (issuer defaults in env.ts).
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  GOOGLE_ISSUER_URL: ${GOOGLE_ISSUER_URL:-}
   # JSON logs (pino): trace|debug|info|warn|error|fatal|silent.
   LOG_LEVEL: ${LOG_LEVEL:-info}
   # Image delivery and the OG image cache (D55, D60); required in production.

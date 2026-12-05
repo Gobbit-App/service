@@ -26,6 +26,8 @@ export const appConfigSchema = z.object({
     .nullable(),
   /** D296: the VAPID public key when Web Push is configured, else null (Settings hides push). */
   push: z.object({ publicKey: z.string() }).nullable(),
+  /** 058: Google sign-in is configured; false hides the button. */
+  auth: z.object({ google: z.boolean() }),
   /** D393: the effective upload limit per media kind (bytes), shown before signing. */
   media: z.object({
     maxBytes: z.object({

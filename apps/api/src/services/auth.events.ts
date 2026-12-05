@@ -15,6 +15,29 @@ export const CALLBACK_REASONS = [
 ] as const;
 export const REGISTER_OUTCOMES = ['created', 'existing', 'refused'] as const;
 
+export const GOOGLE_START_OUTCOMES = ['started', 'refused'] as const;
+export const GOOGLE_START_REASONS = ['per_ip', 'off'] as const;
+export const GOOGLE_CALLBACK_OUTCOMES = [
+  'signed_in',
+  'registered',
+  'waitlisted',
+  'failed',
+] as const;
+export const GOOGLE_CALLBACK_REASONS = [
+  'cancelled',
+  'denied',
+  'state_mismatch',
+  'replayed',
+  'expired',
+  'provider_error',
+  'claims_invalid',
+  'unverified',
+  'closed',
+  'onboarding',
+  'identity_conflict',
+] as const;
+export const GOOGLE_IDENTITY_RESULTS = ['linked', 'matched', 'mismatch'] as const;
+
 export type CallbackFailureReason = (typeof CALLBACK_REASONS)[number];
 
 export type AuthDecisions = {
@@ -25,7 +48,27 @@ export type AuthDecisions = {
     linkId: string;
   };
   'auth.callback': { outcome: (typeof CALLBACK_OUTCOMES)[number]; reason: CallbackFailureReason };
-  'users.register': { outcome: (typeof REGISTER_OUTCOMES)[number]; reason: 'registration_closed' };
+  'auth.google_start': {
+    outcome: (typeof GOOGLE_START_OUTCOMES)[number];
+    reason: (typeof GOOGLE_START_REASONS)[number];
+    ipHash: string;
+    surface: 'sign_in' | 'invite';
+    linkId: string;
+  };
+  'auth.google_callback': {
+    outcome: (typeof GOOGLE_CALLBACK_OUTCOMES)[number];
+    reason: (typeof GOOGLE_CALLBACK_REASONS)[number];
+    ipHash: string;
+    userId: string;
+    created: boolean;
+    via: string;
+    identity: (typeof GOOGLE_IDENTITY_RESULTS)[number];
+  };
+  'users.register': {
+    outcome: (typeof REGISTER_OUTCOMES)[number];
+    reason: 'registration_closed';
+    method?: 'mail' | 'google';
+  };
   'waitlist.registered': {
     outcome: 'removed' | 'registered' | 'refused';
     entryId: string;
@@ -39,4 +82,6 @@ export type AuthDecisions = {
 export const AUTH_DECISION_LEVELS: Partial<Record<string, DecisionLevel>> = {
   'auth.magic_link:refused': 'warn',
   'auth.callback:failed': 'warn',
+  'auth.google_start:refused': 'warn',
+  'auth.google_callback:failed': 'warn',
 };

@@ -21,6 +21,19 @@ describe('buildAppConfig', () => {
     });
   });
 
+  it('058: reports Google sign-in only when both id and secret are set, never the values', () => {
+    const base = { CLOUDINARY_URL: undefined, GIT_SHA: undefined };
+    expect(buildAppConfig(base).auth).toEqual({ google: false });
+    expect(buildAppConfig({ ...base, GOOGLE_CLIENT_ID: 'id' }).auth.google).toBe(false);
+    const config = buildAppConfig({
+      ...base,
+      GOOGLE_CLIENT_ID: 'id-value',
+      GOOGLE_CLIENT_SECRET: 'secret-value',
+    });
+    expect(config.auth).toEqual({ google: true });
+    expect(JSON.stringify(config)).not.toContain('secret-value');
+  });
+
   it('D296: exposes only the VAPID public key, and only when push is configured', () => {
     const base = { CLOUDINARY_URL: undefined, GIT_SHA: undefined };
     expect(buildAppConfig({ ...base, VAPID_PUBLIC_KEY: 'pub' }).push).toBeNull();
@@ -43,6 +56,7 @@ describe('buildAppConfig', () => {
       ingest: { enabled: false, emailDomain: null, shortcutUrl: null },
       analytics: null,
       push: null,
+      auth: { google: false },
       media: { maxBytes: MEDIA_MAX_BYTES_DEFAULTS },
     });
     expect(JSON.stringify(config)).not.toContain('key123');
@@ -57,6 +71,7 @@ describe('buildAppConfig', () => {
       ingest: { enabled: false, emailDomain: null, shortcutUrl: null },
       analytics: null,
       push: null,
+      auth: { google: false },
       media: { maxBytes: MEDIA_MAX_BYTES_DEFAULTS },
     });
   });
@@ -157,6 +172,7 @@ describe('GET /config', () => {
       ingest: { enabled: false, emailDomain: null, shortcutUrl: null },
       analytics: null,
       push: null,
+      auth: { google: false },
       media: { maxBytes: MEDIA_MAX_BYTES_DEFAULTS },
     });
     expect(body).not.toContain('not-a-real-secret');
