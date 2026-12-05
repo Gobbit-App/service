@@ -166,7 +166,7 @@ The operator may not have set up Google, and a person may cancel or have a probl
 - **FR-014**: A cancelled, denied, failed, stale, replayed, forged or other-browser return from Google MUST end on the sign-in page with a short message and the mail option, with nothing created or changed.
 - **FR-015**: Attempts to start and to finish a Google sign-in MUST be rate-limited per place and refused with a plain message past the limit, and refusals MUST be recorded.
 - **FR-016**: Google MUST be off unless the operator has configured it; the operator MUST be able to turn it off without a code change.
-- **FR-017**: Google sign-in MUST work only on the main host; other hosts MUST show no Google option.
+- **FR-017**: Google sign-in MUST work only on the main host; other hosts MUST show no Google option. Until custom deck hosts exist (Track J) there is no other host, so this holds trivially and has no test; J5 must keep it and add the test there.
 
 **Unchanged**
 

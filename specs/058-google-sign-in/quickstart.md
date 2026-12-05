@@ -12,9 +12,9 @@ Runnable checks that prove the feature end to end. Contracts: [contracts/google-
 ```bash
 pnpm typecheck && pnpm lint
 pnpm test:unit        # claims, PKCE, config flag, SignInForm, sign-in copy
-pnpm test:int         # google-sign-in.int.test.ts, waitlist, users.register
+pnpm test:int         # google-sign-in.*.int.test.ts, waitlist, users.register
 pnpm api:openapi      # no drift after the route and config change
-pnpm test:e2e         # smoke: google-sign-in.spec.ts; full runs nightly
+pnpm test:e2e         # smoke: google-sign-in*.spec.ts; full (google-sign-in-*.spec.ts) runs nightly
 ```
 
 ## Manual scenarios (map to the spec)

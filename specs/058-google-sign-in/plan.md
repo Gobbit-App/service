@@ -109,7 +109,7 @@ apps/api/src/
 ├── repositories/google-sign-in.repo.ts  # attempts + identities
 ├── lib/rate-window.ts             # googleStartIp / googleCallbackIp keys
 └── lib/cookies.ts                 # attempt cookie
-apps/api/test/                     # google-sign-in.int.test.ts
+apps/api/test/                     # google-sign-in.{repo,existing,register,waitlist,invites,failures}.int.test.ts
 
 apps/web/src/
 ├── ui/SignInForm.tsx, ui/sign-in-copy.ts   # the button + copy (en, he)
@@ -122,8 +122,8 @@ packages/db/
 └── migrations/0038_google_sign_in.sql + down/
 e2e/
 ├── fake-google/server.mjs         # stand-in (discovery, authorize, token)
-├── tests/smoke/google-sign-in.spec.ts
-└── tests/full/google-sign-in.spec.ts
+├── tests/smoke/google-sign-in.spec.ts, google-sign-in-register.spec.ts
+└── tests/full/google-sign-in-{link-invite,address-invite,failures}.spec.ts
 infra/docker-compose.e2e.yml       # fake-google service + GOOGLE_* overlay
 docs/design/auth.md, docs/adr.md (ADR-091), docs/architecture.md (row), README.md, CHANGELOG.md, infra/README.md
 ```
@@ -134,7 +134,8 @@ docs/design/auth.md, docs/adr.md (ADR-091), docs/architecture.md (row), README.m
 
 | Invariant / rule (spec FR or D-number) | Enforced in | Test (file, tier) |
 |----------------------------------------|-------------|-------------------|
-| FR-001, FR-016, FR-017: button only when configured; off refuses | `/config` flag; route checks env; web renders flag | `config.test.ts` (unit), `auth-google.int.test.ts` (int), `SignInForm.test.tsx` (unit) |
+| FR-017: Google only on the main host | none yet: no other host exists until Track J, so it holds trivially; J5 must keep it and adds the test there | none (vacuous until Track J) |
+| FR-001, FR-016: button only when configured; off refuses | `/config` flag; route checks env; web renders flag | `config.test.ts` (unit), `auth-google.int.test.ts` (int), `SignInForm.test.tsx` (unit) |
 | FR-002, FR-003: existing account by verified address; by `sub` after an address change | service + `google_identities.subject` unique | `google-sign-in.int.test.ts` (int); smoke e2e for the happy path |
 | FR-004: unverified address does nothing | `claims.ts` + service | `claims.test.ts` (unit), int |
 | FR-005, FR-018: mail unchanged | no change to `consume`/`requestMagicLink` | existing `auth.service.test.ts` + `sign-in.spec.ts` stay green |

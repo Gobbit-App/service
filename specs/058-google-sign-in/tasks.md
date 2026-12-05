@@ -58,7 +58,7 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 
 > Write these first; they must FAIL before implementation.
 
-- [ ] T020 [P] [US1] [int] Existing account by verified address (no mail, session cookie, identity linked, landing and consent as for a link), by known `sub` after an address change (`identity: mismatch` when the new address belongs to another account: signed in by `sub`, not that account), unverified refused, account with another identity refused as `identity_conflict`, mail link and Google reach one user, and after a sign-in nothing from the ID token (email, name, tokens) is stored beyond `sub` and the existing user row, nor appears in any captured log line (FR-012, FR-013), in apps/api/test/google-sign-in.int.test.ts (uses a fake `GoogleClient` injected through `AppDeps.googleClient`, T026)
+- [ ] T020 [P] [US1] [int] Existing account by verified address (no mail, session cookie, identity linked, landing and consent as for a link), by known `sub` after an address change (`identity: mismatch` when the new address belongs to another account: signed in by `sub`, not that account), unverified refused, account with another identity refused as `identity_conflict`, mail link and Google reach one user, and after a sign-in nothing from the ID token (email, name, tokens) is stored beyond `sub` and the existing user row, nor appears in any captured log line (FR-012, FR-013), in apps/api/test/google-sign-in.existing.int.test.ts (uses a fake `GoogleClient` injected through `AppDeps.googleClient`, T026)
 - [ ] T021 [P] [US1] [unit] Order of work in `finishGoogle`: cookie check → consume attempt → exchange and claims with **no transaction open** → one transaction; events recorded with hashes only, in apps/api/src/services/auth.service.test.ts
 - [ ] T022 [P] [US1] [unit] `GET /config` returns `auth.google` true only when id and secret are set, in apps/api/src/routes/config.test.ts
 - [ ] T023 [P] [US1] [unit] `SignInForm` shows the Google link only when given an href, and the link is a plain anchor; copy exists for `en` and `he`, in apps/web/src/ui/SignInForm.test.tsx and apps/web/src/ui/sign-in-copy.test.ts
@@ -87,9 +87,9 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 
 ### Tests for User Story 2
 
-- [ ] T033 [P] [US2] [int] Registration open: fresh address → one user, one personal deck, `registered_via = open_sign_in`, identity linked, no mail, `users.register` event has `method: 'google'`; waiting deck invite → door `deck_invite`, membership pending (not accepted), lands on the personal deck; waiting waitlist invite → entry marked registered; two waiting invites → newest is the door and the other stays pending; concurrent double callback for one new address → one user; a soft-deleted user's identity row is replaced when the same Google account registers again as a new user (FR-003), in apps/api/test/google-sign-in.int.test.ts
+- [ ] T033 [P] [US2] [int] Registration open: fresh address → one user, one personal deck, `registered_via = open_sign_in`, identity linked, no mail, `users.register` event has `method: 'google'`; waiting deck invite → door `deck_invite`, membership pending (not accepted), lands on the personal deck; waiting waitlist invite → entry marked registered; two waiting invites → newest is the door and the other stays pending; concurrent double callback for one new address → one user; a soft-deleted user's identity row is replaced when the same Google account registers again as a new user (FR-003), in apps/api/test/google-sign-in.register.int.test.ts
 - [ ] T034 [P] [US2] [unit] `register` records `method` in the `users.register` event and defaults to `mail`, in apps/api/src/services/users.service.test.ts
-- [ ] T035 [P] [US2] [e2e:smoke] A new person registers through Google (open sign-up), answers the consent question, lands on the personal deck, no mail arrives, in e2e/tests/smoke/google-sign-in.spec.ts
+- [ ] T035 [P] [US2] [e2e:smoke] A new person registers through Google (open sign-up), answers the consent question, lands on the personal deck, no mail arrives, in e2e/tests/smoke/google-sign-in-register.spec.ts
 
 ### Implementation for User Story 2
 
@@ -109,7 +109,7 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 ### Tests for User Story 3
 
 - [ ] T038 [P] [US3] [unit] `join({ proven: true })`: new entry created confirmed with no mail; existing `pending` entry confirmed in place with no mail (the `proven` branch runs before the resend-the-confirm-mail path); `confirmed`, `invited` and other states left as they are; repeat changes nothing; events carry `proven`, in apps/api/src/services/waitlist.service.test.ts
-- [ ] T039 [P] [US3] [int] Waitlist-only mode: unknown address through Google → redirect `reason=waitlisted`, no user, no session, mailbox stays empty, entry confirmed once; address with an account still signs in; address with a waiting invite still registers, in apps/api/test/google-sign-in.int.test.ts
+- [ ] T039 [P] [US3] [int] Waitlist-only mode: unknown address through Google → redirect `reason=waitlisted`, no user, no session, mailbox stays empty, entry confirmed once; address with an account still signs in; address with a waiting invite still registers, in apps/api/test/google-sign-in.waitlist.int.test.ts
 
 ### Implementation for User Story 3
 
@@ -128,9 +128,9 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 
 ### Tests for User Story 4
 
-- [ ] T042 [P] [US4] [int] Link invite: stranger through Google → registered (door `link_invite`, actor the link's creator) and a member in one step; second stranger on the same single-use link → not joined (waitlist mode: waitlist answer); used, revoked, or creator-no-longer-owner link → falls through to the normal gate; account holder → signed in and landed on `/join?t=` to tap Join; address invite for another address untouched, no user for the invited address, in apps/api/test/google-sign-in.int.test.ts
-- [ ] T043 [P] [US4] [e2e:full] A stranger opens a link invite, continues with Google through the stand-in and is a member of the deck; the same link used again by a second stranger does not add a member, in e2e/tests/full/google-sign-in.spec.ts
-- [ ] T044 [P] [US4] [e2e:full] A deck invite sent to one address and a Google sign-in with another address: the invite stays pending (still shown to its owner), the second address has an account and lands on its personal deck, in e2e/tests/full/google-sign-in.spec.ts
+- [ ] T042 [P] [US4] [int] Link invite: stranger through Google → registered (door `link_invite`, actor the link's creator) and a member in one step; second stranger on the same single-use link → not joined (waitlist mode: waitlist answer); used, revoked, or creator-no-longer-owner link → falls through to the normal gate; account holder → signed in and landed on `/join?t=` to tap Join; address invite for another address untouched, no user for the invited address, in apps/api/test/google-sign-in.invites.int.test.ts
+- [ ] T043 [P] [US4] [e2e:full] A stranger opens a link invite, continues with Google through the stand-in and is a member of the deck; the same link used again by a second stranger does not add a member, in e2e/tests/full/google-sign-in-link-invite.spec.ts
+- [ ] T044 [P] [US4] [e2e:full] A deck invite sent to one address and a Google sign-in with another address: the invite stays pending (still shown to its owner), the second address has an account and lands on its personal deck, in e2e/tests/full/google-sign-in-address-invite.spec.ts
 
 ### Implementation for User Story 4
 
@@ -149,9 +149,9 @@ API `apps/api/src/{routes,services,repositories,google}/`, integration tests `ap
 
 ### Tests for User Story 5
 
-- [ ] T047 [P] [US5] [int] Each failure: `error=access_denied` and no code (`google_cancelled`), missing cookie, cookie that differs from `state`, unknown/expired/used attempt (`google_failed`), unverified (`google_unverified`), client throws (`google_failed`, `provider_error`), start and callback past the per-IP limit (`google_failed`, recorded `refused · per_ip`), Google off (`google_off`, `refused · off`); every case creates and changes nothing, clears the attempt cookie and records the exact reason, in apps/api/test/google-sign-in.int.test.ts
+- [ ] T047 [P] [US5] [int] Each failure: `error=access_denied` and no code (`google_cancelled`), missing cookie, cookie that differs from `state`, unknown/expired/used attempt (`google_failed`), unverified (`google_unverified`), client throws (`google_failed`, `provider_error`), start and callback past the per-IP limit (`google_failed`, recorded `refused · per_ip`), Google off (`google_off`, `refused · off`); every case creates and changes nothing, clears the attempt cookie and records the exact reason, in apps/api/test/google-sign-in.failures.int.test.ts
 - [ ] T048 [P] [US5] [unit] Copy and parsing for the new reasons in apps/web/src/lib/auth-error-copy.test.ts and apps/web/src/routes/auth.error.test.tsx
-- [ ] T049 [P] [US5] [e2e:full] Cancel at the stand-in → `/auth/error` message with the mail option; replaying the returned URL → "didn't complete"; unverified address → "hasn't verified"; each leaves no user created, in e2e/tests/full/google-sign-in.spec.ts
+- [ ] T049 [P] [US5] [e2e:full] Cancel at the stand-in → `/auth/error` message with the mail option; replaying the returned URL → "didn't complete"; unverified address → "hasn't verified"; each leaves no user created, in e2e/tests/full/google-sign-in-failures.spec.ts
 
 ### Implementation for User Story 5
 
@@ -196,7 +196,7 @@ Tests written and FAILING before implementation; schema → repository → servi
 
 - Phase 1: T002, T005, T007, T009, T011, T013, T014–T018 touch different files and run together once their prerequisites exist.
 - US1: T020–T024 (tests) together; T028 and T032 are independent of the service work.
-- US2, US3, US4, US5 test tasks marked [P] sit in different files except those that append to `google-sign-in.int.test.ts` or `e2e/tests/*/google-sign-in.spec.ts`: run those sequentially.
+- US2–US5: every test task has its own file (`google-sign-in.<story>.int.test.ts`, one e2e spec per task), so the `[P]` test tasks of a story, and of different stories, run together.
 
 ## Implementation Strategy
 
@@ -209,4 +209,4 @@ Tests written and FAILING before implementation; schema → repository → servi
 
 - Log decisions the plan did not make, and deviations, in `specs/058-google-sign-in/implementation-notes.md` as you go.
 - Commit after each task or logical group (conventional commits, e.g. `feat(api): …`).
-- Tasks that append to one test file (`google-sign-in.int.test.ts`, the e2e specs) are never [P] with each other.
+- One test file per task (the integration and e2e files are split by story on purpose), so `[P]` never means two workers editing one file. A new test task that must share a file is not `[P]`.
