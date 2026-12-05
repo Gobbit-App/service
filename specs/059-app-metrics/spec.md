@@ -107,7 +107,7 @@ Once an hour the worker reads how much of each limited resource is used and the 
 |---|---|---|---|
 | A vendor usage call | `usage-poll.vendor` | ok, failed, timeout, not_configured | its own counter; failing two runs in a row warns (K3) |
 | The poll run itself | `usage-poll.run` | ok, partial, failed | last-success age gauge |
-| A mail refused for quota | existing mail event, new outcome `quota` | refused | the mail row of the Track K table (page at 90 %) |
+| A mail send | `mail.send` (new; no mail event exists today) | sent, failed, quota | the mail row of the Track K table (page at 90 %, and on any `quota`) |
 
 ## Success Criteria *(mandatory)*
 
@@ -115,7 +115,7 @@ Once an hour the worker reads how much of each limited resource is used and the 
 
 - **SC-001**: Every signal in the API, Jobs, Decisions, Growth, Mail, Images and Model-spend rows of the Track K table can be read from the app's metrics, with no row left needing log parsing.
 - **SC-002**: With metrics on, the median request is no more than 5 % slower and a read of either process finishes in under 1 second.
-- **SC-003**: One process holds under 1,500 series (a share of Grafana's free 10,000), checked by a test that counts them with every label at its maximum.
+- **SC-003**: In normal use the api holds under 2,000 series and the worker under 600 (a share of Grafana's free 10,000, which Alloy's own series also use), and a test that counts series with every route and label at its maximum fails above 3,500 for the api.
 - **SC-004**: Asking for the metrics through the public host returns no metric in 100 % of checks, including after a deploy (post-deploy check).
 - **SC-005**: When any one vendor is down, 100 % of the other gauges still update that hour and the failed call is visible within one poll.
 - **SC-006**: A plan upgrade needs one value changed and no code or dashboard edit.
@@ -126,6 +126,6 @@ Once an hour the worker reads how much of each limited resource is used and the 
 - Out of scope: the collector (Alloy, K2), the Postgres exporter, the dashboard and alerts (K3), R2 backup size, Umami usage and Cloudflare analytics.
 - A metrics library (`prom-client`) is the one new dependency; the plan checks it against constitution IX.
 - **Env vars, approved by the maintainer on 2026-12-05 (constitution VII; the plan adds them)**, each optional with a free-plan default: `METRICS_PORT` (off unless set; set in the deployed Compose file), `RESEND_DAILY_LIMIT` (100), `RESEND_MONTHLY_LIMIT` (3000), `CLOUDINARY_CREDITS_LIMIT` (25), `MODEL_DAILY_BUDGET_USD`, `OPENROUTER_MANAGEMENT_KEY` (balance; the call is skipped when absent). Existing Cloudinary and OpenRouter keys are reused where they already allow the call. Each addition gets a `CHANGELOG.md` entry.
-- Mail counts come from our own database record; the spec does not depend on Resend's usage API.
+- Mail counts come from our own database record; the spec does not depend on Resend's usage API. No such record exists today, so this feature adds a small one (kind, outcome, time; no address). The first day after deploy under-reports once.
 - Public page views for the Growth row come from counts already in the database, never from Umami.
 - The metrics port is not authenticated: network isolation is the control, as the Track K design states.
