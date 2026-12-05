@@ -69,6 +69,6 @@ Each shows the existing "Back to sign in" action. All are English (deckless surf
 
 | Endpoint | Behaviour |
 |----------|-----------|
-| `GET /.well-known/openid-configuration` | `issuer`, `authorization_endpoint` (browser-reachable), `token_endpoint` (container-internal) |
+| `GET /.well-known/openid-configuration` | `issuer`, `authorization_endpoint` (built from its `PUBLIC_URL`, browser-reachable), `token_endpoint` (container-internal) |
 | `GET /authorize` | requires `client_id`, `redirect_uri`, `state`, `nonce`, `code_challenge`; renders a small HTML form (email field, Continue, Cancel, "email not verified" checkbox) the test fills in. Continue redirects to `redirect_uri` with `code` and `state` (the `sub` is a stable hash of the email); Cancel returns `error=access_denied`; the checkbox sets `email_verified=false` |
 | `POST /token` | checks `client_id`, `client_secret`, `redirect_uri`, `code_verifier` against the stored challenge, single-use `code`; returns `{ id_token }` with the claims (unsigned, `alg: none`) |
