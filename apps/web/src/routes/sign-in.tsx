@@ -1,5 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { api, unwrap } from '../api/client';
+import { configQuery } from '../api/queries';
 import { safeNext } from '../api/session-redirect';
 import { SignInForm } from '../ui/SignInForm';
 
@@ -13,6 +15,10 @@ export const Route = createFileRoute('/sign-in')({
 
 function SignIn() {
   const { next } = Route.useSearch();
+  const google = useQuery(configQuery()).data?.auth.google;
+  const googleHref = google
+    ? `/api/auth/google/start${next ? `?${new URLSearchParams({ next })}` : ''}`
+    : undefined;
 
   /** D66: `next` rides in the magic link, so the email lands the user where they were. */
   const requestLink = async (email: string) => {
@@ -27,7 +33,7 @@ function SignIn() {
         Gobbit
       </h1>
       <p className="lead">Your family's deck of useful gobbits.</p>
-      <SignInForm onSubmit={requestLink} />
+      <SignInForm onSubmit={requestLink} {...(googleHref ? { googleHref } : {})} />
       {/* D226: a plain anchor; /welcome is API-rendered, outside the SPA. */}
       <p className="sign-in__join">
         New here? <a href="/welcome">Join the waitlist</a>

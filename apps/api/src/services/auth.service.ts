@@ -10,6 +10,9 @@ import type { DeckInvitesRepo } from '../repositories/deck-invites.repo';
 import { inviterStillOwner } from '../access/inviter';
 import type { AcceptUser, InviteAcceptResult } from '../repositories/invite-links.repo';
 import type { Env } from '../env';
+import type { GoogleClient } from '../google/client';
+import { checkIdToken, codeChallenge, newCodeVerifier, newNonce, newState } from '../google/claims';
+import type { GoogleSignInRepo } from '../repositories/google-sign-in.repo';
 import type { Mailer } from '../mail/mailer';
 import { signInEmail } from '../mail/templates';
 import type { SessionsRepo } from '../repositories/sessions.repo';
@@ -24,6 +27,7 @@ import { generateToken, hashesEqual, hashToken } from '../lib/tokens';
 import { rateKeys } from '../lib/rate-window';
 import { safeNextPath } from '../lib/next-path';
 import { cookieSessionRequired, rateLimited } from '../errors/http-errors';
+import { findPgError } from '../errors/pg-error-map';
 import { normalizeEmail, RegistrationClosed, type UsersService } from './users.service';
 import type { RateLimitService } from './rate-limit.service';
 import type { WaitlistService } from './waitlist.service';
@@ -34,6 +38,8 @@ import {
   AUTH_DECISION_LEVELS,
   type AuthDecisions,
   type CallbackFailureReason,
+  type GOOGLE_CALLBACK_REASONS,
+  type GOOGLE_IDENTITY_RESULTS,
 } from './auth.events';
 import { DECK_INVITE_DECISION_LEVELS, type DeckInviteDecisions } from './deck-invites.events';
 
@@ -54,6 +60,23 @@ export class MagicLinkFailure extends Error {
   ) {
     super(`Magic link ${reason}`);
     this.name = 'MagicLinkFailure';
+  }
+}
+
+type GoogleReason = (typeof GOOGLE_CALLBACK_REASONS)[number] | 'unknown_address';
+
+/**
+ * A Google trip that ends without a session. `reason` is the decision-event reason;
+ * `errorReason` is the `/auth/error` code the route redirects to (058 contract).
+ * `unknown_address` is a branch, not a failure: the registration half handles it (US2).
+ */
+export class GoogleSignInFailure extends Error {
+  constructor(
+    public readonly reason: GoogleReason,
+    public readonly errorReason: string,
+  ) {
+    super(`Google sign-in ${reason}`);
+    this.name = 'GoogleSignInFailure';
   }
 }
 
@@ -80,6 +103,7 @@ export type AuthEnv = Pick<
   | 'SESSION_TTL_DAYS'
   | 'MAGIC_LINK_PER_IP_PER_HOUR'
   | 'CALLBACK_PER_IP_PER_HOUR'
+  | 'GOOGLE_CLIENT_ID'
 >;
 
 /** The repositories a magic-link callback reads and writes, bound to one transaction (Phase 3B). */
@@ -89,6 +113,7 @@ export interface CallbackRepos {
   memberships: MembershipsRepo;
   decks: DecksRepo;
   users: UsersRepo;
+  google: GoogleSignInRepo;
   usersService: UsersService;
   /** 055: the transaction handle the deck-invite repo and address lock need (D505). */
   tx: DbTx;
@@ -131,6 +156,9 @@ export function createAuthService(deps: {
       ctx: { userId: string; requestId: string; via: 'sign_in' },
     ): void;
   };
+  /** 058: absent when Google sign-in is off. */
+  googleClient?: GoogleClient;
+  googleSignIns: GoogleSignInRepo;
   mode: RegistrationMode;
   logHash: LogHash;
   decisions?: DecisionLogger<AuthDecisions & DeckInviteDecisions>;
@@ -531,8 +559,184 @@ export function createAuthService(deps: {
     return out;
   }
 
+  /** 058: one Google trip's second half; the Google call itself runs with no transaction open. */
+  async function finishGoogle(input: {
+    ip: string;
+    userAgent: string | null;
+    requestId: string;
+    cookieState: string | undefined;
+    state: string | undefined;
+    code: string | undefined;
+    error: string | undefined;
+  }): Promise<{ token: string; next: string | null; user: CurrentUser; created: boolean }> {
+    const subject = { requestId: input.requestId, ipHash: logHash('ip', input.ip) };
+    const fail = (reason: GoogleReason, errorReason = 'google_failed'): never => {
+      throw new GoogleSignInFailure(reason, errorReason);
+    };
+    try {
+      const limit = await deps.rateLimits.check(
+        rateKeys.googleCallbackIp(input.ip),
+        env.CALLBACK_PER_IP_PER_HOUR,
+      );
+      if (!limit.allowed) fail('per_ip');
+      const google = deps.googleClient;
+      if (!google) fail('off', 'google_off');
+      if (input.error === 'access_denied') fail('denied', 'google_cancelled');
+      if (input.error) fail('provider_error');
+      if (!input.code) fail('cancelled', 'google_cancelled');
+      if (
+        !input.state ||
+        !input.cookieState ||
+        !hashesEqual(hashToken(input.state), hashToken(input.cookieState))
+      ) {
+        fail('state_mismatch');
+      }
+      // A fresh clock: the attempt's ten minutes are real time, not the injected one.
+      const attempt = await deps.googleSignIns.consumeAttempt(hashToken(input.state!), new Date());
+      if (!attempt) fail('replayed');
+
+      let idToken: string;
+      try {
+        idToken = await google!.exchangeCode({
+          code: input.code!,
+          verifier: attempt!.codeVerifier,
+        });
+      } catch (err) {
+        log('google token exchange failed', err);
+        return fail('provider_error');
+      }
+      const claims = checkIdToken(idToken, {
+        clientId: env.GOOGLE_CLIENT_ID ?? '',
+        nonce: attempt!.nonce,
+      });
+      if (!claims.ok) {
+        return claims.reason === 'unverified'
+          ? fail('unverified', 'google_unverified')
+          : fail('claims_invalid');
+      }
+      const email = normalizeEmail(claims.email);
+
+      let identity: (typeof GOOGLE_IDENTITY_RESULTS)[number] = 'matched';
+      const out = await transaction(async (r) => {
+        identity = 'matched';
+        let user: CurrentUser | null = null;
+        const bySub = await r.google.findIdentityBySubject(claims.sub);
+        if (bySub) {
+          user = await r.users.findById(bySub.identity.userId);
+          if (user && normalizeEmail(user.email) !== email) {
+            const other = await r.usersService.findExisting(email);
+            if (other && other.id !== user.id) identity = 'mismatch';
+          }
+        } else {
+          const existing = await r.usersService.findExisting(email);
+          if (existing) {
+            if (await r.google.findIdentityByUser(existing.id)) fail('identity_conflict');
+            // A racing second subject for this user trips google_identities_user_uq.
+            const linked = await r.google.linkIdentity(existing.id, claims.sub).catch((err) => {
+              if (findPgError(err)?.code === '23505') return null;
+              throw err;
+            });
+            if (!linked) fail('identity_conflict');
+            identity = 'linked';
+            user = existing;
+          }
+        }
+        if (!user) return fail('unknown_address');
+        try {
+          await ensureOnboarding(r.usersService, user);
+        } catch (err) {
+          if (err instanceof MagicLinkFailure) fail('onboarding');
+          throw err;
+        }
+        const { token } = await openSessionWith(r.sessions, user.id, 'cookie', input.userAgent);
+        return { token, next: attempt!.next, user, created: false };
+      });
+      decisions.record('auth.google_callback', {
+        outcome: 'signed_in',
+        userId: out.user.id,
+        created: out.created,
+        identity,
+        ...subject,
+      });
+      return out;
+    } catch (err) {
+      if (err instanceof GoogleSignInFailure && err.reason !== 'unknown_address') {
+        decisions.record('auth.google_callback', {
+          outcome: 'failed',
+          reason: err.reason,
+          ...subject,
+        });
+      }
+      throw err;
+    }
+  }
+
   return {
     openSession,
+
+    /**
+     * 058: begins one Google trip. Returns Google's authorize URL and the state for the attempt
+     * cookie; throws `GoogleSignInFailure` (off, per-IP limit, discovery) for the route to redirect.
+     */
+    async startGoogle(input: {
+      ip: string;
+      next?: string;
+      invite?: string;
+      requestId: string;
+    }): Promise<{ url: string; state: string }> {
+      const subject = {
+        requestId: input.requestId,
+        ipHash: logHash('ip', input.ip),
+        surface: input.invite ? ('invite' as const) : ('sign_in' as const),
+      };
+      const refuse = (reason: 'off' | 'per_ip', errorReason: string): never => {
+        decisions.record('auth.google_start', { outcome: 'refused', reason, ...subject });
+        throw new GoogleSignInFailure(reason, errorReason);
+      };
+      if (!deps.googleClient) refuse('off', 'google_off');
+      const limit = await deps.rateLimits.check(
+        rateKeys.googleStartIp(input.ip),
+        env.MAGIC_LINK_PER_IP_PER_HOUR,
+      );
+      if (!limit.allowed) refuse('per_ip', 'google_failed');
+
+      const waiting = input.invite ? await deps.invites.findWaiting(input.invite) : null;
+      const state = newState();
+      const nonce = newNonce();
+      const verifier = newCodeVerifier();
+      let url: string;
+      try {
+        url = await deps.googleClient!.authorizeUrl({
+          state,
+          nonce,
+          challenge: codeChallenge(verifier),
+        });
+      } catch (err) {
+        log('google discovery failed', err);
+        throw new GoogleSignInFailure('provider_error', 'google_failed');
+      }
+      await deps.googleSignIns.createAttempt(
+        {
+          stateHash: hashToken(state),
+          nonce,
+          codeVerifier: verifier,
+          // An off-site or malformed next is dropped, never stored (D26).
+          next: safeNextPath(
+            input.invite ? `/join?t=${encodeURIComponent(input.invite)}` : input.next,
+          ),
+          inviteLinkId: waiting?.id,
+        },
+        new Date(),
+      );
+      decisions.record('auth.google_start', {
+        outcome: 'started',
+        ...(waiting && { linkId: waiting.id }),
+        ...subject,
+      });
+      return { url, state };
+    },
+
+    finishGoogle,
 
     /** D29: bearer wins over cookie; D27: slides `expires_at` at most once per interval. */
     async authenticate(credentials: {

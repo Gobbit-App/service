@@ -35,6 +35,8 @@ export const GOOGLE_CALLBACK_REASONS = [
   'closed',
   'onboarding',
   'identity_conflict',
+  'per_ip',
+  'off',
 ] as const;
 export const GOOGLE_IDENTITY_RESULTS = ['linked', 'matched', 'mismatch'] as const;
 

@@ -19,6 +19,7 @@ import { SESSION_COOKIE } from './lib/cookies';
 import { registerHealthRoutes } from './routes/health';
 import { registerConfigRoutes } from './routes/config';
 import { registerAuthRoutes } from './routes/auth';
+import { registerGoogleAuthRoutes } from './routes/auth-google';
 import { registerMeRoutes } from './routes/me';
 import { registerNotificationRoutes } from './routes/notifications';
 import { registerDecksRoutes } from './routes/decks';
@@ -56,6 +57,7 @@ import { registerAdminDeckRoutes } from './routes/admin-decks';
 import { rateLimitRefusal } from './middleware/rate-limit-refused';
 import { decisionLogger } from './lib/decision-event';
 import { rateLimited } from './errors/http-errors';
+import type { GoogleClient } from './google/client';
 import type { Logger } from './lib/logger';
 
 export interface AppDeps {
@@ -83,6 +85,8 @@ export interface AppDeps {
   logger?: Logger;
   /** 037: push sender override for tests; default comes from the VAPID env (null = off). */
   push?: PushSender | null;
+  /** 058: Google client override for tests; default is the real client when GOOGLE_CLIENT_ID/SECRET are set. */
+  googleClient?: GoogleClient;
 }
 
 export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
@@ -171,6 +175,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerHealthRoutes(app, { pool: deps.pool, commit: env.GIT_SHA });
   registerConfigRoutes(app, env);
   registerAuthRoutes(app, services, env);
+  registerGoogleAuthRoutes(app, services, env);
   registerMeRoutes(app, services);
   registerNotificationRoutes(app, services);
   registerDecksRoutes(app, services);

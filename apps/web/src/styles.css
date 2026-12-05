@@ -343,6 +343,10 @@ h2 {
   margin-top: 0;
 }
 
+.sign-in__google {
+  margin-top: calc(var(--gutter) * 2);
+}
+
 .sign-in__join {
   color: var(--color-muted);
   margin-top: calc(var(--gutter) * 2);
@@ -498,6 +502,7 @@ h2 {
 /* A button on its own line has room for words: keep its label on phones (the sheet does the same). */
 .error-state .button--icon .button__label,
 .sign-in-form .button--icon .button__label,
+.sign-in__google .button__label,
 .consent-prompt .button--icon .button__label {
   position: static;
   width: auto;

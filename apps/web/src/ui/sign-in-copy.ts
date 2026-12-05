@@ -10,6 +10,7 @@ export interface SignInCopy {
   reset: string;
   tooMany: string;
   failed: string;
+  google: string;
 }
 
 export const SIGN_IN_COPY: Record<Language, SignInCopy> = {
@@ -23,6 +24,7 @@ export const SIGN_IN_COPY: Record<Language, SignInCopy> = {
     reset: 'Use a different email',
     tooMany: 'Too many requests. Try again in a few minutes.',
     failed: "Couldn't send the link. Check your connection and try again.",
+    google: 'Continue with Google',
   },
   he: {
     email: 'אימייל',
@@ -34,5 +36,6 @@ export const SIGN_IN_COPY: Record<Language, SignInCopy> = {
     reset: 'שימוש באימייל אחר',
     tooMany: 'יותר מדי בקשות. נסו שוב בעוד כמה דקות.',
     failed: 'לא הצלחנו לשלוח את הקישור. בדקו את החיבור ונסו שוב.',
+    google: 'המשך עם Google',
   },
 };
