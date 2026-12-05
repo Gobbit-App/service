@@ -6,15 +6,24 @@ import {
   useNavigate,
   useSearch,
 } from '@tanstack/react-router';
-import { useCallback, useEffect } from 'react';
-import { categoriesQuery, deckQuery } from '../api/queries';
+import { useCallback, useEffect, useRef } from 'react';
+import { isApiError } from '../api/api-error';
+import { useOnline } from '../api/offline';
+import { markOwnDeckNoteDone } from '../api/own-deck-note';
+import { categoriesQuery, configQuery, deckQuery, meQuery } from '../api/queries';
 import { backTarget } from '../app/back-target';
 import { BottomBar } from '../app/BottomBar';
 import { isSearchPath, showsListTools } from '../app/list-tools';
 import { accessErrorCopy, isRetryable } from '../lib/access-copy';
 import { writeLastDeck } from '../lib/last-deck';
 import { categoryFromFilter, isBrowsePath } from '../browse/browse-params';
+import { shouldShowHint } from '../browse/hint-store';
 import { DeckHeader } from '../deck-header/DeckHeader';
+import { OwnDeckNote } from '../deck-header/OwnDeckNote';
+import { OwnDeckNoteSlot } from '../deck-header/own-deck-note-slot';
+import { useConsentPending } from '../deck-header/use-consent-pending';
+import { useOwnDeckNote } from '../deck-header/use-own-deck-note';
+import { readPendingDismissals } from '../deck-header/welcome-store';
 import { parseSearchParams } from '../search/search-params';
 import { viewFromPath } from '../ui/chip-order';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
@@ -27,6 +36,13 @@ import { ErrorState, LoadingState } from '../ui/StatusViews';
 export const Route = createFileRoute('/d/$slug')({
   component: DeckLayout,
 });
+
+/** The retry's verdict: true drops the pending entry (sent, or refused as malformed), false keeps it. */
+const sendOwnDeckNoteDone = (action: 'opened' | 'dismissed') =>
+  markOwnDeckNoteDone(action).then(
+    () => true,
+    (error: unknown) => isApiError(error) && error.status === 400,
+  );
 
 function DeckLayout() {
   const { slug } = Route.useParams();
@@ -43,6 +59,31 @@ function DeckLayout() {
   const browseC = view ? categoryFromFilter(view) : null;
   const { q, mode } = parseSearchParams(useSearch({ strict: false }));
   const routerNavigate = useNavigate();
+  const me = useQuery(meQuery());
+  const config = useQuery(configQuery());
+  const online = useOnline();
+  const consentPending = useConsentPending();
+  const mainRef = useRef<HTMLElement>(null);
+  const welcomeId = deck.data?.welcome?.membershipId;
+  const { show: showNote } = useOwnDeckNote({
+    slug,
+    userId: me.data?.user.id ?? '',
+    // The latch decides once, so it waits for what the consent rule reads.
+    ownDeckNote: me.data && config.data ? deck.data?.ownDeckNote : undefined,
+    isFetchedAfterMount: deck.isFetchedAfterMount,
+    online,
+    today: new Date(),
+    consentPending,
+    hasWelcome: Boolean(welcomeId),
+    welcomeDismissalPending: welcomeId !== undefined && readPendingDismissals().includes(welcomeId),
+    inBrowse: browsing,
+    hintDue: shouldShowHint(),
+    sendDone: sendOwnDeckNoteDone,
+  });
+  const note =
+    showNote && me.data && deck.data ? (
+      <OwnDeckNote deck={deck.data} userId={me.data.user.id} contentRef={mainRef} />
+    ) : null;
 
   // D382: a search from the sheet opens `/d/$slug/search?q=`, refining one replaces it.
   const onSearch = useCallback(
@@ -75,7 +116,14 @@ function DeckLayout() {
   }
 
   // D139 / D300: Browse and the card composer are full screen; the deck chrome steps aside.
-  if (browsing || adding) return <Outlet />;
+  if (adding) return <Outlet />;
+  if (browsing) {
+    return (
+      <OwnDeckNoteSlot.Provider value={note}>
+        <Outlet />
+      </OwnDeckNoteSlot.Provider>
+    );
+  }
 
   return (
     <>
@@ -95,7 +143,8 @@ function DeckLayout() {
             : null
         }
       />
-      <main className="page">
+      {note}
+      <main className="page" ref={mainRef}>
         <Outlet />
       </main>
       <BottomBar deck={deck.data} browseC={browseC} />

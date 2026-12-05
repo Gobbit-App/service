@@ -9,6 +9,7 @@ import { makeCategory, makeItem } from '../test/fixtures';
 import { renderWithClient } from '../test/render';
 import type { BrowseLayer } from './browse-layer';
 import type { BrowseSearch } from './browse-params';
+import { OwnDeckNoteSlot } from '../deck-header/own-deck-note-slot';
 import { END_PAGE_ID } from './EndPage';
 import { BROWSE_HINT_KEY, dismissHint } from './hint-store';
 
@@ -45,13 +46,15 @@ interface Harness {
   onChange: Mock;
   onClose: Mock;
   layers: BrowseLayer[];
+  setNote: (note: string | null) => void;
 }
 
 function renderScreen(
   search: Partial<BrowseSearch> = {},
   initialLayer: BrowseLayer | null = null,
+  note?: string,
 ): Harness {
-  const harness: Harness = { onChange: vi.fn(), onClose: vi.fn(), layers: [] };
+  const harness: Harness = { onChange: vi.fn(), onClose: vi.fn(), layers: [], setNote: () => {} };
   function Route() {
     const [address, setAddress] = useState<BrowseSearch>({ c: 'all', ...search });
     const [layer, setLayer] = useState<BrowseLayer | null>(initialLayer);
@@ -74,7 +77,16 @@ function renderScreen(
       />
     );
   }
-  renderWithClient(<Route />);
+  function Shell() {
+    const [text, setText] = useState(note ?? null);
+    harness.setNote = setText;
+    return (
+      <OwnDeckNoteSlot.Provider value={text ? <p>{text}</p> : null}>
+        <Route />
+      </OwnDeckNoteSlot.Provider>
+    );
+  }
+  renderWithClient(<Shell />);
   return harness;
 }
 
@@ -131,6 +143,40 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   localStorage.clear();
+});
+
+describe('BrowseScreen: own-deck note (D540)', () => {
+  it('renders the note above the stage and marks the screen', async () => {
+    renderScreen({}, null, 'Your own deck');
+    const note = await screen.findByText('Your own deck');
+    const browse = document.querySelector('.browse');
+    expect(browse).toHaveClass('browse--note');
+    expect(browse?.firstElementChild).toContainElement(note);
+    expect(browse?.querySelector('.browse__stage')).toBeInTheDocument();
+  });
+
+  it('adds nothing without a note', async () => {
+    renderScreen();
+    await screen.findByRole('heading', { name: 'Card 1' });
+    expect(document.querySelector('.browse')).not.toHaveClass('browse--note');
+  });
+});
+
+describe('BrowseScreen: closing the own-deck note keeps the place', () => {
+  it('keeps the same stage element and current card when the note goes away', async () => {
+    const { setNote } = renderScreen({ i: 'i4' }, null, 'Your own deck');
+    expect(await screen.findByRole('heading', { name: 'Card 4' })).toBeInTheDocument();
+    const stage = document.querySelector('.browse__stage');
+    const page = pageOf('i4');
+
+    act(() => setNote(null));
+
+    expect(screen.queryByText('Your own deck')).not.toBeInTheDocument();
+    expect(document.querySelector('.browse')).not.toHaveClass('browse--note');
+    expect(document.querySelector('.browse__stage')).toBe(stage);
+    expect(pageOf('i4')).toBe(page);
+    expect(screen.getByRole('heading', { name: 'Card 4' })).toBeInTheDocument();
+  });
 });
 
 describe('BrowseScreen: cards (vertical)', () => {

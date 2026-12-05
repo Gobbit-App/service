@@ -58,6 +58,7 @@ describe('createDecksService', () => {
       decks: decksRepo,
       categories: categoriesRepo,
       memberships: membershipsRepo,
+      users: { ownDeckNoteDue: vi.fn().mockResolvedValue(false) },
       decisions: decisionLogger<DeckDecisions>('deck', { parent: capture.logger }),
     });
 
@@ -414,6 +415,7 @@ describe('createDecksService', () => {
         decks: decksRepo,
         categories: categoriesRepo,
         memberships: membershipsRepo,
+        users: { ownDeckNoteDue: vi.fn().mockResolvedValue(false) },
         decisions: decisionLogger<DeckDecisions>('deck', { parent: capture.logger }),
         purgeDeck,
       });

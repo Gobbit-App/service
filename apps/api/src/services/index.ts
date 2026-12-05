@@ -40,6 +40,7 @@ import { logger as rootLogger, type Logger } from '../lib/logger';
 import { WAITLIST_DECISION_LEVELS, type WaitlistDecisions } from './waitlist.events';
 import { AUTH_DECISION_LEVELS, type AuthDecisions } from './auth.events';
 import { DECK_INVITE_DECISION_LEVELS, type DeckInviteDecisions } from './deck-invites.events';
+import { OWN_DECK_NOTE_DECISION_LEVELS, type OwnDeckNoteDecisions } from './own-deck-note.events';
 import {
   ANALYTICS_CONSENT_DECISION_LEVELS,
   type AnalyticsConsentDecisions,
@@ -175,9 +176,13 @@ export function buildServices({
   const registration: RegistrationDeps = {
     mode: env.REGISTRATION_MODE,
     logHash,
-    decisions: decisionLogger<AuthDecisions & DeckInviteDecisions>('users', {
+    decisions: decisionLogger<AuthDecisions & DeckInviteDecisions & OwnDeckNoteDecisions>('users', {
       parent: logger,
-      levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
+      levels: {
+        ...AUTH_DECISION_LEVELS,
+        ...DECK_INVITE_DECISION_LEVELS,
+        ...OWN_DECK_NOTE_DECISION_LEVELS,
+      },
     }),
   };
   const usersService = createUsersService({
@@ -452,6 +457,7 @@ export function buildServices({
       decks,
       categories,
       memberships,
+      users,
       summaries: memberSummaries,
       now,
       decisions: decisionLogger<DeckDecisions>('deck', {

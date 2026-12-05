@@ -2,7 +2,9 @@ import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import {
   accounts,
   analyticsConsentEvents,
+  decks,
   displayNameSql,
+  items,
   users,
   waitlistEntries,
   waitlistEvents,
@@ -301,6 +303,37 @@ export function createUsersRepo(db: DbExecutor) {
     },
 
     lockAddress,
+
+    /** D539: invited person with no card of their own yet and no deck beyond the personal one. */
+    async ownDeckNoteDue(userId: string): Promise<boolean> {
+      const [row] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(
+          and(
+            eq(users.id, userId),
+            inArray(users.registeredVia, ['deck_invite', 'link_invite', 'waitlist_invite']),
+            isNull(users.ownDeckNoteDoneAt),
+            sql`NOT EXISTS (SELECT 1 FROM ${items} JOIN ${decks} ON ${decks.id} = ${items.deckId}
+              WHERE ${decks.ownerAccountId} = ${users.accountId} AND ${decks.isDefault}
+                AND ${items.deletedAt} IS NULL)`,
+            sql`NOT EXISTS (SELECT 1 FROM ${decks}
+              WHERE ${decks.ownerAccountId} = ${users.accountId} AND ${decks.kind} <> 'personal'
+                AND ${decks.deletedAt} IS NULL)`,
+          ),
+        )
+        .limit(1);
+      return !!row;
+    },
+
+    async markOwnDeckNoteDone(userId: string): Promise<boolean> {
+      const rows = await db
+        .update(users)
+        .set({ ownDeckNoteDoneAt: sql`now()` })
+        .where(and(eq(users.id, userId), isNull(users.ownDeckNoteDoneAt)))
+        .returning({ id: users.id });
+      return rows.length > 0;
+    },
   };
 }
 

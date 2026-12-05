@@ -25,7 +25,6 @@ const UNSTYLED_BASELINE = new Set<string>([
   'browse-page--state',
   'calc-card__label',
   'composer-dock__save',
-  'empty-state__action',
   'empty-state__title',
   'entity-chips__chip',
   'event-card',
