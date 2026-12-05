@@ -51,6 +51,8 @@ export const users = pgTable(
     location: text(),
     /** D418: Cloudinary reference, rendered through CloudImage. */
     avatar: jsonb().$type<{ publicId: string; width?: number; height?: number }>(),
+    /** D534: set once on the first action on the own-deck note; never reset or backfilled. */
+    ownDeckNoteDoneAt: tstz(),
     ...timestamps,
   },
   (t) => [

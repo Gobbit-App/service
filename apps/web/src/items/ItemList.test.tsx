@@ -8,6 +8,7 @@ import { renderWithClient } from '../test/render';
 vi.mock('../api/client', () => import('../test/api-mock').then((m) => m.clientModule));
 const { respond: unwrap } = await import('../test/api-mock');
 const { ItemList } = await import('./ItemList');
+const { emptyListCopy } = await import('./empty-copy');
 
 describe('ItemList', () => {
   beforeEach(() => unwrap.mockReset());
@@ -44,6 +45,36 @@ describe('ItemList', () => {
     unwrap.mockResolvedValue({ data: [], nextCursor: null });
     renderWithClient(<ItemList deckSlug="family" filter={{ kind: 'favorites' }} categories={[]} />);
     expect(await screen.findByText('No favorites yet')).toBeInTheDocument();
+  });
+
+  describe('empty default deck (D543)', () => {
+    it('shows "Your own deck" on the All filter', async () => {
+      unwrap.mockResolvedValue({ data: [], nextCursor: null });
+      renderWithClient(<ItemList deckSlug="me" filter={{ kind: 'all' }} categories={[]} />);
+      expect(await screen.findByRole('heading', { name: 'Your own deck' })).toBeInTheDocument();
+      expect(screen.queryByText('No cards yet')).not.toBeInTheDocument();
+    });
+
+    it('keeps the favorites copy on the default deck', async () => {
+      unwrap.mockResolvedValue({ data: [], nextCursor: null });
+      renderWithClient(<ItemList deckSlug="me" filter={{ kind: 'favorites' }} categories={[]} />);
+      expect(await screen.findByText('No favorites yet')).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Your own deck' })).not.toBeInTheDocument();
+    });
+
+    it('keeps the plain empty copy on an empty shared deck', async () => {
+      unwrap.mockResolvedValue({ data: [], nextCursor: null });
+      renderWithClient(<ItemList deckSlug="family" filter={{ kind: 'all' }} categories={[]} />);
+      expect(await screen.findByText(emptyListCopy({ kind: 'all' }).title)).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Your own deck' })).not.toBeInTheDocument();
+    });
+
+    it('keeps the offline state on the default deck when nothing is loaded', async () => {
+      unwrap.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+      renderWithClient(<ItemList deckSlug="me" filter={{ kind: 'all' }} categories={[]} />);
+      expect(await screen.findByText(/You're offline/)).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Your own deck' })).not.toBeInTheDocument();
+    });
   });
 
   it('shows an error with retry when nothing is cached', async () => {

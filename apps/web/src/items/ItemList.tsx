@@ -15,6 +15,7 @@ import { Card } from '../cards/Card';
 import { useNavigateHref } from '../ui/NavLink';
 import { EmptyState, ErrorState, LoadingState } from '../ui/StatusViews';
 import { emptyListCopy } from './empty-copy';
+import { PersonalDeckEmpty } from './PersonalDeckEmpty';
 import { firstVisibleItemId } from './first-visible';
 import { useKeepPlace } from './use-keep-place';
 import { Button } from '../ui/buttons/Button';
@@ -106,6 +107,7 @@ export function ItemList({
 
   const items = query.data?.pages.flatMap((p) => p.data) ?? [];
   if (items.length === 0) {
+    if (deckSlug === 'me' && filter.kind === 'all') return <PersonalDeckEmpty />;
     const copy = emptyListCopy(filter);
     return <EmptyState title={copy.title}>{copy.body}</EmptyState>;
   }

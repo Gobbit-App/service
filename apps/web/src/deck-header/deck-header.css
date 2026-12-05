@@ -111,3 +111,24 @@
 .search-sheet .recent-searches {
   margin-top: var(--space-4);
 }
+
+/* 057 (D540): the own-deck note, a full-width in-flow strip like .offline-banner; content as .update-prompt. */
+.own-deck-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--gutter);
+  background: var(--color-banner);
+  color: var(--color-banner-text);
+  font-size: var(--text-sm);
+}
+
+.own-deck-note .icon-button {
+  color: inherit;
+}
+
+.own-deck-note__text {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}

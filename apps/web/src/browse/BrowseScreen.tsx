@@ -1,6 +1,15 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+} from 'react';
 import { categoriesQuery } from '../api/queries';
+import { OwnDeckNoteSlot } from '../deck-header/own-deck-note-slot';
 import type { BrowseLayer } from './browse-layer';
 import { filterFromCategory, type BrowseSearch } from './browse-params';
 import { BrowseCards } from './BrowseCards';
@@ -86,6 +95,7 @@ export function BrowseScreen({
   const [hint, setHint] = useState(() => shouldShowHint());
   const [current, setCurrent] = useState<StackCurrent | null>(null);
   const { banner, show } = useBanner();
+  const note = useContext(OwnDeckNoteSlot);
   const track = useRef<HTMLDivElement>(null);
   const listButton = useRef<HTMLButtonElement>(null);
 
@@ -189,7 +199,8 @@ export function BrowseScreen({
 
   return (
     <DetectionProvider>
-      <div className="browse">
+      <div className={note ? 'browse browse--note' : 'browse'}>
+        {note}
         <div className="browse__stage" inert={hint || layer !== null}>
           <CategoryTrack
             track={track}

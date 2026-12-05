@@ -5,6 +5,7 @@ import {
   mediaAssetSchema,
   mediaSignResponseSchema,
   meSchema,
+  ownDeckNoteActionSchema,
   profilePatchSchema,
   profileSchema,
   setAnalyticsConsentSchema,
@@ -13,7 +14,7 @@ import {
 } from '@gobbit/shared';
 import type { AppEnv } from '../types';
 import type { Services } from '../services';
-import { getUser } from '../lib/current-user';
+import { getActor, getUser } from '../lib/current-user';
 import { AUTH_SECURITY, problems } from '../lib/openapi';
 
 export function registerMeRoutes(app: OpenAPIHono<AppEnv>, services: Services): void {
@@ -77,6 +78,31 @@ export function registerMeRoutes(app: OpenAPIHono<AppEnv>, services: Services): 
       requestId: c.get('requestId'),
     });
     return c.json(consent, 200);
+  });
+
+  const ownDeckNoteRoute = createRoute({
+    method: 'put',
+    path: '/me/own-deck-note',
+    tags: ['auth'],
+    security: AUTH_SECURITY,
+    request: {
+      body: {
+        content: { 'application/json': { schema: ownDeckNoteActionSchema } },
+        required: true,
+      },
+    },
+    responses: {
+      204: {
+        description:
+          'The own-deck note is done for the caller (057); the same answer when it already was, the first action is kept',
+      },
+      ...problems('bad-request', 'unauthorized'),
+    },
+  });
+
+  app.openapi(ownDeckNoteRoute, async (c) => {
+    await services.users.closeOwnDeckNote(getActor(c), c.req.valid('json').action);
+    return c.body(null, 204);
   });
 
   const profileRoute = createRoute({
