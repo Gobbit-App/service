@@ -260,6 +260,13 @@
       "when": 1796319532089,
       "tag": "0036_surveys",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796407327434,
+      "tag": "0037_own_deck_note",
+      "breakpoints": true
     }
   ]
 }

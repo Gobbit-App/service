@@ -4,6 +4,7 @@ import { captureLogger, expectDecision } from '../../test/capture-logger';
 import { decisionLogger } from '../lib/decision-event';
 import { createLogHash } from '../lib/log-hash';
 import type { AuthDecisions } from './auth.events';
+import type { OwnDeckNoteDecisions } from './own-deck-note.events';
 import {
   createUsersService,
   displayNameFromEmail,
@@ -46,7 +47,9 @@ describe('createUsersService', () => {
       waitlist: waitlistRepo,
       mode,
       logHash: createLogHash('k'.repeat(32)),
-      decisions: decisionLogger<AuthDecisions>('users', { parent: capture.logger }),
+      decisions: decisionLogger<AuthDecisions & OwnDeckNoteDecisions>('users', {
+        parent: capture.logger,
+      }),
     });
 
   beforeEach(() => {
@@ -67,6 +70,23 @@ describe('createUsersService', () => {
     repo.findByEmail.mockResolvedValue(user);
     await service.findByEmail(' Jane@Example.com ');
     expect(repo.findByEmail).toHaveBeenCalledWith('jane@example.com');
+  });
+
+  describe('closeOwnDeckNote (057, D541)', () => {
+    const actor = { user, via: 'session' as const, requestId: 'req-1' };
+
+    it.each([
+      [true, 'opened', 'opened'],
+      [true, 'dismissed', 'dismissed'],
+      [false, 'opened', 'already_done'],
+      [false, 'dismissed', 'already_done'],
+    ] as const)('changed=%s action=%s records %s', async (changed, action, outcome) => {
+      repo.markOwnDeckNoteDone = vi.fn().mockResolvedValue(changed);
+      await service.closeOwnDeckNote(actor, action);
+      expect(repo.markOwnDeckNoteDone).toHaveBeenCalledWith('u1');
+      await capture.flush();
+      expectDecision(capture.lines, 'me.own_deck_note', { outcome });
+    });
   });
 
   describe('ensurePersonalDeck', () => {

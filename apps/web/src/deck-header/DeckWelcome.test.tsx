@@ -37,6 +37,7 @@ function makeDetail(
   return {
     ...makeDeck({ id: 'd1', slug: 'family', name: 'Family recipes', role: 'reader' }),
     welcome: { membershipId: 'm1', ...welcome },
+    ownDeckNote: null,
     ...overrides,
   };
 }

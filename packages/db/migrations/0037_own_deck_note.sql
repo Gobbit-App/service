@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "own_deck_note_done_at" timestamp (3) with time zone;

@@ -130,13 +130,15 @@ describe('deckDetailSchema (D479)', () => {
   };
 
   it('accepts welcome: null', () => {
-    expect(deckDetailSchema.safeParse({ ...validDeckDto, welcome: null }).success).toBe(true);
+    const r = deckDetailSchema.safeParse({ ...validDeckDto, welcome: null, ownDeckNote: null });
+    expect(r.success).toBe(true);
   });
 
   it('accepts a welcome with inviter: null', () => {
     const r = deckDetailSchema.safeParse({
       ...validDeckDto,
       welcome: { membershipId: 'm1', inviter: null },
+      ownDeckNote: null,
     });
     expect(r.success).toBe(true);
   });
@@ -145,8 +147,18 @@ describe('deckDetailSchema (D479)', () => {
     const r = deckDetailSchema.safeParse({
       ...validDeckDto,
       welcome: { membershipId: 'm1', inviter: { ...inviter, email: 'ann@example.com' } },
+      ownDeckNote: null,
     });
     expect(r.success).toBe(true);
     expect(r.data?.welcome?.inviter).toEqual(inviter);
+  });
+
+  it('accepts ownDeckNote null or a datetime, rejects a bad string (057)', () => {
+    const base = { ...validDeckDto, welcome: null };
+    expect(deckDetailSchema.safeParse({ ...base, ownDeckNote: null }).success).toBe(true);
+    const ok = { welcomeClosedAt: '2026-12-04T10:00:00.000Z' };
+    expect(deckDetailSchema.safeParse({ ...base, ownDeckNote: ok }).success).toBe(true);
+    const bad = { welcomeClosedAt: 'yesterday' };
+    expect(deckDetailSchema.safeParse({ ...base, ownDeckNote: bad }).success).toBe(false);
   });
 });
