@@ -221,7 +221,10 @@ export function createUsagePollService(deps: UsagePollDeps) {
       async load() {
         const rows = await usageRepo.modelSpendToday(startOfUtcDay(now()));
         return () => {
-          for (const { feature, usd } of rows) m.modelSpend.set({ feature }, usd);
+          // every feature each run, so a feature idle since UTC midnight drops to 0
+          for (const feature of ['embeddings', 'ask', 'extraction'] as const) {
+            m.modelSpend.set({ feature }, rows.find((r) => r.feature === feature)?.usd ?? 0);
+          }
           m.used.set(
             { resource: 'model_spend_usd_day' },
             rows.reduce((a, r) => a + r.usd, 0),

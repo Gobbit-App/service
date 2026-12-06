@@ -115,6 +115,8 @@ describe('usage poll service', () => {
     expect(await used('model_spend_usd_day')).toBe(1.75);
     expect(await limit('model_spend_usd_day')).toBe(5);
     expect(await value(registry, 'gobbit_model_spend_usd_day', { feature: 'ask' })).toBe(1.5);
+    // no extraction rows today: the gauge is 0, not absent or stale
+    expect(await value(registry, 'gobbit_model_spend_usd_day', { feature: 'extraction' })).toBe(0);
     expect(await value(registry, 'gobbit_growth_total', { kind: 'cards' })).toBe(70);
     expect(
       await value(registry, 'gobbit_usage_success_timestamp_seconds', { resource: 'mail_day' }),
