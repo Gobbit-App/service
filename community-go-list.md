@@ -84,7 +84,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | E | E1 | check | Phase 8 demos 1–6 against production | no |
 | E | E6 | check | Abuse controls on public routes | no |
 | D | D6 | check | Check the public pages on a phone | no |
-| E | E7b | spec | Self-serve export and delete | no |
+| E | E7b | spec | Self-serve export and delete (060) | no |
 | E | E2b | spec | Hebrew chrome, part 2: the rest of the reader | no |
 | J | J1 | spec | Custom domain: spec and plan | no |
 | J | J2 | decision | Choose and register the community domain | no |
@@ -174,6 +174,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-04 | — | addition | `056-survey-cards` (survey card type: backend, web, visitors, ingestion) merged in four PRs. It is not a go-list item: nothing here depends on it. | #206, #208, #213, [`056`](specs/056-survey-cards/spec.md) |
 | 2026-12-05 | H8 | progress | 057 merged (#216; `e2e` job green, `@full` own-deck-note journey not run in CI: PR not labelled `e2e:full`). Not ticked: the `@full` journey, the owner's check of the "Your cards" label (T019) and the live offline run of quickstart step 6 are outstanding. Tick H8 once they pass. | #216, [`057` implementation notes](specs/057-full-user-onboarding/implementation-notes.md) |
 | 2026-12-04 | H8 | progress | 057 implemented on branch `feat/057-full-user-onboarding` (tick on merge). Deviations: the region label "Your cards" was written during implementation, the contract had none (owner to confirm); the strip uses the existing banner tokens; e2e does not enter Browse, so the Browse placement is covered by screenshots and a unit test only. | [`057` implementation notes](specs/057-full-user-onboarding/implementation-notes.md) |
+| 2026-12-06 | E7b | start | Specified as `060-export-and-delete`: export from Settings as one machine-readable file of the person's own records (no other member's data, no credentials); delete closes the account at once, removes the personal deck, keeps cards in shared decks under the "Member" placeholder (PLAN's "deleted user"), erases identifying data rather than only marking the user, and every kind of personal record is classified (export, erase, keep unlinked) with a test that fails on an unclassified one. Open for `/speckit-clarify`: owned shared or communal decks with other members (FR-007, no transfer exists) and whether erasure waits for an undo window (FR-010). | [`specs/060-export-and-delete`](specs/060-export-and-delete/spec.md) |
 
 ## Goal and definition of done
 
@@ -291,7 +292,7 @@ Left out on purpose: table, calc, reminder and event cards on import (events hav
 - [ ] **E5. Backups that restore** (Phase 11.1; delivered by I5). Hundreds of hand-reviewed cards.
 - [ ] **E6. Abuse controls on public routes** (Phase 11.3). Run the demo against the `anon-rate-limiter` and the Cloudflare rule; a failure becomes a small fix.
 - [ ] **E7a. Privacy notice and requests by contact** (Phase 11.4; no spec). A privacy notice linked from the landing page, sign-in, the app menu and public pages, naming a contact for export, correction and deletion; requests handled by hand within the legal deadline, with a runbook in `infra/README.md`. Enough for alpha and the cohort.
-- [ ] **E7b. Self-serve export and delete** (Phase 11.4 demo; spec). Before the deck goes public.
+- [ ] **E7b. Self-serve export and delete** → [`060-export-and-delete`](specs/060-export-and-delete/spec.md) (Phase 11.4 demo; spec). Before the deck goes public.
 - [ ] **E8. Monitoring thresholds on decision events** (Phase 11.2; delivered by Track K).
 - [ ] **E9. Take-down path** (process). A named contact and a same-day way to unpublish a card; archive already unpublishes, and with L1 a Cloudflare purge clears the cached page.
 
