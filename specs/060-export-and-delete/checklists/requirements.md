@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -32,5 +32,5 @@
 ## Notes
 
 - FR-007 settled 2026-12-06 (Clarifications): hand-over added (FR-016–FR-019), co-owner by default, platform admins otherwise.
-- One marker stays open for `/speckit-clarify`, with a provisional answer in the spec: FR-010 (erase at once or after an undo window).
+- FR-010 settled 2026-12-06: undo window before erasure (FR-020–FR-022), 7 days by default. No markers remain.
 - The Background names existing records and stores so the plan can classify them (FR-014); requirements stay at the level of what a person gets.

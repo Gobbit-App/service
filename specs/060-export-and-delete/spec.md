@@ -27,6 +27,7 @@ Requests by contact (E7a) cover alpha and the cohort by hand. Before the deck is
 
 ### Session 2026-12-06
 
+- Q: Is erasure immediate on confirm, or after an undo window (FR-010)? → A: After an undo window (FR-020–FR-022). Sign-in stops at once; the data is erased when the window ends.
 - Q: What happens to a shared or communal deck the account owns that has other members (FR-007)? → A: Add handing a deck over as its own action, treated as dangerous. On deletion, a co-owner takes the deck by default. With no co-owner, the deck goes to the platform admins, who decide which member gets it.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -51,7 +52,7 @@ Noa opens Settings, finds "Your data", and taps "Download my data". A file downl
 
 ### User Story 2 - Delete my account (Priority: P1)
 
-Noa decides to leave. In Settings, "Delete my account" explains what will happen: her personal deck and everything only she sees goes; cards she wrote in shared decks stay for the deck, credited to "Member"; she is signed out everywhere. It suggests downloading her data first. She confirms on purpose. She is signed out on every device, her sign-in link no longer works, and a short mail to her address confirms the account is closed.
+Noa decides to leave. In Settings, "Delete my account" explains what will happen: her personal deck and everything only she sees goes; cards she wrote in shared decks stay for the deck, credited to "Member"; she is signed out everywhere. It suggests downloading her data first. She confirms on purpose. She is signed out on every device, her sign-in link no longer works, and a short mail to her address confirms the account is closed, with a link to undo it within 7 days. After that, everything that identifies her is erased.
 
 **Why this priority**: the right to erasure, and the Phase 11.4 demo. Without it, every request still needs a person on our side.
 
@@ -62,9 +63,10 @@ Noa decides to leave. In Settings, "Delete my account" explains what will happen
 1. **Given** a signed-in person, **When** they ask to delete their account, **Then** they see what will be removed and what stays, a link to download their data first, and a confirm step that cannot be triggered by a single accidental tap.
 2. **Given** a confirmed deletion, **When** it completes, **Then** every session of the person ends, their send-in tokens and push subscriptions stop working, and asking for a sign-in link with their address does not reach the closed account.
 3. **Given** cards the person created in shared or communal decks, **When** the account is deleted, **Then** those cards stay as they are and show the same placeholder creator as for a removed member.
-4. **Given** the person's personal deck, **When** the account is deleted, **Then** the deck, its cards and their images are removed.
-5. **Given** a deleted account, **When** erasure has run (FR-010), **Then** no record left anywhere in the app holds the person's address, names, username, location or avatar.
-6. **Given** a deleted account, **When** another member opens a shared deck the person belonged to, **Then** the person is no longer in its member list, and the deck works as it did.
+4. **Given** the person's personal deck, **When** erasure has run, **Then** the deck, its cards and their images are removed.
+5. **Given** a closed account within its undo window, **When** the person opens the undo link from the closing mail, **Then** the account reopens as it was, they are signed in, and nothing was erased.
+6. **Given** a closed account whose undo window has ended, **When** erasure has run (FR-010), **Then** no record left anywhere in the app holds the person's address, names, username, location or avatar.
+7. **Given** a deleted account, **When** another member opens a shared deck the person belonged to, **Then** the person is no longer in its member list, and the deck works as it did.
 
 ---
 
@@ -108,7 +110,7 @@ Dan has run the community deck for a year and is stepping back. In the deck's se
 - **Pending proposals** the person made in other decks are discarded with the account; published cards stay (Story 2).
 - **Invites the person sent** that are still pending, and invite links they created, stop working (an invite already works only while its inviter can invite, D531).
 - **Invites addressed to the person's address** that are still pending are cancelled, so the address stops sitting in those decks.
-- **Re-registering**: after deletion the same address may register again as a new, empty account through the normal registration gate (waitlist mode puts it on the waitlist). Nothing of the old account comes back.
+- **Re-registering**: after erasure the same address may register again as a new, empty account through the normal registration gate (waitlist mode puts it on the waitlist). Nothing of the old account comes back.
 - **Username**: the released username is held as when a person changes it (`USERNAME_HOLD_DAYS`), so nobody can take it at once and pass for the person.
 - **The person is the inviter on others' memberships or the reviewer of shares**: those records keep working with no inviter or reviewer shown.
 - **Reminders and events** the person created in shared decks stay as cards (Story 2); notices meant for the person stop.
@@ -138,11 +140,14 @@ Dan has run the community deck for a year and is stepping back. In the deck's se
 - **FR-005**: A signed-in person MUST be able to delete their own account from Settings, after a screen that says what is removed and what stays, links to the export, and asks for a deliberate confirmation.
 - **FR-006**: When deletion is confirmed, the account MUST close at once: every session ends, send-in tokens and push subscriptions stop, sign-in by link (and by any 058 identity) no longer reaches it, and the person leaves every deck's member list.
 - **FR-007**: A shared or communal deck owned by the account that has other members MUST NOT be deleted by the account deletion. If it has a co-owner, it MUST be handed over (FR-016) on confirm to the co-owner the person chose on the delete screen, by default the longest-standing one. If it has no co-owner, it MUST wait for an owner (FR-018). The delete screen MUST list each such deck and what will happen to it.
-- **FR-008**: The personal deck, and shared decks with no other member, MUST be removed with the account, with their cards and images.
+- **FR-008**: The personal deck, and shared decks with no other member, MUST be removed with their cards and images at erasure.
 - **FR-009**: Cards the person created in decks that stay MUST remain, unchanged, and show the existing placeholder creator. The person's pending proposals MUST be discarded.
-- **FR-010**: The person's identifying data MUST be erased, not only marked: address, names, username, location and avatar (including the uploaded photo), on the user and on every record that carries them (pending invites to the address, sign-in links, the waitlist entry). Records that outlive the person (cards, activity log, survey answers, shares, search and model-call logs) MUST keep no link that leads back to them. [NEEDS CLARIFICATION: is erasure immediate on confirm, or after a short grace window in which the person can undo it? Provisional answer: sign-in and sessions end at once; erasure runs after a short window (e.g. 7 days) in which the person can ask to undo it by mail, since a stolen session could otherwise destroy an account for good.]
+- **FR-010**: The person's identifying data MUST be erased, not only marked: address, names, username, location and avatar (including the uploaded photo), on the user and on every record that carries them (pending invites to the address, sign-in links, the waitlist entry). Records that outlive the person (cards, activity log, survey answers, shares, search and model-call logs) MUST keep no link that leads back to them. Erasure MUST run when the undo window (FR-020) ends, not before.
 - **FR-011**: The member id held by self-hosted analytics MUST stop leading to a person once the account is erased.
-- **FR-012**: The person MUST receive a mail at their address confirming the account is closed (and, with a grace window, how to undo it and until when). No other mail goes to that address afterwards.
+- **FR-012**: The person MUST receive a mail at their address confirming the account is closed, with an undo link and the date the window ends. No other mail goes to that address afterwards.
+- **FR-020**: Between closing and erasure there MUST be an undo window, operator-tunable, 7 days by default. During it the account stays closed (FR-006), the personal deck and every record stay as they were, and nothing is erased.
+- **FR-021**: Opening the undo link before the window ends MUST reopen the account as it was at closing and sign the person in. Sessions, send-in tokens and push subscriptions do not come back; decks already handed over or waiting stay so. After the window the link MUST say the account no longer exists and do nothing.
+- **FR-022**: During the window the address MUST NOT register a new account, and a sign-in request for it MUST be answered as any other request, sending nothing new.
 - **FR-013**: A platform admin MUST NOT be able to delete their own account while on the admin list.
 
 **Hand-over**
