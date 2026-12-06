@@ -10,7 +10,7 @@ Labels come only from fixed sets. Anything outside a set is `other` and raises `
 |--------|------|--------|-------|
 | `gobbit_decisions_total` | counter | `event`, `outcome` | one per decision event; no `reason` (D563) |
 | `gobbit_label_overflow_total` | counter | `metric` | any rise means a label set was exceeded |
-| `gobbit_build_info` | gauge = 1 | `commit`, `process` | `GIT_SHA`; `process` is `api` or `worker` |
+| `gobbit_build_info` | gauge = 1 | `commit`, `process` | `GIT_SHA` (`unknown` when unset); `process` is `api` or `worker` |
 
 ## api
 
@@ -18,7 +18,7 @@ Labels come only from fixed sets. Anything outside a set is `other` and raises `
 |--------|------|--------|-------|
 | `gobbit_http_requests_total` | counter | `route`, `status_class` | `route` is the pattern, or `unmatched` (D562); class is `2xx`, `3xx`, `4xx`, `5xx` |
 | `gobbit_http_request_duration_seconds` | histogram | `route` | buckets 0.025, 0.1, 0.25, 0.5, 1, 2.5 |
-| `gobbit_anon_rate_limited_total` | counter | `limiter` | one per refusal by the anonymous limiter; `limiter` is the named limiter (public, search, invite, landing, waitlist) |
+| (anonymous rate-limit refusals) | none new | none | counted by `gobbit_decisions_total{event="rate_limit.refused"}`; the task checks every anonymous limiter records that event |
 | `gobbit_public_page_cache_total` | counter | `result` | `hit`, `miss` |
 | `gobbit_query_budget_used` / `gobbit_query_budget_limit` | gauge | `scope` | `global` only (per-IP would be an IP label); read at scrape from `query-budget` |
 | `gobbit_query_budget_refused_total` | counter | `scope` | `ip`, `global` |
@@ -37,11 +37,12 @@ Labels come only from fixed sets. Anything outside a set is `other` and raises `
 | `gobbit_usage_success_timestamp_seconds` | gauge | `resource` | last good reading; alert on age |
 | `gobbit_usage_poll_last_run_timestamp_seconds` / `..._last_success_timestamp_seconds` | gauge | none | FR-013 |
 | `gobbit_usage_poll_calls_total` | counter | `resource`, `outcome` | `ok`, `failed`, `timeout`, `not_configured` |
-| `gobbit_growth_total` | gauge | `kind` | `users`, `decks`, `cards`, `waitlist` (and `public_views` only if a counter exists, D567) |
+| `gobbit_growth_total` | gauge | `kind` | `users`, `decks`, `cards`, `waitlist` |
+| `gobbit_mail_sent` | gauge | `kind`, `window` | sent mails by kind; `window` is `day` or `month` (UTC); the same totals feed `mail_day` and `mail_month` below |
 
 ### `resource` values
 
-`mail_day`, `mail_month` (database), `cloudinary_credits`, `cloudinary_storage_bytes`, `cloudinary_bandwidth_bytes`, `cloudinary_transformations`, `model_spend_usd_day` (used; limit = `MODEL_DAILY_BUDGET_USD`), `openrouter_balance_usd`.
+`mail_day`, `mail_month` (database; totals over all kinds, limits from env), `cloudinary_credits`, `cloudinary_storage_bytes`, `cloudinary_bandwidth_bytes`, `cloudinary_transformations`, `model_spend_usd_day` (used; limit = `MODEL_DAILY_BUDGET_USD`), `openrouter_balance_usd`.
 
 Queues are the `QUEUES` constants; mail kinds are the `mail_sends.kind` set; model-spend features (`embeddings`, `ask`, `extraction`) are an extra label `feature` on `model_spend_usd_day` only.
 

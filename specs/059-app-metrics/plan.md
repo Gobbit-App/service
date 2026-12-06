@@ -30,7 +30,7 @@ main @ `28b376a` (057 merged), latest migration `0037_own_deck_note`. Builds on 
 
 **Project Type**: pnpm monorepo — API + worker
 
-**Performance Goals**: median request ≤ 5 % slower, a scrape under 1 s (SC-002); api under 2,000 and worker under 600 series in normal use (SC-003, research R8)
+**Performance Goals**: median request ≤ 5 % slower (measured once in the close-out run, T040), a scrape under 1 s (SC-002); api under 2,000 and worker under 600 series in normal use (SC-003, research R8)
 
 **Constraints**: no deck, user, address or IP label; metrics never fail a request; vendor calls only through `safe-fetch`; AI keys and vendor keys optional
 
@@ -60,12 +60,12 @@ Reserved range D561–D569 (058 holds D544–D555); ADR-092 if the maintainer ag
 | ID | Decision | ADR? |
 |----|----------|------|
 | D561 | One registry per process (`prom-client`, default process metrics off). A separate `node:http` listener on `METRICS_PORT` answers only `GET /metrics`; with the variable unset nothing listens. Deployed Compose sets it and uses `expose`, never `ports`; Caddy has no route to it | yes → ADR-092 |
-| D562 | The api middleware records `route pattern` (Hono `routePath`; any unmatched request is the single label `unmatched`), status class and latency after `next()`. It sits after `requestId` and cannot throw into the request (errors are swallowed and counted) | no |
+| D562 | The api middleware records `route pattern` (Hono `routePath`; any unmatched request is the single label `unmatched`), status class and latency after `next()`. It is mounted first, before `cors`, `csrf` and `bodyLimits`, so their 403 and 413 refusals count too, and it cannot throw into the request (errors are swallowed and counted) | no |
 | D563 | `decisionLogger.record` increments `gobbit_decisions_total{event,outcome}`. `reason` is not a label. The set of event names is bounded by a cap (200); beyond it, `event="other"` | no |
 | D564 | Queue depth, oldest waiting age and per-queue gauges are computed at scrape time from pg-boss's own tables with one grouped query (`usage.repo.ts`); failures and duration come from a `withJobMetrics(queue, handler)` wrapper around each `boss.work` handler. Reminder lateness is observed in `notify.service` where it sends (now minus due time) | no |
-| D565 | Mail is recorded in `mail_sends(kind, outcome, created_at)` by a recording mailer wrapped around the real one in `create-mailer`. `MailMessage` gains a required `kind` so typecheck finds all five call sites. Outcomes `sent`, `failed`, `quota`; a Resend 429 or quota error is `quota`. Rows older than 62 days are deleted by the poll after it counts | yes → ADR-092 |
+| D565 | Mail is recorded in `mail_sends(kind, outcome, created_at)` by a recording mailer wrapped around the real one in `create-mailer`. `MailMessage` gains a required `kind` so typecheck finds all five call sites. Outcomes `sent`, `failed`, `quota`: `ResendMailer` throws a typed error carrying Resend's `statusCode` and `name`, and a 429 or a `*_quota_exceeded` name is `quota`. The recording mailer wraps every real mailer (Resend and SMTP; not the console or memory ones). Rows older than 62 days are deleted by the poll after it counts | yes → ADR-092 |
 | D566 | `usage-poll` is a new queue (`QUEUES.usagePoll`), hourly cron, singleton, one handler running ordered sources one at a time, each with a 10 s timeout and no retry inside the run. Each source writes `gobbit_usage_used{resource}`, `gobbit_usage_limit{resource}` and `gobbit_usage_success_timestamp{resource}`; a failed source keeps its old values and its timestamp ages | no |
-| D567 | Sources: mail day and month (database); Cloudinary Admin API `usage` using the existing `CLOUDINARY_URL` credentials; OpenRouter `GET /api/v1/credits` with `OPENROUTER_MANAGEMENT_KEY`; model spend per day by feature from `llm_calls` (`embed_*` → embeddings, `ask` → ask, `extract*` → extraction) against `MODEL_DAILY_BUDGET_USD`; growth counts (users, decks, cards, waitlist). Public page views are included only if a counter already exists in the database (checked at T-time; else dropped and logged in implementation-notes) | no |
+| D567 | Sources: mail day and month (database); Cloudinary Admin API `usage` using the existing `CLOUDINARY_URL` credentials; OpenRouter `GET /api/v1/credits` with `OPENROUTER_MANAGEMENT_KEY`; model spend per day by feature from `llm_calls` (`embed_*` → embeddings, `ask` → ask, `extract*` → extraction) against `MODEL_DAILY_BUDGET_USD`; growth counts (users, decks, cards, waitlist). Public page views are out: no counter exists (checked: no views table or column in `packages/db/src/schema`) | no |
 | D568 | The anonymous query budget lives in the **api** process memory (`query-budget.ts`), so its used/refused gauges are read there at scrape time, not by the worker poll | no |
 | D569 | Public-host check: `post-deploy-check` asks `/metrics` and `/api/metrics` through the public host and fails if either answers `# HELP`; a unit test fails if `docker-compose.yml` has `ports:` under `api` or `worker` | no |
 
@@ -114,7 +114,7 @@ docs/design/metrics.md, docs/architecture.md (one line + ADR row), docs/adr.md, 
 | FR-003 / D564 queue gauges, lateness | `usage.repo.ts`, `job-metrics.ts`, `notify.service.ts` | `metrics.int.test.ts` (int); `job-metrics.test.ts` (unit) |
 | FR-004 / D563 every decision counted | `decision-event.ts` | `decision-event.test.ts` (unit): counted, `reason` not a label, cap falls to `other` |
 | FR-005 fixed label sets | `catalogue.ts` | `catalogue.test.ts` (unit) |
-| FR-006 / D565 mail counted, restart-safe | `recording-mailer.ts`, `mail_sends` CHECKs | `mail-sends.int.test.ts` (int): day/month counts, `quota` outcome, no address column |
+| FR-006 / D565 mail counted, restart-safe | `recording-mailer.ts`, `resend-mailer.ts` typed error, `mail_sends` CHECKs | `recording-mailer.test.ts` and `resend-mailer.test.ts` (unit): `quota` from status and name; `mail-sends.int.test.ts` (int): day/month counts by kind, no address column |
 | FR-007–FR-009 / D566–D567 poll | `usage-poll.service.ts` | `usage-poll.service.test.ts` (unit, fake fetch): all ok; one fails keeps old value; unconfigured skipped |
 | FR-010 bounded, safe-fetch | service | same unit file: timeout outcome; test asserts only `safe-fetch` is used |
 | FR-012 off with no config | `metrics/server.ts`, env | `server.test.ts` (unit): unset port opens nothing |
@@ -155,7 +155,6 @@ The spec's Accountability table said "existing mail event, new outcome quota"; n
 ## Settle before starting
 
 - [ ] Maintainer agrees ADR-092 and the D561–D569 range; add the reservation to `specs/README.md`
-- [ ] Confirm a "public page views" counter exists (else drop it, D567)
 - [ ] OpenRouter management key created in the OpenRouter dashboard and set in Dokploy (optional; the poll skips the call without it)
 
 ## Complexity Tracking

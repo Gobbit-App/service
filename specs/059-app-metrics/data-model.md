@@ -13,7 +13,8 @@ One new table. Everything else is in-memory metrics (see [contracts/metrics.md](
 
 - Index `mail_sends_created_idx` on `created_at desc` (day and month counts, and the 62-day prune).
 - **No recipient, no address hash, no subject, no user id** (constitution IV): the table answers only "how many, of what kind, how did it end".
-- Counts read: `count(*) where outcome = 'sent' and created_at >= <start of UTC day | month>`, grouped by `kind`. Resend's day and month limits are UTC-based, so the poll uses UTC boundaries.
+- Counts read: `count(*) where outcome = 'sent' and created_at >= <start of UTC day | month>`, grouped by `kind`. The poll uses UTC boundaries.
+- UTC is assumed to match Resend's day and month windows; confirm in the Resend docs during implementation and record the answer in implementation-notes.md. A retried reminder send reuses its idempotency key, so the provider drops the duplicate but we may count it twice; accepted, since an over-count only warns early.
 - Failed and quota sends are rows too, so a refused-for-quota spike is visible in the same table; only `sent` counts against the cap gauges.
 - Retention: the poll deletes rows older than 62 days after it has counted (D565).
 

@@ -53,7 +53,7 @@ Every decision event of constitution VIII (waitlist refusals, ingest drops, budg
 
 ### User Story 3 - Limits and growth show as gauges (Priority: P2)
 
-Once an hour the worker reads how much of each limited resource is used and the database counts, and holds them as gauges: mails sent today and this month (by kind), image storage credits, bandwidth and transformations, model spend per day by feature and the model account balance, the anonymous query budget used, and users, decks, cards, public page views and waitlist size. Each limit is a setting, so a plan upgrade changes one value and a "percent used" reading follows.
+Once an hour the worker reads how much of each limited resource is used and the database counts, and holds them as gauges: mails sent today and this month (by kind), image storage credits, bandwidth and transformations, model spend per day by feature and the model account balance, and users, decks, cards and waitlist size. The anonymous query budget lives in the api's memory, so the api (not the poll) exposes it when it is read. Each limit is a setting, so a plan upgrade changes one value and a "percent used" reading follows.
 
 **Why this priority**: the Headroom and Growth rows of the dashboard, and the worst-case alert (the mail cap stops sign-in), depend on it.
 
@@ -70,7 +70,7 @@ Once an hour the worker reads how much of each limited resource is used and the 
 
 ### Edge Cases
 
-- A scrape arrives while the poll is mid-run: it reads the last finished values, never a half-filled set.
+- A scrape arrives while the poll is mid-run: each gauge always holds one whole reading (this hour's or the last good one), and its own age gauge says which; a scrape may mix this hour's and last hour's readings across resources.
 - A request matches no route (an unknown path): it counts under one fixed "unmatched" label, so a scanner cannot create endless series.
 - A decision event name or queue name outside the catalogue counts under "other", never as a new label value (series stay under the free limit).
 - The metrics port is published to the host by mistake: the deployed Compose file does not publish it, and a check fails if it does.
@@ -82,13 +82,13 @@ Once an hour the worker reads how much of each limited resource is used and the 
 ### Functional Requirements
 
 - **FR-001**: `api` and `worker` MUST each serve their metrics on a separate internal-only port, never routed by Caddy or published by the deployed Compose file; the public host MUST NOT answer a metric.
-- **FR-002**: The api MUST count requests, 5xx and latency per route pattern (never per path), plus anonymous rate-limit refusals and public page cache hits and misses.
+- **FR-002**: The api MUST count requests, 5xx and latency per route pattern (never per path), plus anonymous rate-limit refusals (through the decision-event counter of FR-004), public page cache hits and misses, and the anonymous query budget used and refused (read from the api's memory when the metrics are read).
 - **FR-003**: The worker MUST expose, per queue, depth, oldest waiting job age, failures and run duration, and reminder lateness (send time minus due time).
 - **FR-004**: Every decision event MUST also raise a counter by event and outcome, hung off the shared decision logger so new events are counted without further work.
 - **FR-005**: Label values MUST come from fixed sets (route patterns, queue names, catalogue event names, mail kinds, feature names); anything else MUST fall into one "other" value. No deck, user, address or IP is ever a label (constitution IV).
-- **FR-006**: Mail sends MUST be counted by kind and outcome, with the day and month totals read from the database so a restart loses nothing; a send refused for quota MUST be its own outcome.
-- **FR-007**: An hourly `usage-poll` job MUST read, for each limited resource, how much is used and, where the vendor reports it, the limit, and hold both as gauges. Sources: our own mail record (Resend's usage API only once it leaves beta), Cloudinary (credits, storage, bandwidth, transformations), OpenRouter (balance), our own model-spend estimate per day by feature, and the anonymous query budget.
-- **FR-008**: The same job MUST read database counts into gauges: users, decks, cards, public page views and waitlist size.
+- **FR-006**: Mail sends MUST be counted by kind and outcome, with the day and month totals by kind read from the database so a restart loses nothing; a send refused for quota MUST be its own outcome, recognised from the provider's own status and error name.
+- **FR-007**: An hourly `usage-poll` job MUST read, for each limited resource, how much is used and, where the vendor reports it, the limit, and hold both as gauges. Sources: our own mail record (Resend's usage API only once it leaves beta), Cloudinary (credits, storage, bandwidth, transformations), OpenRouter (balance) and our own model-spend estimate per day by feature.
+- **FR-008**: The same job MUST read database counts into gauges: users, decks, cards and waitlist size. Public page views are left out: no counter of them exists in the database, and Umami is not read (Assumptions).
 - **FR-009**: Each vendor call MUST be its own decision event (outcome ok, failed, timeout, not_configured; reason on failure). A failed call MUST keep that gauge's last good value and expose its age, and MUST NOT stop the other calls.
 - **FR-010**: Vendor calls MUST be bounded (timeout, no retries within a run) and made only through the existing safe outbound fetch; secrets are never logged or used as labels.
 - **FR-011**: Limits MUST be settings with defaults equal to the free-plan limits, so "percent used" changes with one value. New settings are proposed under Assumptions and need the maintainer's approval before they are added (constitution VII).
@@ -105,8 +105,8 @@ Once an hour the worker reads how much of each limited resource is used and the 
 
 | Decision | Event | Outcomes | Watched by |
 |---|---|---|---|
-| A vendor usage call | `usage-poll.vendor` | ok, failed, timeout, not_configured | its own counter; failing two runs in a row warns (K3) |
-| The poll run itself | `usage-poll.run` | ok, partial, failed | last-success age gauge |
+| A vendor usage call | `usage_poll.vendor` | ok, failed, timeout, not_configured | its own counter; failing two runs in a row warns (K3) |
+| The poll run itself | `usage_poll.run` | ok, partial, failed | last-success age gauge |
 | A mail send | `mail.send` (new; no mail event exists today) | sent, failed, quota | the mail row of the Track K table (page at 90 %, and on any `quota`) |
 
 ## Success Criteria *(mandatory)*
@@ -127,5 +127,5 @@ Once an hour the worker reads how much of each limited resource is used and the 
 - A metrics library (`prom-client`) is the one new dependency; the plan checks it against constitution IX.
 - **Env vars, approved by the maintainer on 2026-12-05 (constitution VII; the plan adds them)**, each optional with a free-plan default: `METRICS_PORT` (off unless set; set in the deployed Compose file), `RESEND_DAILY_LIMIT` (100), `RESEND_MONTHLY_LIMIT` (3000), `CLOUDINARY_CREDITS_LIMIT` (25), `MODEL_DAILY_BUDGET_USD`, `OPENROUTER_MANAGEMENT_KEY` (balance; the call is skipped when absent). Existing Cloudinary and OpenRouter keys are reused where they already allow the call. Each addition gets a `CHANGELOG.md` entry.
 - Mail counts come from our own database record; the spec does not depend on Resend's usage API. No such record exists today, so this feature adds a small one (kind, outcome, time; no address). The first day after deploy under-reports once.
-- Public page views for the Growth row come from counts already in the database, never from Umami.
+- Public page views are not part of this feature: no counter exists in the database and Umami is not read. The Growth row shows users, decks, cards and waitlist; page views come with a later change that records them.
 - The metrics port is not authenticated: network isolation is the control, as the Track K design states.
