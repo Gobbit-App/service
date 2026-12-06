@@ -251,7 +251,7 @@ Rules:
   - Nov 6: process liveness is in place (D342, ADR-074). The API and the worker ping Healthchecks.io dead man's switches, and silence or a `/fail` alerts by push and email. The stop-the-container test still has to be run in production. Still open: the decision-event thresholds.
 - [ ] **7. Accountability retrofit** — code that predates constitution VIII emits decision events (ADR-060): rate-limit refusals (`rate_limit_counters`, `anon-rate-limiter`), magic-link request and callback outcomes, CSRF rejections, ingest outcomes, link-preview and link-check fallbacks, public-deck 404s. Demo: one `jq` query over a day's logs counts every refusal by `event` and `reason`. New code complies from Phase 9 on.
 - [ ] **3. Abuse controls** — a 200-request-per-minute burst against the public page from one IP gets 429s without affecting a signed-in user.
-- [ ] **4. Privacy basics (GDPR)** — export a test user, delete it, confirm the cards remain with author "deleted user" and sign-in no longer works.
+- [ ] **4. Privacy basics (GDPR)** — export a test user, delete it, confirm the cards remain with author "deleted user" and sign-in no longer works. Spec: [`specs/060-export-and-delete`](specs/060-export-and-delete/spec.md).
 - [ ] **5. Secrets and supply chain** — CI fails on a deliberately introduced vulnerable dependency version.
 - [ ] **6. Migration escape hatch** — the app runs on a scratch cloud VM from last night's backup with the same domain pointed at it.
 
