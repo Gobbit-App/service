@@ -194,7 +194,12 @@ export function createNotifyService(deps: {
       if (!out.email) return { status: 'failed', code: 'no_email' };
       try {
         // D295: Resend drops a second send with the same key if a retry overlaps a slow success.
-        await mailer.send({ ...out.email, to: out.to, idempotencyKey: `reminder-${d.id}` });
+        await mailer.send({
+          kind: 'reminder',
+          ...out.email,
+          to: out.to,
+          idempotencyKey: `reminder-${d.id}`,
+        });
         return { status: 'sent' };
       } catch {
         return { status: 'retry', code: 'mail_error' };

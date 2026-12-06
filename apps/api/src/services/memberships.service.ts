@@ -110,6 +110,7 @@ export function createMembershipsService(deps: {
 
     const link = `${env.API_URL}/auth/callback?token=${encodeURIComponent(token)}`;
     await mailer.send({
+      kind: 'invite',
       to: to.email,
       ...inviteEmail({
         link,

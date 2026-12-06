@@ -55,6 +55,7 @@ describe('SmtpMailer', () => {
         subject: 'Sign in',
         text: `Sign in: ${link}`,
         html: `<a href="${link}">Sign in</a>`,
+        kind: 'sign_in',
       });
       expect(fake.commands.some((c) => /^RCPT TO:\s*<alice@example\.com>/i.test(c))).toBe(true);
       expect(fake.data()).toContain('token=abc123');
