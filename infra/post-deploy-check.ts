@@ -98,6 +98,16 @@ export async function run(args: string[], deps: Deps): Promise<number> {
         if (body.migration == null) throw new Error('migration is null');
       },
     ],
+    [
+      'metrics-not-public',
+      async () => {
+        for (const path of ['/metrics', '/api/metrics']) {
+          const res = await get(path);
+          if (/^# HELP/m.test(await res.text()))
+            throw new Error(`${path} answers metrics on the public host`);
+        }
+      },
+    ],
   ];
 
   for (const [name, check] of checks) {

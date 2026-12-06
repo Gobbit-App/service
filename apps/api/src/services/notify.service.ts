@@ -1,5 +1,6 @@
 import { reminderDismissers, type DismisserMember } from '@gobbit/shared/reminders';
 import type { CategoryVisibility } from '@gobbit/shared';
+import { Histogram } from 'prom-client';
 import type { DecisionFields, DecisionLogger } from '../lib/decision-event';
 import type { Mailer } from '../mail/mailer';
 import type { PushSender } from '../push/push-sender';
@@ -11,6 +12,7 @@ import type {
   PlanningRepo,
 } from '../repositories/notifications.repo';
 import type { PushSubscriptionsRepo } from '../repositories/push-subscriptions.repo';
+import { getMetrics } from '../metrics/registry';
 import { planDueEvents } from './notify.event-plan';
 import type { NotifyDecisions } from './notify.events';
 import { retryDelayMs } from './notify.message';
@@ -172,6 +174,21 @@ export function createNotifyService(deps: {
     else decisions.record('reminder.notify', fields);
   }
 
+  function observeLateness(d: ClaimedDelivery): void {
+    const registry = getMetrics()?.registry;
+    if (!registry || d.kind !== 'reminder') return;
+    const name = 'gobbit_reminder_lateness_seconds';
+    const hist =
+      (registry.getSingleMetric(name) as Histogram | undefined) ??
+      new Histogram({
+        name,
+        help: 'Reminder send time minus due time',
+        buckets: [10, 60, 180, 600, 900],
+        registers: [registry],
+      });
+    hist.observe((now().getTime() - d.deadline.getTime()) / 1000);
+  }
+
   async function send(d: ClaimedDelivery, out: Outgoing): Promise<DeliveryEnd> {
     if (d.channel === 'email') {
       if (!out.email) return { status: 'failed', code: 'no_email' };
@@ -221,6 +238,7 @@ export function createNotifyService(deps: {
     if (end.status === 'sent') {
       await notifications.finish(d.id, { status: 'sent', error: null });
       record({ outcome: 'sent', attempts: d.attempts });
+      observeLateness(d);
     } else if (end.status === 'retry' && d.attempts < limits.maxAttempts) {
       const retryAt = new Date(now().getTime() + retryDelayMs(d.attempts, limits.retryBaseSeconds));
       await notifications.finish(d.id, { status: 'pending', error: end.code, retryAt });

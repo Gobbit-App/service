@@ -8,6 +8,8 @@ import type { Env } from './env';
 import type { Mailer } from './mail/mailer';
 
 import { buildServices } from './services';
+import { getMetrics } from './metrics/registry';
+import { metricsMiddleware } from './metrics/http-middleware';
 import { requestId } from './middleware/request-id';
 import { requestLog } from './middleware/request-log';
 import { bodyLimits } from './middleware/body-limit';
@@ -102,6 +104,8 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   });
 
   // D32: cors → csrf → bodyLimits (D101) → requestId → sessionAuth → routes (requestLog wraps them all, off in tests)
+  const metrics = getMetrics();
+  if (metrics) app.use('*', metricsMiddleware(metrics.registry));
   if (env.NODE_ENV !== 'test') {
     app.use('*', requestLog());
   }
