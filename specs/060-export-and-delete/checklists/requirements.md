@@ -31,5 +31,6 @@
 
 ## Notes
 
-- Two markers stay open for `/speckit-clarify`, each with a provisional answer in the spec: FR-007 (decks the account owns with other members; no transfer exists today) and FR-010 (erase at once or after an undo window).
+- FR-007 settled 2026-12-06 (Clarifications): hand-over added (FR-016–FR-019), co-owner by default, platform admins otherwise.
+- One marker stays open for `/speckit-clarify`, with a provisional answer in the spec: FR-010 (erase at once or after an undo window).
 - The Background names existing records and stores so the plan can classify them (FR-014); requirements stay at the level of what a person gets.

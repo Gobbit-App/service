@@ -23,6 +23,12 @@ What exists today:
 
 Requests by contact (E7a) cover alpha and the cohort by hand. Before the deck is public, anyone must be able to do both alone.
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: What happens to a shared or communal deck the account owns that has other members (FR-007)? → A: Add handing a deck over as its own action, treated as dangerous. On deletion, a co-owner takes the deck by default. With no co-owner, the deck goes to the platform admins, who decide which member gets it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Download my data (Priority: P1)
@@ -64,16 +70,35 @@ Noa decides to leave. In Settings, "Delete my account" explains what will happen
 
 ### User Story 3 - Decks I own with other people (Priority: P1)
 
-Noa owns a shared family deck with her brother as co-owner, and a small shared deck with a friend who is only an editor. Deleting her account must not silently take either deck away from the people in it.
+Noa owns a shared family deck with her brother as co-owner, and a small shared deck with a friend who is only an editor. Deleting her account must not silently take either deck away from the people in it. The delete screen lists both: the family deck goes to her brother (she could pick another co-owner, if there were one), and the small deck, which has no co-owner, goes to the platform admins, who will choose a new owner among its members.
 
 **Why this priority**: the community deck is owned by one account. A careless rule here deletes the community's deck or leaves it with no owner.
 
-**Independent Test**: prepare a person who owns a shared deck with a co-owner, a shared deck with a reader only, and a shared deck with no other member. Ask to delete the account and check each deck against FR-007.
+**Independent Test**: prepare a person who owns a shared deck with a co-owner, a shared deck with only a reader, and a shared deck with no other member. Delete the account. The first deck belongs to the co-owner, the second waits for an admin and keeps working for its reader, and the third is gone. An admin assigns the second to its reader.
 
 **Acceptance Scenarios**:
 
-1. **Given** the person's account owns a shared or communal deck with other members, **When** they ask to delete their account, **Then** the deck is handled as FR-007 says, and the person is told before confirming.
-2. **Given** a shared deck with no other member, **When** the account is deleted, **Then** the deck is removed like the personal deck.
+1. **Given** the person's account owns a shared or communal deck with at least one co-owner, **When** they open the delete screen, **Then** it names the co-owner who will take the deck (the longest-standing one by default) and lets them choose another co-owner.
+2. **Given** a confirmed deletion, **When** it completes, **Then** each such deck belongs to the chosen co-owner, who is told so, and nothing else about the deck changes.
+3. **Given** a deck with other members but no co-owner, **When** the account is deleted, **Then** the deck waits for an owner: its members keep using it with their roles, and the platform admins are told.
+4. **Given** a deck waiting for an owner, **When** a platform admin assigns one of its accepted members, **Then** that member owns the deck and is told so.
+5. **Given** a shared deck with no other member, **When** the account is deleted, **Then** the deck is removed like the personal deck.
+
+---
+
+### User Story 4 - Hand a deck over (Priority: P2)
+
+Dan has run the community deck for a year and is stepping back. In the deck's settings he chooses "Hand over this deck", picks Maya, a co-owner, from its members, reads that he will no longer own the deck and cannot take it back himself, and confirms on purpose. Maya now owns it and is told so; Dan stays on as a co-owner.
+
+**Why this priority**: deletion needs it (Story 3), and an owner who wants to step back without leaving needs it on its own. It is P2 because the delete path covers the urgent case.
+
+**Independent Test**: as the owner of a shared deck with a co-owner and a reader, hand the deck over to the reader. The reader owns it, can delete it, and the former owner is a co-owner who cannot.
+
+**Acceptance Scenarios**:
+
+1. **Given** the owner of a shared or communal deck, **When** they choose "Hand over this deck", **Then** they pick one of its accepted members and see a warning that ownership, including the right to delete the deck, passes to that member and only the new owner can hand it back.
+2. **Given** a confirmed hand-over, **When** it completes, **Then** the chosen member owns the deck, the former owner holds a co-owner membership, and the new owner is told.
+3. **Given** a co-owner who is not the owner, or a personal deck, **When** they look for the hand-over, **Then** it is not offered.
 
 ---
 
@@ -90,6 +115,11 @@ Noa owns a shared family deck with her brother as co-owner, and a small shared d
 - **Export of a large account**: the export still downloads within SC-001. Images are linked, not embedded.
 - **Offline**: export and delete need a connection; the app says so instead of queueing them.
 - **Deleting with the app open on another device**: that device's next request finds the session gone and shows the signed-out screen.
+- **Hand-over and the undo window**: decks handed over or left waiting when the account closed stay with their new owner, or waiting, even if the deletion is later undone (FR-010).
+- **The chosen co-owner leaves, is removed or deletes their own account before the person confirms**: the confirm fails, and the delete screen shows the decks again with what will now happen.
+- **No platform admin is configured**: a deck still waits for an owner and keeps working, and the operator alert (Accountability) still fires.
+- **A waiting deck loses its last other member**: it stays waiting until an admin acts; the admin may then also delete it.
+- **A public communal deck that is waiting** stays public and unchanged.
 - **Hebrew decks**: Settings is deckless and stays English (054). The "Member" placeholder on a Hebrew deck reads as it does today.
 
 ## Requirements *(mandatory)*
@@ -107,13 +137,20 @@ Noa owns a shared family deck with her brother as co-owner, and a small shared d
 
 - **FR-005**: A signed-in person MUST be able to delete their own account from Settings, after a screen that says what is removed and what stays, links to the export, and asks for a deliberate confirmation.
 - **FR-006**: When deletion is confirmed, the account MUST close at once: every session ends, send-in tokens and push subscriptions stop, sign-in by link (and by any 058 identity) no longer reaches it, and the person leaves every deck's member list.
-- **FR-007**: A shared or communal deck owned by the account that has other members MUST NOT be deleted or left without an owner by this feature. [NEEDS CLARIFICATION: what happens to it? Provisional answer: deletion is refused until each such deck is deleted by the person or has no other members, and the screen lists them. Without a transfer, the community deck's owner could not leave.]
+- **FR-007**: A shared or communal deck owned by the account that has other members MUST NOT be deleted by the account deletion. If it has a co-owner, it MUST be handed over (FR-016) on confirm to the co-owner the person chose on the delete screen, by default the longest-standing one. If it has no co-owner, it MUST wait for an owner (FR-018). The delete screen MUST list each such deck and what will happen to it.
 - **FR-008**: The personal deck, and shared decks with no other member, MUST be removed with the account, with their cards and images.
 - **FR-009**: Cards the person created in decks that stay MUST remain, unchanged, and show the existing placeholder creator. The person's pending proposals MUST be discarded.
 - **FR-010**: The person's identifying data MUST be erased, not only marked: address, names, username, location and avatar (including the uploaded photo), on the user and on every record that carries them (pending invites to the address, sign-in links, the waitlist entry). Records that outlive the person (cards, activity log, survey answers, shares, search and model-call logs) MUST keep no link that leads back to them. [NEEDS CLARIFICATION: is erasure immediate on confirm, or after a short grace window in which the person can undo it? Provisional answer: sign-in and sessions end at once; erasure runs after a short window (e.g. 7 days) in which the person can ask to undo it by mail, since a stolen session could otherwise destroy an account for good.]
 - **FR-011**: The member id held by self-hosted analytics MUST stop leading to a person once the account is erased.
 - **FR-012**: The person MUST receive a mail at their address confirming the account is closed (and, with a grace window, how to undo it and until when). No other mail goes to that address afterwards.
 - **FR-013**: A platform admin MUST NOT be able to delete their own account while on the admin list.
+
+**Hand-over**
+
+- **FR-016**: The owner of a shared or communal deck MUST be able to hand it over to one of its accepted members. It is a dangerous action: a screen says that ownership, including deleting the deck, passes to that member and only they can hand it back, and asks for a deliberate confirmation. Co-owners and personal decks are never offered it.
+- **FR-017**: After a hand-over, the chosen member owns the deck, the former owner keeps a co-owner membership (unless their account is being deleted), and everything else about the deck (cards, categories, members, roles, invites, public status, language) is unchanged. The new owner is told by mail.
+- **FR-018**: A deck waiting for an owner MUST keep working for its members with their current roles. Nobody can delete it or hand it over until it has an owner. The platform admins MUST be told when a deck starts waiting.
+- **FR-019**: A platform admin MUST be able to see the decks waiting for an owner and assign one of each deck's accepted members as its owner. The assigned member is told by mail.
 
 **Coverage**
 
@@ -123,12 +160,15 @@ Noa owns a shared family deck with her brother as co-owner, and a small shared d
 ### Accountability
 
 - **Export** is a person's request about their own data: one decision event per request (`outcome` served or limited, ids only).
+- **Hand-over** (by the owner, on account deletion, or by an admin) changes who controls a deck: a same-transaction audit row with deck, from, to and why (owner, deletion default, deletion choice, admin), ids only. A deck starting to wait for an owner writes a decision event, and an alert fires when one has waited longer than an operator-tunable time.
 - **Delete** is a decision about a person: the request, a refusal (owned decks, admin), the close and the erasure each write a decision event or a same-transaction audit row, with ids or keyed hashes only and never the address, so the record survives erasure. The plan's Accountability table says how each is watched, including an alert if an erasure does not complete.
 
 ### Key Entities
 
 - **Data export**: one file per request, the person's own records grouped by kind, with a format description.
 - **Account deletion**: the person's confirmed request, its time, its state (closed, erased, and with a grace window, undone) and what it removed; kept without identifying data.
+- **Deck hand-over**: a change of a deck's owner, with who handed it, to whom, when and why.
+- **Deck waiting for an owner**: a shared or communal deck whose owning account was deleted with no co-owner; it has members but no owner until an admin assigns one.
 - **Personal data classification**: for every kind of stored record, whether it is exported, erased or kept unlinked, and why.
 
 ## Success Criteria *(mandatory)*
@@ -141,13 +181,15 @@ Noa owns a shared family deck with her brother as co-owner, and a small shared d
 - **SC-004**: After erasure, a search of every table for the person's address, names and username finds nothing.
 - **SC-005**: Cards the person wrote in a shared deck are all still there after deletion, each showing the placeholder creator.
 - **SC-006**: The person finishes export and delete without contacting anyone, each in under 2 minutes.
+- **SC-007**: No account deletion ever deletes a deck that still has other members; every such deck ends with a co-owner as owner or in the admins' waiting list.
 
 ## Assumptions
 
 - "Deleted user" in PLAN.md is read as the existing placeholder creator ("Member", no avatar, as for a removed member); no new label.
 - Published cards in shared decks are the deck's content and stay (PLAN.md Phase 11.4). A person who wants them gone deletes them first, where their role allows, or asks through E7a.
 - Correction is not self-serve here: the profile is already editable, and anything else goes through E7a.
-- No deck ownership transfer exists today. Adding one is a question for FR-007, not a default.
+- Hand-over is added by this feature (Clarifications). Any accepted member can be chosen when an owner hands a deck over; on deletion the heir is a co-owner, and with none, an admin chooses. The receiving member is told, but does not have to accept.
+- The admin assignment lives in the existing platform admin area; a fuller back office is H14.
 - The export is one file; images are linked, not copied into it.
 - Sessions are the only credential, so the confirm step is the guard. The plan chooses its mechanism.
 - Settings stays English (deckless surface, 054).
