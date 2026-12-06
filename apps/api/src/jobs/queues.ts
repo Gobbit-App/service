@@ -22,6 +22,8 @@ export const QUEUES = {
   reminderSweep: 'reminder-sweep',
   /** D403: every 15 minutes, yearly event cards move to their next occurrence. */
   eventRollSweep: 'event-roll-sweep',
+  /** D566: hourly poll of vendor usage and limits into gauges. */
+  usagePoll: 'usage-poll',
 } as const;
 
 export interface EmbedItemJob {

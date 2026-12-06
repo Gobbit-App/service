@@ -75,6 +75,10 @@ import { withJobMetrics, registerQueueGauges } from './metrics/job-metrics';
 import { initMetrics, getMetrics } from './metrics/registry';
 import { startMetricsServer } from './metrics/server';
 import { createUsageRepo } from './repositories/usage.repo';
+import { createMailSendsRepo } from './repositories/mail-sends.repo';
+import { createUsagePollService } from './services/usage-poll.service';
+import { USAGE_POLL_DECISION_LEVELS, type UsagePollDecisions } from './services/usage-poll.events';
+import { scheduleUsagePoll } from './jobs/usage-poll';
 import { deadManPingFor, reportHeartbeat } from './monitoring/heartbeat';
 
 const log = childLogger('worker');
@@ -161,6 +165,26 @@ async function main() {
   await boss.work(QUEUES.eventRollSweep, async ([job]: Job[]) => {
     await eventRollSweep(job?.id);
   });
+
+  // D566: built once (it clears a gauge at creation); with metrics off there is nowhere to write.
+  if (metrics) {
+    await scheduleUsagePoll(
+      boss,
+      createUsagePollService({
+        env,
+        registry: metrics.registry,
+        safeFetch: createSafeJsonFetch(),
+        mailRepo: createMailSendsRepo(db),
+        usageRepo: createUsageRepo(db),
+        decisions: decisionLogger<UsagePollDecisions>('usage-poll', {
+          parent: log,
+          levels: USAGE_POLL_DECISION_LEVELS,
+        }),
+      }),
+    );
+  } else {
+    await boss.unschedule(QUEUES.usagePoll);
+  }
 
   // D346: one preview builder for ingest and the snapshot job.
   const buildPreview = (url: string, previewLog?: Parameters<typeof buildLinkPreview>[2]) =>
