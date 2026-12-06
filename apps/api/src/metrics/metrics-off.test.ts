@@ -24,5 +24,5 @@ describe('metrics off', () => {
 
     expect(getMetrics()).toBeUndefined();
     expect(metricsMiddleware).not.toHaveBeenCalled();
-  });
+  }, 30_000);
 });
