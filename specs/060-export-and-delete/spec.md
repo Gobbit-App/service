@@ -133,7 +133,7 @@ Dan has run the community deck for a year and is stepping back. In the deck's se
 - **FR-001**: A signed-in person MUST be able to download, from Settings and without anyone's help, one file with their data, in a documented, structured, machine-readable format.
 - **FR-002**: The export MUST hold: the profile (address, username, names, location, avatar link), settings and the analytics consent history, the registration door and date; memberships (deck, role, joined); every card they created that still exists, in its current state, with deck, categories and sources, and the personal deck in full; favorites; reminders and event mutes; survey answers; shares they sent and their outcome; invites and invite links they sent; their search history; sessions, push subscriptions and send-in tokens as descriptions only; sign-in identities (058) as descriptions only.
 - **FR-003**: The export MUST NOT hold another person's address, name, username or profile beyond what the requester already sees in the app, and MUST NOT hold any credential (session id, token, push key) or keyed hash.
-- **FR-004**: Export MUST be limited per person (an operator-tunable limit), so that it cannot be used to load the service.
+- **FR-004**: Export MUST be limited per person (2 per hour, a code constant), so that it cannot be used to load the service.
 
 **Delete**
 

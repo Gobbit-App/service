@@ -61,7 +61,7 @@ No new tokens, breakpoints or layout patterns. The Ownership section, the hand-o
 - web initial bundle ≤ 150 KB gzip: the new screens are route chunks, and the export download uses no library;
 - same origin;
 - works with no AI keys and no Cloudinary (media deletes are no-ops through the existing store);
-- no new env var without approval (below).
+- no new env var: both limits are code constants (below).
 
 **Scale/Scope**: family and community accounts; a person owns a handful of decks; a few deletions a month.
 
@@ -77,7 +77,7 @@ _GATE: passed before Phase 0; re-checked after Phase 1 design (below the table).
 | IV. Private by default | The export reads only the person's own rows, through `visibleCategoriesWhere` and `itemRevealedWhere`, and the response is parsed by an allow-list schema (FR-003). The undo token sits in the query, never the path, and is stored hashed. A closed address gets the same answers as an unknown one. Admins see waiting decks' member names only, no addresses. |
 | V. Tests at the right tier | Unit for services and DTO shaping. Integration for close, erase, undo races, hand-over triggers, waiting decks, the classification registry and the SC-004 scan. `@smoke` one journey, `@full` variants (D583). Traceability below. |
 | VI. Lean, offline-first web | New routes are lazy chunks. Export and delete buttons are disabled offline (`useOnline`). Deletion results are not cached: the query cache is cleared on sign-out as today. |
-| VII. Simple, optional, deployable | No new dependency. Two optional env vars **need approval** (below). The daily job is one more pg-boss schedule. No deploy-order constraint: the migration is additive apart from relaxing `NOT NULL`. |
+| VII. Simple, optional, deployable | No new dependency. No new env var (limits are code constants, below). The daily job is one more pg-boss schedule. No deploy-order constraint: the migration is additive apart from relaxing `NOT NULL`. |
 | VIII. Accountable by default | Every decision is listed in the Accountability table: close, refuse, undo, erase, hand-over, waiting, every closed-address drop. `account_deletions` and `deck_owner_changes` are same-transaction audit rows with ids only. |
 | IX. Reuse before writing | It reuses: `deleted_at` reads, the FK cascades, `revokeAllForUser`, `media.deleteForDeck`/`deleteByPrefix`, `rateLimits`, `generateToken`/`hashToken`, `openSessionWith`, `Sheet`, the `downloadEventIcs` blob pattern, the `/admin/*` guard, and the username holds and their prune. Pruned list below. |
 | X. One UI system | UI reference filled for every screen. Only `ui/` primitives and tokens are used. Each UI task brings phone and desktop screenshots, light and dark. |
@@ -97,15 +97,9 @@ _GATE: passed before Phase 0; re-checked after Phase 1 design (below the table).
 - **A full back-office screen**: one waiting-decks list (D578); H14 owns the rest.
 - **Umami API deletion**: after erasure the id maps to nothing (D581).
 
-## Needs approval (constitution VII)
+## Limits (no env vars)
 
-Implementation of this waits for the maintainer's answer. If refused, the value becomes a code constant in `@gobbit/shared/limits.ts` with the same default. `ACCOUNT_UNDO_DAYS` was decided as a code constant (7) on 2026-12-06.
-
-| Name | Purpose | Default | Required? |
-| --- | --- | --- | --- |
-| `EXPORT_RATE_PER_HOUR` | exports per person per hour (FR-005) | `3` | optional |
-
-If approved, it is added to the README env table, Compose `x-api-env` and `CHANGELOG.md` (not a deploy blocker).
+Both limits are code constants in `@gobbit/shared/limits.ts`, decided by the maintainer on 2026-12-06: `ACCOUNT_UNDO_DAYS = 7` (FR-020) and `EXPORT_PER_HOUR = 2` (FR-004). The feature adds no env var. Changing either limit is a code change, which departs from constitution VIII's "limits are env-tunable" convention at the maintainer's request.
 
 ## Decisions this plan pins down
 
@@ -125,7 +119,7 @@ If approved, it is added to the README env table, Compose `x-api-env` and `CHANG
 | D581 | Analytics, logs and backups: the id maps to nothing after erasure; rotation periods go to E7a | no |
 | D582 | Confirmation is a `Sheet` with the safe action focused | no |
 | D583 | E2E: one `@smoke` journey, variants `@full`, erasure at integration tier | no |
-| D584 | `ACCOUNT_UNDO_DAYS` = 7 as a code constant; env var `EXPORT_RATE_PER_HOUR` pending approval; the waiting alert is a monitoring threshold | no |
+| D584 | `ACCOUNT_UNDO_DAYS` = 7 as a code constant; `EXPORT_PER_HOUR` = 2 as a code constant; the waiting alert is a monitoring threshold | no |
 
 ## Project Structure
 
@@ -156,7 +150,7 @@ packages/shared/src/
 ├── account-export.ts       # export schema (subpath)          # new
 ├── account-deletion.ts     # preview/confirm/reopen DTOs      # new
 ├── schemas/deck-owner.ts   # hand-over + admin DTOs           # new
-└── limits.ts               # ACCOUNT_UNDO_DAYS, EXPORT_RATE_PER_HOUR_DEFAULT, ACCOUNT_ERASE_CRON
+└── limits.ts               # ACCOUNT_UNDO_DAYS, EXPORT_PER_HOUR, ACCOUNT_ERASE_CRON
 
 apps/api/src/
 ├── routes/me-export.ts, me-deletion.ts, auth-reopen.ts        # new
@@ -235,12 +229,12 @@ docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one l
 | Waitlist join from a closed address | `waitlist.join` | dropped · account_closed | requestId, emailHash | info | rate | > 20/h | same |
 | Mail to a closed address | `mail.send` | dropped · account_closed | requestId/jobId, emailHash, template | info | rate | > 50/h | same |
 
-**Operator controls**: `EXPORT_RATE_PER_HOUR` (pending approval; default in `@gobbit/shared/limits.ts`). The undo window is a code constant (`ACCOUNT_UNDO_DAYS` = 7). The alert thresholds above are monitoring rules over the events and are changed without a deploy. Runbook (`docs/design/privacy.md`): how to see waiting decks and overdue erasures, and `pnpm job:run erase-accounts` to run erasure now.
+**Operator controls**: none by env. Both limits are code constants (`ACCOUNT_UNDO_DAYS` = 7, `EXPORT_PER_HOUR` = 2). The alert thresholds above are monitoring rules over the events and are changed without a deploy. Runbook (`docs/design/privacy.md`): how to see waiting decks and overdue erasures, and `pnpm job:run erase-accounts` to run erasure now.
 
 ## Rollout
 
 - **Migrations**: `0039_account_deletion` (two tables, `decks` columns and CHECKs, `username_holds` FK and guard). Reversible: the down file refuses while a deck waits. No backfill: existing decks all have owners, so the CHECKs hold.
-- **Env / config**: two optional vars, pending approval: README env table, Compose `x-api-env`, `CHANGELOG.md`.
+- **Env / config**: none; no `CHANGELOG.md` entry needed.
 - **API client**: yes, `pnpm api:openapi`.
 - **Deploy order / flags**: normal CI → Dokploy. The worker starts scheduling `erase-accounts` on deploy. Nothing is due until the first deletion plus the window.
 
@@ -258,7 +252,7 @@ docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one l
 ## Settle before starting
 
 - [x] `ACCOUNT_UNDO_DAYS`: code constant, 7 (decided 2026-12-06).
-- [ ] **Approve or refuse** `EXPORT_RATE_PER_HOUR` (constitution VII).
+- [x] `EXPORT_PER_HOUR`: code constant, 2 (decided 2026-12-06).
 - [ ] **Spec gap: access after undo.** A deck handed over at close stays with the heir (FR-017), and the undone person becomes a co-owner only when the hand-over was their own Story 4 action. Proposal: at close, keep them as an `owner` membership on the handed-over deck, which `deleted_at` hides and undo brings back. Confirm, or accept that they lose access.
 - [ ] **Spec gap: proposals during the window.** The person's proposed cards stay visible to publishers until erasure and could be published then. Proposal: delete them at close, not at erasure (undo does not bring them back). Plan currently deletes at erasure; pick one.
 - [ ] **Spec gap: waiting decks after undo.** The same gap applies to decks that started waiting at close: the person has no membership on them. The same proposal covers it (an `owner` membership kept at close).

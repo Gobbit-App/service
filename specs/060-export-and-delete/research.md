@@ -144,7 +144,7 @@ During the window `users_email_active_uq` (partial) and every live-only lookup t
   - **Cards**: every live (not soft-deleted) card the person created that they can still see: in decks where they are a live member or owner, filtered by `visibleCategoriesWhere(role)` and `itemRevealedWhere()`. This includes proposals they made. The personal deck is included in full, with categories and sources.
   - **Images**: each `publicId` becomes a delivery URL through the helper public pages already use. Images are linked, never embedded.
   - **No other person**: no creator, inviter or reviewer names. Invites they sent list deck, role, state and dates, with no address. Devices, tokens, push subscriptions and Google identities are descriptions only.
-  - **Limit**: `EXPORT_RATE_PER_HOUR` (default 3) through `rateLimits` (fixed one-hour window, the only one it has) with key `rateKeys.exportUser`. Over the limit: `429 /problems/rate-limited`, `me.export · refused · limited`.
+  - **Limit**: `EXPORT_PER_HOUR` (2, code constant) through `rateLimits` (fixed one-hour window, the only one it has) with key `rateKeys.exportUser`. Over the limit: `429 /problems/rate-limited`, `me.export · refused · limited`.
 - **Rationale**: a family account is a few hundred cards, well inside SC-001 for a single request. A schema-checked allow-list is the reviewable guard FR-003 needs.
 - **Alternatives considered**:
   - An async job that stores the file and mails a link: rejected. Not needed at this size, and it adds a stored copy of the person's data.
@@ -179,7 +179,7 @@ During the window `users_email_active_uq` (partial) and every live-only lookup t
   `@full`: undo from the closing mail; hand-over by an owner; co-owner heir chosen on the delete screen; waiting deck assigned by an admin (the e2e stack sets `PLATFORM_ADMINS` in its Compose overlay, as 058 set `GOOGLE_*`); the admin refusal; offline buttons disabled.
 - **Rationale**: deletion ends sessions and changes what sign-in does, which is a critical journey, and a regression destroys data. The variants are secondary paths. Erasure needs days to pass, so it is tested at integration tier with an injected clock, not in e2e.
 
-## D584 — Two env vars, pending approval
+## D584 — Limits are code constants; no env vars
 
-- **Decision**: the undo window is a code constant, `ACCOUNT_UNDO_DAYS = 7` in `@gobbit/shared/limits.ts` (maintainer, 2026-12-06; FR-020 amended to match). `EXPORT_RATE_PER_HOUR` (default 3, optional, parsed with `positiveInt` in `env.ts`) is listed under the plan's "Needs approval". Its implementation waits for the maintainer's answer (constitution VII).
+- **Decision**: the undo window is a code constant, `ACCOUNT_UNDO_DAYS = 7` in `@gobbit/shared/limits.ts` (maintainer, 2026-12-06; FR-020 amended to match). `EXPORT_PER_HOUR = 2` is a code constant as well (maintainer, 2026-12-06; FR-004 amended). The feature adds no env var.
 - **Not an env var**: the waiting-deck alert threshold. It is a monitoring rule over `deck.owner_waiting · still` with `waitingDays`, changed in the monitoring config without a code change (constitution VIII).

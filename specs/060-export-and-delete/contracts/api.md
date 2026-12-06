@@ -7,7 +7,7 @@ All routes are OpenAPI routes (`pnpm api:openapi`), and errors are `application/
 ### `GET /me/export` — signed in
 
 - **200** `application/json`: an `AccountExport` document ([export-format.md](export-format.md)).
-- **429** `/problems/rate-limited` when over `EXPORT_RATE_PER_HOUR` (with `Retry-After`).
+- **429** `/problems/rate-limited` when over `EXPORT_PER_HOUR` (2 per clock hour) (with `Retry-After`).
 
 ## Account deletion
 

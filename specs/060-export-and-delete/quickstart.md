@@ -20,7 +20,7 @@ pnpm test:e2e -- tests/full/account-undo.spec.ts tests/full/deck-handover.spec.t
    - Sign in as A, make two cards in the personal deck and one in a shared deck.
    - In Settings → Your data, press "Download my data".
    - Expect a `gobbit-export-<date>.json` matching [export-format.md](contracts/export-format.md), with no other member's name and no token values.
-   - Press it three more times within the hour: the fourth answers "Try again later".
+   - Press it twice more within the same clock hour: the third answers "Try again later".
 2. **Delete with hand-over (Stories 2 and 3)**:
    - A owns a shared deck where B is a co-owner and C a reader.
    - Settings → Delete account lists the deck as "Goes to B".
