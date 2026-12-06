@@ -84,7 +84,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | E | E1 | check | Phase 8 demos 1–6 against production | no |
 | E | E6 | check | Abuse controls on public routes | no |
 | D | D6 | check | Check the public pages on a phone | no |
-| E | E7b | spec | Self-serve export and delete (060) | no |
+| E | E7b | plan | Self-serve export and delete (060) | no |
 | E | E2b | spec | Hebrew chrome, part 2: the rest of the reader | no |
 | J | J1 | spec | Custom domain: spec and plan | no |
 | J | J2 | decision | Choose and register the community domain | no |
@@ -177,6 +177,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-06 | E7b | start | Specified as `060-export-and-delete`: export from Settings as one machine-readable file of the person's own records (no other member's data, no credentials); delete closes the account at once, removes the personal deck, keeps cards in shared decks under the "Member" placeholder (PLAN's "deleted user"), erases identifying data rather than only marking the user, and every kind of personal record is classified (export, erase, keep unlinked) with a test that fails on an unclassified one. Open for `/speckit-clarify`: owned shared or communal decks with other members (FR-007, no transfer exists) and whether erasure waits for an undo window (FR-010). | [`specs/060-export-and-delete`](specs/060-export-and-delete/spec.md) |
 | 2026-12-06 | E7b | decision | Clarified 060 FR-007: deck hand-over added as its own dangerous action (owner hands a shared or communal deck to an accepted member, stays co-owner). On account deletion a co-owner takes each owned deck (longest-standing by default, the person may choose); with no co-owner the deck waits for an owner and platform admins assign one of its members. FR-010 (undo window) still open. | [`060` spec](specs/060-export-and-delete/spec.md), Clarifications |
 | 2026-12-06 | E7b | decision | Clarified 060 FR-010: account deletion closes at once and erases after an undo window (operator-tunable, 7 days by default); the closing mail carries an undo link that reopens the account (no sessions, tokens or push come back; handed-over decks stay handed over); the address cannot register again until erasure. Spec ready for `/speckit-plan`. | [`060` spec](specs/060-export-and-delete/spec.md), Clarifications |
+| 2026-12-06 | E7b | plan | Planned 060 (D570–D584, ADR-093 pending): close sets `users.deleted_at` and erasure deletes the account row after the window (FKs cascade or unlink); hand-over moves `decks.owner_account_id`; a deck with no co-owner waits with no owner until an admin assigns one (`/admin/decks`); export is one synchronous allow-list JSON; a per-table personal-data registry with a failing test. Needs approval: `ACCOUNT_UNDO_DAYS`, `EXPORT_RATE_PER_HOUR`. Open: access after undo to handed-over decks, proposals during the window. | [`060` plan](specs/060-export-and-delete/plan.md) |
 
 ## Goal and definition of done
 
@@ -294,7 +295,7 @@ Left out on purpose: table, calc, reminder and event cards on import (events hav
 - [ ] **E5. Backups that restore** (Phase 11.1; delivered by I5). Hundreds of hand-reviewed cards.
 - [ ] **E6. Abuse controls on public routes** (Phase 11.3). Run the demo against the `anon-rate-limiter` and the Cloudflare rule; a failure becomes a small fix.
 - [ ] **E7a. Privacy notice and requests by contact** (Phase 11.4; no spec). A privacy notice linked from the landing page, sign-in, the app menu and public pages, naming a contact for export, correction and deletion; requests handled by hand within the legal deadline, with a runbook in `infra/README.md`. Enough for alpha and the cohort.
-- [ ] **E7b. Self-serve export and delete** → [`060-export-and-delete`](specs/060-export-and-delete/spec.md) (Phase 11.4 demo; spec). Before the deck goes public.
+- [ ] **E7b. Self-serve export and delete** → [`060-export-and-delete`](specs/060-export-and-delete/spec.md) (Phase 11.4 demo; plan). Before the deck goes public.
 - [ ] **E8. Monitoring thresholds on decision events** (Phase 11.2; delivered by Track K).
 - [ ] **E9. Take-down path** (process). A named contact and a same-day way to unpublish a card; archive already unpublishes, and with L1 a Cloudflare purge clears the cached page.
 
