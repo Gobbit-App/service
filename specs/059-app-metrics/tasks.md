@@ -158,3 +158,11 @@ description: "Task list for 059 app metrics and usage poll"
 - [P] tasks = different files, no dependencies
 - Commit after each task or logical group (conventional commits, e.g. `feat(api): …`)
 - Env vars are approved (2026-12-05); no other variable may be added without approval
+
+---
+
+## Phase 6: Convergence
+
+- [X] T042 Give `mail.send` the request or job id the plan's Accountability table names instead of the per-process boot id: add an optional correlation id to the send path (`MailMessage` or the recording mailer call) and set it at the five call sites that have one; keep `bootId` only as the fallback, and extend recording-mailer.test.ts to assert the id is used per plan: Accountability `mail.send` / Constitution VIII (partial)
+- [X] T043 Assert, in apps/api/test/metrics.int.test.ts, that the rate-limited request also raises `gobbit_decisions_total{event="rate_limit.refused"}`, and add one case per anonymous limiter bucket (`public_read`, `public_search`, `waitlist`) per T015 and FR-002 (partial)
+- [X] T044 Add a unit case that `createApp` mounts no metrics middleware and answers as before when `getMetrics()` is undefined (no `gobbit_http_*` series, same responses), per FR-012 (partial)

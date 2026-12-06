@@ -11,6 +11,8 @@ export interface MailMessage {
   kind: MailKind;
   /** D295: the provider drops a second send with the same key (a retried delivery). */
   idempotencyKey?: string;
+  /** Request or job id for the `mail.send` event; never stored or sent to the provider. */
+  requestId?: string;
 }
 
 /** Abstract mailer interface for sending emails. */

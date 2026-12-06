@@ -148,6 +148,7 @@ export function createWaitlistAdminService(deps: {
     try {
       await mailer.send({
         kind: 'waitlist',
+        requestId: r.ctx.requestId,
         to,
         ...waitlistInviteEmail({ link, ttlDays: env.WAITLIST_INVITE_TTL_DAYS }),
       });

@@ -20,8 +20,12 @@ export function createRecordingMailer(opts: {
 }): Mailer {
   const bootId = randomUUID();
 
-  async function record(kind: MailMessage['kind'], outcome: MailOutcome): Promise<void> {
-    const requestId = opts.correlationId?.();
+  async function record(
+    kind: MailMessage['kind'],
+    outcome: MailOutcome,
+    id?: string,
+  ): Promise<void> {
+    const requestId = id ?? opts.correlationId?.();
     try {
       await opts.repo.insert({ kind, outcome });
     } catch (err) {
@@ -41,10 +45,10 @@ export function createRecordingMailer(opts: {
       try {
         await opts.inner.send(msg);
       } catch (error) {
-        await record(msg.kind, outcomeOf(error));
+        await record(msg.kind, outcomeOf(error), msg.requestId);
         throw error;
       }
-      await record(msg.kind, 'sent');
+      await record(msg.kind, 'sent', msg.requestId);
     },
   };
 }

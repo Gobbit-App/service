@@ -97,6 +97,7 @@ export function createMembershipsService(deps: {
     deck: DeckRow,
     to: { email: string; role: MemberRole; expiresAt: Date; ttlDays: number },
     bound: { membershipId: string } | { deckInviteId: string },
+    requestId: string,
   ): Promise<void> {
     const token = generateToken();
     await magicLinks.create({
@@ -111,6 +112,7 @@ export function createMembershipsService(deps: {
     const link = `${env.API_URL}/auth/callback?token=${encodeURIComponent(token)}`;
     await mailer.send({
       kind: 'invite',
+      requestId,
       to: to.email,
       ...inviteEmail({
         link,
@@ -445,6 +447,7 @@ export function createMembershipsService(deps: {
             ttlDays: env.INVITE_TTL_DAYS,
           },
           { deckInviteId: invite.id },
+          ctx.requestId,
         );
         record(wasExpired ? 'resent' : 'sent', 'address', { inviteId: invite.id, wasExpired });
         return {
@@ -498,6 +501,7 @@ export function createMembershipsService(deps: {
         deck,
         { email: to, role: membership.role, expiresAt, ttlDays: env.MEMBER_INVITE_TTL_DAYS },
         { membershipId: membership.id },
+        ctx.requestId,
       );
       const wasExpired = !!existing?.expiresAt && existing.expiresAt <= at;
       record(existing ? 'resent' : 'sent', 'account', { membershipId: membership.id, wasExpired });

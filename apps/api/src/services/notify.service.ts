@@ -189,13 +189,14 @@ export function createNotifyService(deps: {
     hist.observe((now().getTime() - d.deadline.getTime()) / 1000);
   }
 
-  async function send(d: ClaimedDelivery, out: Outgoing): Promise<DeliveryEnd> {
+  async function send(d: ClaimedDelivery, out: Outgoing, jobId: string): Promise<DeliveryEnd> {
     if (d.channel === 'email') {
       if (!out.email) return { status: 'failed', code: 'no_email' };
       try {
         // D295: Resend drops a second send with the same key if a retry overlaps a slow success.
         await mailer.send({
           kind: 'reminder',
+          requestId: jobId,
           ...out.email,
           to: out.to,
           idempotencyKey: `reminder-${d.id}`,
@@ -238,7 +239,7 @@ export function createNotifyService(deps: {
       record({ outcome: 'dropped', reason: 'stale' });
       return;
     }
-    const end = await send(d, out);
+    const end = await send(d, out, jobId);
 
     if (end.status === 'sent') {
       await notifications.finish(d.id, { status: 'sent', error: null });

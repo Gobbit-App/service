@@ -10,6 +10,7 @@ import { registerQueueGauges, withJobMetrics } from '../src/metrics/job-metrics'
 import { initMetrics } from '../src/metrics/registry';
 import { startMetricsServer, type MetricsServer } from '../src/metrics/server';
 import { createUsageRepo } from '../src/repositories/usage.repo';
+import { captureLogger } from './capture-logger';
 import { setupApiTest } from './helpers';
 
 const IP_HEADER = 'x-test-client-ip';
@@ -36,10 +37,17 @@ async function scrape(port: number): Promise<string> {
 const value = (out: string, series: string) =>
   Number(new RegExp(`^${series.replace(/[{}]/g, '\\$&')} (\\S+)$`, 'm').exec(out)?.[1] ?? NaN);
 
+const REFUSED = 'gobbit_decisions_total{event="rate_limit.refused",outcome="refused"}';
+const log = captureLogger();
+
 describe('metrics (059)', () => {
   const ctx = setupApiTest({
     env: { CLIENT_IP_HEADER: IP_HEADER },
     anonLimiter: createAnonRateLimiter({ limit: 1 }),
+    // limit 0 refuses the first request, so each bucket trips on its own
+    anonSearchLimiter: createAnonRateLimiter({ limit: 0 }),
+    waitlistLimiter: createAnonRateLimiter({ limit: 0 }),
+    logger: log.logger,
   });
   let boss: PgBoss;
   let apiServer: MetricsServer | undefined;
@@ -85,10 +93,32 @@ describe('metrics (059)', () => {
     expect(req('/public/:slug', '2xx')).toBe(1);
     expect(req('/public/:slug', '4xx')).toBe(1);
     expect(req('unmatched', '4xx')).toBeGreaterThanOrEqual(1);
+    expect(value(out, REFUSED)).toBe(1);
+    await log.flush();
+    expect(log.lines.filter((l) => l.event === 'rate_limit.refused').map((l) => l.bucket)).toEqual([
+      'public_read',
+    ]);
     expect(out).not.toContain('@');
     expect(out).not.toContain(IP);
     expect(out).not.toContain(ctx.world.owner.id);
     expect(out).not.toContain('metrics-deck');
+  });
+
+  it.each([
+    ['public_search', 'GET', '/public/metrics-deck/search?q=x', undefined],
+    ['waitlist', 'POST', '/waitlist', { email: 'someone@example.com' }],
+  ])('counts a %s refusal in gobbit_decisions_total', async (bucket, method, path, body) => {
+    const before = value(await scrape(apiPort), REFUSED);
+    const res = await ctx.app.request(path, {
+      method,
+      headers: { [IP_HEADER]: '10.9.8.6', 'content-type': 'application/json' },
+      body: body && JSON.stringify(body),
+    });
+    expect(res.status).toBe(429);
+    expect(value(await scrape(apiPort), REFUSED)).toBe(before + 1);
+    await log.flush();
+    const last = log.lines.filter((l) => l.event === 'rate_limit.refused').at(-1);
+    expect(last).toMatchObject({ bucket, outcome: 'refused' });
   });
 
   it('answers 404 for /metrics on the main app', async () => {

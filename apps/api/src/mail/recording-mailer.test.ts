@@ -57,6 +57,29 @@ describe('recording mailer', () => {
     expect(line).toMatchObject({ kind: 'invite', requestId: 'req-1' });
   });
 
+  it('uses the message request id over the mailer correlation id', async () => {
+    const t = setup();
+    await t.mailer.send({ ...msg, requestId: 'job-9' });
+    await t.flush();
+    const line = expectDecision(t.lines, 'mail.send', { outcome: 'sent' });
+    expect(line).toMatchObject({ requestId: 'job-9' });
+    expect(JSON.stringify(line)).not.toContain(ADDRESS);
+  });
+
+  it('falls back to a boot id when no request id is available', async () => {
+    const capture = captureLogger();
+    const mailer = createRecordingMailer({
+      inner: { send: async () => {} },
+      repo: { insert: async () => {} },
+      decisions: decisionLogger<MailDecisions>('mail', { parent: capture.logger }),
+    });
+    await mailer.send(msg);
+    await capture.flush();
+    const line = expectDecision(capture.lines, 'mail.send', { outcome: 'sent' });
+    expect(line).toMatchObject({ bootId: expect.any(String) });
+    expect(line).not.toHaveProperty('requestId');
+  });
+
   it('records failed on a provider error and rethrows it unchanged', async () => {
     const error = new MailSendError('Resend send failed: down', { status: 500 });
     const t = setup({ sendError: error });
