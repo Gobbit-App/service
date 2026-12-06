@@ -18,9 +18,14 @@ const tag = (method: string) => (path: string, init?: unknown) => {
 };
 
 /** What `GET /config` answers with; tests that render images or need sharing set it and reset it. */
-export const mockConfig: { cloudinaryCloudName: string | null; ingestEnabled: boolean } = {
+export const mockConfig: {
+  cloudinaryCloudName: string | null;
+  ingestEnabled: boolean;
+  google: boolean;
+} = {
   cloudinaryCloudName: null,
   ingestEnabled: false,
+  google: false,
 };
 
 export const clientModule = {
@@ -40,6 +45,7 @@ export const clientModule = {
         ingest: { enabled: mockConfig.ingestEnabled, emailDomain: null, shortcutUrl: null },
         analytics: null,
         push: null,
+        auth: { google: mockConfig.google },
       });
     }
     return respond(String(request));

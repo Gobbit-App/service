@@ -10,6 +10,10 @@ here in the same PR. Mark entries that stop a deploy from starting without actio
 
 ## Unreleased
 
+### 2026-12-05 — Google sign-in (058)
+
+- New optional `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (set both or neither; the API refuses to start with only one). Google sign-in is off unless both are set. New optional `GOOGLE_ISSUER_URL` (default `https://accounts.google.com`; only changed for the e2e stand-in). Not a deploy blocker. **Action required** only to turn Google on: create the OAuth client (consent screen External and published, scopes `openid email`, redirect URI `${API_URL}/auth/google/callback`) and set the two secrets.
+
 ### 2026-12-02 — One registration flow (055)
 
 - New optional `MEMBER_INVITE_TTL_DAYS` (default `30`): how long a deck member invite stays valid. Not a deploy blocker; no action required. Pending invites already sent now show "expires in 30 days".

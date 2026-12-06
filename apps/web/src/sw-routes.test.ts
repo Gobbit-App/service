@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { isCloudinaryImageRequest } from './sw-routes';
+import { isCloudinaryImageRequest, NAVIGATION_DENYLIST } from './sw-routes';
 
 const at = (href: string, destination: RequestDestination) => ({
   url: new URL(href),
   request: { destination },
+});
+
+describe('NAVIGATION_DENYLIST', () => {
+  it('never serves the SPA shell for Google sign-in routes', () => {
+    for (const p of ['/api/auth/google/start', '/api/auth/google/callback']) {
+      expect(NAVIGATION_DENYLIST.some((re) => re.test(p))).toBe(true);
+    }
+  });
 });
 
 describe('isCloudinaryImageRequest (D394)', () => {

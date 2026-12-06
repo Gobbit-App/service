@@ -256,6 +256,16 @@ export function createWaitlistRepo(db: DbExecutor) {
       return row ?? null;
     },
 
+    /** 058: the address is proven by other means; null when the entry is no longer pending. */
+    async confirmPending(id: string, now: Date): Promise<WaitlistEntryRow | null> {
+      const [row] = await db
+        .update(waitlistEntries)
+        .set({ status: 'confirmed', confirmedAt: now })
+        .where(and(eq(waitlistEntries.id, id), eq(waitlistEntries.status, 'pending')))
+        .returning();
+      return row ?? null;
+    },
+
     /** Only used to classify why a confirm failed. */
     async findByTokenHash(tokenHash: string): Promise<WaitlistEntryRow | null> {
       const [row] = await db

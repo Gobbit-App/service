@@ -1,5 +1,33 @@
 import { describe, it, expect } from 'vitest';
-import { sessionCookie, clearSessionCookie } from './cookies';
+import {
+  sessionCookie,
+  clearSessionCookie,
+  googleAttemptCookie,
+  clearGoogleAttemptCookie,
+} from './cookies';
+
+describe('google attempt cookie', () => {
+  it('is a 10 minute host-only HttpOnly Lax cookie', () => {
+    const parts = googleAttemptCookie('st', { secure: true }).split('; ');
+    expect(parts[0]).toBe('gobbit_google=st');
+    expect(parts).toEqual(
+      expect.arrayContaining(['HttpOnly', 'SameSite=Lax', 'Path=/', 'Secure', 'Max-Age=600']),
+    );
+    expect(parts.some((p) => p.startsWith('Domain='))).toBe(false);
+  });
+
+  it('drops Secure when secure=false', () => {
+    expect(googleAttemptCookie('st', { secure: false }).split('; ')).not.toContain('Secure');
+  });
+
+  it('clears with Max-Age=0', () => {
+    const parts = clearGoogleAttemptCookie({ secure: true }).split('; ');
+    expect(parts[0]).toBe('gobbit_google=');
+    expect(parts).toEqual(
+      expect.arrayContaining(['Max-Age=0', 'HttpOnly', 'SameSite=Lax', 'Path=/', 'Secure']),
+    );
+  });
+});
 
 describe('cookies', () => {
   describe('sessionCookie', () => {

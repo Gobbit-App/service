@@ -89,6 +89,41 @@ describe('createUsersService', () => {
     });
   });
 
+  describe('register method (058, T036)', () => {
+    const created = () => {
+      repo.findByEmail.mockResolvedValue(null);
+      repo.createWithAccount.mockResolvedValue({ user });
+      waitlistRepo.markRegistered.mockResolvedValue('w1');
+    };
+    const register = (ctx: { method?: 'mail' | 'google' }) =>
+      service.register('jane@example.com', 'waitlist_invite', { requestId: 'r1', ...ctx });
+
+    it.each<[string, { method?: 'mail' | 'google' }, string]>([
+      ['defaults to mail', {}, 'mail'],
+      ['records google', { method: 'google' }, 'google'],
+    ])('%s on users.register and waitlist.registered', async (_n, ctx, method) => {
+      created();
+      await register(ctx);
+      await capture.flush();
+      expectDecision(capture.lines, 'users.register', { outcome: 'created' });
+      expect(
+        capture.lines.find((l) => l.event === 'users.register' && l.outcome === 'created'),
+      ).toMatchObject({ method });
+      expect(
+        capture.lines.find((l) => l.event === 'waitlist.registered' && l.outcome === 'registered'),
+      ).toMatchObject({ method });
+    });
+
+    it('records the method on the existing outcome too', async () => {
+      repo.findByEmail.mockResolvedValue(user);
+      await register({ method: 'google' });
+      await capture.flush();
+      expect(
+        capture.lines.find((l) => l.event === 'users.register' && l.outcome === 'existing'),
+      ).toMatchObject({ method: 'google' });
+    });
+  });
+
   describe('ensurePersonalDeck', () => {
     it('ensures the default deck for the user account with the default name', async () => {
       const deck = { id: 'd1', isDefault: true };

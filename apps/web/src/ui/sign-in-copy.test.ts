@@ -10,6 +10,11 @@ describe('SIGN_IN_COPY', () => {
     expect(SIGN_IN_COPY.en.sentBody).toContain('{email}');
   });
 
+  it('has the Google button label in both languages', () => {
+    expect(SIGN_IN_COPY.en.google).toBe('Continue with Google');
+    expect(SIGN_IN_COPY.he.google).toMatch(/[א-ת]/);
+  });
+
   it('has the same keys in both languages, all non-empty', () => {
     expect(Object.keys(SIGN_IN_COPY.he)).toEqual(Object.keys(SIGN_IN_COPY.en));
     for (const value of Object.values(SIGN_IN_COPY.en)) expect(value.length).toBeGreaterThan(0);

@@ -21,6 +21,7 @@ describe('GET /config (D55)', () => {
       ingest: { enabled: false, emailDomain: null, shortcutUrl: null },
       analytics: null,
       push: null,
+      auth: { google: false },
       media: { maxBytes: MEDIA_MAX_BYTES_DEFAULTS },
     });
 
@@ -43,6 +44,7 @@ describe('GET /config without Cloudinary', () => {
       ingest: { enabled: false, emailDomain: null, shortcutUrl: null },
       analytics: null,
       push: null,
+      auth: { google: false },
       media: { maxBytes: MEDIA_MAX_BYTES_DEFAULTS },
     });
   });

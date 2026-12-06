@@ -74,6 +74,11 @@ describe('rate-window', () => {
       expect(key).toBe('callback:ip:10.0.0.1');
     });
 
+    it('should generate google start and callback per-IP keys', () => {
+      expect(rateKeys.googleStartIp('10.0.0.1')).toBe('google-start:ip:10.0.0.1');
+      expect(rateKeys.googleCallbackIp('10.0.0.1')).toBe('google-callback:ip:10.0.0.1');
+    });
+
     it('should generate waitlist:email:<hash> format', () => {
       expect(rateKeys.waitlistEmail('abc123')).toBe('waitlist:email:abc123');
     });
