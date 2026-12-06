@@ -11,7 +11,7 @@ One row per confirmed deletion. It holds no identifying data, so it survives era
 | `id` | uuid PK | logged as `deletionId` |
 | `user_id` | uuid null → `users.id` `ON DELETE SET NULL` | null after erasure |
 | `closed_at` | timestamptz not null default now() | |
-| `erase_after` | timestamptz not null | `closed_at + ACCOUNT_UNDO_DAYS` |
+| `erase_after` | timestamptz not null | `closed_at + ACCOUNT_UNDO_DAYS` (7, code constant) |
 | `undo_token_hash` | text null, unique | `hashToken(token)`; cleared at erasure |
 | `undone_at` | timestamptz null | set by `POST /auth/reopen` |
 | `erasing_at` | timestamptz null | set when the erase job claims the row |

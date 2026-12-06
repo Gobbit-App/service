@@ -14,7 +14,7 @@ Deleting **closes** the account at once:
 - it ends every session;
 - it settles the shared decks they own: each is handed to a co-owner (the longest-standing one by default, or one they choose), or **waits** for a platform admin to assign an owner, or, with no other member, is left to be removed.
 
-A mail carries a one-button undo page. After `ACCOUNT_UNDO_DAYS` (default 7) a daily job **erases** the account by deleting its `accounts` row. The existing FKs cascade the person's own records and unlink what stays (cards show "Member"). The job also deletes the images and the rows that carry the address without an FK. During the window a closed address cannot sign in, register, join the waitlist or receive mail.
+A mail carries a one-button undo page. After 7 days (`ACCOUNT_UNDO_DAYS`, a code constant) a daily job **erases** the account by deleting its `accounts` row. The existing FKs cascade the person's own records and unlink what stays (cards show "Member"). The job also deletes the images and the rows that carry the address without an FK. During the window a closed address cannot sign in, register, join the waitlist or receive mail.
 
 Owners also get a stand-alone "hand over ownership" action, and platform admins get a small screen to assign an owner to waiting decks.
 
@@ -99,14 +99,13 @@ _GATE: passed before Phase 0; re-checked after Phase 1 design (below the table).
 
 ## Needs approval (constitution VII)
 
-Implementation of these waits for the maintainer's answer. If both are refused, the values become code constants in `@gobbit/shared/limits.ts` with the same defaults.
+Implementation of this waits for the maintainer's answer. If refused, the value becomes a code constant in `@gobbit/shared/limits.ts` with the same default. `ACCOUNT_UNDO_DAYS` was decided as a code constant (7) on 2026-12-06.
 
 | Name | Purpose | Default | Required? |
 | --- | --- | --- | --- |
-| `ACCOUNT_UNDO_DAYS` | days between closing and erasure (FR-020) | `7` | optional |
 | `EXPORT_RATE_PER_HOUR` | exports per person per hour (FR-005) | `3` | optional |
 
-Both will be added to the README env table, Compose `x-api-env` and `CHANGELOG.md` (not deploy blockers).
+If approved, it is added to the README env table, Compose `x-api-env` and `CHANGELOG.md` (not a deploy blocker).
 
 ## Decisions this plan pins down
 
@@ -126,7 +125,7 @@ Both will be added to the README env table, Compose `x-api-env` and `CHANGELOG.m
 | D581 | Analytics, logs and backups: the id maps to nothing after erasure; rotation periods go to E7a | no |
 | D582 | Confirmation is a `Sheet` with the safe action focused | no |
 | D583 | E2E: one `@smoke` journey, variants `@full`, erasure at integration tier | no |
-| D584 | Env vars `ACCOUNT_UNDO_DAYS`, `EXPORT_RATE_PER_HOUR` pending approval; the waiting alert is a monitoring threshold | no |
+| D584 | `ACCOUNT_UNDO_DAYS` = 7 as a code constant; env var `EXPORT_RATE_PER_HOUR` pending approval; the waiting alert is a monitoring threshold | no |
 
 ## Project Structure
 
@@ -157,7 +156,7 @@ packages/shared/src/
 ├── account-export.ts       # export schema (subpath)          # new
 ├── account-deletion.ts     # preview/confirm/reopen DTOs      # new
 ├── schemas/deck-owner.ts   # hand-over + admin DTOs           # new
-└── limits.ts               # ACCOUNT_UNDO_DAYS_DEFAULT, EXPORT_RATE_PER_HOUR_DEFAULT, ACCOUNT_ERASE_CRON
+└── limits.ts               # ACCOUNT_UNDO_DAYS, EXPORT_RATE_PER_HOUR_DEFAULT, ACCOUNT_ERASE_CRON
 
 apps/api/src/
 ├── routes/me-export.ts, me-deletion.ts, auth-reopen.ts        # new
@@ -236,7 +235,7 @@ docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one l
 | Waitlist join from a closed address | `waitlist.join` | dropped · account_closed | requestId, emailHash | info | rate | > 20/h | same |
 | Mail to a closed address | `mail.send` | dropped · account_closed | requestId/jobId, emailHash, template | info | rate | > 50/h | same |
 
-**Operator controls**: `ACCOUNT_UNDO_DAYS` and `EXPORT_RATE_PER_HOUR` (pending approval; defaults in `@gobbit/shared/limits.ts`). The alert thresholds above are monitoring rules over the events and are changed without a deploy. Runbook (`docs/design/privacy.md`): how to see waiting decks and overdue erasures, and `pnpm job:run erase-accounts` to run erasure now.
+**Operator controls**: `EXPORT_RATE_PER_HOUR` (pending approval; default in `@gobbit/shared/limits.ts`). The undo window is a code constant (`ACCOUNT_UNDO_DAYS` = 7). The alert thresholds above are monitoring rules over the events and are changed without a deploy. Runbook (`docs/design/privacy.md`): how to see waiting decks and overdue erasures, and `pnpm job:run erase-accounts` to run erasure now.
 
 ## Rollout
 
@@ -258,7 +257,8 @@ docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one l
 
 ## Settle before starting
 
-- [ ] **Approve or refuse** `ACCOUNT_UNDO_DAYS` and `EXPORT_RATE_PER_HOUR` (constitution VII).
+- [x] `ACCOUNT_UNDO_DAYS`: code constant, 7 (decided 2026-12-06).
+- [ ] **Approve or refuse** `EXPORT_RATE_PER_HOUR` (constitution VII).
 - [ ] **Spec gap: access after undo.** A deck handed over at close stays with the heir (FR-017), and the undone person becomes a co-owner only when the hand-over was their own Story 4 action. Proposal: at close, keep them as an `owner` membership on the handed-over deck, which `deleted_at` hides and undo brings back. Confirm, or accept that they lose access.
 - [ ] **Spec gap: proposals during the window.** The person's proposed cards stay visible to publishers until erasure and could be published then. Proposal: delete them at close, not at erasure (undo does not bring them back). Plan currently deletes at erasure; pick one.
 - [ ] **Spec gap: waiting decks after undo.** The same gap applies to decks that started waiting at close: the person has no membership on them. The same proposal covers it (an `owner` membership kept at close).
