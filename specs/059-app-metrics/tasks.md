@@ -127,7 +127,7 @@ description: "Task list for 059 app metrics and usage poll"
 - [X] T037 [P] README.md env table (six variables) and CHANGELOG.md entry: no Action required; note that K2 needs `METRICS_PORT` and that the mail count under-reports for the first day after deploy
 - [X] T038 [P] CLAUDE.md ground rule: one line under "Accountability" or a new "Metrics" rule (internal port only, fixed label sets, decisions counted in `decisionLogger`, vendor calls only through `safe-fetch`)
 - [X] T039 PLAN.md: link this spec under Phase 11.2; community-go-list.md: tick K1 only when the PR merges and `pnpm post-deploy-check` passes, and add the done row in Tracking
-- [ ] T040 Run quickstart.md sections 1–7, and measure SC-002 once: median latency of 500 requests to one cheap route with `METRICS_PORT` unset and set, record both in implementation-notes.md (≤ 5 % slower)
+- [X] T040 Run quickstart.md sections 1–7, and measure SC-002 once: median latency of 500 requests to one cheap route with `METRICS_PORT` unset and set, record both in implementation-notes.md (≤ 5 % slower)
 - [ ] T041 `/speckit-converge` until it reports Converged, then `/ponytail:ponytail-review`
 
 ---
