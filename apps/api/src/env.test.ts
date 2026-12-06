@@ -397,4 +397,37 @@ describe('env', () => {
         expect(() => parseEnv({ DATABASE_URL: validUrl, INGEST_IMPORT_DAILY_CAP: bad })).toThrow();
     });
   });
+
+  describe('metrics settings (059)', () => {
+    const prod = {
+      DATABASE_URL: validUrl,
+      NODE_ENV: 'production',
+      API_URL: 'https://api.example.com',
+      ALLOW_CONSOLE_MAIL: 'true',
+      LOG_HASH_KEY: FAKE_LOG_HASH_KEY,
+      CLOUDINARY_URL: FAKE_CLOUDINARY_URL,
+    };
+
+    it('are all optional, even in production', () => {
+      const env = parseEnv(prod);
+      expect(env.METRICS_PORT).toBeUndefined();
+      expect(env.MODEL_DAILY_BUDGET_USD).toBeUndefined();
+      expect(env.OPENROUTER_MANAGEMENT_KEY).toBeUndefined();
+      expect(env.RESEND_DAILY_LIMIT).toBe(100);
+      expect(env.RESEND_MONTHLY_LIMIT).toBe(3000);
+      expect(env.CLOUDINARY_CREDITS_LIMIT).toBe(25);
+    });
+
+    it('accepts overrides and refuses bad values', () => {
+      expect(parseEnv({ DATABASE_URL: validUrl, METRICS_PORT: '9464' }).METRICS_PORT).toBe(9464);
+      expect(
+        parseEnv({ DATABASE_URL: validUrl, MODEL_DAILY_BUDGET_USD: '2.5' }).MODEL_DAILY_BUDGET_USD,
+      ).toBe(2.5);
+      for (const bad of ['0', '65536', 'abc', '1.5'])
+        expect(() => parseEnv({ DATABASE_URL: validUrl, METRICS_PORT: bad })).toThrow();
+      for (const key of ['RESEND_DAILY_LIMIT', 'RESEND_MONTHLY_LIMIT', 'CLOUDINARY_CREDITS_LIMIT'])
+        expect(() => parseEnv({ DATABASE_URL: validUrl, [key]: '0' })).toThrow();
+      expect(() => parseEnv({ DATABASE_URL: validUrl, MODEL_DAILY_BUDGET_USD: '-1' })).toThrow();
+    });
+  });
 });
