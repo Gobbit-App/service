@@ -73,12 +73,13 @@ function currentCommit(): string {
 }
 const commit = currentCommit();
 
-function writeEnv(webPort: number, mailboxPort: number): void {
+function writeEnv(webPort: number, mailboxPort: number, googlePort: number): void {
   const webUrl = `http://127.0.0.1:${webPort}`;
   const { cloudName, apiKey, apiSecret } = CLOUDINARY_DUMMY;
   const vars = {
     WEB_PORT: webPort,
     MAILBOX_PORT: mailboxPort,
+    GOOGLE_PORT: googlePort,
     API_URL: `${webUrl}/api`,
     APP_URL: webUrl,
     CLOUDINARY_URL: `cloudinary://${apiKey}:${encodeURIComponent(apiSecret)}@${cloudName}`,
@@ -94,15 +95,15 @@ function writeEnv(webPort: number, mailboxPort: number): void {
   );
 }
 
-/** `compose up`, retried once with new ports on a bind error. Returns the two ports. */
-async function start(): Promise<{ webPort: number; mailboxPort: number }> {
+/** `compose up`, retried once with new ports on a bind error. Returns the three ports. */
+async function start(): Promise<{ webPort: number; mailboxPort: number; googlePort: number }> {
   for (let attempt = 1; ; attempt++) {
-    const [webPort, mailboxPort] = (await freePorts(2)) as [number, number];
-    writeEnv(webPort, mailboxPort);
+    const [webPort, mailboxPort, googlePort] = (await freePorts(3)) as [number, number, number];
+    writeEnv(webPort, mailboxPort, googlePort);
     up = true;
     const r = await docker(upArgs(project, files, { build: !has('--no-build') }), { cwd: root });
     process.stderr.write(r.stdout + r.stderr);
-    if (r.code === 0) return { webPort, mailboxPort };
+    if (r.code === 0) return { webPort, mailboxPort, googlePort };
     if (attempt === 1 && /port is already allocated|address already in use|bind/i.test(r.stderr)) {
       await docker(downArgs(project, files));
       continue;
@@ -140,7 +141,7 @@ async function main(): Promise<number> {
   project = projectName();
   let code = 3;
   try {
-    const { webPort, mailboxPort } = await start();
+    const { webPort, mailboxPort, googlePort } = await start();
     const webUrl = `http://127.0.0.1:${webPort}`;
     await waitForStack(webUrl, {
       expectedMigration: readLastJournalTag(`${root}/packages/db/migrations/meta/_journal.json`),
@@ -153,6 +154,7 @@ async function main(): Promise<number> {
           webUrl,
           apiUrl: `${webUrl}/api`,
           mailboxUrl: `http://127.0.0.1:${mailboxPort}`,
+          googleUrl: `http://127.0.0.1:${googlePort}`,
           commit,
           startedAt: new Date().toISOString(),
         },

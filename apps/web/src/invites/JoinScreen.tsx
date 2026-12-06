@@ -5,7 +5,7 @@ import { ROLE_COPY } from '@gobbit/shared/authz';
 import { frameOf, type Language } from '@gobbit/shared/i18n';
 import { isApiError } from '../api/api-error';
 import { api, unwrap } from '../api/client';
-import { meQuery } from '../api/queries';
+import { configQuery, meQuery } from '../api/queries';
 import { queryKeys } from '../api/query-keys';
 import { Button } from '../ui/buttons/Button';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
@@ -39,6 +39,7 @@ export function JoinScreen({ token }: { token: string }): ReactElement {
     retry: false,
   });
   const me = useQuery({ ...meQuery(), retry: false });
+  const google = useQuery(configQuery()).data?.auth.google;
   const [askEmail, setAskEmail] = useState(false);
   const [memberOf, setMemberOf] = useState<string | null>(null);
   const accept = useMutation({
@@ -113,7 +114,14 @@ export function JoinScreen({ token }: { token: string }): ReactElement {
             onClick={() => accept.mutate()}
           />
         ) : askEmail ? (
-          <SignInForm onSubmit={requestLink} invite={token} copy={SIGN_IN_COPY[language]} />
+          <SignInForm
+            onSubmit={requestLink}
+            invite={token}
+            copy={SIGN_IN_COPY[language]}
+            {...(google
+              ? { googleHref: `/api/auth/google/start?${new URLSearchParams({ invite: token })}` }
+              : {})}
+          />
         ) : (
           <Button icon="check" label={copy.join} onClick={() => setAskEmail(true)} />
         )}

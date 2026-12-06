@@ -22,7 +22,7 @@ import {
 } from './push/sw-push';
 import { savePending } from './share/share-store';
 import { handleShareTarget, isShareTargetPost } from './share/share-target';
-import { isCloudinaryImageRequest } from './sw-routes';
+import { isCloudinaryImageRequest, NAVIGATION_DENYLIST } from './sw-routes';
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -74,18 +74,7 @@ precacheAndRoute(self.__WB_MANIFEST);
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL('/index.html'), {
     // D177/D226: public pages, the landing page, the sitemap and robots.txt are server-rendered by the API.
-    denylist: [
-      /^\/api\//,
-      /^\/s\//,
-      /^\/p\//,
-      /^\/welcome(\/joined)?$/,
-      /^\/stats\//,
-      /^\/version\.json$/,
-      /^\/sitemap\.xml$/,
-      /^\/robots\.txt$/,
-      // D354: the open-source notices linked from About are a static file.
-      /^\/licenses\.txt$/,
-    ],
+    denylist: NAVIGATION_DENYLIST,
   }),
 );
 

@@ -16,6 +16,8 @@ type ConfigEnv = Pick<
   Env,
   | 'CLOUDINARY_URL'
   | 'GIT_SHA'
+  | 'GOOGLE_CLIENT_ID'
+  | 'GOOGLE_CLIENT_SECRET'
   | 'OPENROUTER_API_KEY'
   | 'OPENAI_API_KEY'
   | 'ANTHROPIC_API_KEY'
@@ -64,6 +66,7 @@ export function buildAppConfig(env: ConfigEnv): AppConfig {
       const vapid = vapidFrom(env);
       return vapid ? { publicKey: vapid.publicKey } : null;
     })(),
+    auth: { google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) },
     // D393: the composer shows each kind's limit before asking for a signature.
     media: {
       maxBytes: mediaMaxBytes({

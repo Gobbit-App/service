@@ -22,6 +22,7 @@ import {
   type SampleWorld,
   type TestDb,
 } from '@gobbit/db/test';
+import type { GoogleClient } from '../src/google/client';
 import type { PushSender } from '../src/push/push-sender';
 
 export const TEST_API_URL = 'http://api.test';
@@ -79,6 +80,8 @@ export interface SetupApiTestOptions {
   logger?: Logger;
   /** 037: push sender fake (default: from env, i.e. off). */
   push?: PushSender | null;
+  /** 058: Google client fake; also pass `env: { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }` to turn Google on. */
+  googleClient?: GoogleClient;
 }
 
 export interface ApiTestContext {
@@ -144,6 +147,7 @@ export function setupApiTest(opts: SetupApiTestOptions = {}): ApiTestContext {
       waitlistLimiter: opts.waitlistLimiter,
       logger: opts.logger,
       push: opts.push,
+      googleClient: opts.googleClient,
     });
   });
 

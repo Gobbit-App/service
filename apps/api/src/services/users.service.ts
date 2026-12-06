@@ -102,14 +102,16 @@ export function createUsersService({
     async register(
       rawEmail: string,
       reason: RegistrationReason,
-      ctx: { requestId: string; actorId?: string },
+      ctx: { requestId: string; actorId?: string; method?: 'mail' | 'google' },
     ): Promise<{ user: CurrentUser; created: boolean }> {
+      const method = ctx.method ?? 'mail';
       const email = normalizeEmail(rawEmail);
       const fields = {
         via: reason,
         actorId: ctx.actorId,
         emailHash: logHash('email', email),
         requestId: ctx.requestId,
+        method,
       };
       const existing = await users.findByEmail(email);
       if (existing) {
@@ -165,6 +167,7 @@ export function createUsersService({
             entryId: waitlistEntryId,
             userId: user.id,
             via: reason,
+            method,
             requestId: ctx.requestId,
           });
         }
@@ -174,6 +177,7 @@ export function createUsersService({
             entryId: registeredEntryId,
             userId: user.id,
             via: reason,
+            method,
             requestId: ctx.requestId,
           });
         }

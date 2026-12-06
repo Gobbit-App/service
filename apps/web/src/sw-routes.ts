@@ -12,3 +12,17 @@ export function isCloudinaryImageRequest({
 }): boolean {
   return url.hostname === 'res.cloudinary.com' && request.destination === 'image';
 }
+
+// D177/D226: server-rendered or non-SPA paths the navigation fallback must never answer.
+export const NAVIGATION_DENYLIST: RegExp[] = [
+  /^\/api\//,
+  /^\/s\//,
+  /^\/p\//,
+  /^\/welcome(\/joined)?$/,
+  /^\/stats\//,
+  /^\/version\.json$/,
+  /^\/sitemap\.xml$/,
+  /^\/robots\.txt$/,
+  // D354: the open-source notices linked from About are a static file.
+  /^\/licenses\.txt$/,
+];
