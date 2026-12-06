@@ -72,7 +72,8 @@ import { createSearchQueriesRepo } from './repositories/search-queries.repo';
 import { defaultEmbedder, defaultExtractor } from './ai/providers';
 import { childLogger, logDbIdleError } from './lib/logger';
 import { withJobMetrics, registerQueueGauges } from './metrics/job-metrics';
-import { getMetrics } from './metrics/registry';
+import { initMetrics, getMetrics } from './metrics/registry';
+import { startMetricsServer } from './metrics/server';
 import { createUsageRepo } from './repositories/usage.repo';
 import { deadManPingFor, reportHeartbeat } from './monitoring/heartbeat';
 
@@ -88,6 +89,7 @@ async function main() {
   const db = createDb(pool);
   const boss = createBoss(env.DATABASE_URL, 'worker');
 
+  const registry = initMetrics({ process: 'worker', commit: env.GIT_SHA });
   const metrics = getMetrics();
   if (metrics) {
     // the handler is the last argument of boss.work, with or without options
@@ -399,12 +401,15 @@ async function main() {
   await heartbeat();
   const timer = setInterval(() => void heartbeat(), HEARTBEAT_MS);
 
+  const metricsServer = startMetricsServer(env, registry);
+
   let stopping = false;
   const shutdown = () => {
     if (stopping) return;
     stopping = true;
     clearInterval(timer);
     log.info('draining');
+    void metricsServer?.close().catch((err: unknown) => log.error({ err }, 'metrics close failed'));
     boss
       .stop({ graceful: true, timeout: 20_000 })
       .catch((err: unknown) => log.error({ err }, 'stop failed'))

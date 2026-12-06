@@ -54,8 +54,8 @@ description: "Task list for 059 app metrics and usage poll"
 
 - [X] T009 [P] [US1] [unit] Request middleware in apps/api/src/metrics/http-middleware.test.ts: a path with an id counts under its pattern; an unknown path under `unmatched`; 5xx and class labels; an error inside the middleware never fails the request (FR-002, D562)
 - [X] T010 [P] [US1] [unit] Job wrapper in apps/api/src/metrics/job-metrics.test.ts: `ok` and `error` runs, duration observed, the handler's error is rethrown unchanged (FR-003)
-- [ ] T011 [P] [US1] [unit] Series budget in apps/api/src/metrics/series-cap.test.ts: build the api registry, touch every registered route and every label value at its maximum; fail above 3,500 series (SC-003)
-- [ ] T012 [P] [US1] [int] Both processes in apps/api/test/metrics.int.test.ts: start the app with `METRICS_PORT`, make one 200, one 404 and one rate-limited request, read the metrics and assert the counts; run a job and read the worker queue gauges (oldest age, depth); assert no `@`, deck id or IP appears in the output; assert the main app port answers 404 for `/metrics`
+- [X] T011 [P] [US1] [unit] Series budget in apps/api/src/metrics/series-cap.test.ts: build the api registry, touch every registered route and every label value at its maximum; fail above 3,500 series (SC-003)
+- [X] T012 [P] [US1] [int] Both processes in apps/api/test/metrics.int.test.ts: start the app with `METRICS_PORT`, make one 200, one 404 and one rate-limited request, read the metrics and assert the counts; run a job and read the worker queue gauges (oldest age, depth); assert no `@`, deck id or IP appears in the output; assert the main app port answers 404 for `/metrics`
 
 ### Implementation for User Story 1
 
@@ -66,7 +66,7 @@ description: "Task list for 059 app metrics and usage poll"
 - [X] T017 [US1] Queue stats query in apps/api/src/repositories/usage.repo.ts: one grouped query over pg-boss's job table giving depth per queue and state and the oldest `created` job age, cached for 10 s (D564, R5); the int test T012 covers it against a real pg-boss schema
 - [X] T018 [US1] Job wrapper in apps/api/src/metrics/job-metrics.ts: `withJobMetrics(queue, handler)` records `gobbit_job_runs_total{queue,result}` and `gobbit_job_duration_seconds{queue}` (buckets 0.1, 0.5, 2, 10, 60); wrap every `boss.work` handler in apps/api/src/worker.ts; register the queue gauges from T017 as `collect()` callbacks
 - [X] T019 [US1] Reminder lateness in apps/api/src/services/notify.service.ts: where a reminder notification is sent observe `gobbit_reminder_lateness_seconds` (send time minus due time, buckets 10, 60, 180, 600, 900); [unit] in the notify.service test file with a fake clock
-- [ ] T020 [US1] Start the listeners: apps/api/src/server.ts and apps/api/src/worker.ts call `startMetricsServer(env, registry)` after the app is ready and stop it on shutdown; the worker's registry has `process="worker"`
+- [X] T020 [US1] Start the listeners: apps/api/src/server.ts and apps/api/src/worker.ts call `startMetricsServer(env, registry)` after the app is ready and stop it on shutdown; the worker's registry has `process="worker"`
 
 **Checkpoint**: US1 works alone; K2 could already scrape request and queue health
 
@@ -80,11 +80,11 @@ description: "Task list for 059 app metrics and usage poll"
 
 ### Tests for User Story 2
 
-- [ ] T021 [P] [US2] [unit] Counter in apps/api/src/lib/decision-event.test.ts: `record()` raises `gobbit_decisions_total{event,outcome}` by one; `reason`, `requestId` and subjects are not labels; the 201st distinct event name counts as `other` and raises the overflow counter; with no registry configured `record()` behaves as today (FR-004, D563)
+- [X] T021 [P] [US2] [unit] Counter in apps/api/src/lib/decision-event.test.ts: `record()` raises `gobbit_decisions_total{event,outcome}` by one; `reason`, `requestId` and subjects are not labels; the 201st distinct event name counts as `other` and raises the overflow counter; with no registry configured `record()` behaves as today (FR-004, D563)
 
 ### Implementation for User Story 2
 
-- [ ] T022 [US2] Hook in apps/api/src/lib/decision-event.ts: import the counter from apps/api/src/metrics/registry.ts and increment it inside `record()` after the log line; a metrics error never throws out of `record()`; keep the exported types unchanged
+- [X] T022 [US2] Hook in apps/api/src/lib/decision-event.ts: import the counter from apps/api/src/metrics/registry.ts and increment it inside `record()` after the log line; a metrics error never throws out of `record()`; keep the exported types unchanged
 
 **Checkpoint**: US2 done
 
