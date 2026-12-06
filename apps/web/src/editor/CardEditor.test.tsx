@@ -177,6 +177,7 @@ describe('CardEditor: image cards (D133, FR-015)', () => {
       ingest: { enabled: false, emailDomain: null, shortcutUrl: null },
       analytics: null,
       push: null,
+      auth: { google: false },
       media: { maxBytes: { image: 8388608, pdf: 10485760, audio: 15728640, video: 26214400 } },
     });
     return renderInRouter(
@@ -233,6 +234,7 @@ describe('CardEditor: cover (D412)', () => {
       ingest: { enabled: false, emailDomain: null, shortcutUrl: null },
       analytics: null,
       push: null,
+      auth: { google: false },
       media: { maxBytes: { image: 8388608, pdf: 10485760, audio: 15728640, video: 26214400 } },
     });
     return renderInRouter(

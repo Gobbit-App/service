@@ -25,6 +25,33 @@ describe('env', () => {
     expect(env.SESSION_TTL_DAYS).toBe(90);
   });
 
+  describe('Google sign-in (D544)', () => {
+    const base = { DATABASE_URL: validUrl };
+    it('accepts neither or both of id and secret', () => {
+      expect(() => parseEnv(base)).not.toThrow();
+      expect(() =>
+        parseEnv({ ...base, GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 's' }),
+      ).not.toThrow();
+    });
+
+    it('rejects only one of them', () => {
+      expect(() => parseEnv({ ...base, GOOGLE_CLIENT_ID: 'id' })).toThrow(/GOOGLE_CLIENT_ID/);
+      expect(() => parseEnv({ ...base, GOOGLE_CLIENT_SECRET: 's' })).toThrow(/GOOGLE_CLIENT_ID/);
+    });
+
+    it('defaults the issuer and accepts http only when COOKIE_SECURE is false', () => {
+      expect(parseEnv(base).GOOGLE_ISSUER_URL).toBe('https://accounts.google.com');
+      const http = { ...base, GOOGLE_ISSUER_URL: 'http://localhost:4010' };
+      expect(() => parseEnv(http)).toThrow(/GOOGLE_ISSUER_URL.*COOKIE_SECURE/);
+      expect(parseEnv({ ...http, COOKIE_SECURE: 'false' }).GOOGLE_ISSUER_URL).toBe(
+        'http://localhost:4010',
+      );
+      expect(
+        parseEnv({ ...base, GOOGLE_ISSUER_URL: 'https://idp.example.com' }).GOOGLE_ISSUER_URL,
+      ).toBe('https://idp.example.com');
+    });
+  });
+
   describe.each(['HEALTHCHECK_WORKER_URL', 'HEALTHCHECK_API_URL'] as const)('%s (D342)', (key) => {
     it('is unset by default', () => {
       expect(parseEnv({ DATABASE_URL: validUrl })[key]).toBeUndefined();

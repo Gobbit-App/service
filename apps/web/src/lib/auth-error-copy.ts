@@ -1,6 +1,18 @@
 /** Possible auth error reasons. */
 export type AuthErrorReason =
-  'invalid' | 'used' | 'expired' | 'replaced' | 'onboarding' | 'closed' | 'invite_gone' | 'unknown';
+  | 'invalid'
+  | 'used'
+  | 'expired'
+  | 'replaced'
+  | 'onboarding'
+  | 'closed'
+  | 'invite_gone'
+  | 'google_cancelled'
+  | 'google_failed'
+  | 'google_unverified'
+  | 'google_off'
+  | 'waitlisted'
+  | 'unknown';
 
 const KNOWN_REASONS: readonly AuthErrorReason[] = [
   'invalid',
@@ -10,6 +22,11 @@ const KNOWN_REASONS: readonly AuthErrorReason[] = [
   'onboarding',
   'closed',
   'invite_gone',
+  'google_cancelled',
+  'google_failed',
+  'google_unverified',
+  'google_off',
+  'waitlisted',
 ];
 
 /** Validates and parses an auth error reason. */
@@ -57,6 +74,31 @@ export function authErrorCopy(reason: AuthErrorReason): { title: string; body: s
       return {
         title: 'That invite is no longer valid',
         body: "The invite link stopped working before you finished signing in. Join the waitlist and we'll let you know when there's room.",
+      };
+    case 'google_cancelled':
+      return {
+        title: 'Google sign-in cancelled',
+        body: 'You cancelled the Google sign-in. Try again or use an email link.',
+      };
+    case 'google_failed':
+      return {
+        title: "Google sign-in didn't finish",
+        body: "Google sign-in didn't complete. Start again, or use an email link.",
+      };
+    case 'google_unverified':
+      return {
+        title: 'Google has not verified that address',
+        body: "Google hasn't verified that address. Use an email link instead.",
+      };
+    case 'google_off':
+      return {
+        title: 'Google sign-in is unavailable',
+        body: "Sign-in with Google isn't available. Use an email link.",
+      };
+    case 'waitlisted':
+      return {
+        title: "You're on the waitlist",
+        body: "You're on the waitlist. We'll email you when there's room.",
       };
     case 'unknown':
       return {

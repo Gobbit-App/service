@@ -27,7 +27,7 @@ export function captureLogger(): {
 export function expectDecision(
   lines: Record<string, unknown>[],
   event: string,
-  expected: { outcome: string; reason?: string; via?: string; linkId?: string },
+  expected: { outcome: string; reason?: string; via?: string; linkId?: string; method?: string },
 ): Record<string, unknown> {
   const matches = lines.filter(
     (l) =>

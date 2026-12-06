@@ -113,4 +113,15 @@ describe('SignInForm', () => {
       }
     });
   });
+
+  it('shows "Continue with Google" as a plain link only when given a href', () => {
+    const { rerender } = render(<SignInForm onSubmit={async () => {}} />);
+    expect(screen.queryByRole('link', { name: 'Continue with Google' })).toBeNull();
+
+    rerender(<SignInForm onSubmit={async () => {}} googleHref="/api/auth/google/start" />);
+    expect(screen.getByRole('link', { name: 'Continue with Google' })).toHaveAttribute(
+      'href',
+      '/api/auth/google/start',
+    );
+  });
 });

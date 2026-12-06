@@ -32,6 +32,7 @@ import { SURVEY_DECISION_LEVELS, type SurveyDecisions } from './surveys.events';
 import type { ItemDecisions } from './items.events';
 import { MEDIA_DECISION_LEVELS } from './media.events';
 import type { PushSender } from '../push/push-sender';
+import { createGoogleClient, type GoogleClient } from '../google/client';
 import { resolvePushSender } from '../push/push-wiring';
 import { createPushSubscriptionsRepo } from '../repositories/push-subscriptions.repo';
 import { createPushSubscriptionsService } from './push-subscriptions.service';
@@ -59,6 +60,7 @@ import { createFavoritesService } from './favorites.service';
 import { createEventsService } from './events.service';
 import { createUsersService } from './users.service';
 import { createRateLimitService } from './rate-limit.service';
+import { createGoogleSignInRepo } from '../repositories/google-sign-in.repo';
 import { createAuthService, type CallbackRepos, type CallbackTransaction } from './auth.service';
 import { createMembershipsService } from './memberships.service';
 import { buildShareService, type ShareWiring } from '../share/wiring';
@@ -109,6 +111,8 @@ export interface ServiceDeps {
   logger?: Logger;
   /** Push sender override (037); production builds it from the VAPID env, null = push off. */
   push?: PushSender | null;
+  /** 058: Google client override for tests; default is the real client when GOOGLE_CLIENT_ID/SECRET are set. */
+  googleClient?: GoogleClient;
 }
 
 /** Repos and the users service bound to one transaction (Phase 3B magic-link callback). */
@@ -121,6 +125,7 @@ export function buildCallbackRepos(tx: DbTx, registration: RegistrationDeps): Ca
     memberships: createMembershipsRepo(tx),
     decks,
     users,
+    google: createGoogleSignInRepo(tx),
     tx,
     deckInvites: createDeckInvitesRepo(tx),
     waitlist: createWaitlistRepo(tx),
@@ -146,6 +151,7 @@ export function buildServices({
   media,
   logger = rootLogger,
   push,
+  googleClient,
 }: ServiceDeps) {
   const users = createUsersRepo(db);
   const decks = createDecksRepo(db);
@@ -417,6 +423,12 @@ export function buildServices({
       rateLimits,
       usersService,
       waitlist,
+      googleSignIns: createGoogleSignInRepo(db),
+      googleClient:
+        googleClient ??
+        (env.GOOGLE_CLIENT_ID
+          ? createGoogleClient({ env, now: () => now().getTime() })
+          : undefined),
       deckInvites: createDeckInvitesRepo(db),
       platformAdmins: adminServices.platformAdmins,
       waitlistEntries: createWaitlistRepo(db),

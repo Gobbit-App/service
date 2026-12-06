@@ -6,7 +6,7 @@ import { ApiError } from '../api/api-error';
 import { renderWithClient } from '../test/render';
 
 vi.mock('../api/client', () => import('../test/api-mock').then((m) => m.clientModule));
-const { respond, requests } = await import('../test/api-mock');
+const { respond, requests, mockConfig } = await import('../test/api-mock');
 const { JoinScreen } = await import('./JoinScreen');
 
 const waiting = { state: 'waiting', deckName: 'Family', inviterName: 'Ana Cohen', role: 'editor' };
@@ -84,6 +84,22 @@ describe('JoinScreen (D470, D471)', () => {
       expect.objectContaining({ body: { email: 'new@example.com', invite: 'tok' } }),
     );
     expect(await screen.findByRole('status')).toHaveTextContent('new@example.com');
+  });
+
+  it('signed out with Google on: the link carries the invite token', async () => {
+    mockConfig.google = true;
+    try {
+      answer(waiting, false);
+      renderWithClient(<JoinScreen token="a b&c" />);
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole('button', { name: 'Join' }));
+      expect(await screen.findByRole('link', { name: 'Continue with Google' })).toHaveAttribute(
+        'href',
+        '/api/auth/google/start?invite=a+b%26c',
+      );
+    } finally {
+      mockConfig.google = false;
+    }
   });
 
   it.each([

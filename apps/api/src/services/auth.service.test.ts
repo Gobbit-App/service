@@ -72,6 +72,20 @@ describe('classifyMagicLinkFailure', () => {
   });
 });
 
+function idToken(over: Record<string, unknown>) {
+  const claims = {
+    iss: 'https://accounts.google.com',
+    aud: 'cid',
+    exp: Math.floor(Date.now() / 1000) + 600,
+    nonce: 'n1',
+    sub: 'sub-1',
+    email: 'a@b.co',
+    email_verified: true,
+    ...over,
+  };
+  return `h.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.s`;
+}
+
 describe('createAuthService', () => {
   let sessions: any;
   let magicLinks: any;
@@ -88,6 +102,10 @@ describe('createAuthService', () => {
   let invites: any;
   let deckInvites: any;
   let inviterStillOwner: any;
+  let googleClient: any;
+  let googleSignIns: any;
+  let google: any;
+  let order: string[];
   let capture: ReturnType<typeof captureLogger>;
   let service: ReturnType<typeof createAuthService>;
 
@@ -103,6 +121,8 @@ describe('createAuthService', () => {
         SESSION_TTL_DAYS: 30,
         MAGIC_LINK_PER_IP_PER_HOUR: RATE_MAGIC_LINK_PER_IP_DEFAULT,
         CALLBACK_PER_IP_PER_HOUR: RATE_CALLBACK_PER_IP_DEFAULT,
+        GOOGLE_CLIENT_ID: 'cid',
+        GOOGLE_ISSUER_URL: 'https://accounts.google.com',
         ...limits,
       },
       now: () => NOW,
@@ -118,6 +138,8 @@ describe('createAuthService', () => {
       inviterStillOwner,
       platformAdmins,
       waitlistEntries,
+      googleClient,
+      googleSignIns,
       mode,
       logHash: createLogHash('k'.repeat(32)),
       decisions: decisionLogger<AuthDecisions>('auth', {
@@ -162,13 +184,37 @@ describe('createAuthService', () => {
       memberships,
       decks,
       users,
+      google: new Proxy({}, { get: (_t, k) => google[k] }),
       usersService,
       tx: { execute: vi.fn() },
       deckInvites: { findById: vi.fn(), waitingFor: vi.fn().mockResolvedValue([]) },
       waitlist: { findInvitedUnexpired: vi.fn().mockResolvedValue(null) },
       acceptInvite: vi.fn(),
     };
-    transaction = vi.fn((fn) => fn(repos));
+    order = [];
+    google = {
+      findIdentityBySubject: vi.fn().mockResolvedValue(null),
+      findIdentityByUser: vi.fn().mockResolvedValue(null),
+      linkIdentity: vi.fn().mockResolvedValue({ id: 'gi1' }),
+    };
+    transaction = vi.fn((fn) => {
+      order.push('transaction');
+      return fn(repos);
+    });
+    googleSignIns = {
+      createAttempt: vi.fn().mockResolvedValue({}),
+      consumeAttempt: vi.fn(async () => {
+        order.push('consume');
+        return { nonce: 'n1', codeVerifier: 'v1', next: '/d/x' };
+      }),
+    };
+    googleClient = {
+      authorizeUrl: vi.fn().mockResolvedValue('https://g.test/authorize'),
+      exchangeCode: vi.fn(async () => {
+        order.push('exchange');
+        return idToken({});
+      }),
+    };
 
     waitlist = { join: vi.fn().mockResolvedValue('created') };
     invites = { findWaiting: vi.fn().mockResolvedValue({ id: 'link-1' }), recordJoin: vi.fn() };
@@ -841,5 +887,170 @@ describe('createAuthService', () => {
         expectDecision(capture.lines, 'auth.callback', { outcome: 'failed', reason });
       },
     );
+  });
+
+  describe('finishGoogle (058)', () => {
+    const input = {
+      ip: '203.0.113.9',
+      userAgent: null,
+      requestId: 'r1',
+      cookieState: 'st',
+      state: 'st',
+      code: 'c',
+      error: undefined,
+    };
+
+    it('checks the cookie, consumes the attempt, calls Google with no transaction, then one transaction', async () => {
+      const out = await service.finishGoogle(input);
+
+      expect(order).toEqual(['consume', 'exchange', 'transaction']);
+      expect(googleSignIns.consumeAttempt).toHaveBeenCalledWith(hashToken('st'), expect.any(Date));
+      expect(google.linkIdentity).toHaveBeenCalledWith('u1', 'sub-1');
+      expect(sessions.create).toHaveBeenCalledTimes(1);
+      expect(out).toMatchObject({ token: expect.any(String), next: '/d/x', created: false });
+    });
+
+    it('records hashes only', async () => {
+      await service.finishGoogle(input);
+
+      const line = expectDecision(capture.lines, 'auth.google_callback', {
+        outcome: 'signed_in',
+      });
+      expect(line).toMatchObject({ userId: 'u1', identity: 'linked' });
+      const text = JSON.stringify(capture.lines);
+      expect(text).not.toContain('203.0.113.9');
+      expect(text).not.toContain('a@b.co');
+      expect(text).not.toContain('sub-1');
+    });
+
+    it('consumes nothing when the cookie differs', async () => {
+      await expect(service.finishGoogle({ ...input, cookieState: 'other' })).rejects.toMatchObject({
+        reason: 'state_mismatch',
+        errorReason: 'google_failed',
+      });
+      expect(googleSignIns.consumeAttempt).not.toHaveBeenCalled();
+      expect(order).toEqual([]);
+    });
+
+    it('refuses an unknown or used attempt before calling Google', async () => {
+      googleSignIns.consumeAttempt.mockResolvedValue(null);
+      await expect(service.finishGoogle(input)).rejects.toMatchObject({ reason: 'replayed' });
+      expect(googleClient.exchangeCode).not.toHaveBeenCalled();
+    });
+
+    it('refuses an unverified address without opening a transaction', async () => {
+      googleClient.exchangeCode.mockResolvedValue(idToken({ email_verified: false }));
+      await expect(service.finishGoogle(input)).rejects.toMatchObject({
+        reason: 'unverified',
+        errorReason: 'google_unverified',
+      });
+      expect(transaction).not.toHaveBeenCalled();
+      expectDecision(capture.lines, 'auth.google_callback', {
+        outcome: 'failed',
+        reason: 'unverified',
+      });
+    });
+
+    it('signs in by sub and flags an address that belongs to another account', async () => {
+      google.findIdentityBySubject.mockResolvedValue({ identity: { userId: 'u1' } });
+      usersService.findExisting.mockResolvedValue({ ...user, id: 'u2' });
+      users.findById.mockResolvedValue({ ...user, email: 'old@b.co' });
+
+      await service.finishGoogle(input);
+
+      expect(google.linkIdentity).not.toHaveBeenCalled();
+      expectDecision(capture.lines, 'auth.google_callback', { outcome: 'signed_in' });
+      expect(capture.lines.at(-1)).toMatchObject({ identity: 'mismatch' });
+    });
+
+    it('refuses a user that already has another identity', async () => {
+      google.findIdentityByUser.mockResolvedValue({ subject: 'other' });
+      await expect(service.finishGoogle(input)).rejects.toMatchObject({
+        reason: 'identity_conflict',
+      });
+      expect(sessions.create).not.toHaveBeenCalled();
+    });
+
+    it('registers an address with no account through the google method', async () => {
+      usersService.findExisting.mockResolvedValue(null);
+      await service.finishGoogle(input);
+      expect(usersService.register).toHaveBeenCalledWith('a@b.co', 'open_sign_in', {
+        requestId: expect.any(String),
+        method: 'google',
+      });
+    });
+
+    it('maps a cancel to google_cancelled without consuming the attempt', async () => {
+      await expect(
+        service.finishGoogle({ ...input, code: undefined, error: 'access_denied' }),
+      ).rejects.toMatchObject({ reason: 'denied', errorReason: 'google_cancelled' });
+      expect(googleSignIns.consumeAttempt).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('startGoogle (058)', () => {
+    const input = { ip: '203.0.113.9', requestId: 'r1' };
+
+    it('stores a hashed state and returns the raw state for the cookie', async () => {
+      const { url, state } = await service.startGoogle({ ...input, next: '/d/x' });
+
+      expect(url).toBe('https://g.test/authorize');
+      const [attempt] = googleSignIns.createAttempt.mock.calls[0];
+      expect(attempt).toMatchObject({ stateHash: hashToken(state), next: '/d/x' });
+      expectDecision(capture.lines, 'auth.google_start', { outcome: 'started' });
+    });
+
+    it('stores the link id and next=/join for a waiting invite, without the token in the decision', async () => {
+      const { url } = await service.startGoogle({ ...input, invite: 'tok-secret' });
+
+      expect(invites.findWaiting).toHaveBeenCalledWith('tok-secret');
+      expect(googleSignIns.createAttempt.mock.calls[0][0]).toMatchObject({
+        next: '/join?t=tok-secret',
+        inviteLinkId: 'link-1',
+      });
+      expect(url).not.toContain('tok-secret');
+      expectDecision(capture.lines, 'auth.google_start', { outcome: 'started', linkId: 'link-1' });
+      expect(JSON.stringify(capture.lines)).not.toContain('tok-secret');
+    });
+
+    it('proceeds as an ordinary sign-in, with no link id, when the invite no longer waits', async () => {
+      invites.findWaiting.mockResolvedValue(null);
+      await service.startGoogle({ ...input, invite: 'tok-secret' });
+
+      const [attempt] = googleSignIns.createAttempt.mock.calls[0];
+      expect(attempt.inviteLinkId).toBeUndefined();
+      expect(JSON.stringify(capture.lines)).not.toContain('tok-secret');
+    });
+
+    it('refuses over the per-IP limit', async () => {
+      rateLimits.check.mockResolvedValue({ allowed: false, retryAfterSeconds: 60 });
+      await expect(service.startGoogle(input)).rejects.toMatchObject({
+        reason: 'per_ip',
+        errorReason: 'google_failed',
+      });
+      expect(googleSignIns.createAttempt).not.toHaveBeenCalled();
+      expectDecision(capture.lines, 'auth.google_start', { outcome: 'refused', reason: 'per_ip' });
+    });
+
+    it('records provider_error, without a token, when discovery fails', async () => {
+      googleClient.authorizeUrl.mockRejectedValue(new Error('discovery down'));
+      await expect(service.startGoogle(input)).rejects.toMatchObject({
+        reason: 'provider_error',
+        errorReason: 'google_failed',
+      });
+      expect(googleSignIns.createAttempt).not.toHaveBeenCalled();
+      expectDecision(capture.lines, 'auth.google_start', {
+        outcome: 'refused',
+        reason: 'provider_error',
+      });
+      expect(JSON.stringify(capture.lines)).not.toContain(input.ip);
+    });
+
+    it('refuses when Google is off', async () => {
+      googleClient = undefined;
+      await expect(build('waitlist').startGoogle(input)).rejects.toMatchObject({
+        errorReason: 'google_off',
+      });
+    });
   });
 });

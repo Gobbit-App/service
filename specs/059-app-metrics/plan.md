@@ -10,7 +10,7 @@ Each process (`api`, `worker`) gets one in-memory metrics registry and serves it
 
 ## Starting point
 
-main @ `28b376a` (057 merged), latest migration `0037_own_deck_note`. Builds on ADR-060 (decision events), ADR-074 / D342 (Healthchecks dead man's switch, which stays), and the worker's pg-boss schedule pattern in `worker.ts`. 058 (Google sign-in) is open on its own branch and reserves D544–D555 and ADR-091; its migration will also be `0038`, so whichever merges second renumbers. There is no metrics code, no `prom-client`, and no mail record in the repo today (checked: no `mail` table in `packages/db/src/schema`, five `mailer.send` call sites).
+main with 057 and 058 merged (Google sign-in, ADR-091, D544–D555), latest migration `0038_google_sign_in`. Builds on ADR-060 (decision events), ADR-074 / D342 (Healthchecks dead man's switch, which stays), and the worker's pg-boss schedule pattern in `worker.ts`. There is no metrics code, no `prom-client`, and no mail record in the repo today (checked: no `mail` table in `packages/db/src/schema`, five `mailer.send` call sites).
 
 ## Technical Context
 
@@ -42,7 +42,7 @@ main @ `28b376a` (057 merged), latest migration `0037_own_deck_note`. Builds on 
 |-----------|------------------------|
 | I. Layered API | No new routes on the main app. The metrics server is a tiny separate listener; the poll is a job calling a service, which calls repositories (`usage.repo.ts`, `mail-sends.repo.ts`) |
 | II. One source of truth for contracts | No OpenAPI change (the metrics port is not part of the API). New env vars go through `envSchema`; limit defaults in `@gobbit/shared/usage-limits`; metric names in `contracts/metrics.md`, copied to `docs/design/metrics.md` at close-out |
-| III. Invariants live in the database | `mail_sends` has CHECKs on `kind` and `outcome`; migration `0038` plus `down/` file. Counts are read from the table, never held in memory |
+| III. Invariants live in the database | `mail_sends` has CHECKs on `kind` and `outcome`; migration `0039` plus `down/` file. Counts are read from the table, never held in memory |
 | IV. Private by default | Labels come from fixed sets; `mail_sends` stores no address or hash; the port is unreachable from Caddy; vendor calls through `safe-fetch`; secrets never logged |
 | V. Tests at the right tier | Unit, int and the post-deploy probe; E2E none with reason above; traceability below |
 | VI. Lean, offline-first web | N/A, no web change |
@@ -97,7 +97,7 @@ apps/api/src/
 ├── services/notify.service.ts       # reminder lateness
 ├── jobs/queues.ts, jobs/usage-poll.ts, worker.ts, server.ts, app.ts, env.ts
 packages/shared/src/usage-limits.ts  # default limits (subpath export)
-packages/db/src/schema/mail-sends.ts, migrations/0038_mail_sends.sql + down/
+packages/db/src/schema/mail-sends.ts, migrations/0039_mail_sends.sql + down/
 infra/docker-compose.yml     # METRICS_PORT + limit vars in x-api-env
 scripts/post-deploy-check*   # public-host probe (D569)
 docs/design/metrics.md, docs/architecture.md (one line + ADR row), docs/adr.md, CHANGELOG.md, README env table
@@ -135,7 +135,7 @@ The spec's Accountability table said "existing mail event, new outcome quota"; n
 
 ## Rollout
 
-- **Migrations**: `0038_mail_sends` (new table, reversible, no backfill; counts start empty, so the first day's mail gauge under-reports once). Renumber if 058 merges first.
+- **Migrations**: `0039_mail_sends` (new table, reversible, no backfill; counts start empty, so the first day's mail gauge under-reports once).
 - **Env / config**: six optional vars (approved 2026-12-05) in `envSchema`, `x-api-env` and the README env table; `METRICS_PORT=9464` set for `api` and `worker` in the deployed Compose file only; CHANGELOG entry (no Action required, everything is optional; K2 needs the port to scrape).
 - **API client**: `pnpm api:openapi` not needed (no route change).
 - **Deploy order**: normal CI → Dokploy. Metrics are inert until K2 (Alloy) scrapes. Local dev leaves `METRICS_PORT` unset.
@@ -150,7 +150,6 @@ The spec's Accountability table said "existing mail event, new outcome quota"; n
 | pg-boss table layout changes on upgrade | L / M | One query in `usage.repo.ts`, covered by the int test; fall back to pg-boss `getQueueStats` if the layout differs |
 | Cloudinary or OpenRouter response shape changes | M / L | Parse defensively; `parse` failure is its own reason and keeps old gauges |
 | Management key is powerful | L / M | Worker only, never logged or labelled; optional |
-| Migration number clash with 058 | H / L | Renumber at merge |
 
 ## Settle before starting
 

@@ -1,7 +1,7 @@
 # E2E overlay (specs/047-e2e-isolation/contracts/compose-overlay.md): layered after
 # docker-compose.yml and docker-compose.local.yml by the e2e runner only. ${...} values come from
 # the runner's generated e2e/.stack/compose.env. Open sign-up, a Mailpit mailbox, no fixed host
-# ports except web and the mailbox. Deliberately unset: AI keys, VAPID keys, the email-in domain
+# ports except web, the mailbox and the Google stand-in. Deliberately unset: AI keys, VAPID keys, the email-in domain
 # and every rate-limit override except the two per-IP sign-in limits below.
 x-e2e-mail: &e2e-mail
   REGISTRATION_MODE: open
@@ -53,9 +53,15 @@ services:
       # Every test reaches the stack from one loopback address; the in-process anonymous limit
       # would otherwise trip under parallel workers (D435).
       WAITLIST_JOIN_PER_IP_PER_HOUR: 100000
+      # The stand-in's in-network address: its discovery issuer and token iss are the same URL.
+      GOOGLE_CLIENT_ID: e2e-google-client
+      GOOGLE_CLIENT_SECRET: e2e-google-secret
+      GOOGLE_ISSUER_URL: http://fake-google:8090
     depends_on:
       mailpit:
         condition: service_healthy
+      fake-google:
+        condition: service_started
 
   worker:
     environment:
@@ -77,3 +83,19 @@ services:
     healthcheck:
       test: ['CMD', '/mailpit', 'readyz']
       interval: 5s
+
+  fake-google:
+    # Google stand-in (058): browser-facing on GOOGLE_PORT, reached by the API at fake-google:8090.
+    image: node:22-alpine
+    working_dir: /app
+    command: ['node', 'server.mjs']
+    volumes:
+      - ../e2e/fake-google:/app:ro
+    environment:
+      PORT: 8090
+      GOOGLE_CLIENT_ID: e2e-google-client
+      GOOGLE_CLIENT_SECRET: e2e-google-secret
+      PUBLIC_URL: http://127.0.0.1:${GOOGLE_PORT}
+      INTERNAL_URL: http://fake-google:8090
+    ports:
+      - 127.0.0.1:${GOOGLE_PORT}:8090

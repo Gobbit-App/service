@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import { isApiError } from '../api/api-error';
 import { Button } from './buttons/Button';
+import { ButtonLink } from './buttons/ButtonLink';
 import { SIGN_IN_COPY, type SignInCopy } from './sign-in-copy';
 
 type State =
@@ -14,12 +15,15 @@ export function SignInForm({
   onSubmit,
   invite,
   copy = SIGN_IN_COPY.en,
+  googleHref,
 }: {
   onSubmit: (email: string, invite?: string) => Promise<void>;
   /** 052: invite-link token, sent with the address so the mail lands on the invite. */
   invite?: string;
   /** 054: language of the deck the person arrived through; English by default. */
   copy?: SignInCopy;
+  /** 058: where "Continue with Google" goes; absent when Google sign-in is off. */
+  googleHref?: string;
 }): ReactElement {
   const [state, setState] = useState<State>({ step: 'idle' });
   const [emailInput, setEmailInput] = useState('');
@@ -88,6 +92,16 @@ export function SignInForm({
         <p className="form-error" role="alert">
           {errorMessage}
         </p>
+      )}
+      {googleHref && (
+        <ButtonLink
+          document
+          variant="ghost"
+          className="sign-in__google"
+          href={googleHref}
+          icon="user"
+          label={copy.google}
+        />
       )}
     </>
   );

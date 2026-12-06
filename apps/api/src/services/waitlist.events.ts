@@ -3,6 +3,7 @@ import type { DecisionLevel } from '../lib/decision-event';
 /** D240: closed outcome/reason sets of the waitlist's decision events (plan Accountability table). */
 export const WAITLIST_JOIN_OUTCOMES = [
   'created',
+  'confirmed',
   'resent',
   'unchanged',
   'dropped',

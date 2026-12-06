@@ -2,7 +2,7 @@
 
 One new table. Everything else is in-memory metrics (see [contracts/metrics.md](contracts/metrics.md)).
 
-## `mail_sends` (migration `0038_mail_sends`, down file in `migrations/down/`)
+## `mail_sends` (migration `0039_mail_sends`, down file in `migrations/down/`)
 
 | Column | Type | Notes |
 |--------|------|-------|

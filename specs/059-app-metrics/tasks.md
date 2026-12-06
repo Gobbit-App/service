@@ -21,7 +21,7 @@ description: "Task list for 059 app metrics and usage poll"
 
 ## Phase 0: Before starting
 
-- [ ] T000 Settle plan.md § "Settle before starting": the maintainer agrees ADR-092 and D561–D569 (reservation already in specs/README.md). Public page views are out of scope (no counter exists, D567). Merge or rebase on `origin/main` first; if 058 has merged, renumber migration `0038` and check that D544–D555 and ADR-091 are untouched
+- [ ] T000 Settle plan.md § "Settle before starting": the maintainer agrees ADR-092 and D561–D569 (reservation already in specs/README.md). Public page views are out of scope (no counter exists, D567). Rebase on `origin/main` first; 058 has merged, so the migration is `0039` and D544–D555 and ADR-091 are taken
 
 ---
 
@@ -106,7 +106,7 @@ description: "Task list for 059 app metrics and usage poll"
 ### Implementation for User Story 3
 
 - [ ] T027 [US3] Table in packages/db/src/schema/mail-sends.ts: `id` "uuid, default random, primary key"; `kind` "text, not null, CHECK in (`sign_in`, `invite`, `waitlist`, `reminder`, `other`)"; `outcome` "text, not null, CHECK in (`sent`, `failed`, `quota`)"; `created_at` "timestamptz(3), not null, default now"; index `mail_sends_created_idx` on `created_at desc`; export from packages/db/src/schema/index.ts
-- [ ] T028 [US3] `pnpm db:generate`, rename to packages/db/migrations/0038_mail_sends.sql and write packages/db/migrations/down/0038_mail_sends.down.sql
+- [ ] T028 [US3] `pnpm db:generate`, rename to packages/db/migrations/0039_mail_sends.sql and write packages/db/migrations/down/0039_mail_sends.down.sql
 - [ ] T029 [US3] Add required `kind` to `MailMessage` in apps/api/src/mail/mailer.ts and set it at the five call sites: apps/api/src/services/auth.service.ts (`sign_in`), memberships.service.ts (`invite`), waitlist.service.ts and waitlist-admin.service.ts (`waitlist`), notify.service.ts (`reminder`); fix the test fakes that typecheck flags
 - [ ] T030 [US3] First, in apps/api/src/mail/resend-mailer.ts, extend `ResendLike`'s error with `statusCode` and `name` and throw a typed `MailSendError { status, name }` carrying them (message unchanged). Then the recording mailer in apps/api/src/mail/recording-mailer.ts: wraps the real `Mailer`, writes a `mail_sends` row through apps/api/src/repositories/mail-sends.repo.ts and records `mail.send` through `decisionLogger` (catalogue `sent | failed | quota`); apply it in apps/api/src/mail/create-mailer.ts to the Resend and SMTP mailers (console and memory stay unwrapped); `createMailer` now takes the `Db`, so update its callers apps/api/src/server.ts and apps/api/src/worker.ts and the create-mailer tests
 - [ ] T031 [US3] Repositories: apps/api/src/repositories/mail-sends.repo.ts (`insert`, `countSentSince(kind grouped)`, `pruneOlderThan`) and, in apps/api/src/repositories/usage.repo.ts, growth counts (users, decks, cards, waitlist) and model spend per UTC day by feature from `llm_calls` (`embed_item`, `embed_query`, `embed_draft` to `embeddings`; `ask` to `ask`; `extract`, `extract_escalated` to `extraction`)
