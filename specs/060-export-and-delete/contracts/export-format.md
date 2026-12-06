@@ -46,7 +46,8 @@ The format is defined by `accountExportSchema` in `@gobbit/shared/account-export
   "favorites": [{ "deck": "…", "title": "…" }],      // favorites on cards made by others: title only
   "surveyAnswers": [{ "deck": "…", "survey": "…", "answer": "…", "at": "…" }],
   "sharesSent": [{ "channel": "share_target" | "email" | "paste" | "import" | …, "deck": "…", "at": "…", "status": "…" }],
-  "invitesSent": [{ "deck": "…", "role": "…", "state": "pending" | "accepted" | "cancelled" | "expired", "at": "…" }],
+  "eventMutes": [{ "deck": "…", "card": "…", "at": "…" }],    // event cards the person muted
+  "invitesSent": [{ "kind": "address" | "link", "deck": "…", "role": "…", "state": "pending" | "accepted" | "cancelled" | "expired", "at": "…" }],
   "searches": [{ "query": "…", "at": "…" }],
   "devices": {
     "sessions": [{ "createdAt": "…", "lastSeenAt": "…", "browser": "…" }],

@@ -257,7 +257,7 @@ docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one l
 - [ ] **Spec gap: proposals during the window.** The person's proposed cards stay visible to publishers until erasure and could be published then. Proposal: delete them at close, not at erasure (undo does not bring them back). Plan currently deletes at erasure; pick one.
 - [ ] **Spec gap: waiting decks after undo.** The same gap applies to decks that started waiting at close: the person has no membership on them. The same proposal covers it (an `owner` membership kept at close).
 - [ ] **Solo public deck during the window.** A communal deck with no other member, marked `removed`, stays live (and public, if it is) until erasure. Proposal: soft-delete it at close and `purgeDeck`; undo restores it. Confirm.
-- [ ] **Rebase onto main** (058 merged) before `/speckit-tasks`.
+- [x] **Rebase onto main** (058 merged) before `/speckit-tasks` (merged, `c8f7d94`).
 - [ ] E7a (privacy notice) carries the log and backup rotation periods (FR-015, D581).
 
 ## Complexity Tracking
