@@ -71,6 +71,9 @@ import { createLlmCallsRepo } from './repositories/llm-calls.repo';
 import { createSearchQueriesRepo } from './repositories/search-queries.repo';
 import { defaultEmbedder, defaultExtractor } from './ai/providers';
 import { childLogger, logDbIdleError } from './lib/logger';
+import { withJobMetrics, registerQueueGauges } from './metrics/job-metrics';
+import { getMetrics } from './metrics/registry';
+import { createUsageRepo } from './repositories/usage.repo';
 import { deadManPingFor, reportHeartbeat } from './monitoring/heartbeat';
 
 const log = childLogger('worker');
@@ -84,6 +87,17 @@ async function main() {
   const pool = createPool(env.DATABASE_URL, { onIdleError: logDbIdleError });
   const db = createDb(pool);
   const boss = createBoss(env.DATABASE_URL, 'worker');
+
+  const metrics = getMetrics();
+  if (metrics) {
+    // the handler is the last argument of boss.work, with or without options
+    const work = boss.work.bind(boss) as (...a: unknown[]) => Promise<string>;
+    boss.work = ((queue: string, ...rest: unknown[]) => {
+      const handler = rest.pop() as (...a: unknown[]) => Promise<unknown>;
+      return work(queue, ...rest, withJobMetrics(metrics.registry, queue, handler));
+    }) as typeof boss.work;
+    registerQueueGauges(metrics.registry, createUsageRepo(db));
+  }
 
   await boss.start();
   await ensureQueues(boss);
