@@ -48,13 +48,13 @@ Owners also get a stand-alone "hand over ownership" action, and platform admins 
 - Reopen page `/account/reopen` → `JoinScreen` (one message, one primary button).
 - Admin waiting decks `/admin/decks` → `WaitlistScreen` / `WaitlistRow`.
 
-No new tokens, breakpoints or layout patterns.
+No new tokens, breakpoints or layout patterns. The Ownership section, the hand-over sheet and the "You now own a deck" mail are deck surfaces, so they get `en` and `he` copy as `Record<Language, T>` (ADR-087). Settings, the delete page, the reopen page and the admin screen stay English.
 
 **Target Platform**: Docker Compose on Dokploy; PWA on Android Chrome (iOS where stated)
 
 **Project Type**: pnpm monorepo — API + worker, PWA, shared packages
 
-**Performance Goals**: an export of a few hundred cards answers in under 5 s (SC-001), in one request.
+**Performance Goals**: an export of a few hundred cards answers within 30 s (SC-001) in one request; expected well under 5 s.
 
 **Constraints**:
 
@@ -204,6 +204,13 @@ docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one l
 | FR-013 platform admin refused | `account.service.close` | `account.service.test.ts` unit |
 | FR-014 every table classified | registry | `personal-data.int.test.ts` int |
 | FR-017 hand-over gives the owner powers; former owner stays co-owner | `handOver` + `resolveRole` | `deck-handover.int.test.ts` int |
+| FR-011 analytics id leads nowhere after erasure | user row gone, FKs null | `account-erasure.int.test.ts` int (no row holds the id) |
+| FR-015 backups and logs rotate | E7a privacy notice; logs hold ids only (ADR-060) | none: documented in `docs/design/privacy.md` |
+| SC-001 export within 30 s | one synchronous request | `account-export.int.test.ts` int (fully populated person, timed) |
+| SC-002 every FR-002 record kind; none of a second member's data | allow-list schema | `account-export.int.test.ts` int (fixture fills every kind) |
+| SC-003 sign-in, sessions, tokens, push all dead after close | close transaction + closed-address guards | `account-close.int.test.ts` int; @smoke |
+| SC-005 cards in shared decks stay, as "Member" (also during the window) | FK set null; `member-summaries` skips deleted users | `account-close.int.test.ts` + `account-erasure.int.test.ts` int; @smoke |
+| SC-006 export and delete self-serve in under 2 min | two screens, one sheet each | `account-delete.spec.ts` @smoke (no help path needed) |
 | Hand-over target must be a live accepted member; personal deck refused | `handOver` | `deck-handover.int.test.ts` int |
 | 0005 trigger order (owner membership after move) | `handOver` order | `deck-handover.int.test.ts` int |
 | FR-018 waiting deck keeps working for members; nobody can delete it | `decks_waiting_chk`, `resolveRole` | `waiting-deck.int.test.ts` int (list, read, search, members, reminder) |
@@ -254,6 +261,8 @@ docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one l
 - [ ] **Approve or refuse** `ACCOUNT_UNDO_DAYS` and `EXPORT_RATE_PER_HOUR` (constitution VII).
 - [ ] **Spec gap: access after undo.** A deck handed over at close stays with the heir (FR-017), and the undone person becomes a co-owner only when the hand-over was their own Story 4 action. Proposal: at close, keep them as an `owner` membership on the handed-over deck, which `deleted_at` hides and undo brings back. Confirm, or accept that they lose access.
 - [ ] **Spec gap: proposals during the window.** The person's proposed cards stay visible to publishers until erasure and could be published then. Proposal: delete them at close, not at erasure (undo does not bring them back). Plan currently deletes at erasure; pick one.
+- [ ] **Spec gap: waiting decks after undo.** The same gap applies to decks that started waiting at close: the person has no membership on them. The same proposal covers it (an `owner` membership kept at close).
+- [ ] **Solo public deck during the window.** A communal deck with no other member, marked `removed`, stays live (and public, if it is) until erasure. Proposal: soft-delete it at close and `purgeDeck`; undo restores it. Confirm.
 - [ ] **Rebase onto main** (058 merged) before `/speckit-tasks`.
 - [ ] E7a (privacy notice) carries the log and backup rotation periods (FR-015, D581).
 

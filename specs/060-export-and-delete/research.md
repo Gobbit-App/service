@@ -27,6 +27,7 @@ Facts below were read from `main` @ `16a821e` (058 merged, latest migration `003
   4. **One transaction**:
      - delete the person's `proposed` items in other decks (FR-009);
      - delete `magic_links`, `deck_invites` and `waitlist_entries` rows with the address, since these carry the email with no FK;
+     - null `raw` and `normalized` on the person's `ingest_jobs` (an email-in share holds the sender's address, and the 30-day null comes later than the window), and delete `rate_limit_counters` rows whose key holds the user id;
      - insert a `username_holds` row for the username (`released_by` null, `hold_until = now + USERNAME_HOLD_DAYS`);
      - delete the `accounts` row (cascade);
      - set `account_deletions.erased_at`, clear `user_id` (set null by the FK) and `undo_token_hash`.
@@ -61,6 +62,7 @@ During the window `users_email_active_uq` (partial) and every live-only lookup t
   6. Insert `account_deletions` (token hash, `erase_after`, counts).
 
   After commit: clear the cookie, send the closing mail (`allowClosed: true`, idempotency key = deletion id) and the hand-over and waiting mails, and record `account.delete · closed`.
+- **During the window** the person's cards already show "Member": `member-summaries` leaves deleted users out of its map, so `cardCreator` gives the placeholder with no photo while `created_by` still points at them.
 - **Rationale**: steps 3–6 are what FR-006 names. Invites the person sent need nothing: an invite or link already stops once its inviter is not a live owner (D531, `inviterStillOwner`, `creatorIsOwner`).
 - **Alternatives considered**:
   - Soft-deleting memberships: rejected. Reads skip deleted users already, and undo would have to restore them.
@@ -152,7 +154,7 @@ During the window `users_email_active_uq` (partial) and every live-only lookup t
 ## D580 — Classification is a registry in code; a test fails on any unclassified column
 
 - **Decision**: `apps/api/src/privacy/personal-data.ts` exports `PERSONAL_DATA: Record<table, { fate: 'export' | 'erase' | 'unlink' | 'expires' | 'none', columns?: …, reason: string }>` covering **every table** in the public schema, `none` included with a reason. `personal-data.int.test.ts` reads `information_schema.tables`. A table missing from the registry fails, and so does a registry entry with no table. For tables marked `erase`/`unlink`, it also checks that every FK to `users` or `accounts` has the ON DELETE rule the registry claims. This catches FK-less columns such as `magic_links.email`/`requested_ip`, `rate_limit_counters.key` (pruned hourly: `expires`) and `notification_deliveries.target`, because the check is per table, not per FK (advisor).
-- **SC-004 test**: `account-erasure.int.test.ts` builds a fully populated person, closes the account, runs erasure with an injected clock, then scans every `text`, `varchar`, `jsonb` and `text[]` column of every table. It looks for the address, names, username and the user's UUID, with an explicit allow-list (none expected). The cases to watch are `profile_events` (field names only), `deck_invites` in every state, an email-in share's `ingest_jobs.raw`, and `rate_limit_counters.key`.
+- **SC-004 test**: `account-erasure.int.test.ts` builds a fully populated person, closes the account, runs erasure with an injected clock, then scans every `text`, `varchar`, `jsonb` and `text[]` column of every table. It looks for the address, names, username and the user's UUID, with an explicit allow-list (none expected, because erasure clears `ingest_jobs.raw` and the user's rate-limit keys). The cases to watch are `profile_events` (field names only), `deck_invites` in every state, an email-in share's `ingest_jobs.raw`, and `rate_limit_counters.key`.
 - **Rationale**: FR-014 asks for a failing test, not a document, and a per-table registry cannot be forgotten when a table is added.
 
 ## D581 — Analytics, logs and backups

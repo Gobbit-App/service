@@ -41,7 +41,7 @@ An append-only audit row for every change of a deck's owner, written in the same
 | `request_id` | text null | or the job id |
 | `created_at` | timestamptz not null default now() | |
 
-- CHECK `deck_owner_changes_to_chk`: `(reason = 'waiting') = (to_user_id IS NULL)`, enforced only at insert time. A later `SET NULL` from an erasure would break it, so the CHECK is replaced by a `BEFORE INSERT` trigger with the same rule.
+- Trigger `deck_owner_changes_to_guard` (`BEFORE INSERT`): `(reason = 'waiting') = (to_user_id IS NULL)`. It is a trigger, not a CHECK, because a later `SET NULL` from an erasure must not violate it.
 - Index `(deck_id, created_at)`.
 
 ## Changed: `decks` (D577)
@@ -80,7 +80,7 @@ The registry in `apps/api/src/privacy/personal-data.ts` lists every table. The p
 | `username_holds` | erase (released_by → null) | the hold must outlive the person |
 | `items` (`created_by`) | export, unlink | the deck's content stays (FR-009); proposals are deleted |
 | `item_events` (`actor_user_id`) | unlink | the deck's history; field names only |
-| `ingest_jobs` (`user_id`, `reviewed_by`) | export (sent), unlink | review history; `raw` is nulled after 30 days already |
+| `ingest_jobs` (`user_id`, `reviewed_by`) | export (sent), unlink; `raw`/`normalized` nulled at erasure | review history; a share can hold the sender's address |
 | `search_queries` | export, unlink | the search log stays for ranking review |
 | `llm_calls` | unlink | spend accounting |
 | `survey_responses` | export, unlink | results stay counted (056) |
@@ -90,5 +90,5 @@ The registry in `apps/api/src/privacy/personal-data.ts` lists every table. The p
 | `magic_links` | erase (by address) | address and IP, no FK |
 | `waitlist_entries` | erase (by address) | address, no FK |
 | `waitlist_events` | unlink | `entry_id` only |
-| `rate_limit_counters` | expires | keys hold user ids; pruned hourly |
+| `rate_limit_counters` | erase (keys with the user id); others expire | keys hold user ids, IPs and email hashes; old windows pruned |
 | `account_deletions`, `deck_owner_changes` | unlink | the audit record; ids only |

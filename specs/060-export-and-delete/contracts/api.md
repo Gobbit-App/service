@@ -53,7 +53,7 @@ Answers:
 - **204**: the account is closed, the session cookie is cleared, and the closing mail is sent.
 - **403** `/problems/platform-admin`.
 - **409** `/problems/deletion-changed`: a deck's outcome or heir no longer matches. Refetch the preview.
-- **422** `/problems/validation`: a `heirUserId` that is not one of the deck's co-owners, or `confirm` is not `true`.
+- **422** `/problems/validation`: a malformed body or `confirm` is not `true`. A `heirUserId` that is not (or no longer) one of the deck's co-owners answers 409, like any other change.
 
 ### `POST /auth/reopen` — anonymous, rate limited per IP
 
