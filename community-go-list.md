@@ -84,7 +84,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | E | E1 | check | Phase 8 demos 1–6 against production | no |
 | E | E6 | check | Abuse controls on public routes | no |
 | D | D6 | check | Check the public pages on a phone | no |
-| E | E7b | plan | Self-serve export and delete (060) | no |
+| E | E7b | tasks | Self-serve export and delete (060) | no |
 | E | E2b | spec | Hebrew chrome, part 2: the rest of the reader | no |
 | J | J1 | spec | Custom domain: spec and plan | no |
 | J | J2 | decision | Choose and register the community domain | no |
@@ -180,6 +180,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-06 | E7b | decision | Clarified 060 FR-007: deck hand-over added as its own dangerous action (owner hands a shared or communal deck to an accepted member, stays co-owner). On account deletion a co-owner takes each owned deck (longest-standing by default, the person may choose); with no co-owner the deck waits for an owner and platform admins assign one of its members. FR-010 (undo window) still open. | [`060` spec](specs/060-export-and-delete/spec.md), Clarifications |
 | 2026-12-06 | E7b | decision | Clarified 060 FR-010: account deletion closes at once and erases after an undo window (operator-tunable, 7 days by default); the closing mail carries an undo link that reopens the account (no sessions, tokens or push come back; handed-over decks stay handed over); the address cannot register again until erasure. Spec ready for `/speckit-plan`. | [`060` spec](specs/060-export-and-delete/spec.md), Clarifications |
 | 2026-12-06 | E7b | plan | Planned 060 (D570–D584, ADR-093 pending): close sets `users.deleted_at` and erasure deletes the account row after the window (FKs cascade or unlink); hand-over moves `decks.owner_account_id`; a deck with no co-owner waits with no owner until an admin assigns one (`/admin/decks`); export is one synchronous allow-list JSON; a per-table personal-data registry with a failing test. Needs approval: `ACCOUNT_UNDO_DAYS`, `EXPORT_RATE_PER_HOUR`. Open: access after undo to handed-over decks, proposals during the window. | [`060` plan](specs/060-export-and-delete/plan.md) |
+| 2026-12-06 | E7b | tasks | Tasks for 060 (T000–T063): Foundational holds the migration, DTOs, a waiting-safe owner audit and the shared hand-over service; then export (MVP), close/undo/erase, owned decks and the admin screen, owner hand-over, close-out. Limits settled as code constants (`ACCOUNT_UNDO_DAYS` = 7, `EXPORT_PER_HOUR` = 2). Still open in T000: access after undo, proposals during the window, solo public deck during the window. | [`060` tasks](specs/060-export-and-delete/tasks.md) |
 
 ## Goal and definition of done
 
