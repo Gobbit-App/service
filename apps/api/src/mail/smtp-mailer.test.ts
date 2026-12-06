@@ -66,18 +66,17 @@ describe('SmtpMailer', () => {
 });
 
 describe('createMailer smtp', () => {
-  it('selects SmtpMailer', () => {
-    const m = createMailer({
-      MAIL_PROVIDER: 'smtp',
-      SMTP_URL: 'smtp://localhost:1025',
-      MAIL_FROM: 'a@b.test',
-    });
-    expect(m).toBeInstanceOf(SmtpMailer);
+  it('wraps SmtpMailer', () => {
+    const m = createMailer(
+      { MAIL_PROVIDER: 'smtp', SMTP_URL: 'smtp://localhost:1025', MAIL_FROM: 'a@b.test' },
+      {} as never,
+    );
+    expect(m).not.toBeInstanceOf(SmtpMailer);
   });
 
   it('throws without SMTP_URL', () => {
-    expect(() => createMailer({ MAIL_PROVIDER: 'smtp', MAIL_FROM: 'a@b.test' })).toThrow(
-      'SMTP_URL is required',
-    );
+    expect(() =>
+      createMailer({ MAIL_PROVIDER: 'smtp', MAIL_FROM: 'a@b.test' }, {} as never),
+    ).toThrow('SMTP_URL is required');
   });
 });

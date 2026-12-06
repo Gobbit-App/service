@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { mailSends } from '@gobbit/db';
 import { withTestDb } from '@gobbit/db/test';
 import {
@@ -11,6 +11,9 @@ const DAY = 86_400_000;
 
 describe('mail sends repository (059)', () => {
   const t = withTestDb();
+  beforeEach(async () => {
+    await t.db.delete(mailSends);
+  });
   const repo = () => createMailSendsRepo(t.db);
   const row = (kind: string, outcome: string, at: string | Date) => ({
     kind,

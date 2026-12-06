@@ -127,7 +127,7 @@ async function main() {
   // D295: reminders past their deadline notify the people who may dismiss them (email, push).
   await scheduleReminderSweep(
     boss,
-    buildNotifyService({ db, env, mailer: createMailer(env), logger: log }),
+    buildNotifyService({ db, env, mailer: createMailer(env, db), logger: log }),
   );
 
   // D132: cards deleted more than ITEM_UNDELETE_DAYS ago are purged weekly

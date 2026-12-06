@@ -36,6 +36,44 @@ export function createUsageRepo(db: Db, now: () => number = Date.now) {
   }
 
   return {
+    async growthCounts(): Promise<{
+      users: number;
+      decks: number;
+      cards: number;
+      waitlist: number;
+    }> {
+      const { rows } = await db.execute<{
+        users: number;
+        decks: number;
+        cards: number;
+        waitlist: number;
+      }>(sql`
+        SELECT
+          (SELECT count(*) FROM users WHERE deleted_at IS NULL)::int AS users,
+          (SELECT count(*) FROM decks WHERE deleted_at IS NULL)::int AS decks,
+          (SELECT count(*) FROM items WHERE deleted_at IS NULL)::int AS cards,
+          (SELECT count(*) FROM waitlist_entries WHERE status <> 'removed')::int AS waitlist
+      `);
+      return rows[0]!;
+    },
+
+    async modelSpendToday(
+      dayStart: Date,
+    ): Promise<{ feature: 'embeddings' | 'ask' | 'extraction'; usd: number }[]> {
+      const { rows } = await db.execute<{
+        feature: 'embeddings' | 'ask' | 'extraction';
+        usd: string;
+      }>(sql`
+        SELECT CASE WHEN purpose LIKE 'embed_%' THEN 'embeddings'
+                    WHEN purpose = 'ask' THEN 'ask' ELSE 'extraction' END AS feature,
+               sum(cost_usd)::text AS usd
+        FROM llm_calls
+        WHERE created_at >= ${dayStart.toISOString()}::timestamptz
+        GROUP BY 1
+      `);
+      return rows.map((r) => ({ feature: r.feature, usd: Number(r.usd) }));
+    },
+
     /** D564/R5: one grouped query, shared by concurrent and fast scrapes for 10 s. */
     queueStats(): Promise<QueueStats> {
       const t = now();

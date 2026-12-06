@@ -89,7 +89,7 @@ async function main() {
     db,
     pool,
     env,
-    mailer: createMailer(env),
+    mailer: createMailer(env, db),
     search: { embedQueue },
     ingest: { queue: ingestQueue },
     media: { linkSnapshotQueue },

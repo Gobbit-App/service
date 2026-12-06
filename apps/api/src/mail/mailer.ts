@@ -17,3 +17,16 @@ export interface MailMessage {
 export interface Mailer {
   send(msg: MailMessage): Promise<void>;
 }
+
+/** A provider refusal; `status`/`errorName` are the provider's, absent when it sent none. */
+export class MailSendError extends Error {
+  readonly status?: number;
+  readonly errorName?: string;
+
+  constructor(message: string, opts: { status?: number; errorName?: string } = {}) {
+    super(message);
+    this.name = 'MailSendError';
+    this.status = opts.status;
+    this.errorName = opts.errorName;
+  }
+}
