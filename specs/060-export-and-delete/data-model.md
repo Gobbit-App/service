@@ -86,7 +86,7 @@ The registry in `apps/api/src/privacy/personal-data.ts` lists every table. The p
 | `survey_responses` | export, unlink | results stay counted (056) |
 | `profile_events` | unlink | field names only |
 | `assets` (`owner_user_id`, `uploaded_by`) | unlink; avatar and personal-deck images deleted | images in kept decks belong to the deck |
-| `deck_invites`, `deck_invite_links`, `memberships.invited_by` | export (sent), unlink; rows with the address deleted | invites sent stay in deck history |
+| `deck_invites`, `deck_invite_links`, `memberships.invited_by` | export (address invites sent; not invite links), unlink; rows with the address deleted | invites sent stay in deck history |
 | `magic_links` | erase (by address) | address and IP, no FK |
 | `waitlist_entries` | erase (by address) | address, no FK |
 | `waitlist_events` | unlink | `entry_id` only |

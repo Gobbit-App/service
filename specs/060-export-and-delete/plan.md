@@ -189,8 +189,10 @@ docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one l
 | FR-001–FR-004 export: own data only, allow-list, no other person, no secrets | `export.service` + `accountExportSchema.parse` | `export.service.test.ts` unit; `account-export.int.test.ts` int (another member's card, hidden category, deleted card, token secret all absent) |
 | FR-005 export rate limit | `rateLimits.enforce` | `account-export.int.test.ts` int |
 | FR-006 close ends every session at once | `account.service.close` → `revokeAllForUser` | `account-close.int.test.ts` int; `account-delete.spec.ts` @smoke |
-| FR-007, FR-016 co-owner default; chosen heir | `account.service.close` → `decks.service.handOver` | `account-close.int.test.ts` int; `deck-handover.spec.ts` @full |
-| FR-008 solo deck removed; deck with members never removed (SC-007) | close plan + erase re-check under lock | `account-erasure.int.test.ts` int (member joins during window → waits) |
+| FR-007, FR-016 co-owner default; any member as heir; co-owner deck never waits | `account.service.close` → `decks.service.handOver` | `account-close.int.test.ts` int; `deck-handover.spec.ts` @full |
+| FR-008 solo deck offline at close, back on undo, removed at erasure; deck with members never removed (SC-007) | close soft-deletes + `purgeDeck`; reopen restores; erase re-check under lock | `account-close.int.test.ts`, `account-reopen.int.test.ts`, `account-erasure.int.test.ts` int (member joins during window → waits) |
+| FR-023 close refused without `acknowledged` when a deck waits or goes offline | `meDeletionConfirmSchema` + `account.service.close` | `me-deletion.routes.test.ts` unit; `account-close.int.test.ts` int; `account-delete.spec.ts` @smoke |
+| FR-021 undo: co-owner again on handed-over and waiting decks | hidden `owner` membership kept at close | `account-reopen.int.test.ts` int; `account-undo.spec.ts` @full |
 | FR-009 cards stay with "Member"; proposals removed | FK set null; erase deletes `proposed` | `account-erasure.int.test.ts` int; @smoke |
 | FR-010, SC-004 no trace after erasure | account delete cascade + address rows + media | `account-erasure.int.test.ts` int (full scan) |
 | FR-012, FR-022 closed address: no sign-in, no register, no waitlist, no mail | `register`, `requestMagicLink`, `waitlist.join`, mailer decorator | `account-closed-address.int.test.ts` int; @smoke (mailbox empty) |
@@ -253,10 +255,11 @@ docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one l
 
 - [x] `ACCOUNT_UNDO_DAYS`: code constant, 7 (decided 2026-12-06).
 - [x] `EXPORT_PER_HOUR`: code constant, 2 (decided 2026-12-06).
-- [ ] **Spec gap: access after undo.** A deck handed over at close stays with the heir (FR-017), and the undone person becomes a co-owner only when the hand-over was their own Story 4 action. Proposal: at close, keep them as an `owner` membership on the handed-over deck, which `deleted_at` hides and undo brings back. Confirm, or accept that they lose access.
-- [ ] **Spec gap: proposals during the window.** The person's proposed cards stay visible to publishers until erasure and could be published then. Proposal: delete them at close, not at erasure (undo does not bring them back). Plan currently deletes at erasure; pick one.
-- [ ] **Spec gap: waiting decks after undo.** The same gap applies to decks that started waiting at close: the person has no membership on them. The same proposal covers it (an `owner` membership kept at close).
-- [ ] **Solo public deck during the window.** A communal deck with no other member, marked `removed`, stays live (and public, if it is) until erasure. Proposal: soft-delete it at close and `purgeDeck`; undo restores it. Confirm.
+- [x] **Access after undo** (decided 2026-12-07, spec Clarifications): at close, keep the person's `owner` membership on each handed-over deck, hidden by `deleted_at`, so undo within the window brings it back; erasure removes it.
+- [x] **Proposals during the window** (decided 2026-12-07): they stay until erasure, which deletes them.
+- [x] **Waiting decks after undo** (decided 2026-12-07): the same kept `owner` membership.
+- [x] **Decks with no co-owner** (decided 2026-12-07, FR-007, FR-008, FR-023): any accepted member can be chosen as heir; without one, a deck with members waits and a deck with no other member is soft-deleted at close with `purgeDeck` and restored on undo. Close requires `acknowledged: true` whenever a deck waits or goes offline.
+- [x] **Export** (decided 2026-12-07): event mutes in, invite links out.
 - [x] **Rebase onto main** (058 merged) before `/speckit-tasks` (merged, `c8f7d94`).
 - [ ] E7a (privacy notice) carries the log and backup rotation periods (FR-015, D581).
 

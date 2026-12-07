@@ -55,7 +55,7 @@ During the window `users_email_active_uq` (partial) and every live-only lookup t
 
 - **Decision**: `account.service.close(user, input, ctx)`:
   1. Refuse a platform admin (`platformAdmins.is(user)`): `403 /problems/platform-admin`, event `account.delete · refused · platform_admin` (FR-013).
-  2. Lock the user row, then settle owned decks (D574): hand-overs (D576), waiting decks (D577); solo decks are left for erasure.
+  2. Lock the user row, then settle owned decks (D574): hand-overs (D576, `keepFormerOwner: true`), waiting decks (D577, the former owner keeps an `owner` membership); solo decks are soft-deleted (`decks.deleted_at`) and purged after commit, and erasure hard-deletes them. All three are hidden or offline while the account is closed and back on undo (2026-12-07).
   3. Set `users.deleted_at`.
   4. `sessions.revokeAllForUser`; delete the person's `push_subscriptions` and `ingest_tokens` (FR-021: they do not come back on undo).
   5. Cancel pending `deck_invites` to the address (`cancelled_at`, `cancelled_by` null), and delete unused `magic_links` for it. An already mailed sign-in link must not work: with the gate open, its callback would register a new account.
@@ -73,11 +73,12 @@ During the window `users_email_active_uq` (partial) and every live-only lookup t
   - `blocked: 'platform_admin' | null`;
   - `undoDays`;
   - `decks`: each live non-personal deck the account owns, with:
-    - `outcome`: `handover` (it has live accepted co-owners), `waiting` (it has other live accepted members, none of them co-owners) or `removed` (no other member);
-    - `coOwners` (`{ userId, name }`, ordered by `accepted_at`);
-    - `heirUserId`: the default, the longest-standing co-owner.
+    - `outcome`, the default: `handover` (it has live accepted co-owners), `waiting` (it has other live accepted members, none of them co-owners) or `removed` (no other member);
+    - `hasCoOwner`;
+    - `members` (`{ userId, name, role }`, co-owners first, each group by `accepted_at`): every live accepted member, any of whom can be the heir (2026-12-07);
+    - `heirUserId`: the default, the longest-standing co-owner, else `null`.
 
-  `POST /me/deletion` takes `{ confirm: true, decks: [{ deckId, outcome, heirUserId? }] }`. The service recomputes the plan inside the transaction, with deck rows locked. If any deck's outcome differs, or a chosen heir is no longer a live accepted co-owner, it answers `409 /problems/deletion-changed`, records `account.delete · refused · changed`, and the screen refetches (edge case "chosen co-owner leaves"). Every person query filters `users.deleted_at IS NULL`.
+  `POST /me/deletion` takes `{ confirm: true, acknowledged?: true, decks: [{ deckId, outcome, heirUserId? }] }`. The person may turn `waiting` into `handover` by choosing a member; a deck with a co-owner must be `handover` (422 `co_owner_must_inherit`), and `removed` stays `removed`. `acknowledged` is required when any deck is `waiting` or `removed` (422 `not_acknowledged`, FR-023); the screen shows the consequences and a separate "I understand" toggle before the confirm. The service recomputes the plan inside the transaction, with deck rows locked. If the set of decks differs, a deck's members change its allowed outcomes, or a chosen heir is no longer a live accepted member, it answers `409 /problems/deletion-changed`, records `account.delete · refused · changed`, and the screen refetches (edge case "chosen heir leaves"). Every person query filters `users.deleted_at IS NULL`.
 - **Rationale**: the person confirms exactly what they saw. The 409 keeps a stale screen from handing a deck to someone who left.
 - **Alternatives considered**:
   - Accepting only heirs and computing the rest silently: rejected. A deck could move from "handover" to "waiting" between view and confirm with no one noticing.
@@ -86,9 +87,10 @@ During the window `users_email_active_uq` (partial) and every live-only lookup t
 
 - **Decision**: the closing mail links to `${APP_URL}/account/reopen?t=<token>`. The token is 32 random bytes from `generateToken`, stored as `hashToken`, and kept in the query, not the path (D471 rule). The SPA page shows "Reopen my account" (sibling: `JoinScreen`). Its button sends `POST /auth/reopen { token }`, which:
   1. claims the row with `UPDATE account_deletions SET undone_at = now() WHERE undo_token_hash = $1 AND undone_at IS NULL AND erased_at IS NULL AND erasing_at IS NULL AND erase_after > now() RETURNING *`;
-  2. clears `users.deleted_at`;
-  3. opens a cookie session (`openSessionWith`);
-  4. answers 204 and records `account.reopen · reopened`.
+  2. restores the solo decks this close took offline: `decks.deleted_at` cleared where the deck belongs to the account and `decks.deleted_at = users.deleted_at` (both set in the close transaction, where `now()` is constant, so decks the person deleted earlier stay deleted), then `purgeDeck` after commit;
+  3. clears `users.deleted_at`, which also brings back the hidden `owner` memberships on handed-over and waiting decks;
+  4. opens a cookie session (`openSessionWith`);
+  5. answers 204 and records `account.reopen · reopened`.
 
   Any miss (unknown, used, expired, erasing, erased) answers `410 /problems/account-gone`, recorded as `account.reopen · refused · gone`; the page says the account no longer exists. Rate limited per IP (`MAGIC_LINK_PER_IP_PER_HOUR`, reused).
 - **Rationale**: mail scanners prefetch GET links. A mutating GET would silently undo a deletion. Making the claim atomic against the same row as erasure (D571) means undo and erasure can never both happen.
@@ -176,7 +178,7 @@ During the window `users_email_active_uq` (partial) and every live-only lookup t
   - signing in with the address sends no mail to the closed account (the mailbox receives none);
   - the old session is signed out.
 
-  `@full`: undo from the closing mail; hand-over by an owner; co-owner heir chosen on the delete screen; waiting deck assigned by an admin (the e2e stack sets `PLATFORM_ADMINS` in its Compose overlay, as 058 set `GOOGLE_*`); the admin refusal; offline buttons disabled.
+  `@full`: undo from the closing mail; hand-over by an owner; heir chosen on the delete screen (a co-owner, and a reader on a deck with no co-owner); the "I understand" gate; undo restores co-ownership and an offline solo deck; waiting deck assigned by an admin (the e2e stack sets `PLATFORM_ADMINS` in its Compose overlay, as 058 set `GOOGLE_*`); the admin refusal; offline buttons disabled.
 - **Rationale**: deletion ends sessions and changes what sign-in does, which is a critical journey, and a regression destroys data. The variants are secondary paths. Erasure needs days to pass, so it is tested at integration tier with an injected clock, not in e2e.
 
 ## D584 — Limits are code constants; no env vars

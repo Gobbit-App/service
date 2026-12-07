@@ -29,17 +29,15 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 
 ## Phase 0: Before starting
 
-- [ ] T000 Settle the open items in plan.md § Settle before starting. Each answer changes the tasks named here:
+- [x] T000 Settle the open items in plan.md § Settle before starting (all decided; the tasks below follow the answers):
   - [x] branch merged with `origin/main` (058 and 059 included; commit `c8f7d94`);
   - [x] `ACCOUNT_UNDO_DAYS` = 7 and `EXPORT_PER_HOUR` = 2, code constants;
-  - [ ] **Access after undo** (proposal: at close, keep the person's `owner` membership on each handed-over or waiting deck, hidden by `deleted_at`, so undo brings it back; as written, FR-017 says they lose it). Changes T013, T027, T028, T031 and T036;
-  - [ ] **Proposals during the window** (plan: delete them at erasure, since FR-020 keeps every record during the window; alternative: delete them at close, so publishers cannot publish them meanwhile). The tasks follow the plan; the alternative changes T027, T031 and T038;
-  - [ ] **Waiting decks after undo**: covered by the access proposal above. Changes T013 and T031;
-  - [ ] **Solo public deck during the window** (proposal: soft-delete it at close and `purgeDeck`, restore it on undo). Changes T027, T028, T031, T036 and T038;
-  - [ ] **Export holds event mutes and invite links**: FR-002 lists both, and contracts/export-format.md now carries `eventMutes` and `invitesSent[].kind` (added with these tasks). Confirm. Changes T017–T019;
-  - [ ] E7a (privacy notice) owns the log and backup rotation periods (FR-015, D581). Nothing to build here.
-
-  The tasks are written for the access and solo-deck proposals and for the plan's erasure-time proposal deletion. If the owner picks otherwise, edit the named tasks before starting them. Do not start `/speckit-implement` until every item is ticked.
+  - [x] **Access after undo** (2026-12-07): at close, keep the person's `owner` membership on each handed-over or waiting deck, hidden by `deleted_at`, so undo within the window brings it back (FR-017, FR-021);
+  - [x] **Proposals during the window** (2026-12-07): they stay until erasure, which deletes them (FR-009);
+  - [x] **Waiting decks after undo** (2026-12-07): covered by the kept `owner` membership;
+  - [x] **Decks with no co-owner** (2026-12-07, FR-007, FR-008, FR-023): any accepted member can be chosen as heir; without one, a deck with members waits and a deck with no other member goes offline at close (soft-delete + `purgeDeck`) and comes back on undo; closing requires `acknowledged: true` whenever a deck waits or goes offline;
+  - [x] **Export** (2026-12-07): event mutes in, invite links out (FR-002);
+  - [x] E7a (privacy notice) owns the log and backup rotation periods (FR-015, D581). Nothing to build here.
 
 ---
 
@@ -81,15 +79,16 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - a username hold whose `released_by` became null refuses every user until `hold_until`.
 - [ ] T006 [P] In packages/shared/src/limits.ts, add `ACCOUNT_UNDO_DAYS = 7`, `EXPORT_PER_HOUR = 2` and `ACCOUNT_ERASE_CRON = '30 4 * * *'` (D584, plan § Limits). Plain code constants, no env var
 - [ ] T007 [P] Add packages/shared/src/account-deletion.ts and export it from the root index (contracts/api.md § Account deletion):
-  - `deletionPreviewSchema`: `blocked` (`'platform_admin' | null`), `undoDays`, and `decks[]` with `deckId`, `name`, `outcome` (`handover` | `waiting` | `removed`), `coOwners[]` `{ userId, name }` and `heirUserId` (uuid or null);
-  - `deletionConfirmSchema`: `confirm: z.literal(true)`, `decks[]` `{ deckId, outcome, heirUserId }`;
+  - `deletionPreviewSchema`: `blocked` (`'platform_admin' | null`), `undoDays`, and `decks[]` with `deckId`, `name`, `outcome` (`handover` | `waiting` | `removed`), `hasCoOwner`, `members[]` `{ userId, name, role }` and `heirUserId` (uuid or null);
+  - `deletionConfirmSchema`: `confirm: z.literal(true)`, `acknowledged: z.literal(true).optional()`, `decks[]` `{ deckId, outcome, heirUserId }`, refined so `handover` needs a `heirUserId` and any `waiting` or `removed` deck needs `acknowledged` (issue reason `not_acknowledged`, FR-023);
   - `reopenAccountSchema`: `{ token: string }`;
   - their types.
 - [ ] T008 [P] Add packages/shared/src/schemas/deck-owner.ts and export it from the schemas index (contracts/api.md § Hand-over, § Platform admin):
   - `deckOwnerChangeSchema`: `{ userId: uuid }`, used by both `PUT` owner routes;
   - `waitingDeckListSchema`: `decks[]` `{ deckId, name, slug, waitingSince, members[] { userId, name, role, joinedAt } }`, with no address field.
 - [ ] T009 [P] [unit] packages/shared/src/account-deletion.test.ts and packages/shared/src/schemas/deck-owner.test.ts:
-  - the confirm schema refuses `confirm: false` or missing, an unknown `outcome` and a non-uuid heir;
+  - the confirm schema refuses `confirm: false` or missing, an unknown `outcome`, a non-uuid heir, `handover` with no heir, and a `waiting` or `removed` deck without `acknowledged`;
+  - the confirm schema accepts all-`handover` decks without `acknowledged`;
   - the preview accepts `heirUserId: null`;
   - the waiting-deck schema strips an `email` key on a member.
 - [ ] T010 Make the API and web safe for a nullable `decks.ownerAccountId` (research D577 watch-outs). Run `pnpm typecheck` and fix every use, then review every join and every `listByAccount(deck.ownerAccountId)` in apps/api/src: the deck list, the members list (implicit owner first), `guardLastOwner`, `inviterStillOwner`, `creatorIsOwner`, the public deck, notifications and `/admin/decks`. An inner join through the owner account becomes a left join wherever a waiting deck must still appear. `resolveRole` gives nobody the implicit owner role on a waiting deck. Record each changed query in specs/060-export-and-delete/implementation-notes.md. The proof is `waiting-deck.int.test.ts` (T044)
@@ -98,14 +97,14 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - in the deck's language (`MAIL_COPY[deck.language]`, `en` and `he`, whole sentences);
   - deck name, the display name of the person who handed it over (none for `admin` and deletion reasons), and a link to the deck;
   - with copy tests in apps/api/src/mail/copy.test.ts and apps/api/src/mail/templates.test.ts.
-- [ ] T013 Add `decks.service.handOver(tx, { deckId, toUserId, actor, reason, deletionId?, keepFormerOwner })` (`keepFormerOwner`: true for Story 4 and, per T000, for a deletion; false for `admin`) in apps/api/src/services/decks.service.ts, plus `decks.repo` / `memberships.repo` helpers. Follow D576 in this order:
+- [ ] T013 Add `decks.service.handOver(tx, { deckId, toUserId, actor, reason, deletionId?, keepFormerOwner })` (`keepFormerOwner`: true for Story 4 and for a deletion; false for `admin`) in apps/api/src/services/decks.service.ts, plus `decks.repo` / `memberships.repo` helpers. Follow D576 in this order:
   1. lock the deck and refuse a personal deck (`personal_deck`), the caller as target (`self`) and a target who is not a live accepted member (`not_member`). "Live" means the membership is not soft-deleted **and** the user has no `deleted_at`: a closed account is never a target, so a deck never goes to someone whose erasure would cascade it away (SC-007);
   2. soft-delete the target's membership;
   3. move `decks.owner_account_id` to the target's account and clear `owner_waiting_since`;
   4. only after step 3 (`memberships_reject_owner_account`, 0005): upsert an accepted `owner` membership for the former owner, when `keepFormerOwner` is true. For a closing account, `users.deleted_at` hides it, undo brings it back and erasure cascades it away;
   5. insert the `deck_owner_changes` row in the same transaction.
 
-  After commit, the caller mails the new owner (T012), runs `purgeDeck` and records `deck.owner_change · changed · <reason>` in apps/api/src/services/decks.events.ts. Also add `decks.service.startWaiting(tx, { deckId, actor, deletionId, requestId })`: it sets `owner_account_id = null`, `owner_waiting_since = now()`, then (per T000) upserts the former owner's `owner` membership, and inserts the `waiting` row. US3 adds the admin mail and events on top.
+  After commit, the caller mails the new owner (T012), runs `purgeDeck` and records `deck.owner_change · changed · <reason>` in apps/api/src/services/decks.events.ts. Also add `decks.service.startWaiting(tx, { deckId, actor, deletionId, requestId })`: it sets `owner_account_id = null`, `owner_waiting_since = now()`, then upserts the former owner's `owner` membership, and inserts the `waiting` row. US3 adds the admin mail and events on top.
 - [ ] T014 [int] apps/api/test/deck-handover.int.test.ts, service level:
   - after `handOver`, the target resolves as owner and passes `deck.delete`; the former owner is a co-owner who does not;
   - with `keepFormerOwner: false`, the former owner keeps no membership;
@@ -137,7 +136,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 - [ ] T017 [US1] [int] apps/api/test/account-export.int.test.ts (SC-001, SC-002, FR-003–FR-004):
   - a fixture fills every FR-002 kind for person A, plus member B in a shared deck;
   - every kind is present; nothing of B (name, username, address) appears anywhere in the body;
-  - left out: a card in a category A can no longer see, a soft-deleted card, an unrevealed reminder of someone else, and every token value, hash and push key;
+  - left out: a card in a category A can no longer see, a soft-deleted card, an unrevealed reminder of someone else, an invite link A created, and every token value, hash and push key;
   - a third `GET /me/export` in the same clock hour answers 429 `/problems/rate-limited` with `Retry-After`;
   - `me.export` events: served with `cardCount` and `bytes`, and limited;
   - a person with a few hundred cards gets the answer well within 30 s (timed).
@@ -145,7 +144,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 ### Implementation for User Story 1
 
 - [ ] T018 [P] [US1] Add packages/shared/src/account-export.ts with `accountExportSchema` and its type, exactly the fields in contracts/export-format.md (`format: "gobbit-account-export"`, `version: 1`). Add the `"./account-export"` subpath to packages/shared/package.json
-- [ ] T019 [US1] Add apps/api/src/repositories/account-export.repo.ts with read-only queries for one user: profile and consent history, memberships, cards they created (through `visibleCategoriesWhere(role)` and `itemRevealedWhere()`, live only) with categories and sources, the personal deck's categories, favorites, event mutes, survey answers, shares sent, invites and invite links sent, search history, sessions, push subscriptions, ingest tokens and the Google identity. The plan does not name this repo: log it in implementation-notes.md
+- [ ] T019 [US1] Add apps/api/src/repositories/account-export.repo.ts with read-only queries for one user: profile and consent history, memberships, cards they created (through `visibleCategoriesWhere(role)` and `itemRevealedWhere()`, live only) with categories and sources, the personal deck's categories, favorites, event mutes, survey answers, shares sent, address invites sent (not invite links), search history, sessions, push subscriptions, ingest tokens and the Google identity. The plan does not name this repo: log it in implementation-notes.md
 - [ ] T020 [US1] Add apps/api/src/services/export.service.ts and export.events.ts:
   - build the document, then `accountExportSchema.parse` it before returning;
   - limit with the existing `rateLimits` at `EXPORT_PER_HOUR` per user per clock hour (a new key in `rateKeys`);
@@ -182,22 +181,26 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - each event carries an `emailHash`, never the address.
 - [ ] T026 [P] [US2] [unit] apps/api/src/services/account.service.test.ts with faked repos:
   - a platform admin gets `blocked: 'platform_admin'` and a confirm answers 403;
-  - the preview never lists the personal deck; the outcomes follow the deck's members (co-owner → `handover`, other members → `waiting`, none → `removed`);
-  - the default heir is the longest-standing co-owner, and a co-owner whose account is closed is never offered;
-  - a confirm whose outcome or heir differs from the server's plan answers 409 `deletion-changed`.
+  - the preview never lists the personal deck; the default outcomes follow the deck's members (co-owner → `handover`, other members → `waiting`, none → `removed`);
+  - `members` lists every live accepted member, co-owners first; the default heir is the longest-standing co-owner, else null; a member whose account is closed is never listed;
+  - a confirm may turn `waiting` into `handover` with any listed member as heir;
+  - `waiting` for a deck with a co-owner answers 422 `co_owner_must_inherit`; a `waiting` or `removed` deck without `acknowledged` answers 422 `not_acknowledged`;
+  - a confirm whose deck set or allowed outcomes differ from the server's plan, or whose heir is no longer a live accepted member, answers 409 `deletion-changed`.
 - [ ] T027 [US2] [int] apps/api/test/account-close.int.test.ts (FR-006, FR-007, SC-003, SC-005):
   - after `POST /me/deletion` every session answers 401, the ingest token and push subscriptions are gone, pending invites sent and invite links stop, invites to the address and its magic links are cancelled, and the cookie is cleared;
   - the person leaves every member list; their card in a shared deck shows the "Member" placeholder;
-  - a deck with a co-owner goes to the chosen heir (`deletion_choice`) or the default (`deletion_default`);
+  - a deck with a co-owner goes to the chosen heir (`deletion_choice`) or the default (`deletion_default`); a deck with only a reader goes to that reader when chosen (`deletion_choice`);
+  - a close with a `waiting` or `removed` deck and no `acknowledged` answers 422 and writes nothing (FR-023);
   - the `account_deletions` row has `erase_after = closed_at + 7 days` and the counts;
   - the closing mail holds the reopen link and the erase date;
   - `account.delete · closed` is recorded, and `refused` for a platform admin and for a changed plan;
-  - their proposals stay until erasure (plan; T000 may move this to close);
-  - per T000: the person keeps a hidden `owner` membership on handed-over and waiting decks, and a solo communal deck is soft-deleted and purged.
+  - their proposals stay until erasure;
+  - the person keeps a hidden `owner` membership on handed-over and waiting decks (not in any member list while closed);
+  - a deck with no other member is soft-deleted with `decks.deleted_at = users.deleted_at`, purged, and its public page answers 404.
 - [ ] T028 [P] [US2] [int] apps/api/test/account-reopen.int.test.ts (FR-020, FR-021):
   - a valid token reopens the account, signs the person in, restores profile, personal deck and memberships, and brings back no session, token or push subscription;
-  - a deck handed over at close stays with the heir, and the person is back as its co-owner; on a waiting deck they are back as an `owner` member (per T000);
-  - a solo communal deck soft-deleted at close is live again (per T000);
+  - a deck handed over at close stays with the heir, and the person is back as its co-owner; on a waiting deck they are back as an `owner` member, and it still waits;
+  - a solo deck soft-deleted at close is live again (and public again, if it was); a deck the person deleted before closing stays deleted;
   - a used, unknown, expired, erasing or erased token answers 410 `account-gone` (`account.reopen · refused · gone`);
   - a reopen racing the erase claim: exactly one wins (`account_deletions_end_chk`);
   - the per-IP limit answers 429.
@@ -205,7 +208,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 - [ ] T029 [US2] [int] apps/api/test/personal-data.int.test.ts (FR-014): every table in `information_schema` has a registry entry, and a table missing from it fails with its name
 - [ ] T030 [US2] [int] apps/api/test/account-erasure.int.test.ts (FR-008–FR-011, SC-004, SC-007), with an injected clock:
   - nothing is erased before `erase_after`;
-  - after the run, the personal deck, its cards and images are gone, and so are solo shared decks;
+  - after the run, the personal deck, its cards and images are gone, and so are the solo shared and communal decks soft-deleted at close;
   - a deck a member joined during the window waits instead of being removed;
   - cards in kept decks remain with `created_by` null;
   - the username is held;
@@ -218,14 +221,14 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - `preview(user)` computes the deck plan;
   - `close(user, confirm, requestId)` runs one transaction:
     - refuse a platform admin;
-    - re-plan and compare with the body (409 on any difference);
-    - settle each deck through `decks.service.handOver` (reason `deletion_default` or `deletion_choice`) or `startWaiting`; the co-owner and heir lists exclude closed accounts;
+    - re-plan under lock and check the body against it: the same decks, `waiting` only without a co-owner (else 422 `co_owner_must_inherit`), `removed` only with no other member, each heir a live accepted member (else 409);
+    - settle each deck through `decks.service.handOver` (`keepFormerOwner: true`, reason `deletion_default` when the heir is the default, else `deletion_choice`) or `startWaiting` (which keeps the former owner's `owner` membership); member and heir lists exclude closed accounts;
+    - soft-delete each `removed` deck (`decks.deleted_at = now()`, the same instant as `users.deleted_at`);
     - set `users.deleted_at`;
     - insert the `account_deletions` row with `hashToken` of a `generateToken` undo token;
     - `revokeAllForUser`;
     - delete push subscriptions and ingest tokens;
     - cancel invites sent, invite links, invites to the address and magic links;
-    - per T000: `keepFormerOwner: true` on hand-overs and the owner membership on waiting decks (hidden while closed), and soft-delete solo communal decks with `purgeDeck`;
   - after commit: send the closing mail (`allowClosed: true`, idempotency key = deletion id), the hand-over mails and `purgeDeck`, and record `account.delete · closed`;
   - wire it in apps/api/src/services/index.ts.
 - [ ] T032 [US2] Add the "Your Gobbit account is closed" mail to apps/api/src/mail/templates.ts and copy.ts (English, deckless): deck counts, the erase date and the "Reopen my account" link `/account/reopen?t=…` (token in the query, never the path). Add copy and template tests
@@ -242,11 +245,12 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - [unit] apps/api/src/mail/closed-address-mailer.test.ts.
 - [ ] T035 [US2] Add apps/api/src/routes/me-deletion.ts:
   - `GET /me/deletion` returns the preview;
-  - `POST /me/deletion` answers 204 and clears the cookie, or 403 `/problems/platform-admin`, 409 `/problems/deletion-changed`, 422;
+  - `POST /me/deletion` answers 204 and clears the cookie, or 403 `/problems/platform-admin`, 409 `/problems/deletion-changed`, 422 (with reason `not_acknowledged` or `co_owner_must_inherit` where they apply);
+  - [unit] apps/api/src/routes/me-deletion.test.ts: the 422 reasons and a body without `acknowledged` when every deck is `handover`;
   - register the new problem types; run `pnpm api:openapi`.
 - [ ] T036 [US2] Undo in `account.service.reopen(token, ip, requestId)` and apps/api/src/routes/auth-reopen.ts (`POST /auth/reopen`, anonymous) (D575):
   - one atomic `UPDATE … SET undone_at = now(), undo_token_hash = null WHERE undo_token_hash = $1 AND undone_at IS NULL AND erasing_at IS NULL AND erased_at IS NULL AND erase_after > now()`;
-  - clear `users.deleted_at` and restore what T031 hid;
+  - restore the account's decks where `decks.deleted_at = users.deleted_at` (only those this close took offline), then clear `users.deleted_at`, which brings back the hidden `owner` memberships; `purgeDeck` the restored decks after commit;
   - sign the person in with `openSessionWith`;
   - any miss answers 410 `/problems/account-gone`;
   - per IP limit `MAGIC_LINK_PER_IP_PER_HOUR` (reused);
@@ -255,7 +259,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 - [ ] T037 [P] [US2] Add the registry apps/api/src/privacy/personal-data.ts (D580): one entry per table in the schema, with fate (`export`, `erase`, `unlink`, `none`) and reason, matching data-model § Personal data classification
 - [ ] T038 [US2] Erasure: `account.service.erase(deletionId, jobId)` and apps/api/src/jobs/erase-accounts.ts (D571):
   - claim due rows by setting `erasing_at`;
-  - re-check the account's live non-personal decks under lock: a deck that now has another live accepted member waits (`startWaiting`); per T000, a solo deck soft-deleted at close is now erased;
+  - re-check the account's live non-personal decks under lock: a live deck that now has another live accepted member waits (`startWaiting`); the solo decks soft-deleted at close are hard-deleted;
   - delete media first (`media.deleteForDeck` per removed deck, the avatar by prefix);
   - then one transaction:
     - delete the person's proposed items;
@@ -270,13 +274,14 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - [unit] apps/api/src/jobs/erase-accounts.test.ts.
 - [ ] T039 [US2] Add apps/web/src/settings/DeleteAccountPage.tsx and the route apps/web/src/routes/settings_.delete.tsx, copying `ProfilePage` / settings_.profile.tsx:
   - what goes and what stays, with a link to "Download my data";
-  - the owned decks from `GET /me/deletion` as rows copying `MembersSection` rows, each with its outcome;
+  - the owned decks from `GET /me/deletion` as rows copying `MembersSection` rows, each saying plainly what will happen to it: goes to the heir; waits for the platform admins to choose an owner among its members; or goes offline now and is deleted when the undo window ends;
+  - when any deck waits or goes offline, an "I understand what happens to these decks" toggle (the house checkbox-as-toggle) above the delete button; the button stays disabled until it is on, and the confirm posts `acknowledged: true` (FR-023);
   - a platform admin sees the blocked message and no delete button;
   - "Delete my account" opens a `Sheet` copying `DiscardChangesDialog`, with the safe action focused (D582);
   - confirm posts the plan; on 409, refetch and show the new plan; on 204, go to the signed-out screen;
   - disabled offline;
   - link it from the Your data section (T023);
-  - [unit] apps/web/src/settings/DeleteAccountPage.test.tsx.
+  - [unit] apps/web/src/settings/DeleteAccountPage.test.tsx: the toggle appears only with a waiting or offline deck and gates the button;
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `ProfilePage` and `DiscardChangesDialog`.
 - [ ] T040 [US2] Add apps/web/src/account/ReopenScreen.tsx and the route apps/web/src/routes/account.reopen.tsx, copying `JoinScreen` (one message, one primary button):
   - the page never posts on load;
@@ -301,7 +306,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 
 ## Phase 4: User Story 3 - Decks I own with other people (Priority: P1)
 
-**Goal**: the delete screen lets the person pick which co-owner takes each deck. A deck with members but no co-owner waits for an owner and keeps working. Admins are mailed, see it at `/admin/decks`, and assign an owner or delete it.
+**Goal**: the delete screen lets the person pick which member takes each deck (a co-owner by default). A deck with members but no chosen heir waits for an owner and keeps working. Admins are mailed, see it at `/admin/decks`, and assign an owner or delete it.
 
 **Independent Test**: a person owns a shared deck with a co-owner, one with only a reader, and one with no other member. Delete the account. The first belongs to the co-owner, the second waits and keeps working for its reader, the third is gone after erasure. An admin assigns the second to its reader (quickstart step 3).
 
@@ -327,7 +332,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - `PUT /admin/decks/{id}/owner`, calling `handOver` with reason `admin`, `keepFormerOwner: false`;
   - `DELETE /admin/decks/{id}`, waiting decks only, recording `admin.deck_delete`;
   - run `pnpm api:openapi`.
-- [ ] T048 [US3] On apps/web/src/settings/DeleteAccountPage.tsx, add the heir select to each `handover` row, copying the role `<select>` in apps/web/src/deck-admin/InviteForm.tsx, preset to the server's `heirUserId`. Rows for `waiting` and `removed` say what happens. Extend DeleteAccountPage.test.tsx. Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `InviteForm`
+- [ ] T048 [US3] On apps/web/src/settings/DeleteAccountPage.tsx, add the heir select to each deck row with members, listing every member from `members` (co-owners first), copying the role `<select>` in apps/web/src/deck-admin/InviteForm.tsx, preset to the server's `heirUserId`; a deck without a co-owner also offers "No one — wait for an admin" (the default), which a deck with a co-owner never offers. Choosing a member makes the row `handover`. Rows for `waiting` and `removed` say what happens. Extend DeleteAccountPage.test.tsx. Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `InviteForm`
 - [ ] T049 [US3] Add apps/web/src/admin/WaitingDecksScreen.tsx, a queries file and the route apps/web/src/routes/admin.decks.tsx, copying `WaitlistScreen` / `WaitlistRow`:
   - one row per waiting deck with its waiting time and a member select;
   - "Make owner" and "Delete deck" each confirm in a `Sheet`;
@@ -335,10 +340,10 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - [unit] apps/web/src/admin/WaitingDecksScreen.test.tsx.
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `WaitlistScreen`.
 - [ ] T050 [US3] [e2e:full] e2e/tests/full/waiting-deck-admin.spec.ts:
-  - A owns a deck with two co-owners and one with only reader C;
-  - on the delete screen A picks the second co-owner as heir and confirms;
-  - the second co-owner owns the first deck;
-  - the admin sees the other deck at `/admin/decks` and assigns C, who then owns it.
+  - A owns a deck with two co-owners, one with only reader C, and one with only reader D;
+  - on the delete screen A picks the second co-owner as heir of the first deck and D as heir of the third, leaves the second waiting, turns on the acknowledgment and confirms;
+  - the second co-owner owns the first deck and D owns the third;
+  - the admin sees the second deck at `/admin/decks` and assigns C, who then owns it.
 
 **Checkpoint**: no deletion takes a deck from its members (SC-007)
 
@@ -395,7 +400,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 
 ## Dependencies & Execution Order
 
-- **Phase 0**: T000 decides T013, T017–T019, T027, T028, T031, T036 and T038 (see each item). Nothing starts before it is ticked.
+- **Phase 0**: T000 is settled (2026-12-07); its answers are written into T013, T017–T019, T027, T028, T031, T036 and T038.
 - **Foundational (Phase 1)**: blocks every story. T001–T003 → T004 → T005. T010 needs T003. T013 needs T004, T011 and T012.
 - **US1**: needs only T006 (and T004 for its integration test). It is independent of the other stories.
 - **US2**: needs Foundational. T031 needs T013. T038 needs T031 and T037.
