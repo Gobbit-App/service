@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { captureLogger, expectDecision } from '../../test/capture-logger';
-import { decisionLogger } from './decision-event';
+import { decisionLogger, type DecisionCatalog } from './decision-event';
+import { initMetrics } from '../metrics/registry';
 
 type Catalog = {
   'demo.join': { outcome: 'created' | 'refused'; reason: 'per_email' };
@@ -80,6 +81,54 @@ describe('decisionLogger (D239)', () => {
     await flush();
     expect(() => expectDecision(lines, 'demo.join', { outcome: 'refused' })).toThrow(
       /saw \[demo.join:created:\]/,
+    );
+  });
+});
+
+describe('decisionLogger metrics (D563)', () => {
+  const loose = () => decisionLogger<DecisionCatalog>('demo', { parent: captureLogger().logger });
+  const overflow = (r: ReturnType<typeof initMetrics>) =>
+    r.getSingleMetricAsString('gobbit_label_overflow_total');
+
+  it('counts event and outcome only; reason, requestId and subjects are not labels', async () => {
+    const registry = initMetrics({ process: 'api' });
+    const decisions = loose();
+    decisions.record('demo.join', {
+      outcome: 'refused',
+      reason: 'per_email',
+      requestId: 'req-1',
+      emailHash: 'hash-1',
+    });
+    decisions.record('demo.join', { outcome: 'refused', reason: 'other', requestId: 'req-2' });
+    const text = await registry.getSingleMetricAsString('gobbit_decisions_total');
+    expect(text).toContain('gobbit_decisions_total{event="demo.join",outcome="refused"} 2');
+    expect(text).not.toMatch(/reason|requestId|emailHash|req-1|hash-1/);
+  });
+
+  it('counts the 201st distinct event name as other and raises the overflow counter', async () => {
+    const registry = initMetrics({ process: 'api' });
+    const decisions = loose();
+    for (let i = 0; i < 200; i++) decisions.record(`demo.e${i}`, { outcome: 'ok', requestId: 'r' });
+    expect(await overflow(registry)).not.toContain('metric="gobbit_decisions_total"');
+    decisions.record('demo.e200', { outcome: 'ok', requestId: 'r' });
+    decisions.record('demo.e0', { outcome: 'ok', requestId: 'r' });
+    const text = await registry.getSingleMetricAsString('gobbit_decisions_total');
+    expect(text).toContain('gobbit_decisions_total{event="other",outcome="ok"} 1');
+    expect(text).toContain('gobbit_decisions_total{event="demo.e0",outcome="ok"} 2');
+    expect(text).not.toContain('demo.e200');
+    expect(await overflow(registry)).toContain(
+      'gobbit_label_overflow_total{metric="gobbit_decisions_total"} 1',
+    );
+  });
+
+  it('a fresh registry starts a fresh event-name cap', async () => {
+    initMetrics({ process: 'api' });
+    const decisions = loose();
+    for (let i = 0; i < 201; i++) decisions.record(`demo.e${i}`, { outcome: 'ok', requestId: 'r' });
+    const registry = initMetrics({ process: 'api' });
+    decisions.record('demo.new', { outcome: 'ok', requestId: 'r' });
+    expect(await registry.getSingleMetricAsString('gobbit_decisions_total')).toContain(
+      'event="demo.new"',
     );
   });
 });

@@ -1,4 +1,6 @@
 import { LRUCache } from 'lru-cache';
+import { Counter } from 'prom-client';
+import { getMetrics } from '../metrics/registry';
 
 /** D180: entries and lifetime of the in-process public page cache. */
 export const PUBLIC_PAGE_CACHE_MAX = 500;
@@ -56,6 +58,21 @@ export function createPageCache({
 }
 
 export type PageCache = ReturnType<typeof createPageCache>;
+
+/** Counts one stranger page lookup; no-op while metrics are off. */
+export function countPageCache(result: 'hit' | 'miss'): void {
+  const registry = getMetrics()?.registry;
+  if (!registry) return;
+  const counter =
+    (registry.getSingleMetric('gobbit_public_page_cache_total') as Counter<'result'> | undefined) ??
+    new Counter({
+      name: 'gobbit_public_page_cache_total',
+      help: 'Public page cache lookups by result',
+      labelNames: ['result'],
+      registers: [registry],
+    });
+  counter.inc({ result });
+}
 
 /** D180: `path?query` with only the page-relevant query keys, sorted. */
 export function pageCacheKey(path: string, query: Record<string, string | undefined>): string {

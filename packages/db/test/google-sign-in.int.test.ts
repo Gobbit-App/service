@@ -17,6 +17,7 @@ describe('0038_google_sign_in: round trip (058)', () => {
 
   it('rolls back and re-applies', async () => {
     await runMigrations(t.pool);
+    expect(await rollbackLatest(t.pool)).toBe('0039_mail_sends');
     expect(await getLatestMigrationTag(t.pool)).toBe(TAG);
     expect(await tables()).toEqual(['google_identities', 'google_sign_ins']);
     expect(await rollbackLatest(t.pool)).toBe(TAG);

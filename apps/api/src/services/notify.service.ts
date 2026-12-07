@@ -1,5 +1,6 @@
 import { reminderDismissers, type DismisserMember } from '@gobbit/shared/reminders';
 import type { CategoryVisibility } from '@gobbit/shared';
+import { Histogram } from 'prom-client';
 import type { DecisionFields, DecisionLogger } from '../lib/decision-event';
 import type { Mailer } from '../mail/mailer';
 import type { PushSender } from '../push/push-sender';
@@ -11,6 +12,7 @@ import type {
   PlanningRepo,
 } from '../repositories/notifications.repo';
 import type { PushSubscriptionsRepo } from '../repositories/push-subscriptions.repo';
+import { getMetrics } from '../metrics/registry';
 import { planDueEvents } from './notify.event-plan';
 import type { NotifyDecisions } from './notify.events';
 import { retryDelayMs } from './notify.message';
@@ -172,12 +174,33 @@ export function createNotifyService(deps: {
     else decisions.record('reminder.notify', fields);
   }
 
-  async function send(d: ClaimedDelivery, out: Outgoing): Promise<DeliveryEnd> {
+  function observeLateness(d: ClaimedDelivery): void {
+    const registry = getMetrics()?.registry;
+    if (!registry || d.kind !== 'reminder') return;
+    const name = 'gobbit_reminder_lateness_seconds';
+    const hist =
+      (registry.getSingleMetric(name) as Histogram | undefined) ??
+      new Histogram({
+        name,
+        help: 'Reminder send time minus due time',
+        buckets: [10, 60, 180, 600, 900],
+        registers: [registry],
+      });
+    hist.observe((now().getTime() - d.deadline.getTime()) / 1000);
+  }
+
+  async function send(d: ClaimedDelivery, out: Outgoing, jobId: string): Promise<DeliveryEnd> {
     if (d.channel === 'email') {
       if (!out.email) return { status: 'failed', code: 'no_email' };
       try {
         // D295: Resend drops a second send with the same key if a retry overlaps a slow success.
-        await mailer.send({ ...out.email, to: out.to, idempotencyKey: `reminder-${d.id}` });
+        await mailer.send({
+          kind: 'reminder',
+          requestId: jobId,
+          ...out.email,
+          to: out.to,
+          idempotencyKey: `reminder-${d.id}`,
+        });
         return { status: 'sent' };
       } catch {
         return { status: 'retry', code: 'mail_error' };
@@ -216,11 +239,12 @@ export function createNotifyService(deps: {
       record({ outcome: 'dropped', reason: 'stale' });
       return;
     }
-    const end = await send(d, out);
+    const end = await send(d, out, jobId);
 
     if (end.status === 'sent') {
       await notifications.finish(d.id, { status: 'sent', error: null });
       record({ outcome: 'sent', attempts: d.attempts });
+      observeLateness(d);
     } else if (end.status === 'retry' && d.attempts < limits.maxAttempts) {
       const retryAt = new Date(now().getTime() + retryDelayMs(d.attempts, limits.retryBaseSeconds));
       await notifications.finish(d.id, { status: 'pending', error: end.code, retryAt });

@@ -838,3 +838,14 @@ Revises D167/D168 (015's locked-host rules).
 - **Plain `fetch`** to the configured issuer with a timeout and cached discovery; no new dependency (D546).
 
 **Rationale**: the code flow keeps tokens out of the browser and needs no third-party script; the single-use row mirrors `magic_links`. Skipping the signature check removes a JWT dependency and key-rotation code at no loss, given the premise above. `sub` is stable where addresses are not, and one gate keeps the doors from drifting. Details: `specs/058-google-sign-in/research.md`.
+
+## ADR-092: App metrics: one registry per process on an internal port, decisions counted in `decisionLogger`, mail recorded in `mail_sends` (D561, D565)
+
+**Decision**: the api and the worker each expose Prometheus metrics for the K2 scraper (Alloy); the numbers a person cannot see from logs (request rates, queue age, vendor and mail quotas) become gauges and counters.
+
+- **One registry, one internal port**: each process holds one `prom-client` registry (default process metrics off) and a separate `node:http` listener on `METRICS_PORT` that answers only `GET /metrics`; with the variable unset nothing listens. The deployed Compose file uses `expose`, never `ports`, and Caddy has no route to it, so the counts are never public (a unit test on the Compose file and the `metrics-not-public` post-deploy check guard it). No auth: the network is the boundary (D561, D569).
+- **Fixed label sets**: labels are route patterns (unmatched is `unmatched`), status classes, queue names, outcomes and resources, never a deck, user, address or IP; anything outside a set becomes `other` and raises `gobbit_label_overflow_total`. Every decision event is counted by `decisionLogger.record` as `gobbit_decisions_total{event,outcome}` (no `reason`), so new events need no call-site work (D562, D563).
+- **Mail is recorded**: there was no mail record, and an in-memory counter restarts at zero on every deploy while the daily cap is what stops sign-in. A recording mailer around the real one (Resend and SMTP) writes `mail_sends(kind, outcome, created_at)` with CHECKs on `kind` and `outcome` and no address or hash; `MailMessage` gains a required `kind`, and Resend's 429 or `*_quota_exceeded` is the outcome `quota`. The gauges read day and month totals (UTC) from the table; rows older than 62 days are deleted by the hourly poll after it counts (D565).
+- **Vendor calls**: the `usage-poll` job calls Cloudinary and OpenRouter only through `safe-fetch`, one at a time with a 10 s timeout, each a decision event; a failed source keeps its old value and its timestamp ages (D566, D567).
+
+**Rationale**: a pull model with fixed labels keeps series under the free-tier cap and leaks nothing, a table survives restarts where a counter does not, and hooking the one decision logger counts every event, present and future. Details: `docs/design/metrics.md`, `specs/059-app-metrics/research.md`.

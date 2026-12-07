@@ -1,5 +1,5 @@
 import { Resend } from 'resend';
-import { type Mailer, type MailMessage } from './mailer';
+import { MailSendError, type Mailer, type MailMessage } from './mailer';
 
 /** Resend API-like interface for sending emails. */
 export interface ResendLike {
@@ -13,7 +13,7 @@ export interface ResendLike {
         html: string;
       },
       options?: { idempotencyKey?: string },
-    ): Promise<{ error: { message: string } | null }>;
+    ): Promise<{ error: { message: string; statusCode?: number | null; name?: string } | null }>;
   };
 }
 
@@ -40,7 +40,10 @@ export class ResendMailer implements Mailer {
     );
 
     if (error) {
-      throw new Error(`Resend send failed: ${error.message}`);
+      throw new MailSendError(`Resend send failed: ${error.message}`, {
+        status: error.statusCode ?? undefined,
+        errorName: error.name,
+      });
     }
   }
 }

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { encodeCursor, type PublicItem } from '@gobbit/shared';
 import type { CurrentUser } from '../types';
 import type { SitemapRepo } from '../repositories/sitemap.repo';
+import { initMetrics } from '../metrics/registry';
 import { createPageCache } from '../public/page-cache';
 import type { PublicDeckRow } from './public-deck.service';
 import { createPublicPagesService } from './public-pages.service';
@@ -87,6 +88,16 @@ describe('public pages service (D177, D178, D180)', () => {
     expect(first.headers['Cache-Control']).toBe('public, max-age=300');
     expect(second.html).toBe(first.html);
     expect(summaryFor).toHaveBeenCalledOnce();
+  });
+
+  it('counts page cache hits and misses when metrics are on', async () => {
+    const registry = initMetrics({ process: 'api' });
+    const { service } = setup();
+    await service.deckPage('our-street', {});
+    await service.deckPage('our-street', {});
+    const out = await registry.metrics();
+    expect(out).toContain('gobbit_public_page_cache_total{result="miss"} 1');
+    expect(out).toContain('gobbit_public_page_cache_total{result="hit"} 1');
   });
 
   it('redirects the owner and members to the app route without caching', async () => {

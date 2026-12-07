@@ -198,6 +198,7 @@ interface GuardedClient {
     url: string,
     accept: string,
     ctx: GuardedContext,
+    extraHeaders?: Record<string, string>,
   ): Promise<Dispatcher.ResponseData | { error: string }>;
   start(): { started: number; ctx: GuardedContext };
   elapsed(started: number): number;
@@ -224,7 +225,7 @@ function createGuardedClient(opts: SafeFetchOptions): GuardedClient {
       ctx: { signal: AbortSignal.timeout(timeoutMs), current: null, status: null },
     }),
     elapsed: (started) => Math.max(0, Math.round(now() - started)),
-    async get(url, accept, ctx) {
+    async get(url, accept, ctx, extraHeaders) {
       ctx.current = new URL(url);
       for (let hop = 0; ; hop++) {
         checkTarget(ctx.current, ports, isBlocked);
@@ -232,7 +233,12 @@ function createGuardedClient(opts: SafeFetchOptions): GuardedClient {
           dispatcher,
           method: 'GET',
           signal: ctx.signal,
-          headers: { 'user-agent': userAgent, accept, 'accept-language': ACCEPT_LANGUAGE },
+          headers: {
+            ...(hop === 0 ? extraHeaders : undefined),
+            'user-agent': userAgent,
+            accept,
+            'accept-language': ACCEPT_LANGUAGE,
+          },
         });
         ctx.status = res.statusCode;
 
@@ -344,7 +350,13 @@ export interface SafeJsonFetchResult {
   error: string | null;
 }
 
-export type SafeJsonFetch = (url: string) => Promise<SafeJsonFetchResult>;
+export type SafeJsonFetch = (
+  url: string,
+  init?: { headers?: Record<string, string> },
+) => Promise<SafeJsonFetchResult>;
+
+const FIXED_HEADERS = new Set(['host', 'user-agent', 'accept']);
+const HEADER_INJECTION = /[\r\n]/;
 
 const JSON_ACCEPT = 'application/json;q=1,text/javascript;q=0.5';
 
@@ -364,7 +376,7 @@ export function createSafeJsonFetch(opts: SafeFetchOptions = {}): SafeJsonFetch 
   });
   const maxBytes = opts.maxBytes ?? LINK_LOOKUP_MAX_BYTES;
 
-  return async function safeJsonFetch(url: string): Promise<SafeJsonFetchResult> {
+  return async function safeJsonFetch(url, init): Promise<SafeJsonFetchResult> {
     const { started, ctx } = client.start();
     const done = (json: unknown, error: string | null): SafeJsonFetchResult => ({
       status: ctx.status,
@@ -373,8 +385,13 @@ export function createSafeJsonFetch(opts: SafeFetchOptions = {}): SafeJsonFetch 
       error,
     });
 
+    const entries = Object.entries(init?.headers ?? {});
+    if (entries.some(([k, v]) => HEADER_INJECTION.test(k + v))) return done(null, 'invalid_header');
+    // Caller headers (credentials) go on the first request only, never on a redirect hop.
+    const extra = Object.fromEntries(entries.filter(([k]) => !FIXED_HEADERS.has(k.toLowerCase())));
+
     try {
-      const res = await client.get(url, JSON_ACCEPT, ctx);
+      const res = await client.get(url, JSON_ACCEPT, ctx, extra);
       if ('error' in res) return done(null, res.error);
       const contentType = headerOf(res, 'content-type');
       if (!isJsonType(contentType)) {

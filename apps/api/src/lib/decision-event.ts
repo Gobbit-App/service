@@ -1,3 +1,5 @@
+import { Counter, type Registry } from 'prom-client';
+import { countOverflow, getMetrics } from '../metrics/registry';
 import { childLogger, logger as rootLogger, type Logger } from './logger';
 
 export type DecisionLevel = 'info' | 'warn' | 'error';
@@ -22,6 +24,34 @@ export type DecisionFields<C extends DecisionCatalog, E extends keyof C> = {
   reason?: C[E]['reason'];
 } & Correlation &
   Subjects;
+
+const MAX_EVENT_NAMES = 200;
+const seenEvents = new WeakMap<Registry, Set<string>>();
+
+function countDecision(event: string, outcome: string): void {
+  const registry = getMetrics()?.registry;
+  if (!registry) return;
+  const counter =
+    (registry.getSingleMetric('gobbit_decisions_total') as
+      Counter<'event' | 'outcome'> | undefined) ??
+    new Counter({
+      name: 'gobbit_decisions_total',
+      help: 'Decision events by event name and outcome',
+      labelNames: ['event', 'outcome'],
+      registers: [registry],
+    });
+  let seen = seenEvents.get(registry);
+  if (!seen) seenEvents.set(registry, (seen = new Set()));
+  let label = event;
+  if (!seen.has(event)) {
+    if (seen.size < MAX_EVENT_NAMES) seen.add(event);
+    else {
+      label = 'other';
+      countOverflow('gobbit_decisions_total');
+    }
+  }
+  counter.inc({ event: label, outcome });
+}
 
 /** Keys that would put personal data in a log line (constitution IV, D239). */
 const FORBIDDEN_KEYS = new Set(['email', 'ip', 'emailAddress', 'ipAddress', 'to']);
@@ -56,6 +86,11 @@ export function decisionLogger<C extends DecisionCatalog>(
         levels[event] ??
         'info';
       log[level]({ event, ...fields }, event);
+      try {
+        countDecision(event, String(fields.outcome));
+      } catch {
+        // metrics must never break a decision
+      }
     },
   };
 }

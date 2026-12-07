@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Mailer } from '../mail/mailer';
 import type { PushOutcome, PushSender } from '../push/push-sender';
 import type { ClaimedDelivery, NotificationsRepo } from '../repositories/notifications.repo';
+import { getMetrics, initMetrics } from '../metrics/registry';
 import { createNotifyService } from './notify.service';
 
 /** Unit tests for the deliver half (D295/D296); planning runs against Postgres in notify.int. */
@@ -288,5 +289,33 @@ describe('notify deliver, event notices (D361)', () => {
     await t.service.deliver('job-1');
     expect(t.mailer.send).not.toHaveBeenCalled();
     expect(outcomes(t.decisions)).toEqual(['failed:no_email']);
+  });
+});
+
+describe('reminder lateness metric (059)', () => {
+  const lateness = async () =>
+    (await getMetrics()!.registry.getMetricsAsJSON()).find(
+      (m) => m.name === 'gobbit_reminder_lateness_seconds',
+    )!;
+  const count = async () => {
+    const m = await lateness();
+    return (m.values as Array<{ metricName?: string; value: number }>).find(
+      (v) => v.metricName === 'gobbit_reminder_lateness_seconds_count',
+    )!.value;
+  };
+
+  it('observes send time minus due time once per sent reminder, not for events or failures', async () => {
+    initMetrics({ process: 'worker' });
+    await setup({ claimed: delivery() }).service.deliver('job-1');
+    const m = await lateness();
+    const sum = (m.values as Array<{ metricName?: string; value: number }>).find(
+      (v) => v.metricName === 'gobbit_reminder_lateness_seconds_sum',
+    )!;
+    expect(sum.value).toBe(3600);
+    expect(await count()).toBe(1);
+
+    await setup({ claimed: delivery({ attempts: 2 }), mailFails: true }).service.deliver('j');
+    await setup({ claimed: delivery({ kind: 'event', noticeId: 'n1' }) }).service.deliver('j');
+    expect(await count()).toBe(1);
   });
 });

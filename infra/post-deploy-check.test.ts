@@ -16,6 +16,8 @@ const healthy = (): Routes => ({
     }),
   '/api/decks': () => json({ title: 'Unauthorized' }, 401, 'application/problem+json'),
   '/api/me': () => json({ title: 'Unauthorized' }, 401, 'application/problem+json'),
+  '/metrics': () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }),
+  '/api/metrics': () => json({ title: 'Not Found' }, 404, 'application/problem+json'),
 });
 
 async function check(routes: Routes, args = [O, '--sha', SHA, '--timeout-minutes', '1']) {
@@ -46,6 +48,7 @@ describe('post-deploy-check', () => {
       'ok landing',
       'ok anonymous-refused',
       'ok public-health',
+      'ok metrics-not-public',
     ]);
     expect(new Set(methods)).toEqual(new Set(['GET']));
   });
@@ -96,6 +99,16 @@ describe('post-deploy-check', () => {
     const { out } = await check(r);
     expect(out.at(-1)).toMatch(/^FAIL public-health: /);
   });
+
+  for (const path of ['/metrics', '/api/metrics']) {
+    it(`fails metrics-not-public when ${path} answers # HELP`, async () => {
+      const r = healthy();
+      r[path] = () => new Response('# HELP up x\n# TYPE up gauge\nup 1\n');
+      const { code, out } = await check(r);
+      expect(code).toBe(1);
+      expect(out.at(-1)).toMatch(/^FAIL metrics-not-public: /);
+    });
+  }
 
   it.each([[[]], [[O]], [[O, '--sha']], [['nope', '--sha', SHA]], [[O, '--sha', SHA, '--x', '1']]])(
     'exits 2 on bad arguments %j',

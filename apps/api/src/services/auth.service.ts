@@ -948,6 +948,8 @@ export function createAuthService(deps: {
 
       const link = `${env.API_URL}/auth/callback?token=${encodeURIComponent(token)}`;
       await mailer.send({
+        kind: 'sign_in',
+        requestId: input.requestId,
         to: email,
         ...signInEmail({
           link,

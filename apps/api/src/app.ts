@@ -8,6 +8,8 @@ import type { Env } from './env';
 import type { Mailer } from './mail/mailer';
 
 import { buildServices } from './services';
+import { getMetrics } from './metrics/registry';
+import { metricsMiddleware } from './metrics/http-middleware';
 import { requestId } from './middleware/request-id';
 import { requestLog } from './middleware/request-log';
 import { bodyLimits } from './middleware/body-limit';
@@ -56,7 +58,6 @@ import { registerAdminWaitlistRoutes } from './routes/admin-waitlist';
 import { registerAdminDeckRoutes } from './routes/admin-decks';
 import { rateLimitRefusal } from './middleware/rate-limit-refused';
 import { decisionLogger } from './lib/decision-event';
-import { rateLimited } from './errors/http-errors';
 import type { GoogleClient } from './google/client';
 import type { Logger } from './lib/logger';
 
@@ -102,6 +103,8 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   });
 
   // D32: cors → csrf → bodyLimits (D101) → requestId → sessionAuth → routes (requestLog wraps them all, off in tests)
+  const metrics = getMetrics();
+  if (metrics) app.use('*', metricsMiddleware(metrics.registry));
   if (env.NODE_ENV !== 'test') {
     app.use('*', requestLog());
   }
@@ -119,12 +122,27 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
     }),
   );
 
+  // D240: every per-IP refusal records `rate_limit.refused` with its bucket.
+  const refusal = (bucket: string) =>
+    rateLimitRefusal({
+      bucket,
+      logHash: services.logHash,
+      ipHeader: env.CLIENT_IP_HEADER,
+      decisions: deps.logger
+        ? decisionLogger('rate-limit', {
+            parent: deps.logger,
+            levels: { 'rate_limit.refused': 'warn' },
+          })
+        : undefined,
+    });
+
   // D175: anonymous reads (JSON and pages share one budget) are counted per IP in memory,
   // never in the database.
   const anonLimit = {
     limiter: deps.anonLimiter ?? createAnonRateLimiter({ limit: PUBLIC_READ_PER_HOUR }),
     ipHeader: env.CLIENT_IP_HEADER,
     now: deps.now ?? (() => new Date()),
+    onRefused: refusal('public_read'),
   };
   app.use('/public/*', publicRateLimit(anonLimit));
   app.use('/p/*', publicRateLimit({ ...anonLimit, onLimited: rateLimitedHtml }));
@@ -134,34 +152,20 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   const searchLimit = {
     ...anonLimit,
     limiter: deps.anonSearchLimiter ?? createAnonRateLimiter({ limit: PUBLIC_SEARCH_PER_HOUR }),
+    onRefused: refusal('public_search'),
   };
   app.use('/public/:slug/search', publicRateLimit(searchLimit));
   app.use('/p/:slug/search', publicRateLimit({ ...searchLimit, onLimited: rateLimitedHtml }));
   // D219: waitlist joins and confirms share their own per-IP bucket; each refusal is recorded
   // (D240). 030's HTML form reuses `waitlistLimit` with its own page as the answer.
-  const recordWaitlistRefusal = rateLimitRefusal({
-    bucket: 'waitlist',
-    logHash: services.logHash,
-    ipHeader: env.CLIENT_IP_HEADER,
-    decisions: deps.logger
-      ? decisionLogger('rate-limit', {
-          parent: deps.logger,
-          levels: { 'rate_limit.refused': 'warn' },
-        })
-      : undefined,
-  });
+  const recordWaitlistRefusal = refusal('waitlist');
   const waitlistLimit = {
     ...anonLimit,
     limiter:
       deps.waitlistLimiter ?? createAnonRateLimiter({ limit: env.WAITLIST_JOIN_PER_IP_PER_HOUR }),
+    onRefused: recordWaitlistRefusal,
   };
-  const waitlistJsonLimit = publicRateLimit({
-    ...waitlistLimit,
-    onLimited: (c, retryAfterSeconds) => {
-      recordWaitlistRefusal(c, retryAfterSeconds);
-      throw rateLimited(retryAfterSeconds);
-    },
-  });
+  const waitlistJsonLimit = publicRateLimit(waitlistLimit);
   // Hono's `/waitlist/*` also matches `/waitlist`; one registration counts each request once.
   app.use('/waitlist/*', waitlistJsonLimit);
   // 030: landing GETs count in the anonymous read budget; its POST counts in the waitlist
