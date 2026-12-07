@@ -12,7 +12,7 @@ Deleting **closes** the account at once:
 
 - it sets `users.deleted_at`, so every read already treats the person as gone;
 - it ends every session;
-- it settles the shared decks they own: each is handed to a co-owner (the longest-standing one by default, or one they choose), or **waits** for a platform admin to assign an owner, or, with no other member, is left to be removed.
+- it settles the shared and communal decks they own: each is handed to the heir they choose among its members (by default the longest-standing co-owner; a deck with a co-owner must be handed over), or **waits** for a platform admin to assign an owner, or, with no other member, goes offline at once, comes back on undo and is removed at erasure. Closing with a deck that waits or goes offline needs an explicit "I understand" (FR-023).
 
 A mail carries a one-button undo page. After 7 days (`ACCOUNT_UNDO_DAYS`, a code constant) a daily job **erases** the account by deleting its `accounts` row. The existing FKs cascade the person's own records and unlink what stays (cards show "Member"). The job also deletes the images and the rows that carry the address without an FK. During the window a closed address cannot sign in, register, join the waitlist or receive mail.
 
@@ -20,7 +20,7 @@ Owners also get a stand-alone "hand over ownership" action, and platform admins 
 
 ## Starting point
 
-- main @ `16a821e` (058 Google sign-in merged); latest migration `0038_google_sign_in`; deployed. This branch was cut before 058 merged. Rebase before `/speckit-tasks` (058 adds `google_identities`, which this plan classifies).
+- main @ `16a821e` (058 Google sign-in merged); latest migration `0038_google_sign_in`; deployed. The branch was merged with main before `/speckit-tasks`, so 058's `google_identities` is classified here.
 - `users.deleted_at` exists and every member read filters it (sessions, memberships, notifications, reminders, ingest tokens, invite links, Google sign-in), but **nothing sets it**. There is no export endpoint, no account deletion, no hand-over and no hard delete of users, accounts or decks.
 - User FKs already split into cascade (sessions, memberships, favorites, …) and set null (items, item events, search log, survey responses, assets, …); see [research.md D570](research.md).
 - Relevant ADRs and decisions: ADR-060 (decision events), D50 (only the account owner deletes a deck), D531 (invites die with their inviter's ownership), D549 (Google waitlist fallback), ADR-054 (media sweep), ADR-084 (profile, username hold).
@@ -82,7 +82,7 @@ _GATE: passed before Phase 0; re-checked after Phase 1 design (below the table).
 | IX. Reuse before writing | It reuses: `deleted_at` reads, the FK cascades, `revokeAllForUser`, `media.deleteForDeck`/`deleteByPrefix`, `rateLimits`, `generateToken`/`hashToken`, `openSessionWith`, `Sheet`, the `downloadEventIcs` blob pattern, the `/admin/*` guard, and the username holds and their prune. Pruned list below. |
 | X. One UI system | UI reference filled for every screen. Only `ui/` primitives and tokens are used. Each UI task brings phone and desktop screenshots, light and dark. |
 
-**Post-design re-check**: still passes. Two things were added in design, both justified in research.md: nullable `decks.owner_account_id` (D577; a CHECK keeps it honest) and the mailer decorator (D572; one silence point instead of a check per mail path). No Complexity Tracking entry is needed.
+**Post-design re-check**: still passes. Two things were added in design, both justified in research.md: nullable `decks.owner_account_id` (D577; a CHECK keeps it honest) and the mailer decorator (D572; one silence point instead of a check per mail path). One Complexity Tracking entry: the two limits are code constants (VIII), at the maintainer's request.
 
 ### Pruned (constitution IX)
 
@@ -99,14 +99,14 @@ _GATE: passed before Phase 0; re-checked after Phase 1 design (below the table).
 
 ## Limits (no env vars)
 
-Both limits are code constants in `@gobbit/shared/limits.ts`, decided by the maintainer on 2026-12-06: `ACCOUNT_UNDO_DAYS = 7` (FR-020) and `EXPORT_PER_HOUR = 2` (FR-004). The feature adds no env var. Changing either limit is a code change, which departs from constitution VIII's "limits are env-tunable" convention at the maintainer's request.
+Both limits are code constants in `@gobbit/shared/limits.ts`, decided by the maintainer on 2026-12-06: `ACCOUNT_UNDO_DAYS = 7` (FR-020) and `EXPORT_PER_HOUR = 2` (FR-004). The feature adds no env var. Changing either limit is a code change, which departs from constitution VIII's "limits are env-tunable" rule at the maintainer's request (recorded in Complexity Tracking).
 
 ## Decisions this plan pins down
 
 | ID | Decision | ADR? |
 | --- | --- | --- |
 | D570 | Close sets `users.deleted_at` + an `account_deletions` row; erasure hard-deletes the `accounts` row and the FKs do the rest | yes → ADR-093 |
-| D571 | Daily `erase-accounts` job: claim, re-check decks, delete media first, then one transaction for proposals, address rows, username hold and the account delete; retried; overdue alert | no |
+| D571 | Daily `erase-accounts` job: claim, remove only the decks this close took offline, delete media first, then one transaction for proposals, address rows, username hold and the account delete; retried; overdue alert | no |
 | D572 | A closed address: `register` refuses (`AccountClosed`), magic link and waitlist drop quietly, and a mailer decorator drops every other mail | no |
 | D573 | Closing in one transaction: refuse platform admins, settle decks, end sessions, delete push and ingest tokens, cancel invites and magic links | no |
 | D574 | `GET /me/deletion` preview; the confirm must match the server's plan, else 409 | no |
@@ -177,7 +177,7 @@ apps/web/src/
 e2e/tests/smoke/account-delete.spec.ts                         # new
 e2e/tests/full/account-undo.spec.ts, deck-handover.spec.ts, waiting-deck-admin.spec.ts, export.spec.ts  # new
 
-docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one line + ADR row), README.md (env)
+docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one line + ADR row), README.md (Your data, erase job)
 ```
 
 **Structure Decision**: every package changes: db (migration), shared (DTOs and the export schema), API and worker (services, routes, job), web (four screens) and e2e. Account deletion gets its own service, because it orchestrates decks, users, sessions and mail, and `users.service` stays the creation point. Hand-over lives in `decks.service`, since it is a deck rule that deletion also calls.
@@ -187,11 +187,12 @@ docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one l
 | Invariant / rule | Enforced in | Test (file, tier) |
 | --- | --- | --- |
 | FR-001–FR-004 export: own data only, allow-list, no other person, no secrets | `export.service` + `accountExportSchema.parse` | `export.service.test.ts` unit; `account-export.int.test.ts` int (another member's card, hidden category, deleted card, token secret all absent) |
-| FR-005 export rate limit | `rateLimits.enforce` | `account-export.int.test.ts` int |
+| FR-004 export rate limit | `rateLimits.enforce` | `account-export.int.test.ts` int |
+| FR-005 delete screen: what goes, what stays, export link, deliberate confirm | `DeleteAccountPage` + `Sheet` | `DeleteAccountPage.test.tsx` unit; `account-delete.spec.ts` @smoke |
 | FR-006 close ends every session at once | `account.service.close` → `revokeAllForUser` | `account-close.int.test.ts` int; `account-delete.spec.ts` @smoke |
-| FR-007, FR-016 co-owner default; any member as heir; co-owner deck never waits | `account.service.close` → `decks.service.handOver` | `account-close.int.test.ts` int; `deck-handover.spec.ts` @full |
-| FR-008 solo deck offline at close, back on undo, removed at erasure; deck with members never removed (SC-007) | close soft-deletes + `purgeDeck`; reopen restores; erase re-check under lock | `account-close.int.test.ts`, `account-reopen.int.test.ts`, `account-erasure.int.test.ts` int (member joins during window → waits) |
-| FR-023 close refused without `acknowledged` when a deck waits or goes offline | `meDeletionConfirmSchema` + `account.service.close` | `me-deletion.routes.test.ts` unit; `account-close.int.test.ts` int; `account-delete.spec.ts` @smoke |
+| FR-007, FR-016 co-owner default; any member as heir; co-owner deck never waits | `account.service.close` → `decks.service.handOver` | `account.service.test.ts` unit; `account-close.int.test.ts` int; `waiting-deck-admin.spec.ts` @full |
+| FR-008 solo deck offline at close, back on undo, removed at erasure; deck with members never removed (SC-007) | close soft-deletes + `purgeDeck`; reopen restores; erasure hard-deletes only the decks that close took offline | `account-close.int.test.ts`, `account-reopen.int.test.ts`, `account-erasure.int.test.ts` int |
+| FR-023 close refused without `acknowledged` when a deck waits or goes offline | `deletionConfirmSchema` + `account.service.close` | `account-deletion.test.ts`, `me-deletion.test.ts` unit; `account-close.int.test.ts` int; `waiting-deck-admin.spec.ts` @full |
 | FR-021 undo: co-owner again on handed-over and waiting decks | hidden `owner` membership kept at close | `account-reopen.int.test.ts` int; `account-undo.spec.ts` @full |
 | FR-009 cards stay with "Member"; proposals removed | FK set null; erase deletes `proposed` | `account-erasure.int.test.ts` int; @smoke |
 | FR-010, SC-004 no trace after erasure | account delete cascade + address rows + media | `account-erasure.int.test.ts` int (full scan) |
@@ -219,11 +220,11 @@ docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one l
 
 | Decision | Event / audit row | Outcomes · reasons | Fields (ids/hashes only) | Level | Watched | Alert threshold (default) | Test |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Export served or refused | `me.export` | served · refused · limited | requestId, userId, cardCount, bytes | info | rate; refused by reason | refused > 20/h | `account-export.int.test.ts` |
-| Account deletion | `account.delete` + `account_deletions` row | closed · refused · platform_admin, changed, invalid_heir | requestId, userId, deletionId, handedOver, waiting, removed | info / warn on refused | instance + rate | closed > 10/day | `account-close.int.test.ts` |
+| Export served or limited | `me.export` | served · limited | requestId, userId, cardCount, bytes | info | rate; limited | limited > 20/h | `account-export.int.test.ts` |
+| Account deletion | `account.delete` + `account_deletions` row | closed · refused · platform_admin, changed, not_acknowledged, co_owner_must_inherit | requestId, userId, deletionId, handedOver, waiting, removed | info / warn on refused | instance + rate | closed > 10/day | `account-close.int.test.ts` |
 | Undo | `account.reopen` | reopened · refused · gone | requestId, deletionId (on success), tokenHash prefix never | info / warn | rate of refused | refused > 20/h | `account-reopen.int.test.ts` |
 | Erasure | `account.erase` + `account_deletions.erased_at` | erased · failed · overdue | jobId, deletionId, decksRemoved, decksWaiting | info / error | every failed or overdue | any instance | `account-erasure.int.test.ts` |
-| Owner change | `deck.owner_change` + `deck_owner_changes` row | changed · owner, deletion_default, deletion_choice, admin; refused · not_owner, personal, not_member | requestId, deckId, fromUserId, toUserId, actorId | info | instance | refused > 20/h | `deck-handover.int.test.ts` |
+| Owner change | `deck.owner_change` + `deck_owner_changes` row | changed · owner, deletion_default, deletion_choice, admin; refused · not_owner, personal_deck, not_member, self, not_waiting | requestId, deckId, fromUserId, toUserId, actorId | info | instance | refused > 20/h | `deck-handover.int.test.ts`, `admin-decks.int.test.ts` (`not_waiting`) |
 | Deck waiting | `deck.owner_waiting` + `deck_owner_changes` (`waiting`) | started · still | jobId/requestId, deckId, waitingDays | warn | daily per deck | `waitingDays > 7` | `waiting-deck.int.test.ts` |
 | Admin deletes a waiting deck | `admin.deck_delete` | deleted · refused · not_waiting | requestId, deckId, actorId | warn | instance | any instance | `admin-decks.int.test.ts` |
 | Registration of a closed address | `users.register` | refused · account_closed | requestId, emailHash, reason | info | rate | > 20/h | `account-closed-address.int.test.ts` |
@@ -249,7 +250,6 @@ docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one l
 | A mail path sends to a closed address | L / M | one decorator wraps the mailer in API and worker; int test sends through each template |
 | Erasure half-done (media gone, rows not) | L / M | media first, rows in one transaction, idempotent retry, overdue alert |
 | A scanner prefetches the undo link | M / M | undo page with a POST button, no mutating GET (D575) |
-| Erasure deletes a deck a member joined during the window | L / H | re-check under lock at erasure; the deck waits instead (SC-007) |
 
 ## Settle before starting
 
@@ -261,8 +261,10 @@ docs/design/privacy.md (new), docs/adr.md (ADR-093), docs/architecture.md (one l
 - [x] **Decks with no co-owner** (decided 2026-12-07, FR-007, FR-008, FR-023): any accepted member can be chosen as heir; without one, a deck with members waits and a deck with no other member is soft-deleted at close with `purgeDeck` and restored on undo. Close requires `acknowledged: true` whenever a deck waits or goes offline.
 - [x] **Export** (decided 2026-12-07): event mutes in, invite links out.
 - [x] **Rebase onto main** (058 merged) before `/speckit-tasks` (merged, `c8f7d94`).
-- [ ] E7a (privacy notice) carries the log and backup rotation periods (FR-015, D581).
+- [x] E7a (privacy notice) carries the log and backup rotation periods (FR-015, D581). Nothing to build here.
 
 ## Complexity Tracking
 
-None. The constitution check has no violations.
+| Violation | Why needed | Simpler alternative rejected because |
+| --- | --- | --- |
+| VIII: `ACCOUNT_UNDO_DAYS` and `EXPORT_PER_HOUR` are code constants, not env-tunable limits | The maintainer decided on 2026-12-06 that both stay code constants (one value for every deployment; changing the undo promise is a product decision, not an operator knob) | Env vars with defaults in `@gobbit/shared`: rejected by the maintainer, as two more env vars to approve, document and deploy for values nobody expects to tune |

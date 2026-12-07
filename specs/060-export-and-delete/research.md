@@ -20,9 +20,9 @@ Facts below were read from `main` @ `16a821e` (058 merged, latest migration `003
 
 - **Decision**: the job `erase-accounts` runs daily (`ACCOUNT_ERASE_CRON = '30 4 * * *'` in `@gobbit/shared`). It works through `account_deletions` rows with `erase_after <= now()`, `undone_at IS NULL` and `erased_at IS NULL`. For each row:
   1. **Claim** the row with `UPDATE … SET erasing_at = now() WHERE id = $1 AND undone_at IS NULL AND erased_at IS NULL RETURNING *`. Undo (D575) claims the same row with the opposite condition, so exactly one of them wins.
-  2. **Settle decks under lock** (SC-007): lock every live non-personal deck the account still owns. A deck that now has another live accepted member waits for an owner (D577) instead of being deleted. Normally no deck qualifies, because the account was closed with none, but the re-check costs one query and closes the race.
+  2. **Decks to remove**: only the decks this close took offline, i.e. `decks.deleted_at = users.deleted_at`. No re-check is needed: those decks have been offline since close, so nobody can join them, and a deck handed over or waiting is never touched (SC-007).
   3. **Delete media before the database** (each step is idempotent, so a failure retries cleanly):
-     - `media.deleteForDeck(deckId)` for every deck the account owns, soft-deleted ones included;
+     - `media.deleteForDeck(deckId)` for the personal deck and every deck from step 2 (never a deck handed over or waiting);
      - `MediaStore.deleteByPrefix('gobbit/profiles/<userId>')` for the avatar.
   4. **One transaction**:
      - delete the person's `proposed` items in other decks (FR-009);

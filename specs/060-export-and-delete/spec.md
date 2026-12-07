@@ -137,6 +137,8 @@ Dan has run the community deck for a year and is stepping back. In the deck's se
 
 ### Functional Requirements
 
+FR ids are stable once referenced, so they are grouped by topic, not numbered in order.
+
 **Export**
 
 - **FR-001**: A signed-in person MUST be able to download, from Settings and without anyone's help, one file with their data, in a documented, structured, machine-readable format.
@@ -151,7 +153,7 @@ Dan has run the community deck for a year and is stepping back. In the deck's se
 - **FR-007**: A shared or communal deck owned by the account that has other members MUST NOT be deleted by the account deletion. On confirm it MUST be handed over (FR-016) to the heir the person chose on the delete screen, who can be any of its accepted members. If the deck has a co-owner, an heir is required, by default the longest-standing co-owner. If it has none, the person may leave it without an heir, and it MUST then wait for an owner (FR-018). The delete screen MUST list each owned deck and say plainly what will happen to it.
 - **FR-008**: The personal deck, and shared or communal decks with no other member, MUST be removed with their cards and images at erasure. Such a shared or communal deck MUST go offline (out of every read and its public pages) when the account closes, and come back on undo.
 - **FR-023**: When any deck will wait for an owner or go offline, the account MUST NOT close until the person has confirmed, separately from the deletion confirm, that they understand what happens to those decks. The server MUST refuse a close without that confirmation.
-- **FR-009**: Cards the person created in decks that stay MUST remain, unchanged, and show the existing placeholder creator. The person's pending proposals MUST be discarded.
+- **FR-009**: Cards the person created in decks that stay MUST remain, unchanged, and show the existing placeholder creator. The person's pending proposals MUST be discarded at erasure (they stay through the undo window).
 - **FR-010**: The person's identifying data MUST be erased, not only marked: address, names, username, location and avatar (including the uploaded photo), on the user and on every record that carries them (pending invites to the address, sign-in links, the waitlist entry). Records that outlive the person (cards, activity log, survey answers, shares, search and model-call logs) MUST keep no link that leads back to them. Erasure MUST run when the undo window (FR-020) ends, not before.
 - **FR-011**: The member id held by self-hosted analytics MUST stop leading to a person once the account is erased.
 - **FR-012**: The person MUST receive a mail at their address confirming the account is closed, with an undo link and the date the window ends. No other mail goes to that address afterwards.
@@ -183,7 +185,7 @@ Dan has run the community deck for a year and is stepping back. In the deck's se
 - **Data export**: one file per request, the person's own records grouped by kind, with a format description.
 - **Account deletion**: the person's confirmed request, its time, its state (closed, erased, and with a grace window, undone) and what it removed; kept without identifying data.
 - **Deck hand-over**: a change of a deck's owner, with who handed it, to whom, when and why.
-- **Deck waiting for an owner**: a shared or communal deck whose owning account was deleted with no co-owner; it has members but no owner until an admin assigns one.
+- **Deck waiting for an owner**: a shared or communal deck whose owning account was closed without choosing an heir; it has members but no owner until an admin assigns one.
 - **Personal data classification**: for every kind of stored record, whether it is exported, erased or kept unlinked, and why.
 
 ## Success Criteria *(mandatory)*

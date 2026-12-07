@@ -17,8 +17,8 @@ One row per confirmed deletion. It holds no identifying data, so it survives era
 | `erasing_at` | timestamptz null | set when the erase job claims the row |
 | `erased_at` | timestamptz null | |
 | `decks_handed_over` | smallint not null default 0 | at close |
-| `decks_waiting` | smallint not null default 0 | at close, plus any added at erasure |
-| `decks_removed` | smallint not null default 0 | at erasure |
+| `decks_waiting` | smallint not null default 0 | at close |
+| `decks_removed` | smallint not null default 0 | at close (taken offline then, hard-deleted at erasure) |
 
 - CHECK `account_deletions_window_chk`: `erase_after > closed_at`.
 - CHECK `account_deletions_end_chk`: `undone_at IS NULL OR (erasing_at IS NULL AND erased_at IS NULL)`. Undo and erasure exclude each other.
