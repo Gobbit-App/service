@@ -97,6 +97,11 @@ A collaborative, categorizable knowledge repository supporting multiple item typ
 | `MAIL_PROVIDER` | `console` | `console` (links logged), `resend` or `smtp` (the e2e stack's mailbox, 047) |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | — | Google sign-in (D544). Both or neither (startup fails on one); Google is off unless both are set. OAuth client: consent screen External and published, scopes `openid email`, redirect URI `${API_URL}/auth/google/callback` |
 | `GOOGLE_ISSUER_URL` | `https://accounts.google.com` | Optional; changed only for the e2e stand-in; must be https unless `COOKIE_SECURE=false` |
+| `METRICS_PORT` | — | Port of the internal Prometheus listener (D561); unset means none. Compose sets `9464` for `api` and `worker`; never published |
+| `RESEND_DAILY_LIMIT` / `RESEND_MONTHLY_LIMIT` | `100` / `3000` | Mail limits for the usage gauges (D565) |
+| `CLOUDINARY_CREDITS_LIMIT` | `25` | Cloudinary credits per month, used when the Admin API reports none |
+| `MODEL_DAILY_BUDGET_USD` | — | Daily model budget for the "percent used" gauge; unset means no limit gauge |
+| `OPENROUTER_MANAGEMENT_KEY` | — | Worker only; reads the OpenRouter credit balance, the call is skipped without it |
 | `RESEND_API_KEY` / `MAIL_FROM` | — | Required when `MAIL_PROVIDER=resend`; `smtp` also needs `MAIL_FROM` |
 | `SMTP_URL` | — | Required when `MAIL_PROVIDER=smtp`, e.g. `smtp://mailpit:1025` |
 | `MAGIC_LINK_PER_IP_PER_HOUR` / `CALLBACK_PER_IP_PER_HOUR` | `20` / `30` | Magic-link requests and callbacks per client IP per hour (the e2e stack raises them, D435) |
@@ -267,7 +272,7 @@ Every non-secret value (`API_URL`, `APP_URL`, `MAIL_PROVIDER=resend`, `MAIL_FROM
 
 **Reading logs**: the API and the worker write one JSON object per line, so filter them with `jq`. For example `docker logs apps-gobbit-<id>-api-1 | jq 'select(.level=="error" or .level=="warn")'`, or `jq 'select(.component=="media")'` for photo uploads. At boot the API logs `cloudinary credentials ok`, or an error saying the credentials were rejected. A photo upload that Cloudinary refuses shows up as `browser upload to cloudinary failed`, with Cloudinary's status and message.
 
-Optional overrides: `LOG_LEVEL`, `API_IMAGE_TAG`, `WEB_IMAGE_TAG`, `PUBLIC_HOST`, `TRAEFIK_ENTRYPOINT`, `EXTRACT_MODEL`, `EXTRACT_ESCALATION_MODEL`, `INGEST_DAILY_CAP`, `SHORTCUT_URL`, `INGEST_EMAIL_DOMAIN`, `REGISTRATION_MODE`, `WAITLIST_JOIN_PER_IP_PER_HOUR`, `WAITLIST_JOIN_PER_EMAIL_PER_HOUR`, `PLATFORM_ADMINS`, `WAITLIST_INVITE_TTL_DAYS`, `INVITE_LINKS_WAITING_MAX`, `ANALYTICS_SITE_ID`, `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT` (web push), `ANALYTICS_UPSTREAM` (defaults to the shared Umami's container, D341), `HEALTHCHECK_API_URL`/`HEALTHCHECK_WORKER_URL` (alerts, D342), `LINK_IMAGE_TRIES`/`LINK_ARTICLE_IMAGE_MIN_PX`/`LINK_LOOKUP_TIMEOUT_MS` (link previews, 041), `MEDIA_MAX_BYTES_PDF`/`MEDIA_MAX_BYTES_AUDIO`/`MEDIA_MAX_BYTES_VIDEO`/`MEDIA_VERIFY_BATCH` and `INGEST_MAX_BYTES_PDF`/`INGEST_MAX_BYTES_AUDIO`/`INGEST_MAX_BYTES_VIDEO` (media cards, 045).
+Optional overrides: `LOG_LEVEL`, `API_IMAGE_TAG`, `WEB_IMAGE_TAG`, `PUBLIC_HOST`, `TRAEFIK_ENTRYPOINT`, `EXTRACT_MODEL`, `EXTRACT_ESCALATION_MODEL`, `INGEST_DAILY_CAP`, `SHORTCUT_URL`, `INGEST_EMAIL_DOMAIN`, `REGISTRATION_MODE`, `WAITLIST_JOIN_PER_IP_PER_HOUR`, `WAITLIST_JOIN_PER_EMAIL_PER_HOUR`, `PLATFORM_ADMINS`, `WAITLIST_INVITE_TTL_DAYS`, `INVITE_LINKS_WAITING_MAX`, `ANALYTICS_SITE_ID`, `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT` (web push), `ANALYTICS_UPSTREAM` (defaults to the shared Umami's container, D341), `HEALTHCHECK_API_URL`/`HEALTHCHECK_WORKER_URL` (alerts, D342), `LINK_IMAGE_TRIES`/`LINK_ARTICLE_IMAGE_MIN_PX`/`LINK_LOOKUP_TIMEOUT_MS` (link previews, 041), `METRICS_PORT`, `RESEND_DAILY_LIMIT`/`RESEND_MONTHLY_LIMIT`, `CLOUDINARY_CREDITS_LIMIT`, `MODEL_DAILY_BUDGET_USD`, `OPENROUTER_MANAGEMENT_KEY` (metrics, 059), `MEDIA_MAX_BYTES_PDF`/`MEDIA_MAX_BYTES_AUDIO`/`MEDIA_MAX_BYTES_VIDEO`/`MEDIA_VERIFY_BATCH` and `INGEST_MAX_BYTES_PDF`/`INGEST_MAX_BYTES_AUDIO`/`INGEST_MAX_BYTES_VIDEO` (media cards, 045).
 
 ### GitHub Actions
 

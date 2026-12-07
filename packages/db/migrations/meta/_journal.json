@@ -274,6 +274,13 @@
       "when": 1796498032595,
       "tag": "0038_google_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796575168252,
+      "tag": "0039_mail_sends",
+      "breakpoints": true
     }
   ]
 }

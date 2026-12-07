@@ -12,7 +12,7 @@ import { resolveRole, type MembershipLookup } from '../access/authorize';
 import type { ShareService } from '../share/share.service';
 import type { AnalyticsConfig } from '../public/analytics';
 import type { PageCache } from '../public/page-cache';
-import { pageCacheKey } from '../public/page-cache';
+import { countPageCache, pageCacheKey } from '../public/page-cache';
 import {
   categoryPage,
   deckPage,
@@ -119,6 +119,7 @@ export function createPublicPagesService({
     }
 
     const cached = cache.get(deck.id, cacheKey);
+    countPageCache(cached ? 'hit' : 'miss');
     if (cached) return cached;
 
     const html = await render(contextFor(deck, audience));

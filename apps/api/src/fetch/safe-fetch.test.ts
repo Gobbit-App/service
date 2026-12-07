@@ -1,6 +1,6 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ARTICLE_PAGE } from '@gobbit/db/test/ingest-pages';
 import {
   createSafeFetch,
@@ -16,6 +16,7 @@ let server: Server;
 let base: string;
 /** The User-Agent of the last request the local server saw. */
 let lastUserAgent: string | undefined;
+const seen: { url: string | undefined; headers: Record<string, unknown> }[] = [];
 
 const routes: Record<string, (res: import('node:http').ServerResponse) => void> = {
   '/article': (res) => {
@@ -100,6 +101,10 @@ const routes: Record<string, (res: import('node:http').ServerResponse) => void> 
     res.writeHead(302, { location: '/oembed' });
     res.end();
   },
+  '/auth-redirect': (res) => {
+    res.writeHead(302, { location: '/oembed' });
+    res.end();
+  },
   '/oembed-to-metadata': (res) => {
     res.writeHead(302, { location: 'http://169.254.169.254/latest/meta-data/' });
     res.end();
@@ -135,6 +140,7 @@ const PNG = Buffer.concat([
 beforeAll(async () => {
   server = createServer((req, res) => {
     lastUserAgent = req.headers['user-agent'];
+    seen.push({ url: req.url, headers: req.headers });
     const handler = routes[req.url ?? ''];
     if (handler) handler(res);
     else {
@@ -411,5 +417,46 @@ describe('createSafeJsonFetch (D345)', () => {
     expect((await createSafeJsonFetch()(`${base}/oembed`)).error).toBe('blocked');
     expect((await jsonLocal()(`${base}/missing`)).error).toBe('http_404');
     expect((await jsonLocal({ timeoutMs: 100 })(`${base}/oembed-slow`)).error).toBe('timeout');
+  });
+
+  describe('caller headers', () => {
+    beforeEach(() => {
+      seen.length = 0;
+    });
+
+    it('sends them on the first request only, not on a redirect hop', async () => {
+      const res = await jsonLocal()(`${base}/auth-redirect`, {
+        headers: { Authorization: 'Bearer k', 'X-Extra': '1' },
+      });
+      expect(res.error).toBeNull();
+      expect(seen.map((r) => r.url)).toEqual(['/auth-redirect', '/oembed']);
+      expect(seen[0]!.headers).toMatchObject({ authorization: 'Bearer k', 'x-extra': '1' });
+      expect(seen[1]!.headers.authorization).toBeUndefined();
+      expect(seen[1]!.headers['x-extra']).toBeUndefined();
+    });
+
+    it('rejects CR/LF in a name or value without sending', async () => {
+      for (const headers of <Record<string, string>[]>[{ A: 'x\r\nB: y' }, { 'A\nB': 'x' }]) {
+        expect(await jsonLocal()(`${base}/oembed`, { headers })).toMatchObject({
+          json: null,
+          error: 'invalid_header',
+        });
+      }
+      expect(seen).toHaveLength(0);
+    });
+
+    it('does not let callers override Host, User-Agent or Accept', async () => {
+      await jsonLocal()(`${base}/oembed`, {
+        headers: { Host: 'evil.test', 'user-agent': 'x', ACCEPT: 'text/x' },
+      });
+      expect(seen[0]!.headers.host).toBe(base.replace('http://', ''));
+      expect(seen[0]!.headers['user-agent']).not.toBe('x');
+      expect(seen[0]!.headers.accept).toMatch(/^application\/json/);
+    });
+
+    it('behaves as before without init', async () => {
+      expect((await jsonLocal()(`${base}/oembed`)).error).toBeNull();
+      expect(seen[0]!.headers.authorization).toBeUndefined();
+    });
   });
 });

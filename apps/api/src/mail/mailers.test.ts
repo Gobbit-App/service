@@ -8,6 +8,7 @@ const testMsg = {
   subject: 'Test Subject',
   text: 'Click here: http://localhost:3000/verify?token=abc123',
   html: '<p>Click <a href="http://localhost:3000/verify?token=abc123">here</a></p>',
+  kind: 'sign_in' as const,
 };
 
 describe('MemoryMailer', () => {

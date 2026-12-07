@@ -43,6 +43,11 @@ import {
 } from '@gobbit/shared/event-constants';
 import { isTimeZone } from '@gobbit/shared/reminders';
 import { registrationModes } from '@gobbit/shared/auth';
+import {
+  RESEND_DAILY_LIMIT_DEFAULT,
+  RESEND_MONTHLY_LIMIT_DEFAULT,
+  CLOUDINARY_CREDITS_LIMIT_DEFAULT,
+} from '@gobbit/shared/usage-limits';
 import { cloudNameFrom } from './lib/cloudinary-url';
 
 const stripTrailingSlash = (url: string): string => url.replace(/\/+$/, '');
@@ -122,6 +127,13 @@ const baseSchema = z.object({
   CLOUDINARY_URL: z.string().optional(),
   /** Optional; one key for embeddings and Ask, preferred over the direct keys below. Never logged. */
   OPENROUTER_API_KEY: z.string().optional(),
+  /** 059: metrics listener port; none when unset. */
+  METRICS_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  RESEND_DAILY_LIMIT: positiveInt(RESEND_DAILY_LIMIT_DEFAULT),
+  RESEND_MONTHLY_LIMIT: positiveInt(RESEND_MONTHLY_LIMIT_DEFAULT),
+  CLOUDINARY_CREDITS_LIMIT: positiveInt(CLOUDINARY_CREDITS_LIMIT_DEFAULT),
+  MODEL_DAILY_BUDGET_USD: z.coerce.number().positive().optional(),
+  OPENROUTER_MANAGEMENT_KEY: z.string().optional(),
   /** D73: optional; without an embedding key search is text-only and no embedding jobs run. Never logged. */
   OPENAI_API_KEY: z.string().optional(),
   /** D77: optional; without an Ask key Ask answers 503 and /config hides it. Never logged. */

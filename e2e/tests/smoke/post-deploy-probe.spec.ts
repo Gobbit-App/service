@@ -29,6 +29,7 @@ test('the post-deploy probe passes against the live stack @smoke', async () => {
     'ok landing',
     'ok anonymous-refused',
     'ok public-health',
+    'ok metrics-not-public',
   ]);
   expect(code).toBe(0);
 });

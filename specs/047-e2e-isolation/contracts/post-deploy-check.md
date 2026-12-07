@@ -18,6 +18,7 @@ workflow derives it from `vars.API_BASE_URL` by removing the `/api` suffix and p
 | 3 | `landing` | `GET <origin>/welcome` answers 200 `text/html` containing the join form |
 | 4 | `anonymous-refused` | `GET <origin>/api/decks` and `GET <origin>/api/me` answer 401 with `application/problem+json` |
 | 5 | `public-health` | `GET <origin>/api/health` reports `migration` not null |
+| 6 | `metrics-not-public` | `GET <origin>/metrics` and `GET <origin>/api/metrics` answer no body containing `# HELP` (any status that is not a metrics page passes; 059, D569) |
 
 ## Output and exit
 

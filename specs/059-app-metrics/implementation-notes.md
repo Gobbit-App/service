@@ -1,0 +1,26 @@
+# Implementation notes
+
+- Resend quotas (checked at resend.com/docs/knowledge-base/account-quotas-and-limits): the daily quota is a UTC calendar day, resetting at midnight UTC, so UTC day counts match. The monthly quota follows the account's billing cycle, which is not guaranteed to start on the 1st; the UTC calendar month is an approximation of it, so the monthly gauge may differ near cycle boundaries (D565 follow-up if it matters).
+- Resend counts each To/CC/BCC recipient and each received email against the quotas; we count one row per send attempt, so the gauges can under-count multi-recipient sends (our mails have one recipient).
+- A retried reminder may count twice (idempotency key drops the duplicate at the provider); accepted, an over-count only warns early.
+- Query budget (T016, D568): the budget is DB-backed (`rate_limit_counters`), not in api memory. `gobbit_query_budget_used{scope="global"}` is a per-process count of global units granted in the current hourly window, so it resets on restart and covers one instance. A true value needs a read-only `peek` in `rate-limits.repo.ts` (shortcut comment in `query-budget.ts`).
+- Worker wiring (T018): `boss.work` is patched once in `worker.ts` so every handler, including those registered inside sweeps, runs under `withJobMetrics`; no call site changed. `initMetrics` runs before the patch (T020).
+- Limiter events (T015): the anonymous limiters now record `rate_limit.refused` through `rateLimitRefusal` with buckets `public_read` (public pages, `/s/invite`, `/invites/preview`, landing GETs) and `public_search`; `waitlist` and the landing POST already did. The hook is the new optional `onRefused` on `publicRateLimit`.
+- Route label (T013): Hono resets the matched route after `next()`, so the label is the last non-`ALL` entry of `matchedRoutes(c)`; refusals by `csrf` or `bodyLimits` before any route count as `unmatched` (class is still exact).
+- Correlation id (T030, T042): `mail.send` carries the request id (job id for reminders) through an optional `MailMessage.requestId` that no mailer sends or stores; a message without one falls back to a per-process boot id.
+- `safe-fetch` (T032b, not in tasks.md): `createSafeJsonFetch` gained an optional `init.headers` (Cloudinary Basic, OpenRouter Bearer). Headers go on the first hop only, CR/LF is refused, `host`, `user-agent` and `accept` cannot be overridden.
+- Poll sources (T032): five sources (`mail_day`, `cloudinary_credits`, `openrouter_balance_usd`, `model_spend_usd_day`, `growth`); `not_configured` counts as neither ok nor failed; the last-success gauge is set unless the whole run failed; the service is created once per process.
+- Tests: `mail-sends.int.test.ts` got a `beforeEach` table reset (shared database per file); migration tests that pinned `0038` as the latest now expect `0039_mail_sends`.
+- Singleton (T033): no `singletonKey` on `boss.work`; like the sibling sweeps, `usage-poll` relies on the queue's `singleton` policy plus `boss.schedule` (keyed by queue name), so a restart does not queue a second run. With metrics off the worker unschedules it.
+- T040 quickstart run (local throwaway Postgres and Compose project, torn down after; no vendor keys, so vendor polls stop at `not_configured`):
+  - 1 metrics on: api and worker served `/metrics` on their own ports; `gobbit_http_requests_total` by route pattern, `gobbit_build_info`, an unknown path grew `route="unmatched"` by one. Pass.
+  - 2 unset means off: covered by the SC-002 "off" runs (no metrics listener started). Pass.
+  - 3 decisions: an unknown address asking for a link under `REGISTRATION_MODE=waitlist` raised `gobbit_decisions_total{event="waitlist.join",outcome="created"}` and `auth.magic_link` `waitlisted`; no `@` anywhere in the scrape. Pass.
+  - 4 poll: `usage-poll` unit tests pass; a queued run logged one `usage_poll.vendor` per resource (`cloudinary_credits` and `openrouter_balance_usd` `not_configured`) and `usage_poll.run` `ok`. Cloudinary/OpenRouter success paths not run (no keys). `pnpm job:run <queue>` fails with its usage error (pnpm passes a literal `--` as argv[2]); run `tsx scripts/run-job.ts <queue>` in `apps/api` instead (not from this feature).
+  - 5 mail count: `mail-sends` integration tests pass (8 tests in 2 files).
+  - 6 public host: Compose stack: `/api/metrics` answers the 404 problem+json, `/metrics` returns the SPA shell (200, no `# HELP`); `post-deploy-check` passes all six checks including `metrics-not-public` (needs a build with `GIT_SHA` set; without it the commit checks fail locally). Pass.
+  - 7 series budget: `series-cap` unit test passes. A live api scrape after traffic held 51 series (< 2,000). Main port `/metrics` is 404; the metrics port answers 404 for `/`, `/health`, `/foo`, `/metrics/x`.
+- SC-002 (T040): median of 500 sequential keep-alive requests after 100 warm-up, same data, API restarted per run, single machine (WSL2), so noisy.
+  - `GET /health` (one DB query), 3 pairs, off / on (ms): 5.579 / 5.895, 5.207 / 5.112, 5.159 / 5.611. Mean 5.315 / 5.539 (+4.2 %).
+  - `GET /welcome` (no DB), 4 pairs, off / on (ms): 2.584 / 2.478, 2.474 / 2.609, 2.536 / 2.809, 2.471 / 2.493. Mean 2.516 / 2.597 (+3.2 %).
+  - Within the 5 % bound on means; individual pairs vary from -4 % to +11 % (noise).

@@ -93,7 +93,7 @@ export function createWaitlistService(deps: {
     ctx: { requestId: string; entryId?: string },
   ): Promise<void> {
     try {
-      await mailer.send({ to, ...mail });
+      await mailer.send({ kind: 'waitlist', requestId: ctx.requestId, to, ...mail });
       decisions.record('waitlist.mail', { outcome: 'sent', template, ...ctx });
     } catch (err) {
       decisions.record('waitlist.mail', {

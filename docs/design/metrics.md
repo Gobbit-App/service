@@ -1,0 +1,107 @@
+# App metrics and usage poll (059)
+
+Plan: [`specs/059-app-metrics`](../../specs/059-app-metrics/plan.md) · Decisions D561–D569 ·
+[ADR-092](../adr.md)
+
+Each process (`api`, `worker`) keeps one in-memory `prom-client` registry and serves it on its own
+internal `METRICS_PORT` (D561). The api middleware counts requests by route pattern (D562),
+`decisionLogger.record` counts every decision event (D563), the worker wraps every queue handler and
+reads queue depth at scrape time (D564), mail is recorded in `mail_sends` (D565), and an hourly
+`usage-poll` job reads Cloudinary, OpenRouter and the database into gauges (D566, D567). The
+anonymous query budget lives in the api process, so the api reports it (D568). Alloy (K2) scrapes
+both ports; the dashboards and alerts are K3.
+
+Format: Prometheus text exposition, `GET /metrics` on `:$METRICS_PORT` of each process (api, worker).
+No other path answers; no auth (network isolation). A name below is stable: renaming one breaks K3
+dashboards and alerts.
+
+## Exposure (D561, D569)
+
+The deployed Compose file uses `expose`, never `ports`, for `api` and `worker`, and Caddy has no route
+to the port. A unit test fails if `docker-compose.yml` has `ports:` under either service, and
+`pnpm post-deploy-check` fails if `/metrics` or `/api/metrics` on the public host answers `# HELP`.
+Local dev leaves `METRICS_PORT` unset, so nothing listens.
+
+Format: Prometheus text exposition, `GET /metrics` on `:$METRICS_PORT` of each process (api, worker). No other path answers; no auth (network isolation). A name here is stable: renaming one breaks K3 dashboards and alerts.
+
+Labels come only from fixed sets. Anything outside a set is `other` and raises `gobbit_label_overflow_total{metric}`.
+
+## Both processes
+
+| Metric | Type | Labels | Notes |
+|--------|------|--------|-------|
+| `gobbit_decisions_total` | counter | `event`, `outcome` | one per decision event; no `reason` (D563) |
+| `gobbit_label_overflow_total` | counter | `metric` | any rise means a label set was exceeded |
+| `gobbit_build_info` | gauge = 1 | `commit`, `process` | `GIT_SHA` (`unknown` when unset); `process` is `api` or `worker` |
+
+## api
+
+| Metric | Type | Labels | Notes |
+|--------|------|--------|-------|
+| `gobbit_http_requests_total` | counter | `route`, `status_class` | `route` is the pattern, or `unmatched` (D562); class is `2xx`, `3xx`, `4xx`, `5xx` |
+| `gobbit_http_request_duration_seconds` | histogram | `route` | buckets 0.025, 0.1, 0.25, 0.5, 1, 2.5 |
+| (anonymous rate-limit refusals) | none new | none | counted by `gobbit_decisions_total{event="rate_limit.refused"}`; the task checks every anonymous limiter records that event |
+| `gobbit_public_page_cache_total` | counter | `result` | `hit`, `miss` |
+| `gobbit_query_budget_used` / `gobbit_query_budget_limit` | gauge | `scope` | `global` only (per-IP would be an IP label); read at scrape from `query-budget` |
+| `gobbit_query_budget_refused_total` | counter | `scope` | `ip`, `global` |
+
+## worker
+
+| Metric | Type | Labels | Notes |
+|--------|------|--------|-------|
+| `gobbit_queue_depth` | gauge | `queue`, `state` | `created`, `retry`, `active`; scrape time (D564) |
+| `gobbit_queue_oldest_age_seconds` | gauge | `queue` | oldest `created` job; 0 when empty |
+| `gobbit_job_runs_total` | counter | `queue`, `result` | `ok`, `error` |
+| `gobbit_job_duration_seconds` | histogram | `queue` | buckets 0.1, 0.5, 2, 10, 60 |
+| `gobbit_reminder_lateness_seconds` | histogram | none | send time minus due time; buckets 10, 60, 180, 600, 900 |
+| `gobbit_usage_used` | gauge | `resource` | see resources below |
+| `gobbit_usage_limit` | gauge | `resource` | absent when the limit is unknown |
+| `gobbit_usage_success_timestamp_seconds` | gauge | `resource` | last good reading; alert on age |
+| `gobbit_usage_poll_last_run_timestamp_seconds` / `..._last_success_timestamp_seconds` | gauge | none | FR-013 |
+| `gobbit_usage_poll_calls_total` | counter | `resource`, `outcome` | `ok`, `failed`, `timeout`, `not_configured` |
+| `gobbit_growth_total` | gauge | `kind` | `users`, `decks`, `cards`, `waitlist` |
+| `gobbit_mail_sent` | gauge | `kind`, `window` | sent mails by kind; `window` is `day` or `month` (UTC); the same totals feed `mail_day` and `mail_month` below |
+
+### `resource` values
+
+`mail_day`, `mail_month` (database; totals over all kinds, limits from env), `cloudinary_credits`, `cloudinary_storage_bytes`, `cloudinary_bandwidth_bytes`, `cloudinary_transformations`, `model_spend_usd_day` (used; limit = `MODEL_DAILY_BUDGET_USD`), `openrouter_balance_usd`.
+
+Queues are the `QUEUES` constants; mail kinds are the `mail_sends.kind` set; model-spend features (`embeddings`, `ask`, `extraction`) are an extra label `feature` on `model_spend_usd_day` only.
+
+## Decision events added (also in plan.md Accountability)
+
+`usage_poll.vendor` (`resource`), `usage_poll.run`, `mail.send` (`kind`).
+
+## Env (all optional)
+
+| Name | Purpose | Default |
+|------|---------|---------|
+| `METRICS_PORT` | port of the metrics listener; unset means none | unset (Compose sets 9464) |
+| `RESEND_DAILY_LIMIT` | mail day limit for the gauge | 100 |
+| `RESEND_MONTHLY_LIMIT` | mail month limit | 3000 |
+| `CLOUDINARY_CREDITS_LIMIT` | credits per month when the API gives none | 25 |
+| `MODEL_DAILY_BUDGET_USD` | daily model budget for the "percent used" gauge | unset (no limit gauge) |
+| `OPENROUTER_MANAGEMENT_KEY` | read the credit balance | unset (call skipped) |
+
+## Runbook: limit variables
+
+- A plan upgrade changes one value in Dokploy and a redeploy: `RESEND_DAILY_LIMIT` (default 100), `RESEND_MONTHLY_LIMIT` (3000), `CLOUDINARY_CREDITS_LIMIT` (25, used only when the Admin API gives none), `MODEL_DAILY_BUDGET_USD` (unset: no limit gauge, so no "percent used").
+- `OPENROUTER_MANAGEMENT_KEY` enables the credit balance; without it that call is skipped (`not_configured`) and daily model spend still works from `llm_calls`. The key is read in the worker only and never logged or used as a label.
+- `METRICS_PORT` turns the listener on (Compose sets 9464 for `api` and `worker`); K2 needs it to scrape.
+- The mail count starts empty at deploy, so the mail gauges under-report for the first day.
+- Alerts (K3): any `quota` mail outcome pages; the mail day at 70 % warns and 90 % pages; no successful `usage-poll` for 3 h warns and 6 h pages; any rise of `gobbit_label_overflow_total` warns.
+
+## Deviations from the plan
+
+- Resend quotas (checked at resend.com/docs/knowledge-base/account-quotas-and-limits): the daily quota is a UTC calendar day, resetting at midnight UTC, so UTC day counts match. The monthly quota follows the account's billing cycle, which is not guaranteed to start on the 1st; the UTC calendar month is an approximation of it, so the monthly gauge may differ near cycle boundaries (D565 follow-up if it matters).
+- Resend counts each To/CC/BCC recipient and each received email against the quotas; we count one row per send attempt, so the gauges can under-count multi-recipient sends (our mails have one recipient).
+- A retried reminder may count twice (idempotency key drops the duplicate at the provider); accepted, an over-count only warns early.
+- Query budget (T016, D568): the budget is DB-backed (`rate_limit_counters`), not in api memory. `gobbit_query_budget_used{scope="global"}` is a per-process count of global units granted in the current hourly window, so it resets on restart and covers one instance. A true value needs a read-only `peek` in `rate-limits.repo.ts` (shortcut comment in `query-budget.ts`).
+- Worker wiring (T018): `boss.work` is patched once in `worker.ts` so every handler, including those registered inside sweeps, runs under `withJobMetrics`; no call site changed. `initMetrics` runs before the patch (T020).
+- Limiter events (T015): the anonymous limiters now record `rate_limit.refused` through `rateLimitRefusal` with buckets `public_read` (public pages, `/s/invite`, `/invites/preview`, landing GETs) and `public_search`; `waitlist` and the landing POST already did. The hook is the new optional `onRefused` on `publicRateLimit`.
+- Route label (T013): Hono resets the matched route after `next()`, so the label is the last non-`ALL` entry of `matchedRoutes(c)`; refusals by `csrf` or `bodyLimits` before any route count as `unmatched` (class is still exact).
+- Correlation id (T030, T042): `mail.send` carries the request id (job id for reminders) through an optional `MailMessage.requestId` that no mailer sends or stores; a message without one falls back to a per-process boot id.
+- `safe-fetch` (T032b, not in tasks.md): `createSafeJsonFetch` gained an optional `init.headers` (Cloudinary Basic, OpenRouter Bearer). Headers go on the first hop only, CR/LF is refused, `host`, `user-agent` and `accept` cannot be overridden.
+- Poll sources (T032): five sources (`mail_day`, `cloudinary_credits`, `openrouter_balance_usd`, `model_spend_usd_day`, `growth`); `not_configured` counts as neither ok nor failed; the last-success gauge is set unless the whole run failed; the service is created once per process.
+- Tests: `mail-sends.int.test.ts` got a `beforeEach` table reset (shared database per file); migration tests that pinned `0038` as the latest now expect `0039_mail_sends`.
+- Singleton (T033): no `singletonKey` on `boss.work`; like the sibling sweeps, `usage-poll` relies on the queue's `singleton` policy plus `boss.schedule` (keyed by queue name), so a restart does not queue a second run. With metrics off the worker unschedules it.

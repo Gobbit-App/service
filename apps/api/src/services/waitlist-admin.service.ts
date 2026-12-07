@@ -147,6 +147,8 @@ export function createWaitlistAdminService(deps: {
     const link = `${env.API_URL}/auth/callback?token=${encodeURIComponent(token)}`;
     try {
       await mailer.send({
+        kind: 'waitlist',
+        requestId: r.ctx.requestId,
         to,
         ...waitlistInviteEmail({ link, ttlDays: env.WAITLIST_INVITE_TTL_DAYS }),
       });

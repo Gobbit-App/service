@@ -22,6 +22,8 @@ import { recordRegistrationMode } from './services/registration-mode';
 import { recordAnalyticsConfig } from './public/analytics';
 import { recordAdminConfig } from './access/platform-admin';
 import { deadManPingFor, reportHeartbeat } from './monitoring/heartbeat';
+import { initMetrics } from './metrics/registry';
+import { startMetricsServer } from './metrics/server';
 
 const log = childLogger('api');
 /** D342: how often the API proves it is alive (and reaches its database) to the dead man's switch. */
@@ -76,6 +78,8 @@ async function startQueues(env: Env, db: Db): Promise<Queues> {
 
 async function main() {
   const env = parseEnv();
+  // before createApp, which mounts the request middleware from getMetrics()
+  const registry = initMetrics({ process: 'api', commit: env.GIT_SHA });
 
   const pool = createPool(env.DATABASE_URL, { onIdleError: logDbIdleError });
   const db = createDb(pool);
@@ -85,7 +89,7 @@ async function main() {
     db,
     pool,
     env,
-    mailer: createMailer(env),
+    mailer: createMailer(env, db),
     search: { embedQueue },
     ingest: { queue: ingestQueue },
     media: { linkSnapshotQueue },
@@ -105,6 +109,7 @@ async function main() {
     },
     'api listening',
   );
+  const metricsServer = startMetricsServer(env, registry);
   const bootId = randomUUID();
   recordRegistrationMode(env, { bootId });
   recordAnalyticsConfig(env, { bootId });
@@ -128,6 +133,7 @@ async function main() {
   const handleShutdown = () => {
     clearInterval(heartbeatTimer);
     server.close();
+    void metricsServer?.close().catch((err: unknown) => log.error({ err }, 'metrics close failed'));
     const stopBoss = boss ? boss.stop({ graceful: false }) : Promise.resolve();
     stopBoss
       .catch((err: unknown) => log.error({ err }, 'pg-boss stop failed'))

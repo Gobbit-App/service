@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { initMetrics } from '../metrics/registry';
 import { createQueryBudget } from './query-budget';
 
 const LIMITS = { perUser: 5, anonPerIp: 2, anonGlobal: 3 };
@@ -53,5 +54,26 @@ describe('createQueryBudget (D76, D182)', () => {
     expect(await within({ kind: 'anon', ip: '203.0.113.2' })).toBe(false);
     // Members are unaffected by the anonymous budgets.
     expect(await within({ kind: 'user', userId: 'u1' })).toBe(true);
+  });
+});
+
+describe('query budget metrics (D568)', () => {
+  it('reports global used/limit at scrape and counts refusals by scope', async () => {
+    const registry = initMetrics({ process: 'api' });
+    const within = createQueryBudget(fakeRateLimits(), LIMITS);
+    const a = { kind: 'anon', ip: '203.0.113.1' } as const;
+    const b = { kind: 'anon', ip: '203.0.113.2' } as const;
+
+    await within(a);
+    await within(a);
+    await within(a); // per-IP refusal
+    await within(b);
+    await within(b); // global refusal (3 spent)
+
+    const text = await registry.metrics();
+    expect(text).toContain('gobbit_query_budget_used{scope="global"} 3');
+    expect(text).toContain('gobbit_query_budget_limit{scope="global"} 3');
+    expect(text).toContain('gobbit_query_budget_refused_total{scope="ip"} 1');
+    expect(text).toContain('gobbit_query_budget_refused_total{scope="global"} 1');
   });
 });
