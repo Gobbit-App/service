@@ -31,6 +31,6 @@
 
 ## Notes
 
-- No markers: following the repo's practice (054, 057, 060), the two open points are written as assumptions and listed under Clarifications as open for `/speckit-clarify`: the language rule (per-person reader language, amending 054's deck rule for signed-in surfaces) and the default before a person chooses (Hebrew only for people who join a Hebrew deck by invite; existing members keep English).
+- Clarified 2026-12-08 (3 questions): the language rule (a per-person reader language, amending 054's deck rule for signed-in surfaces only), the default before a person chooses (English; Hebrew for someone who joins a Hebrew deck by invite; existing members keep English), and the scope (only reading: the reading screens and Settings; the editor and sharing, notifications, and curator and owner tools deferred to a later spec, FR-010).
 - "Tagged as Hebrew" and "right to left" are user-observable outcomes (screen readers, layout), carried over from 054's wording, not implementation choices.
-- The editor, deck settings labels and push/reminder notifications are recorded as additions to the go-list item (054 excluded them).
+- Re-validated after clarification: all items still pass.

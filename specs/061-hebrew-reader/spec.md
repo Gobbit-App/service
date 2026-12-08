@@ -28,10 +28,11 @@ Why 054's rule cannot simply be extended: "a surface takes its language from the
 
 ## Clarifications
 
-None yet. Open for `/speckit-clarify` (each written below as an assumption):
+### Session 2026-12-08
 
-- **The language rule** (FR-004, FR-005): a per-person reader language for the whole member app (assumed), or each deck screen follows its deck's language with deckless screens following a person setting, or no person setting at all.
-- **The default before a person chooses** (FR-006): English for everyone, except that a person who joins a Hebrew deck through an invite gets Hebrew (assumed); and whether people who already joined a Hebrew deck before this feature get Hebrew too (assumed not: they keep English until they choose).
+- Q: How should the signed-in app decide whether to show English or Hebrew? → A: Each person picks a reader language, kept with the person on every device and changed in Settings; it decides every signed-in screen in this feature, and the deck's language keeps deciding only the way in and the public pages (amends 054's rule for signed-in surfaces).
+- Q: What reader language should a person have before they have ever picked one? → A: English, except that a person who joins a Hebrew deck through an invite gets Hebrew; people who joined before this feature keep English until they choose.
+- Q: Should 061 also cover the card editor and sharing, reminder and event notifications, and the curator and owner tools, or only the reading screens? → A: Only reading: the reading screens and Settings (where the reader language is chosen). The editor and sharing, notifications, and the curator and owner tools stay English and go to a later spec.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -46,7 +47,7 @@ Dana joined the community deck through a Hebrew invite. After the welcome, the r
 **Acceptance Scenarios**:
 
 1. **Given** a member whose reader language is Hebrew, **When** they open any reading screen in any deck (deck home, Browse, a category, favorites, coming up, search, Ask, a card of any type), **Then** its labels, headings, buttons, notices, menus and accessible names are Hebrew, the screen is right to left and tagged Hebrew, and cards' own content shows as written.
-2. **Given** that member, **When** they open screens that belong to no single deck (the deck list, notifications, the share screen), **Then** these are Hebrew and right to left too.
+2. **Given** that member, **When** they open screens that belong to no single deck (the deck list, the notifications list, Settings), **Then** these are Hebrew and right to left too.
 3. **Given** that member in an English deck or their personal deck, **When** they read it, **Then** the chrome is Hebrew; the deck's language does not switch it.
 4. **Given** that member, **When** a date or time shows anywhere in the app (relative or absolute, including event times in the event's time zone and reminder due dates), **Then** it is written the Hebrew way.
 5. **Given** that member, **When** they open the app offline or on a slow network, **Then** the first screen is already Hebrew and right to left; no English or left-to-right frame flashes first.
@@ -73,54 +74,6 @@ Alex, an English speaker in the same communal deck, opens Settings and sees the 
 
 ---
 
-### User Story 3 - Adding and sharing cards in Hebrew (Priority: P2)
-
-Dana adds a card from the deck, shares a link from her phone to Gobbit, and checks "my shares" to see what became of it. The editor for every card type (including the rich-text toolbar, the calculator, reminder and event fields, image upload and the survey builder), the share screen, its status lines and the draft notices are Hebrew and right to left.
-
-**Why this priority**: editors and contributors are fewer than readers, and their content is already right to left after E2a; the chrome around it comes second.
-
-**Independent Test**: a member with Hebrew as reader language creates one card of each type, saves a draft and returns to it, shares a link into the app and opens the share's status. Every label, placeholder, validation message and accessible name is Hebrew.
-
-**Acceptance Scenarios**:
-
-1. **Given** a member with Hebrew as reader language, **When** they create or edit a card of any type, **Then** every label, placeholder, toolbar control, hint, limit counter and validation message is Hebrew, and the form is right to left.
-2. **Given** that member, **When** the server refuses a save (for example a body over the limit), **Then** the reason they see is in Hebrew.
-3. **Given** that member, **When** they share into the app and check the share's status, **Then** the share screen and status lines are Hebrew.
-
----
-
-### User Story 4 - Notifications arrive in the reader language (Priority: P2)
-
-Dana set a reminder and follows an event. The reminder push and mail, and the event's notices, arrive in Hebrew, with dates written the Hebrew way.
-
-**Why this priority**: a Hebrew app that sends English notifications breaks the same promise outside the app, but notifications are opt-in and fewer people use them.
-
-**Independent Test**: a member with Hebrew as reader language receives a reminder and an event notice by push and by mail; both read in Hebrew, right to left, with Hebrew dates and the card's title as written.
-
-**Acceptance Scenarios**:
-
-1. **Given** a member with Hebrew as reader language, **When** a reminder or event notice is sent to them by push or mail, **Then** its fixed words and dates are Hebrew and the mail reads right to left.
-2. **Given** a member who changes their language, **When** the next notification is sent, **Then** it uses the new language; notifications already sent stay as they were.
-3. **Given** a member with English as reader language, **Then** notifications read exactly as today.
-
----
-
-### User Story 5 - Curators and owners run the deck in Hebrew (Priority: P3)
-
-A curator reviews proposals, publishes, imports a file, checks broken links and reads the activity log; an owner edits deck settings, members, roles, invites and the deck's language. All of these screens are Hebrew and right to left for them.
-
-**Why this priority**: a handful of people use these screens, and they already know the app; readers and contributors come first.
-
-**Independent Test**: an owner and a maintainer with Hebrew as reader language walk through review, bulk publish and discard, import (dry run and real), links, the activity log, and every part of deck settings including member roles and invite links. Every label and message is Hebrew.
-
-**Acceptance Scenarios**:
-
-1. **Given** a maintainer with Hebrew as reader language, **When** they use review, import, links and the activity log, **Then** every label, summary and message is Hebrew and right to left.
-2. **Given** an owner with Hebrew as reader language, **When** they open deck settings, **Then** every section, including the deck language setting from 054 and role names from the one source, is Hebrew.
-3. **Given** a platform admin, **When** they open the platform admin screens, **Then** these stay English (see Assumptions).
-
----
-
 ### Edge Cases
 
 - **A string has no Hebrew yet**: an automated check fails before release (FR-013); nothing shows a blank, an internal key or an English stand-in.
@@ -128,11 +81,12 @@ A curator reviews proposals, publishes, imports a file, checks broken links and 
 - **Content in the other direction**: an English card in a Hebrew frame, or a Hebrew card in an English frame, keeps its own direction (E2a); the frame changes only the chrome.
 - **Stored names that look like chrome**: a deck's default category and the personal deck's name were written once by the system and are content now; they are not translated.
 - **An Ask answer**: its words are the model's and follow the question as today; the chrome around it (the question box, "sources", notices) is in the reader language.
-- **Messages from the server**: any refusal or notice the person reads (validation, limits, "not allowed", "gone") is in their reader language, whether the app or the server words it.
+- **Messages from the server**: a refusal or notice the person reads on a screen in this feature ("not allowed", "gone", a failed search or Ask, a failed Settings save) is in their reader language, whether the app or the server words it.
+- **A screen not in this feature, opened from a Hebrew reader** (the editor, the share screen and "my shares", review, import, links, the activity log, deck settings): it shows in English and left to right, as today, until the later spec covers it. This mixed frame is expected; it must not break the screen or leave the Hebrew frame half applied when the person returns.
 - **Signed out**: the plain sign-in screen and its mail stay English (054 FR-006), even on a device a Hebrew member used; the way in through a deck still follows the deck.
 - **A new person arriving through a Hebrew invite**: the way in is Hebrew (054); the reader after the welcome continues in Hebrew with no switch to English in between (FR-006).
 - **The deck's language and the reader language differ**: the deck's language still decides its invite page, invite mails and public pages; the member's own screens follow the member.
-- **Screens built after this feature** (for example 060's export, delete and hand-over screens): they ship with both languages from the start (FR-014).
+- **Screens built after this feature** inside the reading screens or Settings (for example 060's export, delete and hand-over sections of Settings): they ship with both languages from the start (FR-014).
 - **Two devices, different choices before sync**: the last saved choice wins on every device.
 - **Mirrored layout**: icons that point a way (back, next, swipe hints) mirror in right to left; icons that do not (search, settings, play) do not.
 
@@ -143,24 +97,21 @@ A curator reviews proposals, publishes, imports a file, checks broken links and 
 **Languages and the frame**
 
 - **FR-001**: Every member-app surface in FR-008 MUST be available in English (as today) and Hebrew. In Hebrew, each MUST be tagged as Hebrew and laid out right to left, with direction-bearing icons and swipe directions mirrored; in English, as today.
-- **FR-002**: Every label, heading, button, placeholder, notice, error message, empty state, accessible name and notification line on those surfaces MUST come from the reader language's copy, including messages worded by the server that the person reads. Names people chose, content and the product name MUST show as they are, each in its own direction.
+- **FR-002**: Every label, heading, button, placeholder, notice, error message, empty state and accessible name on those surfaces MUST come from the reader language's copy, including messages worded by the server that the person reads. Names people chose, content and the product name MUST show as they are, each in its own direction.
 - **FR-003**: Dates, times and relative times on those surfaces MUST be written in the reader language, in the time zone used today.
 
 **Which language the reader uses**
 
 - **FR-004**: Every person with an account MUST have a reader language, English or Hebrew, kept with the person (the same on every device) and changeable by them in Settings at any time. Each choice MUST be named in its own language.
-- **FR-005**: Every signed-in surface in FR-008, and every notification in FR-010, MUST use the person's reader language, whichever deck it shows and whatever that deck's language. The deck's language (054) MUST keep deciding only the way in (invite page, Join, invite mails, the sign-in reached from an invite, the consent question and the welcome on arrival) and the public pages. A visitor's browser language MUST NOT decide any surface.
+- **FR-005**: Every signed-in surface in FR-008 MUST use the person's reader language, whichever deck it shows and whatever that deck's language. The deck's language (054) MUST keep deciding only the way in (invite page, Join, invite mails, the sign-in reached from an invite, the consent question and the welcome on arrival) and the public pages. A visitor's browser language MUST NOT decide any surface.
 - **FR-006**: A person who has never chosen MUST have English, except that a person who joins a Hebrew deck through an invite and has not chosen MUST get Hebrew from that moment, so the reader after the welcome continues in the language of the way in. People who joined before this feature keep English until they choose.
 - **FR-007**: A change of reader language MUST show on the device at once, without a reload or sign-out, MUST be kept on the device while offline until saved, and the app MUST open in the person's language with no English or left-to-right frame shown first, online or offline.
 
 **Surfaces in this feature**
 
-- **FR-008**: The surfaces are every screen, sheet, menu, toast and notice of the signed-in member app not already covered by 054, including: the deck list and deck header; Browse, category, favorites, coming up and archived pages; the card reader for every card type; search and Ask; notifications; Settings (including profile, privacy and notification settings); the editor for every card type and its drafts; the share screen and "my shares"; review, bulk publish and discard; import; links; the activity log; deck settings (members, roles, invites, categories, language, visibility); the bottom bar and app menus; offline, update and error notices.
+- **FR-008**: The surfaces are the reading screens of the signed-in member app and Settings, not already covered by 054: the deck list and deck header with its menu; Browse, category, favorites, coming up and archived pages; the card reader for every card type; search and Ask; the notifications list; Settings (including profile, privacy, notification settings and the reader language); the bottom bar and app menus; offline, update and error notices.
 - **FR-009**: The platform admin screens, the landing page, the waitlist (form, confirm page and mails), the plain sign-in screen and its mail, and the app's installed name MUST stay as they are today.
-
-**Notifications**
-
-- **FR-010**: Reminder and event notifications, by push and by mail, MUST be written in the recipient's reader language at the time they are sent; their mails MUST read right to left in Hebrew. A notification already sent MUST NOT change.
+- **FR-010**: The card editor and its drafts, the share screen and "my shares", review, bulk publish and discard, import, links, the activity log, deck settings, and reminder and event notifications (push and mail) MUST stay as they are today in this feature; a later spec covers them.
 
 **No regression**
 
@@ -170,7 +121,7 @@ A curator reviews proposals, publishes, imports a file, checks broken links and 
 **Copy quality**
 
 - **FR-013**: Each surface's Hebrew copy MUST cover every string its English copy has; an automated check MUST fail when one is missing.
-- **FR-014**: A member-app surface added after this feature MUST ship with both languages; the same check MUST catch one that does not.
+- **FR-014**: A surface added after this feature to the reading screens or Settings MUST ship with both languages; the same check MUST catch one that does not.
 - **FR-015**: Changing the language MUST NOT break accessibility: the same labels for screen readers, the same keyboard order (mirrored where the layout mirrors), the same focus handling.
 
 ### Accountability
@@ -181,7 +132,7 @@ A curator reviews proposals, publishes, imports a file, checks broken links and 
 
 ### Key Entities
 
-- **Reader language**: a setting on a person, English or Hebrew, the same on every device; English unless chosen or set by joining a Hebrew deck through an invite; decides the language of every signed-in surface and of the person's notifications.
+- **Reader language**: a setting on a person, English or Hebrew, the same on every device; English unless chosen or set by joining a Hebrew deck through an invite; decides the language of the signed-in surfaces in this feature (and, once later specs cover them, of the rest of the app and the person's notifications).
 - **Deck language** (054, unchanged): decides the way in and the public pages for that deck.
 - **Copy**: for each surface, every visible and spoken string, once per language, with the same shape in every language.
 
@@ -189,7 +140,7 @@ A curator reviews proposals, publishes, imports a file, checks broken links and 
 
 ### Measurable Outcomes
 
-- **SC-001**: A member with Hebrew as reader language can walk through every screen in FR-008 and receive a reminder and an event notice without meeting an English label other than the product name and names or content people wrote.
+- **SC-001**: A member with Hebrew as reader language can walk through every screen in FR-008 without meeting an English label other than the product name and names or content people wrote.
 - **SC-002**: 100% of strings on the surfaces in this feature have Hebrew copy at release, checked automatically.
 - **SC-003**: Zero visible changes for members whose reader language is English.
 - **SC-004**: A brand-new person invited to a Hebrew deck goes from the invite link to reading cards with no English label and no change of direction at any step.
@@ -198,12 +149,12 @@ A curator reviews proposals, publishes, imports a file, checks broken links and 
 
 ## Assumptions
 
-- **Language rule** (open for `/speckit-clarify`): a per-person reader language for the whole member app. This amends 054's rule (ADR-087, the "Language" ground rule in `CLAUDE.md`: "the surface takes it from the deck it shows") for signed-in surfaces only; the way in and the public pages keep it. Rejected for now: each deck screen following its deck's language (the frame flips language and direction from deck to deck, the personal deck and deckless screens still need a person setting, and an English speaker in a Hebrew community deck gets Hebrew buttons), and the browser's language (054 rejected it; a person's choice is explicit and follows them across devices).
-- **Default** (open for `/speckit-clarify`): English, and Hebrew for a person who joins a Hebrew deck through an invite before choosing. Existing members who joined a Hebrew deck before this feature keep English until they choose: changing a known person's app without asking is worse than one setting to flip, and the alpha testers are few and known. Rejected: Hebrew for every member of any Hebrew deck (an English-speaking family member in a communal deck would flip), and asking every person on first open (one more prompt on top of the consent question and the welcome).
-- **Additions to the go-list item**: the go-list names only "the rest of the reader". The editor, deck settings labels and push and reminder notifications were 054's explicit exclusions; they are included here because a Hebrew reader whose own cards, settings and notifications are English has not got a Hebrew app.
+- **Language rule** (clarified 2026-12-08): a per-person reader language for the whole member app. This amends 054's rule (ADR-087, the "Language" ground rule in `CLAUDE.md`: "the surface takes it from the deck it shows") for signed-in surfaces only; the way in and the public pages keep it. Rejected: each deck screen following its deck's language (the frame flips language and direction from deck to deck, the personal deck and deckless screens still need a person setting, and an English speaker in a Hebrew community deck gets Hebrew buttons), and the browser's language (054 rejected it; a person's choice is explicit and follows them across devices).
+- **Default** (clarified 2026-12-08): English, and Hebrew for a person who joins a Hebrew deck through an invite before choosing. Existing members who joined a Hebrew deck before this feature keep English until they choose: changing a known person's app without asking is worse than one setting to flip, and the alpha testers are few and known. Rejected: Hebrew for every member of any Hebrew deck (an English-speaking family member in a communal deck would flip), and asking every person on first open (one more prompt on top of the consent question and the welcome).
+- **Scope** (clarified 2026-12-08): only reading, matching the go-list's "the rest of the reader": the reading screens and Settings, where the reader language is chosen. Deferred to a later spec: the card editor and sharing (054's exclusion), reminder and event notifications (054's exclusion), and the curator and owner tools (review, import, links, activity log, deck settings). Rejected: everything in one feature (the copy grows several times over for screens few people use) and adding contributors now (the editor alone is most of that copy).
 - **Two languages only**: English and Hebrew, as in 054. The copy shape lets a third be added later without changing the surfaces.
 - **Excluded**: the platform admin screens (operators only, all English speakers today), the landing page and waitlist (054 clarification), the plain sign-in screen and its mail (054 FR-006; they show before a person is known), the PWA's installed name and manifest (Track J), the custom host (Track J), and translating content.
 - **Hebrew copy is reviewed by a Hebrew speaker** (a curator) before release; the spec does not fix the wording. Gendered forms follow 054's choices (plural or slash forms).
-- **Slicing**: each user story ships as its own PR in priority order (reading and the setting first, together, since neither is useful alone; then contributors, notifications, curator tools).
+- **Slicing**: Stories 1 and 2 ship together (neither is useful alone); the plan may split the reading screens into more than one PR behind the setting.
 - **Depends on** 054 and 057 (merged); E2a comes first; 054's open T063–T065 (Hebrew walkthrough, quickstart, curator review of the Hebrew copy) should close before this one's walkthrough so one review covers both.
 - **E2E tier**: full, for the plan to confirm. One `@full` journey: a person joins a Hebrew deck by invite and reads, searches and opens Settings in Hebrew, then switches to English. Smoke already covers getting in and reading; the language does not change whether a person can do either.
