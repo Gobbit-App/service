@@ -18,32 +18,49 @@ All routes are OpenAPI routes (`pnpm api:openapi`), and errors are `application/
 ```json
 {
   "blocked": null,
-  "undoDays": 7,
   "decks": [
     {
       "deckId": "…",
       "name": "Family recipes",
       "outcome": "handover",
-      "coOwners": [{ "userId": "…", "name": "Dana" }],
+      "members": [
+        { "userId": "…", "name": "Dana", "role": "owner" },
+        { "userId": "…", "name": "Sam", "role": "editor" }
+      ],
       "heirUserId": "…"
     },
-    { "deckId": "…", "name": "Book club", "outcome": "waiting", "coOwners": [], "heirUserId": null },
-    { "deckId": "…", "name": "Drafts", "outcome": "removed", "coOwners": [], "heirUserId": null }
+    {
+      "deckId": "…",
+      "name": "Book club",
+      "outcome": "waiting",
+      "members": [{ "userId": "…", "name": "Lior", "role": "reader" }],
+      "heirUserId": null
+    },
+    { "deckId": "…", "name": "Drafts", "outcome": "removed", "members": [], "heirUserId": null }
   ]
 }
 ```
 
 - `blocked`: `"platform_admin"` or `null`.
-- `outcome`: one of `handover`, `waiting` or `removed`.
+- `outcome`: the default, one of `handover` (the deck has a co-owner), `waiting` (other members, no co-owner) or `removed` (no other member).
+- `members`: the deck's live accepted members other than the person, co-owners first, each group ordered by `accepted_at`. Any of them can be chosen as heir (D574). A member with role `owner` is a co-owner; the screen derives "has a co-owner" from this list and shows the undo window from the shared constant `ACCOUNT_UNDO_DAYS`.
+- `heirUserId`: the default heir, the longest-standing co-owner, else `null`.
 - The personal deck is never listed; it always goes.
 
 ### `POST /me/deletion` — signed in
 
-The body must match the server's plan:
+The body lists every deck from the preview with the person's choice:
+
+- `handover` with a `heirUserId`, which can be any listed member;
+- `waiting`, only for a deck with members and no co-owner;
+- `removed`, only for a deck with no other member.
+
+`acknowledged` must be `true` when any deck is `waiting` or `removed`. It records that the person ticked that they understand what happens to those decks: a waiting deck waits for an admin to choose its owner, and a removed deck goes offline now and is deleted when the undo window ends.
 
 ```json
 {
   "confirm": true,
+  "acknowledged": true,
   "decks": [{ "deckId": "…", "outcome": "handover", "heirUserId": "…" }]
 }
 ```
@@ -52,8 +69,14 @@ Answers:
 
 - **204**: the account is closed, the session cookie is cleared, and the closing mail is sent.
 - **403** `/problems/platform-admin`.
+- **503** `/problems/unavailable`: the closing mail could not be sent. Nothing changed; try again (D573).
 - **409** `/problems/deletion-changed`: a deck's outcome or heir no longer matches. Refetch the preview.
-- **422** `/problems/validation`: a malformed body or `confirm` is not `true`. A `heirUserId` that is not (or no longer) one of the deck's co-owners answers 409, like any other change.
+- **422** `/problems/validation`, for:
+  - a malformed body, or `confirm` that is not `true`;
+  - `acknowledged` missing while a deck is `waiting` or `removed` (reason `not_acknowledged`);
+  - `waiting` chosen for a deck that has a co-owner (reason `co_owner_must_inherit`, FR-007).
+
+  A `heirUserId` that is not (or no longer) a live accepted member answers 409, like any other change.
 
 ### `POST /auth/reopen` — anonymous, rate limited per IP
 

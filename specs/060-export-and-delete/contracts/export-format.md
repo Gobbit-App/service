@@ -47,7 +47,7 @@ The format is defined by `accountExportSchema` in `@gobbit/shared/account-export
   "surveyAnswers": [{ "deck": "…", "survey": "…", "answer": "…", "at": "…" }],
   "sharesSent": [{ "channel": "share_target" | "email" | "paste" | "import" | …, "deck": "…", "at": "…", "status": "…" }],
   "eventMutes": [{ "deck": "…", "card": "…", "at": "…" }],    // event cards the person muted
-  "invitesSent": [{ "kind": "address" | "link", "deck": "…", "role": "…", "state": "pending" | "accepted" | "cancelled" | "expired", "at": "…" }],
+  "invitesSent": [{ "deck": "…", "role": "…", "state": "pending" | "accepted" | "cancelled" | "expired", "at": "…" }],
   "searches": [{ "query": "…", "at": "…" }],
   "devices": {
     "sessions": [{ "createdAt": "…", "lastSeenAt": "…", "browser": "…" }],
@@ -61,7 +61,7 @@ The format is defined by `accountExportSchema` in `@gobbit/shared/account-export
 ## Rules
 
 - **Cards** are those the person created that are live and still visible to them: decks where they are a live member or owner, filtered by `visibleCategoriesWhere(role)` and `itemRevealedWhere()`. A card in a category they can no longer see is left out. A soft-deleted card is left out.
-- **No other person**: there are no creator, inviter, reviewer or member names, and no address except their own. `invitesSent` has no address. `favorites` on other people's cards carry the title only.
+- **No other person**: there are no creator, inviter, reviewer or member names, and no address except their own. `invitesSent` lists address invites only, with no address. Invite links the person created are not exported (owner decision, 2026-12-07). `favorites` on other people's cards carry the title only.
 - **No secrets**: no token values, hashes, push endpoints or keys, and no Google subject id.
 - **Images** are delivery URLs, built by the same helper the public pages use. They are not embedded.
 - **Proposals** the person made appear with `status: "proposed"`.
