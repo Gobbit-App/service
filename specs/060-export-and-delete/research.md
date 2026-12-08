@@ -60,8 +60,9 @@ During the window `users_email_active_uq` (partial) and every live-only lookup t
   4. `sessions.revokeAllForUser`; delete the person's `push_subscriptions` and `ingest_tokens` (FR-021: they do not come back on undo).
   5. Cancel pending `deck_invites` to the address (`cancelled_at`, `cancelled_by` null), and delete unused `magic_links` for it. An already mailed sign-in link must not work: with the gate open, its callback would register a new account.
   6. Insert `account_deletions` (token hash, `erase_after`, counts).
+  7. Send the closing mail (`allowClosed: true`, idempotency key = deletion id) as the last step **inside** the transaction. The undo token exists only in this mail and every later mail to the address is dropped, so a close whose mail failed must not commit: a send error rolls everything back and the route answers `503 /problems/unavailable` (existing helper, "try again"). If the commit fails after the send, the link answers 410, which harms nothing. Holding the transaction across one mail call is fine at a few deletions a month.
 
-  After commit: clear the cookie, send the closing mail (`allowClosed: true`, idempotency key = deletion id) and the hand-over and waiting mails, and record `account.delete · closed`.
+  After commit: clear the cookie, send the hand-over and waiting mails, and record `account.delete · closed`.
 - **During the window** the person's cards already show "Member": `member-summaries` leaves deleted users out of its map, so `cardCreator` gives the placeholder with no photo while `created_by` still points at them.
 - **Rationale**: steps 3–6 are what FR-006 names. Invites the person sent need nothing: an invite or link already stops once its inviter is not a live owner (D531, `inviterStillOwner`, `creatorIsOwner`).
 - **Alternatives considered**:
@@ -71,11 +72,9 @@ During the window `users_email_active_uq` (partial) and every live-only lookup t
 
 - **Decision**: `GET /me/deletion` returns what would happen now:
   - `blocked: 'platform_admin' | null`;
-  - `undoDays`;
   - `decks`: each live non-personal deck the account owns, with:
     - `outcome`, the default: `handover` (it has live accepted co-owners), `waiting` (it has other live accepted members, none of them co-owners) or `removed` (no other member);
-    - `hasCoOwner`;
-    - `members` (`{ userId, name, role }`, co-owners first, each group by `accepted_at`): every live accepted member, any of whom can be the heir (2026-12-07);
+    - `members` (`{ userId, name, role }`, co-owners first, each group by `accepted_at`): every live accepted member, any of whom can be the heir (2026-12-07); a member with role `owner` is a co-owner, so the screen derives "has a co-owner" from this list;
     - `heirUserId`: the default, the longest-standing co-owner, else `null`.
 
   `POST /me/deletion` takes `{ confirm: true, acknowledged?: true, decks: [{ deckId, outcome, heirUserId? }] }`. The person may turn `waiting` into `handover` by choosing a member; a deck with a co-owner must be `handover` (422 `co_owner_must_inherit`), and `removed` stays `removed`. `acknowledged` is required when any deck is `waiting` or `removed` (422 `not_acknowledged`, FR-023); the screen shows the consequences and a separate "I understand" toggle before the confirm. The service recomputes the plan inside the transaction, with deck rows locked. If the set of decks differs, a deck's members change its allowed outcomes, or a chosen heir is no longer a live accepted member, it answers `409 /problems/deletion-changed`, records `account.delete · refused · changed`, and the screen refetches (edge case "chosen heir leaves"). Every person query filters `users.deleted_at IS NULL`.
@@ -108,7 +107,7 @@ During the window `users_email_active_uq` (partial) and every live-only lookup t
      - the target is a live accepted member of the deck (not pending, `users.deleted_at IS NULL`);
   3. soft-delete the target's membership;
   4. set `decks.owner_account_id = target.account_id`, `owner_waiting_since = null`;
-  5. upsert an accepted `owner` membership for the former owner, unless the hand-over is part of a deletion or the deck was waiting. This must come after step 4, because `memberships_reject_owner_account` (0005) fires on membership writes and would refuse it while they still own the deck;
+  5. upsert an accepted `owner` membership for the former owner when `keepFormerOwner` is true: an owner's hand-over and a deletion hand-over (hidden while the account is closed, back on undo); an admin assignment of a waiting deck passes false. This must come after step 4, because `memberships_reject_owner_account` (0005) fires on membership writes and would refuse it while they still own the deck;
   6. insert a `deck_owner_changes` row (data-model).
 
   After commit: mail the new owner (`MAIL_COPY[deck.language]`), `purgeDeck`, and record `deck.owner_change`. Reasons: `owner` (Story 4), `deletion_default`, `deletion_choice`, `admin`. Route: `PUT /decks/{id}/owner { userId }`. The permission is a resource rule next to D50's `deck.delete` (`accountOwnerRequired('deck.handover')`), not a `can()` matrix entry.
@@ -124,7 +123,7 @@ During the window `users_email_active_uq` (partial) and every live-only lookup t
   - `decks_waiting_chk`: `(owner_account_id IS NULL) = (owner_waiting_since IS NOT NULL)`;
   - `decks_personal_owned_chk`: `kind <> 'personal' OR owner_account_id IS NOT NULL`.
 
-  A deck starts waiting at close (D574 `waiting`) or at erasure (D571 step 2). This writes a `deck_owner_changes` row (`reason = 'waiting'`, no `to_user_id`), records `deck.owner_waiting · started`, and mails every address on `PLATFORM_ADMINS` (English). `resolveRole` gives nobody the implicit owner role, so nobody passes `deck.delete` or `deck.handover`, while memberships keep working (FR-018). Each daily `erase-accounts` run records `deck.owner_waiting · still` with `waitingDays` for every waiting deck. The alert fires when `waitingDays > 7`, as a monitoring threshold rather than an env var (see the plan's Operator controls).
+  A deck starts waiting only at close (D574 `waiting`). This writes a `deck_owner_changes` row (`reason = 'waiting'`, no `to_user_id`), records `deck.owner_waiting · started`, and mails every address on `PLATFORM_ADMINS` (English). `resolveRole` gives nobody the implicit owner role, so nobody passes `deck.delete` or `deck.handover`, while memberships keep working (FR-018). Each daily `erase-accounts` run records `deck.owner_waiting · still` with `waitingDays` for every waiting deck. The alert fires when `waitingDays > 7`, as a monitoring threshold rather than an env var (see the plan's Operator controls).
 - **Rationale**: "no owner" stated as no owner, so the database enforces it and code cannot pretend otherwise. A placeholder "platform" account would make every admin an implicit owner and confuse D50.
 - **Watch-outs** (advisor): typecheck finds `deck.ownerAccountId` uses, but **inner joins through the owner account** would silently hide a waiting deck. Every join and every `listByAccount(deck.ownerAccountId)` gets reviewed: the deck list, the members list (implicit owner first), `guardLastOwner`, `inviterStillOwner`, `creatorIsOwner`, the public deck, notifications and `/admin/decks`. `waiting-deck.int.test.ts` proves a waiting deck still lists, reads, searches, shows members and sends reminders.
 - **Alternatives considered**:

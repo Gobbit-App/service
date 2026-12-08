@@ -18,13 +18,11 @@ All routes are OpenAPI routes (`pnpm api:openapi`), and errors are `application/
 ```json
 {
   "blocked": null,
-  "undoDays": 7,
   "decks": [
     {
       "deckId": "…",
       "name": "Family recipes",
       "outcome": "handover",
-      "hasCoOwner": true,
       "members": [
         { "userId": "…", "name": "Dana", "role": "owner" },
         { "userId": "…", "name": "Sam", "role": "editor" }
@@ -35,18 +33,17 @@ All routes are OpenAPI routes (`pnpm api:openapi`), and errors are `application/
       "deckId": "…",
       "name": "Book club",
       "outcome": "waiting",
-      "hasCoOwner": false,
       "members": [{ "userId": "…", "name": "Lior", "role": "reader" }],
       "heirUserId": null
     },
-    { "deckId": "…", "name": "Drafts", "outcome": "removed", "hasCoOwner": false, "members": [], "heirUserId": null }
+    { "deckId": "…", "name": "Drafts", "outcome": "removed", "members": [], "heirUserId": null }
   ]
 }
 ```
 
 - `blocked`: `"platform_admin"` or `null`.
 - `outcome`: the default, one of `handover` (the deck has a co-owner), `waiting` (other members, no co-owner) or `removed` (no other member).
-- `members`: the deck's live accepted members other than the person, co-owners first, each group ordered by `accepted_at`. Any of them can be chosen as heir (D574).
+- `members`: the deck's live accepted members other than the person, co-owners first, each group ordered by `accepted_at`. Any of them can be chosen as heir (D574). A member with role `owner` is a co-owner; the screen derives "has a co-owner" from this list and shows the undo window from the shared constant `ACCOUNT_UNDO_DAYS`.
 - `heirUserId`: the default heir, the longest-standing co-owner, else `null`.
 - The personal deck is never listed; it always goes.
 
@@ -72,6 +69,7 @@ Answers:
 
 - **204**: the account is closed, the session cookie is cleared, and the closing mail is sent.
 - **403** `/problems/platform-admin`.
+- **503** `/problems/unavailable`: the closing mail could not be sent. Nothing changed; try again (D573).
 - **409** `/problems/deletion-changed`: a deck's outcome or heir no longer matches. Refetch the preview.
 - **422** `/problems/validation`, for:
   - a malformed body, or `confirm` that is not `true`;
