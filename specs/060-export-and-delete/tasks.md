@@ -219,7 +219,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 
 ### Implementation for User Story 2
 
-- [ ] T031 [US2] Closing, in apps/api/src/services/account.service.ts, account.events.ts and apps/api/src/repositories/account-deletions.repo.ts (D573, D574):
+- [X] T031 [US2] Closing, in apps/api/src/services/account.service.ts, account.events.ts and apps/api/src/repositories/account-deletions.repo.ts (D573, D574):
   - `preview(user)` computes the deck plan;
   - `close(user, confirm, requestId)` runs one transaction:
     - refuse a platform admin;

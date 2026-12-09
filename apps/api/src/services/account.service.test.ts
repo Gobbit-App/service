@@ -1,0 +1,175 @@
+import { describe, it, expect, vi } from 'vitest';
+import type { DeletionConfirm } from '@gobbit/shared';
+import { createAccountService, type AccountDeps } from './account.service';
+
+const user = { id: 'u1', accountId: 'a1', email: 'me@x.test', displayName: 'Me' };
+const deck = (id: string) => ({ id, name: id, slug: id, kind: 'shared', language: 'en' });
+const member = (id: string, role: string, day: number) => ({
+  membership: { role, acceptedAt: new Date(2026, 0, day) },
+  user: { id, email: `${id}@x.test`, displayName: id },
+});
+
+function setup(rows: Record<string, ReturnType<typeof member>[]>, admin = false) {
+  const decisions = { record: vi.fn() };
+  const deckService = { handOver: vi.fn(), startWaiting: vi.fn() };
+  const deletions = {
+    insert: vi.fn().mockResolvedValue('del1'),
+    markUserClosed: vi.fn(),
+    dropCredentials: vi.fn(),
+    cancelInvites: vi.fn(),
+  };
+  const decks = {
+    listByOwner: vi
+      .fn()
+      .mockResolvedValue([...Object.keys(rows).map(deck), { ...deck('p'), kind: 'personal' }]),
+    lockLive: vi.fn(async (id: string) => deck(id)),
+    softDelete: vi.fn(),
+  };
+  const memberships = { listByDeck: vi.fn(async (id: string) => rows[id]) };
+  const mailer = { send: vi.fn() };
+  const svc = createAccountService({
+    decks,
+    memberships,
+    deckService,
+    platformAdmins: { is: () => admin },
+    transaction: (fn: (t: never) => Promise<unknown>) =>
+      fn({
+        tx: {},
+        decks,
+        memberships,
+        sessions: { revokeAllForUser: vi.fn() },
+        deletions,
+      } as never),
+    mailer,
+    origin: 'https://g.test',
+    purgeDeck: vi.fn(),
+    decisions,
+    deckDecisions: { record: vi.fn() },
+    now: () => new Date('2026-12-09T00:00:00Z'),
+  } as unknown as AccountDeps);
+  return { svc, decisions, deckService, deletions, decks, mailer };
+}
+
+const rows = {
+  co: [member('s1', 'editor', 3), member('o2', 'owner', 5), member('o1', 'owner', 2)],
+  wait: [member('r1', 'reader', 1)],
+  solo: [],
+};
+
+describe('account.service plan', () => {
+  it('lists co-owners first, defaults per members, never the personal deck', async () => {
+    const { svc } = setup(rows);
+    const p = await svc.preview(user);
+    expect(p.decks.map((d) => [d.deckId, d.outcome, d.heirUserId])).toEqual([
+      ['co', 'handover', 'o1'],
+      ['wait', 'waiting', null],
+      ['solo', 'removed', null],
+    ]);
+    expect(p.decks[0].members.map((m) => m.userId)).toEqual(['o1', 'o2', 's1']);
+  });
+
+  it('blocks a platform admin', async () => {
+    const { svc, decisions } = setup(rows, true);
+    expect((await svc.preview(user)).blocked).toBe('platform_admin');
+    await expect(svc.close(user, { confirm: true, decks: [] }, 'r')).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(decisions.record).toHaveBeenCalledWith(
+      'account.delete',
+      expect.objectContaining({ reason: 'platform_admin' }),
+    );
+  });
+});
+
+describe('account.service close', () => {
+  const ok: DeletionConfirm['decks'] = [
+    { deckId: 'co', outcome: 'handover' as const, heirUserId: 'o1' },
+    { deckId: 'wait', outcome: 'waiting' as const },
+    { deckId: 'solo', outcome: 'removed' as const },
+  ];
+
+  it('settles every deck, closes the user and mails last', async () => {
+    const { svc, deckService, deletions, decks, mailer, decisions } = setup(rows);
+    await svc.close(user, { confirm: true, acknowledged: true, decks: ok }, 'r');
+    expect(deckService.handOver).toHaveBeenCalledWith(
+      {},
+      expect.objectContaining({
+        toUserId: 'o1',
+        reason: 'deletion_default',
+        keepFormerOwner: true,
+      }),
+    );
+    expect(deckService.startWaiting).toHaveBeenCalledTimes(1);
+    expect(decks.softDelete).toHaveBeenCalledWith('solo', expect.any(Date));
+    expect(deletions.markUserClosed).toHaveBeenCalled();
+    expect(mailer.send).toHaveBeenCalledWith(
+      expect.objectContaining({ to: user.email, allowClosed: true, idempotencyKey: 'del1' }),
+    );
+    expect(decisions.record).toHaveBeenCalledWith(
+      'account.delete',
+      expect.objectContaining({ outcome: 'closed', handedOver: 1, waiting: 1, removed: 1 }),
+    );
+  });
+
+  it('lets a plain member inherit a waiting deck, as a choice', async () => {
+    const { svc, deckService } = setup({ wait: rows.wait });
+    await svc.close(
+      user,
+      { confirm: true, decks: [{ deckId: 'wait', outcome: 'handover', heirUserId: 'r1' }] },
+      'r',
+    );
+    expect(deckService.handOver).toHaveBeenCalledWith(
+      {},
+      expect.objectContaining({ reason: 'deletion_choice' }),
+    );
+  });
+
+  it('refuses waiting with a co-owner (422) and a missing acknowledgement (422)', async () => {
+    const a = setup(rows);
+    await expect(
+      a.svc.close(
+        user,
+        {
+          confirm: true,
+          acknowledged: true,
+          decks: [{ deckId: 'co', outcome: 'waiting' as const }, ok[1], ok[2]],
+        },
+        'r',
+      ),
+    ).rejects.toMatchObject({ status: 422 });
+    expect(a.decisions.record).toHaveBeenCalledWith(
+      'account.delete',
+      expect.objectContaining({ reason: 'co_owner_must_inherit' }),
+    );
+    const b = setup(rows);
+    await expect(b.svc.close(user, { confirm: true, decks: ok }, 'r')).rejects.toMatchObject({
+      status: 422,
+    });
+    expect(b.decisions.record).toHaveBeenCalledWith(
+      'account.delete',
+      expect.objectContaining({ reason: 'not_acknowledged' }),
+    );
+    expect(b.deckService.handOver).not.toHaveBeenCalled();
+  });
+
+  it('answers 409 when the deck set, outcome or heir changed', async () => {
+    const s = setup(rows);
+    const run = (decks: DeletionConfirm['decks']) =>
+      s.svc.close(user, { confirm: true, acknowledged: true, decks }, 'r');
+    await expect(run(ok.slice(1))).rejects.toMatchObject({ status: 409 });
+    await expect(run([{ ...ok[0], heirUserId: 'gone' }, ok[1], ok[2]])).rejects.toMatchObject({
+      status: 409,
+    });
+    await expect(
+      run([ok[0], { deckId: 'wait', outcome: 'removed' }, { deckId: 'solo', outcome: 'waiting' }]),
+    ).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('answers 503 when the closing mail fails', async () => {
+    const s = setup(rows);
+    s.mailer.send.mockRejectedValueOnce(new Error('down'));
+    await expect(
+      s.svc.close(user, { confirm: true, acknowledged: true, decks: ok }, 'r'),
+    ).rejects.toMatchObject({ status: 503 });
+  });
+});

@@ -59,6 +59,9 @@ import { createPublicDeckService } from './public-deck.service';
 import { createPublicPagesService } from './public-pages.service';
 import { createItemsService } from './items.service';
 import { createFavoritesService } from './favorites.service';
+import { createAccountService } from './account.service';
+import { ACCOUNT_DECISION_LEVELS, type AccountDecisions } from './account.events';
+import { createAccountDeletionsRepo } from '../repositories/account-deletions.repo';
 import { createExportService } from './export.service';
 import { EXPORT_DECISION_LEVELS, type ExportDecisions } from './export.events';
 import { createAccountExportRepo } from '../repositories/account-export.repo';
@@ -368,6 +371,21 @@ export function buildServices({
   });
   const adminServices = buildAdminServices({ db, env, mailer, now, logger });
 
+  const decksService = createDecksService({
+    decks,
+    categories,
+    memberships,
+    users,
+    summaries: memberSummaries,
+    now,
+    decisions: decisionLogger<DeckDecisions>('deck', {
+      parent: logger,
+      levels: DECK_DECISION_LEVELS,
+    }),
+    deleteMedia: mediaServices.media.deleteForDeck,
+    purgeDeck,
+  });
+
   return {
     users: usersService,
     profile: createProfileService({
@@ -479,20 +497,7 @@ export function buildServices({
       rateLimits,
       lookupRatePerHour: env.PROFILE_LOOKUP_RATE_PER_HOUR,
     }),
-    decks: createDecksService({
-      decks,
-      categories,
-      memberships,
-      users,
-      summaries: memberSummaries,
-      now,
-      decisions: decisionLogger<DeckDecisions>('deck', {
-        parent: logger,
-        levels: DECK_DECISION_LEVELS,
-      }),
-      deleteMedia: mediaServices.media.deleteForDeck,
-      purgeDeck,
-    }),
+    decks: decksService,
     categories: createCategoriesService({
       decks,
       categories,
@@ -530,6 +535,34 @@ export function buildServices({
       decisions: decisionLogger<ExportDecisions>('export', {
         parent: logger,
         levels: EXPORT_DECISION_LEVELS,
+      }),
+      now,
+    }),
+    account: createAccountService({
+      decks,
+      memberships,
+      deckService: decksService,
+      platformAdmins: adminServices.platformAdmins,
+      transaction: (fn) =>
+        db.transaction((tx) =>
+          fn({
+            tx,
+            decks: createDecksRepo(tx),
+            memberships: createMembershipsRepo(tx),
+            sessions: createSessionsRepo(tx),
+            deletions: createAccountDeletionsRepo(tx),
+          }),
+        ),
+      mailer,
+      origin: env.APP_URL ?? env.API_URL,
+      purgeDeck,
+      decisions: decisionLogger<AccountDecisions>('account', {
+        parent: logger,
+        levels: ACCOUNT_DECISION_LEVELS,
+      }),
+      deckDecisions: decisionLogger<DeckDecisions>('deck', {
+        parent: logger,
+        levels: DECK_DECISION_LEVELS,
       }),
       now,
     }),

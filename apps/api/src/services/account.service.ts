@@ -1,0 +1,267 @@
+import { ACCOUNT_UNDO_DAYS, type DeletionConfirm, type DeletionPreview } from '@gobbit/shared';
+import type { DbExecutor, DeckRow } from '@gobbit/db';
+import type { Language } from '@gobbit/shared/i18n';
+import type { DecisionLogger } from '../lib/decision-event';
+import { generateToken, hashToken } from '../lib/tokens';
+import { HttpError, conflict, serviceUnavailable, unprocessableField } from '../errors/http-errors';
+import { accountClosedEmail, deckOwnerEmail } from '../mail/templates';
+import type { Mailer } from '../mail/mailer';
+import type { PlatformAdmins } from '../access/platform-admin';
+import type { DecksRepo } from '../repositories/decks.repo';
+import type { MembershipsRepo, MembershipWithUser } from '../repositories/memberships.repo';
+import type { SessionsRepo } from '../repositories/sessions.repo';
+import type { AccountDeletionsRepo } from '../repositories/account-deletions.repo';
+import type { CurrentUser } from '../types';
+import type { AccountDecisions, ACCOUNT_DELETE_REFUSALS } from './account.events';
+import type { DeckDecisions } from './decks.events';
+import type { DecksService } from './decks.service';
+
+const DAY_MS = 86_400_000;
+
+export interface CloseTx {
+  tx: DbExecutor;
+  decks: Pick<DecksRepo, 'listByOwner' | 'lockLive' | 'softDelete'>;
+  memberships: Pick<MembershipsRepo, 'listByDeck'>;
+  sessions: Pick<SessionsRepo, 'revokeAllForUser'>;
+  deletions: AccountDeletionsRepo;
+}
+
+export interface AccountDeps {
+  decks: Pick<DecksRepo, 'listByOwner'>;
+  memberships: Pick<MembershipsRepo, 'listByDeck'>;
+  deckService: Pick<DecksService, 'handOver' | 'startWaiting'>;
+  platformAdmins: Pick<PlatformAdmins, 'is'>;
+  transaction<T>(fn: (t: CloseTx) => Promise<T>): Promise<T>;
+  mailer: Pick<Mailer, 'send'>;
+  origin: string;
+  purgeDeck(deckId: string): void;
+  decisions: DecisionLogger<AccountDecisions>;
+  deckDecisions: DecisionLogger<DeckDecisions>;
+  now: () => Date;
+}
+
+type Refusal = (typeof ACCOUNT_DELETE_REFUSALS)[number];
+type PlanDeck = DeletionPreview['decks'][number] & { row: DeckRow; rows: MembershipWithUser[] };
+
+export function createAccountService(deps: AccountDeps) {
+  const { platformAdmins, decisions, now } = deps;
+
+  /** The decks the person owns (never the personal one) and what happens to each by default. */
+  async function plan(
+    user: CurrentUser,
+    r: Pick<AccountDeps, 'decks' | 'memberships'>,
+    lock?: (id: string) => Promise<DeckRow | null>,
+  ): Promise<PlanDeck[]> {
+    const owned = (await r.decks.listByOwner(user.accountId)).filter((d) => d.kind !== 'personal');
+    const out: PlanDeck[] = [];
+    for (const listed of owned) {
+      const row = lock ? await lock(listed.id) : listed;
+      if (!row) continue;
+      const rows = (await r.memberships.listByDeck(row.id))
+        .filter((m) => m.membership.acceptedAt && m.user.id !== user.id)
+        .sort(
+          (a, b) =>
+            Number(b.membership.role === 'owner') - Number(a.membership.role === 'owner') ||
+            a.membership.acceptedAt!.getTime() - b.membership.acceptedAt!.getTime(),
+        );
+      const heir = rows.find((m) => m.membership.role === 'owner');
+      out.push({
+        deckId: row.id,
+        name: row.name,
+        outcome: heir ? 'handover' : rows.length ? 'waiting' : 'removed',
+        members: rows.map((m) => ({
+          userId: m.user.id,
+          name: m.user.displayName,
+          role: m.membership.role,
+        })),
+        heirUserId: heir?.user.id ?? null,
+        row,
+        rows,
+      });
+    }
+    return out;
+  }
+
+  return {
+    async preview(user: CurrentUser): Promise<DeletionPreview> {
+      if (platformAdmins.is(user)) return { blocked: 'platform_admin', decks: [] };
+      const decks = (await plan(user, deps)).map(({ row: _row, rows: _rows, ...d }) => d);
+      return { blocked: null, decks };
+    },
+
+    async close(user: CurrentUser, confirm: DeletionConfirm, requestId: string): Promise<void> {
+      const refuse = (reason: Refusal, err: HttpError): HttpError => {
+        decisions.record('account.delete', {
+          outcome: 'refused',
+          reason,
+          requestId,
+          userId: user.id,
+        });
+        return err;
+      };
+      const changed = () =>
+        refuse(
+          'changed',
+          conflict('Your decks changed, review them again', '/problems/deletion-changed'),
+        );
+      if (platformAdmins.is(user)) {
+        throw refuse(
+          'platform_admin',
+          new HttpError(
+            403,
+            '/problems/platform-admin',
+            'Forbidden',
+            'A platform admin account cannot be deleted',
+          ),
+        );
+      }
+
+      const at = now();
+      const eraseAfter = new Date(at.getTime() + ACCOUNT_UNDO_DAYS * DAY_MS);
+      const actor = { user, via: 'session' as const, requestId };
+
+      const done = await deps.transaction(async (t) => {
+        const decks = await plan(user, t, (id) => t.decks.lockLive(id));
+        const byId = new Map(decks.map((d) => [d.deckId, d]));
+        if (
+          confirm.decks.length !== decks.length ||
+          byId.size !== new Set(confirm.decks.map((c) => c.deckId)).size ||
+          confirm.decks.some((c) => !byId.has(c.deckId))
+        ) {
+          throw changed();
+        }
+        for (const c of confirm.decks) {
+          const d = byId.get(c.deckId)!;
+          if (c.outcome === 'waiting' && d.outcome === 'handover') {
+            throw refuse(
+              'co_owner_must_inherit',
+              unprocessableField('decks', 'co_owner_must_inherit'),
+            );
+          }
+          const allowed =
+            c.outcome === 'handover'
+              ? d.members.some((m) => m.userId === c.heirUserId)
+              : c.outcome === d.outcome;
+          if (!allowed) throw changed();
+        }
+        if (!confirm.acknowledged && confirm.decks.some((c) => c.outcome !== 'handover')) {
+          throw refuse('not_acknowledged', unprocessableField('acknowledged', 'not_acknowledged'));
+        }
+
+        const choices = confirm.decks.map((c) => ({ ...c, deck: byId.get(c.deckId)! }));
+        const count = (o: string) => choices.filter((c) => c.outcome === o).length;
+        const counts = {
+          handedOver: count('handover'),
+          waiting: count('waiting'),
+          removed: count('removed'),
+        };
+        const token = generateToken();
+        const deletionId = await t.deletions.insert({
+          userId: user.id,
+          closedAt: at,
+          eraseAfter,
+          undoTokenHash: hashToken(token),
+          decksHandedOver: counts.handedOver,
+          decksWaiting: counts.waiting,
+          decksRemoved: counts.removed,
+        });
+
+        // before users.deleted_at: the hand-over needs the person still live (D576)
+        const handovers: {
+          deck: PlanDeck;
+          heirId: string;
+          reason: 'deletion_default' | 'deletion_choice';
+        }[] = [];
+        for (const c of choices) {
+          if (c.outcome === 'handover') {
+            const heirId = c.heirUserId!;
+            const reason = heirId === c.deck.heirUserId ? 'deletion_default' : 'deletion_choice';
+            await deps.deckService.handOver(t.tx, {
+              deckId: c.deckId,
+              toUserId: heirId,
+              actor,
+              reason,
+              deletionId,
+              keepFormerOwner: true,
+            });
+            handovers.push({ deck: c.deck, heirId, reason });
+          } else if (c.outcome === 'waiting') {
+            await deps.deckService.startWaiting(t.tx, {
+              deckId: c.deckId,
+              actor,
+              deletionId,
+              requestId,
+            });
+          } else {
+            await t.decks.softDelete(c.deckId, at);
+          }
+        }
+
+        await t.deletions.markUserClosed(user.id, at);
+        await t.sessions.revokeAllForUser(user.id, at);
+        await t.deletions.dropCredentials(user.id, at);
+        await t.deletions.cancelInvites(user, at);
+
+        // last, so a failed send rolls everything back (D573)
+        try {
+          await deps.mailer.send({
+            to: user.email,
+            ...accountClosedEmail({
+              link: `${deps.origin}/account/reopen?t=${token}`,
+              eraseDate: eraseAfter.toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                timeZone: 'UTC',
+              }),
+              ...counts,
+            }),
+            kind: 'other',
+            allowClosed: true,
+            idempotencyKey: deletionId,
+            requestId,
+          });
+        } catch {
+          throw serviceUnavailable('We could not send the confirmation email, try again');
+        }
+        return { deletionId, counts, handovers, touched: decks.map((d) => d.row.id) };
+      });
+
+      for (const { deck, heirId, reason } of done.handovers) {
+        deps.deckDecisions.record('deck.owner_change', {
+          outcome: 'changed',
+          reason,
+          requestId,
+          deckId: deck.deckId,
+          deletionId: done.deletionId,
+        });
+        const heir = deck.rows.find((m) => m.user.id === heirId)!;
+        try {
+          await deps.mailer.send({
+            to: heir.user.email,
+            ...deckOwnerEmail({
+              link: `${deps.origin}/d/${deck.row.slug}`,
+              deckName: deck.name,
+              handedBy: user.displayName,
+              language: deck.row.language as Language,
+            }),
+            kind: 'other',
+            requestId,
+          });
+        } catch {
+          // the hand-over stands; the heir sees the deck in the app
+        }
+      }
+      done.touched.forEach((id) => deps.purgeDeck(id));
+      decisions.record('account.delete', {
+        outcome: 'closed',
+        requestId,
+        userId: user.id,
+        deletionId: done.deletionId,
+        ...done.counts,
+      });
+    },
+  };
+}
+
+export type AccountService = ReturnType<typeof createAccountService>;
