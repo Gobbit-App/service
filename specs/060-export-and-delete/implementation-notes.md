@@ -47,3 +47,8 @@ Changed queries and types:
 ## Review needed
 
 - The `he` copy for the Ownership section and its sheet (`deck-admin/OwnershipSection.tsx`) was written without a native review; a Hebrew speaker should read it before release.
+
+## T054
+
+- The web app has no delete-deck control (the only delete UI is the account delete page), so `deck-handover.spec.ts` checks the delete action through the API: 403 for the former owner, 204 for the new owner.
+- A personal deck answers `PUT /decks/{id}/owner` with 409 `/problems/personal-deck` (contracts/api.md aligned to the service).

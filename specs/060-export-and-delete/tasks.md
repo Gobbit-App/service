@@ -344,7 +344,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - link it beside the waitlist admin entry;
   - [unit] apps/web/src/admin/WaitingDecksScreen.test.tsx.
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `WaitlistScreen`.
-- [ ] T050 [US3] [e2e:full] e2e/tests/full/waiting-deck-admin.spec.ts:
+- [X] T050 [US3] [e2e:full] e2e/tests/full/waiting-deck-admin.spec.ts:
   - A owns a deck with two co-owners, one with only reader C, and one with only reader D;
   - on the delete screen A picks the second co-owner as heir of the first deck and D as heir of the third, leaves the second waiting, turns on the acknowledgment and confirms;
   - the second co-owner owns the first deck and D owns the third;
@@ -377,7 +377,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - `en` and `he` copy as a `Record<Language, T>`, names in `<bdi>`;
   - [unit] apps/web/src/deck-admin/OwnershipSection.test.tsx: not rendered for a co-owner or a personal deck.
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `MembersSection`.
-- [ ] T054 [US4] [e2e:full] e2e/tests/full/deck-handover.spec.ts: the owner hands a deck to a reader, who then sees the Ownership section and the delete action, while the former owner sees neither
+- [X] T054 [US4] [e2e:full] e2e/tests/full/deck-handover.spec.ts: the owner hands a deck to a reader, who then sees the Ownership section and the delete action, while the former owner sees neither
 
 **Checkpoint**: all four stories work
 
