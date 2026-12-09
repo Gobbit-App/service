@@ -59,13 +59,25 @@ export function createAccountDeletionsRepo(db: DbExecutor) {
         .from(users)
         .where(eq(users.id, userId));
       if (!u?.deletedAt) return [];
-      const rows = await db
-        .update(decks)
-        .set({ deletedAt: null })
-        .where(and(eq(decks.ownerAccountId, u.accountId), eq(decks.deletedAt, u.deletedAt)))
-        .returning({ id: decks.id });
+      const offline = await db
+        .select({ id: decks.id, slug: decks.slug })
+        .from(decks)
+        .where(and(eq(decks.ownerAccountId, u.accountId), eq(decks.deletedAt, u.deletedAt)));
+      for (const d of offline) {
+        // the slug may have been taken while the deck was offline: restore under a free one
+        let slug = d.slug;
+        for (let n = 2; ; n++) {
+          const [taken] = await db
+            .select({ id: decks.id })
+            .from(decks)
+            .where(and(eq(decks.slug, slug), isNull(decks.deletedAt)));
+          if (!taken) break;
+          slug = `${d.slug}-${n}`;
+        }
+        await db.update(decks).set({ deletedAt: null, slug }).where(eq(decks.id, d.id));
+      }
       await db.update(users).set({ deletedAt: null }).where(eq(users.id, userId));
-      return rows.map((r) => r.id);
+      return offline.map((d) => d.id);
     },
 
     /** D571: the claim; undo claims the same row with the opposite condition. A failed run's claim is taken again. */

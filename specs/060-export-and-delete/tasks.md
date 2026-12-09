@@ -186,7 +186,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - a confirm may turn `waiting` into `handover` with any listed member as heir;
   - `waiting` for a deck with a co-owner answers 422 `co_owner_must_inherit`; a `waiting` or `removed` deck without `acknowledged` answers 422 `not_acknowledged`;
   - a confirm whose deck set or allowed outcomes differ from the server's plan, or whose heir is no longer a live accepted member, answers 409 `deletion-changed`.
-- [ ] T027 [US2] [int] apps/api/test/account-close.int.test.ts (FR-006, FR-007, SC-003, SC-005):
+- [X] T027 [US2] [int] apps/api/test/account-close.int.test.ts (FR-006, FR-007, SC-003, SC-005):
   - after `POST /me/deletion` every session answers 401, the ingest token and push subscriptions are gone, pending invites sent and invite links stop, invites to the address and its magic links are cancelled, and the cookie is cleared;
   - the person leaves every member list; their card in a shared deck shows the "Member" placeholder;
   - a deck with a co-owner goes to the chosen heir (`deletion_choice`) or the default (`deletion_default`); a deck with only a reader goes to that reader when chosen (`deletion_choice`);
@@ -199,7 +199,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - their proposals stay until erasure;
   - the person keeps a hidden `owner` membership on handed-over and waiting decks (not in any member list while closed);
   - a deck with no other member is soft-deleted with `decks.deleted_at = users.deleted_at`, purged, and its public page answers 404.
-- [ ] T028 [P] [US2] [int] apps/api/test/account-reopen.int.test.ts (FR-020, FR-021):
+- [X] T028 [P] [US2] [int] apps/api/test/account-reopen.int.test.ts (FR-020, FR-021):
   - a valid token reopens the account, signs the person in, restores profile, personal deck and memberships, and brings back no session, token or push subscription;
   - a deck handed over at close stays with the heir, and the person is back as its co-owner; on a waiting deck they are back as an `owner` member, and it still waits;
   - a solo deck soft-deleted at close is live again (and public again, if it was); a deck the person deleted before closing stays deleted;
@@ -208,7 +208,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - the per-IP limit answers 429.
 
 - [X] T029 [US2] [int] apps/api/test/personal-data.int.test.ts (FR-014): every table in `information_schema` has a registry entry, and a table missing from it fails with its name
-- [ ] T030 [US2] [int] apps/api/test/account-erasure.int.test.ts (FR-008–FR-011, SC-004, SC-007), with an injected clock:
+- [X] T030 [US2] [int] apps/api/test/account-erasure.int.test.ts (FR-008–FR-011, SC-004, SC-007), with an injected clock:
   - nothing is erased before `erase_after`;
   - after the run, the personal deck, its cards and images are gone, and so are the solo shared and communal decks soft-deleted at close;
   - only the decks taken offline at this close are hard-deleted; a deck handed over or waiting, and its media, are untouched;

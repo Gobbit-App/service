@@ -34,5 +34,5 @@ Changed queries and types:
 
 ## Reopen (T036)
 
-- Known gap: a solo communal deck soft-deleted at close and restored on undo can collide on its slug if someone took it during the window; `reopen` would answer 500 instead of 410. Not handled yet; T028/T042 should decide (restore under a fresh slug, or refuse).
+- Slug collision (decided in T028): a solo deck soft-deleted at close can find its slug taken by a live deck when the undo runs. `reopenUser` restores it under the first free `<slug>-2`, `-3`, ... instead of failing the undo (a 500 would lose the person's whole account over a URL); the deck keeps everything else. Public links to the old slug are not kept. Two undos racing for the same slug are not guarded (the unique index would fail one with a 500); that needs two different people to act within the same moment.
 - Undo uses its own rate key `rateKeys.reopenIp` with the `MAGIC_LINK_PER_IP_PER_HOUR` value, so retries do not use up sign-in quota.
