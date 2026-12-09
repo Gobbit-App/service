@@ -15,7 +15,7 @@ async function reopenPath(address: string): Promise<string> {
 }
 
 /** 060 Story 2 (@full): closing an account, undoing it from the mail, and the guards around it. */
-test('reopening restores the profile, the personal deck and the co-owner seat @full', async ({
+test('reopening restores the profile, the personal deck, the co-owner seat and a solo deck @full', async ({
   user,
   api,
   smokeDeck,
@@ -32,8 +32,13 @@ test('reopening restores the profile, the personal deck and the co-owner seat @f
   expect(profile.status(), 'A sets a username').toBe(200);
   const { username } = (await profile.json()) as { username: string };
 
+  const soloSlug = `solo-${user.userId.slice(0, 8)}`;
+  const solo = await api.post('decks', { data: { name: 'Solo', slug: soloSlug, kind: 'shared' } });
+  expect(solo.status(), 'A makes a deck with no other member').toBe(201);
+
   const page = await user.page();
   await page.goto(webUrl('/settings/delete'));
+  await page.getByRole('switch', { name: /I understand/ }).check();
   await page.getByRole('button', { name: 'Delete my account' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page).toHaveURL(/\/(sign-in|welcome)/);
@@ -49,6 +54,7 @@ test('reopening restores the profile, the personal deck and the co-owner seat @f
   const decks = (await (await page.request.get(`${stack.apiUrl}/decks`)).json()) as unknown;
   expect(JSON.stringify(decks)).toContain('personal');
   expect(JSON.stringify(decks)).toContain(smokeDeck.slug);
+  expect(JSON.stringify(decks), 'the solo deck is back').toContain(soloSlug);
 
   // B still owns the deck; A is a co-owner again.
   const members = await b.api.get(`decks/${smokeDeck.id}/members`);
