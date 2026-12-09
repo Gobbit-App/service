@@ -69,6 +69,8 @@ export const queryKeys = {
   /** 032: prefix of every admin waitlist view (actions invalidate them all). */
   /** 055: the communal decks an invite can ride along with; never persisted. */
   adminDecks: [ADMIN_KEY, 'decks'] as const,
+  /** 060: decks waiting for an owner; never persisted. */
+  adminWaitingDecks: [ADMIN_KEY, 'waiting-decks'] as const,
   adminWaitlistAll: [ADMIN_KEY, 'waitlist'] as const,
   /** 032: never persisted (see `persist.ts`); `kind` null = every kind. */
   adminWaitlist: (status: WaitlistStatus, kind: WaitlistKind | null) =>

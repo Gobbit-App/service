@@ -135,6 +135,21 @@ export function useChangeRole(deck: DeckRef) {
   });
 }
 
+/** `PUT /decks/{id}/owner`: the caller stays a co-owner. */
+export function useHandOver(deck: DeckRef) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) =>
+      unwrap(api.PUT('/decks/{id}/owner', { params: { path: { id: deck.id } }, body: { userId } })),
+    onSettled: () =>
+      Promise.all([
+        invalidateBoth(qc, deck, queryKeys.members),
+        invalidateBoth(qc, deck, queryKeys.deck),
+        qc.invalidateQueries({ queryKey: queryKeys.decks, exact: true }),
+      ]),
+  });
+}
+
 /** Cancel an address invite (`DELETE /decks/{id}/invites/{inviteId}`). */
 export function useCancelInvite(deck: DeckRef) {
   const qc = useQueryClient();

@@ -39,8 +39,7 @@ function deckText(deck: DeckPlan, heirUserId: string | null): string {
 
 /**
  * 060 (Story 2): what deleting the account removes and keeps, what happens to each owned deck,
- * then a confirm sheet. `heirs` holds the person's choices over the server's defaults (T048
- * adds the select); a refetch after a 409 drops them.
+ * then a confirm sheet. `heirs` holds the person's choices over the server's defaults; a refetch after a 409 drops them.
  */
 export function DeleteAccountPage(): ReactElement {
   const online = useOnline();
@@ -156,6 +155,25 @@ export function DeleteAccountPage(): ReactElement {
                   </strong>
                   <span className="muted">{deckText(d, heirOf(d))}</span>
                 </div>
+                {d.members.length > 0 && (
+                  <select
+                    aria-label={`New owner of ${d.name}`}
+                    value={heirOf(d) ?? ''}
+                    onChange={(event) => {
+                      setHeirs({ ...heirs, [d.deckId]: event.currentTarget.value || null });
+                      setUnderstood(false);
+                    }}
+                  >
+                    {!d.members.some((m) => m.role === 'owner') && (
+                      <option value="">No one — wait for an admin</option>
+                    )}
+                    {d.members.map((m) => (
+                      <option key={m.userId} value={m.userId}>
+                        {m.name} — {m.role}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </li>
             ))}
           </ul>

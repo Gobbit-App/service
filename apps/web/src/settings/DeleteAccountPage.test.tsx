@@ -78,6 +78,34 @@ describe('DeleteAccountPage (060)', () => {
     expect(init.body).toMatchObject({ confirm: true, acknowledged: true });
   });
 
+  it('offers "No one" only without a co-owner and re-gates the toggle on change', async () => {
+    await setup({ decks: [handover, waiting] });
+    const club = await screen.findByRole('combobox', { name: 'New owner of Club' });
+    expect(club).toHaveValue('');
+    expect(screen.getByRole('combobox', { name: 'New owner of Family' })).not.toContainHTML(
+      'No one',
+    );
+    const toggle = screen.getByRole('switch');
+    fireEvent.click(toggle);
+    expect(deleteButton()).toBeEnabled();
+    fireEvent.change(club, { target: { value: id(4) } });
+    expect(await screen.findAllByText(/Goes to M/)).toHaveLength(2);
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    fireEvent.click(deleteButton());
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    await waitFor(() =>
+      expect(requests).toHaveBeenCalledWith('POST /me/deletion', expect.anything()),
+    );
+    const init = requests.mock.calls.find((c) => c[0] === 'POST /me/deletion')?.[1] as {
+      body: { decks: unknown[] };
+    };
+    expect(init.body.decks).toContainEqual({
+      deckId: id(3),
+      outcome: 'handover',
+      heirUserId: id(4),
+    });
+  });
+
   it('focuses the safe action in the sheet', async () => {
     await setup({});
     await screen.findByRole('button', { name: 'Delete my account' });

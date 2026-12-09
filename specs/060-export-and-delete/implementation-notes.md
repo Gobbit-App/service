@@ -43,3 +43,7 @@ Changed queries and types:
 - `decks.repo.listWaitingWithMembers()` serves both the admin list and the daily `deck.owner_waiting · still` run (task text called it `listWaiting`).
 - The admin-decks service did not exist (only a repo); `createAdminDecksService` was added and wired as `adminDecks`.
 - The "A deck needs an owner" mail and `deck.owner_waiting · started` are sent from `account.service` after commit at close and at erasure, via `announceWaiting`.
+
+## Review needed
+
+- The `he` copy for the Ownership section and its sheet (`deck-admin/OwnershipSection.tsx`) was written without a native review; a Hebrew speaker should read it before release.

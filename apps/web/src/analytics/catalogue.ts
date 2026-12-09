@@ -22,6 +22,7 @@ export const SCREENS: Record<RouteId, Screen | null> = {
   '/notifications': { pattern: '/notifications', name: 'Notifications' },
   '/share': { pattern: '/share', name: 'Share' },
   '/sign-in': null,
+  '/admin/decks': { pattern: '/admin/decks', name: 'Admin waiting decks' },
   '/admin/waitlist': { pattern: '/admin/waitlist', name: 'Admin waitlist' },
   '/auth/error': null,
   '/join': { pattern: '/join', name: 'Join' },

@@ -16,6 +16,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShareRouteImport } from './routes/share'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AccountReopenRouteImport } from './routes/account.reopen'
+import { Route as AdminDecksRouteImport } from './routes/admin.decks'
 import { Route as AdminWaitlistRouteImport } from './routes/admin.waitlist'
 import { Route as AuthErrorRouteImport } from './routes/auth.error'
 import { Route as DSlugRouteImport } from './routes/d.$slug'
@@ -71,6 +72,11 @@ const SignInRoute = SignInRouteImport.update({
 const AccountReopenRoute = AccountReopenRouteImport.update({
   id: '/account/reopen',
   path: '/account/reopen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminDecksRoute = AdminDecksRouteImport.update({
+  id: '/admin/decks',
+  path: '/admin/decks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminWaitlistRoute = AdminWaitlistRouteImport.update({
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/share': typeof ShareRoute
   '/sign-in': typeof SignInRoute
   '/account/reopen': typeof AccountReopenRoute
+  '/admin/decks': typeof AdminDecksRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/auth/error': typeof AuthErrorRoute
   '/d/$slug': typeof DSlugRouteWithChildren
@@ -217,6 +224,7 @@ export interface FileRoutesByTo {
   '/share': typeof ShareRoute
   '/sign-in': typeof SignInRoute
   '/account/reopen': typeof AccountReopenRoute
+  '/admin/decks': typeof AdminDecksRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/auth/error': typeof AuthErrorRoute
   '/i/$itemId': typeof IItemIdRoute
@@ -247,6 +255,7 @@ export interface FileRoutesById {
   '/share': typeof ShareRoute
   '/sign-in': typeof SignInRoute
   '/account/reopen': typeof AccountReopenRoute
+  '/admin/decks': typeof AdminDecksRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/auth/error': typeof AuthErrorRoute
   '/d/$slug': typeof DSlugRouteWithChildren
@@ -279,6 +288,7 @@ export interface FileRouteTypes {
     | '/share'
     | '/sign-in'
     | '/account/reopen'
+    | '/admin/decks'
     | '/admin/waitlist'
     | '/auth/error'
     | '/d/$slug'
@@ -309,6 +319,7 @@ export interface FileRouteTypes {
     | '/share'
     | '/sign-in'
     | '/account/reopen'
+    | '/admin/decks'
     | '/admin/waitlist'
     | '/auth/error'
     | '/i/$itemId'
@@ -338,6 +349,7 @@ export interface FileRouteTypes {
     | '/share'
     | '/sign-in'
     | '/account/reopen'
+    | '/admin/decks'
     | '/admin/waitlist'
     | '/auth/error'
     | '/d/$slug'
@@ -369,6 +381,7 @@ export interface RootRouteChildren {
   ShareRoute: typeof ShareRoute
   SignInRoute: typeof SignInRoute
   AccountReopenRoute: typeof AccountReopenRoute
+  AdminDecksRoute: typeof AdminDecksRoute
   AdminWaitlistRoute: typeof AdminWaitlistRoute
   AuthErrorRoute: typeof AuthErrorRoute
   DSlugRoute: typeof DSlugRouteWithChildren
@@ -427,6 +440,13 @@ declare module '@tanstack/react-router' {
       path: '/account/reopen'
       fullPath: '/account/reopen'
       preLoaderRoute: typeof AccountReopenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/decks': {
+      id: '/admin/decks'
+      path: '/admin/decks'
+      fullPath: '/admin/decks'
+      preLoaderRoute: typeof AdminDecksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/waitlist': {
@@ -623,6 +643,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShareRoute: ShareRoute,
   SignInRoute: SignInRoute,
   AccountReopenRoute: AccountReopenRoute,
+  AdminDecksRoute: AdminDecksRoute,
   AdminWaitlistRoute: AdminWaitlistRoute,
   AuthErrorRoute: AuthErrorRoute,
   DSlugRoute: DSlugRouteWithChildren,

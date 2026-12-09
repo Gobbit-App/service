@@ -95,6 +95,7 @@ export function SettingsScreen(): ReactElement {
       {me.data?.isPlatformAdmin && (
         <SettingsSection title="Platform">
           <ButtonLink href="/admin/waitlist" icon="list" label="Waitlist" variant="ghost" />
+          <ButtonLink href="/admin/decks" icon="key" label="Waiting decks" variant="ghost" />
         </SettingsSection>
       )}
       {!ingest.enabled && (

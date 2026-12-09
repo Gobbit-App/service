@@ -8,11 +8,13 @@ import { HttpError } from '../src/errors/http-errors';
 import { createMembershipsRepo } from '../src/repositories/memberships.repo';
 import { buildServices } from '../src/services';
 import type { Actor, CurrentUser } from '../src/types';
-import { setupApiTest } from './helpers';
+import { captureLogger, expectDecision } from './capture-logger';
+import { json, setupApiTest } from './helpers';
 
 /** 060: deck hand-over and waiting at service level (D576, D577). */
 describe('deck hand-over (060)', () => {
-  const ctx = setupApiTest();
+  const capture = captureLogger();
+  const ctx = setupApiTest({ logger: capture.logger });
   let owner: UserRow;
   let decksService: ReturnType<typeof buildServices>['decks'];
 
@@ -221,6 +223,86 @@ describe('deck hand-over (060)', () => {
       to_user_id: null,
       actor_user_id: owner.id,
       request_id: 'req-wait',
+    });
+  });
+
+  describe('PUT /decks/{id}/owner', () => {
+    const put = (deckId: string, as: UserRow, userId: string) =>
+      ctx.app.request(`/decks/${deckId}/owner`, {
+        method: 'PUT',
+        headers: ctx.as(as.email),
+        body: JSON.stringify({ userId }),
+      });
+    const signed = async (u: UserRow) => {
+      await ctx.sessionFor(u);
+      return u;
+    };
+
+    it('answers 204, makes the former owner a co-owner and mails the new owner', async () => {
+      const { deck, heir } = await setup();
+      ctx.mailer.clear();
+      capture.lines.length = 0;
+      const res = await put(deck.id, owner, heir.id);
+      expect(res.status).toBe(204);
+      expect(await roleOf(deck, heir)).toBe('owner');
+      const [row] = await ctx.t.db.select().from(decks).where(eq(decks.id, deck.id));
+      expect(row.ownerAccountId).toBe(heir.accountId);
+      expect(await roleOf(deck, owner)).toBe('owner');
+      expect(ctx.mailer.sent.map((m) => m.to)).toEqual([heir.email]);
+      expect(await auditRows(deck)).toMatchObject([{ reason: 'owner', to_user_id: heir.id }]);
+      await capture.flush();
+      expectDecision(capture.lines, 'deck.owner_change', {
+        outcome: 'changed',
+        reason: 'owner',
+      });
+    });
+
+    it('refuses a co-owner with 403 and a stranger with 404, logging the refusal', async () => {
+      const { deck, heir } = await setup();
+      const co = await signed(await createAccountUser(ctx.t.db));
+      await addMember(ctx.t.db, deck, co, 'owner');
+      const stranger = await signed(await createAccountUser(ctx.t.db));
+      capture.lines.length = 0;
+
+      const forbidden = await put(deck.id, co, heir.id);
+      expect(forbidden.status).toBe(403);
+      expect((await json(forbidden)).type).toMatch(/\/problems\/forbidden$/);
+      expect((await put(deck.id, stranger, heir.id)).status).toBe(404);
+
+      await capture.flush();
+      expectDecision(capture.lines, 'deck.owner_change', {
+        outcome: 'refused',
+        reason: 'not_account_owner',
+      });
+      expect(await auditRows(deck)).toHaveLength(0);
+      const [row] = await ctx.t.db.select().from(decks).where(eq(decks.id, deck.id));
+      expect(row.ownerAccountId).toBe(owner.accountId);
+    });
+
+    it('refuses a personal deck, a non-member and self, logging each reason', async () => {
+      const { deck } = await setup();
+      const solo = await signed(await createAccountUser(ctx.t.db));
+      const personal = await createDeck(ctx.t.db, solo, { isDefault: true });
+      const stranger = await createAccountUser(ctx.t.db);
+      capture.lines.length = 0;
+
+      const p = await put(personal.id, solo, stranger.id);
+      expect([p.status, (await json(p)).type]).toEqual([
+        409,
+        expect.stringMatching(/personal-deck$/),
+      ]);
+      const n = await put(deck.id, owner, stranger.id);
+      expect(n.status).toBe(422);
+      expect((await json(n)).type).toMatch(/not-a-member$/);
+      const s = await put(deck.id, owner, owner.id);
+      expect(s.status).toBe(422);
+      expect((await json(s)).type).toMatch(/handover-self$/);
+
+      await capture.flush();
+      for (const reason of ['personal_deck', 'not_member', 'self']) {
+        expectDecision(capture.lines, 'deck.owner_change', { outcome: 'refused', reason });
+      }
+      expect(await auditRows(deck)).toHaveLength(0);
     });
   });
 });

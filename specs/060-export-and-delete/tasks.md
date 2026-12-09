@@ -316,12 +316,12 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 
 ### Tests for User Story 3
 
-- [ ] T043 [P] [US3] [int] apps/api/test/admin-decks.int.test.ts (FR-019):
+- [X] T043 [P] [US3] [int] apps/api/test/admin-decks.int.test.ts (FR-019):
   - `GET /admin/decks/waiting` lists waiting decks with member names and roles and no address; a non-admin gets the guard's answer;
   - `PUT /admin/decks/{id}/owner` makes an accepted member the owner (`admin` audit row, mail in the deck's language), and answers 422 `not_waiting` or `not_member`, each recorded as `deck.owner_change · refused`;
   - the closed former owner's hidden `owner` membership is not in the waiting list's members and cannot be assigned (422 `not_member`);
   - `DELETE /admin/decks/{id}` soft-deletes a waiting deck, purges it and deletes its media (`admin.deck_delete · deleted`), and answers 422 `not_waiting` otherwise.
-- [ ] T044 [P] [US3] [int] apps/api/test/waiting-deck.int.test.ts (FR-018):
+- [X] T044 [P] [US3] [int] apps/api/test/waiting-deck.int.test.ts (FR-018):
   - a waiting deck still lists for its members, reads, searches, shows its members and sends a due reminder;
   - nobody passes `deck.delete` or `deck.handover`;
   - a public waiting deck stays public;
@@ -337,8 +337,8 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - `PUT /admin/decks/{id}/owner`, calling `handOver` with reason `admin`, `keepFormerOwner: false`; only a live accepted member of a live account can be assigned, and a refusal records `deck.owner_change · refused · not_waiting | not_member`;
   - `DELETE /admin/decks/{id}`, waiting decks only, recording `admin.deck_delete`;
   - run `pnpm api:openapi`.
-- [ ] T048 [US3] On apps/web/src/settings/DeleteAccountPage.tsx, add the heir select to each deck row with members, listing every member from `members` (co-owners first), copying the role `<select>` in apps/web/src/deck-admin/InviteForm.tsx, preset to the server's `heirUserId`; a deck without a co-owner (no member with role `owner`) also offers "No one — wait for an admin" (the default), which a deck with a co-owner never offers. Choosing a member makes the row `handover`. Rows for `waiting` and `removed` say what happens. Each change re-evaluates the T039 "I understand" toggle. Extend DeleteAccountPage.test.tsx. Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `InviteForm`
-- [ ] T049 [US3] Add apps/web/src/admin/WaitingDecksScreen.tsx, a queries file and the route apps/web/src/routes/admin.decks.tsx, copying `WaitlistScreen` / `WaitlistRow`:
+- [X] T048 [US3] On apps/web/src/settings/DeleteAccountPage.tsx, add the heir select to each deck row with members, listing every member from `members` (co-owners first), copying the role `<select>` in apps/web/src/deck-admin/InviteForm.tsx, preset to the server's `heirUserId`; a deck without a co-owner (no member with role `owner`) also offers "No one — wait for an admin" (the default), which a deck with a co-owner never offers. Choosing a member makes the row `handover`. Rows for `waiting` and `removed` say what happens. Each change re-evaluates the T039 "I understand" toggle. Extend DeleteAccountPage.test.tsx. Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `InviteForm`
+- [X] T049 [US3] Add apps/web/src/admin/WaitingDecksScreen.tsx, a queries file and the route apps/web/src/routes/admin.decks.tsx, copying `WaitlistScreen` / `WaitlistRow`:
   - one row per waiting deck with its waiting time and a member select;
   - "Make owner" and "Delete deck" each confirm in a `Sheet`;
   - link it beside the waitlist admin entry;
@@ -362,7 +362,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 
 ### Tests for User Story 4
 
-- [ ] T051 [US4] [int] Extend apps/api/test/deck-handover.int.test.ts with route cases for `PUT /decks/{id}/owner`:
+- [X] T051 [US4] [int] Extend apps/api/test/deck-handover.int.test.ts with route cases for `PUT /decks/{id}/owner`:
   - 204, then the former owner is a co-owner and the new owner gets the mail;
   - a co-owner answers 403 (`accountOwnerRequired('deck.handover')`), and a deck the caller cannot see answers 404;
   - 422 `personal_deck`, `not_member` and `self`;
@@ -371,7 +371,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 ### Implementation for User Story 4
 
 - [X] T052 [US4] Add `PUT /decks/{id}/owner` to apps/api/src/routes/decks.ts with a service method that checks `deck.ownerAccountId === user.accountId` (else `accountOwnerRequired('deck.handover')`), then calls `handOver` with reason `owner` and `keepFormerOwner: true`. Run `pnpm api:openapi`
-- [ ] T053 [US4] Add apps/web/src/deck-admin/OwnershipSection.tsx in `DeckAdminScreen`, copying `MembersSection` plus a `Sheet`:
+- [X] T053 [US4] Add apps/web/src/deck-admin/OwnershipSection.tsx in `DeckAdminScreen`, copying `MembersSection` plus a `Sheet`:
   - shown only to the account owner of a shared or communal deck;
   - a member select and "Hand over this deck", which opens a warning sheet (ownership, including deleting the deck, passes; only the new owner can hand it back) with the safe action focused;
   - `en` and `he` copy as a `Record<Language, T>`, names in `<bdi>`;

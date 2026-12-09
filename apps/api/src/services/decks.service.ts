@@ -323,6 +323,7 @@ export function createDecksService({
     async changeOwner(actor: Actor, idOrSlug: string, toUserId: string): Promise<void> {
       const { user } = actor;
       const deck = await resolveDeck(decks, idOrSlug, user);
+      await authorize(user, deck, 'deck.read', memberships);
       const requestId = actor.requestId ?? 'unknown';
       const base = { deckId: deck.id, userId: user.id, requestId };
       const refuse = (reason: (typeof DECK_OWNER_REFUSALS)[number], err: unknown): never => {
