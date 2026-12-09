@@ -261,7 +261,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - record `account.reopen · reopened | refused`;
   - run `pnpm api:openapi`.
 - [X] T037 [P] [US2] Add the registry apps/api/src/privacy/personal-data.ts (D580): one entry per table in the schema, with fate (`export`, `erase`, `unlink`, `none`) and reason, matching data-model § Personal data classification
-- [ ] T038 [US2] Erasure: `account.service.erase(deletionId, jobId)` and apps/api/src/jobs/erase-accounts.ts (D571):
+- [X] T038 [US2] Erasure: `account.service.erase(deletionId, jobId)` and apps/api/src/jobs/erase-accounts.ts (D571):
   - claim due rows by setting `erasing_at`;
   - hard-delete only the decks soft-deleted at this close (`decks.deleted_at = users.deleted_at`) and the personal deck; never a deck handed over or waiting;
   - delete media first (`media.deleteForDeck` for those decks only, the avatar by prefix);
@@ -276,7 +276,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - record `account.erase · erased`; a failure leaves `erased_at` null and records `failed`; a row a day past `erase_after` records `overdue`;
   - add the queue to apps/api/src/jobs/queues.ts and ensure-queues.ts, and schedule it with `ACCOUNT_ERASE_CRON` in apps/api/src/worker.ts;
   - [unit] apps/api/src/jobs/erase-accounts.test.ts.
-- [ ] T039 [US2] Add apps/web/src/settings/DeleteAccountPage.tsx and the route apps/web/src/routes/settings_.delete.tsx, copying `ProfilePage` / settings_.profile.tsx:
+- [X] T039 [US2] Add apps/web/src/settings/DeleteAccountPage.tsx and the route apps/web/src/routes/settings_.delete.tsx, copying `ProfilePage` / settings_.profile.tsx:
   - what goes and what stays, with a link to "Download my data";
   - the owned decks from `GET /me/deletion` as rows copying `MembersSection` rows, each saying plainly what will happen to it: goes to the heir; waits for the platform admins to choose an owner among its members; or goes offline now and is deleted when the undo window (`ACCOUNT_UNDO_DAYS` from `@gobbit/shared`) ends;
   - when any deck waits or goes offline under the current selection, an "I understand what happens to these decks" toggle (the house checkbox-as-toggle) above the delete button; the button stays disabled until it is on, and the confirm posts `acknowledged: true` (FR-023). The toggle follows the selection: choosing heirs for every waiting deck hides it unless a deck still goes offline, and changing the selection turns it off again;
@@ -287,7 +287,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - link it from the Your data section (T023);
   - [unit] apps/web/src/settings/DeleteAccountPage.test.tsx: the toggle appears only with a waiting or offline deck and gates the button;
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `ProfilePage` and `DiscardChangesDialog`.
-- [ ] T040 [US2] Add apps/web/src/account/ReopenScreen.tsx and the route apps/web/src/routes/account.reopen.tsx, copying `JoinScreen` (one message, one primary button):
+- [X] T040 [US2] Add apps/web/src/account/ReopenScreen.tsx and the route apps/web/src/routes/account.reopen.tsx, copying `JoinScreen` (one message, one primary button):
   - the page never posts on load;
   - "Reopen my account" posts `/auth/reopen` with `t`; 204 lands in the app signed in; 410 says the account no longer exists;
   - [unit] apps/web/src/account/ReopenScreen.test.tsx.

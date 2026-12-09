@@ -297,4 +297,84 @@ export function createAccountService(deps: AccountDeps) {
   };
 }
 
+export interface EraseTx {
+  tx: DbExecutor;
+  decks: Pick<DecksRepo, 'lockLive'>;
+  memberships: Pick<MembershipsRepo, 'listByDeck'>;
+  deletions: AccountDeletionsRepo;
+}
+
+export interface AccountEraseDeps {
+  deletions: Pick<AccountDeletionsRepo, 'claimErase' | 'subject' | 'ownedDecks'>;
+  transaction<T>(fn: (t: EraseTx) => Promise<T>): Promise<T>;
+  deckService: Pick<DecksService, 'startWaiting'>;
+  deleteDeckMedia(deckId: string): Promise<void>;
+  deleteAvatar(userId: string): Promise<void>;
+  usernameHoldDays: number;
+  purgeDeck?(deckId: string): void;
+  now: () => Date;
+}
+
+/**
+ * D571: erases one closed account whose undo window has passed. Kept apart from the API service so
+ * the worker needs none of the mail and session wiring. Throws on failure; the claim stays set and
+ * the next run takes it again. Returns false when undo (or another run) already won the row.
+ */
+export function createAccountEraser(deps: AccountEraseDeps) {
+  const { now } = deps;
+  return {
+    async erase(deletionId: string, jobId: string): Promise<boolean> {
+      const userId = await deps.deletions.claimErase(deletionId, now());
+      if (!userId) return false;
+      const subject = await deps.deletions.subject(userId);
+      if (!subject) throw new Error('user_missing');
+
+      // Under lock: a live shared deck that gained another accepted member since close waits instead.
+      const doomed = await deps.transaction(async (t) => {
+        const ids: string[] = [];
+        for (const d of await t.deletions.ownedDecks(subject.accountId)) {
+          if (d.kind === 'personal' || d.deletedAt) {
+            ids.push(d.id);
+            continue;
+          }
+          if (!(await t.decks.lockLive(d.id))) continue;
+          const others = (await t.memberships.listByDeck(d.id)).some(
+            (m) => m.membership.acceptedAt && m.user.id !== subject.id,
+          );
+          if (!others) {
+            ids.push(d.id);
+            continue;
+          }
+          await deps.deckService.startWaiting(t.tx, {
+            deckId: d.id,
+            actor: { user: { ...subject, displayName: '' }, via: 'session', requestId: jobId },
+            deletionId,
+            requestId: jobId,
+          });
+        }
+        return ids;
+      });
+
+      // media first: each step is idempotent, so a crash retries cleanly
+      for (const id of doomed) await deps.deleteDeckMedia(id);
+      await deps.deleteAvatar(subject.id);
+
+      const at = now();
+      await deps.transaction((t) =>
+        t.deletions.erase({
+          deletionId,
+          userId: subject.id,
+          accountId: subject.accountId,
+          email: subject.email,
+          username: subject.username,
+          holdUntil: new Date(at.getTime() + deps.usernameHoldDays * DAY_MS),
+          at,
+        }),
+      );
+      doomed.forEach((id) => deps.purgeDeck?.(id));
+      return true;
+    },
+  };
+}
+
 export type AccountService = ReturnType<typeof createAccountService>;

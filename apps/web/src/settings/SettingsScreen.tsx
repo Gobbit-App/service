@@ -30,6 +30,12 @@ function DataSection(): ReactElement {
           disabledReason={online ? null : 'You’re offline'}
           onClick={() => download.mutate()}
         />
+        <ButtonLink
+          href="/settings/delete"
+          icon="trash"
+          label="Delete my account"
+          variant="ghost"
+        />
       </div>
       {download.isError && (
         <p className="form-error" role="alert">

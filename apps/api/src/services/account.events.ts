@@ -18,6 +18,13 @@ export type AccountDecisions = {
     waiting?: number;
     removed?: number;
   };
+  /** D571: erasure of a closed account; `overdue` is the alert (a day past `erase_after`). */
+  'account.erase': {
+    outcome: 'erased' | 'failed' | 'overdue';
+    reason?: string;
+    deletionId: string;
+    jobId?: string;
+  };
   'account.reopen': {
     outcome: 'reopened' | 'refused';
     reason?: 'gone';
@@ -29,4 +36,6 @@ export type AccountDecisions = {
 export const ACCOUNT_DECISION_LEVELS: Partial<Record<string, DecisionLevel>> = {
   'account.delete:refused': 'warn',
   'account.reopen:refused': 'warn',
+  'account.erase:failed': 'error',
+  'account.erase:overdue': 'error',
 };

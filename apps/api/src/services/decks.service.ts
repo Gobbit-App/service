@@ -295,13 +295,12 @@ export function createDecksService({
       if (!deck?.ownerAccountId || deck.kind === 'personal') {
         throw conflict('Only an owned shared deck can start waiting', PERSONAL_DECK_PROBLEM);
       }
-      const former = (await createUsersRepo(tx).listByAccount(deck.ownerAccountId))[0];
       const at = now();
       await txDecks.setOwner(deck.id, null, at);
-      await createMembershipsRepo(tx).upsertAcceptedOwner(deck.id, former.id, at);
+      await createMembershipsRepo(tx).upsertAcceptedOwner(deck.id, v.actor.user.id, at);
       await deckOwnerChanges.insert(tx, {
         deckId: deck.id,
-        fromUserId: former.id,
+        fromUserId: v.actor.user.id,
         actorUserId: v.actor.user.id,
         reason: 'waiting',
         deletionId: v.deletionId,

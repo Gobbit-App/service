@@ -15,10 +15,12 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShareRouteImport } from './routes/share'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as AccountReopenRouteImport } from './routes/account.reopen'
 import { Route as AdminWaitlistRouteImport } from './routes/admin.waitlist'
 import { Route as AuthErrorRouteImport } from './routes/auth.error'
 import { Route as DSlugRouteImport } from './routes/d.$slug'
 import { Route as IItemIdRouteImport } from './routes/i.$itemId'
+import { Route as SettingsDeleteRouteImport } from './routes/settings_.delete'
 import { Route as SettingsProfileRouteImport } from './routes/settings_.profile'
 import { Route as DSlugIndexRouteImport } from './routes/d.$slug.index'
 import { Route as DSlugArchivedRouteImport } from './routes/d.$slug.archived'
@@ -66,6 +68,11 @@ const SignInRoute = SignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountReopenRoute = AccountReopenRouteImport.update({
+  id: '/account/reopen',
+  path: '/account/reopen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminWaitlistRoute = AdminWaitlistRouteImport.update({
   id: '/admin/waitlist',
   path: '/admin/waitlist',
@@ -84,6 +91,11 @@ const DSlugRoute = DSlugRouteImport.update({
 const IItemIdRoute = IItemIdRouteImport.update({
   id: '/i/$itemId',
   path: '/i/$itemId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsDeleteRoute = SettingsDeleteRouteImport.update({
+  id: '/settings_/delete',
+  path: '/settings/delete',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsProfileRoute = SettingsProfileRouteImport.update({
@@ -174,10 +186,12 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/share': typeof ShareRoute
   '/sign-in': typeof SignInRoute
+  '/account/reopen': typeof AccountReopenRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/auth/error': typeof AuthErrorRoute
   '/d/$slug': typeof DSlugRouteWithChildren
   '/i/$itemId': typeof IItemIdRoute
+  '/settings/delete': typeof SettingsDeleteRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/d/$slug/archived': typeof DSlugArchivedRoute
   '/d/$slug/browse': typeof DSlugBrowseRoute
@@ -202,9 +216,11 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/share': typeof ShareRoute
   '/sign-in': typeof SignInRoute
+  '/account/reopen': typeof AccountReopenRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/auth/error': typeof AuthErrorRoute
   '/i/$itemId': typeof IItemIdRoute
+  '/settings/delete': typeof SettingsDeleteRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/d/$slug/archived': typeof DSlugArchivedRoute
   '/d/$slug/browse': typeof DSlugBrowseRoute
@@ -230,10 +246,12 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/share': typeof ShareRoute
   '/sign-in': typeof SignInRoute
+  '/account/reopen': typeof AccountReopenRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/auth/error': typeof AuthErrorRoute
   '/d/$slug': typeof DSlugRouteWithChildren
   '/i/$itemId': typeof IItemIdRoute
+  '/settings_/delete': typeof SettingsDeleteRoute
   '/settings_/profile': typeof SettingsProfileRoute
   '/d/$slug/archived': typeof DSlugArchivedRoute
   '/d/$slug/browse': typeof DSlugBrowseRoute
@@ -260,10 +278,12 @@ export interface FileRouteTypes {
     | '/settings'
     | '/share'
     | '/sign-in'
+    | '/account/reopen'
     | '/admin/waitlist'
     | '/auth/error'
     | '/d/$slug'
     | '/i/$itemId'
+    | '/settings/delete'
     | '/settings/profile'
     | '/d/$slug/archived'
     | '/d/$slug/browse'
@@ -288,9 +308,11 @@ export interface FileRouteTypes {
     | '/settings'
     | '/share'
     | '/sign-in'
+    | '/account/reopen'
     | '/admin/waitlist'
     | '/auth/error'
     | '/i/$itemId'
+    | '/settings/delete'
     | '/settings/profile'
     | '/d/$slug/archived'
     | '/d/$slug/browse'
@@ -315,10 +337,12 @@ export interface FileRouteTypes {
     | '/settings'
     | '/share'
     | '/sign-in'
+    | '/account/reopen'
     | '/admin/waitlist'
     | '/auth/error'
     | '/d/$slug'
     | '/i/$itemId'
+    | '/settings_/delete'
     | '/settings_/profile'
     | '/d/$slug/archived'
     | '/d/$slug/browse'
@@ -344,10 +368,12 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   ShareRoute: typeof ShareRoute
   SignInRoute: typeof SignInRoute
+  AccountReopenRoute: typeof AccountReopenRoute
   AdminWaitlistRoute: typeof AdminWaitlistRoute
   AuthErrorRoute: typeof AuthErrorRoute
   DSlugRoute: typeof DSlugRouteWithChildren
   IItemIdRoute: typeof IItemIdRoute
+  SettingsDeleteRoute: typeof SettingsDeleteRoute
   SettingsProfileRoute: typeof SettingsProfileRoute
   IItemIdEditRoute: typeof IItemIdEditRoute
 }
@@ -396,6 +422,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account/reopen': {
+      id: '/account/reopen'
+      path: '/account/reopen'
+      fullPath: '/account/reopen'
+      preLoaderRoute: typeof AccountReopenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/waitlist': {
       id: '/admin/waitlist'
       path: '/admin/waitlist'
@@ -422,6 +455,13 @@ declare module '@tanstack/react-router' {
       path: '/i/$itemId'
       fullPath: '/i/$itemId'
       preLoaderRoute: typeof IItemIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings_/delete': {
+      id: '/settings_/delete'
+      path: '/settings/delete'
+      fullPath: '/settings/delete'
+      preLoaderRoute: typeof SettingsDeleteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings_/profile': {
@@ -582,10 +622,12 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   ShareRoute: ShareRoute,
   SignInRoute: SignInRoute,
+  AccountReopenRoute: AccountReopenRoute,
   AdminWaitlistRoute: AdminWaitlistRoute,
   AuthErrorRoute: AuthErrorRoute,
   DSlugRoute: DSlugRouteWithChildren,
   IItemIdRoute: IItemIdRoute,
+  SettingsDeleteRoute: SettingsDeleteRoute,
   SettingsProfileRoute: SettingsProfileRoute,
   IItemIdEditRoute: IItemIdEditRoute,
 }

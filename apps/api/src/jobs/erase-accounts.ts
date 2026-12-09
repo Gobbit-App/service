@@ -1,0 +1,43 @@
+import type { DecisionLogger } from '../lib/decision-event';
+import type { AccountDecisions } from '../services/account.events';
+
+const DAY_MS = 86_400_000;
+
+/**
+ * D571: daily, erases every closed account past its undo window. A failure records
+ * `account.erase · failed` and the next run retries; a row a day past `erase_after` records
+ * `overdue` (alert). Always resolves, so one bad row never stops the others.
+ */
+export function createEraseAccounts(deps: {
+  deletions: { listDue(at: Date): Promise<string[]> };
+  account: { erase(deletionId: string, jobId: string): Promise<boolean> };
+  decisions: DecisionLogger<AccountDecisions>;
+  now?: () => Date;
+}) {
+  const { deletions, account, decisions, now = () => new Date() } = deps;
+
+  return async function eraseAccounts(jobId: string): Promise<{ erased: number; failed: number }> {
+    let erased = 0;
+    let failed = 0;
+    for (const deletionId of await deletions.listDue(now())) {
+      try {
+        if (await account.erase(deletionId, jobId)) {
+          erased += 1;
+          decisions.record('account.erase', { outcome: 'erased', deletionId, jobId });
+        }
+      } catch (err) {
+        failed += 1;
+        decisions.record('account.erase', {
+          outcome: 'failed',
+          reason: err instanceof Error ? err.name : 'error',
+          deletionId,
+          jobId,
+        });
+      }
+    }
+    for (const deletionId of await deletions.listDue(new Date(now().getTime() - DAY_MS))) {
+      decisions.record('account.erase', { outcome: 'overdue', deletionId, jobId });
+    }
+    return { erased, failed };
+  };
+}

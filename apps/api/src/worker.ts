@@ -3,6 +3,7 @@ import type { Job } from 'pg-boss';
 import { createDb, createPool } from '@gobbit/db';
 import { EVENT_ROLL_SWEEP_CRON } from '@gobbit/shared/event-constants';
 import {
+  ACCOUNT_ERASE_CRON,
   DELETED_ITEM_PRUNE_CRON,
   EMBED_SWEEP_CRON,
   INGEST_PRUNE_CRON,
@@ -60,6 +61,13 @@ import { createPruneIngestJobs } from './jobs/prune-ingest-jobs';
 import { createPruneDeletedItems } from './jobs/prune-deleted-items';
 import { createProfileRepo } from './repositories/profile.repo';
 import { createPruneWaitlist } from './jobs/prune-waitlist';
+import { createEraseAccounts } from './jobs/erase-accounts';
+import { createAccountEraser } from './services/account.service';
+import { ACCOUNT_DECISION_LEVELS, type AccountDecisions } from './services/account.events';
+import { createDecksService } from './services/decks.service';
+import { DECK_DECISION_LEVELS, type DeckDecisions } from './services/decks.events';
+import { createAccountDeletionsRepo } from './repositories/account-deletions.repo';
+import { profileUploadFolder } from './media/sign-upload';
 import { createWaitlistRepo } from './repositories/waitlist.repo';
 import { createIngestJobsRepo } from './repositories/ingest-jobs.repo';
 import { createCloudinaryIngestUploads } from './media/ingest-uploads';
@@ -161,6 +169,60 @@ async function main() {
   await boss.schedule(QUEUES.pruneWaitlist, WAITLIST_PRUNE_CRON);
   await boss.work(QUEUES.pruneWaitlist, async ([job]: Job[]) => {
     await pruneWaitlist(job?.id ?? 'unknown');
+  });
+
+  // D571: closed accounts past their undo window are erased daily; media goes only with Cloudinary.
+  const eraseMedia = env.CLOUDINARY_URL
+    ? createCloudinaryMediaStore(parseCloudinaryUrl(env.CLOUDINARY_URL))
+    : null;
+  const eraseDeletions = createAccountDeletionsRepo(db);
+  const eraseAccounts = createEraseAccounts({
+    deletions: eraseDeletions,
+    account: createAccountEraser({
+      deletions: eraseDeletions,
+      transaction: (fn) =>
+        db.transaction((tx) =>
+          fn({
+            tx,
+            decks: createDecksRepo(tx),
+            memberships: createMembershipsRepo(tx),
+            deletions: createAccountDeletionsRepo(tx),
+          }),
+        ),
+      deckService: createDecksService({
+        decks: createDecksRepo(db),
+        categories: createCategoriesRepo(db),
+        memberships: createMembershipsRepo(db),
+        users: createUsersRepo(db),
+        decisions: decisionLogger<DeckDecisions>('deck', {
+          parent: log,
+          levels: DECK_DECISION_LEVELS,
+        }),
+      }),
+      deleteDeckMedia: async (deckId) => {
+        if (!eraseMedia) return;
+        await createOrphanSweeper({
+          assets: createAssetsRepo(db),
+          store: eraseMedia,
+          log,
+          maxBytes: mediaMaxBytes(env),
+          verifyBatch: env.MEDIA_VERIFY_BATCH,
+        }).deleteForDeck(deckId);
+      },
+      deleteAvatar: async (userId) => {
+        await eraseMedia?.deleteByPrefix(profileUploadFolder(userId));
+      },
+      usernameHoldDays: env.USERNAME_HOLD_DAYS,
+      now: () => new Date(),
+    }),
+    decisions: decisionLogger<AccountDecisions>('account', {
+      parent: log,
+      levels: ACCOUNT_DECISION_LEVELS,
+    }),
+  });
+  await boss.schedule(QUEUES.eraseAccounts, ACCOUNT_ERASE_CRON);
+  await boss.work(QUEUES.eraseAccounts, async ([job]: Job[]) => {
+    await eraseAccounts(job?.id ?? 'unknown');
   });
 
   // D403: every 15 minutes, yearly event cards move to their next occurrence (notices included).

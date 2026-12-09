@@ -68,8 +68,8 @@ export const personalData: Record<string, PersonalDataEntry> = {
   mail_sends: { fate: ['none'], why: 'no recipient, hash, subject or user id' },
   google_sign_ins: { fate: ['none'], why: 'single-use short-lived state; no user reference' },
   decks: {
-    fate: ['none'],
-    why: 'deck content; personal deck and decks closed with the account are deleted by erasure',
+    fate: ['erase'],
+    why: 'the personal deck and solo decks closed with the account are deleted at erasure; handed-over and waiting decks stay',
   },
   categories: { fate: ['none'], why: 'deck content' },
   item_categories: { fate: ['none'], why: 'deck content' },

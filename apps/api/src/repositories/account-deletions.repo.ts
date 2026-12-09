@@ -1,7 +1,13 @@
-import { and, eq, gt, inArray, isNotNull, isNull, or } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, isNull, like, lte, or } from 'drizzle-orm';
 import {
   accountDeletions,
+  accounts,
   deckInviteLinks,
+  ingestJobs,
+  items,
+  rateLimitCounters,
+  usernameHolds,
+  waitlistEntries,
   decks,
   deckInvites,
   ingestTokens,
@@ -60,6 +66,100 @@ export function createAccountDeletionsRepo(db: DbExecutor) {
         .returning({ id: decks.id });
       await db.update(users).set({ deletedAt: null }).where(eq(users.id, userId));
       return rows.map((r) => r.id);
+    },
+
+    /** D571: the claim; undo claims the same row with the opposite condition. A failed run's claim is taken again. */
+    async claimErase(id: string, at: Date): Promise<string | null> {
+      const [row] = await db
+        .update(accountDeletions)
+        .set({ erasingAt: at })
+        .where(
+          and(
+            eq(accountDeletions.id, id),
+            isNull(accountDeletions.undoneAt),
+            isNull(accountDeletions.erasedAt),
+            isNotNull(accountDeletions.userId),
+          ),
+        )
+        .returning({ userId: accountDeletions.userId });
+      return row?.userId ?? null;
+    },
+
+    async listDue(at: Date): Promise<string[]> {
+      const rows = await db
+        .select({ id: accountDeletions.id })
+        .from(accountDeletions)
+        .where(
+          and(
+            lte(accountDeletions.eraseAfter, at),
+            isNull(accountDeletions.undoneAt),
+            isNull(accountDeletions.erasedAt),
+          ),
+        )
+        .orderBy(accountDeletions.eraseAfter);
+      return rows.map((r) => r.id);
+    },
+
+    async subject(userId: string) {
+      const [row] = await db
+        .select({
+          id: users.id,
+          accountId: users.accountId,
+          email: users.email,
+          username: users.username,
+        })
+        .from(users)
+        .where(eq(users.id, userId));
+      return row ?? null;
+    },
+
+    /** Every deck the account owns, soft-deleted ones included. */
+    async ownedDecks(accountId: string) {
+      return db
+        .select({ id: decks.id, kind: decks.kind, deletedAt: decks.deletedAt })
+        .from(decks)
+        .where(eq(decks.ownerAccountId, accountId));
+    },
+
+    /** D571 step 4: what the cascade can't reach, then the account itself. */
+    async erase(v: {
+      deletionId: string;
+      userId: string;
+      accountId: string;
+      email: string;
+      username: string | null;
+      holdUntil: Date;
+      at: Date;
+    }): Promise<void> {
+      await db
+        .delete(items)
+        .where(and(eq(items.createdBy, v.userId), eq(items.status, 'proposed')));
+      await db.delete(magicLinks).where(eq(magicLinks.email, v.email));
+      await db.delete(deckInvites).where(eq(deckInvites.email, v.email));
+      await db.delete(waitlistEntries).where(eq(waitlistEntries.email, v.email));
+      await db
+        .update(ingestJobs)
+        .set({ raw: null, normalized: null })
+        .where(eq(ingestJobs.userId, v.userId));
+      await db.delete(rateLimitCounters).where(like(rateLimitCounters.key, `%${v.userId}%`));
+      if (v.username) {
+        await db
+          .insert(usernameHolds)
+          .values({
+            usernameLower: v.username.toLowerCase(),
+            releasedBy: null,
+            holdUntil: v.holdUntil,
+          })
+          .onConflictDoUpdate({
+            target: usernameHolds.usernameLower,
+            set: { releasedBy: null, holdUntil: v.holdUntil },
+          });
+      }
+      await db.delete(accounts).where(eq(accounts.id, v.accountId));
+      await db
+        .update(accountDeletions)
+        .set({ erasedAt: v.at, undoTokenHash: null })
+        .where(eq(accountDeletions.id, v.deletionId));
     },
 
     /** Push devices go, the ingest tokens stop working (erasure deletes their rows). */
