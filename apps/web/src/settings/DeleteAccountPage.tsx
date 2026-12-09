@@ -114,8 +114,8 @@ export function DeleteAccountPage(): ReactElement {
       <SettingsSection title="Delete my account">
         {blocked ? (
           <p className="muted" role="alert">
-            You are a Gobbit platform admin, so your account can't be deleted here. Hand the role
-            over first.
+            You are a Gobbit platform admin, so your account can't be deleted here. The admin list
+            is set in the deployment config.
           </p>
         ) : (
           <>

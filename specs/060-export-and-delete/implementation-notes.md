@@ -56,3 +56,11 @@ Changed queries and types:
 ## E2E baseline (T056)
 
 Full local run on the branch: 259 passed, 8 failed (6.4 min). Every @smoke spec and the four 060 @full specs (export, account-undo, waiting-deck-admin, deck-handover) pass. The failing specs fail identically on a clean checkout of main at 5b10f2b (same specs, run alone): card-actions contrast (light and dark), composer keyboard chooser (D301), own-deck-note, profile "a seen avatar still renders from the offline cache", waitlist-admin (two invited-entry landings). They are pre-existing and not caused by 060; they need their own fix.
+
+## Eraser re-check (T072)
+
+- The eraser's under-lock re-check of a live owned deck (it starts waiting if the deck gained a member since the plan was made) is deliberate: it supports SC-007 and D571's rerun rule, though no task names it.
+
+## cancelInvites scope (T066)
+
+- `cancelInvites` still also cancels invites the closing person sent, not only those addressed to them (D573, FR-021). D531 (`inviterStillOwner`) already stops typed invites and invite links from a closed inviter, but a cancelled row stays cancelled on undo while D531 alone would let them work again, and the pending-membership and magic-link paths are not all covered by it. Kept as a deliberate deviation: a closed person's outstanding invites do not come back on undo; they send them again.

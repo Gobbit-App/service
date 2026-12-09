@@ -38,6 +38,7 @@ export function createAdminDecksService(deps: AdminDecksDeps) {
           requestId,
           deckId,
           userId,
+          actorId: actor.user.id,
         });
         return unprocessable(detail, type);
       };
@@ -73,6 +74,7 @@ export function createAdminDecksService(deps: AdminDecksDeps) {
         requestId,
         deckId,
         userId,
+        actorId: actor.user.id,
       });
       deps.purgeDeck(deckId);
       if (!done.heir) return;
@@ -103,6 +105,7 @@ export function createAdminDecksService(deps: AdminDecksDeps) {
             reason: 'not_waiting',
             requestId: actor.requestId ?? 'unknown',
             deckId,
+            actorId: actor.user.id,
           });
           throw unprocessable('The deck is not waiting for an owner', '/problems/not-waiting');
         }
@@ -115,6 +118,7 @@ export function createAdminDecksService(deps: AdminDecksDeps) {
         outcome: 'deleted',
         requestId: actor.requestId ?? 'unknown',
         deckId,
+        actorId: actor.user.id,
       });
     },
   };

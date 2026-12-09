@@ -129,7 +129,9 @@ describe('account reopen (060)', () => {
     const [tok] = await ctx.t.db.select().from(ingestTokens).where(eq(ingestTokens.userId, u.id));
     expect(tok.revokedAt).not.toBeNull();
     await capture.flush();
-    expectDecision(capture.lines, 'account.reopen', { outcome: 'reopened' });
+    expect(expectDecision(capture.lines, 'account.reopen', { outcome: 'reopened' })).toMatchObject({
+      deletionId: expect.any(String),
+    });
   });
 
   it('a handed-over deck stays with the heir and the person is its co-owner; a waiting deck waits with them as owner member', async () => {
@@ -285,5 +287,7 @@ describe('account reopen (060)', () => {
     const ip = nextIp();
     for (let i = 0; i < 3; i++) expect((await reopen('nope', ip)).status).toBe(410);
     expect((await reopen('nope', ip)).status).toBe(429);
+    await capture.flush();
+    expectDecision(capture.lines, 'account.reopen', { outcome: 'refused', reason: 'rate_limited' });
   });
 });

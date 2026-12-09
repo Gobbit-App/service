@@ -144,18 +144,34 @@ export function createAccountService(deps: AccountDeps) {
       requestId: string,
       userAgent: string | null,
     ): Promise<{ token: string }> {
-      await deps.rateLimits.enforce(rateKeys.reopenIp(ip), deps.reopenPerIpPerHour);
+      try {
+        await deps.rateLimits.enforce(rateKeys.reopenIp(ip), deps.reopenPerIpPerHour);
+      } catch (err) {
+        if (err instanceof HttpError && err.status === 429) {
+          decisions.record('account.reopen', {
+            outcome: 'refused',
+            reason: 'rate_limited',
+            requestId,
+          });
+        }
+        throw err;
+      }
       const out = await deps.transaction(async (t) => {
-        const userId = await t.deletions.claimUndo(hashToken(token), now());
-        if (!userId) return null;
-        return { userId, deckIds: await t.deletions.reopenUser(userId) };
+        const claim = await t.deletions.claimUndo(hashToken(token), now());
+        if (!claim) return null;
+        return { ...claim, deckIds: await t.deletions.reopenUser(claim.userId) };
       });
       if (!out) {
         decisions.record('account.reopen', { outcome: 'refused', reason: 'gone', requestId });
         throw gone('This account no longer exists', '/problems/account-gone');
       }
       out.deckIds.forEach((id) => deps.purgeDeck(id));
-      decisions.record('account.reopen', { outcome: 'reopened', userId: out.userId, requestId });
+      decisions.record('account.reopen', {
+        outcome: 'reopened',
+        userId: out.userId,
+        deletionId: out.deletionId,
+        requestId,
+      });
       return deps.openSession(out.userId, userAgent);
     },
 
@@ -368,7 +384,10 @@ export interface AccountEraseDeps {
 export function createAccountEraser(deps: AccountEraseDeps) {
   const { now } = deps;
   return {
-    async erase(deletionId: string, jobId: string): Promise<boolean> {
+    async erase(
+      deletionId: string,
+      jobId: string,
+    ): Promise<false | { decksRemoved: number; decksWaiting: number }> {
       const userId = await deps.deletions.claimErase(deletionId, now());
       if (!userId) return false;
       const subject = await deps.deletions.subject(userId);
@@ -421,7 +440,7 @@ export function createAccountEraser(deps: AccountEraseDeps) {
         }),
       );
       doomed.ids.forEach((id) => deps.purgeDeck?.(id));
-      return true;
+      return { decksRemoved: doomed.ids.length, decksWaiting: doomed.waiting.length };
     },
   };
 }

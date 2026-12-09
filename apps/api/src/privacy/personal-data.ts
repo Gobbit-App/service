@@ -7,7 +7,10 @@ export interface PersonalDataEntry {
 
 // One entry per table (D580); the unit test fails when a table is missing.
 export const personalData: Record<string, PersonalDataEntry> = {
-  users: { fate: ['export', 'erase'], why: 'the person' },
+  users: {
+    fate: ['export', 'erase', 'unlink'],
+    why: "the person; others' invited_by/registered_by set null",
+  },
   accounts: { fate: ['export', 'erase'], why: 'the person' },
   sessions: { fate: ['export', 'erase'], why: 'credential: described only, never the secret' },
   push_subscriptions: {
@@ -19,13 +22,16 @@ export const personalData: Record<string, PersonalDataEntry> = {
     fate: ['export', 'erase'],
     why: 'credential: described only, never the secret',
   },
-  memberships: { fate: ['export', 'erase'], why: 'their roles' },
+  memberships: {
+    fate: ['export', 'erase', 'unlink'],
+    why: "their roles; invited_by on others' rows set null",
+  },
   favorites: { fate: ['export', 'erase'], why: 'their choices' },
   event_mutes: { fate: ['export', 'erase'], why: 'their choices' },
   analytics_consent_events: { fate: ['export', 'erase'], why: 'consent history' },
   notification_deliveries: { fate: ['erase'], why: 'delivery bookkeeping, no content' },
   username_holds: {
-    fate: ['erase'],
+    fate: ['erase', 'unlink'],
     why: 'released_by becomes null; the hold must outlive the person',
   },
   items: {
@@ -45,8 +51,8 @@ export const personalData: Record<string, PersonalDataEntry> = {
   survey_responses: { fate: ['export', 'unlink'], why: 'results stay counted (056)' },
   profile_events: { fate: ['unlink'], why: 'field names only' },
   assets: {
-    fate: ['unlink'],
-    why: 'avatar and personal-deck images deleted; images in kept decks belong to the deck',
+    fate: ['erase', 'unlink'],
+    why: 'avatar and personal-deck images deleted; images in kept decks belong to the deck, uploader unlinked',
   },
   deck_invites: {
     fate: ['export', 'unlink'],
@@ -57,7 +63,10 @@ export const personalData: Record<string, PersonalDataEntry> = {
     why: 'not exported (the token is a credential); invites sent stay in deck history',
   },
   magic_links: { fate: ['erase'], why: 'address and IP, no FK; erased by address' },
-  waitlist_entries: { fate: ['erase'], why: 'address, no FK; erased by address' },
+  waitlist_entries: {
+    fate: ['erase', 'unlink'],
+    why: 'address erased by address; the user FKs (invited_by, registered_user) set null',
+  },
   waitlist_events: { fate: ['unlink'], why: 'entry_id only' },
   rate_limit_counters: {
     fate: ['erase'],
@@ -75,7 +84,7 @@ export const personalData: Record<string, PersonalDataEntry> = {
   item_categories: { fate: ['none'], why: 'deck content' },
   link_checks: { fate: ['none'], why: 'deck content state' },
   og_images: { fate: ['none'], why: 'derived from deck content' },
-  reminders: { fate: ['none'], why: 'side table of a card; deck content' },
+  reminders: { fate: ['unlink'], why: 'side table of a card; dismissed_by set null' },
   event_cards: { fate: ['none'], why: 'side table of a card; deck content' },
   event_notices: { fate: ['none'], why: 'side table of a card; deck content' },
   health: { fate: ['none'], why: 'no data' },

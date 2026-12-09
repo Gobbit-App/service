@@ -34,7 +34,10 @@ export function createAccountDeletionsRepo(db: DbExecutor) {
     },
 
     /** D575: the one atomic claim; erasure claims the same row with the opposite condition. */
-    async claimUndo(tokenHash: string, at: Date): Promise<string | null> {
+    async claimUndo(
+      tokenHash: string,
+      at: Date,
+    ): Promise<{ userId: string; deletionId: string } | null> {
       const [row] = await db
         .update(accountDeletions)
         .set({ undoneAt: at, undoTokenHash: null })
@@ -48,8 +51,8 @@ export function createAccountDeletionsRepo(db: DbExecutor) {
             gt(accountDeletions.eraseAfter, at),
           ),
         )
-        .returning({ userId: accountDeletions.userId });
-      return row?.userId ?? null;
+        .returning({ userId: accountDeletions.userId, id: accountDeletions.id });
+      return row?.userId ? { userId: row.userId, deletionId: row.id } : null;
     },
 
     /** Brings back the decks this close took offline (same `deleted_at`), then the user; returns the deck ids. */

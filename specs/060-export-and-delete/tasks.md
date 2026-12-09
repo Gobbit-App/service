@@ -399,7 +399,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 - [X] T060 [P] CLAUDE.md: one ground rule for account deletion: closing only through `account.service`, erasure through the daily job, a nullable deck owner means waiting, the personal-data registry
 - [X] T061 PLAN.md: link this spec under Phase 11.4, and tick the demo only once it has run on the deployed instance. In community-go-list.md, set E7b's state and add the progress log row
 - [X] T062 Run quickstart.md validation
-- [ ] T063 `/speckit-converge` until it reports Converged
+- [X] T063 `/speckit-converge` until it reports Converged
 
 ---
 
@@ -440,3 +440,19 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 - [P] tasks = different files, no dependencies
 - Log decisions the plan did not make, and deviations from it, in implementation-notes.md as you go
 - Commit after each task or logical group (conventional commits, e.g. `feat(api): …`)
+
+---
+
+## Phase 7: Convergence
+
+- [X] T064 In apps/api/src/services/admin-decks.service.ts, record who acted: add `actorId` to `admin.deck_delete` and `deck.owner_change` (the assignee stays as `userId`), extend the `DeckDecisions` types in decks.events.ts, and assert it in admin-decks.int.test.ts per Constitution VIII and the plan's Accountability table (partial)
+- [X] T065 In `account.service.reopen`, record `account.reopen · refused · rate_limited` when the per-IP limit answers 429 (add the reason to `AccountDecisions`) and update the 429 case in account-reopen.int.test.ts to assert it, per Constitution VIII and the plan's Undo row (partial)
+- [X] T066 Make `cancelInvites` in apps/api/src/repositories/account-deletions.repo.ts match D573 and FR-021: cancel only invites addressed to the closing person; verify with an int test that invites they sent already stop working through D531 (`inviterStillOwner`) and come back on undo. If D531 does not cover it, keep the extra behaviour and record it as a deviation in implementation-notes.md instead (contradicts, unrequested)
+- [X] T067 Add the foreign-key check D580 calls for to apps/api/test/personal-data.int.test.ts: for every FK to `users` or `accounts`, the registry fate must agree with the `ON DELETE` rule (cascade = erase, set null = unlink); fix the entries it flags, starting with `reminders` (`dismissed_by` sets null, filed `none`) and `assets` (images are erased as well as unlinked) per FR-014 and D580 (partial)
+- [X] T068 Add the missing fields to two decision events: `account.erase · erased` carries `decksRemoved` and `decksWaiting`, and `account.reopen · reopened` carries `deletionId`, per the plan's Accountability table; assert them in account-erasure.int.test.ts and account-reopen.int.test.ts (partial)
+- [X] T069 Add `conflict` to the problem list of `changeOwnerRoute` in apps/api/src/routes/decks.ts so the 409 `/problems/personal-deck` is in the OpenAPI document, then run `pnpm api:openapi` per contracts/api.md (contradicts)
+- [X] T070 Reword the platform-admin blocked message in apps/web/src/settings/DeleteAccountPage.tsx so it does not say "Hand the role over first" (no screen can do that): say the admin list is set in deployment config; update DeleteAccountPage.test.tsx per the spec's platform-admin edge case (contradicts)
+- [X] T071 Fix the comment on `deckOwnerEmail` in apps/api/src/mail/templates.ts, which says deletion reasons carry no `handedBy` while `close` passes the closing person's display name; make the comment match what the code does, and keep the code as it is (contradicts)
+- [X] T072 Record in specs/060-export-and-delete/implementation-notes.md that the eraser's under-lock re-check of a live owned deck (it starts waiting if it gained a member) is deliberate: it supports SC-007 and D571's rerun rule though no task names it (unrequested)
+- [ ] T073 [US2] [e2e:full] Extend e2e/tests/full/account-undo.spec.ts so the undo case also covers a solo deck taken offline at close coming back, per D583 (partial)
+- [ ] T074 Run `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit`, the integration files T064 to T068 touch, and `pnpm api:openapi` (no drift), then `/speckit-converge` again until it reports Converged

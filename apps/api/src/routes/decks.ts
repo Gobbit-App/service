@@ -159,7 +159,14 @@ export function registerDecksRoutes(app: OpenAPIHono<AppEnv>, services: Services
     },
     responses: {
       204: { description: 'Ownership handed to the member' },
-      ...problems('validation', 'unauthorized', 'forbidden', 'not-found', 'unprocessable'),
+      ...problems(
+        'validation',
+        'unauthorized',
+        'forbidden',
+        'not-found',
+        'conflict',
+        'unprocessable',
+      ),
     },
   });
 

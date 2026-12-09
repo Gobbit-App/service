@@ -118,6 +118,8 @@ describe('DeleteAccountPage (060)', () => {
   it('shows the blocked message to a platform admin and no delete button', async () => {
     await setup({ blocked: 'platform_admin' });
     await screen.findByText(/platform admin/);
+    expect(screen.getByText(/deployment config/)).toBeInTheDocument();
+    expect(screen.queryByText(/Hand the role/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete my account' })).not.toBeInTheDocument();
   });
 

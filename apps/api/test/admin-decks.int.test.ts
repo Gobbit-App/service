@@ -108,7 +108,10 @@ describe('admin waiting decks (060)', () => {
       const mail = ctx.mailer.sent.find((m) => m.to === reader.email)!;
       expect(mail.subject).toContain('הפכת לבעלים');
       await capture.flush();
-      expectDecision(capture.lines, 'deck.owner_change', { outcome: 'changed', reason: 'admin' });
+      expect(
+        expectDecision(capture.lines, 'deck.owner_change', { outcome: 'changed', reason: 'admin' })
+          .actorId,
+      ).toBe(admin.id);
     });
 
     it('answers 422 not_waiting for a deck with an owner', async () => {
@@ -120,10 +123,12 @@ describe('admin waiting decks (060)', () => {
       expect((await res.json()).type).toBe('/problems/not-waiting');
       expect((await ownerOf(deck)).ownerAccountId).toBe(ctx.world.owner.accountId);
       await capture.flush();
-      expectDecision(capture.lines, 'deck.owner_change', {
-        outcome: 'refused',
-        reason: 'not_waiting',
-      });
+      expect(
+        expectDecision(capture.lines, 'deck.owner_change', {
+          outcome: 'refused',
+          reason: 'not_waiting',
+        }).actorId,
+      ).toBe(admin.id);
     });
 
     it('answers 422 not_member for a stranger or a pending invitee, changing nothing', async () => {
@@ -141,10 +146,12 @@ describe('admin waiting decks (060)', () => {
         await q('SELECT 1 FROM deck_owner_changes WHERE deck_id = $1', [deck.id]),
       ).toHaveLength(0);
       await capture.flush();
-      expectDecision(capture.lines, 'deck.owner_change', {
-        outcome: 'refused',
-        reason: 'not_member',
-      });
+      expect(
+        expectDecision(capture.lines, 'deck.owner_change', {
+          outcome: 'refused',
+          reason: 'not_member',
+        }).actorId,
+      ).toBe(admin.id);
     });
 
     it('cannot assign the closed former owner', async () => {
@@ -176,7 +183,9 @@ describe('admin waiting decks (060)', () => {
       expect((await ownerOf(deck)).deletedAt).not.toBeNull();
       expect(store.prefixDeletes.some((p) => p.includes(deck.id))).toBe(true);
       await capture.flush();
-      expectDecision(capture.lines, 'admin.deck_delete', { outcome: 'deleted' });
+      expect(
+        expectDecision(capture.lines, 'admin.deck_delete', { outcome: 'deleted' }).actorId,
+      ).toBe(admin.id);
       const listed = (await (await call('GET', '/admin/decks/waiting')).json()).decks;
       expect(listed.some((d: { deckId: string }) => d.deckId === deck.id)).toBe(false);
     });
@@ -189,10 +198,12 @@ describe('admin waiting decks (060)', () => {
       expect((await ownerOf(deck)).deletedAt).toBeNull();
       expect(store.prefixDeletes).toHaveLength(0);
       await capture.flush();
-      expectDecision(capture.lines, 'admin.deck_delete', {
-        outcome: 'refused',
-        reason: 'not_waiting',
-      });
+      expect(
+        expectDecision(capture.lines, 'admin.deck_delete', {
+          outcome: 'refused',
+          reason: 'not_waiting',
+        }).actorId,
+      ).toBe(admin.id);
     });
 
     it('is refused for non-admins', async () => {

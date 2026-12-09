@@ -20,4 +20,25 @@ describe('personal data registry against the migrated database (FR-014)', () => 
     const extra = Object.keys(personalData).filter((n) => !tables.includes(n));
     expect(extra, `entries with no table: ${extra.join(', ')}`).toEqual([]);
   });
+
+  it('agrees with the ON DELETE rule of every foreign key to users or accounts', async () => {
+    const res = await ctx.t.db.execute(
+      sql`SELECT c.conrelid::regclass::text AS tbl, c.confdeltype AS rule
+          FROM pg_constraint c
+          WHERE c.contype = 'f' AND c.confrelid IN ('public.users'::regclass, 'public.accounts'::regclass)`,
+    );
+    const rows = (Array.isArray(res) ? res : (res as { rows: unknown[] }).rows) as {
+      tbl: string;
+      rule: string;
+    }[];
+    expect(rows.length).toBeGreaterThan(0);
+    const wrong = rows.flatMap(({ tbl, rule }) => {
+      const fate = personalData[tbl.replace(/^public\./, '').replace(/"/g, '')]?.fate ?? [];
+      const want = rule === 'c' ? 'erase' : rule === 'n' ? 'unlink' : null;
+      return want && fate.includes(want)
+        ? []
+        : [`${tbl} (ON DELETE ${rule}) needs ${want ?? 'a cascade or set null'}`];
+    });
+    expect(wrong, wrong.join('; ')).toEqual([]);
+  });
 });

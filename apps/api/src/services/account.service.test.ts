@@ -251,7 +251,7 @@ describe('account.service close', () => {
 describe('account.service reopen', () => {
   function reopenSetup(userId: string | null) {
     const deletions = {
-      claimUndo: vi.fn().mockResolvedValue(userId),
+      claimUndo: vi.fn().mockResolvedValue(userId && { userId, deletionId: 'del1' }),
       reopenUser: vi.fn().mockResolvedValue(['d1']),
     };
     const purgeDeck = vi.fn();
@@ -277,6 +277,7 @@ describe('account.service reopen', () => {
     expect(s.decisions.record).toHaveBeenCalledWith('account.reopen', {
       outcome: 'reopened',
       userId: 'u1',
+      deletionId: 'del1',
       requestId: 'r1',
     });
   });

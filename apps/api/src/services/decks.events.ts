@@ -30,9 +30,16 @@ export type DeckDecisions = {
     deckId: string;
     userId?: string;
     deletionId?: string;
+    actorId?: string;
     requestId?: string;
   };
-  'admin.deck_delete': { outcome: 'deleted' | 'refused'; reason?: 'not_waiting' };
+  'admin.deck_delete': {
+    outcome: 'deleted' | 'refused';
+    reason?: 'not_waiting';
+    deckId: string;
+    actorId: string;
+    requestId?: string;
+  };
   'deck.owner_waiting': {
     outcome: 'started' | 'still';
     deckId: string;

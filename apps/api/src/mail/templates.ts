@@ -78,7 +78,7 @@ export function inviteEmail(p: {
   };
 }
 
-/** 060: sent to the new owner after a hand-over; no handedBy for admin and deletion reasons. */
+/** 060: sent to the new owner after a hand-over; handedBy is the closing or handing-over person's display name; admin assignments pass none. */
 export function deckOwnerEmail(p: {
   link: string;
   deckName: string;

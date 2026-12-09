@@ -24,11 +24,14 @@ export type AccountDecisions = {
     reason?: string;
     deletionId: string;
     jobId?: string;
+    decksRemoved?: number;
+    decksWaiting?: number;
   };
   'account.reopen': {
     outcome: 'reopened' | 'refused';
-    reason?: 'gone';
+    reason?: 'gone' | 'rate_limited';
     userId?: string;
+    deletionId?: string;
     requestId: string;
   };
 };

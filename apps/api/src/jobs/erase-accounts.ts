@@ -11,7 +11,12 @@ const DAY_MS = 86_400_000;
  */
 export function createEraseAccounts(deps: {
   deletions: { listDue(at: Date): Promise<string[]> };
-  account: { erase(deletionId: string, jobId: string): Promise<boolean> };
+  account: {
+    erase(
+      deletionId: string,
+      jobId: string,
+    ): Promise<false | { decksRemoved: number; decksWaiting: number }>;
+  };
   decisions: DecisionLogger<AccountDecisions>;
   waiting: {
     decks: { listWaitingWithMembers(): Promise<{ deckId: string; waitingSince: Date }[]> };
@@ -26,9 +31,10 @@ export function createEraseAccounts(deps: {
     let failed = 0;
     for (const deletionId of await deletions.listDue(now())) {
       try {
-        if (await account.erase(deletionId, jobId)) {
+        const done = await account.erase(deletionId, jobId);
+        if (done) {
           erased += 1;
-          decisions.record('account.erase', { outcome: 'erased', deletionId, jobId });
+          decisions.record('account.erase', { outcome: 'erased', deletionId, jobId, ...done });
         }
       } catch (err) {
         failed += 1;

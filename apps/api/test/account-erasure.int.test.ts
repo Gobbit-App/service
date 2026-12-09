@@ -213,7 +213,10 @@ describe('account erasure (060)', () => {
       ctx.clock.advance(2 * 3_600_000);
       expect(await runJob()).toEqual({ erased: 1, failed: 0 });
       await capture.flush();
-      expectDecision(capture.lines, 'account.erase', { outcome: 'erased' });
+      expect(expectDecision(capture.lines, 'account.erase', { outcome: 'erased' })).toMatchObject({
+        decksRemoved: 3,
+        decksWaiting: 0,
+      });
 
       expect(await q('SELECT 1 FROM users WHERE id = $1', [person.id])).toEqual([]);
       expect(await q('SELECT 1 FROM accounts WHERE id = $1', [person.accountId])).toEqual([]);
