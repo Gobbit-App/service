@@ -101,7 +101,7 @@ export function createAccountExportRepo(db: DbExecutor) {
           name: decks.name,
           kind: decks.kind,
           role: memberships.role,
-          joinedAt: sql<Date>`${memberships.acceptedAt}`,
+          joinedAt: memberships.acceptedAt,
         })
         .from(memberships)
         .innerJoin(decks, eq(decks.id, memberships.deckId))
@@ -114,9 +114,10 @@ export function createAccountExportRepo(db: DbExecutor) {
             or(isNull(decks.ownerAccountId), ne(decks.ownerAccountId, accountId)),
           ),
         );
-      return [...owned.map((d) => ({ ...d, role: 'owner' as const })), ...shared].sort(
-        (a, b) => a.joinedAt.getTime() - b.joinedAt.getTime(),
-      );
+      return [
+        ...owned.map((d) => ({ ...d, role: 'owner' as const })),
+        ...shared.map((d) => ({ ...d, joinedAt: d.joinedAt! })),
+      ].sort((a, b) => a.joinedAt.getTime() - b.joinedAt.getTime());
     },
 
     /** Cards the person created that are live and visible to them, with their favorite flag. */

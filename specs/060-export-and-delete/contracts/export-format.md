@@ -15,7 +15,7 @@ The format is defined by `accountExportSchema` in `@gobbit/shared/account-export
     "location": "…" | null,
     "avatarUrl": "https://…" | null,
     "createdAt": "…",
-    "registeredVia": "waitlist_invite" | "deck_invite" | "link_invite" | "open_sign_in" | …,
+    "registeredVia": null | "waitlist_invite" | "deck_invite" | "link_invite" | "open_sign_in" | …,
     "settings": { "reminderEmails": true },
     "analyticsConsent": { "state": "allowed" | "declined" | null, "history": [{ "state": "…", "at": "…" }] }
   },

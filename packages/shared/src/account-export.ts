@@ -39,7 +39,7 @@ export const accountExportSchema = z.object({
     location: nullableString,
     avatarUrl: nullableString,
     createdAt: at,
-    registeredVia: z.string(),
+    registeredVia: z.string().nullable(),
     settings: z.object({ reminderEmails: z.boolean() }),
     analyticsConsent: z.object({
       state: z.enum(['allowed', 'declined']).nullable(),

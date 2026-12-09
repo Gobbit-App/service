@@ -1,16 +1,44 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
+import { useOnline } from '../api/offline';
 import { ingestTokensQuery } from '../api/ingest-tokens';
 import { isNetworkError } from '../api/network-state';
 import { configQuery, decksQuery, meQuery } from '../api/queries';
+import { Button } from '../ui/buttons/Button';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
 import { AppearanceSection } from './AppearanceSection';
+import { downloadExport, EXPORT_LABEL, exportErrorMessage } from './export';
 import { NotificationsSection } from './NotificationsSection';
 import { PrivacySection } from './PrivacySection';
 import { SendInSection } from './SendInSection';
 import { SettingsSection } from './SettingsSection';
 import { TokensSection } from './TokensSection';
+
+function DataSection(): ReactElement {
+  const online = useOnline();
+  const download = useMutation({ mutationFn: () => downloadExport() });
+  return (
+    <SettingsSection title="Your data">
+      <p className="settings-notice">Download everything you have in Gobbit as one file.</p>
+      <div className="settings-actions">
+        <Button
+          icon="file"
+          label={EXPORT_LABEL}
+          variant="ghost"
+          disabled={download.isPending}
+          disabledReason={online ? null : 'You’re offline'}
+          onClick={() => download.mutate()}
+        />
+      </div>
+      {download.isError && (
+        <p className="form-error" role="alert">
+          {exportErrorMessage(download.error)}
+        </p>
+      )}
+    </SettingsSection>
+  );
+}
 
 /**
  * D99/D104: what ingest tokens are for and how to use them, then the tokens themselves; platform
@@ -81,6 +109,7 @@ export function SettingsScreen(): ReactElement {
         configured={Boolean(config.data.analytics)}
         consent={me.data?.analyticsConsent}
       />
+      <DataSection />
     </>
   );
 }

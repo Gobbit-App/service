@@ -4660,7 +4660,10 @@
                           "type": "string"
                         },
                         "registeredVia": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "settings": {
                           "type": "object",

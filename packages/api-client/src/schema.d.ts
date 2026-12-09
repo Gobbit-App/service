@@ -1700,7 +1700,7 @@ export interface paths {
                                 location: string | null;
                                 avatarUrl: string | null;
                                 createdAt: string;
-                                registeredVia: string;
+                                registeredVia: string | null;
                                 settings: {
                                     reminderEmails: boolean;
                                 };

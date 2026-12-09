@@ -133,7 +133,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - `invitesSent` has no address;
   - `devices` lists descriptions only, and `googleSignIn` has no subject id;
   - proposals come with `status: "proposed"`.
-- [ ] T017 [US1] [int] apps/api/test/account-export.int.test.ts (SC-001, SC-002, FR-003–FR-004):
+- [X] T017 [US1] [int] apps/api/test/account-export.int.test.ts (SC-001, SC-002, FR-003–FR-004):
   - a fixture fills every FR-002 kind for person A, plus member B in a shared deck;
   - every kind is present; nothing of B (name, username, address) appears anywhere in the body;
   - left out: a card in a category A can no longer see, a soft-deleted card, an unrevealed reminder of someone else, an invite link A created, and every token value, hash and push key;
@@ -152,7 +152,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - Wire it in apps/api/src/services/index.ts.
 - [X] T021 [US1] Add apps/api/src/routes/me-export.ts (`GET /me/export`, signed in, 200 `accountExportSchema`, 429), register it, and run `pnpm api:openapi`
 - [X] T022 [P] [US1] Add apps/web/src/settings/export.ts: fetch `/me/export` through the api client and save the blob as `gobbit-export-YYYY-MM-DD.json`, following `downloadEventIcs` in apps/web/src/event-cards/add-to-calendar.ts. Add [unit] apps/web/src/settings/export.test.ts for the file name and the 429 message
-- [ ] T023 [US1] Add a "Your data" section to apps/web/src/settings/SettingsScreen.tsx, copying `PrivacySection` (`SettingsSection` + action row):
+- [X] T023 [US1] Add a "Your data" section to apps/web/src/settings/SettingsScreen.tsx, copying `PrivacySection` (`SettingsSection` + action row):
   - a "Download my data" button that shows "Try again later" on 429;
   - disabled offline (`useOnline` from apps/web/src/api/offline.ts);
   - [unit] test in apps/web/src/settings/SettingsScreen.test.tsx.
