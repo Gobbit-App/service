@@ -235,14 +235,14 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - after commit: the hand-over mails and `purgeDeck`, and record `account.delete · closed`;
   - record every refusal as `account.delete · refused` with its reason (`platform_admin`, `changed`, `not_acknowledged`, `co_owner_must_inherit`);
   - wire it in apps/api/src/services/index.ts.
-- [ ] T032 [US2] Add the "Your Gobbit account is closed" mail to apps/api/src/mail/templates.ts and copy.ts (English, deckless): deck counts, the erase date and the "Reopen my account" link `/account/reopen?t=…` (token in the query, never the path). Add copy and template tests
-- [ ] T033 [US2] Closed-address guards (D572):
+- [X] T032 [US2] Add the "Your Gobbit account is closed" mail to apps/api/src/mail/templates.ts and copy.ts (English, deckless): deck counts, the erase date and the "Reopen my account" link `/account/reopen?t=…` (token in the query, never the path). Add copy and template tests
+- [X] T033 [US2] Closed-address guards (D572):
   - `users.repo.findClosedByEmail`;
   - `users.service.register` refuses with `AccountClosed`;
   - `auth.service.requestMagicLink` and `waitlist.service.join` drop the request;
   - in each case the existing generic answer is kept, and the T025 events are recorded.
   - Map `AccountClosed` in the invite, link-invite, waitlist-invite and Google callbacks to their existing invalid-link answer (`reason=closed` for Google).
-- [ ] T034 [US2] Add apps/api/src/mail/closed-address-mailer.ts, `createClosedAddressMailer(mailer, deps)`:
+- [X] T034 [US2] Add apps/api/src/mail/closed-address-mailer.ts, `createClosedAddressMailer(mailer, deps)`:
   - drops a send to a closed address, unless the call passes `allowClosed: true`, recording `mail.send · dropped · account_closed` with `emailHash` and template;
   - wraps the mailer once in apps/api/src/services/index.ts and once in apps/api/src/worker.ts;
   - add `allowClosed` to the mailer's send options in apps/api/src/mail/mailer.ts;
@@ -260,7 +260,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - per IP limit `MAGIC_LINK_PER_IP_PER_HOUR` (reused);
   - record `account.reopen · reopened | refused`;
   - run `pnpm api:openapi`.
-- [ ] T037 [P] [US2] Add the registry apps/api/src/privacy/personal-data.ts (D580): one entry per table in the schema, with fate (`export`, `erase`, `unlink`, `none`) and reason, matching data-model § Personal data classification
+- [X] T037 [P] [US2] Add the registry apps/api/src/privacy/personal-data.ts (D580): one entry per table in the schema, with fate (`export`, `erase`, `unlink`, `none`) and reason, matching data-model § Personal data classification
 - [ ] T038 [US2] Erasure: `account.service.erase(deletionId, jobId)` and apps/api/src/jobs/erase-accounts.ts (D571):
   - claim due rows by setting `erasing_at`;
   - hard-delete only the decks soft-deleted at this close (`decks.deleted_at = users.deleted_at`) and the personal deck; never a deck handed over or waiting;

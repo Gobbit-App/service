@@ -1,7 +1,7 @@
 import { MEMBER_NAME } from '@gobbit/shared';
 import { ROLE_COPY } from '@gobbit/shared/authz';
 import { frameOf, type Language } from '@gobbit/shared/i18n';
-import { MAIL_COPY } from './copy';
+import { ACCOUNT_CLOSED_COPY, MAIL_COPY } from './copy';
 
 export interface RenderedMail {
   subject: string;
@@ -97,6 +97,29 @@ export function deckOwnerEmail(p: {
       `<p>${c.intro({ deck: strong(p.deckName) })}${by && ` ${escapeHtml(by)}`}</p>\n<p><a href="${escapeHtml(p.link)}">${c.openLink}</a></p>`,
       language,
     ),
+  };
+}
+
+/** 060: sent once when an account is closed; the token is in the query, never the path. */
+export function accountClosedEmail(p: {
+  link: string;
+  eraseDate: string;
+  handedOver: number;
+  waiting: number;
+  removed: number;
+}): RenderedMail {
+  const c = ACCOUNT_CLOSED_COPY;
+  const lines = [
+    c.personal,
+    ...(p.handedOver ? [c.handedOver(p.handedOver)] : []),
+    ...(p.waiting ? [c.waiting(p.waiting)] : []),
+    ...(p.removed ? [c.removed(p.removed)] : []),
+    c.erase(p.eraseDate),
+  ];
+  return {
+    subject: c.subject,
+    text: `${c.intro}\n\n${lines.join('\n')}\n\n${c.reopenLink}: ${p.link}`,
+    html: `<p>${escapeHtml(c.intro)}</p>\n<ul>${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>\n<p><a href="${escapeHtml(p.link)}">${c.reopenLink}</a></p>`,
   };
 }
 

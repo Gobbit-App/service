@@ -1,6 +1,8 @@
 import { type Db, type DbTx } from '@gobbit/db';
 import type { Env } from '../env';
 import type { Mailer } from '../mail/mailer';
+import { createClosedAddressMailer } from '../mail/closed-address-mailer';
+import { MAIL_DECISION_LEVELS, type MailDecisions } from '../mail/mail.events';
 import { createDecksRepo } from '../repositories/decks.repo';
 import { createCategoriesRepo } from '../repositories/categories.repo';
 import { createItemsRepo } from '../repositories/items.repo';
@@ -146,7 +148,7 @@ export function buildCallbackRepos(tx: DbTx, registration: RegistrationDeps): Ca
 export function buildServices({
   db,
   env,
-  mailer,
+  mailer: baseMailer,
   now = () => new Date(),
   share: shareWiring,
   search,
@@ -181,6 +183,15 @@ export function buildServices({
 
   // D239: keyed hashes for decision events (emailHash, ipHash).
   const logHash = createLogHash(env.LOG_HASH_KEY);
+  // outside the recording mailer, so a dropped send is never counted as sent
+  const mailer = createClosedAddressMailer(baseMailer, {
+    isClosed: async (email) => !!(await users.findClosedByEmail(email)),
+    logHash,
+    decisions: decisionLogger<MailDecisions>('mail', {
+      parent: logger,
+      levels: MAIL_DECISION_LEVELS,
+    }),
+  });
   // D222/D241: one registration policy for every users service (request and callback tx).
   const registration: RegistrationDeps = {
     mode: env.REGISTRATION_MODE,

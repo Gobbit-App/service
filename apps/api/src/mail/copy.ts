@@ -49,4 +49,22 @@ const HE: typeof EN = {
   },
 };
 
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+// Deckless, so English only (060).
+export const ACCOUNT_CLOSED_COPY = {
+  subject: 'Your Gobbit account is closed',
+  intro: 'Your Gobbit account was closed, and you were signed out everywhere.',
+  personal: 'Your personal deck and what only you could see are kept until the date below.',
+  handedOver: (n: number) =>
+    `${plural(n, 'deck was', 'decks were')} handed over to a new owner, and ${n === 1 ? 'stays' : 'stay'} with them.`,
+  waiting: (n: number) =>
+    `${plural(n, 'deck is', 'decks are')} waiting for a Gobbit admin to choose an owner.`,
+  removed: (n: number) =>
+    `${plural(n, 'deck was', 'decks were')} taken offline and will be deleted on the date below.`,
+  erase: (date: string) =>
+    `Everything that identifies you will be erased on ${date}. Until then you can undo this.`,
+  reopenLink: 'Reopen my account',
+};
+
 export const MAIL_COPY: Record<Language, typeof EN> = { en: EN, he: HE };

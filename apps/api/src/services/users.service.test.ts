@@ -9,6 +9,7 @@ import {
   createUsersService,
   displayNameFromEmail,
   normalizeEmail,
+  AccountClosed,
   RegistrationClosed,
 } from './users.service';
 
@@ -55,6 +56,7 @@ describe('createUsersService', () => {
   beforeEach(() => {
     repo = {
       findByEmail: vi.fn(),
+      findClosedByEmail: vi.fn().mockResolvedValue(null),
       createWithAccount: vi.fn(),
       lockAddress: vi.fn().mockResolvedValue(undefined),
       transaction: vi.fn((fn: (t: unknown) => unknown) => fn(tx)),
@@ -247,6 +249,23 @@ describe('createUsersService', () => {
       const line = expectDecision(capture.lines, 'users.register', { outcome: 'created' });
       expect(line).toMatchObject({ userId: 'u1', via: reason, emailHash: expect.any(String) });
       expect(line.actorId).toBe(actorId);
+    });
+
+    it('refuses a closed address with AccountClosed and records it (D572)', async () => {
+      repo.findByEmail.mockResolvedValue(null);
+      repo.findClosedByEmail.mockResolvedValue({ id: 'u9' });
+
+      await expect(service.register('jane@example.com', 'deck_invite', ctx)).rejects.toBeInstanceOf(
+        AccountClosed,
+      );
+      expect(repo.createWithAccount).not.toHaveBeenCalled();
+      await capture.flush();
+      const line = expectDecision(capture.lines, 'users.register', {
+        outcome: 'refused',
+        reason: 'account_closed',
+      });
+      expect(line.emailHash).toEqual(expect.any(String));
+      expect(JSON.stringify(line)).not.toContain('jane@example.com');
     });
 
     it('refuses open_sign_in in waitlist mode without creating', async () => {

@@ -1,0 +1,82 @@
+export type Fate = 'export' | 'erase' | 'unlink' | 'none';
+
+export interface PersonalDataEntry {
+  fate: Fate[];
+  why: string;
+}
+
+// One entry per table (D580); the unit test fails when a table is missing.
+export const personalData: Record<string, PersonalDataEntry> = {
+  users: { fate: ['export', 'erase'], why: 'the person' },
+  accounts: { fate: ['export', 'erase'], why: 'the person' },
+  sessions: { fate: ['export', 'erase'], why: 'credential: described only, never the secret' },
+  push_subscriptions: {
+    fate: ['export', 'erase'],
+    why: 'credential: described only, never the secret',
+  },
+  ingest_tokens: { fate: ['export', 'erase'], why: 'credential: described only, never the secret' },
+  google_identities: {
+    fate: ['export', 'erase'],
+    why: 'credential: described only, never the secret',
+  },
+  memberships: { fate: ['export', 'erase'], why: 'their roles' },
+  favorites: { fate: ['export', 'erase'], why: 'their choices' },
+  event_mutes: { fate: ['export', 'erase'], why: 'their choices' },
+  analytics_consent_events: { fate: ['export', 'erase'], why: 'consent history' },
+  notification_deliveries: { fate: ['erase'], why: 'delivery bookkeeping, no content' },
+  username_holds: {
+    fate: ['erase'],
+    why: 'released_by becomes null; the hold must outlive the person',
+  },
+  items: {
+    fate: ['export', 'unlink'],
+    why: "created_by unlinked; the deck's content stays (FR-009), proposals are deleted",
+  },
+  item_events: {
+    fate: ['unlink'],
+    why: "actor_user_id unlinked; the deck's history, field names only",
+  },
+  ingest_jobs: {
+    fate: ['export', 'unlink'],
+    why: 'review history; raw and normalized nulled at erasure, a share can hold the sender address',
+  },
+  search_queries: { fate: ['export', 'unlink'], why: 'the search log stays for ranking review' },
+  llm_calls: { fate: ['unlink'], why: 'spend accounting' },
+  survey_responses: { fate: ['export', 'unlink'], why: 'results stay counted (056)' },
+  profile_events: { fate: ['unlink'], why: 'field names only' },
+  assets: {
+    fate: ['unlink'],
+    why: 'avatar and personal-deck images deleted; images in kept decks belong to the deck',
+  },
+  deck_invites: {
+    fate: ['export', 'unlink'],
+    why: 'invites sent stay in deck history; rows with the address deleted',
+  },
+  deck_invite_links: {
+    fate: ['unlink'],
+    why: 'not exported (the token is a credential); invites sent stay in deck history',
+  },
+  magic_links: { fate: ['erase'], why: 'address and IP, no FK; erased by address' },
+  waitlist_entries: { fate: ['erase'], why: 'address, no FK; erased by address' },
+  waitlist_events: { fate: ['unlink'], why: 'entry_id only' },
+  rate_limit_counters: {
+    fate: ['erase'],
+    why: 'keys with the user id erased; others expire and old windows are pruned',
+  },
+  account_deletions: { fate: ['unlink'], why: 'the audit record; ids only' },
+  deck_owner_changes: { fate: ['unlink'], why: 'the audit record; ids only' },
+  mail_sends: { fate: ['none'], why: 'no recipient, hash, subject or user id' },
+  google_sign_ins: { fate: ['none'], why: 'single-use short-lived state; no user reference' },
+  decks: {
+    fate: ['none'],
+    why: 'deck content; personal deck and decks closed with the account are deleted by erasure',
+  },
+  categories: { fate: ['none'], why: 'deck content' },
+  item_categories: { fate: ['none'], why: 'deck content' },
+  link_checks: { fate: ['none'], why: 'deck content state' },
+  og_images: { fate: ['none'], why: 'derived from deck content' },
+  reminders: { fate: ['none'], why: 'side table of a card; deck content' },
+  event_cards: { fate: ['none'], why: 'side table of a card; deck content' },
+  event_notices: { fate: ['none'], why: 'side table of a card; deck content' },
+  health: { fate: ['none'], why: 'no data' },
+};

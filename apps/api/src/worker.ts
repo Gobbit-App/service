@@ -32,6 +32,9 @@ import { scheduleLinkCheckSweep } from './jobs/link-check-sweep';
 import { scheduleReminderSweep } from './jobs/reminder-sweep';
 import { buildNotifyService } from './push/push-wiring';
 import { createMailer } from './mail/create-mailer';
+import { createClosedAddressMailer } from './mail/closed-address-mailer';
+import { MAIL_DECISION_LEVELS, type MailDecisions } from './mail/mail.events';
+import { createLogHash } from './lib/log-hash';
 import { createLinkChecksRepo } from './repositories/link-checks.repo';
 import { createLinkChecksService, createLinkProbe } from './services/link-checks.service';
 import { createAssetUploader } from './services/media-upload-from-url';
@@ -131,7 +134,16 @@ async function main() {
   // D295: reminders past their deadline notify the people who may dismiss them (email, push).
   await scheduleReminderSweep(
     boss,
-    buildNotifyService({ db, env, mailer: createMailer(env, db), logger: log }),
+    buildNotifyService({
+      db,
+      env,
+      mailer: createClosedAddressMailer(createMailer(env, db), {
+        isClosed: async (email) => !!(await createUsersRepo(db).findClosedByEmail(email)),
+        logHash: createLogHash(env.LOG_HASH_KEY),
+        decisions: decisionLogger<MailDecisions>('mail', { levels: MAIL_DECISION_LEVELS }),
+      }),
+      logger: log,
+    }),
   );
 
   // D132: cards deleted more than ITEM_UNDELETE_DAYS ago are purged weekly
