@@ -252,7 +252,7 @@ Rules:
   - Dec 6: the app side of metrics is built as [`059-app-metrics`](specs/059-app-metrics/spec.md) (K1): `api` and `worker` each serve Prometheus metrics on an internal port (`METRICS_PORT`), every decision event is also a counter, and an hourly `usage-poll` fills limit gauges for mail, Cloudinary, OpenRouter and model spend. The scraper and alerts are K2 and K3.
 - [ ] **7. Accountability retrofit** — code that predates constitution VIII emits decision events (ADR-060): rate-limit refusals (`rate_limit_counters`, `anon-rate-limiter`), magic-link request and callback outcomes, CSRF rejections, ingest outcomes, link-preview and link-check fallbacks, public-deck 404s. Demo: one `jq` query over a day's logs counts every refusal by `event` and `reason`. New code complies from Phase 9 on.
 - [ ] **3. Abuse controls** — a 200-request-per-minute burst against the public page from one IP gets 429s without affecting a signed-in user.
-- [ ] **4. Privacy basics (GDPR)** — export a test user, delete it, confirm the cards remain with author "deleted user" and sign-in no longer works. Spec: [`specs/060-export-and-delete`](specs/060-export-and-delete/spec.md).
+- [ ] **4. Privacy basics (GDPR)** — export a test user, delete it, confirm the cards remain with author "deleted user" and sign-in no longer works. Spec: [`specs/060-export-and-delete`](specs/060-export-and-delete/spec.md); design: [`docs/design/privacy.md`](docs/design/privacy.md).
 - [ ] **5. Secrets and supply chain** — CI fails on a deliberately introduced vulnerable dependency version.
 - [ ] **6. Migration escape hatch** — the app runs on a scratch cloud VM from last night's backup with the same domain pointed at it.
 
