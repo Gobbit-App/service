@@ -292,13 +292,13 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - "Reopen my account" posts `/auth/reopen` with `t`; 204 lands in the app signed in; 410 says the account no longer exists;
   - [unit] apps/web/src/account/ReopenScreen.test.tsx.
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `JoinScreen`.
-- [ ] T041 [US2] [e2e:smoke] e2e/tests/smoke/account-delete.spec.ts, the one journey:
+- [X] T041 [US2] [e2e:smoke] e2e/tests/smoke/account-delete.spec.ts, the one journey:
   - B owns a shared deck where A is a member, and A writes a card in it (A owns no shared deck, so the delete screen has no deck rows);
   - A downloads the export, then deletes the account through the sheet;
   - B sees A's card with "Member" as creator;
   - A's old page shows the signed-out screen;
   - a sign-in link request for A's address answers as usual and the mailbox gets no new sign-in mail.
-- [ ] T042 [US2] [e2e:full] e2e/tests/full/account-undo.spec.ts:
+- [X] T042 [US2] [e2e:full] e2e/tests/full/account-undo.spec.ts:
   - A owns a deck with co-owner B; delete, open the reopen link from the mailbox, press "Reopen my account": A is signed in with profile and personal deck back, and is a co-owner of that deck again (still owned by B);
   - opening the link again says the account no longer exists;
   - a platform admin sees the blocked message;

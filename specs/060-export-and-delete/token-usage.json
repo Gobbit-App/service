@@ -105,35 +105,35 @@
       },
       "models": {
         "claude-sonnet-5-5": {
-          "input": 1102,
-          "output": 316575,
-          "cacheWrite5m": 1736062,
-          "cacheWrite1h": 122562,
-          "cacheRead": 31332970,
-          "costUSD": 11.1317
+          "input": 1141,
+          "output": 324284,
+          "cacheWrite5m": 1789593,
+          "cacheWrite1h": 126880,
+          "cacheRead": 32739778,
+          "costUSD": 11.5006
         }
       },
       "tokens": {
-        "input": 1102,
-        "output": 316575,
-        "cacheWrite": 1858624,
-        "cacheRead": 31332970,
-        "total": 33509271
+        "input": 1141,
+        "output": 324284,
+        "cacheWrite": 1916473,
+        "cacheRead": 32739778,
+        "total": 34981676
       },
-      "costUSD": 11.1317
+      "costUSD": 11.5006
     }
   ],
   "totals": {
     "entries": 4,
     "sessions": 2,
     "tokens": {
-      "input": 1581,
-      "output": 519548,
-      "cacheWrite": 3102372,
-      "cacheRead": 54228827,
-      "total": 57852328
+      "input": 1620,
+      "output": 527257,
+      "cacheWrite": 3160221,
+      "cacheRead": 55635635,
+      "total": 59324733
     },
-    "costUSD": 29.2672,
+    "costUSD": 29.6361,
     "byStep": {
       "plan": {
         "tokens": 10087417,
@@ -148,8 +148,8 @@
         "costUSD": 5.9701
       },
       "implement": {
-        "tokens": 33509271,
-        "costUSD": 11.1317
+        "tokens": 34981676,
+        "costUSD": 11.5006
       }
     },
     "byModel": {
@@ -162,12 +162,12 @@
         "costUSD": 18.1355
       },
       "claude-sonnet-5-5": {
-        "input": 1102,
-        "output": 316575,
-        "cacheWrite5m": 1736062,
-        "cacheWrite1h": 122562,
-        "cacheRead": 31332970,
-        "costUSD": 11.1317
+        "input": 1141,
+        "output": 324284,
+        "cacheWrite5m": 1789593,
+        "cacheWrite1h": 126880,
+        "cacheRead": 32739778,
+        "costUSD": 11.5006
       }
     },
     "byMachine": {
@@ -176,8 +176,8 @@
         "costUSD": 18.1355
       },
       "yoav-mini": {
-        "tokens": 33509271,
-        "costUSD": 11.1317
+        "tokens": 34981676,
+        "costUSD": 11.5006
       }
     }
   }
