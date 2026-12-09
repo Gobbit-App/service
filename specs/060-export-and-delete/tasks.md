@@ -388,7 +388,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 **Purpose**: Keep the repository's docs and gates true
 
 - [X] T055 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int && pnpm budget`
-- [ ] T056 e2e at the plan's tier: `@smoke` (`account-delete`) passes in CI's `e2e` job; the four `@full` specs pass with `pnpm test:e2e --grep @full`
+- [X] T056 e2e at the plan's tier: `@smoke` (`account-delete`) passes in CI's `e2e` job; the four `@full` specs pass with `pnpm test:e2e --grep @full`
 - [X] T057 [P] Add docs/design/privacy.md:
   - the export, close, undo, erasure, waiting decks and the registry;
   - the runbook: waiting decks, overdue erasures, `pnpm job:run erase-accounts`;
@@ -398,7 +398,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 - [X] T059 [P] README.md: Settings → Your data, and `pnpm job:run erase-accounts`. No env var changes, so no `CHANGELOG.md` entry
 - [X] T060 [P] CLAUDE.md: one ground rule for account deletion: closing only through `account.service`, erasure through the daily job, a nullable deck owner means waiting, the personal-data registry
 - [X] T061 PLAN.md: link this spec under Phase 11.4, and tick the demo only once it has run on the deployed instance. In community-go-list.md, set E7b's state and add the progress log row
-- [ ] T062 Run quickstart.md validation
+- [X] T062 Run quickstart.md validation
 - [ ] T063 `/speckit-converge` until it reports Converged
 
 ---

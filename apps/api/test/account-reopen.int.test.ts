@@ -29,7 +29,11 @@ const nextIp = () => `10.8.0.${++seq}`;
 describe('account reopen (060)', () => {
   const capture = captureLogger();
   const ctx = setupApiTest({
-    env: { CLIENT_IP_HEADER: 'x-test-ip', MAGIC_LINK_PER_IP_PER_HOUR: '3' },
+    env: {
+      CLIENT_IP_HEADER: 'x-test-ip',
+      MAGIC_LINK_PER_IP_PER_HOUR: '3',
+      PLATFORM_ADMINS: 'reopen-admin@example.test',
+    },
     logger: capture.logger,
   });
   beforeEach(() => {
@@ -158,6 +162,33 @@ describe('account reopen (060)', () => {
       [waiting.id, u.id],
     );
     expect(wm).toMatchObject({ role: 'owner', deleted_at: null });
+  });
+
+  it('a waiting deck an admin assigned stays with the assigned member; the person is back as co-owner only', async () => {
+    const u = await person();
+    const mate = await person();
+    const deck = await createDeck(ctx.t.db, u);
+    await addMember(ctx.t.db, deck, mate, 'editor', { invitedBy: u.id });
+    const admin = await createAccountUser(ctx.t.db, { email: 'reopen-admin@example.test' });
+    await ctx.sessionFor(admin);
+
+    const token = await close(u, [{ deckId: deck.id, outcome: 'waiting' }]);
+    const assign = await ctx.app.request(`/admin/decks/${deck.id}/owner`, {
+      method: 'PUT',
+      headers: ctx.as(admin.email),
+      body: JSON.stringify({ userId: mate.id }),
+    });
+    expect(assign.status).toBe(204);
+    expect((await reopen(token)).status).toBe(204);
+
+    const after = await deckRow(deck.id);
+    expect(after.ownerAccountId).toBe(mate.accountId);
+    expect(after.ownerAccountId).not.toBe(u.accountId);
+    const [m] = await q(
+      'SELECT role, deleted_at FROM memberships WHERE deck_id = $1 AND user_id = $2',
+      [deck.id, u.id],
+    );
+    expect(m).toMatchObject({ role: 'owner', deleted_at: null }); // co-owner, FR-021
   });
 
   it('a solo deck taken offline at close is live again, public again; one deleted before stays deleted', async () => {

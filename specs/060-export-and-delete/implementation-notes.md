@@ -52,3 +52,7 @@ Changed queries and types:
 
 - The web app has no delete-deck control (the only delete UI is the account delete page), so `deck-handover.spec.ts` checks the delete action through the API: 403 for the former owner, 204 for the new owner.
 - A personal deck answers `PUT /decks/{id}/owner` with 409 `/problems/personal-deck` (contracts/api.md aligned to the service).
+
+## E2E baseline (T056)
+
+Full local run on the branch: 259 passed, 8 failed (6.4 min). Every @smoke spec and the four 060 @full specs (export, account-undo, waiting-deck-admin, deck-handover) pass. The failing specs fail identically on a clean checkout of main at 5b10f2b (same specs, run alone): card-actions contrast (light and dark), composer keyboard chooser (D301), own-deck-note, profile "a seen avatar still renders from the offline cache", waitlist-admin (two invited-entry landings). They are pre-existing and not caused by 060; they need their own fix.
