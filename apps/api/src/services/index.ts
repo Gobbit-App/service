@@ -52,6 +52,7 @@ import { createAnalyticsConsentService } from './analytics-consent.service';
 import { createPageCache } from '../public/page-cache';
 import { extractPage } from '../fetch/extract-page';
 import { createDecksService } from './decks.service';
+import { createAdminDecksService } from './admin-decks.service';
 import { DECK_DECISION_LEVELS, type DeckDecisions } from './decks.events';
 import { createCategoriesService } from './categories.service';
 import type { CategoryDecisions } from './categories.events';
@@ -384,6 +385,9 @@ export function buildServices({
     }),
     deleteMedia: mediaServices.media.deleteForDeck,
     purgeDeck,
+    transaction: (fn) => db.transaction(fn),
+    mailer,
+    origin: env.APP_URL ?? env.API_URL,
   });
 
   const authService = createAuthService({
@@ -474,6 +478,19 @@ export function buildServices({
       }),
     }),
     ...adminServices,
+    adminDecks: createAdminDecksService({
+      decks,
+      transaction: (fn) => db.transaction(fn),
+      deckService: decksService,
+      mailer,
+      origin: env.APP_URL ?? env.API_URL,
+      purgeDeck,
+      deleteMedia: mediaServices.media.deleteForDeck,
+      decisions: decisionLogger<DeckDecisions>('deck', {
+        parent: logger,
+        levels: DECK_DECISION_LEVELS,
+      }),
+    }),
     auth: authService,
     members: createMembershipsService({
       env,
@@ -542,6 +559,7 @@ export function buildServices({
       memberships,
       deckService: decksService,
       platformAdmins: adminServices.platformAdmins,
+      adminEmails: env.PLATFORM_ADMINS,
       transaction: (fn) =>
         db.transaction((tx) =>
           fn({

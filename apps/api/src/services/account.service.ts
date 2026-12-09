@@ -12,7 +12,7 @@ import {
   serviceUnavailable,
   unprocessableField,
 } from '../errors/http-errors';
-import { accountClosedEmail, deckOwnerEmail } from '../mail/templates';
+import { accountClosedEmail, deckOwnerEmail, deckWaitingEmail } from '../mail/templates';
 import type { Mailer } from '../mail/mailer';
 import type { PlatformAdmins } from '../access/platform-admin';
 import type { DecksRepo } from '../repositories/decks.repo';
@@ -39,6 +39,7 @@ export interface AccountDeps {
   memberships: Pick<MembershipsRepo, 'listByDeck'>;
   deckService: Pick<DecksService, 'handOver' | 'startWaiting'>;
   platformAdmins: Pick<PlatformAdmins, 'is'>;
+  adminEmails: readonly string[];
   transaction<T>(fn: (t: CloseTx) => Promise<T>): Promise<T>;
   mailer: Pick<Mailer, 'send'>;
   origin: string;
@@ -53,6 +54,42 @@ export interface AccountDeps {
 
 type Refusal = (typeof ACCOUNT_DELETE_REFUSALS)[number];
 type PlanDeck = DeletionPreview['decks'][number] & { row: DeckRow; rows: MembershipWithUser[] };
+
+/** D577: records `started` and mails every platform admin (best effort; no admins, no mail). */
+async function announceWaiting(
+  deps: {
+    deckDecisions: DecisionLogger<DeckDecisions>;
+    mailer: Pick<Mailer, 'send'>;
+    adminEmails: readonly string[];
+    origin: string;
+  },
+  corr: { requestId: string } | { jobId: string },
+  decks: { deckId: string; name: string; members: number }[],
+): Promise<void> {
+  for (const d of decks) {
+    deps.deckDecisions.record('deck.owner_waiting', {
+      outcome: 'started',
+      deckId: d.deckId,
+      ...corr,
+    });
+    for (const to of deps.adminEmails) {
+      try {
+        await deps.mailer.send({
+          to,
+          ...deckWaitingEmail({
+            link: `${deps.origin}/admin/decks`,
+            deckName: d.name,
+            members: d.members,
+          }),
+          kind: 'other',
+          ...corr,
+        });
+      } catch {
+        // the deck still waits; the daily `still` event keeps it visible
+      }
+    }
+  }
+}
 
 export function createAccountService(deps: AccountDeps) {
   const { platformAdmins, decisions, now } = deps;
@@ -257,7 +294,10 @@ export function createAccountService(deps: AccountDeps) {
         } catch {
           throw serviceUnavailable('We could not send the confirmation email, try again');
         }
-        return { deletionId, counts, handovers, touched: decks.map((d) => d.row.id) };
+        const waiting = choices
+          .filter((c) => c.outcome === 'waiting')
+          .map((c) => ({ deckId: c.deckId, name: c.deck.name, members: c.deck.members.length }));
+        return { deletionId, counts, handovers, waiting, touched: decks.map((d) => d.row.id) };
       });
 
       for (const { deck, heirId, reason } of done.handovers) {
@@ -285,6 +325,7 @@ export function createAccountService(deps: AccountDeps) {
           // the hand-over stands; the heir sees the deck in the app
         }
       }
+      await announceWaiting(deps, { requestId }, done.waiting);
       done.touched.forEach((id) => deps.purgeDeck(id));
       decisions.record('account.delete', {
         outcome: 'closed',
@@ -308,6 +349,10 @@ export interface AccountEraseDeps {
   deletions: Pick<AccountDeletionsRepo, 'claimErase' | 'subject' | 'ownedDecks'>;
   transaction<T>(fn: (t: EraseTx) => Promise<T>): Promise<T>;
   deckService: Pick<DecksService, 'startWaiting'>;
+  deckDecisions: DecisionLogger<DeckDecisions>;
+  mailer: Pick<Mailer, 'send'>;
+  adminEmails: readonly string[];
+  origin: string;
   deleteDeckMedia(deckId: string): Promise<void>;
   deleteAvatar(userId: string): Promise<void>;
   usernameHoldDays: number;
@@ -332,16 +377,18 @@ export function createAccountEraser(deps: AccountEraseDeps) {
       // Under lock: a live shared deck that gained another accepted member since close waits instead.
       const doomed = await deps.transaction(async (t) => {
         const ids: string[] = [];
+        const waiting: { deckId: string; name: string; members: number }[] = [];
         for (const d of await t.deletions.ownedDecks(subject.accountId)) {
           if (d.kind === 'personal' || d.deletedAt) {
             ids.push(d.id);
             continue;
           }
-          if (!(await t.decks.lockLive(d.id))) continue;
-          const others = (await t.memberships.listByDeck(d.id)).some(
+          const live = await t.decks.lockLive(d.id);
+          if (!live) continue;
+          const others = (await t.memberships.listByDeck(d.id)).filter(
             (m) => m.membership.acceptedAt && m.user.id !== subject.id,
           );
-          if (!others) {
+          if (!others.length) {
             ids.push(d.id);
             continue;
           }
@@ -351,12 +398,14 @@ export function createAccountEraser(deps: AccountEraseDeps) {
             deletionId,
             requestId: jobId,
           });
+          waiting.push({ deckId: d.id, name: live.name, members: others.length });
         }
-        return ids;
+        return { ids, waiting };
       });
+      await announceWaiting(deps, { jobId }, doomed.waiting);
 
       // media first: each step is idempotent, so a crash retries cleanly
-      for (const id of doomed) await deps.deleteDeckMedia(id);
+      for (const id of doomed.ids) await deps.deleteDeckMedia(id);
       await deps.deleteAvatar(subject.id);
 
       const at = now();
@@ -371,7 +420,7 @@ export function createAccountEraser(deps: AccountEraseDeps) {
           at,
         }),
       );
-      doomed.forEach((id) => deps.purgeDeck?.(id));
+      doomed.ids.forEach((id) => deps.purgeDeck?.(id));
       return true;
     },
   };

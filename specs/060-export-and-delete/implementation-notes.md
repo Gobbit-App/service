@@ -36,3 +36,10 @@ Changed queries and types:
 
 - Slug collision (decided in T028): a solo deck soft-deleted at close can find its slug taken by a live deck when the undo runs. `reopenUser` restores it under the first free `<slug>-2`, `-3`, ... instead of failing the undo (a 500 would lose the person's whole account over a URL); the deck keeps everything else. Public links to the old slug are not kept. Two undos racing for the same slug are not guarded (the unique index would fail one with a 500); that needs two different people to act within the same moment.
 - Undo uses its own rate key `rateKeys.reopenIp` with the `MAGIC_LINK_PER_IP_PER_HOUR` value, so retries do not use up sign-in quota.
+
+## Hand-over and admin routes (T047, T052)
+
+- `PUT /decks/{id}/owner` answers a co-owner with `accountOwnerRequired('deck.delete')`: `deck.handover` is not a `Permission` value and D576 keeps it out of the `can()` matrix, so the 403 names the account-owner right it shares with delete.
+- `decks.repo.listWaitingWithMembers()` serves both the admin list and the daily `deck.owner_waiting · still` run (task text called it `listWaiting`).
+- The admin-decks service did not exist (only a repo); `createAdminDecksService` was added and wired as `adminDecks`.
+- The "A deck needs an owner" mail and `deck.owner_waiting · started` are sent from `account.service` after commit at close and at erasure, via `announceWaiting`.

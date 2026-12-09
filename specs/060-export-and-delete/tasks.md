@@ -330,9 +330,9 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 
 ### Implementation for User Story 3
 
-- [ ] T045 [US3] Add the "A deck needs an owner" mail (English: deck name, member count, link to `/admin/decks`) to apps/api/src/mail/templates.ts and copy.ts with tests. Send it to every `PLATFORM_ADMINS` address after the commit that starts a deck waiting (at close), and record `deck.owner_waiting · started` in decks.events.ts
-- [ ] T046 [US3] In the `erase-accounts` run (apps/api/src/jobs/erase-accounts.ts), record `deck.owner_waiting · still` with `deckId` and `waitingDays` for every waiting deck (D577)
-- [ ] T047 [US3] Admin routes in apps/api/src/routes/admin-decks.ts, behind the existing `/admin/*` guard, with the service in the existing admin-decks service and `decks.repo.listWaiting`:
+- [X] T045 [US3] Add the "A deck needs an owner" mail (English: deck name, member count, link to `/admin/decks`) to apps/api/src/mail/templates.ts and copy.ts with tests. Send it to every `PLATFORM_ADMINS` address after the commit that starts a deck waiting (at close), and record `deck.owner_waiting · started` in decks.events.ts
+- [X] T046 [US3] In the `erase-accounts` run (apps/api/src/jobs/erase-accounts.ts), record `deck.owner_waiting · still` with `deckId` and `waitingDays` for every waiting deck (D577)
+- [X] T047 [US3] Admin routes in apps/api/src/routes/admin-decks.ts, behind the existing `/admin/*` guard, with the service in the existing admin-decks service and `decks.repo.listWaiting`:
   - `GET /admin/decks/waiting`;
   - `PUT /admin/decks/{id}/owner`, calling `handOver` with reason `admin`, `keepFormerOwner: false`; only a live accepted member of a live account can be assigned, and a refusal records `deck.owner_change · refused · not_waiting | not_member`;
   - `DELETE /admin/decks/{id}`, waiting decks only, recording `admin.deck_delete`;
@@ -370,7 +370,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 
 ### Implementation for User Story 4
 
-- [ ] T052 [US4] Add `PUT /decks/{id}/owner` to apps/api/src/routes/decks.ts with a service method that checks `deck.ownerAccountId === user.accountId` (else `accountOwnerRequired('deck.handover')`), then calls `handOver` with reason `owner` and `keepFormerOwner: true`. Run `pnpm api:openapi`
+- [X] T052 [US4] Add `PUT /decks/{id}/owner` to apps/api/src/routes/decks.ts with a service method that checks `deck.ownerAccountId === user.accountId` (else `accountOwnerRequired('deck.handover')`), then calls `handOver` with reason `owner` and `keepFormerOwner: true`. Run `pnpm api:openapi`
 - [ ] T053 [US4] Add apps/web/src/deck-admin/OwnershipSection.tsx in `DeckAdminScreen`, copying `MembersSection` plus a `Sheet`:
   - shown only to the account owner of a shared or communal deck;
   - a member select and "Hand over this deck", which opens a warning sheet (ownership, including deleting the deck, passes; only the new owner can hand it back) with the safe action focused;

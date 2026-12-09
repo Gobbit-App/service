@@ -67,4 +67,12 @@ export const ACCOUNT_CLOSED_COPY = {
   reopenLink: 'Reopen my account',
 };
 
+// Deckless, so English only (060).
+export const DECK_WAITING_COPY = {
+  subject: (p: { deck: string }) => `A deck needs an owner: ${p.deck}`,
+  intro: (p: { deck: string; members: number }) =>
+    `The deck ${p.deck} has no owner, and ${plural(p.members, 'member is', 'members are')} waiting for one.`,
+  openLink: 'Choose an owner',
+};
+
 export const MAIL_COPY: Record<Language, typeof EN> = { en: EN, he: HE };

@@ -3,15 +3,25 @@ import { createEraseAccounts } from './erase-accounts';
 
 const NOW = new Date('2026-12-09T04:30:00Z');
 
-function setup(due: string[], overdue: string[], erase: (id: string) => Promise<boolean>) {
+function setup(
+  due: string[],
+  overdue: string[],
+  erase: (id: string) => Promise<boolean>,
+  waitingDecks: { deckId: string; waitingSince: Date }[] = [],
+) {
   const decisions = { record: vi.fn() };
+  const deckDecisions = { record: vi.fn() };
   const run = createEraseAccounts({
     deletions: { listDue: async (at) => (at.getTime() === NOW.getTime() ? due : overdue) },
     account: { erase: vi.fn(erase) },
     decisions,
+    waiting: {
+      decks: { listWaitingWithMembers: async () => waitingDecks },
+      decisions: deckDecisions,
+    },
     now: () => NOW,
   });
-  return { run, decisions };
+  return { run, decisions, deckDecisions };
 }
 
 describe('createEraseAccounts (D571)', () => {
@@ -50,5 +60,17 @@ describe('createEraseAccounts (D571)', () => {
       deletionId: 'late',
       jobId: 'j3',
     });
+  });
+
+  it('records a still event with waitingDays for every waiting deck (D577)', async () => {
+    const { run, deckDecisions } = setup([], [], async () => true, [
+      { deckId: 'd1', waitingSince: new Date('2026-12-01T04:30:00Z') },
+      { deckId: 'd2', waitingSince: new Date('2026-12-09T00:00:00Z') },
+    ]);
+    await run('j4');
+    expect(deckDecisions.record.mock.calls).toEqual([
+      ['deck.owner_waiting', { outcome: 'still', deckId: 'd1', waitingDays: 8, jobId: 'j4' }],
+      ['deck.owner_waiting', { outcome: 'still', deckId: 'd2', waitingDays: 0, jobId: 'j4' }],
+    ]);
   });
 });

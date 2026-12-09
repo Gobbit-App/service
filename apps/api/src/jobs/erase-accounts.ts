@@ -1,4 +1,5 @@
 import type { DecisionLogger } from '../lib/decision-event';
+import type { DeckDecisions } from '../services/decks.events';
 import type { AccountDecisions } from '../services/account.events';
 
 const DAY_MS = 86_400_000;
@@ -12,9 +13,13 @@ export function createEraseAccounts(deps: {
   deletions: { listDue(at: Date): Promise<string[]> };
   account: { erase(deletionId: string, jobId: string): Promise<boolean> };
   decisions: DecisionLogger<AccountDecisions>;
+  waiting: {
+    decks: { listWaitingWithMembers(): Promise<{ deckId: string; waitingSince: Date }[]> };
+    decisions: DecisionLogger<DeckDecisions>;
+  };
   now?: () => Date;
 }) {
-  const { deletions, account, decisions, now = () => new Date() } = deps;
+  const { deletions, account, decisions, waiting, now = () => new Date() } = deps;
 
   return async function eraseAccounts(jobId: string): Promise<{ erased: number; failed: number }> {
     let erased = 0;
@@ -37,6 +42,14 @@ export function createEraseAccounts(deps: {
     }
     for (const deletionId of await deletions.listDue(new Date(now().getTime() - DAY_MS))) {
       decisions.record('account.erase', { outcome: 'overdue', deletionId, jobId });
+    }
+    for (const deck of await waiting.decks.listWaitingWithMembers()) {
+      waiting.decisions.record('deck.owner_waiting', {
+        outcome: 'still',
+        deckId: deck.deckId,
+        waitingDays: Math.floor((now().getTime() - deck.waitingSince.getTime()) / DAY_MS),
+        jobId,
+      });
     }
     return { erased, failed };
   };

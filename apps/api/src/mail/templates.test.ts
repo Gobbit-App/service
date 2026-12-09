@@ -6,6 +6,7 @@ import {
   signInEmail,
   inviteEmail,
   deckOwnerEmail,
+  deckWaitingEmail,
   accountClosedEmail,
   waitlistConfirmEmail,
   waitlistExistingUserEmail,
@@ -33,6 +34,24 @@ describe('deckOwnerEmail (060)', () => {
     const mail = deckOwnerEmail({ link, deckName: 'Drafts', handedBy: 'Dana', language: 'he' });
     expect(mail.subject).toMatch(/[\u{590}-\u{5FF}]/u);
     expect(mail.html.startsWith('<div lang="he" dir="rtl">')).toBe(true);
+  });
+});
+
+describe('deckWaitingEmail (060)', () => {
+  it('names the deck, the member count and the admin link, escaped', () => {
+    const mail = deckWaitingEmail({
+      link: 'https://a.test/admin/decks?a=1&b=2',
+      deckName: 'D <x>',
+      members: 3,
+    });
+    expect(mail.subject).toBe('A deck needs an owner: D <x>');
+    expect(mail.text).toContain('3 members are waiting');
+    expect(mail.text).toContain('https://a.test/admin/decks');
+    expect(mail.html).toContain('<strong>D &lt;x&gt;</strong>');
+    expect(mail.html).toContain('a=1&amp;b=2');
+    expect(deckWaitingEmail({ link: 'l', deckName: 'D', members: 1 }).text).toContain(
+      '1 member is',
+    );
   });
 });
 

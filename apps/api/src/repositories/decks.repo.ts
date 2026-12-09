@@ -1,6 +1,13 @@
 import { and, eq, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm';
 import type { DeckKind, MemberRole } from '@gobbit/shared';
-import { decks, memberships, type DeckRow, type DbExecutor } from '@gobbit/db';
+import {
+  decks,
+  displayNameSql,
+  memberships,
+  users,
+  type DeckRow,
+  type DbExecutor,
+} from '@gobbit/db';
 
 /** Stored slug of a personal deck (Phase 3B). Internal: clients only ever see `me`. */
 export function personalDeckSlug(accountId: string): string {
@@ -42,6 +49,65 @@ export function createDecksRepo(db: DbExecutor) {
         .where(and(eq(decks.kind, 'communal'), isNull(decks.deletedAt)))
         .orderBy(decks.name, decks.id)
         .limit(200);
+    },
+
+    /** D578: waiting decks (no owner account) with their live accepted members; no addresses. */
+    async listWaitingWithMembers() {
+      const rows = await db
+        .select({
+          deckId: decks.id,
+          name: decks.name,
+          slug: decks.slug,
+          waitingSince: decks.ownerWaitingSince,
+          userId: users.id,
+          memberName: displayNameSql(),
+          role: memberships.role,
+          joinedAt: memberships.acceptedAt,
+        })
+        .from(decks)
+        .leftJoin(
+          memberships,
+          and(
+            eq(memberships.deckId, decks.id),
+            isNotNull(memberships.acceptedAt),
+            isNull(memberships.deletedAt),
+          ),
+        )
+        .leftJoin(users, and(eq(users.id, memberships.userId), isNull(users.deletedAt)))
+        .where(and(isNull(decks.ownerAccountId), isNull(decks.deletedAt)))
+        .orderBy(decks.ownerWaitingSince, decks.id, memberships.acceptedAt);
+      const byDeck = new Map<
+        string,
+        {
+          deckId: string;
+          name: string;
+          slug: string;
+          waitingSince: Date;
+          members: { userId: string; name: string; role: MemberRole; joinedAt: Date }[];
+        }
+      >();
+      for (const r of rows) {
+        let d = byDeck.get(r.deckId);
+        if (!d) {
+          d = {
+            deckId: r.deckId,
+            name: r.name,
+            slug: r.slug,
+            waitingSince: r.waitingSince!,
+            members: [],
+          };
+          byDeck.set(r.deckId, d);
+        }
+        if (r.userId && r.joinedAt) {
+          d.members.push({
+            userId: r.userId,
+            name: r.memberName,
+            role: r.role as MemberRole,
+            joinedAt: r.joinedAt,
+          });
+        }
+      }
+      return [...byDeck.values()];
     },
 
     /** D33: decks the user's account owns (implicit owner) ∪ decks with an accepted membership. */

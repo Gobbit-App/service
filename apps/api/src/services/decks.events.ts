@@ -14,10 +14,31 @@ export const DECK_OWNER_CHANGE_REASONS = [
   'admin',
 ] as const;
 
+/** D576: why `PUT /decks/{id}/owner` refused. */
+export const DECK_OWNER_REFUSALS = [
+  'not_account_owner',
+  'personal_deck',
+  'not_member',
+  'self',
+  'not_waiting',
+] as const;
+
 export type DeckDecisions = {
   'deck.owner_change': {
-    outcome: 'changed';
-    reason: (typeof DECK_OWNER_CHANGE_REASONS)[number];
+    outcome: 'changed' | 'refused';
+    reason: (typeof DECK_OWNER_CHANGE_REASONS)[number] | (typeof DECK_OWNER_REFUSALS)[number];
+    deckId: string;
+    userId?: string;
+    deletionId?: string;
+    requestId?: string;
+  };
+  'admin.deck_delete': { outcome: 'deleted' | 'refused'; reason?: 'not_waiting' };
+  'deck.owner_waiting': {
+    outcome: 'started' | 'still';
+    deckId: string;
+    waitingDays?: number;
+    jobId?: string;
+    requestId?: string;
   };
   'deck.survey_visitors': {
     outcome: 'changed' | 'refused';

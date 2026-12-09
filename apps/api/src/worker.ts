@@ -199,6 +199,13 @@ async function main() {
           levels: DECK_DECISION_LEVELS,
         }),
       }),
+      deckDecisions: decisionLogger<DeckDecisions>('deck', {
+        parent: log,
+        levels: DECK_DECISION_LEVELS,
+      }),
+      mailer: createMailer(env, db),
+      adminEmails: env.PLATFORM_ADMINS,
+      origin: env.APP_URL ?? env.API_URL,
       deleteDeckMedia: async (deckId) => {
         if (!eraseMedia) return;
         await createOrphanSweeper({
@@ -219,6 +226,13 @@ async function main() {
       parent: log,
       levels: ACCOUNT_DECISION_LEVELS,
     }),
+    waiting: {
+      decks: createDecksRepo(db),
+      decisions: decisionLogger<DeckDecisions>('deck', {
+        parent: log,
+        levels: DECK_DECISION_LEVELS,
+      }),
+    },
   });
   await boss.schedule(QUEUES.eraseAccounts, ACCOUNT_ERASE_CRON);
   await boss.work(QUEUES.eraseAccounts, async ([job]: Job[]) => {

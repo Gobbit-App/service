@@ -1,7 +1,7 @@
 import { MEMBER_NAME } from '@gobbit/shared';
 import { ROLE_COPY } from '@gobbit/shared/authz';
 import { frameOf, type Language } from '@gobbit/shared/i18n';
-import { ACCOUNT_CLOSED_COPY, MAIL_COPY } from './copy';
+import { ACCOUNT_CLOSED_COPY, DECK_WAITING_COPY, MAIL_COPY } from './copy';
 
 export interface RenderedMail {
   subject: string;
@@ -97,6 +97,20 @@ export function deckOwnerEmail(p: {
       `<p>${c.intro({ deck: strong(p.deckName) })}${by && ` ${escapeHtml(by)}`}</p>\n<p><a href="${escapeHtml(p.link)}">${c.openLink}</a></p>`,
       language,
     ),
+  };
+}
+
+/** 060: sent to each platform admin when a deck starts waiting for an owner (English, deckless). */
+export function deckWaitingEmail(p: {
+  link: string;
+  deckName: string;
+  members: number;
+}): RenderedMail {
+  const c = DECK_WAITING_COPY;
+  return {
+    subject: c.subject({ deck: p.deckName }),
+    text: `${c.intro({ deck: `"${p.deckName}"`, members: p.members })}\n\n${p.link}`,
+    html: `<p>${c.intro({ deck: `<strong>${escapeHtml(p.deckName)}</strong>`, members: p.members })}</p>\n<p><a href="${escapeHtml(p.link)}">${c.openLink}</a></p>`,
   };
 }
 

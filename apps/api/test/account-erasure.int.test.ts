@@ -58,6 +58,13 @@ describe('account erasure (060)', () => {
         }),
         now: ctx.clock.now,
       }),
+      deckDecisions: decisionLogger<DeckDecisions>('deck', {
+        parent: capture.logger,
+        levels: DECK_DECISION_LEVELS,
+      }),
+      mailer: { send: async () => {} },
+      adminEmails: [],
+      origin: 'https://g.test',
       deleteDeckMedia: async (id) => {
         if (failMedia) throw new Error('cloudinary down');
         mediaDecks.push(id);
@@ -68,7 +75,19 @@ describe('account erasure (060)', () => {
       usernameHoldDays: ctx.env.USERNAME_HOLD_DAYS,
       now: ctx.clock.now,
     });
-    return createEraseAccounts({ deletions, account, decisions, now: ctx.clock.now })('job-1');
+    return createEraseAccounts({
+      deletions,
+      account,
+      decisions,
+      waiting: {
+        decks: createDecksRepo(ctx.t.db),
+        decisions: decisionLogger<DeckDecisions>('deck', {
+          parent: capture.logger,
+          levels: DECK_DECISION_LEVELS,
+        }),
+      },
+      now: ctx.clock.now,
+    })('job-1');
   }
 
   async function closeAccount(user: UserRow, body: unknown) {

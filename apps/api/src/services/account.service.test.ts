@@ -9,7 +9,11 @@ const member = (id: string, role: string, day: number) => ({
   user: { id, email: `${id}@x.test`, displayName: id },
 });
 
-function setup(rows: Record<string, ReturnType<typeof member>[]>, admin = false) {
+function setup(
+  rows: Record<string, ReturnType<typeof member>[]>,
+  admin = false,
+  adminEmails: string[] = [],
+) {
   const decisions = { record: vi.fn() };
   const deckService = { handOver: vi.fn(), startWaiting: vi.fn() };
   const deletions = {
@@ -27,11 +31,13 @@ function setup(rows: Record<string, ReturnType<typeof member>[]>, admin = false)
   };
   const memberships = { listByDeck: vi.fn(async (id: string) => rows[id]) };
   const mailer = { send: vi.fn() };
+  const deckDecisions = { record: vi.fn() };
   const svc = createAccountService({
     decks,
     memberships,
     deckService,
     platformAdmins: { is: () => admin },
+    adminEmails,
     transaction: (fn: (t: never) => Promise<unknown>) =>
       fn({
         tx: {},
@@ -44,10 +50,10 @@ function setup(rows: Record<string, ReturnType<typeof member>[]>, admin = false)
     origin: 'https://g.test',
     purgeDeck: vi.fn(),
     decisions,
-    deckDecisions: { record: vi.fn() },
+    deckDecisions,
     now: () => new Date('2026-12-09T00:00:00Z'),
   } as unknown as AccountDeps);
-  return { svc, decisions, deckService, deletions, decks, mailer };
+  return { svc, decisions, deckService, deletions, decks, mailer, deckDecisions };
 }
 
 const rows = {
@@ -153,6 +159,30 @@ describe('account.service close', () => {
       'account.delete',
       expect.objectContaining({ outcome: 'closed', handedOver: 1, waiting: 1, removed: 1 }),
     );
+  });
+
+  it('mails every admin once per waiting deck and records started', async () => {
+    const s = setup(rows, false, ['a@x.test', 'b@x.test']);
+    await s.svc.close(user, { confirm: true, acknowledged: true, decks: ok }, 'r');
+    const sent = s.mailer.send.mock.calls
+      .map(([m]) => m)
+      .filter((m) => m.subject.includes('needs an owner'));
+    expect(sent.map((m) => m.to)).toEqual(['a@x.test', 'b@x.test']);
+    expect(sent[0].text).toContain('https://g.test/admin/decks');
+    expect(s.deckDecisions.record).toHaveBeenCalledWith('deck.owner_waiting', {
+      outcome: 'started',
+      deckId: 'wait',
+      requestId: 'r',
+    });
+  });
+
+  it('records started but sends no admin mail when none are configured', async () => {
+    const s = setup(rows);
+    await s.svc.close(user, { confirm: true, acknowledged: true, decks: ok }, 'r');
+    expect(s.mailer.send.mock.calls.some(([m]) => m.subject.includes('needs an owner'))).toBe(
+      false,
+    );
+    expect(s.deckDecisions.record).toHaveBeenCalledWith('deck.owner_waiting', expect.anything());
   });
 
   it('lets a plain member inherit a waiting deck, as a choice', async () => {
