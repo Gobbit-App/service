@@ -171,7 +171,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 
 ### Tests for User Story 2
 
-- [ ] T025 [P] [US2] [int] apps/api/test/account-closed-address.int.test.ts (FR-012, FR-022), during the window:
+- [X] T025 [P] [US2] [int] apps/api/test/account-closed-address.int.test.ts (FR-012, FR-022), during the window:
   - `POST /auth/magic-link` answers the same 202 with no link created and no mail (`auth.magic_link · dropped · account_closed`);
   - `POST /waitlist` and the landing form answer as today with no entry and no mail;
   - invite callback, link-invite accept, waitlist invite and the Google callback refuse registration with `AccountClosed` (`users.register · refused · account_closed`), Google redirecting to `/auth/error?reason=closed`;
@@ -179,7 +179,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - the closing mail with `allowClosed` is sent;
   - a due reminder for the person sent by the worker's notify tick, and each other template that can reach the address, is dropped (plan risk: one decorator in API and worker);
   - each event carries an `emailHash`, never the address.
-- [ ] T026 [P] [US2] [unit] apps/api/src/services/account.service.test.ts with faked repos:
+- [X] T026 [P] [US2] [unit] apps/api/src/services/account.service.test.ts with faked repos:
   - a platform admin gets `blocked: 'platform_admin'` and a confirm answers 403;
   - the preview never lists the personal deck; the default outcomes follow the deck's members (co-owner → `handover`, other members → `waiting`, none → `removed`);
   - `members` lists every live accepted member, co-owners first; the default heir is the longest-standing co-owner, else null; a member whose account is closed is never listed;
@@ -207,7 +207,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - a reopen racing the erase claim: exactly one wins (`account_deletions_end_chk`);
   - the per-IP limit answers 429.
 
-- [ ] T029 [US2] [int] apps/api/test/personal-data.int.test.ts (FR-014): every table in `information_schema` has a registry entry, and a table missing from it fails with its name
+- [X] T029 [US2] [int] apps/api/test/personal-data.int.test.ts (FR-014): every table in `information_schema` has a registry entry, and a table missing from it fails with its name
 - [ ] T030 [US2] [int] apps/api/test/account-erasure.int.test.ts (FR-008–FR-011, SC-004, SC-007), with an injected clock:
   - nothing is erased before `erase_after`;
   - after the run, the personal deck, its cards and images are gone, and so are the solo shared and communal decks soft-deleted at close;

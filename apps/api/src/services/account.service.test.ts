@@ -81,7 +81,51 @@ describe('account.service plan', () => {
   });
 });
 
+describe('account.service members', () => {
+  it('lists only live accepted members, never the person or a pending invite', async () => {
+    const pending = member('p1', 'owner', 1);
+    pending.membership.acceptedAt = null as never;
+    const { svc } = setup({ d: [member('u1', 'owner', 1), pending, member('r1', 'reader', 2)] });
+    const [d] = (await svc.preview(user)).decks;
+    expect(d.members.map((m) => m.userId)).toEqual(['r1']);
+    expect([d.outcome, d.heirUserId]).toEqual(['waiting', null]);
+  });
+});
+
 describe('account.service close', () => {
+  it('lets any listed member inherit a co-owned deck, and refuses a pending one', async () => {
+    const s = setup(rows);
+    const pick = (heirUserId: string) =>
+      s.svc.close(
+        user,
+        {
+          confirm: true,
+          acknowledged: true,
+          decks: [
+            { deckId: 'co', outcome: 'handover', heirUserId },
+            { deckId: 'wait', outcome: 'waiting' },
+            { deckId: 'solo', outcome: 'removed' },
+          ],
+        },
+        'r',
+      );
+    await expect(pick('nobody')).rejects.toMatchObject({ status: 409 });
+    await pick('s1');
+    expect(s.deckService.handOver).toHaveBeenCalledWith(
+      {},
+      expect.objectContaining({ toUserId: 's1', reason: 'deletion_choice' }),
+    );
+  });
+
+  it('refuses a removed deck without acknowledgement and writes nothing', async () => {
+    const s = setup({ solo: [] });
+    await expect(
+      s.svc.close(user, { confirm: true, decks: [{ deckId: 'solo', outcome: 'removed' }] }, 'r'),
+    ).rejects.toMatchObject({ status: 422 });
+    expect(s.decks.softDelete).not.toHaveBeenCalled();
+    expect(s.mailer.send).not.toHaveBeenCalled();
+  });
+
   const ok: DeletionConfirm['decks'] = [
     { deckId: 'co', outcome: 'handover' as const, heirUserId: 'o1' },
     { deckId: 'wait', outcome: 'waiting' as const },
