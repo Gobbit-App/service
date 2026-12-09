@@ -157,7 +157,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - disabled offline (`useOnline` from apps/web/src/api/offline.ts);
   - [unit] test in apps/web/src/settings/SettingsScreen.test.tsx.
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `PrivacySection`.
-- [ ] T024 [US1] [e2e:full] e2e/tests/full/export.spec.ts: sign in, make a personal card and a shared-deck card, download, parse the file, check both cards are there with `format`/`version` and that no token is in it; offline, the button is disabled
+- [X] T024 [US1] [e2e:full] e2e/tests/full/export.spec.ts: sign in, make a personal card and a shared-deck card, download, parse the file, check both cards are there with `format`/`version` and that no token is in it; offline, the button is disabled
 
 **Checkpoint**: US1 is shippable on its own
 
