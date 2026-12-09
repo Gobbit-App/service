@@ -1,7 +1,8 @@
-import { and, eq, gt, inArray, isNull, or } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, isNull, or } from 'drizzle-orm';
 import {
   accountDeletions,
   deckInviteLinks,
+  decks,
   deckInvites,
   ingestTokens,
   magicLinks,
@@ -24,6 +25,41 @@ export function createAccountDeletionsRepo(db: DbExecutor) {
 
     async markUserClosed(userId: string, at: Date): Promise<void> {
       await db.update(users).set({ deletedAt: at }).where(eq(users.id, userId));
+    },
+
+    /** D575: the one atomic claim; erasure claims the same row with the opposite condition. */
+    async claimUndo(tokenHash: string, at: Date): Promise<string | null> {
+      const [row] = await db
+        .update(accountDeletions)
+        .set({ undoneAt: at, undoTokenHash: null })
+        .where(
+          and(
+            eq(accountDeletions.undoTokenHash, tokenHash),
+            isNull(accountDeletions.undoneAt),
+            isNull(accountDeletions.erasingAt),
+            isNull(accountDeletions.erasedAt),
+            isNotNull(accountDeletions.userId),
+            gt(accountDeletions.eraseAfter, at),
+          ),
+        )
+        .returning({ userId: accountDeletions.userId });
+      return row?.userId ?? null;
+    },
+
+    /** Brings back the decks this close took offline (same `deleted_at`), then the user; returns the deck ids. */
+    async reopenUser(userId: string): Promise<string[]> {
+      const [u] = await db
+        .select({ accountId: users.accountId, deletedAt: users.deletedAt })
+        .from(users)
+        .where(eq(users.id, userId));
+      if (!u?.deletedAt) return [];
+      const rows = await db
+        .update(decks)
+        .set({ deletedAt: null })
+        .where(and(eq(decks.ownerAccountId, u.accountId), eq(decks.deletedAt, u.deletedAt)))
+        .returning({ id: decks.id });
+      await db.update(users).set({ deletedAt: null }).where(eq(users.id, userId));
+      return rows.map((r) => r.id);
     },
 
     /** Push devices go, the ingest tokens stop working (erasure deletes their rows). */

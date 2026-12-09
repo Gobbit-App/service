@@ -386,6 +386,35 @@ export function buildServices({
     purgeDeck,
   });
 
+  const authService = createAuthService({
+    env,
+    now,
+    mailer,
+    sessions,
+    magicLinks,
+    transaction,
+    rateLimits,
+    usersService,
+    waitlist,
+    googleSignIns: createGoogleSignInRepo(db),
+    googleClient:
+      googleClient ??
+      (env.GOOGLE_CLIENT_ID ? createGoogleClient({ env, now: () => now().getTime() }) : undefined),
+    deckInvites: createDeckInvitesRepo(db),
+    platformAdmins: adminServices.platformAdmins,
+    waitlistEntries: createWaitlistRepo(db),
+    inviterStillOwner: async (inviterId, deckId) => {
+      const deck = await decks.findById(deckId);
+      return !!deck && inviterStillOwner({ users, memberships }, inviterId, deck);
+    },
+    invites: inviteLinks,
+    mode: env.REGISTRATION_MODE,
+    logHash,
+    decisions: decisionLogger<AuthDecisions & DeckInviteDecisions>('auth', {
+      parent: logger,
+      levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
+    }),
+  });
   return {
     users: usersService,
     profile: createProfileService({
@@ -445,37 +474,7 @@ export function buildServices({
       }),
     }),
     ...adminServices,
-    auth: createAuthService({
-      env,
-      now,
-      mailer,
-      sessions,
-      magicLinks,
-      transaction,
-      rateLimits,
-      usersService,
-      waitlist,
-      googleSignIns: createGoogleSignInRepo(db),
-      googleClient:
-        googleClient ??
-        (env.GOOGLE_CLIENT_ID
-          ? createGoogleClient({ env, now: () => now().getTime() })
-          : undefined),
-      deckInvites: createDeckInvitesRepo(db),
-      platformAdmins: adminServices.platformAdmins,
-      waitlistEntries: createWaitlistRepo(db),
-      inviterStillOwner: async (inviterId, deckId) => {
-        const deck = await decks.findById(deckId);
-        return !!deck && inviterStillOwner({ users, memberships }, inviterId, deck);
-      },
-      invites: inviteLinks,
-      mode: env.REGISTRATION_MODE,
-      logHash,
-      decisions: decisionLogger<AuthDecisions & DeckInviteDecisions>('auth', {
-        parent: logger,
-        levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
-      }),
-    }),
+    auth: authService,
     members: createMembershipsService({
       env,
       now,
@@ -556,6 +555,9 @@ export function buildServices({
       mailer,
       origin: env.APP_URL ?? env.API_URL,
       purgeDeck,
+      rateLimits,
+      reopenPerIpPerHour: env.MAGIC_LINK_PER_IP_PER_HOUR,
+      openSession: (userId, ua) => authService.openSession(userId, 'cookie', ua),
       decisions: decisionLogger<AccountDecisions>('account', {
         parent: logger,
         levels: ACCOUNT_DECISION_LEVELS,

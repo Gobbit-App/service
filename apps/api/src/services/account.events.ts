@@ -18,8 +18,15 @@ export type AccountDecisions = {
     waiting?: number;
     removed?: number;
   };
+  'account.reopen': {
+    outcome: 'reopened' | 'refused';
+    reason?: 'gone';
+    userId?: string;
+    requestId: string;
+  };
 };
 
 export const ACCOUNT_DECISION_LEVELS: Partial<Record<string, DecisionLevel>> = {
   'account.delete:refused': 'warn',
+  'account.reopen:refused': 'warn',
 };

@@ -3,7 +3,15 @@ import type { DbExecutor, DeckRow } from '@gobbit/db';
 import type { Language } from '@gobbit/shared/i18n';
 import type { DecisionLogger } from '../lib/decision-event';
 import { generateToken, hashToken } from '../lib/tokens';
-import { HttpError, conflict, serviceUnavailable, unprocessableField } from '../errors/http-errors';
+import { rateKeys } from '../lib/rate-window';
+import type { RateLimitService } from './rate-limit.service';
+import {
+  HttpError,
+  conflict,
+  gone,
+  serviceUnavailable,
+  unprocessableField,
+} from '../errors/http-errors';
 import { accountClosedEmail, deckOwnerEmail } from '../mail/templates';
 import type { Mailer } from '../mail/mailer';
 import type { PlatformAdmins } from '../access/platform-admin';
@@ -35,6 +43,9 @@ export interface AccountDeps {
   mailer: Pick<Mailer, 'send'>;
   origin: string;
   purgeDeck(deckId: string): void;
+  rateLimits: Pick<RateLimitService, 'enforce'>;
+  reopenPerIpPerHour: number;
+  openSession(userId: string, userAgent: string | null): Promise<{ token: string }>;
   decisions: DecisionLogger<AccountDecisions>;
   deckDecisions: DecisionLogger<DeckDecisions>;
   now: () => Date;
@@ -87,6 +98,28 @@ export function createAccountService(deps: AccountDeps) {
       if (platformAdmins.is(user)) return { blocked: 'platform_admin', decks: [] };
       const decks = (await plan(user, deps)).map(({ row: _row, rows: _rows, ...d }) => d);
       return { blocked: null, decks };
+    },
+
+    /** D575: undo from the mail's token; any miss is the same 410. */
+    async reopen(
+      token: string,
+      ip: string,
+      requestId: string,
+      userAgent: string | null,
+    ): Promise<{ token: string }> {
+      await deps.rateLimits.enforce(rateKeys.reopenIp(ip), deps.reopenPerIpPerHour);
+      const out = await deps.transaction(async (t) => {
+        const userId = await t.deletions.claimUndo(hashToken(token), now());
+        if (!userId) return null;
+        return { userId, deckIds: await t.deletions.reopenUser(userId) };
+      });
+      if (!out) {
+        decisions.record('account.reopen', { outcome: 'refused', reason: 'gone', requestId });
+        throw gone('This account no longer exists', '/problems/account-gone');
+      }
+      out.deckIds.forEach((id) => deps.purgeDeck(id));
+      decisions.record('account.reopen', { outcome: 'reopened', userId: out.userId, requestId });
+      return deps.openSession(out.userId, userAgent);
     },
 
     async close(user: CurrentUser, confirm: DeletionConfirm, requestId: string): Promise<void> {

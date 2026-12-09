@@ -41,7 +41,8 @@
     "./i18n": "./src/i18n.ts",
     "./surveys": "./src/surveys/index.ts",
     "./survey-rules": "./src/survey-rules/index.ts",
-    "./account-export": "./src/account-export.ts"
+    "./account-export": "./src/account-export.ts",
+    "./account-deletion": "./src/account-deletion.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

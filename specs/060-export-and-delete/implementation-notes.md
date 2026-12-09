@@ -31,3 +31,8 @@ Changed queries and types:
 ## Deviations
 
 - `settings.smartShare` is dropped from the export: the 050 guard (`apps/api/scripts/openapi.test.ts`) forbids a `smartShare` property anywhere in OpenAPI, and smart share is operator-set and never shown by the API (050 FR-002). `contracts/export-format.md` is updated.
+
+## Reopen (T036)
+
+- Known gap: a solo communal deck soft-deleted at close and restored on undo can collide on its slug if someone took it during the window; `reopen` would answer 500 instead of 410. Not handled yet; T028/T042 should decide (restore under a fresh slug, or refuse).
+- Undo uses its own rate key `rateKeys.reopenIp` with the `MAGIC_LINK_PER_IP_PER_HOUR` value, so retries do not use up sign-in quota.

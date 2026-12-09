@@ -247,12 +247,12 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - wraps the mailer once in apps/api/src/services/index.ts and once in apps/api/src/worker.ts;
   - add `allowClosed` to the mailer's send options in apps/api/src/mail/mailer.ts;
   - [unit] apps/api/src/mail/closed-address-mailer.test.ts.
-- [ ] T035 [US2] Add apps/api/src/routes/me-deletion.ts:
+- [X] T035 [US2] Add apps/api/src/routes/me-deletion.ts:
   - `GET /me/deletion` returns the preview;
   - `POST /me/deletion` answers 204 and clears the cookie, or 403 `/problems/platform-admin`, 503 `/problems/unavailable` (closing mail failed), 409 `/problems/deletion-changed`, 422 (with reason `not_acknowledged` or `co_owner_must_inherit` where they apply);
   - [unit] apps/api/src/routes/me-deletion.test.ts: the 422 reasons and a body without `acknowledged` when every deck is `handover`;
   - register the new problem types; run `pnpm api:openapi`.
-- [ ] T036 [US2] Undo in `account.service.reopen(token, ip, requestId)` and apps/api/src/routes/auth-reopen.ts (`POST /auth/reopen`, anonymous) (D575):
+- [X] T036 [US2] Undo in `account.service.reopen(token, ip, requestId)` and apps/api/src/routes/auth-reopen.ts (`POST /auth/reopen`, anonymous) (D575):
   - one atomic `UPDATE … SET undone_at = now(), undo_token_hash = null WHERE undo_token_hash = $1 AND undone_at IS NULL AND erasing_at IS NULL AND erased_at IS NULL AND erase_after > now()`;
   - restore the account's decks where `decks.deleted_at = users.deleted_at` (only those this close took offline), then clear `users.deleted_at`, which brings back the hidden `owner` memberships; `purgeDeck` the restored decks after commit;
   - sign the person in with `openSessionWith`;

@@ -173,3 +173,48 @@ describe('account.service close', () => {
     ).rejects.toMatchObject({ status: 503 });
   });
 });
+
+describe('account.service reopen', () => {
+  function reopenSetup(userId: string | null) {
+    const deletions = {
+      claimUndo: vi.fn().mockResolvedValue(userId),
+      reopenUser: vi.fn().mockResolvedValue(['d1']),
+    };
+    const purgeDeck = vi.fn();
+    const decisions = { record: vi.fn() };
+    const rateLimits = { enforce: vi.fn() };
+    const svc = createAccountService({
+      transaction: (fn: (t: never) => Promise<unknown>) => fn({ deletions } as never),
+      purgeDeck,
+      decisions,
+      rateLimits,
+      reopenPerIpPerHour: 5,
+      openSession: vi.fn().mockResolvedValue({ token: 'sess' }),
+      now: () => new Date('2026-12-09T00:00:00Z'),
+    } as unknown as AccountDeps);
+    return { svc, deletions, purgeDeck, decisions, rateLimits };
+  }
+
+  it('restores, purges, records and signs in', async () => {
+    const s = reopenSetup('u1');
+    expect(await s.svc.reopen('tok', '1.1.1.1', 'r1', null)).toEqual({ token: 'sess' });
+    expect(s.deletions.reopenUser).toHaveBeenCalledWith('u1');
+    expect(s.purgeDeck).toHaveBeenCalledWith('d1');
+    expect(s.decisions.record).toHaveBeenCalledWith('account.reopen', {
+      outcome: 'reopened',
+      userId: 'u1',
+      requestId: 'r1',
+    });
+  });
+
+  it('answers 410 on any miss and restores nothing', async () => {
+    const s = reopenSetup(null);
+    await expect(s.svc.reopen('tok', '1.1.1.1', 'r1', null)).rejects.toMatchObject({ status: 410 });
+    expect(s.deletions.reopenUser).not.toHaveBeenCalled();
+    expect(s.decisions.record).toHaveBeenCalledWith('account.reopen', {
+      outcome: 'refused',
+      reason: 'gone',
+      requestId: 'r1',
+    });
+  });
+});

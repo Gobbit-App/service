@@ -25,6 +25,7 @@ export function isOverLimit(count: number, limit: number): boolean {
 export const rateKeys = {
   magicLinkEmail: (emailHash: string) => `magic-link:email:${emailHash}`,
   magicLinkIp: (ip: string) => `magic-link:ip:${ip}`,
+  reopenIp: (ip: string) => `reopen:ip:${ip}`,
   callbackIp: (ip: string) => `callback:ip:${ip}`,
   googleStartIp: (ip: string) => `google-start:ip:${ip}`,
   googleCallbackIp: (ip: string) => `google-callback:ip:${ip}`,
