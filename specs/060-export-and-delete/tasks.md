@@ -456,3 +456,16 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 - [X] T072 Record in specs/060-export-and-delete/implementation-notes.md that the eraser's under-lock re-check of a live owned deck (it starts waiting if it gained a member) is deliberate: it supports SC-007 and D571's rerun rule though no task names it (unrequested)
 - [X] T073 [US2] [e2e:full] Extend e2e/tests/full/account-undo.spec.ts so the undo case also covers a solo deck taken offline at close coming back, per D583 (partial)
 - [ ] T074 Run `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit`, the integration files T064 to T068 touch, and `pnpm api:openapi` (no drift), then `/speckit-converge` again until it reports Converged
+
+---
+
+## Phase 8: Review fixes
+
+- [X] T075 Close cannot be doubled: in `account.service.close` lock the user row first and refuse if `deleted_at` is already set (idempotent answer, no second `account_deletions` row, no second mail); make `claimErase` also require that the user is still closed; add an int test in account-close.int.test.ts that fires two overlapping closes and then reopens and erases, proving the live account survives (data loss)
+- [X] T076 Erase job lease and cap: `claimErase` skips a row whose `erasing_at` is recent (use a code constant in limits, no env var), and `listDue` is capped per run (for example 50) so a large day spreads over runs; add a unit/int test (scale)
+- [X] T077 Export on very large accounts: replace the per-card `inArray(itemCategories.itemId, itemIds)` bind lists in account-export.repo.ts with a join or subquery on the same filter, and take the `bytes` count from the one serialised body instead of stringifying twice; add a test with more cards than a bind list allows (use a lowered chunk if needed) (scale)
+- [X] T078 Add `Cache-Control: no-store` to `GET /me/export` like the sibling /me routes, with a route test (security)
+- [X] T079 Export includes the person's own cards that are not yet revealed (a reminder they wrote): check `itemRevealedWhere` semantics for a creator in the sibling member reads and match them, so the export is not quietly incomplete; test it (correctness)
+- [X] T080 Down migration 0040 refuses while `account_deletions` has open rows (`undone_at IS NULL AND erased_at IS NULL`) and does not delete erased users' username holds without saying so; extend the migrations int test (data loss on rollback)
+- [X] T081 Record in implementation-notes.md the review points left as decided: the closing mail is sent inside the transaction by D573 (a failed send must abort the close; T075 removes the double-close hazard), the closed-address early return can be told apart by timing from an open address (same body, D22 not extended to timing), `sharesSent`/`invitesSent` list decks the person has since left, the `purgeDeck` dependency of the eraser and the member recheck in admin-decks are redundant but harmless, `deleteWaiting` runs media deletion after the soft delete (a failure is retried by hand), and the `LIKE` scan of `rate_limit_counters` once per erasure
+- [ ] T082 Run lint, format:check, typecheck, test:unit, the integration files T075 to T080 touch and `pnpm api:openapi` (no drift)

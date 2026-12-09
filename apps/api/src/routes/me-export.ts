@@ -20,7 +20,11 @@ export function registerMeExportRoutes(app: OpenAPIHono<AppEnv>, services: Servi
     },
   });
 
-  app.openapi(exportRoute, async (c) =>
-    c.json(await services.export.build(getUser(c), c.get('requestId')), 200),
-  );
+  app.openapi(exportRoute, async (c) => {
+    const body = await services.export.build(getUser(c), c.get('requestId'));
+    return c.body(body, 200, {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+    }) as never;
+  });
 }

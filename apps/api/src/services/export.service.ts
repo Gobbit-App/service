@@ -1,4 +1,4 @@
-import { accountExportSchema, type AccountExport } from '@gobbit/shared/account-export';
+import { accountExportSchema } from '@gobbit/shared/account-export';
 import { EXPORT_PER_HOUR } from '@gobbit/shared';
 import type { AccountExportRepo } from '../repositories/account-export.repo';
 import type { RateLimitService } from './rate-limit.service';
@@ -64,7 +64,8 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
   }
 
   return {
-    async build(user: CurrentUser, requestId: string): Promise<AccountExport> {
+    /** The export as one JSON body, serialised once. */
+    async build(user: CurrentUser, requestId: string): Promise<string> {
       const check = await rateLimits.check(rateKeys.exportUser(user.id), EXPORT_PER_HOUR);
       if (!check.allowed) {
         decisions.record('me.export', { outcome: 'limited', requestId, userId: user.id });
@@ -101,10 +102,7 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
         repo.ingestTokens(user.id),
         repo.googleIdentity(user.id),
       ]);
-      const cardCategories = await repo.cardCategories(
-        cards.map((c) => c.id),
-        deckRows,
-      );
+      const cardCategories = await repo.cardCategories(user.id, deckRows);
       const personal = deckRows.find((d) => d.kind === 'personal');
       const personalCategories = personal ? await repo.personalDeckCategories(personal.id) : [];
 
@@ -215,14 +213,15 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
         },
       });
 
+      const body = JSON.stringify(doc);
       decisions.record('me.export', {
         outcome: 'served',
         requestId,
         userId: user.id,
         cardCount: cards.length,
-        bytes: Buffer.byteLength(JSON.stringify(doc)),
+        bytes: Buffer.byteLength(body),
       });
-      return doc;
+      return body;
     },
   };
 }

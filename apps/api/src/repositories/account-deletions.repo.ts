@@ -1,4 +1,5 @@
-import { and, eq, gt, inArray, isNotNull, isNull, like, lte, or } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, isNull, like, lt, lte, or, sql } from 'drizzle-orm';
+import { ACCOUNT_ERASE_BATCH, ACCOUNT_ERASE_LEASE_MINUTES } from '@gobbit/shared/limits';
 import {
   accountDeletions,
   accounts,
@@ -27,6 +28,16 @@ export function createAccountDeletionsRepo(db: DbExecutor) {
         .values(v)
         .returning({ id: accountDeletions.id });
       return row.id;
+    },
+
+    /** Locks the user row; true when it is already closed. */
+    async lockUserClosed(userId: string): Promise<boolean> {
+      const [u] = await db
+        .select({ deletedAt: users.deletedAt })
+        .from(users)
+        .where(eq(users.id, userId))
+        .for('update');
+      return !!u?.deletedAt;
     },
 
     async markUserClosed(userId: string, at: Date): Promise<void> {
@@ -83,7 +94,7 @@ export function createAccountDeletionsRepo(db: DbExecutor) {
       return offline.map((d) => d.id);
     },
 
-    /** D571: the claim; undo claims the same row with the opposite condition. A failed run's claim is taken again. */
+    /** D571: the claim; undo claims the same row with the opposite condition. A failed run's claim is taken again once its lease ran out, and only while the user is still closed. */
     async claimErase(id: string, at: Date): Promise<string | null> {
       const [row] = await db
         .update(accountDeletions)
@@ -94,6 +105,14 @@ export function createAccountDeletionsRepo(db: DbExecutor) {
             isNull(accountDeletions.undoneAt),
             isNull(accountDeletions.erasedAt),
             isNotNull(accountDeletions.userId),
+            or(
+              isNull(accountDeletions.erasingAt),
+              lt(
+                accountDeletions.erasingAt,
+                new Date(at.getTime() - ACCOUNT_ERASE_LEASE_MINUTES * 60_000),
+              ),
+            ),
+            sql`EXISTS (SELECT 1 FROM users u WHERE u.id = ${accountDeletions.userId} AND u.deleted_at IS NOT NULL)`,
           ),
         )
         .returning({ userId: accountDeletions.userId });
@@ -111,7 +130,8 @@ export function createAccountDeletionsRepo(db: DbExecutor) {
             isNull(accountDeletions.erasedAt),
           ),
         )
-        .orderBy(accountDeletions.eraseAfter);
+        .orderBy(accountDeletions.eraseAfter)
+        .limit(ACCOUNT_ERASE_BATCH);
       return rows.map((r) => r.id);
     },
 

@@ -64,3 +64,15 @@ Full local run on the branch: 259 passed, 8 failed (6.4 min). Every @smoke spec 
 ## cancelInvites scope (T066)
 
 - `cancelInvites` still also cancels invites the closing person sent, not only those addressed to them (D573, FR-021). D531 (`inviterStillOwner`) already stops typed invites and invite links from a closed inviter, but a cancelled row stays cancelled on undo while D531 alone would let them work again, and the pending-membership and magic-link paths are not all covered by it. Kept as a deliberate deviation: a closed person's outstanding invites do not come back on undo; they send them again.
+
+## Review points left as decided (T081)
+
+- The closing mail is sent inside the close transaction by D573: a failed send must abort the close, because the undo token exists only in that mail. T075 removes the double-close hazard that a slow send made likely (the user row is locked first, a second overlapping close sees the closed user and does nothing).
+- `requestMagicLink` answers a closed address with the same body as any other address but returns before the mail send, so response time can tell them apart. D22 (no enumeration) is kept for the body only, not for timing.
+- `sharesSent` and `invitesSent` in the export list decks the person has since left, and a removed member's invites show as `cancelled`. Harmless: they describe what the person did.
+- The optional `purgeDeck` dependency of the eraser and the member re-check in `admin-decks.service` repeat checks made elsewhere. Redundant but harmless; left to keep each service safe on its own.
+- `deleteWaiting` runs media deletion after the soft delete. If the media call throws the request answers 500 and a retry finds the deck gone; the orphaned images are picked up by `media-sweep` (ADR-054).
+- `rate_limit_counters` is scanned with `LIKE` once per erasure. The table is small (hourly windows) and erasure is daily; revisit if counters grow.
+- A failed erase now waits up to `ACCOUNT_ERASE_LEASE_MINUTES` (60) before it is retried; the job runs daily, so no run is lost.
+- The overdue alert listing is capped by `ACCOUNT_ERASE_BATCH` (50) per run.
+- The export integration test creates 66,000 cards to prove the query does not hit the bind-parameter limit; it adds about 30 s to the integration run.

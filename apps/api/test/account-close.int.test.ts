@@ -289,6 +289,25 @@ describe('account close (060)', () => {
     expect(line).toMatchObject({ handedOver: 1, waiting: 1, removed: 1 });
   });
 
+  it('two overlapping closes make one deletion row and one mail, and reopen keeps the account', async () => {
+    const a = await person();
+    const res = await Promise.all([close(a, { decks: [] }), close(a, { decks: [] })]);
+    expect(res.map((r) => r.status)).toEqual([204, 204]);
+    expect(await q('SELECT 1 FROM account_deletions WHERE user_id = $1', [a.id])).toHaveLength(1);
+    const mails = ctx.mailer.sent.filter((m) => m.to === a.email);
+    expect(mails).toHaveLength(1);
+    const token = mails[0].text.match(/reopen\?t=([\w-]+)/)![1];
+    const back = await ctx.app.request('/auth/reopen', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+    expect(back.status).toBeLessThan(300);
+    expect(
+      (await q('SELECT deleted_at FROM users WHERE id = $1', [a.id]))[0].deleted_at,
+    ).toBeNull();
+  });
+
   it('a mailer failure answers 503 and writes nothing', async () => {
     const a = await person();
     const heir = await person();

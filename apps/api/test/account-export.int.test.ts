@@ -24,7 +24,7 @@ import {
   createItem,
   defaultCategory,
 } from '@gobbit/db/test';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { accountExportSchema, type AccountExport } from '@gobbit/shared/account-export';
 import { captureLogger, expectDecision } from './capture-logger';
 import { json, setupApiTest } from './helpers';
@@ -270,6 +270,50 @@ describe('account export (060)', () => {
     expect(doc.invitesSent).toHaveLength(1);
     for (const s of secrets) expect(body, s).not.toContain(s);
   });
+
+  it('is never cached and includes the own unrevealed reminder', async () => {
+    const u = await freshUser();
+    const deck = await createDeck(ctx.t.db, u, { isDefault: true });
+    const mine = await createItem(ctx.t.db, deck, {
+      card: {
+        type: 'reminder',
+        title: 'MY-HIDDEN-REMINDER',
+        payload: {
+          deadline: future(10).toISOString(),
+          showBefore: { amount: 24, unit: 'hours' },
+          dismiss: { mode: 'writers', userIds: [] },
+          timeZone: 'UTC',
+        },
+      },
+      createdBy: u.id,
+    });
+    await ctx.t.db
+      .update(items)
+      .set({ revealAt: future(9) })
+      .where(eq(items.id, mine.id));
+    const res = await get(u);
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    const mineDoc = accountExportSchema.parse(await res.json());
+    expect(mineDoc.decks[0]!.cards.map((c) => c.title)).toEqual(['MY-HIDDEN-REMINDER']);
+    expect(mineDoc.decks[0]!.cards[0]!.categories).toHaveLength(1);
+  });
+
+  it('files cards with their categories beyond one bind list (66k cards)', async () => {
+    const u = await freshUser();
+    const deck = await createDeck(ctx.t.db, u, { isDefault: true });
+    const cat = await defaultCategory(ctx.t.db, deck);
+    await ctx.t.db.execute(sql`
+      with n as (select gen_random_uuid() id, g from generate_series(1, 66000) g),
+      i as (insert into items (id, deck_id, type, status, title, created_by)
+            select id, ${deck.id}, 'text', 'published', 'c' || g, ${u.id} from n returning id)
+      insert into item_categories (item_id, category_id, deck_id)
+      select id, ${cat.id}, ${deck.id} from i`);
+    const res = await get(u);
+    expect(res.status).toBe(200);
+    const big = accountExportSchema.parse(await res.json()).decks[0]!.cards;
+    expect(big).toHaveLength(66_000);
+    expect(big[0]!.categories).toHaveLength(1);
+  }, 120_000);
 
   it('answers a third request in the same hour with 429 and logs both outcomes', async () => {
     capture.lines.length = 0;

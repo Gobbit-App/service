@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EXPORT_PER_HOUR } from '@gobbit/shared';
+import type { AccountExport } from '@gobbit/shared/account-export';
 import { createExportService } from './export.service';
 import type { AccountExportRepo } from '../repositories/account-export.repo';
 import { HttpError } from '../errors/http-errors';
@@ -88,10 +89,13 @@ function setup(over: Record<string, unknown> = {}, allowed = true) {
   return { svc, record, check };
 }
 
+const built = async (svc: ReturnType<typeof setup>['svc']) =>
+  JSON.parse(await svc.build(user, 'req1')) as AccountExport;
+
 describe('createExportService.build', () => {
   it('turns image, cover and avatar publicIds into delivery URLs', async () => {
     const { svc } = setup();
-    const doc = await svc.build(user, 'req1');
+    const doc = await built(svc);
     const c = doc.decks[0]!.cards[0]!;
     const images = (c.payload as { images: Record<string, unknown>[] }).images;
     expect(images[0]).toMatchObject({ url: expect.stringContaining('https://img.test/') });
@@ -101,12 +105,12 @@ describe('createExportService.build', () => {
   });
 
   it('carries only the title for favorites on other people cards', async () => {
-    const doc = await setup().svc.build(user, 'req1');
+    const doc = await built(setup().svc);
     expect(doc.favorites).toEqual([{ deck: 'Home', title: 'Bins' }]);
   });
 
   it('keeps invites free of any address', async () => {
-    const doc = await setup().svc.build(user, 'req1');
+    const doc = await built(setup().svc);
     expect(doc.invitesSent).toEqual([
       { deck: 'Home', role: 'reader', state: 'pending', at: at.toISOString() },
     ]);
@@ -114,7 +118,7 @@ describe('createExportService.build', () => {
   });
 
   it('lists devices by description and drops the google subject, push endpoint and token hash', async () => {
-    const doc = await setup().svc.build(user, 'req1');
+    const doc = await built(setup().svc);
     expect(doc.devices.sessions[0]!.browser).toBe('Firefox on Linux');
     expect(doc.devices.googleSignIn).toEqual({ linked: true, linkedAt: at.toISOString() });
     const body = JSON.stringify(doc);
@@ -123,13 +127,13 @@ describe('createExportService.build', () => {
   });
 
   it('marks proposals with status proposed', async () => {
-    const doc = await setup().svc.build(user, 'req1');
+    const doc = await built(setup().svc);
     expect(doc.decks[0]!.cards[0]!.status).toBe('proposed');
   });
 
   it('records a served event with card count and bytes', async () => {
     const { svc, record, check } = setup();
-    const doc = await svc.build(user, 'req1');
+    const doc = await built(svc);
     expect(check).toHaveBeenCalledWith(expect.stringContaining('u1'), EXPORT_PER_HOUR);
     expect(record).toHaveBeenCalledWith('me.export', {
       outcome: 'served',

@@ -130,5 +130,11 @@ export const ACCOUNT_UNDO_DAYS = 7;
 /** Data exports allowed per user per clock hour. */
 export const EXPORT_PER_HOUR = 2;
 
+/** Erasures one `erase-accounts` run takes on; the rest wait for the next run. */
+export const ACCOUNT_ERASE_BATCH = 50;
+
+/** Minutes an erase claim holds a row before another run may take it again. */
+export const ACCOUNT_ERASE_LEASE_MINUTES = 60;
+
 /** Schedule of the `erase-accounts` job. */
 export const ACCOUNT_ERASE_CRON = '30 4 * * *';

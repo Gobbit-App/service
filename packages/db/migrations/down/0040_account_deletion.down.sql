@@ -1,6 +1,9 @@
--- Back to 0039: refuses while a deck waits for an owner; no backfill.
+-- Back to 0039: refuses while a deck waits for an owner or a closed account is still open; no backfill.
 DO $$
 BEGIN
+  IF EXISTS (SELECT 1 FROM account_deletions WHERE undone_at IS NULL AND erased_at IS NULL) THEN
+    RAISE EXCEPTION 'cannot roll back 0040: open account deletions exist';
+  END IF;
   IF EXISTS (SELECT 1 FROM decks WHERE owner_account_id IS NULL) THEN
     RAISE EXCEPTION 'cannot roll back 0040: decks without an owner exist';
   END IF;
@@ -26,6 +29,7 @@ DROP FUNCTION IF EXISTS deck_owner_changes_to_guard_fn();
 --> statement-breakpoint
 ALTER TABLE "username_holds" DROP CONSTRAINT "username_holds_released_by_users_id_fk";
 --> statement-breakpoint
+-- shortcut: holds of erased users are dropped (the old schema cannot store them), so their names become free
 DELETE FROM "username_holds" WHERE "released_by" IS NULL;
 --> statement-breakpoint
 ALTER TABLE "username_holds" ALTER COLUMN "released_by" SET NOT NULL;

@@ -207,6 +207,7 @@ export function createAccountService(deps: AccountDeps) {
       const actor = { user, via: 'session' as const, requestId };
 
       const done = await deps.transaction(async (t) => {
+        if (await t.deletions.lockUserClosed(user.id)) return null;
         const decks = await plan(user, t, (id) => t.decks.lockLive(id));
         const byId = new Map(decks.map((d) => [d.deckId, d]));
         if (
@@ -316,6 +317,7 @@ export function createAccountService(deps: AccountDeps) {
         return { deletionId, counts, handovers, waiting, touched: decks.map((d) => d.row.id) };
       });
 
+      if (!done) return;
       for (const { deck, heirId, reason } of done.handovers) {
         deps.deckDecisions.record('deck.owner_change', {
           outcome: 'changed',

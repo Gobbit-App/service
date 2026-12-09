@@ -19,6 +19,7 @@ function setup(
   const deletions = {
     insert: vi.fn().mockResolvedValue('del1'),
     markUserClosed: vi.fn(),
+    lockUserClosed: vi.fn(async () => false),
     dropCredentials: vi.fn(),
     cancelInvites: vi.fn(),
   };

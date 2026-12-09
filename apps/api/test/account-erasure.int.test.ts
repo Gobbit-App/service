@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { ACCOUNT_UNDO_DAYS } from '@gobbit/shared';
+import { ACCOUNT_ERASE_LEASE_MINUTES, ACCOUNT_UNDO_DAYS } from '@gobbit/shared';
 import type { UserRow } from '@gobbit/db';
 import { addMember, createAccountUser, createAsset, createDeck, createItem } from '@gobbit/db/test';
 import { createCategoriesRepo } from '../src/repositories/categories.repo';
@@ -314,6 +314,8 @@ describe('account erasure (060)', () => {
       expect(await q('SELECT 1 FROM decks WHERE id = $1', [personal.id])).toHaveLength(1);
 
       failMedia = false;
+      expect(await runJob()).toEqual({ erased: 0, failed: 0 });
+      ctx.clock.advance((ACCOUNT_ERASE_LEASE_MINUTES + 1) * 60_000);
       expect(await runJob()).toEqual({ erased: 1, failed: 0 });
       expect(await q('SELECT 1 FROM users WHERE id = $1', [person.id])).toEqual([]);
       expect(await q('SELECT 1 FROM decks WHERE id = $1', [personal.id])).toEqual([]);

@@ -775,6 +775,19 @@ describe('migrations: 0040_account_deletion (060)', () => {
     expect(await getLatestMigrationTag(ctx.pool)).toBe('0040_account_deletion');
   });
 
+  it('the down file refuses while a deletion is open and drops erased holds', async () => {
+    await runMigrations(ctx.pool);
+    await q(`INSERT INTO account_deletions (erase_after) VALUES (now() + interval '7 days')`);
+    await expect(rollbackLatest(ctx.pool)).rejects.toThrow(/open account deletions/);
+    await q(`UPDATE account_deletions SET erased_at = now(), user_id = NULL`);
+    await q(
+      `INSERT INTO username_holds (username_lower, released_by, hold_until)
+       VALUES ('gone-name', NULL, now() + interval '30 days')`,
+    );
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
+    await runMigrations(ctx.pool);
+  });
+
   it('refuses mismatched waiting rows, ownerless personal decks and bad deletion rows', async () => {
     await runMigrations(ctx.pool);
     const account = (await q(`INSERT INTO accounts (name) VALUES ('T') RETURNING id`)).rows[0].id;

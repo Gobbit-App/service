@@ -62,6 +62,14 @@ const visibleItems = (decksIn: DeckRole[]) =>
     and(itemHasVisibleCategory(role), itemRevealedWhere(role)),
   );
 
+/** The person's own live cards: a reminder they wrote stays theirs before its reveal (D292), so no reveal filter. */
+const ownCards = (userId: string, decksIn: DeckRole[]) =>
+  and(
+    eq(items.createdBy, userId),
+    isNull(items.deletedAt),
+    byRole(decksIn, items.deckId, (role) => itemHasVisibleCategory(role)),
+  );
+
 /** Read-only queries for one person's export (060); nothing here writes. */
 export function createAccountExportRepo(db: DbExecutor) {
   return {
@@ -140,20 +148,23 @@ export function createAccountExportRepo(db: DbExecutor) {
           favorite: sql<boolean>`exists (select 1 from ${favorites} f where f.item_id = ${items.id} and f.user_id = ${userId})`,
         })
         .from(items)
-        .where(and(eq(items.createdBy, userId), isNull(items.deletedAt), visibleItems(decksIn)))
+        .where(ownCards(userId, decksIn))
         .orderBy(asc(items.createdAt), asc(items.id));
     },
 
     /** Names of the live categories each card is filed in, as the person's role can see them. */
-    async cardCategories(itemIds: string[], decksIn: DeckRole[]) {
-      if (itemIds.length === 0) return [];
+    async cardCategories(userId: string, decksIn: DeckRole[]) {
+      if (decksIn.length === 0) return [];
       return db
         .select({ itemId: itemCategories.itemId, name: categories.name })
         .from(itemCategories)
         .innerJoin(categories, eq(categories.id, itemCategories.categoryId))
         .where(
           and(
-            inArray(itemCategories.itemId, itemIds),
+            inArray(
+              itemCategories.itemId,
+              db.select({ id: items.id }).from(items).where(ownCards(userId, decksIn)),
+            ),
             isNull(categories.deletedAt),
             byRole(decksIn, categories.deckId, visibleCategoriesWhere),
           ),
