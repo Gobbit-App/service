@@ -5,10 +5,35 @@ import {
   escapeHtml,
   signInEmail,
   inviteEmail,
+  deckOwnerEmail,
   waitlistConfirmEmail,
   waitlistExistingUserEmail,
   waitlistInviteEmail,
 } from './templates';
+
+describe('deckOwnerEmail (060)', () => {
+  const link = 'https://app.example.test/d/drafts?a=1&b=<y>';
+
+  it('names the deck, who handed it over and the link', () => {
+    const mail = deckOwnerEmail({ link, deckName: 'Drafts <x>', handedBy: 'Dana' });
+    expect(mail.subject).toBe('You now own Drafts <x> on Gobbit');
+    expect(mail.text).toContain('"Drafts <x>"');
+    expect(mail.text).toContain('Dana handed it over to you.');
+    expect(mail.text).toContain(link);
+    expect(mail.html).toContain('<strong>Drafts &lt;x&gt;</strong>');
+    expect(mail.html).toContain('a=1&amp;b=&lt;y&gt;');
+  });
+
+  it('omits the hand-over line without a person', () => {
+    expect(deckOwnerEmail({ link, deckName: 'Drafts' }).text).not.toContain('handed');
+  });
+
+  it('is Hebrew with lang and dir for a Hebrew deck', () => {
+    const mail = deckOwnerEmail({ link, deckName: 'Drafts', handedBy: 'Dana', language: 'he' });
+    expect(mail.subject).toMatch(/[\u{590}-\u{5FF}]/u);
+    expect(mail.html.startsWith('<div lang="he" dir="rtl">')).toBe(true);
+  });
+});
 
 describe('waitlistInviteEmail (032)', () => {
   const link = 'https://api.example.test/auth/callback?token=abc&x=<y>';

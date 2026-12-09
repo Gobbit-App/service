@@ -1,6 +1,6 @@
 import { pgTable, uuid, text, boolean, check, uniqueIndex } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
-import { deckKindEnum, timestamps } from './common';
+import { deckKindEnum, timestamps, tstz } from './common';
 import { accounts } from './accounts';
 
 export const decks = pgTable(
@@ -10,9 +10,9 @@ export const decks = pgTable(
     kind: deckKindEnum().notNull(),
     slug: text().notNull(),
     name: text().notNull(),
-    ownerAccountId: uuid()
-      .notNull()
-      .references(() => accounts.id, { onDelete: 'cascade' }),
+    /** D577: null while the deck waits for a new owner (`ownerWaitingSince` set). */
+    ownerAccountId: uuid().references(() => accounts.id, { onDelete: 'cascade' }),
+    ownerWaitingSince: tstz(),
     isPublic: boolean().notNull().default(false),
     isDefault: boolean().notNull().default(false), // personal-deck
     /** D192: publishers' shares skip review when they pass the reviewer's checks. */

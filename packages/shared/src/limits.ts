@@ -123,3 +123,12 @@ export function ingestDailyCaps(defaultCap: number): Record<IngestChannel, numbe
     ingestChannels.map((c) => [c, INGEST_CHANNEL_DAILY_CAPS[c] ?? defaultCap]),
   ) as Record<IngestChannel, number>;
 }
+
+/** Days a closed account can be undone before the erase job deletes it. */
+export const ACCOUNT_UNDO_DAYS = 7;
+
+/** Data exports allowed per user per clock hour. */
+export const EXPORT_PER_HOUR = 2;
+
+/** Schedule of the `erase-accounts` job. */
+export const ACCOUNT_ERASE_CRON = '30 4 * * *';

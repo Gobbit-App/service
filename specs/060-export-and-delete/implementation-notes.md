@@ -1,0 +1,23 @@
+# Implementation notes: 060 export and delete
+
+## T010: nullable `decks.ownerAccountId` (D577)
+
+Changed queries and types:
+
+- `access/authorize.ts` (`resolveRole`, `authorize`) and `access/inviter.ts` (`inviterStillOwner`): the deck's `ownerAccountId` is `string | null`. A waiting deck never equals a user's account, so nobody gets the implicit owner role; only accepted live memberships count.
+- `repositories/decks.repo.ts` `listForUser`: `ne(owner, account)` is NULL for a waiting deck and would drop it from every member's list; now `owner is null or owner <> account`. `listByOwner` / `findDefaultForAccount` keep the equality (a waiting deck has no owner account).
+- `repositories/memberships.repo.ts` `updateRole` (`guardLastOwner` count): joins `users` and excludes closed accounts (`users.deleted_at`), so a closed former owner's hidden `owner` membership is not counted; the row lock is limited to the memberships table (`for update of`).
+- `services/memberships.service.ts` `list` and the `guardLastOwner` flag: `listByAccount` is skipped when the deck has no owner account. `memberships.listByDeck` already excludes closed users.
+- `repositories/invite-links.repo.ts` `creatorIsOwner` and `accept`: no change; `users.account_id = NULL` falls through to the accepted-owner-membership check, and the creator must be live.
+- `repositories/reminders.repo.ts` `deckMembers`: no change; the inner join to the owner account yields no implicit owners for a waiting deck, and member rows already exclude closed users.
+- `repositories/profile.repo.ts` `sharesDeckWith`: no change (null comparison is false, membership arm still works).
+- Public deck, sitemap, notifications and `/admin/decks` (`listLiveCommunal`) never join through the owner account; no change.
+- `lib/mappers.ts` / `@gobbit/shared` `deckSchema.ownerAccountId` is nullable; api-client regenerated (`pnpm api:openapi`). The web only reads it in a test fixture.
+- `username_holds.released_by` is nullable (`set null`): `profile.repo`/`profile.service` `activeHold` types updated; a held name with no releaser is held for everyone.
+- Test fixtures `mappers.test.ts`, `resolve-deck.test.ts` gain `ownerWaitingSince: null`.
+
+## Migration 0040
+
+- Numbered `0040_account_deletion` because main already has `0039_mail_sends`.
+- The down file deletes `username_holds` rows whose `released_by` is null so `SET NOT NULL` can be restored (not in the task text; no test covers that deletion).
+- "You now own a deck" mail is sent with `kind: 'other'` (no new mail kind added).

@@ -17,6 +17,12 @@ const EN = {
     expires: (p: { ttlDays: number }) => `This link expires in ${p.ttlDays} days.`,
     acceptLink: 'Accept invitation',
   },
+  deckOwner: {
+    subject: (p: { deck: string }) => `You now own ${p.deck} on Gobbit`,
+    intro: (p: { deck: string }) => `You are now an owner of the deck ${p.deck} on Gobbit.`,
+    byWho: (p: { who: string }) => `${p.who} handed it over to you.`,
+    openLink: 'Open the deck',
+  },
 };
 
 // Names are passed in; the template decorates them (quotes in text, <strong> in HTML).
@@ -34,6 +40,12 @@ const HE: typeof EN = {
     accept: 'כדי להצטרף, לוחצים על הקישור שלמטה.',
     expires: (p) => `הקישור תקף למשך ${p.ttlDays} ימים.`,
     acceptLink: 'קבלת ההזמנה',
+  },
+  deckOwner: {
+    subject: (p) => `הפכת לבעלים של ${p.deck} ב-Gobbit`,
+    intro: (p) => `הפכת לבעלים של הדק ${p.deck} ב-Gobbit.`,
+    byWho: (p) => `${p.who} העביר/ה אותו אליך.`,
+    openLink: 'פתיחת הדק',
   },
 };
 

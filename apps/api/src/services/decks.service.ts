@@ -1,8 +1,13 @@
 import type { MembershipRow } from '@gobbit/db';
-import type { CurrentUser } from '../types';
+import type { Actor, CurrentUser } from '../types';
+import type { DbExecutor } from '@gobbit/db';
+import { createDecksRepo } from '../repositories/decks.repo';
+import { createMembershipsRepo } from '../repositories/memberships.repo';
+import { createUsersRepo } from '../repositories/users.repo';
+import * as deckOwnerChanges from '../repositories/deck-owner-changes.repo';
 import type { DecisionLogger } from '../lib/decision-event';
 import type { MemberSummaries } from './member-summaries';
-import type { DeckDecisions } from './decks.events';
+import type { DeckDecisions, DECK_OWNER_CHANGE_REASONS } from './decks.events';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { CategoriesRepo } from '../repositories/categories.repo';
 import type { UsersRepo } from '../repositories/users.repo';
@@ -22,6 +27,7 @@ import {
   accountOwnerRequired,
   badRequest,
   conflict,
+  notFound,
   ownerRequired,
   PERSONAL_DECK_PROBLEM,
   unprocessable,
@@ -228,6 +234,79 @@ export function createDecksService({
         });
       }
       return toDeckDto(updated, role);
+    },
+
+    /**
+     * D576: moves ownership to a live accepted member inside the caller's transaction; the caller
+     * mails the new owner, purges the deck and records `deck.owner_change` after commit.
+     */
+    async handOver(
+      tx: DbExecutor,
+      v: {
+        deckId: string;
+        toUserId: string;
+        actor: Actor;
+        reason: (typeof DECK_OWNER_CHANGE_REASONS)[number];
+        deletionId?: string;
+        keepFormerOwner: boolean;
+      },
+    ): Promise<void> {
+      const txDecks = createDecksRepo(tx);
+      const txMemberships = createMembershipsRepo(tx);
+      const deck = await txDecks.lockLive(v.deckId);
+      if (!deck) throw notFound('Deck not found');
+      if (deck.kind === 'personal') {
+        throw conflict("A personal deck can't change owner", PERSONAL_DECK_PROBLEM);
+      }
+      if (v.toUserId === v.actor.user.id) {
+        throw unprocessable('Choose another member', '/problems/handover-self');
+      }
+      const target = await txMemberships.findLiveAccepted(deck.id, v.toUserId);
+      if (!target) {
+        throw unprocessable('The new owner must be a member of the deck', '/problems/not-a-member');
+      }
+      const former = deck.ownerAccountId
+        ? ((await createUsersRepo(tx).listByAccount(deck.ownerAccountId))[0] ?? null)
+        : null;
+      const at = now();
+      await txMemberships.softDelete(target.id, at);
+      await txDecks.setOwner(deck.id, target.accountId, null);
+      if (former && v.keepFormerOwner) {
+        await txMemberships.upsertAcceptedOwner(deck.id, former.id, at);
+      }
+      await deckOwnerChanges.insert(tx, {
+        deckId: deck.id,
+        fromUserId: former?.id ?? null,
+        toUserId: v.toUserId,
+        actorUserId: v.actor.user.id,
+        reason: v.reason,
+        deletionId: v.deletionId ?? null,
+        requestId: v.actor.requestId ?? null,
+      });
+    },
+
+    /** D577: the deck loses its owner account; the former owner stays as a (hidden-while-closed) co-owner. */
+    async startWaiting(
+      tx: DbExecutor,
+      v: { deckId: string; actor: Actor; deletionId: string; requestId: string },
+    ): Promise<void> {
+      const txDecks = createDecksRepo(tx);
+      const deck = await txDecks.lockLive(v.deckId);
+      if (!deck?.ownerAccountId || deck.kind === 'personal') {
+        throw conflict('Only an owned shared deck can start waiting', PERSONAL_DECK_PROBLEM);
+      }
+      const former = (await createUsersRepo(tx).listByAccount(deck.ownerAccountId))[0];
+      const at = now();
+      await txDecks.setOwner(deck.id, null, at);
+      await createMembershipsRepo(tx).upsertAcceptedOwner(deck.id, former.id, at);
+      await deckOwnerChanges.insert(tx, {
+        deckId: deck.id,
+        fromUserId: former.id,
+        actorUserId: v.actor.user.id,
+        reason: 'waiting',
+        deletionId: v.deletionId,
+        requestId: v.requestId,
+      });
     },
 
     async remove(user: CurrentUser, idOrSlug: string): Promise<void> {

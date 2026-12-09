@@ -78,6 +78,28 @@ export function inviteEmail(p: {
   };
 }
 
+/** 060: sent to the new owner after a hand-over; no handedBy for admin and deletion reasons. */
+export function deckOwnerEmail(p: {
+  link: string;
+  deckName: string;
+  handedBy?: string;
+  language?: Language;
+}): RenderedMail {
+  const language = p.language ?? 'en';
+  const c = MAIL_COPY[language].deckOwner;
+  const strong = (s: string) => `<strong>${escapeHtml(s)}</strong>`;
+  const who = p.handedBy === MEMBER_NAME ? MAIL_COPY[language].invite.floorInviter : p.handedBy;
+  const by = who ? c.byWho({ who }) : '';
+  return {
+    subject: c.subject({ deck: p.deckName }),
+    text: `${c.intro({ deck: `"${p.deckName}"` })}${by && ` ${by}`}\n\n${p.link}`,
+    html: wrapHtml(
+      `<p>${c.intro({ deck: strong(p.deckName) })}${by && ` ${escapeHtml(by)}`}</p>\n<p><a href="${escapeHtml(p.link)}">${c.openLink}</a></p>`,
+      language,
+    ),
+  };
+}
+
 /**
  * D218: the double opt-in mail. Its wording depends on where the address came from: the landing
  * form, or the sign-in gate (029) for someone who isn't on Gobbit yet.

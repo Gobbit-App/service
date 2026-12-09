@@ -148,6 +148,7 @@ describe('migrations: 0022_events down (042, T008)', () => {
     await runMigrations(ctx.pool);
     // 0026 (card cover) and 0025 (media cards) have nothing to refuse on an empty database; 0024 (body limit, D384) and
     // 0023 (events ingestion, T093) only change CHECKs.
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0037_own_deck_note');
@@ -211,6 +212,8 @@ describe('migrations: 0024_card_body_2000 down (D384)', () => {
     await insertBody('a'.repeat(2000));
     await expect(insertBody('a'.repeat(2001))).rejects.toThrow(/items_body_len_chk/);
 
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
+
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0037_own_deck_note');
@@ -234,7 +237,7 @@ describe('migrations: 0024_card_body_2000 down (D384)', () => {
     await expect(insertBody('a'.repeat(601))).rejects.toThrow(/items_body_len_chk/);
 
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0039_mail_sends');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0040_account_deletion');
   });
 });
 
@@ -253,6 +256,7 @@ describe('migrations: 0025_media_cards (045, D386, D398)', () => {
 
   it('reshapes photo cards into one-photo galleries without moving updated_at, and back', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0037_own_deck_note');
@@ -282,7 +286,7 @@ describe('migrations: 0025_media_cards (045, D386, D398)', () => {
     const id = inserted.rows[0].id as string;
 
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0039_mail_sends');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0040_account_deletion');
     const up = await ctx.pool.query(
       `SELECT type::text, payload, updated_at, search_text FROM items WHERE id = $1`,
       [id],
@@ -298,6 +302,8 @@ describe('migrations: 0025_media_cards (045, D386, D398)', () => {
     expect(up.rows[0].search_text).not.toContain('p1');
     const bare = await ctx.pool.query(`SELECT payload FROM items WHERE title = 'Bare'`);
     expect(bare.rows[0].payload).toEqual({ kind: 'image', images: [{ publicId: 'p2' }] });
+
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
 
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
@@ -328,6 +334,7 @@ describe('migrations: 0025_media_cards (045, D386, D398)', () => {
 
   it('refuses to roll back while a PDF card, a gallery or a video asset exists', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0037_own_deck_note');
@@ -374,6 +381,7 @@ describe('migrations: 0026_card_cover (044, D406)', () => {
 
   it('drops the cover column and check on rollback and restores them', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0037_own_deck_note');
@@ -416,6 +424,8 @@ describe('migrations: 0027_member_profile (046, D417)', () => {
       [user.rows[0].id],
     );
 
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
+
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0037_own_deck_note');
@@ -437,7 +447,7 @@ describe('migrations: 0027_member_profile (046, D417)', () => {
     expect(gone.rowCount).toBe(0);
 
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0039_mail_sends');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0040_account_deletion');
     const back = await ctx.pool.query(
       `SELECT 1 FROM pg_constraint WHERE conname = 'assets_scope_chk'`,
     );
@@ -450,6 +460,7 @@ describe('migrations: 0028_smart_share (050)', () => {
 
   it('adds smart_share = false for existing users, drops on down, and re-applies', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0037_own_deck_note');
@@ -470,6 +481,8 @@ describe('migrations: 0028_smart_share (050)', () => {
     await runMigrations(ctx.pool);
     const up = await ctx.pool.query(`SELECT smart_share FROM users`);
     expect(up.rows).toEqual([{ smart_share: false }]);
+
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
 
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
@@ -501,6 +514,7 @@ describe('migrations: 0031_membership_welcome (053, D478)', () => {
 
   it('backfills accepted rows, leaves pending null, and round-trips', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0037_own_deck_note');
@@ -550,6 +564,8 @@ describe('migrations: 0031_membership_welcome (053, D478)', () => {
     expect(accepted.welcome_dismissed_at).toEqual(accepted.accepted_at);
     expect(byUser.get(u3.rows[0].id).welcome_dismissed_at).toBeNull();
 
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
+
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0037_own_deck_note');
@@ -560,7 +576,7 @@ describe('migrations: 0031_membership_welcome (053, D478)', () => {
     expect(await rollbackLatest(ctx.pool)).toBe('0032_deck_language');
     expect(await rollbackLatest(ctx.pool)).toBe('0031_membership_welcome');
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0039_mail_sends');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0040_account_deletion');
   });
 });
 
@@ -569,6 +585,7 @@ describe('migrations: 0032_deck_language (054, D490)', () => {
 
   it('defaults existing decks to en, checks both rules, and round-trips', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0037_own_deck_note');
@@ -587,7 +604,7 @@ describe('migrations: 0032_deck_language (054, D490)', () => {
     );
 
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0039_mail_sends');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0040_account_deletion');
     const up = await ctx.pool.query(`SELECT language FROM decks WHERE slug = 'lang-old'`);
     expect(up.rows).toEqual([{ language: 'en' }]);
 
@@ -601,6 +618,8 @@ describe('migrations: 0032_deck_language (054, D490)', () => {
     await expect(insert('personal', 'lang-personal', 'he')).rejects.toThrow(
       /decks_personal_language/,
     );
+
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
 
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
@@ -616,7 +635,7 @@ describe('migrations: 0032_deck_language (054, D490)', () => {
     );
     expect(gone.rowCount).toBe(0);
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0039_mail_sends');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0040_account_deletion');
   });
 });
 
@@ -682,6 +701,8 @@ describe('migrations: 0036_surveys (056, D515)', () => {
     await respond('{0,1}', null);
     await expect(respond('{1}', null)).rejects.toThrow(/survey_responses_once_uq/);
 
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
+
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0037_own_deck_note');
@@ -690,7 +711,7 @@ describe('migrations: 0036_surveys (056, D515)', () => {
     await q(`DELETE FROM items WHERE id = $1`, [item]);
     expect(await rollbackLatest(ctx.pool)).toBe('0036_surveys');
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0039_mail_sends');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0040_account_deletion');
   });
 });
 
@@ -699,6 +720,7 @@ describe('migrations: 0037_own_deck_note (057, D534)', () => {
 
   it('leaves existing users with a null flag, and round-trips', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0037_own_deck_note');
@@ -712,6 +734,8 @@ describe('migrations: 0037_own_deck_note (057, D534)', () => {
     const row = await ctx.pool.query(`SELECT own_deck_note_done_at FROM users`);
     expect(row.rows).toEqual([{ own_deck_note_done_at: null }]);
 
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
+
     expect(await rollbackLatest(ctx.pool)).toBe('0039_mail_sends');
     expect(await rollbackLatest(ctx.pool)).toBe('0038_google_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0037_own_deck_note');
@@ -720,6 +744,122 @@ describe('migrations: 0037_own_deck_note (057, D534)', () => {
     );
     expect(gone.rows).toHaveLength(0);
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0039_mail_sends');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0040_account_deletion');
+  });
+});
+
+describe('migrations: 0040_account_deletion (060)', () => {
+  const ctx = withTestDb({ template: false });
+  const q = (sql: string, args: unknown[] = []) => ctx.pool.query(sql, args);
+
+  it('round-trips, and the down file refuses while a deck is waiting', async () => {
+    await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
+    const gone = await q(
+      `SELECT 1 FROM information_schema.tables WHERE table_name = 'account_deletions'`,
+    );
+    expect(gone.rowCount).toBe(0);
+    await runMigrations(ctx.pool);
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0040_account_deletion');
+
+    const deck = await q(
+      `INSERT INTO decks (kind, slug, name, owner_account_id, owner_waiting_since)
+       VALUES ('shared', 'wait-down', 'D', NULL, now()) RETURNING id`,
+    );
+    await expect(rollbackLatest(ctx.pool)).rejects.toThrow(/decks without an owner/);
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0040_account_deletion');
+
+    await q(`DELETE FROM decks WHERE id = $1`, [deck.rows[0].id]);
+    expect(await rollbackLatest(ctx.pool)).toBe('0040_account_deletion');
+    await runMigrations(ctx.pool);
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0040_account_deletion');
+  });
+
+  it('refuses mismatched waiting rows, ownerless personal decks and bad deletion rows', async () => {
+    await runMigrations(ctx.pool);
+    const account = (await q(`INSERT INTO accounts (name) VALUES ('T') RETURNING id`)).rows[0].id;
+    const insertDeck = (kind: string, slug: string, owner: string | null, waiting: string | null) =>
+      q(
+        `INSERT INTO decks (kind, slug, name, owner_account_id, owner_waiting_since)
+         VALUES ($1, $2, 'D', $3, $4::timestamptz)`,
+        [kind, slug, owner, waiting],
+      );
+    await insertDeck('shared', 'w-ok', null, '2030-01-01T00:00:00Z');
+    await expect(insertDeck('shared', 'w-no-since', null, null)).rejects.toThrow(
+      /decks_waiting_chk/,
+    );
+    await expect(insertDeck('shared', 'w-owned', account, '2030-01-01T00:00:00Z')).rejects.toThrow(
+      /decks_waiting_chk/,
+    );
+    await expect(
+      insertDeck('personal', 'w-personal', null, '2030-01-01T00:00:00Z'),
+    ).rejects.toThrow(/decks_personal_owned_chk/);
+
+    const del = (undone: string | null, erasing: string | null) =>
+      q(
+        `INSERT INTO account_deletions (erase_after, undone_at, erasing_at)
+         VALUES (now() + interval '7 days', $1::timestamptz, $2::timestamptz)`,
+        [undone, erasing],
+      );
+    await del(null, '2030-01-01T00:00:00Z');
+    await del('2030-01-01T00:00:00Z', null);
+    await expect(del('2030-01-01T00:00:00Z', '2030-01-02T00:00:00Z')).rejects.toThrow(
+      /account_deletions_end_chk/,
+    );
+  });
+
+  it('guards deck_owner_changes.to_user_id by reason, and a later SET NULL succeeds', async () => {
+    await runMigrations(ctx.pool);
+    const account = (await q(`INSERT INTO accounts (name) VALUES ('T') RETURNING id`)).rows[0].id;
+    const user = (
+      await q(
+        `INSERT INTO users (account_id, email, display_name) VALUES ($1, 'h@example.test', 'H') RETURNING id`,
+        [account],
+      )
+    ).rows[0].id;
+    const change = (reason: string, to: string | null) =>
+      q(`INSERT INTO deck_owner_changes (reason, to_user_id) VALUES ($1, $2)`, [reason, to]);
+
+    await expect(change('waiting', user)).rejects.toThrow(/deck_owner_changes_to_user/);
+    await expect(change('deletion_default', null)).rejects.toThrow(/deck_owner_changes_to_user/);
+    await change('waiting', null);
+    await change('deletion_default', user);
+
+    await q(`DELETE FROM users WHERE id = $1`, [user]);
+    const left = await q(
+      `SELECT to_user_id FROM deck_owner_changes WHERE reason = 'deletion_default'`,
+    );
+    expect(left.rows).toEqual([{ to_user_id: null }]);
+  });
+
+  it('a hold whose released_by became null refuses every user until hold_until', async () => {
+    await runMigrations(ctx.pool);
+    const mk = async (email: string) => {
+      const account = (await q(`INSERT INTO accounts (name) VALUES ('T') RETURNING id`)).rows[0].id;
+      return (
+        await q(
+          `INSERT INTO users (account_id, email, display_name) VALUES ($1, $2, 'U') RETURNING id`,
+          [account, email],
+        )
+      ).rows[0].id;
+    };
+    const releaser = await mk('r@example.test');
+    const other = await mk('o@example.test');
+    await q(
+      `INSERT INTO username_holds (username_lower, released_by, hold_until)
+       VALUES ('held-name', $1, now() + interval '30 days')`,
+      [releaser],
+    );
+    await q(`DELETE FROM users WHERE id = $1`, [releaser]);
+    const hold = await q(
+      `SELECT released_by FROM username_holds WHERE username_lower = 'held-name'`,
+    );
+    expect(hold.rows).toEqual([{ released_by: null }]);
+
+    await expect(
+      q(`UPDATE users SET username = 'Held-Name' WHERE id = $1`, [other]),
+    ).rejects.toThrow(/username_held/);
+    await q(`UPDATE username_holds SET hold_until = now() - interval '1 day'`);
+    await q(`UPDATE users SET username = 'Held-Name' WHERE id = $1`, [other]);
   });
 });

@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, isNull, ne } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm';
 import type { DeckKind, MemberRole } from '@gobbit/shared';
 import { decks, memberships, type DeckRow, type DbExecutor } from '@gobbit/db';
 
@@ -60,7 +60,7 @@ export function createDecksRepo(db: DbExecutor) {
             isNotNull(memberships.acceptedAt),
             isNull(memberships.deletedAt),
             isNull(decks.deletedAt),
-            ne(decks.ownerAccountId, accountId),
+            or(isNull(decks.ownerAccountId), ne(decks.ownerAccountId, accountId)),
           ),
         );
       return [...owned.map((deck) => ({ deck, role: 'owner' as const })), ...shared].sort(
@@ -153,6 +153,25 @@ export function createDecksRepo(db: DbExecutor) {
         throw new Error(`Deck ${id} not found`);
       }
       return row;
+    },
+
+    /** D576: row-locks a live deck for an ownership change. */
+    async lockLive(id: string): Promise<DeckRow | null> {
+      const [row] = await db
+        .select()
+        .from(decks)
+        .where(and(eq(decks.id, id), isNull(decks.deletedAt)))
+        .for('update')
+        .limit(1);
+      return row ?? null;
+    },
+
+    /** D576/D577: a new owner account, or none while the deck waits (`waitingSince` set). */
+    async setOwner(id: string, accountId: string | null, waitingSince: Date | null): Promise<void> {
+      await db
+        .update(decks)
+        .set({ ownerAccountId: accountId, ownerWaitingSince: waitingSince })
+        .where(eq(decks.id, id));
     },
 
     /** D50: soft delete; the partial unique index frees the slug for reuse. */

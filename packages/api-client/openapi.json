@@ -1862,7 +1862,10 @@
                             "type": "boolean"
                           },
                           "ownerAccountId": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "createdAt": {
                             "type": "string"
@@ -6625,7 +6628,10 @@
                             "type": "boolean"
                           },
                           "ownerAccountId": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "createdAt": {
                             "type": "string"
@@ -6856,7 +6862,10 @@
                       "type": "boolean"
                     },
                     "ownerAccountId": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "createdAt": {
                       "type": "string"
@@ -7290,7 +7299,10 @@
                       "type": "boolean"
                     },
                     "ownerAccountId": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "createdAt": {
                       "type": "string"
@@ -7705,7 +7717,10 @@
                       "type": "boolean"
                     },
                     "ownerAccountId": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "createdAt": {
                       "type": "string"

@@ -91,19 +91,49 @@
         "total": 5710134
       },
       "costUSD": 5.9701
+    },
+    {
+      "id": "0fb1cffa-00c7-4b3b-b416-59c852fd6260#2",
+      "step": "implement",
+      "startedAt": "2026-12-09T11:31:05.399Z",
+      "endedAt": "2026-12-09T11:32:04.130Z",
+      "sessionId": "0fb1cffa-00c7-4b3b-b416-59c852fd6260",
+      "machine": "yoav-mini",
+      "account": {
+        "email": "yoavniran@gmail.com",
+        "organization": "yoavniran@gmail.com's Organization"
+      },
+      "models": {
+        "claude-sonnet-5-5": {
+          "input": 233,
+          "output": 53460,
+          "cacheWrite5m": 412992,
+          "cacheWrite1h": 41012,
+          "cacheRead": 5192360,
+          "costUSD": 2.2508
+        }
+      },
+      "tokens": {
+        "input": 233,
+        "output": 53460,
+        "cacheWrite": 454004,
+        "cacheRead": 5192360,
+        "total": 5700057
+      },
+      "costUSD": 2.2508
     }
   ],
   "totals": {
-    "entries": 3,
-    "sessions": 1,
+    "entries": 4,
+    "sessions": 2,
     "tokens": {
-      "input": 479,
-      "output": 202973,
-      "cacheWrite": 1243748,
-      "cacheRead": 22895857,
-      "total": 24343057
+      "input": 712,
+      "output": 256433,
+      "cacheWrite": 1697752,
+      "cacheRead": 28088217,
+      "total": 30043114
     },
-    "costUSD": 18.1355,
+    "costUSD": 20.3863,
     "byStep": {
       "plan": {
         "tokens": 10087417,
@@ -116,6 +146,10 @@
       "analyze": {
         "tokens": 5710134,
         "costUSD": 5.9701
+      },
+      "implement": {
+        "tokens": 5700057,
+        "costUSD": 2.2508
       }
     },
     "byModel": {
@@ -126,12 +160,24 @@
         "cacheWrite1h": 1092069,
         "cacheRead": 22895857,
         "costUSD": 18.1355
+      },
+      "claude-sonnet-5-5": {
+        "input": 233,
+        "output": 53460,
+        "cacheWrite5m": 412992,
+        "cacheWrite1h": 41012,
+        "cacheRead": 5192360,
+        "costUSD": 2.2508
       }
     },
     "byMachine": {
       "K4VH9MVNCF": {
         "tokens": 24343057,
         "costUSD": 18.1355
+      },
+      "yoav-mini": {
+        "tokens": 5700057,
+        "costUSD": 2.2508
       }
     }
   }

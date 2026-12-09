@@ -6,7 +6,19 @@ export const DECK_WELCOME_OUTCOMES = ['dismissed', 'already_dismissed', 'no_memb
 /** D501: settings changes; `changes` lists field names only (a deck name is content). */
 export const DECK_UPDATE_REFUSALS = ['not_owner', 'personal_deck'] as const;
 
+/** D576: why a deck's owner changed (the `deck_owner_changes.reason` values except `waiting`). */
+export const DECK_OWNER_CHANGE_REASONS = [
+  'owner',
+  'deletion_default',
+  'deletion_choice',
+  'admin',
+] as const;
+
 export type DeckDecisions = {
+  'deck.owner_change': {
+    outcome: 'changed';
+    reason: (typeof DECK_OWNER_CHANGE_REASONS)[number];
+  };
   'deck.survey_visitors': {
     outcome: 'changed' | 'refused';
     reason?: 'not_owner' | 'not_communal';

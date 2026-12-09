@@ -21,6 +21,10 @@ describe('mail copy', () => {
       he.invite.accept,
       he.invite.expires({ ttlDays: 7 }),
       he.invite.acceptLink,
+      he.deckOwner.subject({ deck: 'Deck' }),
+      he.deckOwner.intro({ deck: 'Deck' }),
+      he.deckOwner.byWho({ who: 'Alice' }),
+      he.deckOwner.openLink,
     ];
     for (const s of strings) {
       expect(s.length).toBeGreaterThan(0);

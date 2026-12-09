@@ -45,21 +45,21 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 
 **Purpose**: the schema, the limits, the shared DTOs, a waiting-safe codebase and the hand-over service. Every story needs some of it.
 
-- [ ] T001 [P] Add packages/db/src/schema/account-deletions.ts (`accountDeletions`) and export it from the schema index (data-model § New table `account_deletions`):
+- [X] T001 [P] Add packages/db/src/schema/account-deletions.ts (`accountDeletions`) and export it from the schema index (data-model § New table `account_deletions`):
   - `id` "uuid PK"; `user_id` "uuid null → `users.id` `ON DELETE SET NULL`";
   - `closed_at` "timestamptz not null default now()"; `erase_after` "timestamptz not null";
   - `undo_token_hash` "text null, unique"; `undone_at`, `erasing_at`, `erased_at` "timestamptz null";
   - `decks_handed_over`, `decks_waiting`, `decks_removed` "smallint not null default 0";
   - every timestamp `timestamp({ withTimezone: true, precision: 3, mode: 'date' })`.
-- [ ] T002 [P] Add packages/db/src/schema/deck-owner-changes.ts (`deckOwnerChanges`) and export it (data-model § New table `deck_owner_changes`):
+- [X] T002 [P] Add packages/db/src/schema/deck-owner-changes.ts (`deckOwnerChanges`) and export it (data-model § New table `deck_owner_changes`):
   - `deck_id`, `from_user_id`, `to_user_id`, `actor_user_id`, `deletion_id`: uuid null, each FK `ON DELETE SET NULL`;
   - `reason` "text not null, CHECK in (`owner`, `deletion_default`, `deletion_choice`, `admin`, `waiting`)";
   - `request_id` "text null"; `created_at` "timestamptz not null default now()";
   - index `(deck_id, created_at)`.
-- [ ] T003 Change packages/db/src/schema/decks.ts and packages/db/src/schema/username-holds.ts (data-model § Changed):
+- [X] T003 Change packages/db/src/schema/decks.ts and packages/db/src/schema/username-holds.ts (data-model § Changed):
   - `decks.owner_account_id` becomes **nullable** ("FK still `ON DELETE CASCADE`"); add `owner_waiting_since timestamptz null`;
   - `username_holds.released_by`: "`ON DELETE CASCADE` → `ON DELETE SET NULL`, and it becomes nullable".
-- [ ] T004 Run `pnpm db:generate` for packages/db/migrations/0039_account_deletion.sql (take the next free number if `0039` is taken), then hand-add what Drizzle does not generate:
+- [X] T004 Run `pnpm db:generate` for packages/db/migrations/0039_account_deletion.sql (take the next free number if `0039` is taken), then hand-add what Drizzle does not generate:
   - CHECK `account_deletions_window_chk`: `erase_after > closed_at`;
   - CHECK `account_deletions_end_chk`: `undone_at IS NULL OR (erasing_at IS NULL AND erased_at IS NULL)`;
   - partial index `account_deletions_due_idx` on `(erase_after) WHERE undone_at IS NULL AND erased_at IS NULL`;
@@ -70,34 +70,34 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   - `users_username_hold_guard_fn()`: `released_by <> NEW.id` → `released_by IS DISTINCT FROM NEW.id`.
 
   Hand-write packages/db/migrations/down/0039_account_deletion.down.sql: `RAISE` while any deck has `owner_account_id IS NULL`, then restore NOT NULL, the cascade FK and the old guard, and drop the new objects. No backfill.
-- [ ] T005 [int] In packages/db/test/migrations.int.test.ts, add the step to the hardcoded rollback chain and test:
+- [X] T005 [int] In packages/db/test/migrations.int.test.ts, add the step to the hardcoded rollback chain and test:
   - 0039 round-trips (up → down → up);
   - the down file refuses while a deck is waiting;
   - `decks_waiting_chk` and `decks_personal_owned_chk` refuse a mismatched row and a personal deck with no owner;
   - `account_deletions_end_chk` refuses `undone_at` with `erasing_at`;
   - `deck_owner_changes_to_guard` refuses `waiting` with a `to_user_id` and a non-`waiting` reason without one, and a later `SET NULL` on `to_user_id` succeeds;
   - a username hold whose `released_by` became null refuses every user until `hold_until`.
-- [ ] T006 [P] In packages/shared/src/limits.ts, add `ACCOUNT_UNDO_DAYS = 7`, `EXPORT_PER_HOUR = 2` and `ACCOUNT_ERASE_CRON = '30 4 * * *'` (D584, plan § Limits). Plain code constants, no env var
-- [ ] T007 [P] Add packages/shared/src/account-deletion.ts and export it from the root index (contracts/api.md § Account deletion):
+- [X] T006 [P] In packages/shared/src/limits.ts, add `ACCOUNT_UNDO_DAYS = 7`, `EXPORT_PER_HOUR = 2` and `ACCOUNT_ERASE_CRON = '30 4 * * *'` (D584, plan § Limits). Plain code constants, no env var
+- [X] T007 [P] Add packages/shared/src/account-deletion.ts and export it from the root index (contracts/api.md § Account deletion):
   - `deletionPreviewSchema`: `blocked` (`'platform_admin' | null`) and `decks[]` with `deckId`, `name`, `outcome` (`handover` | `waiting` | `removed`), `members[]` `{ userId, name, role }` and `heirUserId` (uuid or null);
   - `deletionConfirmSchema`: `confirm: z.literal(true)`, `acknowledged: z.literal(true).optional()`, `decks[]` `{ deckId, outcome, heirUserId }`, refined so `handover` needs a `heirUserId` and any `waiting` or `removed` deck needs `acknowledged` (issue reason `not_acknowledged`, FR-023);
   - `reopenAccountSchema`: `{ token: string }`;
   - their types.
-- [ ] T008 [P] Add packages/shared/src/schemas/deck-owner.ts and export it from the schemas index (contracts/api.md § Hand-over, § Platform admin):
+- [X] T008 [P] Add packages/shared/src/schemas/deck-owner.ts and export it from the schemas index (contracts/api.md § Hand-over, § Platform admin):
   - `deckOwnerChangeSchema`: `{ userId: uuid }`, used by both `PUT` owner routes;
   - `waitingDeckListSchema`: `decks[]` `{ deckId, name, slug, waitingSince, members[] { userId, name, role, joinedAt } }`, with no address field.
-- [ ] T009 [P] [unit] packages/shared/src/account-deletion.test.ts and packages/shared/src/schemas/deck-owner.test.ts:
+- [X] T009 [P] [unit] packages/shared/src/account-deletion.test.ts and packages/shared/src/schemas/deck-owner.test.ts:
   - the confirm schema refuses `confirm: false` or missing, an unknown `outcome`, a non-uuid heir, `handover` with no heir, and a `waiting` or `removed` deck without `acknowledged`;
   - the confirm schema accepts all-`handover` decks without `acknowledged`;
   - the preview accepts `heirUserId: null`;
   - the waiting-deck schema strips an `email` key on a member.
-- [ ] T010 Make the API and web safe for a nullable `decks.ownerAccountId` (research D577 watch-outs). Run `pnpm typecheck` and fix every use, then review every join and every `listByAccount(deck.ownerAccountId)` in apps/api/src: the deck list, the members list (implicit owner first), `guardLastOwner`, `inviterStillOwner`, `creatorIsOwner`, the public deck, notifications and `/admin/decks`. An inner join through the owner account becomes a left join wherever a waiting deck must still appear. `resolveRole` gives nobody the implicit owner role on a waiting deck. Every member query (member lists, co-owner detection, heir and assignable members, `guardLastOwner`) excludes memberships of closed accounts (`users.deleted_at` set), so a closed former owner's hidden `owner` membership is never listed, counted or assignable. Record each changed query in specs/060-export-and-delete/implementation-notes.md. The proof is `waiting-deck.int.test.ts` (T044)
-- [ ] T011 [P] Add apps/api/src/repositories/deck-owner-changes.repo.ts: `insert(tx, row)` with deck, from, to, actor, reason, deletion id and request id (ids only)
-- [ ] T012 Add the "You now own a deck" mail to apps/api/src/mail/templates.ts and apps/api/src/mail/copy.ts:
+- [X] T010 Make the API and web safe for a nullable `decks.ownerAccountId` (research D577 watch-outs). Run `pnpm typecheck` and fix every use, then review every join and every `listByAccount(deck.ownerAccountId)` in apps/api/src: the deck list, the members list (implicit owner first), `guardLastOwner`, `inviterStillOwner`, `creatorIsOwner`, the public deck, notifications and `/admin/decks`. An inner join through the owner account becomes a left join wherever a waiting deck must still appear. `resolveRole` gives nobody the implicit owner role on a waiting deck. Every member query (member lists, co-owner detection, heir and assignable members, `guardLastOwner`) excludes memberships of closed accounts (`users.deleted_at` set), so a closed former owner's hidden `owner` membership is never listed, counted or assignable. Record each changed query in specs/060-export-and-delete/implementation-notes.md. The proof is `waiting-deck.int.test.ts` (T044)
+- [X] T011 [P] Add apps/api/src/repositories/deck-owner-changes.repo.ts: `insert(tx, row)` with deck, from, to, actor, reason, deletion id and request id (ids only)
+- [X] T012 Add the "You now own a deck" mail to apps/api/src/mail/templates.ts and apps/api/src/mail/copy.ts:
   - in the deck's language (`MAIL_COPY[deck.language]`, `en` and `he`, whole sentences);
   - deck name, the display name of the person who handed it over (none for `admin` and deletion reasons), and a link to the deck;
   - with copy tests in apps/api/src/mail/copy.test.ts and apps/api/src/mail/templates.test.ts.
-- [ ] T013 Add `decks.service.handOver(tx, { deckId, toUserId, actor, reason, deletionId?, keepFormerOwner })` (`keepFormerOwner`: true for Story 4 and for a deletion; false for `admin`) in apps/api/src/services/decks.service.ts, plus `decks.repo` / `memberships.repo` helpers. Follow D576 in this order:
+- [X] T013 Add `decks.service.handOver(tx, { deckId, toUserId, actor, reason, deletionId?, keepFormerOwner })` (`keepFormerOwner`: true for Story 4 and for a deletion; false for `admin`) in apps/api/src/services/decks.service.ts, plus `decks.repo` / `memberships.repo` helpers. Follow D576 in this order:
   1. lock the deck and refuse a personal deck (`personal_deck`), the caller as target (`self`) and a target who is not a live accepted member (`not_member`). "Live" means the membership is not soft-deleted **and** the user has no `deleted_at`: a closed account is never a target, so a deck never goes to someone whose erasure would cascade it away (SC-007);
   2. soft-delete the target's membership;
   3. move `decks.owner_account_id` to the target's account and clear `owner_waiting_since`;
@@ -105,7 +105,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
   5. insert the `deck_owner_changes` row in the same transaction.
 
   After commit, the caller mails the new owner (T012), runs `purgeDeck` and records `deck.owner_change · changed · <reason>` in apps/api/src/services/decks.events.ts. Also add `decks.service.startWaiting(tx, { deckId, actor, deletionId, requestId })`: it sets `owner_account_id = null`, `owner_waiting_since = now()`, then upserts the former owner's `owner` membership, and inserts the `waiting` row. US3 adds the admin mail and events on top.
-- [ ] T014 [int] apps/api/test/deck-handover.int.test.ts, service level:
+- [X] T014 [int] apps/api/test/deck-handover.int.test.ts, service level:
   - after `handOver`, the target resolves as owner and passes `deck.delete`; the former owner is a co-owner who does not;
   - with `keepFormerOwner: false`, the former owner keeps no membership;
   - the audit row holds deck, from, to, actor and reason;

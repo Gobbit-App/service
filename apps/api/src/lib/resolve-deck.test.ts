@@ -11,6 +11,7 @@ function makeRow(overrides: Partial<DeckRow> = {}): DeckRow {
     slug: 'test',
     name: 'Test',
     ownerAccountId: 'owner-id',
+    ownerWaitingSince: null,
     isPublic: false,
     isDefault: false,
     autoPublishShares: false,

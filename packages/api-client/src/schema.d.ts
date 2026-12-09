@@ -766,7 +766,7 @@ export interface paths {
                                 /** @enum {string} */
                                 language: "en" | "he";
                                 surveysPublic: boolean;
-                                ownerAccountId: string;
+                                ownerAccountId: string | null;
                                 createdAt: string;
                                 updatedAt: string;
                                 /** @enum {string} */
@@ -2373,7 +2373,7 @@ export interface paths {
                                 /** @enum {string} */
                                 language: "en" | "he";
                                 surveysPublic: boolean;
-                                ownerAccountId: string;
+                                ownerAccountId: string | null;
                                 createdAt: string;
                                 updatedAt: string;
                                 /** @enum {string} */
@@ -2447,7 +2447,7 @@ export interface paths {
                             /** @enum {string} */
                             language: "en" | "he";
                             surveysPublic: boolean;
-                            ownerAccountId: string;
+                            ownerAccountId: string | null;
                             createdAt: string;
                             updatedAt: string;
                             /** @enum {string} */
@@ -2586,7 +2586,7 @@ export interface paths {
                             /** @enum {string} */
                             language: "en" | "he";
                             surveysPublic: boolean;
-                            ownerAccountId: string;
+                            ownerAccountId: string | null;
                             createdAt: string;
                             updatedAt: string;
                             /** @enum {string} */
@@ -2805,7 +2805,7 @@ export interface paths {
                             /** @enum {string} */
                             language: "en" | "he";
                             surveysPublic: boolean;
-                            ownerAccountId: string;
+                            ownerAccountId: string | null;
                             createdAt: string;
                             updatedAt: string;
                             /** @enum {string} */

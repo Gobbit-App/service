@@ -13,7 +13,7 @@ type RoleMembership = Pick<MembershipRow, 'role' | 'acceptedAt'> & {
  */
 export function resolveRole(
   user: Pick<CurrentUser, 'accountId'>,
-  deck: { ownerAccountId: string },
+  deck: { ownerAccountId: string | null },
   membership: RoleMembership | null,
 ): MemberRole | null {
   if (deck.ownerAccountId === user.accountId) {
@@ -47,7 +47,7 @@ export interface MembershipLookup {
 /** Resolves the caller's role on `deck` and asserts `permission`; returns the role. */
 export async function authorize(
   user: CurrentUser,
-  deck: { id: string; ownerAccountId: string },
+  deck: { id: string; ownerAccountId: string | null },
   permission: Permission,
   memberships: MembershipLookup,
   notFoundDetail?: string,
