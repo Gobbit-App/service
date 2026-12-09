@@ -57,6 +57,9 @@ import { createPublicDeckService } from './public-deck.service';
 import { createPublicPagesService } from './public-pages.service';
 import { createItemsService } from './items.service';
 import { createFavoritesService } from './favorites.service';
+import { createExportService } from './export.service';
+import { EXPORT_DECISION_LEVELS, type ExportDecisions } from './export.events';
+import { createAccountExportRepo } from '../repositories/account-export.repo';
 import { createEventsService } from './events.service';
 import { createUsersService } from './users.service';
 import { createRateLimitService } from './rate-limit.service';
@@ -509,6 +512,16 @@ export function buildServices({
       purgeDeck,
     }),
     favorites: createFavoritesService({ decks, items, favorites, memberships }),
+    export: createExportService({
+      repo: createAccountExportRepo(db),
+      rateLimits,
+      imageUrl: share.imageUrl,
+      decisions: decisionLogger<ExportDecisions>('export', {
+        parent: logger,
+        levels: EXPORT_DECISION_LEVELS,
+      }),
+      now,
+    }),
     events: createEventsService({
       decks,
       memberships,

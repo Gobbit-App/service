@@ -40,7 +40,8 @@
     "./username": "./src/username/index.ts",
     "./i18n": "./src/i18n.ts",
     "./surveys": "./src/surveys/index.ts",
-    "./survey-rules": "./src/survey-rules/index.ts"
+    "./survey-rules": "./src/survey-rules/index.ts",
+    "./account-export": "./src/account-export.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

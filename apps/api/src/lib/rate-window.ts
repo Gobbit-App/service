@@ -41,5 +41,7 @@ export const rateKeys = {
   /** D219: waitlist joins per address (sha256 of the normalized email). */
   profileUpdateUser: (userId: string) => `profile-update:user:${userId}`,
   profileLookupUser: (userId: string) => `profile-lookup:user:${userId}`,
+  /** 060: one export budget per person per clock hour. */
+  exportUser: (userId: string) => `export:user:${userId}`,
   waitlistEmail: (emailHash: string) => `waitlist:email:${emailHash}`,
 };

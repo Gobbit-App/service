@@ -126,8 +126,8 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 
 ### Tests for User Story 1
 
-- [ ] T015 [P] [US1] [unit] packages/shared/src/account-export.test.ts: `accountExportSchema` accepts the export-format.md example, strips unknown keys (a `creator`, `email` on a member, a `tokenHash`) and refuses a missing `format` or `version`
-- [ ] T016 [P] [US1] [unit] apps/api/src/services/export.service.test.ts with faked repos:
+- [X] T015 [P] [US1] [unit] packages/shared/src/account-export.test.ts: `accountExportSchema` accepts the export-format.md example, strips unknown keys (a `creator`, `email` on a member, a `tokenHash`) and refuses a missing `format` or `version`
+- [X] T016 [P] [US1] [unit] apps/api/src/services/export.service.test.ts with faked repos:
   - image `publicId`s become delivery URLs through the public pages' helper, and `coverUrl` likewise;
   - `favorites` on other people's cards carry the title only;
   - `invitesSent` has no address;
@@ -143,15 +143,15 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 
 ### Implementation for User Story 1
 
-- [ ] T018 [P] [US1] Add packages/shared/src/account-export.ts with `accountExportSchema` and its type, exactly the fields in contracts/export-format.md (`format: "gobbit-account-export"`, `version: 1`). Add the `"./account-export"` subpath to packages/shared/package.json
-- [ ] T019 [US1] Add apps/api/src/repositories/account-export.repo.ts with read-only queries for one user: profile and consent history, memberships, cards they created (through `visibleCategoriesWhere(role)` and `itemRevealedWhere()`, live only) with categories and sources, the personal deck's categories, favorites, event mutes, survey answers, shares sent, address invites sent (not invite links), search history, sessions, push subscriptions, ingest tokens and the Google identity. The plan does not name this repo: log it in implementation-notes.md
-- [ ] T020 [US1] Add apps/api/src/services/export.service.ts and export.events.ts:
+- [X] T018 [P] [US1] Add packages/shared/src/account-export.ts with `accountExportSchema` and its type, exactly the fields in contracts/export-format.md (`format: "gobbit-account-export"`, `version: 1`). Add the `"./account-export"` subpath to packages/shared/package.json
+- [X] T019 [US1] Add apps/api/src/repositories/account-export.repo.ts with read-only queries for one user: profile and consent history, memberships, cards they created (through `visibleCategoriesWhere(role)` and `itemRevealedWhere()`, live only) with categories and sources, the personal deck's categories, favorites, event mutes, survey answers, shares sent, address invites sent (not invite links), search history, sessions, push subscriptions, ingest tokens and the Google identity. The plan does not name this repo: log it in implementation-notes.md
+- [X] T020 [US1] Add apps/api/src/services/export.service.ts and export.events.ts:
   - build the document, then `accountExportSchema.parse` it before returning;
   - limit with the existing `rateLimits` at `EXPORT_PER_HOUR` per user per clock hour (a new key in `rateKeys`);
   - record `me.export · served | limited`.
   - Wire it in apps/api/src/services/index.ts.
-- [ ] T021 [US1] Add apps/api/src/routes/me-export.ts (`GET /me/export`, signed in, 200 `accountExportSchema`, 429), register it, and run `pnpm api:openapi`
-- [ ] T022 [P] [US1] Add apps/web/src/settings/export.ts: fetch `/me/export` through the api client and save the blob as `gobbit-export-YYYY-MM-DD.json`, following `downloadEventIcs` in apps/web/src/event-cards/add-to-calendar.ts. Add [unit] apps/web/src/settings/export.test.ts for the file name and the 429 message
+- [X] T021 [US1] Add apps/api/src/routes/me-export.ts (`GET /me/export`, signed in, 200 `accountExportSchema`, 429), register it, and run `pnpm api:openapi`
+- [X] T022 [P] [US1] Add apps/web/src/settings/export.ts: fetch `/me/export` through the api client and save the blob as `gobbit-export-YYYY-MM-DD.json`, following `downloadEventIcs` in apps/web/src/event-cards/add-to-calendar.ts. Add [unit] apps/web/src/settings/export.test.ts for the file name and the 429 message
 - [ ] T023 [US1] Add a "Your data" section to apps/web/src/settings/SettingsScreen.tsx, copying `PrivacySection` (`SettingsSection` + action row):
   - a "Download my data" button that shows "Try again later" on 429;
   - disabled offline (`useOnline` from apps/web/src/api/offline.ts);

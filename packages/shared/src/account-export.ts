@@ -1,0 +1,68 @@
+import { z } from 'zod';
+import { deckKinds, itemStatuses, itemTypes, memberRoles } from './enums';
+
+const at = z.string();
+const nullableString = z.string().nullable();
+
+const card = z.object({
+  type: z.enum(itemTypes),
+  title: z.string(),
+  body: z.string(),
+  payload: z.record(z.string(), z.unknown()),
+  coverUrl: nullableString,
+  categories: z.array(z.string()),
+  sources: z.array(z.object({ label: z.string(), url: z.string() })),
+  status: z.enum(itemStatuses),
+  favorite: z.boolean(),
+  createdAt: at,
+  updatedAt: at,
+});
+
+const deck = z.object({
+  name: z.string(),
+  kind: z.enum(deckKinds),
+  role: z.enum(memberRoles),
+  joinedAt: at,
+  categories: z.array(z.object({ name: z.string() })),
+  cards: z.array(card),
+});
+
+export const accountExportSchema = z.object({
+  format: z.literal('gobbit-account-export'),
+  version: z.literal(1),
+  exportedAt: at,
+  profile: z.object({
+    email: z.string(),
+    username: nullableString,
+    firstName: nullableString,
+    lastName: nullableString,
+    location: nullableString,
+    avatarUrl: nullableString,
+    createdAt: at,
+    registeredVia: z.string(),
+    settings: z.object({ reminderEmails: z.boolean() }),
+    analyticsConsent: z.object({
+      state: z.enum(['allowed', 'declined']).nullable(),
+      history: z.array(z.object({ state: z.string(), at })),
+    }),
+  }),
+  decks: z.array(deck),
+  favorites: z.array(z.object({ deck: z.string(), title: z.string() })),
+  surveyAnswers: z.array(
+    z.object({ deck: z.string(), survey: z.string(), answer: z.string(), at }),
+  ),
+  sharesSent: z.array(z.object({ channel: z.string(), deck: z.string(), at, status: z.string() })),
+  eventMutes: z.array(z.object({ deck: z.string(), card: z.string(), at })),
+  invitesSent: z.array(z.object({ deck: z.string(), role: z.string(), state: z.string(), at })),
+  searches: z.array(z.object({ query: z.string(), at })),
+  devices: z.object({
+    sessions: z.array(z.object({ createdAt: at, lastSeenAt: at, browser: z.string() })),
+    pushSubscriptions: z.array(z.object({ createdAt: at })),
+    shareTokens: z.array(
+      z.object({ label: z.string(), createdAt: at, lastUsedAt: nullableString }),
+    ),
+    googleSignIn: z.object({ linked: z.literal(true), linkedAt: at }).nullable(),
+  }),
+});
+
+export type AccountExport = z.infer<typeof accountExportSchema>;

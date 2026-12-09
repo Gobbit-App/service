@@ -21,3 +21,13 @@ Changed queries and types:
 - Numbered `0040_account_deletion` because main already has `0039_mail_sends`.
 - The down file deletes `username_holds` rows whose `released_by` is null so `SET NOT NULL` can be restored (not in the task text; no test covers that deletion).
 - "You now own a deck" mail is sent with `kind: 'other'` (no new mail kind added).
+
+## Export repository (T019)
+
+- `repositories/account-export.repo.ts` is not named in the plan. It holds the read-only queries for `GET /me/export`; it returns raw rows (image public ids, user agents, survey choice indexes, source kind) and the export service (T020) shapes them.
+- Cards, favorites on others' cards, event mutes and survey answers are read per deck with that deck's role through `itemHasVisibleCategory`, `itemRevealedWhere` and `visibleCategoriesWhere` (grouped by role in `byRole`).
+- `invitesSent` merges `deck_invites` and typed-address memberships (`invited_by_email`); invite links are not read.
+
+## Deviations
+
+- `settings.smartShare` is dropped from the export: the 050 guard (`apps/api/scripts/openapi.test.ts`) forbids a `smartShare` property anywhere in OpenAPI, and smart share is operator-set and never shown by the API (050 FR-002). `contracts/export-format.md` is updated.

@@ -1664,6 +1664,200 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Everything the caller's account holds, as one JSON document (060) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            format: "gobbit-account-export";
+                            /** @enum {number} */
+                            version: 1;
+                            exportedAt: string;
+                            profile: {
+                                email: string;
+                                username: string | null;
+                                firstName: string | null;
+                                lastName: string | null;
+                                location: string | null;
+                                avatarUrl: string | null;
+                                createdAt: string;
+                                registeredVia: string;
+                                settings: {
+                                    reminderEmails: boolean;
+                                };
+                                analyticsConsent: {
+                                    /** @enum {string|null} */
+                                    state: "allowed" | "declined" | null;
+                                    history: {
+                                        state: string;
+                                        at: string;
+                                    }[];
+                                };
+                            };
+                            decks: {
+                                name: string;
+                                /** @enum {string} */
+                                kind: "personal" | "shared" | "communal";
+                                /** @enum {string} */
+                                role: "owner" | "maintainer" | "editor" | "reader";
+                                joinedAt: string;
+                                categories: {
+                                    name: string;
+                                }[];
+                                cards: {
+                                    /** @enum {string} */
+                                    type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
+                                    title: string;
+                                    body: string;
+                                    payload: {
+                                        [key: string]: unknown;
+                                    };
+                                    coverUrl: string | null;
+                                    categories: string[];
+                                    sources: {
+                                        label: string;
+                                        url: string;
+                                    }[];
+                                    /** @enum {string} */
+                                    status: "proposed" | "published" | "archived";
+                                    favorite: boolean;
+                                    createdAt: string;
+                                    updatedAt: string;
+                                }[];
+                            }[];
+                            favorites: {
+                                deck: string;
+                                title: string;
+                            }[];
+                            surveyAnswers: {
+                                deck: string;
+                                survey: string;
+                                answer: string;
+                                at: string;
+                            }[];
+                            sharesSent: {
+                                channel: string;
+                                deck: string;
+                                at: string;
+                                status: string;
+                            }[];
+                            eventMutes: {
+                                deck: string;
+                                card: string;
+                                at: string;
+                            }[];
+                            invitesSent: {
+                                deck: string;
+                                role: string;
+                                state: string;
+                                at: string;
+                            }[];
+                            searches: {
+                                query: string;
+                                at: string;
+                            }[];
+                            devices: {
+                                sessions: {
+                                    createdAt: string;
+                                    lastSeenAt: string;
+                                    browser: string;
+                                }[];
+                                pushSubscriptions: {
+                                    createdAt: string;
+                                }[];
+                                shareTokens: {
+                                    label: string;
+                                    createdAt: string;
+                                    lastUsedAt: string | null;
+                                }[];
+                                googleSignIn: {
+                                    /** @enum {boolean} */
+                                    linked: true;
+                                    linkedAt: string;
+                                } | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/pending": {
         parameters: {
             query?: never;
