@@ -30,6 +30,12 @@ describe('shouldPersistQuery (D79)', () => {
   });
 });
 
+describe('admin waiting decks (060)', () => {
+  it('are never persisted', async () => {
+    expect(shouldPersistQuery(await settledQuery(queryKeys.adminWaitingDecks))).toBe(false);
+  });
+});
+
 describe('revalidateRestored', () => {
   it('marks restored data stale so active queries refetch', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } });

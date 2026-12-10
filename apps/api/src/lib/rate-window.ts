@@ -25,6 +25,7 @@ export function isOverLimit(count: number, limit: number): boolean {
 export const rateKeys = {
   magicLinkEmail: (emailHash: string) => `magic-link:email:${emailHash}`,
   magicLinkIp: (ip: string) => `magic-link:ip:${ip}`,
+  reopenIp: (ip: string) => `reopen:ip:${ip}`,
   callbackIp: (ip: string) => `callback:ip:${ip}`,
   googleStartIp: (ip: string) => `google-start:ip:${ip}`,
   googleCallbackIp: (ip: string) => `google-callback:ip:${ip}`,
@@ -41,5 +42,7 @@ export const rateKeys = {
   /** D219: waitlist joins per address (sha256 of the normalized email). */
   profileUpdateUser: (userId: string) => `profile-update:user:${userId}`,
   profileLookupUser: (userId: string) => `profile-lookup:user:${userId}`,
+  /** 060: one export budget per person per clock hour. */
+  exportUser: (userId: string) => `export:user:${userId}`,
   waitlistEmail: (emailHash: string) => `waitlist:email:${emailHash}`,
 };

@@ -31,6 +31,14 @@ function isUniqueViolation(err: unknown): boolean {
   );
 }
 
+/** D572: thrown by `register` for an address whose account is closed and not yet erased. */
+export class AccountClosed extends Error {
+  constructor() {
+    super('Account is closed');
+    this.name = 'AccountClosed';
+  }
+}
+
 /** D222: thrown by `register` for `open_sign_in` while the mode is `waitlist`. */
 export class RegistrationClosed extends Error {
   constructor() {
@@ -56,7 +64,12 @@ export function createUsersService({
 }: {
   users: Pick<
     UsersRepo,
-    'findByEmail' | 'createWithAccount' | 'transaction' | 'lockAddress' | 'markOwnDeckNoteDone'
+    | 'findByEmail'
+    | 'findClosedByEmail'
+    | 'createWithAccount'
+    | 'transaction'
+    | 'lockAddress'
+    | 'markOwnDeckNoteDone'
   >;
   decks: Pick<DecksRepo, 'ensureDefault'>;
   deckInvites: Pick<DeckInvitesRepo, 'convertForAddress'>;
@@ -72,6 +85,10 @@ export function createUsersService({
 
     /** D222: lookup only, never creates (sign-in request and callback). */
     findExisting: findByEmail,
+
+    async isClosed(email: string): Promise<boolean> {
+      return !!(await users.findClosedByEmail(normalizeEmail(email)));
+    },
 
     /** 057 (D541): the first action wins; later ones record `already_done`. */
     async closeOwnDeckNote(actor: Actor, action: OwnDeckNoteAction['action']): Promise<void> {
@@ -117,6 +134,14 @@ export function createUsersService({
       if (existing) {
         decisions.record('users.register', { outcome: 'existing', userId: existing.id, ...fields });
         return { user: existing, created: false };
+      }
+      if (await users.findClosedByEmail(email)) {
+        decisions.record('users.register', {
+          outcome: 'refused',
+          reason: 'account_closed',
+          ...fields,
+        });
+        throw new AccountClosed();
       }
       if (reason === 'open_sign_in' && mode === 'waitlist') {
         decisions.record('users.register', {

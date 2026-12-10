@@ -1,6 +1,13 @@
-import { and, eq, inArray, isNotNull, isNull, ne } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm';
 import type { DeckKind, MemberRole } from '@gobbit/shared';
-import { decks, memberships, type DeckRow, type DbExecutor } from '@gobbit/db';
+import {
+  decks,
+  displayNameSql,
+  memberships,
+  users,
+  type DeckRow,
+  type DbExecutor,
+} from '@gobbit/db';
 
 /** Stored slug of a personal deck (Phase 3B). Internal: clients only ever see `me`. */
 export function personalDeckSlug(accountId: string): string {
@@ -44,6 +51,65 @@ export function createDecksRepo(db: DbExecutor) {
         .limit(200);
     },
 
+    /** D578: waiting decks (no owner account) with their live accepted members; no addresses. */
+    async listWaitingWithMembers() {
+      const rows = await db
+        .select({
+          deckId: decks.id,
+          name: decks.name,
+          slug: decks.slug,
+          waitingSince: decks.ownerWaitingSince,
+          userId: users.id,
+          memberName: displayNameSql(),
+          role: memberships.role,
+          joinedAt: memberships.acceptedAt,
+        })
+        .from(decks)
+        .leftJoin(
+          memberships,
+          and(
+            eq(memberships.deckId, decks.id),
+            isNotNull(memberships.acceptedAt),
+            isNull(memberships.deletedAt),
+          ),
+        )
+        .leftJoin(users, and(eq(users.id, memberships.userId), isNull(users.deletedAt)))
+        .where(and(isNull(decks.ownerAccountId), isNull(decks.deletedAt)))
+        .orderBy(decks.ownerWaitingSince, decks.id, memberships.acceptedAt);
+      const byDeck = new Map<
+        string,
+        {
+          deckId: string;
+          name: string;
+          slug: string;
+          waitingSince: Date;
+          members: { userId: string; name: string; role: MemberRole; joinedAt: Date }[];
+        }
+      >();
+      for (const r of rows) {
+        let d = byDeck.get(r.deckId);
+        if (!d) {
+          d = {
+            deckId: r.deckId,
+            name: r.name,
+            slug: r.slug,
+            waitingSince: r.waitingSince!,
+            members: [],
+          };
+          byDeck.set(r.deckId, d);
+        }
+        if (r.userId && r.joinedAt) {
+          d.members.push({
+            userId: r.userId,
+            name: r.memberName,
+            role: r.role as MemberRole,
+            joinedAt: r.joinedAt,
+          });
+        }
+      }
+      return [...byDeck.values()];
+    },
+
     /** D33: decks the user's account owns (implicit owner) ∪ decks with an accepted membership. */
     async listForUser(
       userId: string,
@@ -60,7 +126,7 @@ export function createDecksRepo(db: DbExecutor) {
             isNotNull(memberships.acceptedAt),
             isNull(memberships.deletedAt),
             isNull(decks.deletedAt),
-            ne(decks.ownerAccountId, accountId),
+            or(isNull(decks.ownerAccountId), ne(decks.ownerAccountId, accountId)),
           ),
         );
       return [...owned.map((deck) => ({ deck, role: 'owner' as const })), ...shared].sort(
@@ -153,6 +219,25 @@ export function createDecksRepo(db: DbExecutor) {
         throw new Error(`Deck ${id} not found`);
       }
       return row;
+    },
+
+    /** D576: row-locks a live deck for an ownership change. */
+    async lockLive(id: string): Promise<DeckRow | null> {
+      const [row] = await db
+        .select()
+        .from(decks)
+        .where(and(eq(decks.id, id), isNull(decks.deletedAt)))
+        .for('update')
+        .limit(1);
+      return row ?? null;
+    },
+
+    /** D576/D577: a new owner account, or none while the deck waits (`waitingSince` set). */
+    async setOwner(id: string, accountId: string | null, waitingSince: Date | null): Promise<void> {
+      await db
+        .update(decks)
+        .set({ ownerAccountId: accountId, ownerWaitingSince: waitingSince })
+        .where(eq(decks.id, id));
     },
 
     /** D50: soft delete; the partial unique index frees the slug for reuse. */
