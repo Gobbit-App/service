@@ -17,6 +17,12 @@ const EN = {
     expires: (p: { ttlDays: number }) => `This link expires in ${p.ttlDays} days.`,
     acceptLink: 'Accept invitation',
   },
+  deckOwner: {
+    subject: (p: { deck: string }) => `You now own ${p.deck} on Gobbit`,
+    intro: (p: { deck: string }) => `You are now an owner of the deck ${p.deck} on Gobbit.`,
+    byWho: (p: { who: string }) => `${p.who} handed it over to you.`,
+    openLink: 'Open the deck',
+  },
 };
 
 // Names are passed in; the template decorates them (quotes in text, <strong> in HTML).
@@ -35,6 +41,38 @@ const HE: typeof EN = {
     expires: (p) => `הקישור תקף למשך ${p.ttlDays} ימים.`,
     acceptLink: 'קבלת ההזמנה',
   },
+  deckOwner: {
+    subject: (p) => `הפכת לבעלים של ${p.deck} ב-Gobbit`,
+    intro: (p) => `הפכת לבעלים של הדק ${p.deck} ב-Gobbit.`,
+    byWho: (p) => `${p.who} העביר/ה אותו אליך.`,
+    openLink: 'פתיחת הדק',
+  },
+};
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+// Deckless, so English only (060).
+export const ACCOUNT_CLOSED_COPY = {
+  subject: 'Your Gobbit account is closed',
+  intro: 'Your Gobbit account was closed, and you were signed out everywhere.',
+  personal: 'Your personal deck and what only you could see are kept until the date below.',
+  handedOver: (n: number) =>
+    `${plural(n, 'deck was', 'decks were')} handed over to a new owner, and ${n === 1 ? 'stays' : 'stay'} with them.`,
+  waiting: (n: number) =>
+    `${plural(n, 'deck is', 'decks are')} waiting for a Gobbit admin to choose an owner.`,
+  removed: (n: number) =>
+    `${plural(n, 'deck was', 'decks were')} taken offline and will be deleted on the date below.`,
+  erase: (date: string) =>
+    `Everything that identifies you will be erased on ${date}. Until then you can undo this.`,
+  reopenLink: 'Reopen my account',
+};
+
+// Deckless, so English only (060).
+export const DECK_WAITING_COPY = {
+  subject: (p: { deck: string }) => `A deck needs an owner: ${p.deck}`,
+  intro: (p: { deck: string; members: number }) =>
+    `The deck ${p.deck} has no owner, and ${plural(p.members, 'member is', 'members are')} waiting for one.`,
+  openLink: 'Choose an owner',
 };
 
 export const MAIL_COPY: Record<Language, typeof EN> = { en: EN, he: HE };

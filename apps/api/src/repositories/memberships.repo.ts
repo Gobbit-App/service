@@ -160,15 +160,17 @@ export function createMembershipsRepo(db: DbExecutor) {
           const owners = await tx
             .select({ id: memberships.id })
             .from(memberships)
+            .innerJoin(users, eq(users.id, memberships.userId))
             .where(
               and(
                 eq(memberships.deckId, deckId),
                 eq(memberships.role, 'owner'),
                 isNotNull(memberships.acceptedAt),
                 isNull(memberships.deletedAt),
+                isNull(users.deletedAt),
               ),
             )
-            .for('update');
+            .for('update', { of: memberships });
           if (owners.length <= 1) return 'last-owner';
         }
         const [row] = await tx
@@ -178,6 +180,43 @@ export function createMembershipsRepo(db: DbExecutor) {
           .returning();
         return row;
       });
+    },
+
+    /** D576: an accepted live membership whose user is not closed, with the user's account. */
+    async findLiveAccepted(
+      deckId: string,
+      userId: string,
+    ): Promise<{ id: string; accountId: string } | null> {
+      const [row] = await db
+        .select({ id: memberships.id, accountId: users.accountId })
+        .from(memberships)
+        .innerJoin(users, eq(users.id, memberships.userId))
+        .where(
+          and(
+            eq(memberships.deckId, deckId),
+            eq(memberships.userId, userId),
+            isNotNull(memberships.acceptedAt),
+            isNull(memberships.deletedAt),
+            isNull(users.deletedAt),
+          ),
+        )
+        .limit(1);
+      return row ?? null;
+    },
+
+    /** D576: makes the user an accepted owner member, keeping an existing live row's other fields. */
+    async upsertAcceptedOwner(deckId: string, userId: string, now: Date): Promise<void> {
+      const live = await this.findActive(deckId, userId);
+      if (live) {
+        await db
+          .update(memberships)
+          .set({ role: 'owner', acceptedAt: live.acceptedAt ?? now })
+          .where(eq(memberships.id, live.id));
+        return;
+      }
+      await db
+        .insert(memberships)
+        .values({ deckId, userId, role: 'owner', invitedAt: now, acceptedAt: now });
     },
 
     async softDelete(id: string, now: Date): Promise<void> {

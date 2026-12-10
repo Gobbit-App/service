@@ -1,5 +1,6 @@
 import { createRoute, z, type OpenAPIHono } from '@hono/zod-openapi';
 import {
+  deckOwnerChangeSchema,
   deckCreateSchema,
   deckDetailSchema,
   deckListSchema,
@@ -9,7 +10,7 @@ import {
 } from '@gobbit/shared';
 import type { AppEnv } from '../types';
 import type { Services } from '../services';
-import { getUser } from '../lib/current-user';
+import { getActor, getUser } from '../lib/current-user';
 import { AUTH_SECURITY as security, problems } from '../lib/openapi';
 
 export function registerDecksRoutes(app: OpenAPIHono<AppEnv>, services: Services): void {
@@ -144,6 +145,34 @@ export function registerDecksRoutes(app: OpenAPIHono<AppEnv>, services: Services
     const user = getUser(c);
     const { id } = c.req.valid('param');
     await services.decks.dismissWelcome(user, id, { requestId: c.get('requestId') });
+    return c.body(null, 204);
+  });
+
+  const changeOwnerRoute = createRoute({
+    method: 'put',
+    path: '/decks/{id}/owner',
+    tags: ['decks'],
+    security,
+    request: {
+      params: z.object({ id: z.string().min(1) }),
+      body: { content: { 'application/json': { schema: deckOwnerChangeSchema } }, required: true },
+    },
+    responses: {
+      204: { description: 'Ownership handed to the member' },
+      ...problems(
+        'validation',
+        'unauthorized',
+        'forbidden',
+        'not-found',
+        'conflict',
+        'unprocessable',
+      ),
+    },
+  });
+
+  app.openapi(changeOwnerRoute, async (c) => {
+    const { id } = c.req.valid('param');
+    await services.decks.changeOwner(getActor(c), id, c.req.valid('json').userId);
     return c.body(null, 204);
   });
 

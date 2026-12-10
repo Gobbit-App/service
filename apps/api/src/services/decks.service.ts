@@ -1,8 +1,15 @@
 import type { MembershipRow } from '@gobbit/db';
-import type { CurrentUser } from '../types';
+import type { Actor, CurrentUser } from '../types';
+import type { DbExecutor } from '@gobbit/db';
+import { createDecksRepo } from '../repositories/decks.repo';
+import { createMembershipsRepo } from '../repositories/memberships.repo';
+import { createUsersRepo } from '../repositories/users.repo';
+import * as deckOwnerChanges from '../repositories/deck-owner-changes.repo';
 import type { DecisionLogger } from '../lib/decision-event';
+import type { Mailer } from '../mail/mailer';
+import { deckOwnerEmail } from '../mail/templates';
 import type { MemberSummaries } from './member-summaries';
-import type { DeckDecisions } from './decks.events';
+import type { DeckDecisions, DECK_OWNER_CHANGE_REASONS, DECK_OWNER_REFUSALS } from './decks.events';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { CategoriesRepo } from '../repositories/categories.repo';
 import type { UsersRepo } from '../repositories/users.repo';
@@ -14,6 +21,7 @@ import {
   type DeckPatch,
   type DeckDetail,
 } from '@gobbit/shared';
+import type { Language } from '@gobbit/shared/i18n';
 import { toDeckDto, toCategoryDto } from '../lib/mappers';
 import { toSlug } from '../lib/slug';
 import { resolveDeck } from '../lib/resolve-deck';
@@ -22,9 +30,11 @@ import {
   accountOwnerRequired,
   badRequest,
   conflict,
+  notFound,
   ownerRequired,
   PERSONAL_DECK_PROBLEM,
   unprocessable,
+  HttpError,
 } from '../errors/http-errors';
 
 type WelcomeMemberships = {
@@ -42,11 +52,14 @@ export function createDecksService({
   now = () => new Date(),
   deleteMedia = async () => undefined,
   purgeDeck = () => {},
+  transaction,
+  mailer,
+  origin = '',
 }: {
   decks: DecksRepo;
   categories: CategoriesRepo;
   memberships: WelcomeMemberships;
-  users: Pick<UsersRepo, 'ownDeckNoteDue'>;
+  users: Pick<UsersRepo, 'ownDeckNoteDue' | 'findById'>;
   decisions: DecisionLogger<DeckDecisions>;
   summaries?: Pick<MemberSummaries, 'summaries'>;
   now?: () => Date;
@@ -54,6 +67,10 @@ export function createDecksService({
   deleteMedia?: (deckId: string) => Promise<void>;
   /** D180: drop the deck's cached public pages after each committed write. */
   purgeDeck?: (deckId: string) => void;
+  /** D576: hand-over runs in one transaction and mails the new owner; unset in the worker. */
+  transaction?: <T>(fn: (tx: DbExecutor) => Promise<T>) => Promise<T>;
+  mailer?: Pick<Mailer, 'send'>;
+  origin?: string;
 }) {
   return {
     /** D33: owned ∪ member-of, each with the caller's role. */
@@ -228,6 +245,134 @@ export function createDecksService({
         });
       }
       return toDeckDto(updated, role);
+    },
+
+    /**
+     * D576: moves ownership to a live accepted member inside the caller's transaction; the caller
+     * mails the new owner, purges the deck and records `deck.owner_change` after commit.
+     */
+    async handOver(
+      tx: DbExecutor,
+      v: {
+        deckId: string;
+        toUserId: string;
+        actor: Actor;
+        reason: (typeof DECK_OWNER_CHANGE_REASONS)[number];
+        deletionId?: string;
+        keepFormerOwner: boolean;
+      },
+    ): Promise<void> {
+      const txDecks = createDecksRepo(tx);
+      const txMemberships = createMembershipsRepo(tx);
+      const deck = await txDecks.lockLive(v.deckId);
+      if (!deck) throw notFound('Deck not found');
+      if (deck.kind === 'personal') {
+        throw conflict("A personal deck can't change owner", PERSONAL_DECK_PROBLEM);
+      }
+      if (v.toUserId === v.actor.user.id) {
+        throw unprocessable('Choose another member', '/problems/handover-self');
+      }
+      const target = await txMemberships.findLiveAccepted(deck.id, v.toUserId);
+      if (!target) {
+        throw unprocessable('The new owner must be a member of the deck', '/problems/not-a-member');
+      }
+      const former = deck.ownerAccountId
+        ? ((await createUsersRepo(tx).listByAccount(deck.ownerAccountId))[0] ?? null)
+        : null;
+      const at = now();
+      await txMemberships.softDelete(target.id, at);
+      await txDecks.setOwner(deck.id, target.accountId, null);
+      if (former && v.keepFormerOwner) {
+        await txMemberships.upsertAcceptedOwner(deck.id, former.id, at);
+      }
+      await deckOwnerChanges.insert(tx, {
+        deckId: deck.id,
+        fromUserId: former?.id ?? null,
+        toUserId: v.toUserId,
+        actorUserId: v.actor.user.id,
+        reason: v.reason,
+        deletionId: v.deletionId ?? null,
+        requestId: v.actor.requestId ?? null,
+      });
+    },
+
+    /** D577: the deck loses its owner account; the former owner stays as a (hidden-while-closed) co-owner. */
+    async startWaiting(
+      tx: DbExecutor,
+      v: { deckId: string; actor: Actor; deletionId: string; requestId: string },
+    ): Promise<void> {
+      const txDecks = createDecksRepo(tx);
+      const deck = await txDecks.lockLive(v.deckId);
+      if (!deck?.ownerAccountId || deck.kind === 'personal') {
+        throw conflict('Only an owned shared deck can start waiting', PERSONAL_DECK_PROBLEM);
+      }
+      const at = now();
+      await txDecks.setOwner(deck.id, null, at);
+      await createMembershipsRepo(tx).upsertAcceptedOwner(deck.id, v.actor.user.id, at);
+      await deckOwnerChanges.insert(tx, {
+        deckId: deck.id,
+        fromUserId: v.actor.user.id,
+        actorUserId: v.actor.user.id,
+        reason: 'waiting',
+        deletionId: v.deletionId,
+        requestId: v.requestId,
+      });
+    },
+
+    /** D576: the deck's account owner hands it to a live member and stays on as a co-owner. */
+    async changeOwner(actor: Actor, idOrSlug: string, toUserId: string): Promise<void> {
+      const { user } = actor;
+      const deck = await resolveDeck(decks, idOrSlug, user);
+      await authorize(user, deck, 'deck.read', memberships);
+      const requestId = actor.requestId ?? 'unknown';
+      const base = { deckId: deck.id, userId: user.id, requestId };
+      const refuse = (reason: (typeof DECK_OWNER_REFUSALS)[number], err: unknown): never => {
+        decisions.record('deck.owner_change', { outcome: 'refused', reason, ...base });
+        throw err;
+      };
+      if (deck.ownerAccountId !== user.accountId) {
+        refuse('not_account_owner', accountOwnerRequired('deck.delete'));
+      }
+      try {
+        await transaction!((tx) =>
+          this.handOver(tx, {
+            deckId: deck.id,
+            toUserId,
+            actor,
+            reason: 'owner',
+            keepFormerOwner: true,
+          }),
+        );
+      } catch (e) {
+        const reasons: Record<string, (typeof DECK_OWNER_REFUSALS)[number]> = {
+          [PERSONAL_DECK_PROBLEM]: 'personal_deck',
+          '/problems/not-a-member': 'not_member',
+          '/problems/handover-self': 'self',
+        };
+        const reason = e instanceof HttpError ? reasons[e.type] : undefined;
+        if (reason) refuse(reason, e);
+        throw e;
+      }
+      decisions.record('deck.owner_change', { outcome: 'changed', reason: 'owner', ...base });
+      purgeDeck(deck.id);
+      const heir = await users.findById(toUserId);
+      if (heir && mailer) {
+        try {
+          await mailer.send({
+            to: heir.email,
+            ...deckOwnerEmail({
+              link: `${origin}/d/${deck.slug}`,
+              deckName: deck.name,
+              handedBy: user.displayName,
+              language: deck.language as Language,
+            }),
+            kind: 'other',
+            requestId,
+          });
+        } catch {
+          // the hand-over stands; the new owner sees the deck in the app
+        }
+      }
     },
 
     async remove(user: CurrentUser, idOrSlug: string): Promise<void> {
