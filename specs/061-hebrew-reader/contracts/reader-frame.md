@@ -14,9 +14,10 @@ Test: every route id is in exactly one list, so a new route fails until it is cl
 ## `apps/web/src/i18n/reader-language.ts`
 
 - `useReaderLanguage(): Language`: `me.readerLanguage` from the query cache, else the device value, else `'en'`; synchronous on the first render, offline included (FR-007).
-- `useReaderLanguageReady(): boolean`: true when the `me` cache or the device value holds a language. Reader routes show the existing loading view until it is true, which only happens on a first sign-in on a new device, so nobody sees an English, left-to-right flash before `me` returns Hebrew (SC-004).
+- `useReaderLanguageReady(): boolean`: true when the `me` cache or the device value holds a language, or the `me` request has settled (a failure falls back to English). Reader routes show the existing loading view until it is true, which only happens on a first sign-in on a new device, so nobody sees an English, left-to-right flash before `me` returns Hebrew (SC-004).
+- The device value is `{ userId, language, pending }`.
 - `useSetReaderLanguage()`: writes the `me` cache and the device value (`pending: true`) at once, then `PUT /me/reader-language`; success clears `pending`, failure keeps it.
-- When `me` arrives: a `pending` device value is re-sent; otherwise the server value is stored.
+- When `me` arrives: a `pending` device value whose `userId` is `me.user.id` is re-sent; a value from another user is dropped; otherwise the server value is stored.
 - `signOut` removes the device value.
 
 ## Root
@@ -25,4 +26,4 @@ Test: every route id is in exactly one list, so a new route fails until it is cl
 
 ## Copy
 
-Each reader component, and each shared primitive with its own words, reads `SOME_COPY[useFrameLanguage()]`. Dates take `dateLocale` from the same frame (D591); problems are worded by the web in the frame language (D592).
+Each reader component, and each shared primitive with its own words, reads `SOME_COPY[useFrameLanguage()]`. Dates use the browser's locale, never the frame; only the words around them come from copy (D591); problems are worded by the web in the frame language (D592).

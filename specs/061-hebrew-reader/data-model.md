@@ -29,7 +29,7 @@ Read only by adoption: is the deck being joined Hebrew.
 
 ## Device value (web only, never sent as is)
 
-`localStorage['gobbit:reader-language']` = `{ "language": "en" | "he", "pending": boolean }` (D589). It mirrors `me.readerLanguage` for the first render; `pending` marks a change not yet saved. Sign-out removes it ([contract](contracts/reader-frame.md)).
+`localStorage['gobbit:reader-language']` = `{ "userId": string, "language": "en" | "he", "pending": boolean }` (D589). It mirrors `me.readerLanguage` for the first render; `pending` marks a change not yet saved, re-sent only when `userId` matches the signed-in person. Sign-out removes it ([contract](contracts/reader-frame.md)).
 
 ## Copy (web)
 

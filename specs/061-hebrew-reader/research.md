@@ -29,11 +29,11 @@ Starting facts (main @ `5b10f2b`):
 
 ## D587 — Hebrew on joining a Hebrew deck by invite
 
-**Decision**: `usersService.adoptInviteLanguage(r, { userId, deckId, door, requestId })` runs one conditional update inside the door's transaction: `UPDATE users SET reader_language = 'he' WHERE id = $user AND reader_language IS NULL AND EXISTS (SELECT 1 FROM decks WHERE id = $deck AND language = 'he')`, returning whether a row changed. All five doors call it right after the membership is accepted. When the deck is Hebrew it records `users.reader_language_adopted` with `set` (reason = the door) or `kept` (reason `already_set`); an English deck is not a language decision and records nothing.
+**Decision**: Each of the five doors already holds the deck it accepts (`auth.service` loads it; `invite-links.repo.accept` returns it and gains `language`). Inside the door's transaction, right after the membership is accepted and only when `deck.language === 'he'`, the door calls `usersService.adoptInviteLanguage(r, userId)`, which runs `UPDATE users SET reader_language = 'he' WHERE id = $user AND reader_language IS NULL` and returns `'set'` or `'kept'`. The door returns that outcome with its result (like `join`), and the caller records `users.reader_language_adopted` (`set` · the door, or `kept` · `already_set`) **after the transaction commits**, through one `usersService.recordLanguageAdopted(…)` used by the three callers: the magic-link callback, `finishGoogle` and `invite-links.service.accept`. An English deck makes no call and records nothing.
 
-**Rationale**: The rule is a decision about a person, so it lives in a service with a decision event (constitution I, VIII). One helper keeps the rule in one place; an integration test per door makes a forgotten door fail.
+**Rationale**: The rule is a decision about a person, so it lives in a service with a decision event (constitution I, VIII). Recording after commit follows the doors' existing pattern (`recordJoin`, `deck_invite.open`): a sign-in that fails later in the transaction rolls back and logs nothing. Passing the deck's language avoids re-reading a row the door already has.
 
-**Alternatives**: a database trigger on `memberships.accepted_at` (catches every door but cannot write the decision event; the change would be silent); setting it in the two repositories (a repository would decide).
+**Alternatives**: a database trigger on `memberships.accepted_at` (catches every door but cannot write the decision event; the change would be silent); setting it in the two repositories (a repository would decide); recording inside the transaction (logs adoptions that rolled back); an `EXISTS (… decks.language = 'he')` subquery (re-reads the deck the door holds).
 
 ## D588 — The frame: one language per screen, resolved by route
 
@@ -50,14 +50,15 @@ Starting facts (main @ `5b10f2b`):
 
 ## D589 — On the device: first frame and offline changes
 
-**Decision**: `localStorage['gobbit:reader-language']` holds `{ language, pending }`. Rules:
+**Decision**: `localStorage['gobbit:reader-language']` holds `{ userId, language, pending }`. Rules:
 
 - `useReaderLanguage()` reads the `me` cache and falls back synchronously to the stored value, so the first render is already in the person's language, online or offline (FR-007).
 - The stored value is written whenever `me` arrives and when the person changes the setting.
-- A change saves through `PUT`; if the save fails, the value stays with `pending: true` and the device keeps showing it. The next successful `me` load (or the `online` event) re-sends it before taking the server value.
+- A change saves through `PUT`; if the save fails, the value stays with `pending: true` and the device keeps showing it. The next successful `me` load (or the `online` event) re-sends it before taking the server value, **only when its `userId` is `me.user.id`**; a value from another user is dropped, never sent (a session that expires clears nothing, so the next person on a shared phone could otherwise inherit it).
+- On a new device with no `me` cache and no stored value, reader routes show the loading view until the `me` request settles; if it fails, they fall back to English (no endless loading).
 - Sign-out removes the stored value with the other local data (`api/session.ts`).
 
-**Rationale**: `#root` is empty until React renders, so a synchronous read before the first render is enough; no pre-paint script like `theme-init.js` is needed. A paused TanStack mutation does not survive a reload, so the `pending` flag carries the offline case (US2 scenario 3).
+**Rationale**: `#root` is empty until React renders, so a synchronous read before the first render is enough; no pre-paint script like `theme-init.js` is needed. A paused TanStack mutation does not survive a reload, so the `pending` flag carries the offline case (US2 scenario 3). The user id follows `OwnDeckNote`'s per-user device flag.
 
 **Alternatives**: a `language-init.js` like the theme (needed only for `<html>`, which D588 does not touch); disabling the control offline like the analytics consent (D266), which the spec rules out (FR-007).
 
@@ -70,7 +71,7 @@ Starting facts (main @ `5b10f2b`):
 - Shared primitives that carry their own words (`ui/StatusViews`, `ui/MoreMenu`, `FavoriteButton`, `ShareButton`, `CardActionBar`'s offline reason, `api/problem-messages`, the root "Page not found") use the frame language too, so they stay English on English screens.
 - `ANALYTICS_SETTINGS` gains `ANALYTICS_SETTINGS_COPY` (the D493 pattern).
 - Completeness (FR-013): typecheck, plus 054's per-module unit check that every Hebrew string is non-empty and has Hebrew letters.
-- Ratchet (FR-014): `reader-copy.test.ts` scans the reader folders for string-literal JSX text and literal `aria-label`/`label`/`placeholder`/`title` props containing Latin letters. Its baseline is today's count, lowered by each PR and ending at 0; a later surface added with English literals fails it.
+- Ratchet (FR-014): `reader-copy.test.ts` scans the reader folders for string-literal JSX text and literal `aria-label`/`label`/`placeholder`/`title` props containing Latin letters, plus sentence literals (Latin letters and a space) in `.ts` files. Its baseline is today's count, lowered by each PR and ending at 0; a later surface added with English literals fails it.
 
 **Rationale**: It reuses 054's shape exactly, with no library. The ratchet copies `ui-system.test.ts` (lower baselines, never raise).
 
@@ -78,17 +79,17 @@ Starting facts (main @ `5b10f2b`):
 
 ## D591 — Dates and times
 
-**Decision**: Every reader caller passes `frameOf(lang).dateLocale`:
+**Decision**: Reader screens format every date, time and relative time with the browser's own locale, never the reader language (FR-003):
 
-- `relativeTime` and `card-age`.
-- `formatEventWhen` and `formatEventStatus`. The status words ("Ended", "Happening now", "Today", "Tomorrow", "In N days") move to copy passed as `labels`, the D500 pattern.
-- `reminder-status.ts` (drop the hard-coded `en-GB`) and the browser-default `toLocale…` callers (`Card.tsx`, `CardSource.tsx`, `LinkHealthBadge.tsx`, `SurveyCard.tsx`, `PrivacySection.tsx`, `ingest-token-view.ts`).
+- Callers that already use the browser default (`toLocale…()` with no locale: `Card.tsx`, `CardSource.tsx`, `LinkHealthBadge.tsx`, `SurveyCard.tsx`, `PrivacySection.tsx`, `ingest-token-view.ts`) stay as they are.
+- The three that fix a locale move to the browser's: `relativeTime` (default `'en'`), `reminder-status.ts` (`'en-GB'`) and the reader's `formatEventWhen` / `formatEventStatus` calls (default `en-GB`), which get `locale: Intl.DateTimeFormat().resolvedOptions().locale`. This is the one deliberate change to English output (FR-011, SC-003).
+- The app's own words around dates are copy in the reader language: the event status words ("Ended", "Happening now", "Today", "Tomorrow", "In N days") pass as `labels` (the D500 pattern), and `card-age` returns `{ kind: 'added' | 'edited', … }` so the "Added" / "Edited" words come from copy and `CardSource.tsx` stops testing `label.startsWith('Edited')`.
 
-`card-age` returns `{ kind: 'added' | 'edited', … }` instead of a sentence, so `CardSource.tsx` stops testing `label.startsWith('Edited')`. Time zones are unchanged (FR-003).
+Time zones are unchanged. Public pages and 054's surfaces keep their deck locale.
 
-**Rationale**: The helpers already take a locale. Only callers and the English word lists change.
+**Rationale**: The device's language setting is how the person already reads dates on that phone; it takes no new code in the callers that already use it. This is formatting, not choosing the surface language, so ADR-087's "never from the browser" for the surface language still holds.
 
-**Alternatives**: none worth recording.
+**Alternatives**: the frame's `dateLocale` (`en-GB` for English would change dates for every English reader outside the UK, and Hebrew dates for a person whose phone is set otherwise).
 
 ## D592 — Messages from the server
 

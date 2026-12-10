@@ -38,18 +38,18 @@ Why 054's rule cannot simply be extended: "a surface takes its language from the
 
 ### User Story 1 - A Hebrew-reading member reads the whole app in Hebrew (Priority: P1)
 
-Dana joined the community deck through a Hebrew invite. After the welcome, the reader around the cards is Hebrew and right to left: the deck header and its menu, Browse and its category pages, the bottom bar, the card reader for every card type, favorites, coming up, search and Ask, the notifications list, the deck list, empty states, offline and error notices, and every date ("yesterday", an event's day and time). She opens her own personal deck from the menu; it is in Hebrew too, because the language is hers, not the deck's.
+Dana joined the community deck through a Hebrew invite. After the welcome, the reader around the cards is Hebrew and right to left: the deck header and its menu, Browse and its category pages, the bottom bar, the card reader for every card type, favorites, coming up, search and Ask, the notifications list, the deck list, empty states, offline and error notices, and the words around every date ("Added", "Today", "Ended"); the dates themselves follow her phone's own language setting. She opens her own personal deck from the menu; it is in Hebrew too, because the language is hers, not the deck's.
 
 **Why this priority**: this is the feature. A stranger who meets a Hebrew public page and a Hebrew way in, then an English app, has been invited into the wrong product; stage 5 shares the deck with exactly those strangers.
 
-**Independent Test**: a member whose reader language is Hebrew opens each reading screen of a deck (and their personal deck), opens one card of each type, runs a search and an Ask, opens notifications and the deck list, then turns off the network and reopens the app. Every label, accessible name and date is Hebrew, every screen is right to left and tagged Hebrew, and no English label shows except the product name and names people chose.
+**Independent Test**: a member whose reader language is Hebrew opens each reading screen of a deck (and their personal deck), opens one card of each type, runs a search and an Ask, opens notifications and the deck list, then turns off the network and reopens the app. Every label and accessible name is Hebrew, dates follow the device's language setting, every screen is right to left and tagged Hebrew, and no English label shows except the product name and names people chose.
 
 **Acceptance Scenarios**:
 
 1. **Given** a member whose reader language is Hebrew, **When** they open any reading screen in any deck (deck home, Browse, a category, favorites, coming up, search, Ask, a card of any type), **Then** its labels, headings, buttons, notices, menus and accessible names are Hebrew, the screen is right to left and tagged Hebrew, and cards' own content shows as written.
 2. **Given** that member, **When** they open screens that belong to no single deck (the deck list, the notifications list, Settings), **Then** these are Hebrew and right to left too.
 3. **Given** that member in an English deck or their personal deck, **When** they read it, **Then** the chrome is Hebrew; the deck's language does not switch it.
-4. **Given** that member, **When** a date or time shows anywhere in the app (relative or absolute, including event times in the event's time zone and reminder due dates), **Then** it is written the Hebrew way.
+4. **Given** that member, **When** a date or time shows anywhere in the app (relative or absolute, including event times in the event's time zone and reminder due dates), **Then** the date itself is formatted by the device's own language setting (the browser's locale), and the app's words around it are Hebrew.
 5. **Given** that member, **When** they open the app offline or on a slow network, **Then** the first screen is already Hebrew and right to left; no English or left-to-right frame flashes first.
 6. **Given** a member whose reader language is English, **When** they use the app, **Then** it reads and looks exactly as today, including inside a Hebrew deck.
 7. **Given** that Hebrew member on a page that swipes between categories, **When** they swipe, **Then** the direction of "next" and "previous" follows the right-to-left layout.
@@ -98,7 +98,7 @@ Alex, an English speaker in the same communal deck, opens Settings and sees the 
 
 - **FR-001**: Every member-app surface in FR-008 MUST be available in English (as today) and Hebrew. In Hebrew, each MUST be tagged as Hebrew and laid out right to left, with direction-bearing icons and swipe directions mirrored; in English, as today.
 - **FR-002**: Every label, heading, button, placeholder, notice, error message, empty state and accessible name on those surfaces MUST come from the reader language's copy, including messages worded by the server that the person reads. Names people chose, content and the product name MUST show as they are, each in its own direction.
-- **FR-003**: Dates, times and relative times on those surfaces MUST be written in the reader language, in the time zone used today.
+- **FR-003**: Dates, times and relative times on those surfaces MUST be formatted with the device's own language setting (the browser's locale), never the reader language, in the time zone used today; the app's own words around a date ("Added", "Today", "Ended") come from copy in the reader language.
 
 **Which language the reader uses**
 
@@ -115,7 +115,7 @@ Alex, an English speaker in the same communal deck, opens Settings and sees the 
 
 **No regression**
 
-- **FR-011**: For a person whose reader language is English, everything MUST look and read exactly as today.
+- **FR-011**: For a person whose reader language is English, everything MUST look and read exactly as today, except one deliberate change: relative times, event times and reminder dates, which today use a fixed English locale, follow the browser's locale like the other dates (FR-003).
 - **FR-012**: A person's reader language MUST NOT change any content, search results, what anyone can see, or any deck's language; a deck's language MUST NOT change any member's reader language after they joined.
 
 **Copy quality**
@@ -142,7 +142,7 @@ Alex, an English speaker in the same communal deck, opens Settings and sees the 
 
 - **SC-001**: A member with Hebrew as reader language can walk through every screen in FR-008 without meeting an English label other than the product name and names or content people wrote.
 - **SC-002**: 100% of strings on the surfaces in this feature have Hebrew copy at release, checked automatically.
-- **SC-003**: Zero visible changes for members whose reader language is English.
+- **SC-003**: Zero visible changes for members whose reader language is English, apart from the date formats named in FR-011.
 - **SC-004**: A brand-new person invited to a Hebrew deck goes from the invite link to reading cards with no English label and no change of direction at any step.
 - **SC-005**: A member switches the reader language in one setting and the whole app follows within a second on that device, and on their other devices the next time they open the app.
 - **SC-006**: In the stage 5 walkthrough, Hebrew-speaking testers describe the app as reading naturally, with no line in the wrong direction or order and no swipe or arrow pointing the wrong way.

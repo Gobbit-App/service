@@ -64,11 +64,11 @@ Full reasoning in [research.md](research.md).
 |----|----------|------|
 | D585 | `users.reader_language text NULL`, CHECK in (`en`,`he`); null = never set = English; no backfill; `0040_reader_language` | yes → ADR-094 |
 | D586 | `GET /me` → `readerLanguage` (effective); `PUT /me/reader-language {language}` → `200 {language}`; event `me.reader_language` | no |
-| D587 | `usersService.adoptInviteLanguage` at the five invite doors: null → `he` when the deck is Hebrew; event `users.reader_language_adopted` | yes → ADR-094 |
+| D587 | At the five invite doors, when the deck they hold is Hebrew, `usersService.adoptInviteLanguage` sets null → `he` in the transaction; `users.reader_language_adopted` is recorded after commit | yes → ADR-094 |
 | D588 | One frame per screen by route (`reader-frame.ts`: reader vs english lists, every route classified, tested); `lang`/`dir` on `.app`; 054 frames nest inside | yes → ADR-094 |
-| D589 | Device value `gobbit:reader-language` `{language, pending}` read synchronously for the first render, re-sent when pending, removed on sign-out; no pre-paint script | no |
+| D589 | Device value `gobbit:reader-language` `{userId, language, pending}` read synchronously for the first render, re-sent when pending only for the same user, removed on sign-out; a new device waits for `me` and falls back to English if it fails; no pre-paint script | no |
 | D590 | Per-surface `Record<Language,T>` modules; shared primitives read the frame language; `ANALYTICS_SETTINGS_COPY`; `reader-copy.test.ts` ratchet to 0 | no |
-| D591 | Reader callers pass `frameOf(lang).dateLocale`; event status and card-age words to copy; `card-age` returns a kind | no |
+| D591 | Dates use the browser's locale only (relative time, events and reminders move off their fixed English locale); event status and card-age words to copy; `card-age` returns a kind | no |
 | D592 | The web words problems on reader screens; server `detail` shown only in the English frame | no |
 | D593 | Browse follows the frame: no forced `ltr`, direction-aware keys, swipe and scroll offsets | no |
 | D594 | Settings `LanguageSection` (segmented radio, AppearanceSection sibling), choices named in their own language | no |
@@ -136,16 +136,16 @@ docs/adr.md, docs/architecture.md, docs/design/i18n.md, CLAUDE.md
 | FR-004 language is `en`/`he`, per person | DB CHECK, shared schema | `users.reader-language.int.test.ts` (CHECK rejects `fr`; PUT 400), int |
 | FR-004/D586 change and read back on any device | route + service | `me.int.test.ts` (PUT then GET /me with a second session), int |
 | FR-006 never set → English | service (null → `en`) | `me.int.test.ts`, int |
-| FR-006/D587 Hebrew on joining a Hebrew deck by invite, each door | `adoptInviteLanguage` | `reader-language-adopt.int.test.ts` (one case per door: membership invite, deck invite, waitlist ride-along, link signed out, link via Join), int |
+| FR-006/D587 Hebrew on joining a Hebrew deck by invite, each door | `adoptInviteLanguage` | `reader-language-adopt.int.test.ts` (one case per door: membership invite, deck invite, waitlist ride-along, link signed out, link via Join, Google with an invite link; a rolled-back sign-in logs nothing), int |
 | FR-006 a chosen English is kept; English deck changes nothing | conditional update | same file, int |
 | FR-012 a deck's language change does not touch members | no code path (only the doors write) | same file (PATCH deck → `he`, member unchanged), int |
 | FR-005/D588 reader routes follow the person, others stay English | `reader-frame.ts` | `reader-frame.test.ts` (every route classified; personal deck, `/i/$itemId`, deckless screens → reader language; editor → `en`), unit |
 | FR-005 the way in still follows the deck | 054 surfaces own frames | existing `JoinScreen`/`DeckWelcome`/`ConsentPrompt` tests + one case with a Hebrew reader on an English invite, unit |
-| FR-007 first render in the person's language, offline; pending change re-sent; sign-out clears | `reader-language.ts`, `session.ts` | `reader-language.test.ts`, `session.test.ts`, unit |
+| FR-007 first render in the person's language, offline; pending change re-sent only for the same user; failed `me` falls back to English; sign-out clears | `reader-language.ts`, `session.ts` | `reader-language.test.ts`, `session.test.ts`, unit |
 | FR-001/FR-002 every reader string comes from copy | copy modules, primitives | `reader-copy.test.ts` ratchet (0 at the switch), unit |
 | FR-013 Hebrew covers every English key | typecheck + per-module check | `*-copy.test.ts` (non-empty, Hebrew letters), unit |
 | FR-014 later reader surfaces ship both languages | ratchet + route classification | `reader-copy.test.ts`, `reader-frame.test.ts`, unit |
-| FR-003 dates in the reader language | callers pass `dateLocale`, labels | `format.test.ts`, `relative-time.test.ts`, `card-age.test.ts`, unit |
+| FR-003 dates in the browser's locale, words in the reader language | browser locale in every caller; words via copy and `labels` | `format.test.ts`, `relative-time.test.ts`, `card-age.test.ts`, unit |
 | FR-002/D592 server problems worded by the web | `problem-messages.ts` | `problem-messages.test.ts` (Hebrew never shows `detail`), unit |
 | US1-7/D593 swipe and keys follow RTL | Browse direction reads | `browse-keys.test.ts`, `use-end-pull.test.ts`, unit; e2e journey |
 | FR-011 English unchanged | copy `en` = today's strings | existing component tests pass unchanged; `@smoke` |
