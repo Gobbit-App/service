@@ -80,7 +80,7 @@ Maya, a reader of the communal deck, opens the deck's domain and asks for a sign
 5. **Given** a member on the custom domain, **When** they choose "Open my deck" (057) or any account action, **Then** they are taken to the main domain, never shown their personal deck on the custom domain.
 6. **Given** the sign-in screen on a custom domain, **When** it shows, **Then** it offers no Google option (058 FR-017), and it reads in the deck's language.
 7. **Given** a member who is signed in on the main domain, **When** they open the deck's domain for the first time, **Then** they are signed out there and sign in on that host; there is no single sign-on across hosts.
-8. **Given** an address with no account asking for a sign-in link on the custom domain, **When** the registration gate (055) applies, **Then** it is handled exactly as on the main domain (in waitlist mode the address joins the waitlist), and a later sign-in link for this request lands on the custom domain.
+8. **Given** an address with no account asking for a sign-in link on the custom domain, **When** the registration gate (055) applies, **Then** it is handled exactly as on the main domain (in waitlist mode the address joins the waitlist and the screen says so in the deck's language); the waitlist's confirm link and any later waitlist invite open on the main domain, as the waitlist is not part of the deck.
 
 ---
 
@@ -113,8 +113,8 @@ The community moves to another domain, or its DNS record is deleted by mistake. 
 
 **Acceptance Scenarios**:
 
-1. **Given** an active domain whose CNAME no longer points at the service, **When** the status is next checked (at least daily) or the admin re-checks it, **Then** it becomes failed, the host shows a "not connected" page with no deck content, new links use the main domain, and the main-domain redirects stop.
-2. **Given** a failed domain whose CNAME is restored, **When** the status is next checked, **Then** it becomes active again.
+1. **Given** an active domain whose CNAME no longer points at the service, **When** the status is next checked (at least daily) or the admin re-checks it, **Then** it becomes failed, every session created on it stops working, the host shows a "not connected" page with no deck content, new links use the main domain, and the main-domain redirects stop.
+2. **Given** a failed domain whose CNAME is restored, **When** the status is next checked, **Then** it becomes active again; sessions ended by the failure stay ended, and members sign in again there.
 3. **Given** a platform admin, **When** they remove a deck's domain, **Then** every session created on that domain stops working, the host answers "misdirected request", and links use the main domain from then on.
 4. **Given** a deck with a domain that is deleted, erased, or goes offline (060), **When** that happens, **Then** its host stops showing the deck the same moment; deleted and erased decks lose the domain.
 5. **Given** a deck with a domain that is handed over or waits for an owner (060), **When** that happens, **Then** the domain stays as it is.
@@ -144,7 +144,7 @@ Maya adds the deck's domain to her home screen. The icon is labelled with the de
 - **A member of several decks with domains**: they sign in once per domain; each session sees only its deck.
 - **A member removed from the deck**: their session on its domain stops reaching anything, as on the main domain, and the domain shows them the sign-in screen.
 - **Account closed (060)**: sessions on every domain end, as all sessions do.
-- **Notifications** (reminders, events, push): push subscriptions stay with the main app; links inside notifications and their mails for this deck open the custom domain when it is active.
+- **Notifications** (reminders, events, push): stay with the main app; their links open the deck on the main domain, where the member's main-domain session is.
 - **Visitor analytics consent** is held per host, so a visitor is asked once on the custom domain even if they answered on the main domain; members answer once per account, as today.
 - **Offline drafts and the offline cache** are per host; drafts started on the main domain are not on the custom domain.
 - **Sharing into the deck from the installed custom-domain app** (the share target): not offered there in this feature; sharing works from the main app as today.
@@ -167,7 +167,7 @@ FR ids are stable once referenced, so they are grouped by topic, not numbered in
 - **FR-002**: Assignment MUST be refused, with a reason, for a personal deck, an apex domain (subdomains only), a hostname already assigned, a deck that already has one, and the main domain or any name under it. One deck per domain, one domain per deck.
 - **FR-003**: A domain MUST turn active only after its CNAME points at the service and a valid certificate is issued, with no manual step at the hosting provider. Its status MUST be re-checked at least daily and whenever an admin asks.
 - **FR-004**: Owners and co-owners MUST see the deck's hostname and status in deck settings, read-only.
-- **FR-005**: A platform admin MUST be able to remove a domain. Removal MUST end every session created on it at once.
+- **FR-005**: A platform admin MUST be able to remove a domain. Removal, and a domain turning failed (FR-021), MUST end every session created on it at once; a restored domain does not bring them back.
 
 **Serving the deck on its domain**
 
@@ -181,11 +181,11 @@ FR ids are stable once referenced, so they are grouped by topic, not numbered in
 - **FR-010**: A custom-domain session MUST be refused for every account-wide action (profile and settings, other decks, the personal deck, send-in tokens, export, account deletion, hand-over, sign out everywhere, admin) and MUST list only its deck. It MUST be allowed what reading and working in the deck need, including the consent answer and the welcome (053) for that deck. The plan lists the exact allowed set; anything not on it is refused.
 - **FR-011**: Any account action or "Open my deck" (057 FR-011) on a custom domain MUST lead to the main domain, where the person signs in separately if needed.
 - **FR-012**: Google sign-in MUST NOT be offered or accepted on a custom domain (058 FR-017); this feature adds that test.
-- **FR-013**: The registration gate (055) MUST apply on a custom domain exactly as on the main domain. Sign-in and invite surfaces there MUST read in the deck's language (054); the signed-in reader follows the person's reader language (061).
+- **FR-013**: The registration gate (055) MUST apply on a custom domain exactly as on the main domain; waitlist mails and their links stay on the main domain, in English (054). Sign-in and invite surfaces there MUST read in the deck's language (054); the signed-in reader follows the person's reader language (061).
 
 **Links follow the deck**
 
-- **FR-014**: While a deck's domain is active, every link the service builds for the deck MUST use it: share URLs and previews (canonical, `og:url`, site name), public page links, invite mails and invite links, sign-in mails asked for on that domain, links in notifications and their mails, the sitemap and canonical addresses. While pending or failed, they MUST use the main domain.
+- **FR-014**: While a deck's domain is active, every link the service builds for the deck MUST use it: share URLs and previews (canonical, `og:url`, site name), public page links, invite mails and invite links, sign-in mails asked for on that domain, the sitemap and canonical addresses. Links in reminder and event notifications and their mails keep using the main domain, where push subscriptions live. While pending or failed, they MUST use the main domain.
 - **FR-015**: While a deck's domain is active, its public pages and share links on the main domain MUST answer a permanent redirect to the same page on the custom domain. The deck in the main app MUST keep working for signed-in members.
 - **FR-016**: The main domain's sitemap MUST NOT list a deck whose domain is active; the custom domain's sitemap MUST list only its deck.
 
@@ -198,7 +198,7 @@ FR ids are stable once referenced, so they are grouped by topic, not numbered in
 
 **Lifecycle**
 
-- **FR-021**: A domain whose CNAME stops pointing at the service MUST become failed on the next check, after which FR-014–FR-016 fall back to the main domain. A failed domain MUST become active again once its CNAME is restored.
+- **FR-021**: A domain whose CNAME stops pointing at the service MUST become failed on the next check, which ends its sessions (FR-005), after which FR-014–FR-016 fall back to the main domain. A failed domain MUST become active again once its CNAME is restored.
 - **FR-022**: A deck that goes offline (060) MUST stop showing on its domain at once. A deleted or erased deck MUST lose its domain, ending its sessions. A hand-over or a deck waiting for an owner (060) MUST NOT change the domain.
 
 ### Accountability
@@ -207,7 +207,7 @@ Every decision below writes a named decision event or a same-transaction audit r
 
 - **Domain changes** (assigned, refused with reason, activated, failed, restored, removed, dropped with its deck): an audit row with the deck, hostname, old and new status and the actor (admin id or system check). A domain that stays pending or failed longer than an operator-tunable time alerts the operators.
 - **Sessions refused on a custom domain** for an account-wide action, or used on the wrong host: a decision event per refusal (`reason`: account action, other deck, wrong host). A spike alerts.
-- **Sessions ended by a domain's removal or loss**: one decision event with the count.
+- **Sessions ended by a domain's removal or failure**: one decision event with the count.
 - **Misdirected requests** (unknown host): counted, not per request (no person behind it), so a mis-pointed hostname shows on the dashboard.
 - The plan's Accountability table says how each is watched and alerted.
 
@@ -223,7 +223,7 @@ Every decision below writes a named decision event or a same-transaction audit r
 
 - **SC-001**: An admin assigns a domain in under 2 minutes, and it turns active within 1 hour of its CNAME being in place, with nobody touching the hosting provider.
 - **SC-002**: On an active domain, 100% of requests for any other deck, the personal deck or account-wide actions are refused, checked by an automated test over every route.
-- **SC-003**: After a domain is removed, 0 sessions created on it work, from the next request.
+- **SC-003**: After a domain is removed or turns failed, 0 sessions created on it work, from the next request.
 - **SC-004**: A deleted CNAME turns the domain failed within 24 hours, and from then on 0 new links name it.
 - **SC-005**: With a domain active, every share link, preview, invite and sitemap entry for the deck names the custom domain, and every old main-domain public link reaches the same page there in one redirect.
 - **SC-006**: A stranger on a phone on mobile data sees the deck's first page on its domain within 3 seconds.
@@ -233,6 +233,7 @@ Every decision below writes a named decision event or a same-transaction audit r
 
 - **One spec for Track J.** J3–J8 are this spec's stories (demos 1–6) and J9 its white-label requirements; the plan splits the work into small PRs. J2 (choosing the community's domain) and J10 (sharing only custom-domain links at launch) are operator steps, not code.
 - **Hosting.** The plan follows the Phase 12 rule: Cloudflare for SaaS issues certificates and routes custom hostnames to the service, with a catch-all route at the origin. J1 asks the plan to re-check this against the Track I target (VM, tunnel) and to confirm Cloudflare for SaaS's free custom-hostname allowance (**verify**); neither is asserted here.
+- **Depends on E7a and E9** for FR-019: the privacy notice and take-down contact must exist to be linked; until then FR-019 links what exists.
 - **Depends on Track I**: the main domain must be final and the hostnames route to the new origin. The spec can be planned before that; demos run only after it.
 - **Who assigns**: platform admins only (PLAN Phase 12); owners see but do not change. A self-serve owner flow is out of scope.
 - **H10, the personal deck on a custom host**: answered by 057 FR-011 and FR-011 here: "Open my deck" and account actions lead to the main domain, where the person signs in separately. No single sign-on across hosts, because the deck owner controls the domain's DNS.
