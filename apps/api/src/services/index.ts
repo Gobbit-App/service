@@ -1,6 +1,8 @@
 import { type Db, type DbTx } from '@gobbit/db';
 import type { Env } from '../env';
 import type { Mailer } from '../mail/mailer';
+import { createClosedAddressMailer } from '../mail/closed-address-mailer';
+import { MAIL_DECISION_LEVELS, type MailDecisions } from '../mail/mail.events';
 import { createDecksRepo } from '../repositories/decks.repo';
 import { createCategoriesRepo } from '../repositories/categories.repo';
 import { createItemsRepo } from '../repositories/items.repo';
@@ -50,6 +52,7 @@ import { createAnalyticsConsentService } from './analytics-consent.service';
 import { createPageCache } from '../public/page-cache';
 import { extractPage } from '../fetch/extract-page';
 import { createDecksService } from './decks.service';
+import { createAdminDecksService } from './admin-decks.service';
 import { DECK_DECISION_LEVELS, type DeckDecisions } from './decks.events';
 import { createCategoriesService } from './categories.service';
 import type { CategoryDecisions } from './categories.events';
@@ -57,6 +60,12 @@ import { createPublicDeckService } from './public-deck.service';
 import { createPublicPagesService } from './public-pages.service';
 import { createItemsService } from './items.service';
 import { createFavoritesService } from './favorites.service';
+import { createAccountService } from './account.service';
+import { ACCOUNT_DECISION_LEVELS, type AccountDecisions } from './account.events';
+import { createAccountDeletionsRepo } from '../repositories/account-deletions.repo';
+import { createExportService } from './export.service';
+import { EXPORT_DECISION_LEVELS, type ExportDecisions } from './export.events';
+import { createAccountExportRepo } from '../repositories/account-export.repo';
 import { createEventsService } from './events.service';
 import { createUsersService } from './users.service';
 import { createRateLimitService } from './rate-limit.service';
@@ -143,7 +152,7 @@ export function buildCallbackRepos(tx: DbTx, registration: RegistrationDeps): Ca
 export function buildServices({
   db,
   env,
-  mailer,
+  mailer: baseMailer,
   now = () => new Date(),
   share: shareWiring,
   search,
@@ -178,6 +187,15 @@ export function buildServices({
 
   // D239: keyed hashes for decision events (emailHash, ipHash).
   const logHash = createLogHash(env.LOG_HASH_KEY);
+  // outside the recording mailer, so a dropped send is never counted as sent
+  const mailer = createClosedAddressMailer(baseMailer, {
+    isClosed: async (email) => !!(await users.findClosedByEmail(email)),
+    logHash,
+    decisions: decisionLogger<MailDecisions>('mail', {
+      parent: logger,
+      levels: MAIL_DECISION_LEVELS,
+    }),
+  });
   // D222/D241: one registration policy for every users service (request and callback tx).
   const registration: RegistrationDeps = {
     mode: env.REGISTRATION_MODE,
@@ -354,6 +372,53 @@ export function buildServices({
   });
   const adminServices = buildAdminServices({ db, env, mailer, now, logger });
 
+  const decksService = createDecksService({
+    decks,
+    categories,
+    memberships,
+    users,
+    summaries: memberSummaries,
+    now,
+    decisions: decisionLogger<DeckDecisions>('deck', {
+      parent: logger,
+      levels: DECK_DECISION_LEVELS,
+    }),
+    deleteMedia: mediaServices.media.deleteForDeck,
+    purgeDeck,
+    transaction: (fn) => db.transaction(fn),
+    mailer,
+    origin: env.APP_URL ?? env.API_URL,
+  });
+
+  const authService = createAuthService({
+    env,
+    now,
+    mailer,
+    sessions,
+    magicLinks,
+    transaction,
+    rateLimits,
+    usersService,
+    waitlist,
+    googleSignIns: createGoogleSignInRepo(db),
+    googleClient:
+      googleClient ??
+      (env.GOOGLE_CLIENT_ID ? createGoogleClient({ env, now: () => now().getTime() }) : undefined),
+    deckInvites: createDeckInvitesRepo(db),
+    platformAdmins: adminServices.platformAdmins,
+    waitlistEntries: createWaitlistRepo(db),
+    inviterStillOwner: async (inviterId, deckId) => {
+      const deck = await decks.findById(deckId);
+      return !!deck && inviterStillOwner({ users, memberships }, inviterId, deck);
+    },
+    invites: inviteLinks,
+    mode: env.REGISTRATION_MODE,
+    logHash,
+    decisions: decisionLogger<AuthDecisions & DeckInviteDecisions>('auth', {
+      parent: logger,
+      levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
+    }),
+  });
   return {
     users: usersService,
     profile: createProfileService({
@@ -413,37 +478,20 @@ export function buildServices({
       }),
     }),
     ...adminServices,
-    auth: createAuthService({
-      env,
-      now,
+    adminDecks: createAdminDecksService({
+      decks,
+      transaction: (fn) => db.transaction(fn),
+      deckService: decksService,
       mailer,
-      sessions,
-      magicLinks,
-      transaction,
-      rateLimits,
-      usersService,
-      waitlist,
-      googleSignIns: createGoogleSignInRepo(db),
-      googleClient:
-        googleClient ??
-        (env.GOOGLE_CLIENT_ID
-          ? createGoogleClient({ env, now: () => now().getTime() })
-          : undefined),
-      deckInvites: createDeckInvitesRepo(db),
-      platformAdmins: adminServices.platformAdmins,
-      waitlistEntries: createWaitlistRepo(db),
-      inviterStillOwner: async (inviterId, deckId) => {
-        const deck = await decks.findById(deckId);
-        return !!deck && inviterStillOwner({ users, memberships }, inviterId, deck);
-      },
-      invites: inviteLinks,
-      mode: env.REGISTRATION_MODE,
-      logHash,
-      decisions: decisionLogger<AuthDecisions & DeckInviteDecisions>('auth', {
+      origin: env.APP_URL ?? env.API_URL,
+      purgeDeck,
+      deleteMedia: mediaServices.media.deleteForDeck,
+      decisions: decisionLogger<DeckDecisions>('deck', {
         parent: logger,
-        levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
+        levels: DECK_DECISION_LEVELS,
       }),
     }),
+    auth: authService,
     members: createMembershipsService({
       env,
       now,
@@ -465,20 +513,7 @@ export function buildServices({
       rateLimits,
       lookupRatePerHour: env.PROFILE_LOOKUP_RATE_PER_HOUR,
     }),
-    decks: createDecksService({
-      decks,
-      categories,
-      memberships,
-      users,
-      summaries: memberSummaries,
-      now,
-      decisions: decisionLogger<DeckDecisions>('deck', {
-        parent: logger,
-        levels: DECK_DECISION_LEVELS,
-      }),
-      deleteMedia: mediaServices.media.deleteForDeck,
-      purgeDeck,
-    }),
+    decks: decksService,
     categories: createCategoriesService({
       decks,
       categories,
@@ -509,6 +544,48 @@ export function buildServices({
       purgeDeck,
     }),
     favorites: createFavoritesService({ decks, items, favorites, memberships }),
+    export: createExportService({
+      repo: createAccountExportRepo(db),
+      rateLimits,
+      imageUrl: share.imageUrl,
+      decisions: decisionLogger<ExportDecisions>('export', {
+        parent: logger,
+        levels: EXPORT_DECISION_LEVELS,
+      }),
+      now,
+    }),
+    account: createAccountService({
+      decks,
+      memberships,
+      deckService: decksService,
+      platformAdmins: adminServices.platformAdmins,
+      adminEmails: env.PLATFORM_ADMINS,
+      transaction: (fn) =>
+        db.transaction((tx) =>
+          fn({
+            tx,
+            decks: createDecksRepo(tx),
+            memberships: createMembershipsRepo(tx),
+            sessions: createSessionsRepo(tx),
+            deletions: createAccountDeletionsRepo(tx),
+          }),
+        ),
+      mailer,
+      origin: env.APP_URL ?? env.API_URL,
+      purgeDeck,
+      rateLimits,
+      reopenPerIpPerHour: env.MAGIC_LINK_PER_IP_PER_HOUR,
+      openSession: (userId, ua) => authService.openSession(userId, 'cookie', ua),
+      decisions: decisionLogger<AccountDecisions>('account', {
+        parent: logger,
+        levels: ACCOUNT_DECISION_LEVELS,
+      }),
+      deckDecisions: decisionLogger<DeckDecisions>('deck', {
+        parent: logger,
+        levels: DECK_DECISION_LEVELS,
+      }),
+      now,
+    }),
     events: createEventsService({
       decks,
       memberships,

@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import {
   accounts,
   analyticsConsentEvents,
@@ -84,6 +84,16 @@ export function createUsersRepo(db: DbExecutor) {
         .select(currentUserColumns)
         .from(users)
         .where(and(eq(users.email, email), isNull(users.deletedAt)))
+        .limit(1);
+      return row ?? null;
+    },
+
+    /** A closed account inside its undo window (D572): the address is unknown to every live lookup. */
+    async findClosedByEmail(email: string): Promise<{ id: string } | null> {
+      const [row] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.email, email), isNotNull(users.deletedAt)))
         .limit(1);
       return row ?? null;
     },

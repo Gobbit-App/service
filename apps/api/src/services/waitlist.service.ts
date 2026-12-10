@@ -65,7 +65,7 @@ export function createWaitlistService(deps: {
   mailer: Mailer;
   waitlist: WaitlistRepo;
   transaction: WaitlistTransaction;
-  users: Pick<UsersRepo, 'findByEmail'>;
+  users: Pick<UsersRepo, 'findByEmail' | 'findClosedByEmail'>;
   rateLimits: Pick<RateLimitService, 'check'>;
   logHash: LogHash;
   decisions?: DecisionLogger<WaitlistDecisions>;
@@ -241,6 +241,15 @@ export function createWaitlistService(deps: {
           });
           throw rateLimited(result.retryAfterSeconds);
         }
+      }
+
+      if (await users.findClosedByEmail(email)) {
+        decisions.record('waitlist.join', {
+          outcome: 'dropped',
+          reason: 'account_closed',
+          ...subject,
+        });
+        return 'dropped';
       }
 
       if (await users.findByEmail(email)) {

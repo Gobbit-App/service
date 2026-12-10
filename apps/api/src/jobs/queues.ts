@@ -24,6 +24,8 @@ export const QUEUES = {
   eventRollSweep: 'event-roll-sweep',
   /** D566: hourly poll of vendor usage and limits into gauges. */
   usagePoll: 'usage-poll',
+  /** D571: daily erasure of closed accounts past their undo window. */
+  eraseAccounts: 'erase-accounts',
 } as const;
 
 export interface EmbedItemJob {

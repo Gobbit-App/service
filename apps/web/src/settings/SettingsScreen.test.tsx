@@ -92,6 +92,27 @@ describe('SettingsScreen', () => {
     expect(screen.getByText(/linked to your account/)).toBeInTheDocument();
   });
 
+  it('Your data downloads the export and shows "Try again later" on 429', async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response('{"type":"about:blank","status":429}', { status: 429 }));
+    setup();
+    fireEvent.click(await screen.findByRole('button', { name: 'Download my data' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Try again later');
+    expect(fetchMock).toHaveBeenCalledWith('/api/me/export', { credentials: 'include' });
+    fetchMock.mockRestore();
+  });
+
+  it('Your data is disabled offline', async () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    setup();
+    expect(await screen.findByRole('button', { name: 'Download my data' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    online.mockRestore();
+  });
+
   it('lists tokens with their scope and last use', async () => {
     setup({ tokens: [token(1), token(2, { deckId: family.id, lastUsedAt: STAMP })] });
     const list = await screen.findByRole('list', { name: 'Your tokens' });

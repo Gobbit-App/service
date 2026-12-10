@@ -17,6 +17,7 @@ const QUEUE_POLICIES = {
   [QUEUES.reminderSweep]: 'singleton',
   [QUEUES.eventRollSweep]: 'singleton',
   [QUEUES.usagePoll]: 'singleton',
+  [QUEUES.eraseAccounts]: 'singleton',
 } as const;
 
 /** pg-boss v10+ refuses `send` to a queue that was never created; idempotent. */

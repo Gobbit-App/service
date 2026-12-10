@@ -35,6 +35,8 @@ export * from './survey-responses';
 export * from './deck-invites';
 export * from './google-sign-in';
 export * from './mail-sends';
+export * from './account-deletions';
+export * from './deck-owner-changes';
 
 import { accounts } from './accounts';
 import { users } from './users';
@@ -68,6 +70,8 @@ import { surveyResponses } from './survey-responses';
 import { deckInvites } from './deck-invites';
 import { googleIdentities, googleSignIns } from './google-sign-in';
 import { mailSends } from './mail-sends';
+import { accountDeletions } from './account-deletions';
+import { deckOwnerChanges } from './deck-owner-changes';
 
 export type AccountRow = typeof accounts.$inferSelect;
 export type UserRow = typeof users.$inferSelect;
@@ -103,6 +107,8 @@ export type DeckInviteRow = typeof deckInvites.$inferSelect;
 export type GoogleIdentityRow = typeof googleIdentities.$inferSelect;
 export type GoogleSignInRow = typeof googleSignIns.$inferSelect;
 export type MailSendRow = typeof mailSends.$inferSelect;
+export type AccountDeletionRow = typeof accountDeletions.$inferSelect;
+export type DeckOwnerChangeRow = typeof deckOwnerChanges.$inferSelect;
 
 export type NewDeckRow = typeof decks.$inferInsert;
 export type NewCategoryRow = typeof categories.$inferInsert;

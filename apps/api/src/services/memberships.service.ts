@@ -131,7 +131,7 @@ export function createMembershipsService(deps: {
       const deck = await resolveDeck(decks, idOrSlug, user);
       const viewerRole = await authorize(user, deck, 'member.list', memberships);
 
-      const owners = await users.listByAccount(deck.ownerAccountId);
+      const owners = deck.ownerAccountId ? await users.listByAccount(deck.ownerAccountId) : [];
       const rows = await memberships.listByDeck(deck.id);
       const invites = await deps.deckInvites.listForDeck(deck.id);
       const at = now();
@@ -240,7 +240,8 @@ export function createMembershipsService(deps: {
       if (membership.role !== role) {
         const demotesOwner = membership.role === 'owner';
         const guardLastOwner =
-          demotesOwner && (await users.listByAccount(deck.ownerAccountId)).length === 0;
+          demotesOwner &&
+          (!deck.ownerAccountId || (await users.listByAccount(deck.ownerAccountId)).length === 0);
         const result = await memberships.updateRole(membership.id, deck.id, role, {
           guardLastOwner,
         });

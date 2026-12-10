@@ -5,10 +5,76 @@ import {
   escapeHtml,
   signInEmail,
   inviteEmail,
+  deckOwnerEmail,
+  deckWaitingEmail,
+  accountClosedEmail,
   waitlistConfirmEmail,
   waitlistExistingUserEmail,
   waitlistInviteEmail,
 } from './templates';
+
+describe('deckOwnerEmail (060)', () => {
+  const link = 'https://app.example.test/d/drafts?a=1&b=<y>';
+
+  it('names the deck, who handed it over and the link', () => {
+    const mail = deckOwnerEmail({ link, deckName: 'Drafts <x>', handedBy: 'Dana' });
+    expect(mail.subject).toBe('You now own Drafts <x> on Gobbit');
+    expect(mail.text).toContain('"Drafts <x>"');
+    expect(mail.text).toContain('Dana handed it over to you.');
+    expect(mail.text).toContain(link);
+    expect(mail.html).toContain('<strong>Drafts &lt;x&gt;</strong>');
+    expect(mail.html).toContain('a=1&amp;b=&lt;y&gt;');
+  });
+
+  it('omits the hand-over line without a person', () => {
+    expect(deckOwnerEmail({ link, deckName: 'Drafts' }).text).not.toContain('handed');
+  });
+
+  it('is Hebrew with lang and dir for a Hebrew deck', () => {
+    const mail = deckOwnerEmail({ link, deckName: 'Drafts', handedBy: 'Dana', language: 'he' });
+    expect(mail.subject).toMatch(/[\u{590}-\u{5FF}]/u);
+    expect(mail.html.startsWith('<div lang="he" dir="rtl">')).toBe(true);
+  });
+});
+
+describe('deckWaitingEmail (060)', () => {
+  it('names the deck, the member count and the admin link, escaped', () => {
+    const mail = deckWaitingEmail({
+      link: 'https://a.test/admin/decks?a=1&b=2',
+      deckName: 'D <x>',
+      members: 3,
+    });
+    expect(mail.subject).toBe('A deck needs an owner: D <x>');
+    expect(mail.text).toContain('3 members are waiting');
+    expect(mail.text).toContain('https://a.test/admin/decks');
+    expect(mail.html).toContain('<strong>D &lt;x&gt;</strong>');
+    expect(mail.html).toContain('a=1&amp;b=2');
+    expect(deckWaitingEmail({ link: 'l', deckName: 'D', members: 1 }).text).toContain(
+      '1 member is',
+    );
+  });
+});
+
+describe('accountClosedEmail (060)', () => {
+  const link = 'https://app.example.test/account/reopen?t=a&b=<y>';
+  const base = { link, eraseDate: '16 December 2026', handedOver: 0, waiting: 0, removed: 0 };
+
+  it('has the erase date, the reopen link and only the deck lines that apply', () => {
+    const mail = accountClosedEmail({ ...base, handedOver: 2, removed: 1 });
+    expect(mail.subject).toBe('Your Gobbit account is closed');
+    expect(mail.text).toContain('2 decks were handed over');
+    expect(mail.text).toContain('1 deck was taken offline');
+    expect(mail.text).not.toContain('waiting');
+    expect(mail.text).toContain('erased on 16 December 2026');
+    expect(mail.text).toContain(link);
+    expect(mail.html).toContain('t=a&amp;b=&lt;y&gt;');
+    expect(mail.html).toContain('Reopen my account');
+  });
+
+  it('says a single waiting deck in the singular', () => {
+    expect(accountClosedEmail({ ...base, waiting: 1 }).text).toContain('1 deck is waiting');
+  });
+});
 
 describe('waitlistInviteEmail (032)', () => {
   const link = 'https://api.example.test/auth/callback?token=abc&x=<y>';

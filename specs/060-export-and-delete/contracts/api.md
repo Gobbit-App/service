@@ -95,10 +95,10 @@ The body is `{ "userId": "…" }`.
 - **204**: ownership moved, and the caller stays as a co-owner.
 - **403** `/problems/forbidden`: the caller is not the account owner (co-owners included; D50 rule).
 - **404**: the deck is not visible to the caller.
-- **422** `/problems/validation`, with one of these reasons:
-  - `personal_deck`;
-  - `not_member`: the target is not a live accepted member;
-  - `self`.
+- **409** `/problems/personal-deck`: a personal deck cannot be handed over (the service's existing answer).
+- **422**, with one of these reasons:
+  - `not_member` (`/problems/not-a-member`): the target is not a live accepted member;
+  - `self` (`/problems/handover-self`).
 
 ## Platform admin (behind the `/admin/*` guard)
 

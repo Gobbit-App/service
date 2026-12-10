@@ -281,6 +281,13 @@
       "when": 1796575168252,
       "tag": "0039_mail_sends",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796816032271,
+      "tag": "0040_account_deletion",
+      "breakpoints": true
     }
   ]
 }

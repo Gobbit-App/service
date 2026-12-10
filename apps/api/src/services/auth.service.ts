@@ -28,7 +28,12 @@ import { rateKeys } from '../lib/rate-window';
 import { safeNextPath } from '../lib/next-path';
 import { cookieSessionRequired, rateLimited } from '../errors/http-errors';
 import { findPgError } from '../errors/pg-error-map';
-import { normalizeEmail, RegistrationClosed, type UsersService } from './users.service';
+import {
+  AccountClosed,
+  normalizeEmail,
+  RegistrationClosed,
+  type UsersService,
+} from './users.service';
 import type { RateLimitService } from './rate-limit.service';
 import type { WaitlistService } from './waitlist.service';
 import { lineSink } from '../lib/logger';
@@ -140,7 +145,7 @@ export function createAuthService(deps: {
   transaction: CallbackTransaction;
   rateLimits: RateLimitService;
   /** D222: the request-time gate looks users up and lists unknown emails. */
-  usersService: Pick<UsersService, 'findExisting'>;
+  usersService: Pick<UsersService, 'findExisting' | 'isClosed'>;
   waitlist: Pick<WaitlistService, 'join'>;
   /** 052: tells whether an invite token still waits (D472). */
   deckInvites: Pick<DeckInvitesRepo, 'waitingFor'>;
@@ -256,7 +261,9 @@ export function createAuthService(deps: {
         }));
         created = true;
       } catch (err) {
-        if (err instanceof RegistrationClosed) throw new MagicLinkFailure('closed');
+        if (err instanceof RegistrationClosed || err instanceof AccountClosed) {
+          throw new MagicLinkFailure('closed');
+        }
         throw err;
       }
     }
@@ -305,7 +312,9 @@ export function createAuthService(deps: {
           actorId: admin.id,
         }));
       } catch (err) {
-        if (err instanceof RegistrationClosed) throw new MagicLinkFailure('closed');
+        if (err instanceof RegistrationClosed || err instanceof AccountClosed) {
+          throw new MagicLinkFailure('closed');
+        }
         throw err;
       }
     }
@@ -391,6 +400,9 @@ export function createAuthService(deps: {
       return { ...res, via };
     } catch (err) {
       if (err instanceof RegistrationClosed) throw new MagicLinkFailure(closedReason);
+      // Google shows its own closed error page (D572).
+      if (err instanceof AccountClosed && method === 'mail')
+        throw new MagicLinkFailure(closedReason);
       throw err;
     }
   }
@@ -418,11 +430,17 @@ export function createAuthService(deps: {
           (await r.usersService
             .findExisting(row.email)
             .then((u) => u && { user: u, created: false })) ||
-          (await r.usersService.register(row.email, 'link_invite', {
-            requestId,
-            actorId: link.createdBy ?? undefined,
-            ...(method !== 'mail' && { method }),
-          }));
+          (await r.usersService
+            .register(row.email, 'link_invite', {
+              requestId,
+              actorId: link.createdBy ?? undefined,
+              ...(method !== 'mail' && { method }),
+            })
+            .catch((err) => {
+              throw err instanceof AccountClosed && method === 'mail'
+                ? new MagicLinkFailure('invalid')
+                : err;
+            }));
         return registered.user;
       },
     });
@@ -690,6 +708,7 @@ export function createAuthService(deps: {
         return { token, next, user, created, via };
       }).catch(async (err) => {
         // The registration rolled back; the join runs on its own transaction after it.
+        if (err instanceof AccountClosed) throw new GoogleSignInFailure('closed', 'closed');
         if (!(err instanceof MagicLinkFailure && err.reason === 'closed')) throw err;
         try {
           await deps.waitlist.join({
@@ -893,6 +912,16 @@ export function createAuthService(deps: {
           decisions.record('auth.magic_link', { outcome: 'refused', reason, ...subject });
           throw rateLimited(result.retryAfterSeconds);
         }
+      }
+
+      if (await deps.usersService.isClosed(email)) {
+        decisions.record('auth.magic_link', {
+          outcome: 'dropped',
+          reason: 'account_closed',
+          requestId: input.requestId,
+          emailHash: subject.emailHash,
+        });
+        return;
       }
 
       const existing = await deps.usersService.findExisting(email);

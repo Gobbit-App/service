@@ -6,7 +6,7 @@ import type { UsersRepo } from '../repositories/users.repo';
 export async function inviterStillOwner(
   deps: { users: Pick<UsersRepo, 'findById'>; memberships: MembershipLookup },
   inviterId: string | null,
-  deck: { id: string; ownerAccountId: string },
+  deck: { id: string; ownerAccountId: string | null },
 ): Promise<boolean> {
   const inviter = inviterId ? await deps.users.findById(inviterId) : null;
   if (!inviter) return false;

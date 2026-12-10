@@ -13,6 +13,8 @@ export interface MailMessage {
   idempotencyKey?: string;
   /** Request or job id for the `mail.send` event; never stored or sent to the provider. */
   requestId?: string;
+  /** D572: only the account-closed mail may reach a closed address. */
+  allowClosed?: boolean;
 }
 
 /** Abstract mailer interface for sending emails. */

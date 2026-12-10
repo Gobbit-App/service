@@ -35,7 +35,7 @@ export interface ProfileServiceDeps {
   summaries: Pick<MemberSummaries, 'summaries'>;
   findByUsername(lower: string): Promise<{ id: string } | null>;
   findByEmail(email: string): Promise<{ id: string } | null>;
-  activeHold(lower: string, now: Date): Promise<{ releasedBy: string } | null>;
+  activeHold(lower: string, now: Date): Promise<{ releasedBy: string | null } | null>;
   sharesDeckWith(callerId: string, targetId: string): Promise<boolean>;
   profileById(id: string): Promise<ProfileRow | null>;
   assetByPublicId(publicId: string): Promise<AssetRow | null>;

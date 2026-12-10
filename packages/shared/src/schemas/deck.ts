@@ -25,7 +25,7 @@ export const deckSchema = z.object({
   autoPublishShares: z.boolean(),
   language: deckLanguageSchema,
   surveysPublic: z.boolean(),
-  ownerAccountId: z.string(),
+  ownerAccountId: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
   /** D33: the caller's role on this deck. */

@@ -99,6 +99,7 @@ function setup(
   opts: {
     seed?: Partial<WaitlistEntryRow>[];
     user?: boolean;
+    closed?: boolean;
     allowed?: boolean;
     mailFails?: boolean;
   } = {},
@@ -122,7 +123,10 @@ function setup(
     mailer: { send },
     waitlist: store.repo,
     transaction: store.transaction,
-    users: { findByEmail: vi.fn(async () => (opts.user ? ({ id: 'u1' } as never) : null)) },
+    users: {
+      findByEmail: vi.fn(async () => (opts.user ? ({ id: 'u1' } as never) : null)),
+      findClosedByEmail: vi.fn(async () => (opts.closed ? { id: 'u2' } : null)),
+    },
     rateLimits: { check },
     logHash,
     decisions: decisionLogger<WaitlistDecisions>('waitlist', {
@@ -210,6 +214,15 @@ describe('waitlist.join (D218, D219)', () => {
     ]);
     await flush();
     expectDecision(lines, 'waitlist.join', { outcome: 'unchanged', reason: 'existing_user' });
+  });
+
+  it('a closed address is dropped with no entry and no mail (D572)', async () => {
+    const { service, rows, send, lines, flush } = setup({ closed: true });
+    expect(await service.join(input())).toBe('dropped');
+    expect(rows).toEqual([]);
+    expect(send).not.toHaveBeenCalled();
+    await flush();
+    expectDecision(lines, 'waitlist.join', { outcome: 'dropped', reason: 'account_closed' });
   });
 
   it('the honeypot drops silently before any counter or lookup', async () => {

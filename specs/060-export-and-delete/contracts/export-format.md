@@ -15,8 +15,8 @@ The format is defined by `accountExportSchema` in `@gobbit/shared/account-export
     "location": "…" | null,
     "avatarUrl": "https://…" | null,
     "createdAt": "…",
-    "registeredVia": "waitlist_invite" | "deck_invite" | "link_invite" | "open_sign_in" | …,
-    "settings": { "reminderEmails": true, "smartShare": false },
+    "registeredVia": null | "waitlist_invite" | "deck_invite" | "link_invite" | "open_sign_in" | …,
+    "settings": { "reminderEmails": true },
     "analyticsConsent": { "state": "allowed" | "declined" | null, "history": [{ "state": "…", "at": "…" }] }
   },
   "decks": [
@@ -57,6 +57,8 @@ The format is defined by `accountExportSchema` in `@gobbit/shared/account-export
   }
 }
 ```
+
+Smart share is operator-set and never shown by the API (050 FR-002), so `settings` omits it.
 
 ## Rules
 

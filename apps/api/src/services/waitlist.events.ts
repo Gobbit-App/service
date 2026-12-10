@@ -15,6 +15,7 @@ export const WAITLIST_JOIN_REASONS = [
   'existing_user',
   'honeypot',
   'per_email',
+  'account_closed',
 ] as const;
 export const WAITLIST_CONFIRM_OUTCOMES = ['confirmed', 'invalid'] as const;
 export const WAITLIST_CONFIRM_REASONS = ['missing', 'unknown', 'used', 'expired'] as const;

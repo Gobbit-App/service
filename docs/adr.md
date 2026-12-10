@@ -849,3 +849,13 @@ Revises D167/D168 (015's locked-host rules).
 - **Vendor calls**: the `usage-poll` job calls Cloudinary and OpenRouter only through `safe-fetch`, one at a time with a 10 s timeout, each a decision event; a failed source keeps its old value and its timestamp ages (D566, D567).
 
 **Rationale**: a pull model with fixed labels keeps series under the free-tier cap and leaks nothing, a table survives restarts where a counter does not, and hooking the one decision logger counts every event, present and future. Details: `docs/design/metrics.md`, `specs/059-app-metrics/research.md`.
+
+## ADR-093: Account deletion: close now, erase later; deck hand-over; waiting decks have no owner account (D570, D576, D577)
+
+**Decision**: deleting an account closes it at once and erases it after an undo window, and a deck never ends with its owner.
+
+- **Close, then erase**: closing sets `users.deleted_at` (which every member read already honours), ends sessions and writes an `account_deletions` row with a hashed undo token mailed to the person. After `ACCOUNT_UNDO_DAYS` (7, a code constant) the daily `erase-accounts` job hard-deletes the `accounts` row. The existing FKs cascade the person's own records and set null on what stays, so cards in shared decks show "Member" and there is no per-column scrub code to drift. Undo and erasure claim the same row with opposite conditions, so only one wins (D570).
+- **Hand-over moves `decks.owner_account_id`**: one transaction moves ownership to an accepted member, keeps the former owner as a co-owner (unless an admin assigns a waiting deck), and writes a `deck_owner_changes` row that survives both the deck and the people. The right is an account-owner rule next to D50's delete, not a `can()` entry (D576).
+- **A waiting deck has no owning account**: a shared or communal deck whose owner closes with no co-owner gets `owner_account_id` null and `owner_waiting_since` set, enforced by CHECKs. Nobody holds the implicit owner role until a platform admin assigns one of its members; memberships keep working (D577).
+
+**Rationale**: reads already treat `deleted_at` users as gone, so closing is one column and undo is clearing it; deleting the account row lets the schema's FKs define what goes and what stays; "no owner" stated as null cannot be faked by code, where a placeholder platform account would make every admin an implicit owner. Details: `docs/design/privacy.md`, `specs/060-export-and-delete/research.md`.

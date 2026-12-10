@@ -8,7 +8,7 @@ export function createProfileRepo(db: DbExecutor) {
     async activeHold(
       usernameLower: string,
       now: Date,
-    ): Promise<{ releasedBy: string; holdUntil: Date } | null> {
+    ): Promise<{ releasedBy: string | null; holdUntil: Date } | null> {
       const [row] = await db
         .select({ releasedBy: usernameHolds.releasedBy, holdUntil: usernameHolds.holdUntil })
         .from(usernameHolds)

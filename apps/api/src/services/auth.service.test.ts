@@ -167,6 +167,7 @@ describe('createAuthService', () => {
     mailer = { send: vi.fn().mockResolvedValue(undefined) };
     usersService = {
       findExisting: vi.fn().mockResolvedValue(user),
+      isClosed: vi.fn().mockResolvedValue(false),
       register: vi.fn().mockResolvedValue({ user, created: false }),
       ensurePersonalDeck: vi.fn().mockResolvedValue(undefined),
     };
@@ -334,6 +335,21 @@ describe('createAuthService', () => {
         'magic-link:ip:1.2.3.4',
         RATE_MAGIC_LINK_PER_IP_DEFAULT,
       );
+    });
+
+    it('drops a closed address with no lookup, link or mail (D572)', async () => {
+      usersService.isClosed.mockResolvedValue(true);
+
+      await service.requestMagicLink({ email: 'a@b.co', ip: '1.2.3.4', requestId: 'r' });
+
+      expect(usersService.findExisting).not.toHaveBeenCalled();
+      expect(magicLinks.create).not.toHaveBeenCalled();
+      expect(mailer.send).not.toHaveBeenCalled();
+      await capture.flush();
+      expectDecision(capture.lines, 'auth.magic_link', {
+        outcome: 'dropped',
+        reason: 'account_closed',
+      });
     });
 
     it('reads the per-IP limit from env', async () => {

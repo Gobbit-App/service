@@ -1,8 +1,8 @@
 import type { DecisionLevel } from '../lib/decision-event';
 
 /** D241: closed outcome/reason sets of the registration gate's decision events (029 plan). */
-export const MAGIC_LINK_OUTCOMES = ['sent', 'waitlisted', 'refused'] as const;
-export const MAGIC_LINK_REASONS = ['per_email', 'per_ip'] as const;
+export const MAGIC_LINK_OUTCOMES = ['sent', 'waitlisted', 'refused', 'dropped'] as const;
+export const MAGIC_LINK_REASONS = ['per_email', 'per_ip', 'account_closed'] as const;
 export const CALLBACK_OUTCOMES = ['signed_in', 'failed'] as const;
 export const CALLBACK_REASONS = [
   'invalid',
@@ -31,6 +31,7 @@ export const GOOGLE_CALLBACK_REASONS = [
   'provider_error',
   'claims_invalid',
   'unverified',
+  'closed',
   'onboarding',
   'identity_conflict',
   'per_ip',
@@ -67,7 +68,7 @@ export type AuthDecisions = {
   };
   'users.register': {
     outcome: (typeof REGISTER_OUTCOMES)[number];
-    reason: 'registration_closed';
+    reason: 'registration_closed' | 'account_closed';
     method?: 'mail' | 'google';
   };
   'waitlist.registered': {

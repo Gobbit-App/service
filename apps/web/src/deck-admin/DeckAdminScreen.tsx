@@ -8,6 +8,7 @@ import { ErrorState, LoadingState } from '../ui/StatusViews';
 import { CategoriesSection } from './CategoriesSection';
 import { DeckSection } from './DeckSection';
 import { MembersSection } from './MembersSection';
+import { OwnershipSection } from './OwnershipSection';
 
 /**
  * D184/D278: the "This deck" half of Settings (`/d/$slug/settings`). Admins (`deck.update`) get Deck, Categories and
@@ -54,6 +55,7 @@ export function DeckAdminScreen({ deckSlug }: { deckSlug: string }): ReactElemen
             <p className="settings-notice">Only admins can change this deck.</p>
           )}
           <MembersSection deck={deck.data} meId={me.data?.user.id} online={online} />
+          <OwnershipSection deck={deck.data} meId={me.data?.user.id} online={online} />
         </>
       )}
     </div>
