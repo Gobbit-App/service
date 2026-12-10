@@ -25,6 +25,15 @@ What exists today:
 
 No deck can be reached under its own domain.
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: Can owners and maintainers run deck admin on the custom domain (members and invites, deck settings, review and publish), or only on the main domain? → A: Everything about the deck works there. A custom domain is a white-labelled Gobbit narrowed to one deck: every deck-level action (reading, cards, review and publish, import, categories, deck settings, members, invites and roles, the activity log, hand-over and deleting the deck) works on it for whoever's role allows it. Only account-wide actions go to the main domain.
+- Q: Where do a deck's reminder and event notifications link when its domain is active, and can the custom-domain app get push? → A: The custom domain gets the full experience: notifications and their mails link there, and the custom-domain app can turn on push for this deck. While the domain is active nothing works for this deck on the main domain, except platform admin work; the main app shows the deck only as a link to its domain. This amends PLAN Phase 12's "main-domain `/d/<slug>` keeps working for signed-in members".
+- Q: While a deck's domain is active, can send-in tokens (iPhone Shortcut, email-in) still send into it? → A: Yes. Account and platform features work across domains, so a person feels one platform as far as possible: their send-in tokens keep sending into the deck, and the proposals are reviewed on the custom domain.
+- Q: Should moving between the main domain and a deck's custom domain carry the sign-in across? → A: One way only. A member signed in on the main domain who opens the deck's domain from the main app arrives signed in, through a single-use, short-lived hand-off that creates a new session on the custom domain, limited to that deck. Nothing on a custom domain can create a main-domain session; going back uses the person's main-domain session, or a sign-in there. There is one account per person: someone who first signed up on a custom domain is the same account when they sign in on the main domain.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Assign a domain to a deck (Priority: P1)
@@ -65,7 +74,7 @@ Someone taps `https://info.ourcommunity.org/` on a phone on mobile data. They se
 
 ### User Story 3 - A member on the deck's domain (Priority: P1)
 
-Maya, a reader of the communal deck, opens the deck's domain and asks for a sign-in link there. The mail's link points at the deck's domain and lands her on the deck there; she reads, searches and favourites as in the main app. That session can act only on this deck: it lists only this deck, and anything about her whole account (her personal deck, other decks, profile and settings, export, delete, sign out everywhere, admin) opens on the main domain, where she signs in separately. Her main-domain session is unaffected by anything she does on the deck's domain.
+Maya, a reader of the communal deck, opens the deck's domain and asks for a sign-in link there. The mail's link points at the deck's domain and lands her on the deck there; she reads, searches and favourites as in the main app. That session can act only on this deck: it lists only this deck, and anything about her whole account (her personal deck, other decks, profile and settings, export, delete, sign out everywhere, admin) opens on the main domain, where she uses her main-domain session or signs in there to the same account. Coming the other way, from the main app to the deck's domain, she arrives signed in. Her main-domain session is unaffected by anything she does on the deck's domain.
 
 **Why this priority**: the deck owner controls the domain's DNS, so a session captured there must never open the whole account (PLAN Phase 12 rule). This is the security core of the feature.
 
@@ -74,13 +83,16 @@ Maya, a reader of the communal deck, opens the deck's domain and asks for a sign
 **Acceptance Scenarios**:
 
 1. **Given** the sign-in screen on an active custom domain, **When** a person asks for a sign-in link, **Then** the mail's link points at that domain and, once opened, signs them in there and opens the deck.
-2. **Given** a session created on a custom domain, **When** it is used for anything about another deck, the personal deck, the account (profile, settings, send-in tokens, export, delete, hand-over, sign out everywhere) or the admin area, **Then** it is refused, and the screen offers to continue on the main domain instead.
-3. **Given** a session created on a custom domain, **When** it lists decks, **Then** it sees only this deck.
-4. **Given** a session created on a custom domain, **When** it is used on the main domain or on another custom domain, **Then** it does not work there; a main-domain session does not work on a custom domain either.
-5. **Given** a member on the custom domain, **When** they choose "Open my deck" (057) or any account action, **Then** they are taken to the main domain, never shown their personal deck on the custom domain.
-6. **Given** the sign-in screen on a custom domain, **When** it shows, **Then** it offers no Google option (058 FR-017), and it reads in the deck's language.
-7. **Given** a member who is signed in on the main domain, **When** they open the deck's domain for the first time, **Then** they are signed out there and sign in on that host; there is no single sign-on across hosts.
-8. **Given** an address with no account asking for a sign-in link on the custom domain, **When** the registration gate (055) applies, **Then** it is handled exactly as on the main domain (in waitlist mode the address joins the waitlist and the screen says so in the deck's language); the waitlist's confirm link and any later waitlist invite open on the main domain, as the waitlist is not part of the deck.
+2. **Given** a session created on a custom domain, **When** its person does anything in this deck their role allows (read, create and edit cards, review and publish, import, categories, deck settings, members, invites and roles, the activity log, hand-over, deleting the deck), **Then** it works as in the main app.
+3. **Given** a session created on a custom domain, **When** it is used for anything about another deck, the personal deck, the account (profile, settings, send-in tokens, export, account deletion, sign out everywhere) or the admin area, **Then** it is refused, and the screen offers to continue on the main domain instead.
+4. **Given** a session created on a custom domain, **When** it lists decks, **Then** it sees only this deck.
+5. **Given** a session created on a custom domain, **When** it is used on the main domain or on another custom domain, **Then** it does not work there; a main-domain session does not work on a custom domain either.
+6. **Given** a member on the custom domain, **When** they choose "Open my deck" (057) or any account action, **Then** they are taken to the main domain, never shown their personal deck on the custom domain.
+7. **Given** the sign-in screen on a custom domain, **When** it shows, **Then** it offers no Google option (058 FR-017), and it reads in the deck's language.
+8. **Given** a member who is signed in on the main domain, **When** they open the deck's domain for the first time, **Then** they arrive signed in there through a single-use, short-lived hand-off that creates a new session limited to this deck; a used, expired or tampered hand-off signs nobody in and shows the sign-in screen.
+10. **Given** a person who first signed up on a custom domain, **When** they sign in on the main domain with the same address, **Then** it is the same account (their personal deck, profile, and this deck in their deck list as a link to its domain).
+11. **Given** a session on a custom domain, **When** anything there tries to start a session on the main domain or on another custom domain, **Then** nothing does: there is no hand-off in that direction.
+9. **Given** an address with no account asking for a sign-in link on the custom domain, **When** the registration gate (055) applies, **Then** it is handled exactly as on the main domain (in waitlist mode the address joins the waitlist and the screen says so in the deck's language); the waitlist's confirm link and any later waitlist invite open on the main domain, as the waitlist is not part of the deck.
 
 ---
 
@@ -96,7 +108,7 @@ Once the domain is active, every link Gobbit makes for the deck uses it: share l
 
 1. **Given** an active domain, **When** a member shares a card from either domain, **Then** the share URL and its preview's canonical address, `og:url` and site name use the custom domain.
 2. **Given** an active domain, **When** anyone opens the deck's public pages or a share link of its cards on the main domain, **Then** they get a permanent redirect to the same page on the custom domain.
-3. **Given** an active domain, **When** a member opens the deck in the main app (`/d/<slug>`) while signed in there, **Then** it keeps working on the main domain, with no redirect.
+3. **Given** an active domain, **When** a member opens the deck in the main app (`/d/<slug>`, a deck list, a bookmark), **Then** they are sent to the same place on the custom domain, and nothing about the deck can be done from a main-domain session.
 4. **Given** an active domain, **When** an owner sends a mail invite or creates an invite link for the deck, **Then** the link points at the custom domain, and accepting it there signs the person in on that domain.
 5. **Given** an active domain on a public deck, **When** a search engine reads the sitemap or a page's canonical address, **Then** every deck URL names the custom domain, and the main domain's sitemap no longer lists the deck.
 6. **Given** a domain that is pending or failed, **When** any of these links are made, **Then** they use the main domain, as today.
@@ -144,10 +156,10 @@ Maya adds the deck's domain to her home screen. The icon is labelled with the de
 - **A member of several decks with domains**: they sign in once per domain; each session sees only its deck.
 - **A member removed from the deck**: their session on its domain stops reaching anything, as on the main domain, and the domain shows them the sign-in screen.
 - **Account closed (060)**: sessions on every domain end, as all sessions do.
-- **Notifications** (reminders, events, push): stay with the main app; their links open the deck on the main domain, where the member's main-domain session is.
+- **Notifications** (reminders, events, push): while the domain is active, this deck's notifications and their mails link to the custom domain, and push for them comes only to devices that turned it on in the custom-domain app; main-app push subscriptions stop getting this deck's notifications. While the domain is pending or failed, they work from the main app as today.
 - **Visitor analytics consent** is held per host, so a visitor is asked once on the custom domain even if they answered on the main domain; members answer once per account, as today.
 - **Offline drafts and the offline cache** are per host; drafts started on the main domain are not on the custom domain.
-- **Sharing into the deck from the installed custom-domain app** (the share target): not offered there in this feature; sharing works from the main app as today.
+- **Sharing into the deck from the installed custom-domain app** (the share target and the paste box): proposes into this deck only, under the same rules as sharing into it from the main app.
 - **Ask (cited answers)**: works for signed-in members on the custom domain for this deck only, under the same rules as in the main app; never for strangers.
 - **MCP** (PLAN Phase 13, not built): a custom domain answers "not found" for it.
 - **The main domain itself, or its subdomains, entered as a custom domain**: refused (Story 1).
@@ -178,15 +190,17 @@ FR ids are stable once referenced, so they are grouped by topic, not numbered in
 **Sessions on a custom domain**
 
 - **FR-009**: A sign-in link asked for on a custom domain MUST point at that domain, and the session it creates MUST work only on that domain and only for that deck. Sessions from the main domain or another domain MUST NOT work there.
-- **FR-010**: A custom-domain session MUST be refused for every account-wide action (profile and settings, other decks, the personal deck, send-in tokens, export, account deletion, hand-over, sign out everywhere, admin) and MUST list only its deck. It MUST be allowed what reading and working in the deck need, including the consent answer and the welcome (053) for that deck. The plan lists the exact allowed set; anything not on it is refused.
-- **FR-011**: Any account action or "Open my deck" (057 FR-011) on a custom domain MUST lead to the main domain, where the person signs in separately if needed.
+- **FR-010**: A custom-domain session MUST be allowed every deck-level action its person's role allows on that deck, as in the main app: reading, search and Ask, favourites, cards, sharing and paste into this deck, review and publish, import, categories, deck settings, members, invites and roles, the activity log, hand-over and deleting the deck, plus the consent answer and the welcome (053). It MUST be refused every account-wide action (profile and settings, other decks, the personal deck, send-in tokens, export, account deletion, sign out everywhere, platform admin) and MUST list only its deck.
+- **FR-011**: Any account action or "Open my deck" (057 FR-011) on a custom domain MUST lead to the main domain, using the person's main-domain session, or a sign-in there to the same account if they have none; a custom domain MUST NOT create a main-domain session.
+- **FR-024**: A member signed in on the main domain who opens the deck's domain from the main app MUST arrive signed in, through a single-use, short-lived hand-off bound to that deck and host, which creates a new custom-domain session under FR-009. A used, expired, tampered or wrong-host hand-off MUST sign nobody in. A person has one account across all domains: an account first created on a custom domain is the same account on the main domain.
 - **FR-012**: Google sign-in MUST NOT be offered or accepted on a custom domain (058 FR-017); this feature adds that test.
 - **FR-013**: The registration gate (055) MUST apply on a custom domain exactly as on the main domain; waitlist mails and their links stay on the main domain, in English (054). Sign-in and invite surfaces there MUST read in the deck's language (054); the signed-in reader follows the person's reader language (061).
 
 **Links follow the deck**
 
-- **FR-014**: While a deck's domain is active, every link the service builds for the deck MUST use it: share URLs and previews (canonical, `og:url`, site name), public page links, invite mails and invite links, sign-in mails asked for on that domain, the sitemap and canonical addresses. Links in reminder and event notifications and their mails keep using the main domain, where push subscriptions live. While pending or failed, they MUST use the main domain.
-- **FR-015**: While a deck's domain is active, its public pages and share links on the main domain MUST answer a permanent redirect to the same page on the custom domain. The deck in the main app MUST keep working for signed-in members.
+- **FR-014**: While a deck's domain is active, every link the service builds for the deck MUST use it: share URLs and previews (canonical, `og:url`, site name), public page links, invite mails and invite links, sign-in mails for this deck, reminder and event notifications and their mails, the sitemap and canonical addresses. While pending or failed, they MUST use the main domain.
+- **FR-015**: While a deck's domain is active, nothing about the deck MUST work from the main domain: its public pages and share links there MUST answer a permanent redirect to the same page on the custom domain, its app pages MUST send members to the same place on the custom domain, every deck action from a main-domain session MUST be refused, and main-domain deck lists MUST show it only as a link to its domain. Platform admin work (domains, waiting decks) and account-wide features that cover the deck stay on the main domain and keep working for it: export, account deletion and its heirs (060), and send-in tokens sending into the deck. While the domain is pending or failed, the deck works on the main domain as today.
+- **FR-023**: The custom-domain app MUST be able to turn on push for its deck; push for that deck's notifications MUST go only to those devices while the domain is active.
 - **FR-016**: The main domain's sitemap MUST NOT list a deck whose domain is active; the custom domain's sitemap MUST list only its deck.
 
 **White-label**
@@ -207,6 +221,7 @@ Every decision below writes a named decision event or a same-transaction audit r
 
 - **Domain changes** (assigned, refused with reason, activated, failed, restored, removed, dropped with its deck): an audit row with the deck, hostname, old and new status and the actor (admin id or system check). A domain that stays pending or failed longer than an operator-tunable time alerts the operators.
 - **Sessions refused on a custom domain** for an account-wide action, or used on the wrong host: a decision event per refusal (`reason`: account action, other deck, wrong host). A spike alerts.
+- **Hand-offs** to a custom domain: a decision event per hand-off accepted or refused (`reason`: used, expired, invalid, wrong host, not a member). A spike of refusals alerts.
 - **Sessions ended by a domain's removal or failure**: one decision event with the count.
 - **Misdirected requests** (unknown host): counted, not per request (no person behind it), so a mis-pointed hostname shows on the dashboard.
 - The plan's Accountability table says how each is watched and alerted.
@@ -215,6 +230,7 @@ Every decision below writes a named decision event or a same-transaction audit r
 
 - **Deck domain**: a hostname assigned to one shared or communal deck; its status (pending, active, failed), when it was assigned, last checked and last changed, and by whom.
 - **Scoped session**: a session created on a custom domain; it carries its domain and acts on that deck only.
+- **Sign-in hand-off**: a single-use, short-lived grant from a main-domain session to one deck's custom domain; it creates one scoped session and is then spent.
 - **Domain change record**: who assigned, removed or changed a domain's status, when and why.
 
 ## Success Criteria *(mandatory)*
@@ -225,7 +241,7 @@ Every decision below writes a named decision event or a same-transaction audit r
 - **SC-002**: On an active domain, 100% of requests for any other deck, the personal deck or account-wide actions are refused, checked by an automated test over every route.
 - **SC-003**: After a domain is removed or turns failed, 0 sessions created on it work, from the next request.
 - **SC-004**: A deleted CNAME turns the domain failed within 24 hours, and from then on 0 new links name it.
-- **SC-005**: With a domain active, every share link, preview, invite and sitemap entry for the deck names the custom domain, and every old main-domain public link reaches the same page there in one redirect.
+- **SC-005**: With a domain active, every share link, preview, invite, notification and sitemap entry for the deck names the custom domain, 100% of main-domain deck actions for it are refused, and every old main-domain public link reaches the same page there in one redirect.
 - **SC-006**: A stranger on a phone on mobile data sees the deck's first page on its domain within 3 seconds.
 - **SC-007**: The installed custom-domain app shows the deck's name and opens offline on the last-viewed category.
 
@@ -236,10 +252,10 @@ Every decision below writes a named decision event or a same-transaction audit r
 - **Depends on E7a and E9** for FR-019: the privacy notice and take-down contact must exist to be linked; until then FR-019 links what exists.
 - **Depends on Track I**: the main domain must be final and the hostnames route to the new origin. The spec can be planned before that; demos run only after it.
 - **Who assigns**: platform admins only (PLAN Phase 12); owners see but do not change. A self-serve owner flow is out of scope.
-- **H10, the personal deck on a custom host**: answered by 057 FR-011 and FR-011 here: "Open my deck" and account actions lead to the main domain, where the person signs in separately. No single sign-on across hosts, because the deck owner controls the domain's DNS.
+- **H10, the personal deck on a custom host**: answered by 057 FR-011 and FR-011 here: "Open my deck" and account actions lead to the main domain, to the same account. Sign-in carries over one way only (main domain → custom domain, FR-024), because the deck owner controls the domain's DNS: a captured custom-domain session or hand-off reaches only that deck.
 - **Google sign-in**: main domain only (058 FR-017). A person who signs in only with Google signs in by link on the custom domain.
 - **Invite links (052)** made while a domain is active point at it and sign the person in there.
-- **Push, share target, send-in tokens**: stay with the main app; the custom-domain app has no share target and does not subscribe to push in this feature.
+- **Send-in tokens** (iPhone Shortcut, email-in) stay account-wide and are managed on the main domain; they keep sending into a deck whose domain is active, and its proposals are reviewed on the custom domain.
 - **The landing page and waitlist** never show on a custom domain; the registration gate still applies to unknown addresses there.
 - **Settings and admin** are main-domain only, in English as today.
 - **Analytics consent** for visitors is per host (browser storage); members' consent is per account and carries over.
