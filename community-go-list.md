@@ -86,7 +86,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | D | D6 | check | Check the public pages on a phone | no |
 | E | E7b | tasks | Self-serve export and delete (060) | no |
 | E | E2b | spec | Hebrew chrome, part 2: the rest of the reader (061) | no |
-| J | J1 | spec | Custom domain: spec and plan | no |
+| J | J1 | spec | Custom domain: spec and plan (062) | no |
 | J | J2 | decision | Choose and register the community domain | no |
 | J | J3 | spec | Assign a domain to the deck | no |
 | J | J4 | spec | Strangers on the custom domain | no |
@@ -187,6 +187,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-07 | E7b | decision | Settled 060 T000: after undo the person is back as co-owner of decks handed over or waiting at close (a hidden `owner` membership kept only during the 7-day window); proposals stay until erasure; any accepted member can be named heir (a co-owner must inherit when there is one), and closing with a deck that waits or goes offline needs an explicit "I understand" (new FR-023, refused without it); a deck with no other member goes offline at close and is removed at erasure; the export leaves out invite links. Ready for `/speckit-analyze`. | [`060` tasks](specs/060-export-and-delete/tasks.md), T000 |
 | 2026-12-08 | E2b | decision | Clarified `061-hebrew-reader`: a per-person reader language, set in Settings and the same on every device (amends 054's deck rule for signed-in surfaces; the way in and public pages keep it); default English, Hebrew for someone who joins a Hebrew deck by invite, existing members keep English; scope narrowed to the reading screens and Settings. The editor and sharing, reminder and event notifications, and the curator and owner tools are deferred to a later spec. | [`specs/061-hebrew-reader`](specs/061-hebrew-reader/spec.md) |
 | 2026-12-09 | E2b | decision | Planned `061-hebrew-reader` (D585–D596, ADR-094): `users.reader_language` (null = English), `PUT /me/reader-language`, Hebrew adopted at the five invite doors with a decision event; one frame per screen from the route (reader screens follow the person, the rest stay English); a device copy for an offline first render; Browse follows the direction. Shipped as five copy PRs pinned to English, then one switch PR. E2E tier: full. No env vars. | [`specs/061-hebrew-reader`](specs/061-hebrew-reader/plan.md) |
+| 2026-12-10 | J1 | start | Specified as `062-custom-deck-domains`: one spec for Track J, J3–J8 as its stories (demos 1–6) and J9 as white-label requirements; H10 answered by 057 FR-011 (account actions and "Open my deck" lead to the main domain, signed in separately, no single sign-on). Added beyond PLAN Phase 12 for features built since: no Google on a custom domain (058 FR-017), the registration gate and deck language there (054, 055), invite links follow the domain (052), a hand-over or waiting deck keeps its domain while an offline, deleted or erased deck stops answering (060); push, the share target and send-in tokens stay with the main app. Open for `/speckit-clarify`: the exact set a custom-domain session may do beyond reading (FR-010), and whether a shared non-public deck may have a domain (assumed yes). Hosting (Cloudflare for SaaS against the Track I target, its free allowance) left to the plan to verify. | [`specs/062-custom-deck-domains`](specs/062-custom-deck-domains/spec.md) |
 
 ## Goal and definition of done
 
@@ -487,7 +488,7 @@ Phase 12 in `PLAN.md`: the communal deck answers on its own domain, and every li
 
 Depends on Track I (the hostnames route to the new origin, and the main domain must be final), Phase 8 public pages, and Phase 11 abuse controls.
 
-- [ ] **J1. Spec and plan** through spec-kit from the Phase 12 rules; re-check the routing design against the Track I target, since the plan assumes Cloudflare for SaaS in front of the tunnel and a Traefik catch-all router. Confirm the free custom-hostname allowance of Cloudflare for SaaS **(verify)**.
+- [ ] **J1. Spec and plan** → [`062-custom-deck-domains`](specs/062-custom-deck-domains/spec.md) through spec-kit from the Phase 12 rules; re-check the routing design against the Track I target, since the plan assumes Cloudflare for SaaS in front of the tunnel and a Traefik catch-all router. Confirm the free custom-hostname allowance of Cloudflare for SaaS **(verify)**.
 - [ ] **J2. Domain for the deck.** Choose and register the community domain. Phase 12 allows subdomains only, so decide what the apex does (for example a redirect to `www`).
 - [ ] **J3. Assign a domain** — Phase 12 demo 1: the platform operator adds the hostname in `/admin/domains` and the CNAME activates it; a personal deck is refused.
 - [ ] **J4. Stranger on the domain** — demo 2: only this deck's public content is reachable on the host; unverified hosts answer 421.
