@@ -104,6 +104,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | F | — | spec | Suggest a card without an invite (G12) | no |
 | F | — | spec | Staleness watcher and gap detection | no |
 | F | — | spec | Like and useful | no |
+| F | — | spec | Copy a card into your own deck | no |
 | H | H13 | spec | Finish your profile | no |
 | H | H14 | spec | Back office for platform admin tools | no |
 | H | H9 | decision | Crawler policy (deferred) | no |
@@ -187,6 +188,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-07 | E7b | decision | Settled 060 T000: after undo the person is back as co-owner of decks handed over or waiting at close (a hidden `owner` membership kept only during the 7-day window); proposals stay until erasure; any accepted member can be named heir (a co-owner must inherit when there is one), and closing with a deck that waits or goes offline needs an explicit "I understand" (new FR-023, refused without it); a deck with no other member goes offline at close and is removed at erasure; the export leaves out invite links. Ready for `/speckit-analyze`. | [`060` tasks](specs/060-export-and-delete/tasks.md), T000 |
 | 2026-12-08 | E2b | decision | Clarified `061-hebrew-reader`: a per-person reader language, set in Settings and the same on every device (amends 054's deck rule for signed-in surfaces; the way in and public pages keep it); default English, Hebrew for someone who joins a Hebrew deck by invite, existing members keep English; scope narrowed to the reading screens and Settings. The editor and sharing, reminder and event notifications, and the curator and owner tools are deferred to a later spec. | [`specs/061-hebrew-reader`](specs/061-hebrew-reader/spec.md) |
 | 2026-12-09 | E2b | decision | Planned `061-hebrew-reader` (D585–D596, ADR-094): `users.reader_language` (null = English), `PUT /me/reader-language`, Hebrew adopted at the five invite doors with a decision event; one frame per screen from the route (reader screens follow the person, the rest stay English); a device copy for an offline first render; Browse follows the direction. Shipped as five copy PRs pinned to English, then one switch PR. E2E tier: full. No env vars. | [`specs/061-hebrew-reader`](specs/061-hebrew-reader/plan.md) |
+| 2026-12-10 | F | addition | New Track F item "Copy a card into your own deck" (after launch; may ship with its deck setting earlier, on by default). Settled before the spec: personal decks you own as the only target, a deck setting plus a per-card override by anyone who can edit, reminders and surveys never copied, the copier lands on the copy, no duplicate guard and no limit. Open: notifications on an event copy. | Track F |
 
 ## Goal and definition of done
 
@@ -316,6 +318,12 @@ Items marked "spec" go through `/speckit-specify`; the rest are small fixes, con
 - **Staleness watcher** (Phase 10.1) and **gap detection** from failed searches (Phase 10.4).
 - **Member app in Hebrew**: moved into E2b.
 - **Like and useful** (Phase 14.1). Threads (14.3) and MCP (Phase 13) can wait.
+- **Copy a card into your own deck.** A member reading a published card in a shared or communal deck copies it into a personal deck they own, then lands on the copy to edit it there. The copy is independent: later changes to the original never reach it. It shows where it came from: "Copied from <deck>" links to the original while the person can still open it, else "Copied from a card you can no longer open"; only the source deck and card ids are stored (cleared when the source is removed), no copied deck name. The copy goes into the deck's default category, its creator is the copier, it is part of their export (060) and its new columns are classified in `personal-data.ts`.
+  - **Who may copy:** owners switch copying for the whole deck (on by default); a per-card switch overrides it, set by anyone who can edit the card (an ordinary edit, in the activity log) and by a `copyable` field in the import file. Turning copying off only hides the copy action; readers can still read, select and share the card, so the copy never calls a card protected.
+  - **Not copyable:** reminders and surveys; cards in personal decks; proposed, archived or deleted cards; anything on public pages (no button for visitors). Offline the action is disabled.
+  - **Per type:** an image card or cover gets its own copy of the image and an `assets` row in the target deck (D160; the original's sweep never touches it); a link copy takes a fresh preview snapshot through the existing job; text, table, calc and event are copied as they are. Open for the spec: whether an event copy sends its own notifications, which go stale if the original's time changes.
+  - **Left out:** no guard against copying the same card twice; no copy limit (it costs no more than creating cards with images); source deck owners see no record of who copied. Accountability: a decision event for each copy made or refused (copying off, no access, type not copyable) and an activity entry in the target deck.
+  - **Later, separate:** favorites seen across all your decks (a different feature, not designed).
 
 ## Track H — People and access
 
@@ -626,7 +634,7 @@ Mandatory items (backups, privacy) come first in their simplest compliant form a
 
 ### After launch — improve and expand
 
-H5 suggesting (spec), E3b report a problem (spec), password sign-in (L4, second spec), and Track F (staleness watcher, gap detection, like and useful).
+H5 suggesting (spec), E3b report a problem (spec), password sign-in (L4, second spec), and Track F (staleness watcher, gap detection, like and useful, copy a card into your own deck).
 
 ## Open decisions
 
