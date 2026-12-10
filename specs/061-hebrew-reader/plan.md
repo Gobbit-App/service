@@ -54,7 +54,7 @@ Each person gets a reader language (English or Hebrew), stored on `users`, read 
 | VII. Simple, optional, deployable | No env var; no flag (the copy-first slicing replaces one, D595); no new dependency. |
 | VIII. Accountable by default | `users.reader_language_adopted` (service decision) and `me.reader_language` (own change); see Accountability. |
 | IX. Reuse before writing | Reuses 054's copy shape, `frameOf`, the `FormatOptions.locale`/`labels` pattern, the analytics-consent route and cache-write pattern, AppearanceSection's segmented control, the icon mirroring rule and the `ui-system.test.ts` ratchet style. New code: route classification (no existing per-route language), the device value (the theme's storage pattern for a person setting), the adoption helper, and the direction reads in four Browse files. |
-| X. One UI system | UI reference filled; tokens only; physical CSS on touched reader screens becomes logical; phone and desktop screenshots, light and dark, in English and Hebrew, per UI task. |
+| X. One UI system | UI reference filled; tokens only; physical CSS in the rules used by the components a task changes becomes logical; phone and desktop screenshots, light and dark, in English and Hebrew, per UI task (in PRs 1–5 the Hebrew ones come from an uncommitted local override of `useReaderLanguage`, since the language is pinned to `en`). |
 
 ## Decisions this plan pins down
 
@@ -149,7 +149,7 @@ docs/adr.md, docs/architecture.md, docs/design/i18n.md, CLAUDE.md
 | FR-002/D592 server problems worded by the web | `problem-messages.ts` | `problem-messages.test.ts` (Hebrew never shows `detail`), unit |
 | US1-7/D593 swipe and keys follow RTL | Browse direction reads | `browse-keys.test.ts`, `use-end-pull.test.ts`, unit; e2e journey |
 | FR-011 English unchanged | copy `en` = today's strings | existing component tests pass unchanged; `@smoke` |
-| FR-015 accessibility | copy for every accessible name | ratchet covers `aria-label`; e2e checks names by role in Hebrew |
+| FR-015 accessibility | copy for every accessible name; RTL keyboard and focus | ratchet covers `aria-label`; e2e checks names by role, Browse arrow keys and a dialog's focus trap in Hebrew |
 | Accountability events | service | `users.service.test.ts`, unit |
 
 ## Accountability
