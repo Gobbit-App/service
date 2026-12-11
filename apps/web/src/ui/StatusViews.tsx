@@ -1,13 +1,16 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Button } from './buttons/Button';
 import { IconButton } from './buttons/IconButton';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { UI_COPY } from './ui-copy';
 
 /** Banner shown when offline. */
 export function OfflineBanner({ visible }: { visible: boolean }): ReactElement | null {
+  const copy = UI_COPY[useFrameLanguage()];
   if (!visible) return null;
   return (
     <div className="offline-banner" role="status">
-      You're offline — showing saved cards.
+      {copy.offline}
     </div>
   );
 }
@@ -33,7 +36,7 @@ export function EmptyState({
 
 /** Error state with alert role and optional retry button. */
 export function ErrorState({
-  title = 'Something went wrong',
+  title,
   message,
   onRetry,
 }: {
@@ -41,11 +44,12 @@ export function ErrorState({
   message: string;
   onRetry?: () => void;
 }): ReactElement {
+  const copy = UI_COPY[useFrameLanguage()];
   return (
     <section className="error-state" role="alert">
-      <h2>{title}</h2>
+      <h2>{title ?? copy.somethingWrong}</h2>
       <p>{message}</p>
-      {onRetry && <Button icon="refresh" label="Try again" onClick={onRetry} />}
+      {onRetry && <Button icon="refresh" label={copy.tryAgain} onClick={onRetry} />}
     </section>
   );
 }
@@ -60,21 +64,28 @@ export function UpdatePrompt({
   onUpdate: () => void;
   onDismiss: () => void;
 }): ReactElement | null {
+  const copy = UI_COPY[useFrameLanguage()];
   if (!visible) return null;
   return (
     <div className="update-prompt" role="status">
-      <span className="update-prompt__text">New version ready</span>
-      <Button icon="refresh" label="Reload" className="update-prompt__reload" onClick={onUpdate} />
-      <IconButton icon="close" label="Later" onClick={onDismiss} />
+      <span className="update-prompt__text">{copy.updateReady}</span>
+      <Button
+        icon="refresh"
+        label={copy.reload}
+        className="update-prompt__reload"
+        onClick={onUpdate}
+      />
+      <IconButton icon="close" label={copy.later} onClick={onDismiss} />
     </div>
   );
 }
 
 /** Loading indicator with optional label. */
-export function LoadingState({ label = 'Loading…' }: { label?: string }): ReactElement {
+export function LoadingState({ label }: { label?: string }): ReactElement {
+  const copy = UI_COPY[useFrameLanguage()];
   return (
     <p className="loading-state" role="status">
-      {label}
+      {label ?? copy.loading}
     </p>
   );
 }

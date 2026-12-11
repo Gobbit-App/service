@@ -1,5 +1,9 @@
 /** Format a relative time difference using Intl.RelativeTimeFormat. */
-export function relativeTime(from: Date, now: Date, locale = 'en'): string {
+export function relativeTime(
+  from: Date,
+  now: Date,
+  locale = Intl.DateTimeFormat().resolvedOptions().locale,
+): string {
   const diffMs = from.getTime() - now.getTime();
   const diffSeconds = diffMs / 1000;
   const absDiff = Math.abs(diffSeconds);

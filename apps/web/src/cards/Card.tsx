@@ -1,6 +1,6 @@
 import { useMemo, type ReactElement, type ReactNode } from 'react';
 import type { Category, Item } from '@gobbit/shared';
-import { cardAge } from '../lib/card-age';
+import { cardAge, cardAgeLabel } from '../lib/card-age';
 import { chipHref } from '../ui/chip-order';
 import { NavLink } from '../ui/NavLink';
 import { CardBar, ReaderActions } from './CardBar';
@@ -125,7 +125,7 @@ export function Card({
               dateTime={age.at.toISOString()}
               title={age.at.toLocaleString()}
             >
-              {age.label}
+              {cardAgeLabel(age)}
             </time>
           )}
           <CreatorAvatar creator={item.creator} />
