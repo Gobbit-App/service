@@ -15,15 +15,15 @@ describe('reminder status line (037)', () => {
     expect(formatDuration(50 * HOUR)).toBe('2 days');
   });
 
-  it('formats a time as "Tue 5 Nov, 09:00"', () => {
-    expect(formatWhen('2026-11-05T09:00:00.000Z', 'UTC')).toBe('Thu 5 Nov, 09:00');
+  it('formats a time as "Tue 5 Nov 2026, 09:00"', () => {
+    expect(formatWhen('2026-11-05T09:00:00.000Z', 'UTC')).toBe('Thu 5 Nov 2026, 09:00');
   });
 
   it('pending: due in, overdue (warning) and shows on for hidden ones', () => {
     const deadline = '2026-11-05T09:00:00.000Z';
     const twoDaysBefore = new Date(Date.parse(deadline) - 50 * HOUR);
     expect(reminderStatus(state({ deadline }), nameOf, twoDaysBefore, 'UTC')).toEqual({
-      text: 'Due in 2 days · Thu 5 Nov, 09:00',
+      text: 'Due in 2 days · Thu 5 Nov 2026, 09:00',
       tone: 'normal',
     });
     const late = new Date(Date.parse(deadline) + 3 * HOUR);
@@ -38,7 +38,7 @@ describe('reminder status line (037)', () => {
         twoDaysBefore,
         'UTC',
       ).text,
-    ).toBe('Shows on Wed 4 Nov, 09:00 · Due Thu 5 Nov, 09:00');
+    ).toBe('Shows on Wed 4 Nov 2026, 09:00 · Due Thu 5 Nov 2026, 09:00');
   });
 
   it('done and dismissed name who closed it, with the resolution', () => {
