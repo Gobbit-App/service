@@ -90,9 +90,9 @@ Maya, a reader of the communal deck, opens the deck's domain and asks for a sign
 6. **Given** a member on the custom domain, **When** they choose "Open my deck" (057) or any account action, **Then** they are taken to the main domain, never shown their personal deck on the custom domain.
 7. **Given** the sign-in screen on a custom domain, **When** it shows, **Then** it offers no Google option (058 FR-017), and it reads in the deck's language.
 8. **Given** a member who is signed in on the main domain, **When** they open the deck's domain for the first time, **Then** they arrive signed in there through a single-use, short-lived hand-off that creates a new session limited to this deck; a used, expired or tampered hand-off signs nobody in and shows the sign-in screen.
+9. **Given** an address with no account asking for a sign-in link on the custom domain, **When** the registration gate (055) applies, **Then** it is handled exactly as on the main domain (in waitlist mode the address joins the waitlist and the screen says so in the deck's language); the waitlist's confirm link and any later waitlist invite open on the main domain, as the waitlist is not part of the deck.
 10. **Given** a person who first signed up on a custom domain, **When** they sign in on the main domain with the same address, **Then** it is the same account (their personal deck, profile, and this deck in their deck list as a link to its domain).
 11. **Given** a session on a custom domain, **When** anything there tries to start a session on the main domain or on another custom domain, **Then** nothing does: there is no hand-off in that direction.
-9. **Given** an address with no account asking for a sign-in link on the custom domain, **When** the registration gate (055) applies, **Then** it is handled exactly as on the main domain (in waitlist mode the address joins the waitlist and the screen says so in the deck's language); the waitlist's confirm link and any later waitlist invite open on the main domain, as the waitlist is not part of the deck.
 
 ---
 
