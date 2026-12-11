@@ -3,6 +3,8 @@ import type { ReactElement } from 'react';
 import { IconButton } from './buttons/IconButton';
 import type { ItemType } from '@gobbit/shared';
 import { trackContent } from '../analytics/analytics';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { UI_COPY } from './ui-copy';
 import { shareItem, shareUrl, type ShareNavigator } from '../lib/share';
 
 /** A button to share an item. */
@@ -15,6 +17,7 @@ export function ShareButton(props: {
   origin?: string;
   nav?: ShareNavigator;
 }): ReactElement {
+  const copy = UI_COPY[useFrameLanguage()];
   const origin = props.origin ?? window.location.origin;
   const nav = props.nav ?? (navigator as ShareNavigator);
   const [toast, setToast] = useState<string | null>(null);
@@ -47,9 +50,9 @@ export function ShareButton(props: {
         });
       }
       if (outcome === 'copied') {
-        setToast('Link copied');
+        setToast(copy.linkCopied);
       } else if (outcome === 'failed') {
-        setToast("Couldn't share this card");
+        setToast(copy.shareFailed);
       }
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') {
@@ -61,7 +64,7 @@ export function ShareButton(props: {
 
   return (
     <span className="share-button-wrap">
-      <IconButton icon="share" label="Share" className="share-button" onClick={handleClick} />
+      <IconButton icon="share" label={copy.share} className="share-button" onClick={handleClick} />
       {toast && (
         <span role="status" className="share-button__toast">
           {toast}

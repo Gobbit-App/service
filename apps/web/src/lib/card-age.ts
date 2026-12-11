@@ -5,9 +5,10 @@ import { relativeTime } from './relative-time';
 const EDIT_GRACE_MS = 60_000;
 
 export type CardAge = {
-  /** e.g. "Added 3 weeks ago", "Edited yesterday". */
-  label: string;
-  /** The instant the label describes (for `<time dateTime>` and the hover title). */
+  kind: 'added' | 'edited';
+  /** e.g. "3 weeks ago", "yesterday". */
+  relative: string;
+  /** The instant described (for `<time dateTime>` and the hover title). */
   at: Date;
 };
 
@@ -23,14 +24,19 @@ function parse(iso: string): Date | null {
 export function cardAge(
   item: Pick<Item, 'createdAt' | 'updatedAt'>,
   now: Date,
-  locale = 'en',
+  locale?: string,
 ): CardAge | null {
   const created = parse(item.createdAt);
   if (!created) return null;
   const updated = parse(item.updatedAt);
 
   if (updated && updated.getTime() - created.getTime() > EDIT_GRACE_MS) {
-    return { label: `Edited ${relativeTime(updated, now, locale)}`, at: updated };
+    return { kind: 'edited', relative: relativeTime(updated, now, locale), at: updated };
   }
-  return { label: `Added ${relativeTime(created, now, locale)}`, at: created };
+  return { kind: 'added', relative: relativeTime(created, now, locale), at: created };
+}
+
+/** The English sentence; Hebrew callers build theirs from copy. */
+export function cardAgeLabel(age: CardAge): string {
+  return `${age.kind === 'added' ? 'Added' : 'Edited'} ${age.relative}`;
 }
