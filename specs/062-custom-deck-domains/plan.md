@@ -156,7 +156,7 @@ _GATE: passed before Phase 0; re-checked after Phase 1 design (below the table).
 | X. One UI system | UI reference filled. Only `ui/` primitives and tokens. Each UI task brings phone and desktop screenshots, light and dark. |
 
 **Post-design re-check**: passes. The env vars are approved (VII), the limits stay code constants
-(VIII), and two of the three spec gaps are settled; `GET /me` on a deck host is still open (Settle before starting #5).
+(VIII), and all three spec gaps are settled; only the tunnel spike remains (Settle before starting #1).
 
 The new dependency `tldts` is justified in D611.
 
@@ -407,12 +407,12 @@ runbook (`docs/design/custom-domains.md` and `infra/README.md`) covers:
    not rely on the CLI; web import works on the domain (2026-12-12).
 4. [x] **Member lookup**: `POST /members/lookup` is `scoped-ok`; the email preview is limited to mates
    in this deck (2026-12-12).
-5. [ ] **`GET /me` for a scoped session**: identity, names, username, avatar, reader language, consent
+5. [x] **`GET /me` for a scoped session**: identity, names, username, avatar, reader language, consent
    and the person's own email, but not `location`. Why: the community controls the domain's DNS. If it
    repoints the CNAME to its own server, it can get a certificate for the name and read members'
    cookies and responses there until the next check sees `moved`. A scoped session should expose only
    what the deck needs. `location` is the one owner-only profile field (D417–D429), and editing it is
-   an account action on the main domain anyway. Waiting on the maintainer.
+   an account action on the main domain anyway. Agreed 2026-12-12.
 6. [x] **Limits**: code constants for now (2026-12-12).
 7. [x] **ADR number**: ADR-095, still free on `origin/main` (2026-12-12).
 
