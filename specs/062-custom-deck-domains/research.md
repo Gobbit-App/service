@@ -24,9 +24,25 @@ From Cloudflare's documentation (Cloudflare for SaaS, custom hostnames):
   with the customer's hostname as `Host`. `GET /zones/{zone_id}/custom_hostnames/fallback_origin` returns it.
 - Apex hostnames need apex proxying (Enterprise); subdomains only, as the spec already says.
 
-Not confirmed, and blocking implementation (plan "Settle before starting"): that Track I's tunnel
-(`cloudflared`) delivers custom-hostname traffic to the origin with a catch-all ingress rule, and how
-quickly a removed CNAME shows as `moved`.
+### Tunnel spike (2026-12-12)
+
+Confirmed by hand on the current zone:
+
+- A locally managed tunnel whose only ingress rule is a catch-all (`- service: http://…`, no
+  `hostname`) delivers custom-hostname traffic with the original `Host`. The path was a subdomain of a
+  maintainer-owned domain, CNAME to the fallback origin, through the tunnel to an echo container.
+  The request arrived with `Host: <custom host>`, `X-Forwarded-Proto: https` and `Cf-Connecting-Ip`.
+- With HTTP validation, the hostname and its certificate were both active within minutes of the CNAME
+  change. The community adds one CNAME and nothing else.
+- A dashboard-managed tunnel only routes the hostnames it lists (anything else 404s), and Cloudflare's
+  guide works around that by rewriting `Host`. So production's `cloudflared` must carry a catch-all
+  rule to `web` as its last ingress entry, from a config file or the tunnel configuration API. Track I
+  (I4) sets this up.
+- A new tunnel and DNS record on a zone that already has a wildcard record to another tunnel took a
+  few minutes before the specific record won. Expect this on first setup.
+
+Still open (not blocking): how quickly a removed CNAME shows as `moved`. It only sets the gap before a
+repointed domain loses its sessions, which the daily check bounds (D603).
 
 ## D597: Host resolved once per request, never trusted
 

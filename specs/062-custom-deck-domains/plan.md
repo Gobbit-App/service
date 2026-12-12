@@ -156,7 +156,7 @@ _GATE: passed before Phase 0; re-checked after Phase 1 design (below the table).
 | X. One UI system | UI reference filled. Only `ui/` primitives and tokens. Each UI task brings phone and desktop screenshots, light and dark. |
 
 **Post-design re-check**: passes. The env vars are approved (VII), the limits stay code constants
-(VIII), and all three spec gaps are settled; only the tunnel spike remains (Settle before starting #1).
+(VIII), and all three spec gaps are settled; the tunnel spike passed; nothing blocks `/speckit-tasks`.
 
 The new dependency `tldts` is justified in D611.
 
@@ -382,7 +382,7 @@ runbook (`docs/design/custom-domains.md` and `infra/README.md`) covers:
 | --- | --- | --- |
 | A new route ships unclassified and is reachable from a scoped session | M / H | the classification test fails the build (D599) |
 | A link builder still reads `APP_URL` directly and names the main domain | M / M | `deckOrigin` is the only origin for deck links; an int test covers every builder; grep for `APP_URL` in link code at review |
-| The tunnel cannot route custom hostnames | M / H | verify before PR 2 (Settle #1); the fallback is a public origin behind the Cloudflare proxy with Authenticated Origin Pulls |
+| Production's tunnel lacks the catch-all rule, so custom hosts 404 | M / H | spike confirmed the catch-all keeps `Host` (Settle #1); Track I (I4) adds it as the last ingress entry; the first-domain runbook checks it with `curl` |
 | A Cloudflare outage fails domains and ends sessions | L / H | only definitive answers fail a domain (D603) |
 | The service worker serves the app shell where a stranger expects the public page | M / L | network-first on deck hosts (D608); an @full test with an installed worker |
 | Cookie collision when `COOKIE_DOMAIN` covers a custom host | L / M | host-only cookies on deck hosts; names under the main domain are refused (FR-002) |
@@ -390,18 +390,10 @@ runbook (`docs/design/custom-domains.md` and `infra/README.md`) covers:
 
 ## Settle before starting
 
-1. [ ] **Tunnel routing (Track I)**: confirm before PR 2 deploys (its code can go ahead). Cloudflare's
-   reference architecture puts a tunnel behind the fallback origin, but says to set the Host header to
-   the tunnel's public hostname, which would hide the custom host from D597. The spike:
-   - point the SaaS zone's fallback origin at a proxied record for a tunnel whose ingress has a
-     catch-all rule (no `hostname`) to a `traefik/whoami` container;
-   - add one custom hostname on a second domain the maintainer owns, with its CNAME to the fallback;
-   - `curl https://<custom host>/`: whoami must show `Host: <custom host>`;
-   - delete the CNAME and poll `GET /custom_hostnames/{id}` until it reports `moved`, timing it.
-
-   If the Host is rewritten, record the fallback (a proxied public origin with Authenticated Origin
-   Pulls) in research before PR 2. The `moved` timing sets the gap before a repointed domain loses its
-   sessions (the daily check of active domains, D603).
+1. [x] **Tunnel routing (Track I)**: confirmed 2026-12-12 (research, "Tunnel spike"). A catch-all
+   `cloudflared` ingress rule keeps the custom host in `Host`. Production's tunnel needs that rule as
+   its last entry, to `web` (Track I, I4). How quickly a removed CNAME shows as `moved` is not yet
+   measured; the daily check of active domains bounds it.
 2. [x] **Env vars**: approved as listed above (2026-12-12).
 3. [x] **Bearer and CLI access**: accepted as a known limit, documented in the runbook. Production should
    not rely on the CLI; web import works on the domain (2026-12-12).
