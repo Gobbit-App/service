@@ -1,6 +1,7 @@
 import { useMemo, type ReactElement, type ReactNode } from 'react';
 import type { Category, Item } from '@gobbit/shared';
-import { cardAge, cardAgeLabel } from '../lib/card-age';
+import { cardAge } from '../lib/card-age';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { chipHref } from '../ui/chip-order';
 import { NavLink } from '../ui/NavLink';
 import { CardBar, ReaderActions } from './CardBar';
@@ -11,6 +12,7 @@ import { CreatorAvatar } from './CreatorAvatar';
 import { CardSourceLink } from './CardSourceLink';
 import type { ImageLoading } from './ImageCard';
 import { Highlighted } from '../search/Highlighted';
+import { CARD_COPY } from './card-copy';
 import { useCloudName } from './use-cloud-name';
 
 /** Category chips in item order; ids the reader can't see are absent from the map (D38). */
@@ -68,6 +70,8 @@ export function Card({
   clamp?: boolean;
 }): ReactElement {
   const cloudName = useCloudName();
+  const frame = useFrameLanguage();
+  const copy = CARD_COPY[frame];
   const chips = useMemo(() => itemCategories(item, categories), [item, categories]);
   const age = cardAge(item, now);
   const content = (
@@ -102,7 +106,7 @@ export function Card({
       {(meta ? chips.length > 0 || age || item.creator : item.creator) && (
         <footer className="card__meta">
           {meta && chips.length > 0 && (
-            <ul className="card__chips" aria-label="Categories">
+            <ul className="card__chips" aria-label={copy.categories}>
               {chips.map((c) => (
                 <li key={c.id}>
                   {preview ? (
@@ -125,7 +129,7 @@ export function Card({
               dateTime={age.at.toISOString()}
               title={age.at.toLocaleString()}
             >
-              {cardAgeLabel(age)}
+              {age.kind === 'added' ? copy.added(age.relative) : copy.edited(age.relative)}
             </time>
           )}
           <CreatorAvatar creator={item.creator} />

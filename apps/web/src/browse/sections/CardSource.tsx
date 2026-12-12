@@ -22,12 +22,13 @@ function TimeLine({ label, iso, now }: { label: string; iso: string; now: Date }
 
 /** D246: how the card got here, where from, and when it was added/edited/published. */
 export function CardSource({ item, now = new Date() }: { item: Item; now?: Date }): ReactElement {
-  const copy = BROWSE_COPY[useFrameLanguage()];
+  const frame = useFrameLanguage();
+  const copy = BROWSE_COPY[frame];
   const link = sourceLink(item.sourceUrl);
   const edited = cardAge(item, now)?.kind === 'edited';
   return (
-    <SectionFrame id={`browse-source-${item.id}`} title="Source">
-      <p className="browse-section__line">{sourceKindLabel(item.sourceKind)}</p>
+    <SectionFrame id={`browse-source-${item.id}`} title={copy.sourceTitle}>
+      <p className="browse-section__line">{sourceKindLabel(item.sourceKind, frame)}</p>
       {link && (
         <p className="browse-section__line">
           <a href={link.href} target="_blank" rel="noopener noreferrer">

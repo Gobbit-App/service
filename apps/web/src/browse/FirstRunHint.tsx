@@ -1,16 +1,11 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactElement } from 'react';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
-
-/** D338: the four tips of the first-run sheet. */
-export const HINT_TIPS = [
-  'Swipe up and down for cards',
-  'Swipe sideways for categories',
-  'Tap the category name to jump to another',
-  'Hold a card or tap Full view for its details',
-] as const;
+import { BROWSE_COPY } from './browse-copy';
 
 /** FR-010/D338: a one-time bottom sheet with the moves. Dismiss only. */
 export function FirstRunHint({ onDismiss }: { onDismiss: () => void }): ReactElement {
+  const copy = BROWSE_COPY[useFrameLanguage()];
   const titleId = useId();
   const button = useRef<HTMLButtonElement>(null);
 
@@ -34,17 +29,17 @@ export function FirstRunHint({ onDismiss }: { onDismiss: () => void }): ReactEle
     <div className="browse-hint" onKeyDown={onKeyDown}>
       <div className="browse-hint__sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <h2 className="browse-hint__title" id={titleId}>
-          How to browse
+          {copy.hintTitle}
         </h2>
         <ol className="browse-hint__tips">
-          {HINT_TIPS.map((tip) => (
+          {copy.hintTips.map((tip) => (
             <li key={tip}>{tip}</li>
           ))}
         </ol>
         <Button
           ref={button}
           icon="check"
-          label="Got it"
+          label={copy.gotIt}
           className="browse-hint__ok"
           onClick={onDismiss}
         />

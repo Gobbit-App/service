@@ -4,6 +4,8 @@ import type { ReactElement } from 'react';
 import { itemsQuery } from '../api/queries';
 import { CardActionBar } from '../cards/CardActionBar';
 import { daysLeft, daysLeftLabel } from './days-left';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { ITEMS_COPY } from './items-copy';
 import { Button } from '../ui/buttons/Button';
 
 /**
@@ -17,6 +19,8 @@ export function DeletedSection({
   deckSlug: string;
   role: Deck['role'];
 }): ReactElement | null {
+  const frame = useFrameLanguage();
+  const copy = ITEMS_COPY[frame];
   const query = useInfiniteQuery(itemsQuery(deckSlug, { kind: 'deleted' }));
   const items = query.data?.pages.flatMap((p) => p.data) ?? [];
 
@@ -24,13 +28,15 @@ export function DeletedSection({
 
   return (
     <section className="deleted-section" aria-labelledby="deleted-section-title">
-      <h2 id="deleted-section-title">Recently deleted</h2>
+      <h2 id="deleted-section-title">{copy.recentlyDeleted}</h2>
       <ul className="deleted-section__list">
         {items.map((item) => (
           <li key={item.id} className="deleted-section__item">
             <strong>{item.title}</strong>
             {item.deletedAt && (
-              <div className="deleted-section__meta">{daysLeftLabel(daysLeft(item.deletedAt))}</div>
+              <div className="deleted-section__meta">
+                {daysLeftLabel(daysLeft(item.deletedAt), frame)}
+              </div>
             )}
             <CardActionBar item={item} deckSlug={deckSlug} role={role} />
           </li>
@@ -39,7 +45,7 @@ export function DeletedSection({
       {query.hasNextPage && (
         <Button
           icon="arrow-down"
-          label={query.isFetchingNextPage ? 'Loading…' : 'Load more'}
+          label={query.isFetchingNextPage ? copy.loading : copy.loadMore}
           variant="ghost"
           disabled={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
