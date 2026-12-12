@@ -34,6 +34,12 @@ No deck can be reached under its own domain.
 - Q: While a deck's domain is active, can send-in tokens (iPhone Shortcut, email-in) still send into it? → A: Yes. Account and platform features work across domains, so a person feels one platform as far as possible: their send-in tokens keep sending into the deck, and the proposals are reviewed on the custom domain.
 - Q: Should moving between the main domain and a deck's custom domain carry the sign-in across? → A: One way only. A member signed in on the main domain who opens the deck's domain from the main app arrives signed in, through a single-use, short-lived hand-off that creates a new session on the custom domain, limited to that deck. Nothing on a custom domain can create a main-domain session; going back uses the person's main-domain session, or a sign-in there. There is one account per person: someone who first signed up on a custom domain is the same account when they sign in on the main domain.
 
+### Session 2026-12-12 (security review)
+
+- Q: Should a failed domain whose CNAME points back at the service turn active again by itself? → A: No. Restoring needs a platform admin's approval: a domain that failed may have changed hands, and an admin confirms with the community first.
+- Q: Can staging and production (or any two environments) affect each other's domains? → A: No. Environments are disconnected: each has its own Cloudflare zone and token, and nothing in one can change or delete another's domains.
+- Q: Do share and invite links on the main domain redirect permanently? → A: Public pages do. Share and invite links redirect temporarily and uncached, because they can carry a token and must never stay cached pointing at a domain that may change hands.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Assign a domain to a deck (Priority: P1)
@@ -126,7 +132,7 @@ The community moves to another domain, or its DNS record is deleted by mistake. 
 **Acceptance Scenarios**:
 
 1. **Given** an active domain whose CNAME no longer points at the service, **When** the status is next checked (at least daily) or the admin re-checks it, **Then** it becomes failed, every session created on it stops working, the host shows a "not connected" page with no deck content, new links use the main domain, and the main-domain redirects stop.
-2. **Given** a failed domain whose CNAME is restored, **When** the status is next checked, **Then** it becomes active again; sessions ended by the failure stay ended, and members sign in again there.
+2. **Given** a failed domain whose CNAME is restored, **When** a platform admin restores it, **Then** it becomes active again; checks alone never restore it. Sessions, sign-in links and invite links ended by the failure stay ended, and members sign in again there.
 3. **Given** a platform admin, **When** they remove a deck's domain, **Then** every session created on that domain stops working, the host answers "misdirected request", and links use the main domain from then on.
 4. **Given** a deck with a domain that is deleted, erased, or goes offline (060), **When** that happens, **Then** its host stops showing the deck the same moment; deleted and erased decks lose the domain.
 5. **Given** a deck with a domain that is handed over or waits for an owner (060), **When** that happens, **Then** the domain stays as it is.
@@ -199,7 +205,7 @@ FR ids are stable once referenced, so they are grouped by topic, not numbered in
 **Links follow the deck**
 
 - **FR-014**: While a deck's domain is active, every link the service builds for the deck MUST use it: share URLs and previews (canonical, `og:url`, site name), public page links, invite mails and invite links, sign-in mails for this deck, reminder and event notifications and their mails, the sitemap and canonical addresses. While pending or failed, they MUST use the main domain.
-- **FR-015**: While a deck's domain is active, nothing about the deck MUST work from the main domain: its public pages and share links there MUST answer a permanent redirect to the same page on the custom domain, its app pages MUST send members to the same place on the custom domain, every deck action from a main-domain session MUST be refused, and main-domain deck lists MUST show it only as a link to its domain. Platform admin work (domains, waiting decks) and account-wide features that cover the deck stay on the main domain and keep working for it: export, account deletion and its heirs (060), and send-in tokens sending into the deck. While the domain is pending or failed, the deck works on the main domain as today.
+- **FR-015**: While a deck's domain is active, nothing about the deck MUST work from the main domain: its public pages there MUST answer a permanent redirect, and its share and invite links a temporary, uncached one, to the same page on the custom domain, its app pages MUST send members to the same place on the custom domain, every deck action from a main-domain session MUST be refused, and main-domain deck lists MUST show it only as a link to its domain. Platform admin work (domains, waiting decks) and account-wide features that cover the deck stay on the main domain and keep working for it: export, account deletion and its heirs (060), and send-in tokens sending into the deck. While the domain is pending or failed, the deck works on the main domain as today.
 - **FR-023**: The custom-domain app MUST be able to turn on push for its deck; push for that deck's notifications MUST go only to those devices while the domain is active.
 - **FR-016**: The main domain's sitemap MUST NOT list a deck whose domain is active; the custom domain's sitemap MUST list only its deck.
 
@@ -212,14 +218,15 @@ FR ids are stable once referenced, so they are grouped by topic, not numbered in
 
 **Lifecycle**
 
-- **FR-021**: A domain whose CNAME stops pointing at the service MUST become failed on the next check, which ends its sessions (FR-005), after which FR-014–FR-016 fall back to the main domain. A failed domain MUST become active again once its CNAME is restored.
+- **FR-021**: A domain whose CNAME stops pointing at the service MUST become failed on the next check, which ends its sessions (FR-005) and every unused sign-in link and invite link that named it, after which FR-014–FR-016 fall back to the main domain. A failed domain MUST become active again only when a platform admin restores it, after its CNAME points at the service again.
+- **FR-025**: Environments (production, staging, local, test) MUST NOT be able to change or remove each other's domains, sessions or links.
 - **FR-022**: A deck that goes offline (060) MUST stop showing on its domain at once. A deleted or erased deck MUST lose its domain, ending its sessions. A hand-over or a deck waiting for an owner (060) MUST NOT change the domain.
 
 ### Accountability
 
 Every decision below writes a named decision event or a same-transaction audit row (ids, hostnames and keyed hashes only; never a person's address).
 
-- **Domain changes** (assigned, refused with reason, activated, failed, restored, removed, dropped with its deck): an audit row with the deck, hostname, old and new status and the actor (admin id or system check). A domain that stays pending or failed longer than an operator-tunable time alerts the operators.
+- **Domain changes** (assigned, refused with reason, activated, failed, restored by an admin, removed, dropped with its deck): an audit row with the deck, hostname, old and new status and the actor (admin id or system check; a restore always names the admin). A domain that stays pending or failed longer than an operator-tunable time alerts the operators.
 - **Sessions refused on a custom domain** for an account-wide action, or used on the wrong host: a decision event per refusal (`reason`: account action, other deck, wrong host). A spike alerts.
 - **Hand-offs** to a custom domain: a decision event per hand-off accepted or refused (`reason`: used, expired, invalid, wrong host, not a member). A spike of refusals alerts.
 - **Sessions ended by a domain's removal or failure**: one decision event with the count.

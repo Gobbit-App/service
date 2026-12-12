@@ -1,6 +1,7 @@
 # Research: Custom deck domains
 
-Decisions D597–D613 for [plan.md](./plan.md). D597–D601 and D603 are durable and become ADR-095.
+Decisions D597–D616 for [plan.md](./plan.md). D597–D601, D603 and D614–D616 are durable and become
+ADR-095. The security review of 2026-12-12 amended D597–D603, D606, D607 and D612 and added D614–D616.
 PLAN Phase 12 cites D84–D91 from `docs/plans/custom-domains.md`, which is not in the repository; the
 rules it states in `PLAN.md` are honoured below and the clarified spec amends one of them (main-domain
 `/d/<slug>` no longer works while a domain is active, spec Clarifications Q2).
@@ -56,8 +57,16 @@ repointed domain loses its sessions, which the daily check bounds (D603).
   The lookup is one indexed query, made only for non-main hosts, with no cache, so removal and failure
   take effect on the next request (SC-003). Every URL for a deck host is built from the stored hostname
   plus the scheme and port of `APP_URL` (`https` in production, `http://…:<port>` in e2e). Nothing is
-  built from the request's `Host` (FR-008). CSRF compares `Origin` with the resolved host's origin.
-  A custom host is same-origin, so `CORS_ORIGINS` is unchanged.
+  built from the request's `Host` (FR-008). A custom host is same-origin, so `CORS_ORIGINS` is
+  unchanged.
+- **Normalisation, failing closed**: the host comes from `Host` only; `X-Forwarded-Host` and
+  `Forwarded` are ignored. It is lowercased, one trailing dot and the port are dropped, and anything
+  that is not LDH labels is misdirected. "Main" is exact equality with the `APP_URL` host, never a
+  suffix or prefix match, so `app.example.evil.test` and `x.<main host>` are both misdirected. A row
+  lookup uses the same normalised string the hostname rule stores (D611). `GET /health` answers on any
+  host, with no deck data, so internal probes that send `Host: api:3000` keep working.
+- **Order**: `host-resolve` runs first in `app.ts`, before `cors` and `csrf` (today
+  `cors → csrf → bodyLimits → requestId → sessionAuth`), because CSRF needs the resolved origin (D614).
 - **Rationale**: one choke point. The deck owner controls the hostname's DNS, so the host string itself
   must never reach a URL. A cache would only trade correctness for a query the main domain never makes.
 - **Alternatives**: a host list in Caddy or Traefik (needs a deploy per domain); trusting `Host` and
@@ -69,15 +78,41 @@ repointed domain loses its sessions, which the daily check bounds (D603).
 - **Decision**: `sessions.domain_id` (null = main domain). `authenticate` treats a session whose
   `domain_id` differs from the request's resolved host as no session, and logs
   `session.scope` `refused` `wrong_host`. A scoped session puts `scope: { deckId, domainId }` on
-  `CurrentUser`. Cookies on a custom host are host-only (no `Domain` attribute, whatever
-  `COOKIE_DOMAIN` says). Failure revokes the domain's sessions (`revoked_at`) in the same transaction
-  as the status change. Removal deletes the row, and its sessions cascade. A restored domain does not
-  bring them back, because they are revoked rows, not a join on status (FR-005, US5-2).
+  `CurrentUser`.
+- **Cookie on a deck host**: `__Host-gobbit_session` (Secure, `Path=/`, no `Domain`), whatever
+  `COOKIE_DOMAIN` says. A sibling subdomain of the community's domain (`evil.<community domain>`) can
+  set a plain cookie for the parent domain, but no cookie with the `__Host-` prefix. On a deck host
+  session-auth reads only `__Host-gobbit_session` and ignores a plain `gobbit_session`, so a tossed
+  cookie is never used. The main host keeps `gobbit_session` as it is. Chromium treats `*.localhost`
+  as a secure context and keeps `Secure` cookies over `http` there; the PR 2 smoke test proves it before
+  anything else builds on it. The Caddy cookie matchers (`@landing`, D606) match both names.
+- **Failure ends everything bearing the domain**, in the same transaction as the status change:
+  - sessions are revoked (`revoked_at`);
+  - unconsumed `magic_links` with this `domain_id` (sign-in links, typed invite mails, hand-offs)
+    are expired (`expires_at = now()`). A typed invite (`deck_invites`) keeps its row, and the owner
+    re-sends it, which mails a main-domain link;
+  - the deck's open `deck_invite_links` created since the domain last turned active are revoked
+    (`revoked_at`, `revoked_by` null). Their URLs named the domain, so whoever now holds its DNS may
+    have seen the token, and once the domain is failed `/s/invite` works on the main domain again.
+    Owners make new links, which name the main domain.
+
+  The audit row counts sessions ended, links expired and invite links revoked. Removal deletes the
+  row; sessions and magic links cascade, and the same invite links are revoked. A restored domain
+  (D615) brings none of them back, because they are revoked rows, not a join on status (FR-005,
+  US5-2).
+- **Browser storage**: on a deck host, sign-out answers `Clear-Site-Data: "cache", "storage"`, which
+  clears the persisted query cache, drafts and the service worker for that origin. The 503 "not
+  connected" page does not send it: an offline deck (060) is temporary and members' drafts must
+  survive it. What remains is recorded in ADR-095: once someone else serves the hostname, our
+  responses no longer reach the browser, so deck data persisted on a member's device is readable by
+  that server until the member signs out or clears it.
 - **Rationale**: the binding is in the database, so a captured cookie replayed on another host is just
   a missing session. "Sign out everywhere" (`revokeAllForUser`) and account closing already end every
-  session, scoped ones included.
-- **Alternatives**: separate cookie names per host (still needs a server-side binding); a join on
-  `deck_domains.status` at authenticate (a restored domain would revive the sessions).
+  session, scoped ones included. The prefix is the only cookie defence against siblings: SameSite=Lax
+  treats every subdomain of the community's domain as the same site.
+- **Alternatives**: a per-host cookie name without the prefix (siblings can still toss it); a join on
+  `deck_domains.status` at authenticate (a restored domain would revive the sessions); expiring every
+  open invite of the deck on failure (also kills main-domain links that were never exposed).
 
 ## D599: Deny by default, every route classified
 
@@ -87,13 +122,38 @@ repointed domain loses its sessions, which the daily check bounds (D603).
   | Class | Main-domain session | Scoped session |
   |-------|---------------------|----------------|
   | `deck` (deck in the path or found from the item) | allowed unless the deck has an active domain | allowed only for its deck |
-  | `scoped-ok` (own identity, consent, push, welcome, member lookup) | allowed | allowed, narrowed to its deck |
+  | `scoped-ok` (own identity, consent, push, member lookup, shares, send-in, invites) | allowed | allowed, narrowed to its deck (below) |
   | `account` (profile, settings, tokens, export, deletion, deck create, logout-all, token exchange) | allowed | refused, `account_action` |
   | `admin` | platform admins | refused, `account_action` |
   | `anon` / `auth` (public, share, sign-in, callback) | as today | as today, on the host's deck only |
+  | `main-only` (webhooks, landing, Google, MCP) | as today | 404 on a deck host, for everyone |
 
-  A unit test fails on any route without a class. That test, plus one integration test per class, is
-  SC-002. Deck routes check the scope inside `authorize()`, which already runs on every deck action.
+  Every route that does not take a deck id in its path is listed here, from the routes on `main`
+  (`239627a`), so none is classified by guesswork. Each `scoped-ok` route names where it narrows: the
+  service reads `user.scope`, and an int test asks it for another deck's resource.
+
+  | Route | Class | On a scoped session |
+  |-------|-------|---------------------|
+  | `GET /me` | scoped-ok | `decks` is `[this deck]`, `isPlatformAdmin` false, no `location` (plan, Settle #5) |
+  | `PUT /me/analytics-consent` | scoped-ok | own consent; nothing deck-wide |
+  | `GET /me/pending` | scoped-ok | items of this deck only (`pending.list`) |
+  | `GET/POST/DELETE /me/push-subscriptions`, `POST …/test` | scoped-ok | only subscriptions with this `domain_id` are listed, deleted or tested; a new one stores it (D609) |
+  | `POST /members/lookup` | scoped-ok | email preview only for mates in this deck |
+  | `GET /shares/{id}`, `POST /shares/{id}/retry` | scoped-ok | 404 unless the share targets this deck |
+  | `POST /ingest` (session, not `ing_`), `GET /ingest/{id}` | scoped-ok | the target deck must be this deck, else 404; the share target and paste box send here |
+  | `GET /invites/preview`, `POST /invite-links/accept` | scoped-ok | an invite to this deck only, else 404 |
+  | `POST /auth/logout` | scoped-ok | ends this session; answers `Clear-Site-Data` (D598) |
+  | `GET /decks` | scoped-ok | `[this deck]` |
+  | `GET/PUT /me/notification-preferences` | account | account-wide setting |
+  | `/me/profile`, `/me/avatar/*`, `/me/username/check` | account | profile editing is on the main domain |
+  | `PUT /me/own-deck-note` | account | about the personal deck |
+  | `/me/ingest-tokens*`, `/me/export*`, `/me/deletion*`, `/auth/reopen`, `/auth/logout-all`, `/auth/token-exchange`, `POST /decks`, `POST /decks/{id}/handoff` | account | refused |
+  | `/admin/*` | admin | refused |
+  | `/config`, `/health`, `/waitlist`, `/public/{slug}*`, `/auth/magic-link`, `/auth/callback` | anon / auth | `/public/{slug}` answers only for the host's deck; `/waitlist` keeps main-domain links (FR-013) |
+  | `/webhooks/*`, `/welcome`, `/auth/google/*`, MCP | main-only | 404 on a deck host |
+
+  A unit test fails on any route without a class. That test, plus an integration test per class and
+  one per `scoped-ok` route (another deck's resource → 404), is SC-002. Deck routes check the scope inside `authorize()`, which already runs on every deck action.
   It reads the deck's active domain in the same membership lookup and answers 404 when
   `scope.deckId ≠ deck.id` (`other_deck`), or when a main-domain session meets a deck whose domain is
   active (`deck_on_domain`, FR-015). Exempt from the main-domain refusal: platform admin routes, `ing_`
@@ -103,7 +163,8 @@ repointed domain loses its sessions, which the daily check bounds (D603).
   routes. A blanket `/me/*` refusal would break consent and push on the custom domain (FR-010, FR-023);
   a deny list would miss the next route someone adds.
 - **Alternatives**: path-prefix rules in middleware (`/items/{id}` carries no deck); a check in each
-  service (38 `authorize()` call sites already funnel into one function).
+  service (38 `authorize()` call sites already funnel into one function); refusing all of `scoped-ok`
+  (breaks sharing, push and invites on the domain).
 
 ## D600: Every sign-in token is bound to a domain
 
@@ -112,8 +173,13 @@ repointed domain loses its sessions, which the daily check bounds (D603).
   refuses a link whose `domain_id` differs from the host it is opened on, and makes the new session
   with that `domain_id`. Mail links are `<deck origin>/api/auth/callback?token=…`. Invite links (052)
   carry no domain: one made while the domain is active points at it, and `/s/invite` on the main domain
-  for such a deck redirects there permanently, like a share link. Waitlist joins from a custom host
+  for such a deck redirects there with a 302 and `Cache-Control: no-store` (D607), so no browser or
+  cache keeps a URL with a token. Failure revokes such links (D598). Waitlist joins from a custom host
   keep their main-domain links (FR-013).
+- **Callback redirects**: `callbackSuccessLocation` and `callbackFailureLocation` answer a relative
+  `Location` (`/…`) instead of one built from `APP_URL`, so the browser stays on the host the link was
+  opened on and nothing is built from `Host`. `next` stays a `safeNextPath` value; `//evil.test` and
+  absolute URLs fall back to `/` (int test).
 - **Rationale**: the same rule as sessions, on the one table every sign-in path already uses.
 - **Alternatives**: signed URLs with the host inside (a second token format).
 
@@ -151,14 +217,19 @@ repointed domain loses its sessions, which the daily check bounds (D603).
   Cloudflare's validation already tests the path the traffic takes. The status rule is:
   - pending becomes active when `status = active` and `ssl.status = active`;
   - active becomes failed on `moved`, `deleted` or `blocked`, or on a 404 for the hostname id;
-  - failed becomes active on the active pair, after a `PATCH` to re-run validation;
+  - failed never becomes active from a check: only an admin restore does that (D615);
   - a network error, a timeout or a 5xx changes nothing and logs `domain.check` `error`.
 
-  The `domain-check` job runs every 10 minutes for pending and failed domains (SC-001: active within
-  an hour) and daily for active ones (FR-003, SC-004). Admins can also re-check on demand. The daily
-  run also lists the zone's custom hostnames and deletes any that have no `deck_domains` row, because
-  an erased deck cascades in the database with no chance to call Cloudflare.
+  The `domain-check` job runs every 10 minutes for pending domains (SC-001: active within an hour) and
+  hourly for active ones (FR-003 asks for at least daily; hourly shortens the time a repointed domain
+  keeps its sessions, at ≤ 100 calls an hour). Failed domains are not polled. Admins can also re-check
+  on demand. The daily run also sweeps orphans: it lists the zone's custom hostnames and deletes one
+  only when its id is in this database's `deck_domain_changes.provider_id` and in no `deck_domains`
+  row. That catches an erased deck, which cascades in the database with no chance to call Cloudflare,
+  and never touches a hostname another environment made (D616).
 - **Rationale**: failing a domain ends every session on it, so a flaky lookup must never do that.
+  Hourly checks cost nothing that matters and cut the exposure window of the accepted threat (plan,
+  Settle #5) from a day to an hour.
 - **Alternatives**: `dns.resolveCname` (empty for proxied customer zones, and flaky); webhooks from
   Cloudflare (need a public receiver and Enterprise for some events).
 
@@ -188,8 +259,12 @@ repointed domain loses its sessions, which the daily check bounds (D603).
 
 - **Decision**:
   - Caddy keeps one site. For HTML navigations (the root, the SPA fallback and `/manifest.webmanifest`),
-    `forward_auth` asks the API's `GET /host` (internal, outside OpenAPI). That answers 200 with
-    `X-Gobbit-Host: main|deck`, or the 421 or 503 page, which Caddy returns as it is.
+    `forward_auth` asks the API's `GET /host` (outside OpenAPI). That answers 200 with
+    `X-Gobbit-Host: main|deck`, or the 421 or 503 page, which Caddy returns as it is. `/host` is also
+    reachable from outside as `/api/host` (Caddy strips `/api`). That is harmless: it reveals only
+    what any request to the same host reveals, takes no credentials and does the same single lookup, so
+    it is classed `anon` and shares the per-IP anonymous rate limiter.
+  - The cookie matchers test for `gobbit_session` or `__Host-gobbit_session` (D598).
   - On a deck host without a session cookie, `/`, `/c/*`, `/i/*`, `/search` and `/s/*` go to the API's
     public pages, the way `@landing` does today. With a cookie, and for `/sign-in` and `/share`, the
     SPA is served. Hashed assets are served without a check (they hold no deck data).
@@ -210,8 +285,12 @@ repointed domain loses its sessions, which the daily check bounds (D603).
     mails, notifications and the sitemap.
   - The page-cache key gains the host. Each host's sitemap lists only its deck. The main sitemap skips
     decks with an active domain.
-  - On the main domain, `/p/<slug>…`, `/s/<id>` and `/s/invite` for such a deck answer 301 to the same
-    page on the custom host.
+  - On the main domain, `/p/<slug>…` for such a deck answers 301 with `Cache-Control: private,
+    max-age=86400` to the same page on the custom host: permanent for search engines, but a browser
+    re-asks within a day, so a failed or removed domain stops receiving visitors from cached
+    redirects. `/s/<id>` and `/s/invite?t=` answer 302 with `Cache-Control: no-store`: a share or
+    invite URL can work as a capability, and must not be cached pointing at a host that may change
+    hands.
   - `og:site_name` and the title use the deck's name on a deck host.
 - **Rationale**: D177 already promised that a deck domain changes one function. Today ten call sites
   pick the origin from env, and they converge on the resolver.
@@ -263,14 +342,102 @@ repointed domain loses its sessions, which the daily check bounds (D603).
   resolution still answers 421 for any non-main host. Production sets them only after the PR that ships
   sessions, refusal and links (plan Rollout).
 - **Rationale**: no domain can turn active before the rules that make it safe exist.
+- **Never in local or test**: `.env.example`, the e2e overlay and tests never carry a real token; e2e
+  points `CLOUDFLARE_API_URL` at `fake-cloudflare`. Environment isolation is D616.
 
 ## D613: Accountability signals
 
 - **Decision**: domain state changes write `deck_domain_changes` in the same transaction. Decisions are
-  `domain.assign` (accepted or refused, with reason), `domain.check` (`changed`, `unchanged`, `error`),
+  `domain.assign` (accepted or refused, with reason), `domain.check` (`changed`, `unchanged`,
+  `error`), `domain.restore` (accepted or refused, with reason),
   `domain.sessions_ended` (with the count), `session.scope` (refused: `account_action`, `other_deck`,
   `wrong_host`, `deck_on_domain`) and `auth.handoff` (accepted or refused, with reason). They are
   counted by `decisionLogger`. Two worker gauges, `gobbit_deck_domains{status}` and
   `gobbit_deck_domain_oldest_seconds{status}`, carry the "stuck pending or failed" alert. Its threshold
   lives in the alert rule (K3), so it is operator-tunable without an env var.
 - **Rationale**: fixed labels only; a hostname is never a label (ADR-092).
+
+## D614: CSRF on deck hosts is an exact-origin check
+
+- **Decision**:
+  - `csrf` takes its allow-list per request from the resolved host (D597): on a deck host, exactly that
+    deck's origin; on the main host, the current list (`CORS_ORIGINS` plus the `API_URL` origin), never
+    a deck origin. Hono's `csrf` accepts a function for `origin`.
+  - Its `Sec-Fetch-Site` path passes only `same-origin`; `same-site` is refused.
+  - The wrapper's skip when an `Authorization` header is present stays: session-auth then uses the
+    bearer and never the cookie, and a bad bearer is a 401, so a forged form gains nothing.
+  - GET routes stay free of side effects, apart from `GET /auth/callback`, which consumes a token by
+    design (below).
+- **Rationale**: SameSite=Lax treats `evil.<community domain>` and the deck host as one site, so the
+  cookie rides along on a form POST from a sibling. The origin check is the only barrier there, and it
+  has to be exact. Cross-origin JSON needs a preflight that fails, since there is no CORS for these
+  origins.
+- **Tests** (`csrf.domain.int.test.ts`):
+  - a form POST on a deck host with a valid scoped cookie and `Origin: https://sibling.<community domain>` → 403;
+  - the same with `Sec-Fetch-Site: same-site` and no `Origin` → 403;
+  - a deck origin POSTing to the main host, and the main origin POSTing to a deck host → 403;
+  - an `Authorization` header plus a cookie → the bearer is used, the cookie never.
+- **Accepted (pre-existing class)**: login CSRF. Anyone can mint a sign-in link for their own address,
+  or a hand-off for their own main session, and lure someone to open it; that person is then signed in
+  as the sender. Magic links already allow this today. The app shows who is signed in, and a hand-off
+  lives 60 s. Recorded in ADR-095; binding the callback to the browser that asked would need a
+  pre-session cookie on both hosts, which the spec does not ask for.
+- **Alternatives**: a CSRF token in every form (the API has no server-rendered forms on a deck host
+  that write, and the SPA sends JSON); trusting `same-site` (siblings pass).
+
+## D615: Restoring a failed domain needs a platform admin
+
+- **Decision**:
+  - A check never turns a failed domain active, and failed domains are not polled.
+  - `POST /admin/domains/{id}/restore` (platform admin) asks Cloudflare: it `PATCH`es the hostname to
+    re-run validation or, when Cloudflare has deleted it (7 days after `moved`), creates it again and
+    stores the new `provider_id`. On the active pair it moves the row to `active` and writes
+    `deck_domain_changes` `restored` with the admin as `actor_id`. Otherwise it answers 409
+    `not_ready`, the status stays `failed`, and the admin presses Restore again once validation has run
+    (minutes). Every attempt logs `domain.restore`.
+  - The admin screen shows a failed domain with a "Restore" button. Restoring brings back no session,
+    link or invite (D598).
+- **Rationale**: a domain that fails may have changed hands: the community let it lapse, or someone
+  else now controls its DNS. Restoring it automatically would hand the deck's sign-ins and links to
+  whoever holds it. An admin confirms with the community first, out of band.
+- **Alternatives**: automatic restore (the risk above); a fourth status or a "ready" column (the
+  restore call checks readiness live); forcing remove and re-assign (loses the row's audit history for
+  the same check).
+
+## D616: Environments cannot touch each other's domains
+
+- **Decision**:
+  - **One SaaS zone and one token per environment.** Production's token is scoped to production's
+    zone only ("SSL and Certificates: Edit"); staging, if it has custom domains, gets its own zone and
+    token. A token never leaves its environment's secrets: no `.env` in the repository, no local copy,
+    no CI secret outside the deploy job. This is the invariant: whatever a staging database holds (a
+    restore from a production dump carries production `provider_id`s), staging's token cannot reach
+    production's hostnames.
+  - **Defence in depth**: every Cloudflare call names a `provider_id` this database created or
+    recorded. The orphan sweep deletes only ids in `deck_domain_changes.provider_id` (D603), never
+    "anything in the zone without a row". Cloudflare's per-hostname `custom_metadata` could tag an
+    environment, but it is an Enterprise feature, so the plan does not rely on it.
+  - **Cookies**: a non-production environment never sits under production's `COOKIE_DOMAIN`, or a
+    production cookie reaches it. Deck hosts never use `COOKIE_DOMAIN` (D598). The runbook states this
+    for the main hosts too.
+  - Databases, sessions and magic links are already per environment, so a staging link or session
+    is just unknown in production.
+- **Rationale**: the user's rule (2026-12-12): staging and production cannot affect each other. The
+  token scope is the only control that holds even when data crosses environments; the sweep rule only
+  stops our own code from doing harm.
+- **Alternatives**: a startup check comparing the zone's fallback origin with the `APP_URL` host
+  (they need not match, and would need a new env var to compare against); `custom_metadata` tagging
+  (Enterprise only); one zone for all environments (a staging bug could delete production hostnames).
+
+## Residual risks accepted (ADR-095)
+
+- Whoever controls a domain's DNS can repoint it and, until the next hourly check sees `moved`, read
+  cookies, sign-in and invite tokens sent to it, and use them through Cloudflare's edge while the
+  hostname is still active there. Bounded by the hourly check, the scoped session (one deck, no account
+  actions, no `location`) and failure ending every session, link and invite link (D598).
+- Deck data persisted in a member's browser for the deck origin stays readable by whoever serves the
+  hostname later (D598).
+- A deck host reveals that its deck exists, even when the deck is not public: the hostname and the
+  sign-in screen name it. This is an exception to D35, made when an admin assigns the domain on the
+  community's request.
+- Login CSRF through sign-in links and the hand-off (D614).

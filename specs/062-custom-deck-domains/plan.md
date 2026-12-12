@@ -29,8 +29,12 @@ Three rules carry the security (ADR-095):
    fails on an unclassified one. `authorize()` refuses other decks to a scoped session, and refuses the
    domain's deck to a main-domain session.
 
-Removal, and a definitive failure reported by Cloudflare, end the domain's sessions in the same
-transaction (D598, D603).
+Removal, and a definitive failure reported by Cloudflare, end the domain's sessions, unused sign-in
+links and exposed invite links in the same transaction (D598, D603). Only a platform admin restores a
+failed domain (D615). On a deck host the session cookie is `__Host-` prefixed and CSRF accepts exactly
+the deck origin, because sibling subdomains are the same site (D598, D614). Environments cannot touch
+each other's domains (D616). The security review of 2026-12-12 is folded in: see "Deck-host surface
+review" and the residual risks in research.md.
 
 ## Starting point
 
@@ -147,7 +151,7 @@ _GATE: passed before Phase 0; re-checked after Phase 1 design (below the table).
 | I. Layered API | New routes `admin-domains.ts` and the hand-off route in `decks.ts` parse only. `domains.service` (assign, check, remove, `deckOrigin`) holds the rules; `deck-domains.repo` and `deck-domain-changes.repo` hold the SQL. Host resolution is middleware that calls the repo through the service. The scope check lives in `authorize()`. |
 | II. One source of truth | `@gobbit/shared` holds the `deck-domain` DTOs (admin list, assign body, refusal reasons), `DeckDto.domain`, `config.host` and the `account-action` problem. Then `pnpm api:openapi`. |
 | III. Invariants in the database | Migration `0041` + down file: unique `deck_id`; unique lowercase `hostname`; FKs that cascade sessions, links and push subscriptions with their domain; CHECK `handoff → domain_id`; a CHECK on the audit `reason`. |
-| IV. Private by default | Deny-by-default route classes (D599). Sessions and tokens are bound to a host (D598, D600). Unknown hosts get 421 and nothing is built from them. "Not found" on a deck host hides existence. A scoped `GET /me` omits `location`. No hostname in a metric label. |
+| IV. Private by default | Deny-by-default route classes, every non-deck route listed (D599). Sessions and tokens are bound to a host (D598, D600); `__Host-` cookie and exact-origin CSRF on deck hosts (D614). Unknown hosts get 421 and nothing is built from them. "Not found" on a deck host hides other decks; the deck host's own deck is disclosed by design (residual risks). A scoped `GET /me` omits `location`. No hostname in a metric label. Failure ends sessions, links and exposed invite links; restore needs an admin (D615). |
 | V. Tests at the right tier | Unit: hostname rules, the status rule, the rewrite, route classification. Integration: host resolution, scope over every route class, hand-off, removal and failure, links. `@smoke` one journey, `@full` variants. Traceability below. |
 | VI. Lean, offline-first web | One build. The rewrite and host config are tiny. The admin screen is lazy-loaded. Network-first navigations on deck hosts keep the app working offline (D608). |
 | VII. Simple, optional, deployable | Off without the Cloudflare env vars, which **need approval** (below). One new dependency (`tldts`). One new queue. Deploy order in Rollout. |
@@ -172,13 +176,16 @@ The new dependency `tldts` is justified in D611.
 - **An env var for the stuck-domain alert threshold**: a monitoring rule (D613).
 - **Owner self-serve domain setup**: out of scope (spec).
 - **Webhooks from Cloudflare**: polling meets SC-001 and SC-004 (D603).
+- **A "ready to restore" column or status**: the restore call checks Cloudflare live (D615).
+- **A zone-mismatch startup guard**: needs a new env var to compare against; the per-environment token
+  scope is the control (D616).
 - **Caddy or Traefik host lists**: `forward_auth` asks the API (D606).
 
 ## Env vars (constitution VII): approved 2026-12-12
 
 | Name | Purpose | Default | Required? |
 | --- | --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Bearer token for the SaaS zone's custom hostnames API ("SSL and Certificates: Edit" on that zone only). Secret. | none | Optional; custom domains are off without it (D612) |
+| `CLOUDFLARE_API_TOKEN` | Bearer token for the SaaS zone's custom hostnames API ("SSL and Certificates: Edit" on that zone only). Secret. One per environment, never shared or copied (D616). | none | Optional; custom domains are off without it (D612) |
 | `CLOUDFLARE_ZONE_ID` | The SaaS zone whose custom hostnames and fallback origin are used | none | Optional; needed together with the token |
 | `CLOUDFLARE_API_URL` | Base URL of the API; e2e points it at `fake-cloudflare`, as `GOOGLE_ISSUER_URL` does for Google | `https://api.cloudflare.com/client/v4` | Optional |
 
@@ -191,29 +198,34 @@ These go in `@gobbit/shared/limits.ts` (env vars only if operation shows a need)
 
 - `HANDOFF_TTL_MS = 60_000` (D601);
 - `DOMAIN_CHECK_PENDING_CRON`: every 10 minutes (D603);
-- `DOMAIN_CHECK_ACTIVE_CRON`: daily (D603).
+- `DOMAIN_CHECK_ACTIVE_CRON`: hourly (D603, security review 2026-12-12; FR-003 asks for at least
+  daily);
+- `DOMAIN_SWEEP_CRON`: daily (orphan sweep, D603).
 
 ## Decisions this plan pins down
 
 | ID | Decision | ADR? |
 | --- | --- | --- |
-| D597 | Host resolved once per request: main, active deck, not connected (503) or misdirected (421); URLs from the stored hostname; CSRF checked against the resolved origin | yes → ADR-095 |
-| D598 | `sessions.domain_id`; the wrong host means no session; host-only cookies; failure revokes in the same transaction, removal cascades | yes → ADR-095 |
-| D599 | Every route classified (`deck`, `scoped-ok`, `account`, `admin`, `anon`/`auth`); an unclassified route fails a test; the scope check and the main-domain refusal live in `authorize()` | yes → ADR-095 |
-| D600 | `magic_links.domain_id`; consume refuses the wrong host; invite links redirect as shares do | yes → ADR-095 |
+| D597 | Host resolved once per request, first in the chain, from `Host` only, exact main match: main, active deck, not connected (503) or misdirected (421); URLs from the stored hostname | yes → ADR-095 |
+| D598 | `sessions.domain_id`; the wrong host means no session; `__Host-gobbit_session` on deck hosts; failure revokes sessions, expires the domain's magic links and revokes exposed invite links in the same transaction; `Clear-Site-Data` on sign-out | yes → ADR-095 |
+| D599 | Every route classified (`deck`, `scoped-ok`, `account`, `admin`, `anon`/`auth`, `main-only`), each non-deck route listed with its narrowing; an unclassified route fails a test; the scope check and the main-domain refusal live in `authorize()` | yes → ADR-095 |
+| D600 | `magic_links.domain_id`; consume refuses the wrong host; invite links redirect 302 no-store; callback `Location` is relative | yes → ADR-095 |
 | D601 | Hand-off = a magic link with purpose `handoff`, 60 s, created by a main-domain session only | yes → ADR-095 |
 | D602 | Cloudflare client: plain fetch to a configured base URL, as the Google client does; CNAME target = fallback origin | no |
-| D603 | Cloudflare's status is authoritative; only a definitive answer fails a domain; checks every 10 min for pending and failed, daily for active; orphan sweep | yes → ADR-095 |
+| D603 | Cloudflare's status is authoritative; only a definitive answer fails a domain; checks every 10 min for pending, hourly for active; orphan sweep only over ids this database recorded | yes → ADR-095 |
 | D604 | A deck soft delete removes the domain; erase cascades and the sweep cleans Cloudflare; an offline deck shows "not connected" | no |
 | D605 | One SPA; `config.host`; router `rewrite` `/x` ↔ `/d/<slug>/x`; account links go to `mainUrl` | no |
-| D606 | Caddy `forward_auth` to the API's `/host` for navigations; on a deck host, public paths without a cookie go to the API; Traefik catch-all without ACME | no |
-| D607 | `deckOrigin()` resolver; `publicPath` host mode; page cache key by host; sitemap per host; main-domain 301s | no |
+| D606 | Caddy `forward_auth` to the API's `/host` (also reachable as `/api/host`, harmless, `anon`); cookie matchers for both names; on a deck host, public paths without a cookie go to the API; Traefik catch-all without ACME | no |
+| D607 | `deckOrigin()` resolver; `publicPath` host mode; page cache key by host; sitemap per host; main-domain 301 (1-day cache) for public pages, 302 no-store for share and invite links | no |
 | D608 | Network-first navigations in the service worker on deck hosts | no |
 | D609 | `push_subscriptions.domain_id`; notify filters by the deck's active domain | no |
 | D610 | Manifest per deck host from the API; title, site name, footer; Gobbit icon kept; analytics per host | no |
 | D611 | `tldts` apex rule and hostname validation | no |
 | D612 | Off until both Cloudflare vars are set | no |
 | D613 | Accountability events, audit rows, gauges with fixed labels | no |
+| D614 | CSRF per resolved host: exactly the deck origin on a deck host, `same-site` refused; login CSRF accepted as pre-existing | yes → ADR-095 |
+| D615 | Only a platform admin restores a failed domain (`POST /admin/domains/{id}/restore`, PATCH or re-create, audit with the admin) | yes → ADR-095 |
+| D616 | Environments isolated: one zone and token per environment; Cloudflare calls and the sweep only touch ids this database recorded; no environment under another's `COOKIE_DOMAIN` | yes → ADR-095 |
 
 ## Project Structure
 
@@ -223,7 +235,7 @@ These go in `@gobbit/shared/limits.ts` (env vars only if operation shows a need)
 specs/062-custom-deck-domains/
 ├── spec.md
 ├── plan.md              # this file
-├── research.md          # D597–D613
+├── research.md          # D597–D616
 ├── data-model.md
 ├── quickstart.md
 ├── contracts/api.md
@@ -251,7 +263,7 @@ apps/api/src/
 ├── middleware/host-resolve.ts    # D597 (+ /host for Caddy)
 ├── access/route-scope.ts         # D599 classes (+ test over app.routes)
 ├── access/authorize.ts           # scope + main-domain refusal
-├── middleware/session-auth.ts, csrf.ts; lib/cookies.ts     # domain binding, host-only cookie, origin
+├── middleware/session-auth.ts, csrf.ts; lib/cookies.ts, auth-redirect.ts  # domain binding, __Host- cookie, per-host CSRF origin, relative callback Location
 ├── services/auth.service.ts      # magic link + consume with domain, hand-off create
 ├── routes/admin-domains.ts; routes/decks.ts (handoff); routes/config.ts (host)
 ├── public/public-url.ts, page-cache.ts; services/public-pages.service.ts; share/*   # host mode, 301s
@@ -285,7 +297,8 @@ Each PR is green on its own. The feature stays off in production until PR 4 merg
 1. **Domains admin**:
    - migration, `deck_domains` and its audit table;
    - Cloudflare client, hostname rules, `domains.service`;
-   - admin routes and screen, the deck settings row;
+   - admin routes and screen (assign, check, restore, remove), the deck settings row;
+   - the orphan sweep limited to recorded provider ids (D616);
    - the `domain-check` job, metrics, `fake-cloudflare`.
 
    Host resolution answers 421 for any non-main host.
@@ -293,14 +306,17 @@ Each PR is green on its own. The feature stays off in production until PR 4 merg
    - host resolution (main, deck, not connected);
    - `domain_id` on sessions and magic links, scoped auth;
    - route classification and the SC-002 test;
-   - `authorize()` scope and the main-domain refusal, CSRF;
+   - `authorize()` scope and the main-domain refusal;
+   - `host-resolve` first in the chain, per-host CSRF (D614), `__Host-` cookie, relative callback
+     redirects, `Clear-Site-Data` on sign-out;
+   - failure ends sessions, magic links and exposed invite links (D598);
    - sign-in and hand-off on deck hosts, Google refused;
    - Caddy `forward_auth`, the Traefik catch-all;
    - the SPA's `config.host`, rewrite and continue-on-main;
    - the `@smoke` journey.
 3. **Links follow the deck**:
    - `deckOrigin`, public pages on the host;
-   - page cache and sitemap per host, main-domain 301s;
+   - page cache and sitemap per host, main-domain 301s and 302s (D607);
    - share previews, invites, notification links;
    - push `domain_id` and its filter.
 4. **White-label and offline**:
@@ -317,23 +333,30 @@ Each PR is green on its own. The feature stays off in production until PR 4 merg
 | FR-002 refusals (personal, apex, taken, deck has one, main domain or under it) | `hostname.ts`, `domains.service.assign`, unique indexes | `hostname.test.ts` unit; `admin-domains.int.test.ts` int |
 | FR-003 active only with CNAME + cert; checks every 10 min, daily and on demand | status rule (D603), `domain-check` job | `domains.service.test.ts` unit (every Cloudflare state); `domain-check.int.test.ts` int (fake) |
 | FR-004 owners see the domain read-only | `DeckDto.domain`, `DomainSection` | `DomainSection.test.tsx` unit |
-| FR-005, FR-021, SC-003 removal or failure ends sessions; a restored domain keeps them ended | same-transaction revoke and cascade | `domain-sessions.int.test.ts` int; `custom-domain-lifecycle.spec.ts` @full |
+| FR-005, FR-021, SC-003 removal or failure ends sessions, the domain's unused magic links and the invite links made while active; a restored domain keeps them ended | same-transaction revoke, expire and cascade (D598) | `domain-sessions.int.test.ts` int (a link mailed and an invite link made while active fail after failure, on both hosts); `custom-domain-lifecycle.spec.ts` @full |
+| FR-021 only an admin restores a failed domain; checks never do | status rule, `POST /admin/domains/{id}/restore` (D615) | `domains.service.test.ts` unit (failed + active pair stays failed); `admin-domains.int.test.ts` int (restore 200 with actor, 409 `not_ready`, re-create after a 404, non-admin 404) |
 | D603 a network error never fails a domain | status rule | `domains.service.test.ts` unit |
+| FR-025 environments isolated; the sweep deletes only ids this database recorded | `domains.service.sweep` (D616) | `domain-check.int.test.ts` int (a hostname in the fake zone with an unknown id survives the sweep) |
+| D597 host normalisation fails closed; `X-Forwarded-Host` ignored; `/health` on any host | `host-resolve` | `host-resolve.int.test.ts` int (`<MAIN>:443` and uppercase → main; `x.<main>`, `<main>.evil.test`, trailing junk → 421; `X-Forwarded-Host: <deck host>` with `Host: evil` → 421) |
+| D598 `__Host-` cookie on deck hosts; a tossed plain `gobbit_session` is ignored there; sign-out clears site data | `lib/cookies.ts`, `session-auth` | `auth-domain.int.test.ts` int; @smoke (cookie set and used over `http://*.localhost`) |
+| D614 CSRF exact origin per host | `csrf` with a per-request origin | `csrf.domain.int.test.ts` int (sibling origin 403, `same-site` 403, cross-host 403, bearer beats cookie) |
+| D600 callback `Location` relative; `next` cannot leave the host | `auth-redirect.ts`, `safeNextPath` | `auth-domain.int.test.ts` int (`next=//evil.test` → `/`) |
 | FR-006, FR-007 one deck at the root; strangers see the public allow-list; other decks 404 | `host-resolve`, public-pages host mode | `host-resolve.int.test.ts` int; `custom-domain.spec.ts` @smoke |
 | FR-008 unknown host 421, failed 503, nothing built from `Host` | `host-resolve` | `host-resolve.int.test.ts` int (a hostile `Host` never appears in any body or header) |
 | FR-009 a deck-host sign-in link names the host; its session works only there | `magic_links.domain_id`, `authenticate` | `auth-domain.int.test.ts` int; @smoke |
-| FR-010, SC-002 scoped session: every deck action for its deck, every account action refused, one deck listed | `route-scope.ts` + `authorize()` | `route-scope.test.ts` unit (every route classified); `scoped-session.int.test.ts` int (one request per route class and per refused account route); @smoke |
+| FR-010, SC-002 scoped session: every deck action for its deck, every account action refused, one deck listed | `route-scope.ts` + `authorize()` + the services named in D599 for `scoped-ok` | `route-scope.test.ts` unit (every route classified); `scoped-session.int.test.ts` int (one request per route class, per refused account route, and per `scoped-ok` route asking for another deck's resource → 404); @smoke |
 | FR-011 account actions and "Open my deck" lead to the main domain; no main session from a deck host | web `mainUrl` links; `handoff` is `account` class; consume on main refuses `domain_id` | `host.test.ts` unit; `auth-domain.int.test.ts` int |
 | FR-024 hand-off is single use, 60 s, bound to deck and host; one account | `magic_links` `handoff` | `handoff.int.test.ts` int (used, expired, tampered, wrong host, not member); `custom-domain-handoff.spec.ts` @full |
 | FR-012 no Google on a deck host | route 404 on deck host; sign-in without the button | `auth-domain.int.test.ts` int; `SignInForm` unit |
 | FR-013 registration gate unchanged; waitlist links on main; deck-language copy | `requestMagicLink` | `auth-domain.int.test.ts` int; `custom-domain-waitlist.spec.ts` @full |
 | FR-014, SC-005 links use the domain while active, the main domain otherwise | `deckOrigin` at every builder | `deck-origin.int.test.ts` int (shares, invites, mails, notifications, sitemap) |
-| FR-015 main domain: 301 for public pages and shares; deck actions refused; listed as a link; admin, export, deletion and ingest tokens still work | public-pages 301, `authorize()` `deck_on_domain`, exemptions | `main-domain-refusal.int.test.ts` int; `custom-domain-redirects.spec.ts` @full |
+| FR-015 main domain: 301 (1-day cache) for public pages, 302 no-store for share and invite links; deck actions refused; listed as a link; admin, export, deletion and ingest tokens still work | public-pages redirects (D607), `authorize()` `deck_on_domain`, exemptions | `main-domain-refusal.int.test.ts` int (status codes and `Cache-Control`); `custom-domain-redirects.spec.ts` @full |
 | FR-016 sitemaps per host | sitemap service | `public-pages.int.test.ts` int |
 | FR-017 title, site name, manifest name, start page, footer | manifest route, layout, SPA title | `manifest.int.test.ts` int; `custom-domain-install.spec.ts` @full (manifest fields) |
 | FR-018, SC-007 the installed app opens offline on the last category | SW network-first + persisted cache | `sw-routes.test.ts` unit; manual Android check (quickstart) |
 | FR-019 privacy and take-down reachable; analytics per host | footer links; tracker `data-domains` | `analytics` unit; layout unit |
-| FR-020 MCP not found on deck hosts | host-resolve allow-list | `host-resolve.int.test.ts` int |
+| FR-020 MCP not found on deck hosts; webhooks, `/welcome` and Google too (`main-only`) | host-resolve allow-list | `host-resolve.int.test.ts` int |
+| Another deck is never reachable on a deck host: `/api/public/<other>`, `/p/<other>`, `/s/<other deck's card>`, `/invites/preview` for another deck | public-pages host mode, D599 | `host-resolve.int.test.ts` int |
 | FR-022 an offline deck shows "not connected"; a deleted deck loses its domain; hand-over leaves it unchanged | `host-resolve`, deck delete in `domains.service` | `domain-lifecycle.int.test.ts` int |
 | FR-023 push from the deck host only while active | `push_subscriptions.domain_id` + notify filter | `notify.domain.int.test.ts` int |
 | Every new table classified | `personal-data.ts` | `personal-data.int.test.ts` int |
@@ -344,8 +367,11 @@ Each PR is green on its own. The feature stays off in production until PR 4 merg
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Domain assigned or refused | `domain.assign` + `deck_domain_changes` (`assigned`) | accepted · refused · personal_deck, apex, invalid_hostname, main_domain, hostname_taken, deck_has_domain, not_configured, provider_error | requestId, deckId, domainId, actorId | info / warn on provider_error | instance | any provider_error | `admin-domains.int.test.ts` |
 | Status check | `domain.check` + `deck_domain_changes` on change (`activated`, `failed`, `restored`) | changed · unchanged · error | jobId/requestId, domainId, from, to | info / warn on failed, error | instance; gauges | any `failed`; error > 3 in a row; `gobbit_deck_domain_oldest_seconds{status="pending"}` > 24 h; `{status="failed"}` > 3 d | `domains.service.test.ts`, `domain-check.int.test.ts` |
+| Restore requested | `domain.restore` + `deck_domain_changes` (`restored`, admin as actor) on success | accepted · refused · not_ready, not_failed, provider_error | requestId, domainId, actorId | info / warn on refused | instance | none (admin-driven) | `admin-domains.int.test.ts` |
 | Domain removed, or dropped with its deck | `deck_domain_changes` (`removed`, `deck_deleted`) | removed | requestId, domainId, deckId, actorId | info | instance | none | `admin-domains.int.test.ts`, `domain-lifecycle.int.test.ts` |
-| Sessions ended by removal or failure | `domain.sessions_ended` + `deck_domain_changes.sessions_ended` | ended | domainId, count | warn | instance | any on `failed` | `domain-sessions.int.test.ts` |
+| Sessions, links and invite links ended by removal or failure | `domain.sessions_ended` + `deck_domain_changes.sessions_ended`, `links_expired`, `invite_links_revoked` | ended | domainId, counts | warn | instance | any on `failed` | `domain-sessions.int.test.ts` |
+| Orphan hostname deleted, or skipped as not ours | `domain.sweep` | deleted · skipped · unknown_provider_id | jobId, provider id | info / warn on skipped | instance | any skipped (another environment's hostname in this zone) | `domain-check.int.test.ts` |
+| Form POST refused by CSRF on a deck host | `csrf` (existing `csrfRejected` problem) | refused | requestId, host kind | info | rate | > 20/h | `csrf.domain.int.test.ts` |
 | Scoped or main session refused | `session.scope` | refused · account_action, other_deck, wrong_host, deck_on_domain | requestId, userId, sessionId, domainId, route pattern | info | rate | > 50/h | `scoped-session.int.test.ts`, `main-domain-refusal.int.test.ts` |
 | Hand-off | `auth.handoff` | accepted · refused · used, expired, invalid, wrong_host, not_member | requestId, userId (when known), domainId | info / warn on refused | rate of refused | refused > 20/h | `handoff.int.test.ts` |
 | Sign-in link opened on the wrong host | `auth.consume` (existing) | refused · wrong_host | requestId, domainId | warn | rate | > 10/h | `auth-domain.int.test.ts` |
@@ -357,7 +383,11 @@ runbook (`docs/design/custom-domains.md` and `infra/README.md`) covers:
 - assigning, re-checking and removing a domain;
 - `pnpm job:run domain-check` to run a check now;
 - what "failed" and "not connected" mean;
-- the one-time Cloudflare zone setup (fallback origin, token scope) and the tunnel ingress rule.
+- the one-time Cloudflare zone setup (fallback origin, token scope) and the tunnel ingress rule;
+- restoring a failed domain: confirm with the community, out of band, that it still controls the
+  domain before pressing Restore (D615);
+- environments: one SaaS zone and one token per environment, never shared or copied; no environment
+  under another's `COOKIE_DOMAIN`; no cache rule in the zone for `/api` or HTML (D616).
 
 ## Rollout
 
@@ -387,6 +417,37 @@ runbook (`docs/design/custom-domains.md` and `infra/README.md`) covers:
 | The service worker serves the app shell where a stranger expects the public page | M / L | network-first on deck hosts (D608); an @full test with an installed worker |
 | Cookie collision when `COOKIE_DOMAIN` covers a custom host | L / M | host-only cookies on deck hosts; names under the main domain are refused (FR-002) |
 | A hostile `Host` reaches a URL or a log line | L / H | only the resolved-host object is used; an int test sends a hostile `Host` value |
+| A sibling subdomain of the community's domain forges a form POST or tosses a cookie | M / H | exact-origin CSRF, `same-site` refused (D614); `__Host-` cookie, the plain name ignored on deck hosts (D598) |
+| A repointed domain captures tokens and cookies before the check sees it | L / H | hourly check; failure ends sessions, links and exposed invite links; scoped sessions reach one deck; residual risk in ADR-095 |
+| A domain that changed hands is restored automatically | L / H | only an admin restores (D615) |
+| Staging deletes or changes production's hostnames | L / H | separate zone and token per environment; calls and sweep only over recorded ids (D616) |
+| `host-resolve` moving first breaks internal probes that send `Host: api:3000` | M / M | `/health` answers on any host (D597) |
+
+## Deck-host surface review (security review 2026-12-12)
+
+Every surface a deck host exposes beyond the deck routes, and the rule for it. Each row has a test in
+the traceability table.
+
+| Surface | Rule on a deck host | Decision |
+| --- | --- | --- |
+| `Host` parsing | `Host` only; lowercase, no port or trailing dot; exact main match; anything else 421 | D597 |
+| `/health` | answers on any host, no deck data | D597 |
+| `/host` (`/api/host`) | `anon`, per-IP rate limit; reveals only the host kind | D606 |
+| Form POSTs | exact deck origin; `same-site` refused | D614 |
+| Session cookie | `__Host-gobbit_session` only | D598 |
+| `/auth/callback` | link bound to the host; relative `Location`; `next` stays on the host | D600 |
+| Login CSRF (sign-in link, hand-off) | accepted, pre-existing class | D614 |
+| `/webhooks/*`, `/welcome`, `/auth/google/*`, MCP | 404 (`main-only`) | D599 |
+| `/waitlist`, sign-in gate | allowed; mails stay on the main domain | FR-013 |
+| `/public/{slug}*`, `/p/*`, `/s/*`, `/invites/preview` | the host's deck only, anything else 404 | D599, D607 |
+| `/stats/*` analytics proxy | as on main; no deck data in payloads | D610 |
+| `/metrics` | never public, as today (`METRICS_PORT`, internal) | ADR-092 |
+| `/config` | `host` computed per request, never from the in-process cache | D605 |
+| Response headers | the Caddy block applies to every host: CSP with `frame-ancestors 'none'` (no framing), `nosniff`, `Referrer-Policy strict-origin-when-cross-origin` | as today |
+| HSTS | not added by this feature; if ever added on a deck host, never `includeSubDomains` or `preload`, which would bind the community's other subdomains | — |
+| Edge cache | Cloudflare caches neither HTML nor JSON by default; the runbook forbids zone cache rules on `/api` or HTML, since deck-host `/` differs by cookie | D616 runbook |
+| Browser storage after a domain changes hands | cleared on sign-out; otherwise a residual risk | D598 |
+| Redirects from the main domain | public pages 301 with a 1-day cache; share and invite links 302 no-store | D607 |
 
 ## Settle before starting
 
@@ -407,6 +468,11 @@ runbook (`docs/design/custom-domains.md` and `infra/README.md`) covers:
    an account action on the main domain anyway. Agreed 2026-12-12.
 6. [x] **Limits**: code constants for now (2026-12-12).
 7. [x] **ADR number**: ADR-095, still free on `origin/main` (2026-12-12).
+8. [x] **Security review** (2026-12-12): scoped-ok routes each narrowed and tested (D599); failure ends
+   magic links and exposed invite links (D598); `__Host-` cookie (D598); 302 no-store for token
+   redirects (D607); `/api/host` corrected (D606); `Clear-Site-Data` and residual risks (D598,
+   research); admin-approved restore (D615); environment isolation (D616); CSRF per host (D614);
+   deck-host surface review (below).
 
 ## Complexity Tracking
 

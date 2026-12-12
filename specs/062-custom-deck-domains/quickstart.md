@@ -16,7 +16,7 @@ Contract: [api](contracts/api.md). Data: [data-model](data-model.md). Decisions:
 ```bash
 pnpm typecheck
 pnpm test:unit                 # hostname rules, Cloudflare status rule, route classification (every route), router rewrite, SW routes
-pnpm test:int                  # host resolution (hostile Host never echoed), scoped sessions per route class, hand-off, removal/failure ends sessions, deckOrigin in every link builder, main-domain 301s/refusals, push filter, personal-data classification
+pnpm test:int                  # host resolution (hostile Host never echoed, normalisation fails closed), scoped sessions per route class and per scoped-ok route, CSRF per host, hand-off, removal/failure ends sessions, links and invite links, admin-only restore, sweep only over recorded ids, deckOrigin in every link builder, main-domain 301/302s and refusals, push filter, personal-data classification
 pnpm api:openapi               # no drift
 pnpm build:web && pnpm budget  # initial JS stays under 150 KB gzip
 pnpm test:e2e                  # @smoke custom-domain.spec.ts; @full custom-domain-*.spec.ts
@@ -41,8 +41,14 @@ pnpm test:e2e                  # @smoke custom-domain.spec.ts; @full custom-doma
    sign in.
 7. Install the app from the custom host (Android Chrome). The manifest name is the deck name. Go offline
    and reopen it: the last category shows.
-8. As the admin, remove the domain. The custom host shows "not connected", the member's session there
+8. Make the fake report the hostname `moved` and press "Check now": the domain is failed, the host
+   shows "not connected", and an invite link made while it was active no longer works on either host.
+   Make the fake report it active again: "Check now" leaves it failed; "Restore" turns it active, and
+   the member signs in again (the old session stays ended).
+9. As the admin, remove the domain. The custom host shows "not connected", the member's session there
    has ended, and links (shares, invites, notifications) name the main domain again.
-9. Send a request with `Host: evil.example`: 421, and the name appears in no body or header.
+10. Send a request with `Host: evil.example`: 421, and the name appears in no body or header.
+11. From `http://other.localhost:<port>`, submit a form POST to the custom host with the member's
+    cookie: 403.
 
 Expected: SC-001 to SC-007 hold. Main-domain behaviour for decks without a domain is unchanged.
