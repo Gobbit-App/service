@@ -18,7 +18,7 @@ const entry = (o: Partial<PendingItem> = {}): PendingItem => ({
 describe('pendingEntryMeta (037, D298)', () => {
   it('says how long is left and when it is due', () => {
     expect(pendingEntryMeta(entry(), 'waiting', NOW, 'UTC')).toEqual({
-      text: 'Home · Due in 3 hours · Thu 5 Nov, 09:00',
+      text: 'Home · Due in 3 hours · Thu 5 Nov 2026, 09:00',
       overdue: false,
     });
   });
@@ -42,7 +42,7 @@ describe('pendingEntryMeta (037, D298)', () => {
       deadline: '2026-11-08T09:00:00.000Z',
     });
     expect(pendingEntryMeta(hidden, 'upcoming', NOW, 'UTC')).toEqual({
-      text: 'Home · Shows Sat 7 Nov, 09:00 · Due Sun 8 Nov, 09:00',
+      text: 'Home · Shows Sat 7 Nov 2026, 09:00 · Due Sun 8 Nov 2026, 09:00',
       overdue: false,
     });
   });
