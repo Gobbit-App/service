@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, configure, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ItemType } from '@gobbit/shared';
 import { requests, respond } from '../test/api-mock';
@@ -20,6 +20,10 @@ vi.mock('./drafts-store', async (importOriginal) => {
 const { CardEditor } = await import('./CardEditor');
 const { idbDraftsKv, newDraftKey, writeDraft } = await import('./drafts-store');
 const draftsKv = idbDraftsKv() as ReturnType<typeof memoryDraftsKv>;
+
+// The table and calc editors are lazy chunks; the full suite loads them slowly.
+configure({ asyncUtilTimeout: 5000 });
+vi.setConfig({ testTimeout: 15_000 });
 
 const deck = makeDeck({ id: 'deck-1', slug: 'family' });
 const categories = [makeCategory({ id: 'cat-general', name: 'General', isDefault: true })];
