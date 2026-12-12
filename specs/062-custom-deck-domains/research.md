@@ -43,7 +43,7 @@ Confirmed by hand on the current zone:
   few minutes before the specific record won. Expect this on first setup.
 
 Still open (not blocking): how quickly a removed CNAME shows as `moved`. It only sets the gap before a
-repointed domain loses its sessions, which the daily check bounds (D603).
+repointed domain loses its sessions, which the hourly check bounds (D603).
 
 ## D597: Host resolved once per request, never trusted
 

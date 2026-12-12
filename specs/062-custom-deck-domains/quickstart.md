@@ -45,7 +45,7 @@ pnpm test:e2e                  # @smoke custom-domain.spec.ts; @full custom-doma
    shows "not connected", and an invite link made while it was active no longer works on either host.
    Make the fake report it active again: "Check now" leaves it failed; "Restore" turns it active, and
    the member signs in again (the old session stays ended).
-9. As the admin, remove the domain. The custom host shows "not connected", the member's session there
+9. As the admin, remove the domain. The custom host answers "misdirected request" (421), the member's session there
    has ended, and links (shares, invites, notifications) name the main domain again.
 10. Send a request with `Host: evil.example`: 421, and the name appears in no body or header.
 11. From `http://other.localhost:<port>`, submit a form POST to the custom host with the member's

@@ -331,7 +331,7 @@ Each PR is green on its own. The feature stays off in production until PR 4 merg
 | --- | --- | --- |
 | FR-001 admin only; others 404 | `/admin/*` guard | `admin-domains.int.test.ts` int |
 | FR-002 refusals (personal, apex, taken, deck has one, main domain or under it) | `hostname.ts`, `domains.service.assign`, unique indexes | `hostname.test.ts` unit; `admin-domains.int.test.ts` int |
-| FR-003 active only with CNAME + cert; checks every 10 min, daily and on demand | status rule (D603), `domain-check` job | `domains.service.test.ts` unit (every Cloudflare state); `domain-check.int.test.ts` int (fake) |
+| FR-003 active only with CNAME + cert; checks every 10 min (pending), hourly (active) and on demand | status rule (D603), `domain-check` job | `domains.service.test.ts` unit (every Cloudflare state); `domain-check.int.test.ts` int (fake) |
 | FR-004 owners see the domain read-only | `DeckDto.domain`, `DomainSection` | `DomainSection.test.tsx` unit |
 | FR-005, FR-021, SC-003 removal or failure ends sessions, the domain's unused magic links and the invite links made while active; a restored domain keeps them ended | same-transaction revoke, expire and cascade (D598) | `domain-sessions.int.test.ts` int (a link mailed and an invite link made while active fail after failure, on both hosts); `custom-domain-lifecycle.spec.ts` @full |
 | FR-021 only an admin restores a failed domain; checks never do | status rule, `POST /admin/domains/{id}/restore` (D615) | `domains.service.test.ts` unit (failed + active pair stays failed); `admin-domains.int.test.ts` int (restore 200 with actor, 409 `not_ready`, re-create after a 404, non-admin 404) |
@@ -454,7 +454,7 @@ the traceability table.
 1. [x] **Tunnel routing (Track I)**: confirmed 2026-12-12 (research, "Tunnel spike"). A catch-all
    `cloudflared` ingress rule keeps the custom host in `Host`. Production's tunnel needs that rule as
    its last entry, to `web` (Track I, I4). How quickly a removed CNAME shows as `moved` is not yet
-   measured; the daily check of active domains bounds it.
+   measured; the hourly check of active domains bounds it.
 2. [x] **Env vars**: approved as listed above (2026-12-12).
 3. [x] **Bearer and CLI access**: accepted as a known limit, documented in the runbook. Production should
    not rely on the CLI; web import works on the domain (2026-12-12).
