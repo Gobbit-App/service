@@ -155,12 +155,8 @@ _GATE: passed before Phase 0; re-checked after Phase 1 design (below the table).
 | IX. Reuse before writing | Reuses: `magic_links` + `consume` for the hand-off; `authorize()` as the single scope gate; `publicUrl`/`publicPath`; the `/admin/*` guard; the `deck_owner_changes` audit shape; the `personal-data.ts` classification-test pattern; the Google client's fetch pattern; the `fake-google` e2e pattern; TanStack `rewrite`; Caddy `forward_auth`; `decisionLogger`. Pruned list below. |
 | X. One UI system | UI reference filled. Only `ui/` primitives and tokens. Each UI task brings phone and desktop screenshots, light and dark. |
 
-**Post-design re-check**: passes, with three things to approve or settle first:
-
-- the env vars need maintainer approval (VII);
-- the code constants need a maintainer decision (VIII), as in 060;
-- design found three gaps in the spec. They are flagged in Settle before starting #3–#5, not
-  improvised around.
+**Post-design re-check**: passes. The env vars are approved (VII), the limits stay code constants
+(VIII), and two of the three spec gaps are settled; `GET /me` on a deck host is still open (Settle before starting #5).
 
 The new dependency `tldts` is justified in D611.
 
@@ -178,7 +174,7 @@ The new dependency `tldts` is justified in D611.
 - **Webhooks from Cloudflare**: polling meets SC-001 and SC-004 (D603).
 - **Caddy or Traefik host lists**: `forward_auth` asks the API (D606).
 
-## Needs approval (constitution VII): implementation stops here until decided
+## Env vars (constitution VII): approved 2026-12-12
 
 | Name | Purpose | Default | Required? |
 | --- | --- | --- | --- |
@@ -189,10 +185,9 @@ The new dependency `tldts` is justified in D611.
 Each goes into `env.ts`, `README.md`, `infra/docker-compose.yml` and a `CHANGELOG.md` entry. None
 blocks a deploy, because the feature stays off without them.
 
-## Limits (code constants, pending decision)
+## Limits (code constants, settled 2026-12-12)
 
-These go in `@gobbit/shared/limits.ts`, unless the maintainer prefers env vars (Settle before
-starting #6):
+These go in `@gobbit/shared/limits.ts` (env vars only if operation shows a need):
 
 - `HANDOFF_TTL_MS = 60_000` (D601);
 - `DOMAIN_CHECK_PENDING_CRON`: every 10 minutes (D603);
@@ -395,28 +390,31 @@ runbook (`docs/design/custom-domains.md` and `infra/README.md`) covers:
 
 ## Settle before starting
 
-1. [ ] **Tunnel routing (Track I)**: confirm two things before PR 2 deploys (its code can go ahead):
-   - a catch-all `cloudflared` ingress rule delivers custom-hostname traffic to Traefik with the
-     original `Host`;
-   - how fast a removed CNAME shows as `moved`.
+1. [ ] **Tunnel routing (Track I)**: confirm before PR 2 deploys (its code can go ahead). Cloudflare's
+   reference architecture puts a tunnel behind the fallback origin, but says to set the Host header to
+   the tunnel's public hostname, which would hide the custom host from D597. The spike:
+   - point the SaaS zone's fallback origin at a proxied record for a tunnel whose ingress has a
+     catch-all rule (no `hostname`) to a `traefik/whoami` container;
+   - add one custom hostname on a second domain the maintainer owns, with its CNAME to the fallback;
+   - `curl https://<custom host>/`: whoami must show `Host: <custom host>`;
+   - delete the CNAME and poll `GET /custom_hostnames/{id}` until it reports `moved`, timing it.
 
-   If tunnels cannot do this, record the fallback (a proxied public origin with Authenticated Origin
-   Pulls) in research before PR 2.
-2. [ ] **Env vars** (above): approve the names, defaults and optionality. This blocks PR 1.
-3. [ ] **Spec gap: bearer and CLI access**. While a deck's domain is active, `pnpm import:notes` and
-   other `Authorization: Bearer` sessions cannot reach the deck: they are main-domain sessions, so they
-   are refused for it, and `/auth/token-exchange` is account-wide, so it is refused on the deck host.
-   Proposed: accept this as a known limit and document it in the runbook (web import works on the
-   domain).
-4. [ ] **Spec gap: member lookup**. `POST /members/lookup` is account-wide, but inviting by username on
-   the custom domain needs it. Proposed: classify it `scoped-ok`, with the email preview limited to
-   mates in this deck.
-5. [ ] **Spec gap: `GET /me` for a scoped session**. What does it return? Proposed: identity, names,
-   username, avatar, reader language, consent and the person's own email, but not `location`, because
-   the deck owner controls the host.
-6. [ ] **Limits**: keep `HANDOFF_TTL_MS` (60 s) and the check cadence as code constants (as 060 did),
-   or make them env vars.
-7. [ ] **ADR number**: ADR-095 (061 reserved ADR-094).
+   If the Host is rewritten, record the fallback (a proxied public origin with Authenticated Origin
+   Pulls) in research before PR 2. The `moved` timing sets the gap before a repointed domain loses its
+   sessions (the daily check of active domains, D603).
+2. [x] **Env vars**: approved as listed above (2026-12-12).
+3. [x] **Bearer and CLI access**: accepted as a known limit, documented in the runbook. Production should
+   not rely on the CLI; web import works on the domain (2026-12-12).
+4. [x] **Member lookup**: `POST /members/lookup` is `scoped-ok`; the email preview is limited to mates
+   in this deck (2026-12-12).
+5. [ ] **`GET /me` for a scoped session**: identity, names, username, avatar, reader language, consent
+   and the person's own email, but not `location`. Why: the community controls the domain's DNS. If it
+   repoints the CNAME to its own server, it can get a certificate for the name and read members'
+   cookies and responses there until the next check sees `moved`. A scoped session should expose only
+   what the deck needs. `location` is the one owner-only profile field (D417–D429), and editing it is
+   an account action on the main domain anyway. Waiting on the maintainer.
+6. [x] **Limits**: code constants for now (2026-12-12).
+7. [x] **ADR number**: ADR-095, still free on `origin/main` (2026-12-12).
 
 ## Complexity Tracking
 

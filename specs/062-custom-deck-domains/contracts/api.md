@@ -104,7 +104,7 @@ mode joins the waitlist, and its mails stay on the main domain in English (FR-01
 |-------|----------------|
 | `GET /decks` | `[this deck]` |
 | `POST /decks`, `/me/profile` writes, `/me/ingest-tokens*`, `/me/export*`, `/me/deletion*`, `/auth/logout-all`, `/auth/token-exchange`, `/admin/*`, `/decks/{id}/handoff` | 403 problem `account-action` with `mainUrl`; `session.scope` `account_action` |
-| `GET /me` | own identity without `location` (see plan, Settle before starting #3) |
+| `GET /me` | own identity without `location` (see plan, Settle before starting #5) |
 | `PUT /me/analytics-consent`, `/me/push-subscriptions*`, `POST /members/lookup` | allowed; push stores the domain; lookup previews only mates of this deck |
 | any `deck` route for another deck or the personal deck | 404, `session.scope` `other_deck` |
 
