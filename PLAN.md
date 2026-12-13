@@ -258,7 +258,7 @@ Rules:
 
 ## Phase 12 — Custom deck domains
 
-Oct 12: planned (details, decisions D84–D91 and sequencing in `docs/plans/custom-domains.md`). A shared or communal deck can be served on its own domain (a customer CNAME, for example `recipes.family.com`), and every link for that deck works there. Runs after Phase 11; relies on Phase 8's public pages.
+Oct 12: planned (details, decisions D84–D91 and sequencing in `docs/plans/custom-domains.md`). That file is not in the repository; the feature is specified in [`062-custom-deck-domains`](specs/062-custom-deck-domains/spec.md), tracked in [`community-go-list.md`](community-go-list.md) Track J. A shared or communal deck can be served on its own domain (a customer CNAME, for example `recipes.family.com`), and every link for that deck works there. Runs after Phase 11; relies on Phase 8's public pages.
 
 Rules:
 - **One deck per domain.** `https://<host>/` is the deck. URLs drop the `/d/<slug>` prefix, and no other deck is reachable on that host. One domain per deck, subdomains only, never a personal deck.
