@@ -30,6 +30,46 @@ describe('rich editor Markdown round-trip (D286, contract §5)', () => {
     expect(trim(await roundTrip(body))).toBe(body);
   });
 
+  it('keeps bold that starts or ends on a line break readable (FR-010)', async () => {
+    const out = trim(
+      await withRichEditor('x', (editor) => {
+        const { schema } = editor.view.state;
+        const strong = schema.marks.strong.create();
+        const doc = schema.nodes.doc.create(null, [
+          schema.nodes.paragraph.create(null, [
+            schema.nodes.hardbreak.create(null, null, [strong]),
+            schema.text('Pre', [strong]),
+            schema.nodes.hardbreak.create(null, null, [strong]),
+            schema.text('Her', [strong]),
+          ]),
+        ]);
+        editor.view.dispatch(
+          editor.view.state.tr.replaceWith(0, editor.view.state.doc.content.size, doc.content),
+        );
+        return editor.markdown();
+      }),
+    );
+    expect(out).toBe('\n**Pre**\n**Her**');
+  });
+
+  it('keeps a typed indent as no-break spaces', async () => {
+    const out = trim(
+      await withRichEditor('x', (editor) => {
+        const { schema } = editor.view.state;
+        const para = schema.nodes.paragraph.create(null, [
+          schema.text('Him'),
+          schema.nodes.hardbreak.create(),
+          schema.text('   and more'),
+        ]);
+        editor.view.dispatch(
+          editor.view.state.tr.replaceWith(0, editor.view.state.doc.content.size, para),
+        );
+        return editor.markdown();
+      }),
+    );
+    expect(out).toBe('Him\n\u00a0\u00a0\u00a0and more');
+  });
+
   it('turns unknown directives into their label (FR-005)', async () => {
     expect(trim(await roundTrip('A :huge[hot] day'))).toBe('A hot day');
   });

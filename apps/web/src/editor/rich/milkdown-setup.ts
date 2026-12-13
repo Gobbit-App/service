@@ -50,6 +50,25 @@ const directive = $remark('remarkDirective', () => remarkDirective);
 const normalizeStyles = $remark('remarkNormalizeStyles', () => remarkNormalizeStyles);
 const hardBreaks = $remark('remarkHardBreaks', () => remarkHardBreaks);
 
+/**
+ * A mark wrapped around a line break serialises as `**\nText**`, which Markdown never reads back
+ * as bold (the delimiter touches whitespace); keeping breaks unmarked splits the run instead.
+ */
+const unmarkBreaks = $prose(
+  () =>
+    new Plugin({
+      appendTransaction: (trs, _old, state) => {
+        if (!trs.some((t) => t.docChanged)) return null;
+        const tr = state.tr;
+        state.doc.descendants((node, pos) => {
+          if (node.type.name === 'hardbreak' && node.marks.length)
+            node.marks.forEach((m) => tr.removeMark(pos, pos + 1, m));
+        });
+        return tr.docChanged ? tr : null;
+      },
+    }),
+);
+
 const underlineKeymap = $useKeymap('underlineKeymap', {
   ToggleUnderline: {
     shortcuts: 'Mod-u',
@@ -139,6 +158,7 @@ export function editorPlugins(options?: RichEditorOptions, silence: Silence = { 
     directive,
     normalizeStyles,
     hardBreaks,
+    unmarkBreaks,
     styleMarks,
     underlineKeymap,
     pasteFilter,
@@ -158,7 +178,14 @@ export function configureGrammar(editor: Editor): Editor {
           ...o.handlers,
           break: () => '\n',
           ...(text && {
-            text: (...args: Parameters<typeof text>) => unescapeHarmlessColons(text(...args)),
+            text: (node, parent, state, info) => {
+              // The parser strips a line's leading spaces; no-break spaces keep the indent.
+              const lineStart = !info.before || info.before.endsWith('\n');
+              const value = lineStart
+                ? node.value.replace(/^ +/, (m: string) => '\u00a0'.repeat(m.length))
+                : node.value;
+              return unescapeHarmlessColons(text({ ...node, value }, parent, state, info));
+            },
           }),
         },
       };

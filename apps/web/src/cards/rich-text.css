@@ -16,6 +16,11 @@
   margin-block: 0;
 }
 
+/* Spaces typed inside a line stay; the newline text between blocks is not in a <p>. */
+.rt-flow p {
+  white-space: pre-wrap;
+}
+
 .rt-flow > * + * {
   margin-top: 0.75em;
 }

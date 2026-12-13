@@ -22,6 +22,7 @@ function flow(): string[] {
   const f = `.${FLOW_CLASS}`;
   return [
     `${f}>*,${f} li>*{margin-block:0}`,
+    `${f} p{white-space:pre-wrap}`,
     `${f}>*+*{margin-top:${FLOW_SPACING.block}}`,
     `${f}>*+${HEADINGS}{margin-top:${FLOW_SPACING.beforeHeading}}`,
     `${f}>${HEADINGS}+*{margin-top:${FLOW_SPACING.afterHeading}}`,

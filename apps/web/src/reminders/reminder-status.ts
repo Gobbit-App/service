@@ -18,7 +18,7 @@ export function formatDuration(ms: number): string {
   return plural(Math.max(1, Math.floor(abs / MINUTE)), 'minute');
 }
 
-/** "Tue 5 Nov, 09:00" in the viewer's zone (or `timeZone` for tests). */
+/** "Tue 5 Nov 2026, 09:00" in the viewer's zone (or `timeZone` for tests). */
 export function formatWhen(iso: string, timeZone?: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -26,6 +26,7 @@ export function formatWhen(iso: string, timeZone?: string): string {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
+    year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
@@ -33,7 +34,7 @@ export function formatWhen(iso: string, timeZone?: string): string {
   }).formatToParts(date);
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((p) => p.type === type)?.value ?? '';
-  return `${part('weekday')} ${part('day')} ${part('month')}, ${part('hour')}:${part('minute')}`;
+  return `${part('weekday')} ${part('day')} ${part('month')} ${part('year')}, ${part('hour')}:${part('minute')}`;
 }
 
 /**
