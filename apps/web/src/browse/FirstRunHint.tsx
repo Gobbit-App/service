@@ -1,11 +1,14 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactElement } from 'react';
+import { frameOf } from '@gobbit/shared/i18n';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
 import { BROWSE_COPY } from './browse-copy';
 
 /** FR-010/D338: a one-time bottom sheet with the moves. Dismiss only. */
 export function FirstRunHint({ onDismiss }: { onDismiss: () => void }): ReactElement {
-  const copy = BROWSE_COPY[useFrameLanguage()];
+  const language = useFrameLanguage();
+  const copy = BROWSE_COPY[language];
+  const frame = frameOf(language);
   const titleId = useId();
   const button = useRef<HTMLButtonElement>(null);
 
@@ -26,7 +29,7 @@ export function FirstRunHint({ onDismiss }: { onDismiss: () => void }): ReactEle
   };
 
   return (
-    <div className="browse-hint" onKeyDown={onKeyDown}>
+    <div className="browse-hint" lang={frame.lang} dir={frame.dir} onKeyDown={onKeyDown}>
       <div className="browse-hint__sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <h2 className="browse-hint__title" id={titleId}>
           {copy.hintTitle}
