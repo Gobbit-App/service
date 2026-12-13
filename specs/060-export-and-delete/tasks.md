@@ -455,7 +455,7 @@ The hand-over service is shared by US2, US3 and US4, so it sits in Foundational.
 - [X] T071 Fix the comment on `deckOwnerEmail` in apps/api/src/mail/templates.ts, which says deletion reasons carry no `handedBy` while `close` passes the closing person's display name; make the comment match what the code does, and keep the code as it is (contradicts)
 - [X] T072 Record in specs/060-export-and-delete/implementation-notes.md that the eraser's under-lock re-check of a live owned deck (it starts waiting if it gained a member) is deliberate: it supports SC-007 and D571's rerun rule though no task names it (unrequested)
 - [X] T073 [US2] [e2e:full] Extend e2e/tests/full/account-undo.spec.ts so the undo case also covers a solo deck taken offline at close coming back, per D583 (partial)
-- [ ] T074 Run `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit`, the integration files T064 to T068 touch, and `pnpm api:openapi` (no drift), then `/speckit-converge` again until it reports Converged
+- [X] T074 Run `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit`, the integration files T064 to T068 touch, and `pnpm api:openapi` (no drift), then `/speckit-converge` again until it reports Converged
 
 ---
 
