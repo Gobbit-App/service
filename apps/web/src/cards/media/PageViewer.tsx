@@ -8,6 +8,8 @@ import {
 } from 'react';
 import { IconButton } from '../../ui/buttons/IconButton';
 import { ButtonLink } from '../../ui/buttons/ButtonLink';
+import { useFrameLanguage } from '../../i18n/reader-frame';
+import { CARD_COPY } from '../card-copy';
 
 /** One photo of a gallery or one page of a PDF, as the viewer shows it. */
 export interface ViewerPage {
@@ -52,6 +54,7 @@ export function PageViewer({
   startIndex = 0,
   onClose,
 }: PageViewerProps): ReactElement {
+  const copy = CARD_COPY[useFrameLanguage()];
   const dialog = useRef<HTMLDialogElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
@@ -133,26 +136,26 @@ export function PageViewer({
         </p>
         <IconButton
           icon="zoom-out"
-          label="Zoom out"
-          disabledReason={zoom === 0 ? 'Already at full width' : null}
+          label={copy.zoomOut}
+          disabledReason={zoom === 0 ? copy.atFullWidth : null}
           onClick={() => setZoom((z) => Math.max(0, z - 1))}
         />
         <IconButton
           icon="zoom-in"
-          label="Zoom in"
-          disabledReason={zoom === ZOOMS.length - 1 ? 'Already at the closest zoom' : null}
+          label={copy.zoomIn}
+          disabledReason={zoom === ZOOMS.length - 1 ? copy.atClosestZoom : null}
           onClick={() => setZoom((z) => Math.min(ZOOMS.length - 1, z + 1))}
         />
         {originalHref && (
           <ButtonLink
             href={originalHref}
             icon="external"
-            label="Open original"
+            label={copy.openOriginal}
             variant="ghost"
             external
           />
         )}
-        <IconButton icon="close" label="Close" onClick={onClose} />
+        <IconButton icon="close" label={copy.close} onClick={onClose} />
       </header>
       <div
         ref={scroller}
