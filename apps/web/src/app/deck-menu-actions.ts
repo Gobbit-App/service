@@ -1,8 +1,10 @@
 import type { Deck } from '@gobbit/shared';
 import { can } from '@gobbit/shared/authz';
+import type { Language } from '@gobbit/shared/i18n';
 import type { AvatarMember } from '../ui/Avatar';
 import type { MenuAction } from '../ui/MoreMenu';
 import { deckHref } from '../ui/chip-order';
+import { APP_COPY } from './app-copy';
 
 export interface MenuActionsInput {
   /** The deck the page belongs to; absent on the deck list and `/settings`. */
@@ -16,6 +18,7 @@ export interface MenuActionsInput {
   onAbout: () => void;
   /** Reloads into a waiting new version; present only while one is pending. */
   onUpdate?: (() => void) | null;
+  language?: Language;
 }
 
 /**
@@ -31,11 +34,13 @@ export function menuActions({
   me,
   onAbout,
   onUpdate,
+  language = 'en',
 }: MenuActionsInput): MenuAction[] {
+  const copy = APP_COPY[language];
   const actions: MenuAction[] = [];
   actions.push({
     key: 'profile',
-    label: 'Profile',
+    label: copy.profile,
     icon: 'user',
     avatar: me,
     detail: email,
@@ -43,14 +48,14 @@ export function menuActions({
   });
   actions.push({
     key: 'settings',
-    label: 'Settings',
+    label: copy.settings,
     icon: 'settings',
     href: deck ? deckHref(deck.slug, 'settings') : '/settings',
   });
   if (deck && can(deck.role, 'item.update')) {
     actions.push({
       key: 'upcoming',
-      label: 'Upcoming',
+      label: copy.upcoming,
       icon: 'clock',
       href: deckHref(deck.slug, 'upcoming'),
     });
@@ -58,21 +63,21 @@ export function menuActions({
   if (deck && can(deck.role, 'event.list')) {
     actions.push({
       key: 'activity',
-      label: 'Activity',
+      label: copy.activity,
       icon: 'history',
       href: deckHref(deck.slug, 'log'),
     });
   }
   if (isPlatformAdmin) {
-    actions.push({ key: 'waitlist', label: 'Waitlist', icon: 'list', href: '/admin/waitlist' });
+    actions.push({ key: 'waitlist', label: copy.waitlist, icon: 'list', href: '/admin/waitlist' });
   }
-  actions.push({ key: 'about', label: 'About', icon: 'info', onSelect: onAbout });
+  actions.push({ key: 'about', label: copy.about, icon: 'info', onSelect: onAbout });
   if (onUpdate) {
     actions.push({
       key: 'update',
-      label: 'Update Gobbit',
+      label: copy.update,
       icon: 'refresh',
-      detail: 'A new version is ready',
+      detail: copy.updateDetail,
       tone: 'accent',
       onSelect: onUpdate,
     });

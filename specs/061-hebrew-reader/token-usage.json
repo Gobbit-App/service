@@ -15,55 +15,55 @@
       },
       "models": {
         "claude-sonnet-5-5": {
-          "input": 531,
-          "output": 187316,
+          "input": 546,
+          "output": 193315,
           "cacheWrite5m": 590288,
-          "cacheWrite1h": 670559,
-          "cacheRead": 24777127,
-          "costUSD": 8.5099
+          "cacheWrite1h": 680130,
+          "cacheRead": 26992729,
+          "costUSD": 8.8298
         }
       },
       "tokens": {
-        "input": 531,
-        "output": 187316,
-        "cacheWrite": 1260847,
-        "cacheRead": 24777127,
-        "total": 26225821
+        "input": 546,
+        "output": 193315,
+        "cacheWrite": 1270418,
+        "cacheRead": 26992729,
+        "total": 28457008
       },
-      "costUSD": 8.5099
+      "costUSD": 8.8298
     }
   ],
   "totals": {
     "entries": 1,
     "sessions": 1,
     "tokens": {
-      "input": 531,
-      "output": 187316,
-      "cacheWrite": 1260847,
-      "cacheRead": 24777127,
-      "total": 26225821
+      "input": 546,
+      "output": 193315,
+      "cacheWrite": 1270418,
+      "cacheRead": 26992729,
+      "total": 28457008
     },
-    "costUSD": 8.5099,
+    "costUSD": 8.8298,
     "byStep": {
       "implement": {
-        "tokens": 26225821,
-        "costUSD": 8.5099
+        "tokens": 28457008,
+        "costUSD": 8.8298
       }
     },
     "byModel": {
       "claude-sonnet-5-5": {
-        "input": 531,
-        "output": 187316,
+        "input": 546,
+        "output": 193315,
         "cacheWrite5m": 590288,
-        "cacheWrite1h": 670559,
-        "cacheRead": 24777127,
-        "costUSD": 8.5099
+        "cacheWrite1h": 680130,
+        "cacheRead": 26992729,
+        "costUSD": 8.8298
       }
     },
     "byMachine": {
       "yoav-mini": {
-        "tokens": 26225821,
-        "costUSD": 8.5099
+        "tokens": 28457008,
+        "costUSD": 8.8298
       }
     }
   }

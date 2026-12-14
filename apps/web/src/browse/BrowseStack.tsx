@@ -8,6 +8,8 @@ import {
   type ReactElement,
 } from 'react';
 import type { Category, Item } from '@gobbit/shared';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { BROWSE_COPY } from './browse-copy';
 import { writeBrowseReturn } from './browse-return';
 import { activeMediaId, releaseActiveMedia } from '../cards/media/use-active-media';
 import { BrowsePage } from './BrowsePage';
@@ -19,7 +21,7 @@ import { useBrowseKeys } from './use-browse-keys';
 import { usePrefetchAhead } from './use-browse-items';
 import { useCurrentCard } from './use-current-card';
 
-export const NOT_FOUND_COPY = "That card isn't available here";
+export const NOT_FOUND_COPY = BROWSE_COPY.en.notFound;
 
 /** What the end page needs to offer the next category and the way out (D248). */
 export interface BrowseEndProps {
@@ -103,6 +105,7 @@ export function BrowseStack({
   active,
   keysEnabled,
 }: BrowseStackProps): ReactElement {
+  const copy = BROWSE_COPY[useFrameLanguage()];
   const container = useRef<HTMLDivElement>(null);
   const [startId] = useState(initialId);
   const showEnd = !hasNextPage;
@@ -241,7 +244,7 @@ export function BrowseStack({
       </div>
       {active && notice !== null && (
         <p className="browse__notice" role="status">
-          {NOT_FOUND_COPY}
+          {copy.notFound}
         </p>
       )}
     </>

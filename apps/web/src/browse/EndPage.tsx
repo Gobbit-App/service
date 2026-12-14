@@ -1,5 +1,8 @@
 import type { ReactElement } from 'react';
+import type { Language } from '@gobbit/shared/i18n';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
+import { BROWSE_COPY } from './browse-copy';
 import { ALL_CATEGORIES } from './browse-params';
 import type { CycleEntry } from './category-cycle';
 
@@ -8,10 +11,9 @@ export const END_PAGE_ID = 'browse:end';
 export const END_TITLE_ID = 'browse-end-title';
 
 /** "That's all in Food"; for All, "You've seen every card". */
-export function endTitle(current: CycleEntry): string {
-  return current.slug === ALL_CATEGORIES
-    ? "You've seen every card"
-    : `That's all in ${current.name}`;
+export function endTitle(current: CycleEntry, language: Language = 'en'): string {
+  const copy = BROWSE_COPY[language];
+  return current.slug === ALL_CATEGORIES ? copy.endAll : copy.endIn(current.name);
 }
 
 /**
@@ -32,6 +34,8 @@ export function EndPage({
   /** In the a11y tree only while it is the visible page. */
   active: boolean;
 }): ReactElement {
+  const frame = useFrameLanguage();
+  const copy = BROWSE_COPY[frame];
   return (
     <section
       className="browse-page browse-page--end"
@@ -42,17 +46,17 @@ export function EndPage({
     >
       <div className="browse-end">
         <h2 className="browse-end__title" id={END_TITLE_ID} dir="auto">
-          {endTitle(current)}
+          {endTitle(current, frame)}
         </h2>
         <div className="browse-end__actions">
           {nextCategory && (
             <Button
               icon="forward"
-              label={`Continue to ${nextCategory.name}`}
+              label={copy.continueTo(nextCategory.name)}
               onClick={() => onCategory(nextCategory.slug)}
             />
           )}
-          <Button icon="list" label="Back to the list" variant="ghost" onClick={onClose} />
+          <Button icon="list" label={copy.backToList} variant="ghost" onClick={onClose} />
         </div>
       </div>
     </section>

@@ -1,7 +1,9 @@
 import { useEffect, useRef, type ReactElement } from 'react';
 import type { Category, Item } from '@gobbit/shared';
 import { Card } from '../cards/Card';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { IconButton } from '../ui/buttons/IconButton';
+import { BROWSE_COPY } from './browse-copy';
 import { CardDetails } from './sections/CardDetails';
 import { CardSource } from './sections/CardSource';
 
@@ -27,6 +29,7 @@ export function FullView({
   onClose: () => void;
   onCategory: (slug: string) => void;
 }): ReactElement {
+  const copy = BROWSE_COPY[useFrameLanguage()];
   const scroller = useRef<HTMLDivElement>(null);
   const tail = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -62,7 +65,12 @@ export function FullView({
       <div className="browse-full__scroller" ref={scroller}>
         <div className="browse-full__sheet">
           <div className="browse-full__head">
-            <IconButton ref={closeButton} icon="close" label="Close full view" onClick={onClose} />
+            <IconButton
+              ref={closeButton}
+              icon="close"
+              label={copy.closeFullView}
+              onClick={onClose}
+            />
           </div>
           <div className="browse-full__card">
             <Card

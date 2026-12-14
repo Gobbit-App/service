@@ -1,0 +1,229 @@
+# Implementation notes: 061 Hebrew reader
+
+## Curator string table
+
+This is the curator batch list of Hebrew strings to review, appended per PR.
+
+| File                  | Key                                | English                                                                        | Hebrew                                                             |
+| --------------------- | ---------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| api/problem-copy.ts   | generic                            | Couldn't save the card.                                                        | לא הצלחנו לשמור את הכרטיס.                                         |
+| api/problem-copy.ts   | connection                         | Check your connection and try again.                                           | כדאי לבדוק את החיבור ולנסות שוב.                                   |
+| api/problem-copy.ts   | forbidden                          | You don't have permission to do that.                                          | אין לכם הרשאה לבצע את הפעולה הזאת.                                 |
+| api/problem-copy.ts   | notFound                           | This card is no longer available.                                              | הכרטיס הזה כבר לא זמין.                                            |
+| api/problem-copy.ts   | /problems/use-restore              | Archived cards come back with Restore.                                         | כרטיסים בארכיון חוזרים דרך "שחזור".                                |
+| api/problem-copy.ts   | /problems/invalid-transition       | Proposals can't be archived or restored; review them instead.                  | אי אפשר להעביר הצעות לארכיון או לשחזר אותן. אפשר לסקור אותן במקום. |
+| api/problem-copy.ts   | /problems/undo-expired             | This card was deleted more than 30 days ago and can no longer be brought back. | הכרטיס הזה נמחק לפני יותר מ-30 יום ואי אפשר להחזיר אותו.           |
+| api/problem-copy.ts   | /problems/item-needs-category      | This card's categories are gone. Add a category before bringing it back.       | הקטגוריות של הכרטיס הזה נמחקו. יש להוסיף קטגוריה לפני ההחזרה.      |
+| api/problem-copy.ts   | /problems/survey-not-published     | This survey isn't open for answers.                                            | הסקר הזה לא פתוח למענה.                                            |
+| api/problem-copy.ts   | /problems/survey-closed            | This survey has closed.                                                        | הסקר הזה נסגר.                                                     |
+| api/problem-copy.ts   | /problems/survey-already-answered  | You already answered this survey.                                              | כבר ענו על הסקר הזה.                                               |
+| api/problem-copy.ts   | /problems/survey-username-required | Set a username in your profile to answer a named survey.                       | כדי לענות על סקר בשם, יש להגדיר שם משתמש בפרופיל.                  |
+| api/problem-copy.ts   | /problems/survey-invalid-response  | Check your answer and try again.                                               | כדאי לבדוק את התשובה ולנסות שוב.                                   |
+| api/problem-copy.ts   | /problems/survey-deadline-required | Set a deadline, or choose No deadline, before publishing.                      | לפני הפרסום יש להגדיר מועד אחרון או לבחור "ללא מועד אחרון".        |
+| api/problem-copy.ts   | /problems/survey-deadline-past     | The deadline has already passed. Pick a later one.                             | המועד האחרון כבר עבר. יש לבחור מועד מאוחר יותר.                    |
+| api/problem-copy.ts   | /problems/survey-merge             | A survey can't be merged with another card. Publish it as new.                 | אי אפשר למזג סקר עם כרטיס אחר. יש לפרסם אותו ככרטיס חדש.           |
+| ui/ui-copy.ts         | offline                            | You're offline — showing saved cards.                                          | אתם במצב לא מקוון, מוצגים הכרטיסים השמורים.                        |
+| ui/ui-copy.ts         | somethingWrong                     | Something went wrong                                                           | משהו השתבש                                                         |
+| ui/ui-copy.ts         | tryAgain                           | Try again                                                                      | נסו שוב                                                            |
+| ui/ui-copy.ts         | updateReady                        | New version ready                                                              | גרסה חדשה מוכנה                                                    |
+| ui/ui-copy.ts         | reload                             | Reload                                                                         | טעינה מחדש                                                         |
+| ui/ui-copy.ts         | later                              | Later                                                                          | אחר כך                                                             |
+| ui/ui-copy.ts         | loading                            | Loading…                                                                       | בטעינה…                                                            |
+| ui/ui-copy.ts         | moreActions                        | More actions                                                                   | פעולות נוספות                                                      |
+| ui/ui-copy.ts         | removeFromFavorites                | Remove from favorites                                                          | הסרה מהמועדפים                                                     |
+| ui/ui-copy.ts         | addToFavorites                     | Add to favorites                                                               | הוספה למועדפים                                                     |
+| ui/ui-copy.ts         | favorite                           | Favorite                                                                       | במועדפים                                                           |
+| ui/ui-copy.ts         | share                              | Share                                                                          | שיתוף                                                              |
+| ui/ui-copy.ts         | linkCopied                         | Link copied                                                                    | הקישור הועתק                                                       |
+| ui/ui-copy.ts         | shareFailed                        | Couldn't share this card                                                       | לא הצלחנו לשתף את הכרטיס                                           |
+| ui/ui-copy.ts         | offlineReason                      | needs a connection                                                             | נדרש חיבור לאינטרנט                                                |
+| app/app-copy.ts       | back                               | Back                                                                           | חזרה                                                               |
+| app/app-copy.ts       | deckActions                        | Deck actions                                                                   | פעולות הדק                                                         |
+| app/app-copy.ts       | actions                            | Actions                                                                        | פעולות                                                             |
+| app/app-copy.ts       | menu                               | Menu                                                                           | תפריט                                                              |
+| app/app-copy.ts       | add                                | Add                                                                            | הוספה                                                              |
+| app/app-copy.ts       | newDeck                            | New deck                                                                       | דק חדש                                                             |
+| app/app-copy.ts       | profile                            | Profile                                                                        | פרופיל                                                             |
+| app/app-copy.ts       | settings                           | Settings                                                                       | הגדרות                                                             |
+| app/app-copy.ts       | upcoming                           | Upcoming                                                                       | בקרוב                                                              |
+| app/app-copy.ts       | activity                           | Activity                                                                       | פעילות                                                             |
+| app/app-copy.ts       | waitlist                           | Waitlist                                                                       | רשימת המתנה                                                        |
+| app/app-copy.ts       | about                              | About                                                                          | אודות                                                              |
+| app/app-copy.ts       | update                             | Update Gobbit                                                                  | עדכון Gobbit                                                       |
+| app/app-copy.ts       | updateDetail                       | A new version is ready                                                         | גרסה חדשה מוכנה                                                    |
+| app/app-copy.ts       | newCard                            | New card                                                                       | כרטיס חדש                                                          |
+| app/app-copy.ts       | paste                              | Paste or share                                                                 | הדבקה או שיתוף                                                     |
+| app/app-copy.ts       | import                             | Import                                                                         | ייבוא                                                              |
+| app/app-copy.ts       | shares                             | Shares                                                                         | שיתופים                                                            |
+| app/app-copy.ts       | notFound                           | Page not found                                                                 | הדף לא נמצא                                                        |
+| app/app-copy.ts       | goHome                             | Go home                                                                        | לדף הבית                                                           |
+| browse/browse-copy.ts | added                              | Added                                                                          | נוסף                                                               |
+| browse/browse-copy.ts | edited                             | Edited                                                                         | נערך                                                               |
+| browse/browse-copy.ts | published                          | Published                                                                      | פורסם                                                              |
+
+### PR 2
+
+| File | Key | English | Hebrew |
+| --- | --- | --- | --- |
+| browse/browse-copy.ts | closeBrowse | Close browse | סגירת העיון |
+| browse/browse-copy.ts | categoryChoose | Category: {name}, choose another | קטגוריה: {name}, בחירת קטגוריה אחרת |
+| browse/browse-copy.ts | positionOf | {n} of {total} | {n} מתוך {total} |
+| browse/browse-copy.ts | cardPosition | Card {position} | כרטיס {position} |
+| browse/browse-copy.ts | previousCard | Previous card | הכרטיס הקודם |
+| browse/browse-copy.ts | nextCard | Next card | הכרטיס הבא |
+| browse/browse-copy.ts | fullView | Full view | תצוגה מלאה |
+| browse/browse-copy.ts | closeFullView | Close full view | סגירת התצוגה המלאה |
+| browse/browse-copy.ts | firstCard | this is the first card | זה הכרטיס הראשון |
+| browse/browse-copy.ts | lastCard | this is the last card | זה הכרטיס האחרון |
+| browse/browse-copy.ts | hintTitle | How to browse | איך מעיינים בכרטיסים |
+| browse/browse-copy.ts | hintTips | Swipe up and down for cards / Swipe sideways for categories / Tap the category name to jump to another / Hold a card or tap Full view for its details | החליקו מעלה ומטה כדי לעבור בין כרטיסים / החליקו הצידה כדי לעבור בין קטגוריות / הקישו על שם הקטגוריה כדי לעבור לקטגוריה אחרת / לחיצה ארוכה על כרטיס, או הקשה על תצוגה מלאה, מציגות את פרטיו |
+| browse/browse-copy.ts | gotIt | Got it | הבנתי |
+| browse/browse-copy.ts | endAll | You've seen every card | ראיתם את כל הכרטיסים |
+| browse/browse-copy.ts | endIn | That's all in {name} | אלה כל הכרטיסים בקטגוריה {name} |
+| browse/browse-copy.ts | continueTo | Continue to {name} | המשיכו אל {name} |
+| browse/browse-copy.ts | backToList | Back to the list | חזרה לרשימה |
+| browse/browse-copy.ts | loadingCards | Loading cards… | הכרטיסים נטענים… |
+| browse/browse-copy.ts | offline | You're offline and these cards aren't saved on this device yet. | אין חיבור לרשת, והכרטיסים האלה עדיין לא נשמרו במכשיר הזה. |
+| browse/browse-copy.ts | loadError | Something went wrong loading these cards. | משהו השתבש בטעינת הכרטיסים האלה. |
+| browse/browse-copy.ts | notFound | That card isn't available here | הכרטיס הזה לא זמין כאן |
+| browse/browse-copy.ts | sourceTitle | Source | מקור |
+| browse/browse-copy.ts | detailsTitle | Details | פרטים |
+| browse/browse-copy.ts | noDetails | No details found for this card. | לא נמצאו פרטים לכרטיס הזה. |
+| browse/browse-copy.ts | categories | Categories | קטגוריות |
+| browse/browse-copy.ts | type | Type | סוג |
+| browse/browse-copy.ts | none | None | אין |
+| browse/browse-copy.ts | browseCategory | Browse {name} | עיון בקטגוריה {name} |
+| browse/browse-copy.ts | sourceKinds.manual | Added by hand | נוסף ידנית |
+| browse/browse-copy.ts | sourceKinds.link | Saved from a link | נשמר מקישור |
+| browse/browse-copy.ts | sourceKinds.share | Shared from another app | שותף מאפליקציה אחרת |
+| browse/browse-copy.ts | sourceKinds.email | Sent by email | נשלח בדוא״ל |
+| browse/browse-copy.ts | sourceKinds.telegram | Sent from Telegram | נשלח מטלגרם |
+| browse/browse-copy.ts | sourceKinds.import | Imported | יובא |
+| browse/browse-copy.ts | sourceKinds.mcp | Added by an assistant | נוסף על ידי עוזר |
+| browse/browse-copy.ts | types.text | Text | טקסט |
+| browse/browse-copy.ts | types.link | Link | קישור |
+| browse/browse-copy.ts | types.media | Media | מדיה |
+| browse/browse-copy.ts | types.table | Table | טבלה |
+| browse/browse-copy.ts | types.calc | Calculator | מחשבון |
+| browse/browse-copy.ts | types.reminder | Reminder | תזכורת |
+| browse/browse-copy.ts | types.event | Event | אירוע |
+| browse/browse-copy.ts | types.survey | Survey | סקר |
+| cards/card-copy.ts | categories | Categories | קטגוריות |
+| cards/card-copy.ts | cardActions | Card actions | פעולות הכרטיס |
+| cards/card-copy.ts | edit | Edit | עריכה |
+| cards/card-copy.ts | history | History | היסטוריה |
+| cards/card-copy.ts | dismiss | Dismiss | התעלמות |
+| cards/card-copy.ts | addToCalendar | Add to calendar | הוספה ליומן |
+| cards/card-copy.ts | addToCalendarFailed | Couldn't make the calendar file | לא הצלחנו ליצור את קובץ היומן |
+| cards/card-copy.ts | extractedDetails | Extracted details | פרטים שחולצו |
+| cards/card-copy.ts | entityPhone | Phone | טלפון |
+| cards/card-copy.ts | entityAddress | Address | כתובת |
+| cards/card-copy.ts | entityHours | Hours | שעות |
+| cards/card-copy.ts | entityPrice | Price | מחיר |
+| cards/card-copy.ts | entityDate | Date | תאריך |
+| cards/card-copy.ts | entityPerson | Person | אדם |
+| cards/card-copy.ts | entityLink | Link | קישור |
+| cards/card-copy.ts | removeEntity | Remove {kind} {value} | הסרת {kind} {value} |
+| cards/card-copy.ts | imageUnavailable | Image unavailable | התמונה לא זמינה |
+| cards/card-copy.ts | table | Table | טבלה |
+| cards/card-copy.ts | noRows | No rows | אין שורות |
+| cards/card-copy.ts | invalidCard | This card can't be shown. | אי אפשר להציג את הכרטיס הזה. |
+| cards/card-copy.ts | loadingCalculator | Loading calculator… | המחשבון בטעינה… |
+| cards/card-copy.ts | loadingSurvey | Loading survey… | הסקר בטעינה… |
+| cards/card-copy.ts | openLink | Open link | פתיחת הקישור |
+| cards/card-copy.ts | everyYear | Every year | כל שנה |
+| cards/card-copy.ts | linkDead | Link may be dead | ייתכן שהקישור לא פעיל |
+| cards/card-copy.ts | linkChanged | Link may have changed | ייתכן שהקישור השתנה |
+| cards/card-copy.ts | checked | Checked {date} | נבדק {date} |
+| cards/card-copy.ts | zoomOut | Zoom out | התרחקות |
+| cards/card-copy.ts | zoomIn | Zoom in | התקרבות |
+| cards/card-copy.ts | atFullWidth | Already at full width | כבר ברוחב מלא |
+| cards/card-copy.ts | atClosestZoom | Already at the closest zoom | כבר בהתקרבות המרבית |
+| cards/card-copy.ts | openOriginal | Open original | פתיחת המקור |
+| cards/card-copy.ts | close | Close | סגירה |
+| cards/card-copy.ts | retry | Retry | ניסיון חוזר |
+| cards/card-copy.ts | openPhotos | Open {count} photos | פתיחת {count} תמונות |
+| cards/card-copy.ts | photoCount | {count} photos | {count} תמונות |
+| cards/card-copy.ts | cantOpenPhotos | Couldn't open the photos. | לא הצלחנו לפתוח את התמונות. |
+| cards/card-copy.ts | photoPosition | {current} of {total} | {current} מתוך {total} |
+| cards/card-copy.ts | photoAlt | {title}, photo {index} of {total} | {title}, תמונה {index} מתוך {total} |
+| cards/card-copy.ts | video | Video | וידאו |
+| cards/card-copy.ts | audio | Audio | שמע |
+| cards/card-copy.ts | read | Read | קריאה |
+| cards/card-copy.ts | play | Play | ניגון |
+| cards/card-copy.ts | stop | Stop | עצירה |
+| cards/card-copy.ts | readingNeedsConnection | Reading needs a connection. | הקריאה דורשת חיבור לאינטרנט. |
+| cards/card-copy.ts | playingNeedsConnection | Playing needs a connection. | הניגון דורש חיבור לאינטרנט. |
+| cards/card-copy.ts | cantOpen | Couldn't open. | לא הצלחנו לפתוח. |
+| cards/card-copy.ts | pagePosition | Page {current} of {total} | עמוד {current} מתוך {total} |
+| cards/card-copy.ts | pageAlt | {label}, page {index} | {label}, עמוד {index} |
+| cards/card-copy.ts | pdfPages | {pages} pages | {pages} עמודים |
+| items/empty-copy.ts | favorites.title | No favorites yet | אין עדיין מועדפים |
+| items/empty-copy.ts | favorites.body | Tap the star on a card to keep it here. | הקישו על הכוכב בכרטיס כדי לשמור אותו כאן. |
+| items/empty-copy.ts | archived.title | Nothing archived | אין כרטיסים בארכיון |
+| items/empty-copy.ts | archived.body | Archived cards show up here. | כרטיסים שהועברו לארכיון יופיעו כאן. |
+| items/empty-copy.ts | links.title | No links to check | אין קישורים לבדיקה |
+| items/empty-copy.ts | links.body | Links that may be dead or changed show up here. | קישורים שאולי מתים או השתנו יופיעו כאן. |
+| items/empty-copy.ts | deleted.title | Nothing deleted | אין כרטיסים שנמחקו |
+| items/empty-copy.ts | deleted.body | Deleted cards stay here for 30 days. | כרטיסים שנמחקו נשארים כאן במשך 30 יום. |
+| items/empty-copy.ts | upcoming.title | Nothing upcoming | אין תזכורות קרובות |
+| items/empty-copy.ts | upcoming.body | Reminders that are not showing yet are listed here. | תזכורות שעדיין לא מוצגות מופיעות כאן. |
+| items/empty-copy.ts | category.title | No cards here yet | אין עדיין כרטיסים כאן |
+| items/empty-copy.ts | category.body | This category has no cards yet. | בקטגוריה הזו אין עדיין כרטיסים. |
+| items/empty-copy.ts | all.title | No cards yet | אין עדיין כרטיסים |
+| items/empty-copy.ts | all.body | Cards added to this deck will show up here. | כרטיסים שיתווספו לדק הזה יופיעו כאן. |
+| items/items-copy.ts | browse | Browse | עיון |
+| items/items-copy.ts | loadMore | Load more | הצגת עוד |
+| items/items-copy.ts | loading | Loading… | בטעינה… |
+| items/items-copy.ts | loadingCards | Loading cards… | טוענים כרטיסים… |
+| items/items-copy.ts | offline | You're offline and these cards aren't saved on this device yet. | אין חיבור לרשת, והכרטיסים האלה עדיין לא נשמרו במכשיר הזה. |
+| items/items-copy.ts | loadFailed | Something went wrong loading these cards. | משהו השתבש בטעינת הכרטיסים. |
+| items/items-copy.ts | recentlyDeleted | Recently deleted | נמחקו לאחרונה |
+| items/items-copy.ts | lessThanDay | Less than a day left | נותר פחות מיום |
+| items/items-copy.ts | oneDay | 1 day left | נותר יום אחד |
+| items/items-copy.ts | days | {n} days left | נותרו {n} ימים |
+| items/items-copy.ts | ownDeck | Your own deck | הדק שלכם |
+| items/items-copy.ts | ownDeckBody | Only you see the cards you keep here. Save notes, links and lists for yourself, or start a deck to share with others. | רק אתם רואים את הכרטיסים ששמרתם כאן. אפשר לשמור פתקים, קישורים ורשימות לעצמכם, או להקים דק לשיתוף עם אחרים. |
+| items/items-copy.ts | addCard | Add a card | הוספת כרטיס |
+| items/items-copy.ts | startDeck | Start a deck to share | הקמת דק לשיתוף |
+| items/items-copy.ts | undo | Undo | ביטול |
+| items/items-copy.ts | deleteConfirm | Delete this card? You can undo it for 30 days. | למחוק את הכרטיס? אפשר לבטל את המחיקה במשך 30 יום. |
+| items/items-copy.ts | lifecycleLabel.archive | Archive | העברה לארכיון |
+| items/items-copy.ts | lifecycleLabel.restore | Restore | שחזור |
+| items/items-copy.ts | lifecycleLabel.delete | Delete | מחיקה |
+| items/items-copy.ts | lifecycleLabel.undelete | Undelete | ביטול מחיקה |
+| items/items-copy.ts | lifecycleDone.archive | Card archived | הכרטיס הועבר לארכיון |
+| items/items-copy.ts | lifecycleDone.restore | Card restored | הכרטיס שוחזר |
+| items/items-copy.ts | lifecycleDone.delete | Card deleted | הכרטיס נמחק |
+| items/items-copy.ts | lifecycleDone.undelete | Card restored | הכרטיס שוחזר |
+| items/items-copy.ts | lifecycleFailed.archive | Couldn't archive the card. | לא הצלחנו להעביר את הכרטיס לארכיון. |
+| items/items-copy.ts | lifecycleFailed.restore | Couldn't restore the card. | לא הצלחנו לשחזר את הכרטיס. |
+| items/items-copy.ts | lifecycleFailed.delete | Couldn't delete the card. | לא הצלחנו למחוק את הכרטיס. |
+| items/items-copy.ts | lifecycleFailed.undelete | Couldn't undelete the card. | לא הצלחנו לבטל את מחיקת הכרטיס. |
+| items/items-copy.ts | linkCheckLabel.check | Check again | בדיקה חוזרת |
+| items/items-copy.ts | linkCheckLabel.dismiss | Dismiss | סגירה |
+| items/items-copy.ts | linkCheckFailed.check | Couldn't check the link. | לא הצלחנו לבדוק את הקישור. |
+| items/items-copy.ts | linkCheckFailed.dismiss | Couldn't dismiss the note. | לא הצלחנו לסגור את ההערה. |
+| items/items-copy.ts | linkFine | Link looks fine | הקישור נראה תקין |
+| items/items-copy.ts | noteDismissed | Note dismissed | ההערה נסגרה |
+| items/items-copy.ts | stillFlagged | Still flagged: {status}. | הקישור עדיין מסומן: {status}. |
+
+Curator notes: check the action terms together, since they now come from one table (`items/items-copy.ts`): Dismiss (link note: סגירה; the reminder Dismiss in `card-copy.ts` is התעלמות), Archive (העברה לארכיון), Delete (מחיקה) and Undelete (ביטול מחיקה).
+
+
+## Deviations
+
+- T003 (a): the contract lists the personal deck's top-level ids (`/browse`, `/c/$category`, `/favorites`, `/upcoming`, `/archived`, `/search`, `/new`, `/shares`, `/review`, `/import`, `/links`, `/log`), but they are not in `FileRoutesById`; left out of both lists.
+- T003 (b): `/account/reopen`, `/admin/decks` and `/settings_/delete` (added by 060) are in `ENGLISH_ROUTES`, since no 061 task gives them Hebrew copy (FR-010).
+- T013 (1): `useFrameLanguage` is router-tolerant (try/catch around `useRouterState`, `shortcut:` comment) because existing component tests render without a router, so "existing tests pass unchanged" holds.
+- T013 (2): `CardSource.tsx` now uses `useFrameLanguage()` (switched from `useReaderLanguage()`; its existing tests pass).
+- T013 (3): `api-error.ts` is unchanged: `ApiError.message` still carries the server title, but the web helpers (`problemMessages`, `lifecycleErrorMessage`) never read it in the Hebrew frame; direct `detail` readers (`use-survey-response.ts`, `RevealDialog.tsx`, `use-dismiss.ts`) are reworked in T022/T023.
+- T013 (4): bottom-bar safe-area insets `--safe-left`/`--safe-right` are physical and not swapped under RTL (landscape notch only); left for the switch PR.
+- T013 (5): T011 left `reminders/DismissDialog.tsx`'s own `OFFLINE_REASON` literal for T022.
+- T013 (6): the problem copy moved verbatim from `problem-messages.ts` to `api/problem-copy.ts` (re-exported), so the ratchet, which exempts `*-copy.ts`, counts honestly.
+- T017 (1): `items/items-copy.ts` is the single source for the lifecycle and link-check labels; `CardActionBar` reads it and `card-copy.ts` no longer has archive/restore/delete/undelete/checkAgain (the reminder Dismiss stays in `card-copy.ts`).
+- T017 (2): `stillFlagged(status)` still embeds the English `LINK_HEALTH_COPY` status inside the Hebrew sentence (fix in a later task).
+- T017 (3): still English: `CardSourceLink`, `CoverBar`, `CreatorAvatar` and `MediaUnavailable` (later reader tasks, inside the cards folder; they stay in the counted baselines), and `mute.label` (`event-cards/use-event-mute-toggle`) and `SHOW_RESULTS_LABEL` (`surveys/RevealDialog`), owned by the events and surveys tasks.
+- T017 (4): added `browse-copy.cardPosition` ("Card {position}") so the Browse live region reads in the frame language.
+- PR 2 screenshots: the Browse "All" stop was an English literal in `browse/category-cycle.ts` that the ratchet cannot see (it counts only strings with a space, so single words slip through). `categoryCycle` now takes the label and `BROWSE_COPY.allCategories` ("All" / "הכול") supplies it. The same single-word literals remain in `ui/deck-views.ts` `FIXED_LABELS` (All, Favorites, Archived, Links to check), used by the deck header and switcher: they belong to T027 (PR 4), and every PR's screenshots should be checked for other single-word English the ratchet misses.
+- The relative time ("1 minute ago") follows the browser's locale (D591), so a Hebrew frame in an English browser shows a mixed line such as "נוסף 1 minute ago"; the word order reads correctly once PR 6 sets `dir`.

@@ -4,7 +4,9 @@ import { Button } from '../../ui/buttons/Button';
 import { CloudImage } from '../CloudImage';
 import { mediaDeliveryUrlFor, mediaUrls } from '../cloudinary';
 import type { MediaFilePayload } from '../payload-guards';
-import { formatDuration, pageCount } from './format';
+import { formatDuration } from './format';
+import { useFrameLanguage } from '../../i18n/reader-frame';
+import { CARD_COPY } from '../card-copy';
 import { loadedMediaModule, useMediaModule, type MediaModuleName } from './load-media-module';
 import { MediaUnavailable } from './MediaUnavailable';
 import { useActiveMedia } from './use-active-media';
@@ -38,6 +40,7 @@ export function MediaFacade({
   cloudName,
   priority = false,
 }: MediaFacadeProps): ReactElement {
+  const copy = CARD_COPY[useFrameLanguage()];
   const root = useRef<HTMLDivElement>(null);
   const name = MODULE[payload.kind];
   const intent = useIntentPrefetch(name, root);
@@ -65,12 +68,12 @@ export function MediaFacade({
   const playing = isActive && state.status === 'ready' && payload.kind !== 'pdf';
   const badge =
     payload.kind === 'pdf'
-      ? `PDF${payload.pages ? ` · ${pageCount(payload.pages)}` : ''}`
+      ? `PDF${payload.pages ? ` · ${copy.pdfPages(payload.pages)}` : ''}`
       : payload.durationMs
         ? formatDuration(payload.durationMs)
         : payload.kind === 'video'
-          ? 'Video'
-          : 'Audio';
+          ? copy.video
+          : copy.audio;
 
   let picture: ReactElement;
   if (payload.kind === 'audio') {
@@ -130,36 +133,36 @@ export function MediaFacade({
         {!playing && (
           <Button
             icon={payload.kind === 'pdf' ? 'file' : 'play'}
-            label={payload.kind === 'pdf' ? 'Read' : 'Play'}
+            label={payload.kind === 'pdf' ? copy.read : copy.play}
             variant="ghost"
             onClick={open}
           />
         )}
-        {playing && <Button icon="close" label="Stop" variant="ghost" onClick={release} />}
+        {playing && <Button icon="close" label={copy.stop} variant="ghost" onClick={release} />}
       </div>
       {offline && (
         <p className="card-muted" role="status">
-          {payload.kind === 'pdf' ? 'Reading needs a connection.' : 'Playing needs a connection.'}
+          {payload.kind === 'pdf' ? copy.readingNeedsConnection : copy.playingNeedsConnection}
         </p>
       )}
       {state.status === 'failed' && (
         <p className="card-muted" role="status">
-          Couldn&apos;t open.{' '}
-          <Button icon="refresh" label="Retry" variant="ghost" onClick={retry} />
+          {copy.cantOpen}{' '}
+          <Button icon="refresh" label={copy.retry} variant="ghost" onClick={retry} />
         </p>
       )}
       {viewerOpen && Viewer && payload.pages && (
         <Viewer
           title={title}
           axis="y"
-          counter={(k, n) => `Page ${k} of ${n}`}
+          counter={copy.pagePosition}
           originalHref={mediaUrls.pdfOriginal(cloudName, payload.publicId)}
           pages={Array.from({ length: payload.pages }, (_, i) => ({
             key: `p${i + 1}`,
             src: (w: number) =>
               mediaDeliveryUrlFor(cloudName, MEDIA_DELIVERY.pdfPage(i + 1, w), payload.publicId),
             ...(sized ? { width: payload.width, height: payload.height } : {}),
-            alt: `${label}, page ${i + 1}`,
+            alt: copy.pageAlt(label, i + 1),
           }))}
           onClose={() => setViewerOpen(false)}
         />
