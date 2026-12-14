@@ -44,6 +44,7 @@ Labels come only from fixed sets. Anything outside a set is `other` and raises `
 | `gobbit_public_page_cache_total` | counter | `result` | `hit`, `miss` |
 | `gobbit_query_budget_used` / `gobbit_query_budget_limit` | gauge | `scope` | `global` only (per-IP would be an IP label); read at scrape from `query-budget` |
 | `gobbit_query_budget_refused_total` | counter | `scope` | `ip`, `global` |
+| `gobbit_misdirected_requests_total` | counter | none | requests whose `Host` is neither the main host nor an active deck domain (answered 421); no hostname label (062) |
 
 ## worker
 
@@ -61,6 +62,8 @@ Labels come only from fixed sets. Anything outside a set is `other` and raises `
 | `gobbit_usage_poll_calls_total` | counter | `resource`, `outcome` | `ok`, `failed`, `timeout`, `not_configured` |
 | `gobbit_growth_total` | gauge | `kind` | `users`, `decks`, `cards`, `waitlist` |
 | `gobbit_mail_sent` | gauge | `kind`, `window` | sent mails by kind; `window` is `day` or `month` (UTC); the same totals feed `mail_day` and `mail_month` below |
+| `gobbit_deck_domains` | gauge | `status` | custom deck domains by `pending`, `active`, `failed`; scrape time (062) |
+| `gobbit_deck_domain_oldest_seconds` | gauge | `status` | age of the oldest domain since `status_changed_at`; `status` is `pending` or `failed`; 0 when none (062) |
 
 ### `resource` values
 

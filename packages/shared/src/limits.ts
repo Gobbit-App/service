@@ -138,3 +138,15 @@ export const ACCOUNT_ERASE_LEASE_MINUTES = 60;
 
 /** Schedule of the `erase-accounts` job. */
 export const ACCOUNT_ERASE_CRON = '30 4 * * *';
+
+/** D601: how long a cross-host sign-in hand-off token lives. */
+export const HANDOFF_TTL_MS = 60_000;
+
+/** D603: schedule of the pending custom-domain status check. */
+export const DOMAIN_CHECK_PENDING_CRON = '*/10 * * * *';
+
+/** D603: schedule of the active custom-domain status check. */
+export const DOMAIN_CHECK_ACTIVE_CRON = '0 * * * *';
+
+/** D603: schedule of the daily orphan-hostname sweep. */
+export const DOMAIN_SWEEP_CRON = '15 3 * * *';

@@ -30,6 +30,7 @@ export const ENGLISH_ROUTES: readonly string[] = [
   '/d/$slug/settings',
   '/admin/waitlist',
   '/admin/decks',
+  '/admin/domains',
   '/account/reopen',
   '/settings_/delete',
   '/sign-in',

@@ -288,6 +288,13 @@
       "when": 1796816032271,
       "tag": "0040_account_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797179927033,
+      "tag": "0041_custom_deck_domains",
+      "breakpoints": true
     }
   ]
 }

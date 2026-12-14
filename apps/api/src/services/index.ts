@@ -49,6 +49,12 @@ import {
   type AnalyticsConsentDecisions,
 } from './analytics-consent.events';
 import { createAnalyticsConsentService } from './analytics-consent.service';
+import { createDomainsService } from './domains.service';
+import { DOMAIN_DECISION_LEVELS, type DomainDecisions } from './domains.events';
+import { createCloudflareClient } from '../domains/cloudflare';
+import { mainHostOf } from '../middleware/host-resolve';
+import { createDeckDomainsRepo } from '../repositories/deck-domains.repo';
+import * as deckDomainChanges from '../repositories/deck-domain-changes.repo';
 import { createPageCache } from '../public/page-cache';
 import { extractPage } from '../fetch/extract-page';
 import { createDecksService } from './decks.service';
@@ -454,6 +460,25 @@ export function buildServices({
       decisions: decisionLogger<AnalyticsConsentDecisions>('analytics', {
         parent: logger,
         levels: ANALYTICS_CONSENT_DECISION_LEVELS,
+      }),
+    }),
+    // 062 (D602, D603): custom deck domains; the Cloudflare client is null when unconfigured (D612).
+    domains: createDomainsService({
+      cloudflare: createCloudflareClient({ env }),
+      domains: createDeckDomainsRepo(db),
+      decks,
+      recordedProviderIds: () => deckDomainChanges.recordedProviderIds(db),
+      transaction: (fn) =>
+        db.transaction((tx) =>
+          fn({
+            domains: createDeckDomainsRepo(tx),
+            recordChange: (row) => deckDomainChanges.insert(tx, row),
+          }),
+        ),
+      mainHost: mainHostOf(env),
+      decisions: decisionLogger<DomainDecisions>('domain', {
+        parent: logger,
+        levels: DOMAIN_DECISION_LEVELS,
       }),
     }),
     rateLimits,

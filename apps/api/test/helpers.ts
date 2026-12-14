@@ -49,6 +49,19 @@ function createClock(): TestClock {
   };
 }
 
+/** 062: `app.request` sends no Host; default it to the main host so the host gate lets tests through. */
+export function withMainHost(app: OpenAPIHono<AppEnv>, env: Env): OpenAPIHono<AppEnv> {
+  const request = app.request.bind(app);
+  const main = new URL(env.APP_URL ?? env.API_URL).host;
+  app.request = ((input, init, ...rest) => {
+    if (typeof input !== 'string' && !(input instanceof URL)) return request(input, init, ...rest);
+    const headers = new Headers(init?.headers);
+    if (!headers.has('host')) headers.set('host', main);
+    return request(input, { ...init, headers }, ...rest);
+  }) as typeof app.request;
+  return app;
+}
+
 export function testEnv(overrides: Record<string, string> = {}): Env {
   return parseEnv({
     DATABASE_URL: 'postgres://unused:unused@localhost:5432/unused',
@@ -149,6 +162,7 @@ export function setupApiTest(opts: SetupApiTestOptions = {}): ApiTestContext {
       push: opts.push,
       googleClient: opts.googleClient,
     });
+    withMainHost(app, env);
   });
 
   return {

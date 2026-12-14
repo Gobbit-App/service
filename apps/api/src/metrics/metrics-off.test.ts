@@ -18,7 +18,7 @@ describe('metrics off', () => {
     });
     const app = createApp({ db: {}, pool: {}, env, mailer: {} } as never);
 
-    const res = await app.request('/openapi.json');
+    const res = await app.request('/openapi.json', { headers: { host: 'localhost:3000' } });
     expect(res.status).toBe(200);
     expect(await res.json()).toHaveProperty('paths');
 
