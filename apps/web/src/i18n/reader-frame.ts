@@ -39,6 +39,12 @@ export const ENGLISH_ROUTES: readonly string[] = [
 
 export function useFrameLanguage(): Language {
   const reader = useReaderLanguage();
-  const routeId = useRouterState({ select: (s) => s.matches.at(-1)?.routeId });
+  let routeId: string | undefined;
+  try {
+    // eslint-disable-next-line react-hooks/rules-of-hooks -- the router is present or absent for the whole life of a render tree
+    routeId = useRouterState({ select: (s) => s.matches.at(-1)?.routeId });
+  } catch {
+    // shortcut: no router means a bare component render (tests, previews), read as a reader screen; revisit if a non-router host appears
+  }
   return routeId && ENGLISH_ROUTES.includes(routeId) ? 'en' : reader;
 }
