@@ -770,7 +770,8 @@ h2 {
   gap: 12px;
   width: 100%;
   min-height: var(--tap);
-  padding: 0 14px 0 12px;
+  padding-block: 0;
+  padding-inline: 12px 14px;
   border: 0;
   border-inline-start: 2px solid transparent;
   border-radius: var(--radius);
@@ -858,16 +859,15 @@ h2 {
 
 .bottom-bar {
   position: fixed;
-  right: 0;
+  inset-inline: 0;
   bottom: 0;
-  left: 0;
   z-index: 20;
   display: flex;
   align-items: center;
   gap: var(--gap);
   min-height: var(--bottom-bar-h);
-  padding: 10px calc(var(--gutter) + var(--safe-right)) calc(10px + var(--safe-bottom))
-    calc(var(--gutter) + var(--safe-left));
+  padding-block: 10px calc(10px + var(--safe-bottom));
+  padding-inline: calc(var(--gutter) + var(--safe-left)) calc(var(--gutter) + var(--safe-right));
   border-top: 1px solid var(--accent-hair);
   box-shadow: var(--glass-edge);
 }
@@ -916,7 +916,7 @@ h2 {
 
 .share-button__toast {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   bottom: calc(100% + 4px);
   z-index: 5;
   padding: 6px 12px;
@@ -1633,8 +1633,7 @@ h2 {
    visible on phones), icon-only dismiss. */
 .update-prompt {
   position: fixed;
-  left: var(--gutter);
-  right: var(--gutter);
+  inset-inline: var(--gutter);
   bottom: calc(var(--safe-bottom) + var(--bottom-bar-h) + var(--space-3));
   z-index: 30;
   display: flex;
@@ -1685,8 +1684,7 @@ h2 {
 
 .toast {
   position: fixed;
-  left: var(--gutter);
-  right: var(--gutter);
+  inset-inline: var(--gutter);
   bottom: calc(var(--safe-bottom) + var(--bottom-bar-h) + var(--gutter));
   z-index: 25;
   display: flex;
@@ -1695,7 +1693,8 @@ h2 {
   gap: 8px;
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 8px 8px 8px var(--gutter);
+  padding: 8px;
+  padding-inline-start: var(--gutter);
   border-radius: var(--radius);
   background: var(--color-banner);
   color: var(--color-banner-text);

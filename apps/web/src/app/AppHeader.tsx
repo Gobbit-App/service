@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { IconLink } from '../ui/buttons/IconLink';
+import { APP_COPY } from './app-copy';
 
 /** D322: the chimney-less logo tile (D321), legible at header size. */
 export const HEADER_LOGO_SRC = '/favicon.svg';
@@ -19,12 +21,13 @@ export function AppHeader({
   back: string | null;
   actions?: ReactNode;
 }): ReactElement {
+  const copy = APP_COPY[useFrameLanguage()];
   return (
     <header className="app-header">
       {back === null ? (
         <img className="app-header__logo" src={HEADER_LOGO_SRC} alt="" width="32" height="32" />
       ) : (
-        <IconLink href={back} icon="back" label="Back" className="app-header__back" />
+        <IconLink href={back} icon="back" label={copy.back} className="app-header__back" />
       )}
       <h1 className="app-header__title" dir="auto">
         {title}

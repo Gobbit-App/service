@@ -8,11 +8,11 @@ import { describe, expect, it } from 'vitest';
  */
 const root = `${import.meta.dirname}/`;
 const BASELINE: Record<string, number> = {
-  app: 8,
-  ui: 84,
-  lib: 3,
-  api: 17,
-  browse: 29,
+  app: 0,
+  ui: 78,
+  lib: 1,
+  api: 8,
+  browse: 26,
   cards: 25,
   items: 20,
   events: 4,

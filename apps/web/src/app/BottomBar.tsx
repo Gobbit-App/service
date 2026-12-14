@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactElement } from 'react';
 import { AboutSheet } from '../about/AboutSheet';
 import { meQuery } from '../api/queries';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { ALL_CATEGORIES } from '../browse/browse-params';
 import { BrowseButton } from '../items/BrowseButton';
 import { NotificationsBell } from '../notifications/NotificationsBell';
@@ -13,6 +14,7 @@ import { IconButton } from '../ui/buttons/IconButton';
 import { deckHref } from '../ui/chip-order';
 import { MoreMenu } from '../ui/MoreMenu';
 import { useNavigateHref } from '../ui/NavLink';
+import { APP_COPY } from './app-copy';
 import { createActions } from './create-actions';
 import { menuActions } from './deck-menu-actions';
 import { usePendingUpdate } from './sw-update-store';
@@ -39,6 +41,8 @@ export function BottomBar({
   const navigate = useNavigateHref();
   const [aboutOpen, setAboutOpen] = useState(false);
   const applyUpdate = usePendingUpdate();
+  const language = useFrameLanguage();
+  const copy = APP_COPY[language];
 
   const menu = menuActions({
     deck,
@@ -53,15 +57,16 @@ export function BottomBar({
       photo: me.data.profile.avatar,
     },
     onUpdate: applyUpdate,
+    language,
   });
-  const create = deck ? createActions(deck) : [];
+  const create = deck ? createActions(deck, language) : [];
   const review = deck !== undefined && !deck.isDefault && can(deck.role, 'item.publish');
 
   return (
     <>
       <div className="bottom-bar__spacer" aria-hidden="true" />
-      <nav className="bottom-bar" aria-label={deck ? 'Deck actions' : 'Actions'}>
-        <MoreMenu actions={menu} label="Menu" icon="more" className="bottom-bar__menu" />
+      <nav className="bottom-bar" aria-label={deck ? copy.deckActions : copy.actions}>
+        <MoreMenu actions={menu} label={copy.menu} icon="more" className="bottom-bar__menu" />
         <div className="bottom-bar__main">
           {deck && <BrowseButton deckSlug={deck.slug} c={browseC ?? ALL_CATEGORIES} />}
           {review && <ReviewPill deckSlug={deck.slug} />}
@@ -70,7 +75,7 @@ export function BottomBar({
         {deck && create.length > 0 && (
           <MoreMenu
             actions={create}
-            label="Add"
+            label={copy.add}
             icon="plus"
             className="bottom-bar__add"
             triggerClassName="bottom-bar__plus"
@@ -80,7 +85,7 @@ export function BottomBar({
         {!deck && onNewDeck && (
           <IconButton
             icon="plus"
-            label="New deck"
+            label={copy.newDeck}
             className="bottom-bar__plus bottom-bar__add"
             onClick={onNewDeck}
           />

@@ -22,8 +22,11 @@ import {
 import { canRevealResults, RevealDialog, SHOW_RESULTS_LABEL } from '../surveys/RevealDialog';
 import { showToast } from '../ui/toast-store';
 import { useEventMuteToggle } from '../event-cards/use-event-mute-toggle';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { UI_COPY } from '../ui/ui-copy';
 
-export const OFFLINE_REASON = 'needs a connection';
+/** English reason; components read `UI_COPY[lang].offlineReason`. */
+export const OFFLINE_REASON = UI_COPY.en.offlineReason;
 
 export const DISMISS_LABEL = 'Dismiss';
 
@@ -71,7 +74,8 @@ export function CardActionBar({
   const linkCheck = useLinkCheckRun(item, deckSlug);
   const lifecycleActions = availableActions(item, role);
   const linkActions = linkCheckActions(item, role);
-  const offline = online ? null : OFFLINE_REASON;
+  const frame = useFrameLanguage();
+  const offline = online ? null : UI_COPY[frame].offlineReason;
   const [dismissing, setDismissing] = useState(false);
   const [revealing, setRevealing] = useState(false);
   const mute = useEventMuteToggle(item, deckSlug);
