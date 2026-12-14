@@ -6,6 +6,8 @@ import { CloudImage } from '../CloudImage';
 import { mediaDeliveryUrlFor } from '../cloudinary';
 import type { MediaImagesPayload } from '../payload-guards';
 import { Button } from '../../ui/buttons/Button';
+import { useFrameLanguage } from '../../i18n/reader-frame';
+import { CARD_COPY } from '../card-copy';
 import { useMediaModule } from './load-media-module';
 import { MediaUnavailable } from './MediaUnavailable';
 import { useIntentPrefetch } from './use-intent-prefetch';
@@ -27,6 +29,7 @@ export function GalleryCard({
   cloudName,
   priority = false,
 }: GalleryCardProps): ReactElement {
+  const copy = CARD_COPY[useFrameLanguage()];
   const root = useRef<HTMLButtonElement>(null);
   const intent = useIntentPrefetch('viewer', root);
   const [open, setOpen] = useState<number | null>(null);
@@ -46,7 +49,7 @@ export function GalleryCard({
       />
     );
   }
-  if (!cloudName || broken) return <MediaUnavailable label="Image unavailable" />;
+  if (!cloudName || broken) return <MediaUnavailable label={copy.imageUnavailable} />;
 
   const total = payload.images.length;
   const Viewer = state.status === 'ready' ? state.module.PageViewer : null;
@@ -57,7 +60,7 @@ export function GalleryCard({
         ref={root}
         type="button"
         className="gallery-card__open"
-        aria-label={`Open ${total} photos`}
+        aria-label={copy.openPhotos(total)}
         onClick={() => setOpen(0)}
         {...intent}
       >
@@ -71,20 +74,20 @@ export function GalleryCard({
           onError={() => setBroken(true)}
         />
         <span className="gallery-card__count" aria-hidden="true">
-          {total} photos
+          {copy.photoCount(total)}
         </span>
       </button>
       {state.status === 'failed' && open !== null && (
         <p className="card-muted" role="status">
-          Couldn&apos;t open the photos.{' '}
-          <Button icon="refresh" label="Retry" variant="ghost" onClick={retry} />
+          {copy.cantOpenPhotos}{' '}
+          <Button icon="refresh" label={copy.retry} variant="ghost" onClick={retry} />
         </p>
       )}
       {open !== null && Viewer && (
         <Viewer
           title={title}
           axis="x"
-          counter={(k, n) => `${k} of ${n}`}
+          counter={copy.photoPosition}
           startIndex={open}
           pages={payload.images.map((img, i) => ({
             key: `${i}-${img.publicId}`,
@@ -92,7 +95,7 @@ export function GalleryCard({
               mediaDeliveryUrlFor(cloudName, MEDIA_DELIVERY.image(w), img.publicId),
             width: img.width,
             height: img.height,
-            alt: img.alt?.trim() || `${title}, photo ${i + 1} of ${total}`,
+            alt: img.alt?.trim() || copy.photoAlt(title, i + 1, total),
             ...(img.alt?.trim() ? { description: img.alt.trim() } : {}),
           }))}
           onClose={() => setOpen(null)}

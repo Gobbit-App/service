@@ -26,6 +26,9 @@ import { FirstRunHint } from './FirstRunHint';
 import { FullView } from './FullView';
 import { dismissHint, shouldShowHint } from './hint-store';
 import { positionLabel, TopBar } from './TopBar';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { BROWSE_COPY } from './browse-copy';
+import type { Language } from '@gobbit/shared/i18n';
 import { useBrowseKeys } from './use-browse-keys';
 import { useCategoryTrack } from './use-category-track';
 import { cardTarget } from './card-target';
@@ -52,6 +55,7 @@ function liveText(
   banner: ReturnType<typeof useBanner>['banner'],
   current: StackCurrent | null,
   shown: CycleEntry,
+  language: Language,
 ): string {
   if (banner) {
     return banner.kind === 'category'
@@ -59,7 +63,9 @@ function liveText(
       : bannerText(banner);
   }
   if (!current) return '';
-  return current.atEnd ? endTitle(shown) : `Card ${positionLabel(current.index, current.total)}`;
+  return current.atEnd
+    ? endTitle(shown, language)
+    : BROWSE_COPY[language].cardPosition(positionLabel(current.index, current.total, language));
 }
 
 /**
@@ -76,9 +82,14 @@ export function BrowseScreen({
   onLayer,
   onCloseLayer,
 }: BrowseScreenProps): ReactElement {
+  const frame = useFrameLanguage();
   const queryClient = useQueryClient();
   const categories = useQuery(categoriesQuery(deckSlug));
-  const cycle = useMemo(() => categoryCycle(categories.data ?? []), [categories.data]);
+  const allLabel = BROWSE_COPY[frame].allCategories;
+  const cycle = useMemo(
+    () => categoryCycle(categories.data ?? [], allLabel),
+    [categories.data, allLabel],
+  );
   // Until categories load, trust the address; then an unknown slug falls back to All.
   const c = categories.data ? resolveCategory(cycle, search.c) : search.c;
   const entries = useMemo<CycleEntry[]>(
@@ -246,7 +257,7 @@ export function BrowseScreen({
             />
           )}
           <p className="visually-hidden" aria-live="polite">
-            {liveText(banner, current, shownEntry)}
+            {liveText(banner, current, shownEntry, frame)}
           </p>
         </div>
         {layer === 'categories' && (

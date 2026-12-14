@@ -4,8 +4,8 @@ import { useState, type ReactElement } from 'react';
 import type { LifecycleAction } from '../api/item-lifecycle';
 import { linkCheckActions } from '../api/link-checks';
 import { useOnline } from '../api/offline';
-import { availableActions, LIFECYCLE_LABEL, useCardLifecycle } from '../items/use-card-lifecycle';
-import { LINK_CHECK_LABEL, useLinkCheckRun } from '../items/use-link-check-run';
+import { availableActions, useCardLifecycle } from '../items/use-card-lifecycle';
+import { useLinkCheckRun } from '../items/use-link-check-run';
 import { IconButton } from '../ui/buttons/IconButton';
 import { deckHref } from '../ui/chip-order';
 import type { IconName } from '../ui/icons/Icon';
@@ -13,22 +13,19 @@ import { MoreMenu, type MenuAction } from '../ui/MoreMenu';
 import { CardBar, ReaderActions } from './CardBar';
 import { EditLink } from './EditLink';
 import { DismissDialog } from '../reminders/DismissDialog';
-import {
-  ADD_TO_CALENDAR_FAILED,
-  ADD_TO_CALENDAR_LABEL,
-  canAddToCalendar,
-  downloadEventIcs,
-} from '../event-cards/add-to-calendar';
+import { canAddToCalendar, downloadEventIcs } from '../event-cards/add-to-calendar';
 import { canRevealResults, RevealDialog, SHOW_RESULTS_LABEL } from '../surveys/RevealDialog';
 import { showToast } from '../ui/toast-store';
 import { useEventMuteToggle } from '../event-cards/use-event-mute-toggle';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { UI_COPY } from '../ui/ui-copy';
+import { ITEMS_COPY } from '../items/items-copy';
+import { CARD_COPY } from './card-copy';
 
 /** English reason; components read `UI_COPY[lang].offlineReason`. */
 export const OFFLINE_REASON = UI_COPY.en.offlineReason;
 
-export const DISMISS_LABEL = 'Dismiss';
+export const DISMISS_LABEL = CARD_COPY.en.dismiss;
 
 /** 037 (D294): the Dismiss action shows for eligible dismissers of a pending, live reminder. */
 export function canDismissReminder(item: Item): boolean {
@@ -75,6 +72,8 @@ export function CardActionBar({
   const lifecycleActions = availableActions(item, role);
   const linkActions = linkCheckActions(item, role);
   const frame = useFrameLanguage();
+  const copy = CARD_COPY[frame];
+  const items = ITEMS_COPY[frame];
   const offline = online ? null : UI_COPY[frame].offlineReason;
   const [dismissing, setDismissing] = useState(false);
   const [revealing, setRevealing] = useState(false);
@@ -86,7 +85,7 @@ export function CardActionBar({
         {lifecycleActions.includes('undelete') && (
           <IconButton
             icon="undo"
-            label={LIFECYCLE_LABEL.undelete}
+            label={items.lifecycleLabel.undelete}
             disabledReason={offline}
             disabled={lifecycle.isPending}
             onClick={() => lifecycle.run('undelete')}
@@ -121,7 +120,7 @@ export function CardActionBar({
   if (can(role, 'event.list')) {
     menu.push({
       key: 'history',
-      label: 'History',
+      label: copy.history,
       icon: 'history',
       href: itemHistoryHref(deckSlug, item.id),
     });
@@ -130,7 +129,7 @@ export function CardActionBar({
     if (action === 'check' && checkInBar) continue;
     menu.push({
       key: action,
-      label: LINK_CHECK_LABEL[action],
+      label: items.linkCheckLabel[action],
       icon: action === 'check' ? 'refresh' : 'bell-off',
       disabledReason: offline,
       onSelect: () => linkCheck.run(action),
@@ -140,7 +139,7 @@ export function CardActionBar({
     if (action === barAction) continue;
     menu.push({
       key: action,
-      label: LIFECYCLE_LABEL[action],
+      label: items.lifecycleLabel[action],
       icon: LIFECYCLE_ICON[action],
       tone: action === 'delete' ? 'danger' : undefined,
       disabledReason: offline,
@@ -155,7 +154,7 @@ export function CardActionBar({
       {canDismissReminder(item) && (
         <IconButton
           icon="check"
-          label={DISMISS_LABEL}
+          label={copy.dismiss}
           disabledReason={offline}
           onClick={() => setDismissing(true)}
         />
@@ -163,9 +162,11 @@ export function CardActionBar({
       {canAddToCalendar(item) && (
         <IconButton
           icon="calendar-plus"
-          label={ADD_TO_CALENDAR_LABEL}
+          label={copy.addToCalendar}
           onClick={() =>
-            void downloadEventIcs(item).catch(() => showToast({ message: ADD_TO_CALENDAR_FAILED }))
+            void downloadEventIcs(item).catch(() =>
+              showToast({ message: copy.addToCalendarFailed }),
+            )
           }
         />
       )}
@@ -178,7 +179,7 @@ export function CardActionBar({
       {barAction && (
         <IconButton
           icon={LIFECYCLE_ICON[barAction]}
-          label={LIFECYCLE_LABEL[barAction]}
+          label={items.lifecycleLabel[barAction]}
           disabledReason={offline}
           disabled={lifecycle.isPending}
           onClick={() => lifecycle.run(barAction)}
@@ -187,7 +188,7 @@ export function CardActionBar({
       {checkInBar && (
         <IconButton
           icon="refresh"
-          label={LINK_CHECK_LABEL.check}
+          label={items.linkCheckLabel.check}
           disabledReason={offline}
           disabled={linkCheck.isPending}
           onClick={() => linkCheck.run('check')}

@@ -1,4 +1,6 @@
+import type { Language } from '@gobbit/shared/i18n';
 import { ITEM_UNDELETE_DAYS } from '@gobbit/shared/item-constants';
+import { ITEMS_COPY } from './items-copy';
 
 const DAY_MS = 86_400_000;
 
@@ -13,7 +15,8 @@ export function daysLeft(
 }
 
 /** "30 days left", "1 day left", "Less than a day left". */
-export function daysLeftLabel(days: number): string {
-  if (days <= 0) return 'Less than a day left';
-  return days === 1 ? '1 day left' : `${days} days left`;
+export function daysLeftLabel(days: number, language: Language = 'en'): string {
+  const copy = ITEMS_COPY[language];
+  if (days <= 0) return copy.lessThanDay;
+  return days === 1 ? copy.oneDay : copy.days(days);
 }

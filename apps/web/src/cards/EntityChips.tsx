@@ -1,17 +1,19 @@
 import type { ReactElement } from 'react';
 import type { Entities } from '@gobbit/shared';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { Icon } from '../ui/icons/Icon';
+import { CARD_COPY, type CardCopy } from './card-copy';
 
 export type EntityKind = keyof Entities;
 
-const KIND_LABELS: [EntityKind, string][] = [
-  ['phones', 'Phone'],
-  ['addresses', 'Address'],
-  ['hours', 'Hours'],
-  ['prices', 'Price'],
-  ['dates', 'Date'],
-  ['people', 'Person'],
-  ['urls', 'Link'],
+const KINDS: [EntityKind, keyof CardCopy][] = [
+  ['phones', 'entityPhone'],
+  ['addresses', 'entityAddress'],
+  ['hours', 'entityHours'],
+  ['prices', 'entityPrice'],
+  ['dates', 'entityDate'],
+  ['people', 'entityPerson'],
+  ['urls', 'entityLink'],
 ];
 
 /**
@@ -25,18 +27,20 @@ export function EntityChips({
   entities: Entities;
   onRemove?: (kind: EntityKind, index: number) => void;
 }): ReactElement | null {
-  const chips = KIND_LABELS.flatMap(([kind, label]) =>
+  const frame = useFrameLanguage();
+  const copy = CARD_COPY[frame];
+  const chips = KINDS.flatMap(([kind, labelKey]) =>
     (entities[kind] ?? []).map((value, index) => ({
       key: `${kind}:${index}:${value}`,
       kind,
       index,
-      label,
+      label: copy[labelKey] as string,
       value,
     })),
   );
   if (chips.length === 0) return null;
   return (
-    <ul className="entity-chips" aria-label="Extracted details">
+    <ul className="entity-chips" aria-label={copy.extractedDetails}>
       {chips.map((chip) => (
         <li key={chip.key} className="chip chip--small entity-chips__chip" dir="auto">
           <span className="entity-chips__kind">{chip.label}</span> {chip.value}
@@ -44,7 +48,7 @@ export function EntityChips({
             <button
               type="button"
               className="entity-chips__remove"
-              aria-label={`Remove ${chip.label} ${chip.value}`}
+              aria-label={copy.removeEntity(chip.label, chip.value)}
               onClick={() => onRemove(chip.kind, chip.index)}
             >
               <Icon name="close" />

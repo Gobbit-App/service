@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import type { ImagePayload } from './payload-guards';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { CARD_COPY } from './card-copy';
 import { CloudImage } from './CloudImage';
 
 /** Image loading hints (D144): Browse gives the current card priority. */
@@ -24,9 +26,10 @@ export function ImageCard({
   cloudName: string | null;
 } & ImageLoading): ReactElement {
   const [hasError, setHasError] = useState(false);
+  const frame = useFrameLanguage();
 
   if (!cloudName || hasError) {
-    return <p className="card-muted">Image unavailable</p>;
+    return <p className="card-muted">{CARD_COPY[frame].imageUnavailable}</p>;
   }
 
   return (

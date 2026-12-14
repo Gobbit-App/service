@@ -13,9 +13,9 @@ export interface CycleEntry {
  * D141: All, then the categories in chip-row order. Favorites and Archived are views, not
  * categories, so they are never part of the cycle.
  */
-export function categoryCycle(categories: readonly Category[]): CycleEntry[] {
+export function categoryCycle(categories: readonly Category[], allLabel = 'All'): CycleEntry[] {
   return [
-    { slug: ALL_CATEGORIES, name: 'All' },
+    { slug: ALL_CATEGORIES, name: allLabel },
     ...orderChips(categories)
       .filter((category) => category.slug !== ALL_CATEGORIES)
       .map((category) => ({ slug: category.slug, name: category.name })),

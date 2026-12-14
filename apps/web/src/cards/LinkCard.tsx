@@ -5,6 +5,8 @@ import { lockedHostOf } from '@gobbit/shared/links';
 import { CloudImage } from './CloudImage';
 import { LinkHealthBadge } from './LinkHealthBadge';
 import type { LinkPayload } from './payload-guards';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { CARD_COPY } from './card-copy';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
 
 /** Which preview image is shown: the stored copy, the page's own image, or none (D163). */
@@ -28,6 +30,7 @@ export function LinkCard({
   /** D411: an event with a cover drops the link's preview image. */
   showImage?: boolean;
 }): ReactElement {
+  const frame = useFrameLanguage();
   // A new photo or page image (e.g. in the editor preview) starts over from the stored copy.
   const imageKey = `${payload.preview?.publicId ?? ''}|${payload.preview?.image ?? ''}`;
   const [failed, setFailed] = useState<{ key: string; source: ImageSource } | null>(null);
@@ -112,7 +115,7 @@ export function LinkCard({
           className="link-card__open"
           href={payload.url}
           icon="external"
-          label="Open link"
+          label={CARD_COPY[frame].openLink}
           external
         />
       )}

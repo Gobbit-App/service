@@ -9,30 +9,14 @@ import {
   type LifecycleAction,
 } from '../api/item-lifecycle';
 import { lifecycleErrorMessage } from '../api/problem-messages';
+import { ITEMS_COPY } from './items-copy';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { showToast } from '../ui/toast-store';
 
-export const DELETE_CONFIRM = 'Delete this card? You can undo it for 30 days.';
+// English for callers not yet keyed by language (cards/); keyed copy lives in ITEMS_COPY
+export const DELETE_CONFIRM = ITEMS_COPY.en.deleteConfirm;
 
-export const LIFECYCLE_LABEL: Record<LifecycleAction, string> = {
-  archive: 'Archive',
-  restore: 'Restore',
-  delete: 'Delete',
-  undelete: 'Undelete',
-};
-
-const DONE: Record<LifecycleAction, string> = {
-  archive: 'Card archived',
-  restore: 'Card restored',
-  delete: 'Card deleted',
-  undelete: 'Card restored',
-};
-
-const FAILED: Record<LifecycleAction, string> = {
-  archive: "Couldn't archive the card.",
-  restore: "Couldn't restore the card.",
-  delete: "Couldn't delete the card.",
-  undelete: "Couldn't undelete the card.",
-};
+export const LIFECYCLE_LABEL: Record<LifecycleAction, string> = ITEMS_COPY.en.lifecycleLabel;
 
 /** Archive and delete offer Undo (D146); restore and undelete are themselves the undo. */
 const OFFERS_UNDO: ReadonlySet<LifecycleAction> = new Set(['archive', 'delete']);
@@ -62,11 +46,12 @@ export function useCardLifecycle({
   deckSlug: string;
   onDone?: (action: LifecycleAction) => void;
 }): { run: (action: LifecycleAction) => void; isPending: boolean } {
+  const copy = ITEMS_COPY[useFrameLanguage()];
   const qc = useQueryClient();
   const lifecycle = useLifecycle();
 
   function fail(action: LifecycleAction, error: unknown): void {
-    showToast({ message: lifecycleErrorMessage(error, FAILED[action]) });
+    showToast({ message: lifecycleErrorMessage(error, copy.lifecycleFailed[action]) });
   }
 
   function undo(action: LifecycleAction): void {
@@ -76,15 +61,17 @@ export function useCardLifecycle({
   }
 
   function run(action: LifecycleAction): void {
-    if (action === 'delete' && !window.confirm(DELETE_CONFIRM)) return;
+    if (action === 'delete' && !window.confirm(copy.deleteConfirm)) return;
 
     // mutateAsync: the failure toast still shows after the card view has unmounted
     lifecycle
       .mutateAsync({ item, deckSlug, action })
       .catch((error: unknown) => fail(action, error));
     showToast({
-      message: DONE[action],
-      action: OFFERS_UNDO.has(action) ? { label: 'Undo', onAction: () => undo(action) } : undefined,
+      message: copy.lifecycleDone[action],
+      action: OFFERS_UNDO.has(action)
+        ? { label: copy.undo, onAction: () => undo(action) }
+        : undefined,
     });
     onDone?.(action);
   }
