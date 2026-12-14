@@ -60,6 +60,7 @@ function setup({
     },
     decks: [],
     isPlatformAdmin: false,
+    smartShare: false,
     analyticsConsent: consent,
   });
   if (deck) queryClient.setQueryData(queryKeys.deck(deck.slug), deck);

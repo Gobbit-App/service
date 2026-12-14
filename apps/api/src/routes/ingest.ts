@@ -26,6 +26,7 @@ const ingestMultipartSchema = z
     title: z.string().optional(),
     channel: z.string().optional(),
     timeZone: z.string().optional(),
+    smartShare: z.string().optional(),
     files: z.union([fileSchema, z.array(fileSchema)]).optional(),
   })
   .openapi('IngestMultipart');
@@ -109,8 +110,10 @@ export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, services: Service
     let submission: IngestSubmission;
     if (contentType.toLowerCase().startsWith('multipart/form-data')) {
       // Both media types share one route, so the validated types are unioned; narrow per branch.
-      const { files, ...fields } = c.req.valid('form') as IngestMultipart;
-      submission = { ...parseFields(dropEmpty(fields)), files: await toIngestFiles(files) };
+      const { files, smartShare, ...fields } = c.req.valid('form') as IngestMultipart;
+      const form =
+        smartShare === undefined ? fields : { ...fields, smartShare: smartShare === 'true' };
+      submission = { ...parseFields(dropEmpty(form)), files: await toIngestFiles(files) };
     } else {
       submission = { ...(c.req.valid('json') as IngestRequest), files: [] };
     }

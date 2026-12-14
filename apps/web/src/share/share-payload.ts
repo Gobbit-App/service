@@ -93,6 +93,8 @@ export type IngestDraft = {
   url: string;
   files: readonly File[];
   channel: 'pwa' | 'paste';
+  /** `false` = the sharer turned AI off for this share. */
+  smartShare?: boolean;
 };
 
 /**
@@ -104,6 +106,7 @@ export function buildIngestForm(draft: IngestDraft, timeZone = deviceTimeZone())
   form.set('deckId', draft.deckId);
   form.set('channel', draft.channel);
   form.set('timeZone', timeZone);
+  if (draft.smartShare === false) form.set('smartShare', 'false');
   for (const name of ['title', 'text', 'url'] as const) {
     const value = draft[name].trim();
     if (value) form.set(name, value);

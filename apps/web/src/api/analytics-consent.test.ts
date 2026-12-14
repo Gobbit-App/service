@@ -26,6 +26,7 @@ const me: Me = {
   },
   decks: [],
   isPlatformAdmin: false,
+  smartShare: false,
   analyticsConsent: { value: 'unanswered', at: null, source: null },
 };
 

@@ -46,6 +46,8 @@ export const ingestRequestSchema = z.object({
   channel: z.enum(['pwa', 'paste']).optional(),
   /** D374: the sharer's IANA zone, used to read event times that carry no offset. */
   timeZone: ingestTimeZoneSchema.optional(),
+  /** `false` saves the share as is, without AI, even for a member who has it; never turns AI on. */
+  smartShare: z.boolean().optional(),
 });
 export type IngestRequest = z.infer<typeof ingestRequestSchema>;
 
@@ -102,6 +104,8 @@ export const ingestRawSchema = z.object({
   unused: z.array(ingestUnusedFileSchema).optional(),
   /** D374: the sharer's zone, when the share sent one. */
   timeZone: z.string().optional(),
+  /** Set to `false` when the sharer turned AI off for this share. */
+  smartShare: z.literal(false).optional(),
 });
 export type IngestRaw = z.infer<typeof ingestRawSchema>;
 

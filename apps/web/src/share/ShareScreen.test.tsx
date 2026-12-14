@@ -14,7 +14,7 @@ vi.mock('./share-store', () => ({
 const { respond, requests } = await import('../test/api-mock');
 const store = await import('./share-store');
 const { ShareScreen, EXPIRED_NOTICE, FAILED_NOTICE } = await import('./ShareScreen');
-const { SEND_ERROR, URL_ERROR } = await import('./ShareForm');
+const { SEND_ERROR, URL_ERROR, TITLE_ERROR } = await import('./ShareForm');
 
 const readPending = vi.mocked(store.readPending);
 const clearPending = vi.mocked(store.clearPending);
@@ -32,9 +32,14 @@ const payload: SharedPayload = {
   files: [],
 };
 
-function answer(decks: Deck[], ingest: () => Promise<unknown> = async () => ({ id: 'j1' })) {
+function answer(
+  decks: Deck[],
+  ingest: () => Promise<unknown> = async () => ({ id: 'j1' }),
+  smartShare = true,
+) {
   respond.mockImplementation(async (request) => {
     if (request === 'GET /decks') return { data: decks };
+    if (request === 'GET /me') return { smartShare };
     if (request === 'POST /ingest') return ingest();
     if (request === 'GET /shares/{id}') return makeShare({ id: 'j1' });
     throw new Error(`unexpected ${request}`);
@@ -54,6 +59,37 @@ describe('ShareScreen', () => {
     readPending.mockReset();
     clearPending.mockClear();
     localStorage.clear();
+  });
+
+  it('lets a member with AI turn it off, which needs a title', async () => {
+    answer([family]);
+    renderWithClient(<ShareScreen />);
+
+    const toggle = await screen.findByRole('switch', { name: 'Use AI to improve sharing' });
+    expect(toggle).toBeChecked();
+    expect(screen.getByLabelText('Title (optional)')).toBeInTheDocument();
+    fireEvent.click(toggle);
+    fireEvent.change(screen.getByLabelText('Text'), { target: { value: 'Gate code 1234' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send to Gobbit' }));
+    expect(await screen.findByText(TITLE_ERROR)).toBeInTheDocument();
+    expect(requests).not.toHaveBeenCalledWith('POST /ingest', expect.anything());
+
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Gate' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send to Gobbit' }));
+    expect(await screen.findByRole('heading', { name: 'Sent' })).toBeInTheDocument();
+    expect(sentForm().get('smartShare')).toBe('false');
+    expect(sentForm().get('title')).toBe('Gate');
+  });
+
+  it('has no AI toggle and needs a title when AI is unavailable', async () => {
+    answer([family], undefined, false);
+    renderWithClient(<ShareScreen />);
+
+    fireEvent.change(await screen.findByLabelText('Title'), { target: { value: '' } });
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Text'), { target: { value: 'hi' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send to Gobbit' }));
+    expect(await screen.findByText(TITLE_ERROR)).toBeInTheDocument();
   });
 
   it('sends a pasted text to the requested deck', async () => {
@@ -82,7 +118,7 @@ describe('ShareScreen', () => {
     answer([mine, family]);
     renderWithClient(<ShareScreen pendingId="p1" />);
 
-    expect(await screen.findByText('Shared page')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Title (optional)')).toHaveValue('Shared page');
     expect(screen.getByLabelText('Link')).toHaveValue('https://a.example/x');
     expect(screen.getByLabelText('Deck')).toHaveValue('me');
     fireEvent.click(screen.getByRole('button', { name: 'Send to Gobbit' }));

@@ -31,6 +31,7 @@ function setup(consent: AnalyticsConsent | undefined, configured = true) {
       },
       decks: [],
       isPlatformAdmin: false,
+      smartShare: false,
       analyticsConsent: consent,
     });
   }
