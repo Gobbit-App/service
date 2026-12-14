@@ -8,6 +8,7 @@ import { ErrorState, LoadingState } from '../ui/StatusViews';
 import { CategoriesSection } from './CategoriesSection';
 import { DeckSection } from './DeckSection';
 import { MembersSection } from './MembersSection';
+import { DomainSection } from './DomainSection';
 import { OwnershipSection } from './OwnershipSection';
 
 /**
@@ -56,6 +57,7 @@ export function DeckAdminScreen({ deckSlug }: { deckSlug: string }): ReactElemen
           )}
           <MembersSection deck={deck.data} meId={me.data?.user.id} online={online} />
           <OwnershipSection deck={deck.data} meId={me.data?.user.id} online={online} />
+          <DomainSection deck={deck.data} />
         </>
       )}
     </div>

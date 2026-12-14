@@ -19,6 +19,10 @@ export const problemSchema = z.object({
   role: z.enum(memberRoles).optional(),
   /** 052: the deck a `409 invite_link_already_member` points at. */
   deck: z.object({ slug: z.string() }).optional(),
+  /** 062: where an account action must be done (`account-action` problem). */
+  mainUrl: z.string().optional(),
+  /** 062: why a domain change was refused. */
+  reason: z.string().optional(),
 });
 
 export type ProblemFieldError = z.infer<typeof problemFieldErrorSchema>;

@@ -10,6 +10,10 @@ here in the same PR. Mark entries that stop a deploy from starting without actio
 
 ## Unreleased
 
+### 2026-12-12 — Custom deck domains (062)
+
+- New optional `CLOUDFLARE_API_TOKEN` (secret) and `CLOUDFLARE_ZONE_ID` (custom deck domains are off unless both are set; one zone and one token per environment, never shared or copied; token scope "SSL and Certificates: Edit" on that zone only). New optional `CLOUDFLARE_API_URL` (default `https://api.cloudflare.com/client/v4`; only changed for the e2e stand-in). Not a deploy blocker; no action required.
+
 ### 2026-12-06 — App metrics and usage poll (059)
 
 - New optional `METRICS_PORT` (Compose sets `9464` for `api` and `worker`, `expose` only, never published; unset means no listener), `RESEND_DAILY_LIMIT` (default `100`), `RESEND_MONTHLY_LIMIT` (`3000`), `CLOUDINARY_CREDITS_LIMIT` (`25`), `MODEL_DAILY_BUDGET_USD` (unset) and `OPENROUTER_MANAGEMENT_KEY` (unset; the balance call is skipped without it). New migration `0039_mail_sends` adds the `mail_sends` table. Not a deploy blocker; no action required. The K2 scraper (Alloy) needs `METRICS_PORT` to read the metrics. The mail count starts empty at deploy, so it under-reports for the first day.

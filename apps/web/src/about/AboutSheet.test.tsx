@@ -21,6 +21,7 @@ const CONFIG: AppConfig = {
   analytics: null,
   push: null,
   auth: { google: false },
+  host: null,
   media: { maxBytes: { image: 8388608, pdf: 10485760, audio: 15728640, video: 26214400 } },
 };
 

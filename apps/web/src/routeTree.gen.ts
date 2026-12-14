@@ -17,6 +17,7 @@ import { Route as ShareRouteImport } from './routes/share'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AccountReopenRouteImport } from './routes/account.reopen'
 import { Route as AdminDecksRouteImport } from './routes/admin.decks'
+import { Route as AdminDomainsRouteImport } from './routes/admin.domains'
 import { Route as AdminWaitlistRouteImport } from './routes/admin.waitlist'
 import { Route as AuthErrorRouteImport } from './routes/auth.error'
 import { Route as DSlugRouteImport } from './routes/d.$slug'
@@ -77,6 +78,11 @@ const AccountReopenRoute = AccountReopenRouteImport.update({
 const AdminDecksRoute = AdminDecksRouteImport.update({
   id: '/admin/decks',
   path: '/admin/decks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminDomainsRoute = AdminDomainsRouteImport.update({
+  id: '/admin/domains',
+  path: '/admin/domains',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminWaitlistRoute = AdminWaitlistRouteImport.update({
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/account/reopen': typeof AccountReopenRoute
   '/admin/decks': typeof AdminDecksRoute
+  '/admin/domains': typeof AdminDomainsRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/auth/error': typeof AuthErrorRoute
   '/d/$slug': typeof DSlugRouteWithChildren
@@ -225,6 +232,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/account/reopen': typeof AccountReopenRoute
   '/admin/decks': typeof AdminDecksRoute
+  '/admin/domains': typeof AdminDomainsRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/auth/error': typeof AuthErrorRoute
   '/i/$itemId': typeof IItemIdRoute
@@ -256,6 +264,7 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/account/reopen': typeof AccountReopenRoute
   '/admin/decks': typeof AdminDecksRoute
+  '/admin/domains': typeof AdminDomainsRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/auth/error': typeof AuthErrorRoute
   '/d/$slug': typeof DSlugRouteWithChildren
@@ -289,6 +298,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/account/reopen'
     | '/admin/decks'
+    | '/admin/domains'
     | '/admin/waitlist'
     | '/auth/error'
     | '/d/$slug'
@@ -320,6 +330,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/account/reopen'
     | '/admin/decks'
+    | '/admin/domains'
     | '/admin/waitlist'
     | '/auth/error'
     | '/i/$itemId'
@@ -350,6 +361,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/account/reopen'
     | '/admin/decks'
+    | '/admin/domains'
     | '/admin/waitlist'
     | '/auth/error'
     | '/d/$slug'
@@ -382,6 +394,7 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   AccountReopenRoute: typeof AccountReopenRoute
   AdminDecksRoute: typeof AdminDecksRoute
+  AdminDomainsRoute: typeof AdminDomainsRoute
   AdminWaitlistRoute: typeof AdminWaitlistRoute
   AuthErrorRoute: typeof AuthErrorRoute
   DSlugRoute: typeof DSlugRouteWithChildren
@@ -447,6 +460,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/decks'
       fullPath: '/admin/decks'
       preLoaderRoute: typeof AdminDecksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/domains': {
+      id: '/admin/domains'
+      path: '/admin/domains'
+      fullPath: '/admin/domains'
+      preLoaderRoute: typeof AdminDomainsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/waitlist': {
@@ -644,6 +664,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   AccountReopenRoute: AccountReopenRoute,
   AdminDecksRoute: AdminDecksRoute,
+  AdminDomainsRoute: AdminDomainsRoute,
   AdminWaitlistRoute: AdminWaitlistRoute,
   AuthErrorRoute: AuthErrorRoute,
   DSlugRoute: DSlugRouteWithChildren,
