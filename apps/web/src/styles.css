@@ -2010,11 +2010,6 @@ h2 {
   color: var(--color-muted);
 }
 
-.share-form__title {
-  margin: 0;
-  font-weight: 600;
-}
-
 .share-thumbs {
   display: flex;
   flex-wrap: wrap;
