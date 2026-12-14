@@ -48,7 +48,6 @@ const UNSTYLED_BASELINE = new Set<string>([
   'review-edit',
   'review-pill',
   'rich-editor__root',
-  'search-page',
   'share-button',
   'share-form',
   'shares',

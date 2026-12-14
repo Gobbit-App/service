@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { recentSearchesKey } from '../search/recent-searches';
-import { SearchSheet } from './SearchSheet';
+import { SearchBox, SearchSheet } from './SearchSheet';
 
 function renderSheet(initialQuery = '') {
   const onSearch = vi.fn();
@@ -51,5 +51,26 @@ describe('SearchSheet (D382)', () => {
     const { onClose } = renderSheet();
     fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe('SearchBox (the search page, D382)', () => {
+  it('is focused when asked, prefilled with the query, and runs a trimmed search on Enter', async () => {
+    const onSearch = vi.fn();
+    render(<SearchBox initialQuery="" autoFocus onSearch={onSearch} />);
+    const box = screen.getByRole('searchbox', { name: 'Search this deck' });
+    expect(box).toHaveFocus();
+    await userEvent.type(box, '  soup {Enter}');
+    expect(onSearch).toHaveBeenCalledWith('soup');
+  });
+
+  it('keeps the current query so it can be refined and ignores a blank submit', async () => {
+    const onSearch = vi.fn();
+    render(<SearchBox initialQuery="soup" onSearch={onSearch} />);
+    const box = screen.getByRole('searchbox', { name: 'Search this deck' });
+    expect(box).toHaveValue('soup');
+    await userEvent.clear(box);
+    await userEvent.type(box, '   {Enter}');
+    expect(onSearch).not.toHaveBeenCalled();
   });
 });

@@ -61,7 +61,7 @@ route (Zod: q 1..200, limit ≤ 20) → searchService.search
 
 ## Web (D79)
 
-- Search is a header button on the card lists only — the views and the search route (`app/list-tools.ts`); Your shares, Review, Log, Settings, Import and Upcoming render without it. It (or `/`) opens `deck-header/SearchSheet` with the box and the deck's recent searches; Enter navigates to `/d/$slug/search?q=&mode=`, replacing the history entry when already on the search route (043, D382; the 250 ms as-you-type `SearchBox` is gone).
+- Search is a header button on the card lists only — the views and the search route (`app/list-tools.ts`); Your shares, Review, Log, Settings, Import and Upcoming render without it. It (or `/`) opens `deck-header/SearchSheet` with the box and the deck's recent searches; Enter navigates to `/d/$slug/search?q=&mode=`, replacing the history entry when already on the search route (043, D382; the 250 ms as-you-type `SearchBox` is gone). The search route itself also shows the same box (`deck-header/SearchSheet`'s `SearchBox`) at the top of the page, focused when the query is empty and prefilled with it otherwise, so a person on the search page never has to find the header button to refine a search.
 - `routes/d.$slug.search.tsx` validates `q` and `mode` (`search/search-params.ts`). It shows one of:
   - `SearchResults`: tags for `why`, highlighted matches, and recent searches when `q` is empty.
   - The lazy `AskView` chunk, when Ask is enabled and selected.

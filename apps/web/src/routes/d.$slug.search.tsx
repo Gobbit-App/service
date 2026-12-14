@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import type { SearchMode } from '@gobbit/shared/search';
 import { useOnline } from '../api/offline';
 import { categoriesQuery, configQuery } from '../api/queries';
+import { SearchBox } from '../deck-header/SearchSheet';
 import { ModeToggle } from '../search/ModeToggle';
 import { pushRecentSearch, readRecentSearches } from '../search/recent-searches';
 import { parseSearchParams } from '../search/search-params';
@@ -43,6 +44,12 @@ function SearchPage() {
 
   return (
     <section className="search-page" aria-label="Search">
+      <SearchBox
+        key={q}
+        initialQuery={q}
+        autoFocus={!q.trim()}
+        onSearch={(next) => go({ q: next })}
+      />
       {askEnabled && <ModeToggle mode={mode} onChange={(m) => go({ mode: m })} />}
       {mode === 'ask' && askEnabled ? (
         <Suspense fallback={<LoadingState />}>

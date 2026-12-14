@@ -3,6 +3,7 @@ import { expect, test } from '../../fixtures/identity';
 import {
   breadcrumb,
   searchBox,
+  searchPageBox,
   searchButton,
   searchDeck,
   viewSwitcher,
@@ -89,6 +90,18 @@ test('search sheet: Escape closes without searching, recent searches come back @
   await expect(searchBox(page)).toHaveValue('Smoke text');
   const recent = page.getByRole('region', { name: 'Recent searches' });
   await expect(recent.getByRole('button', { name: 'Smoke text' })).toBeVisible();
+});
+
+test('the search page has its own focused box; Enter searches, the query stays in it @full', async ({
+  page,
+  webDeck,
+}) => {
+  await page.goto(`/d/${webDeck.slug}/search`);
+  await expect(searchPageBox(page)).toBeFocused();
+  await searchPageBox(page).fill('Smoke text');
+  await searchPageBox(page).press('Enter');
+  await expect(page).toHaveURL(/\/search\?q=Smoke(\+|%20)text/);
+  await expect(searchPageBox(page)).toHaveValue('Smoke text');
 });
 
 test('/ opens the search sheet on a card list @full', async ({ page, webDeck }) => {
