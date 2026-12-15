@@ -30,9 +30,9 @@ pnpm api:openapi    # no drift after the schema changes
 6. **Reader** sends a second suggestion; the **maintainer** files it in a category private to maintainers and publishes. The reader's list shows "Published" with the share's own title, no link, and no card title or category anywhere; the notice is plain text.
 7. **Maintainer** discards a third: the reader's list shows "Not added"; there is no notice.
 8. **Owner** switches suggesting off. The reader's menu loses the actions on next load; a send from an open form → "This deck isn't taking suggestions right now."; waiting suggestions stay in Review.
-9. **Limits**: with suggesting on, an eleventh suggestion within 24 h → 429 `suggestion-limit` and the "try again tomorrow" message.
+9. **Limits**: with suggesting on, a sixth suggestion within 24 h → 429 `suggestion-limit` and the "try again tomorrow" message.
 10. **Shared deck**: a reader of a shared deck has no create menu; `POST /ingest` to it → 403, `ingest.suggestion` refused · `not_communal`.
 11. **Tokens**: the reader creates an unbound ingest token from their personal deck and posts with the communal `deckId` → 403, refused · `token_or_email`.
 12. **Android share target**: share a page; the picker lists the communal deck as "Suggest to …"; picking it opens the suggest form with the shared payload.
 
-Hebrew (step 3, 5, 12 screens right to left) can be checked only after 061's reader-language switch (T051); before then, render tests with `he` cover it.
+Hebrew (step 3, 5, 12 screens right to left) can be checked only after 061's reader-language switch (T051). 063 ships without waiting for it; until then, render tests with `he` cover it.

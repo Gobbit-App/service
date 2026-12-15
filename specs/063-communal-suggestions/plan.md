@@ -19,7 +19,7 @@ It also fixes "Your shares" so it never shows a card title the caller cannot rea
 
 ## Starting point
 
-- main @ `6bec4ab` (#239, AI toggle and editable title on the share form). This branch's base `d715a57` is 5 commits behind and is brought up to date before implementation.
+- main @ `6bec4ab` (#239, AI toggle and editable title on the share form). Main merged into this branch on 2026-12-15.
 - Latest migration `0040_account_deletion`. 062 (custom domains) is specced but not merged, so take the next free migration number at implementation.
 - Builds on:
   - the share door and "Your shares" (022, D192–D199);
@@ -58,11 +58,11 @@ It also fixes "Your shares" so it never shows a card title the caller cannot rea
 
 **Constraints**: card and payload limits unchanged; web initial bundle ≤ 150 KB gzip (the new routes are lazy like the other deck routes); AI keys optional; same origin; reader-language copy as whole sentences.
 
-**Scale/Scope**: one community deck at first, tens to hundreds of readers, at most 10 suggestions per reader per deck per day.
+**Scale/Scope**: one community deck at first, tens to hundreds of readers, at most 5 suggestions per reader per deck per day.
 
 ## Constitution Check
 
-*Gate before Phase 0: passed. Re-checked after Phase 1 design: passed. The only open item is the env-var approval under VII.*
+*Gate before Phase 0: passed. Re-checked after Phase 1 design: passed.*
 
 | Principle | How this plan complies |
 |-----------|------------------------|
@@ -72,8 +72,8 @@ It also fixes "Your shares" so it never shows a card title the caller cannot rea
 | IV. Private by default | Suggestions are proposals: no public, search or Ask exposure. The shares fix (D623) and the derived notice both check visibility (published, visible category, revealed). Tokens and email-in stay closed to suggesters (D619). The notice carries no other member's data. |
 | V. Tests at the right tier | Unit for pure helpers and copy; integration for every refusal reason, visibility and notice skip; one `@full` journey (D630). See the traceability table. |
 | VI. Lean, offline-first web | Two lazy routes reusing existing components. Subpath imports (`@gobbit/shared/authz`, `/ingest`). Send is disabled offline. The pending query is already cached. |
-| VII. Simple, optional, deployable | No dependency. **One new env var needs approval** (`SUGGESTION_DAILY_CAP`, see Needs approval). Until it is approved the code constant is used and implementation of the override waits. With the flag off on every deck, deploying changes nothing for anyone except the shares title fix. |
-| VIII. Accountable | Every decision is in the Accountability table and asserted in a test. Events carry ids only. The limit is env-tunable once approved, with its default in `@gobbit/shared`. |
+| VII. Simple, optional, deployable | No dependency. **One new env var, approved by the maintainer on 2026-12-15** (`SUGGESTION_DAILY_CAP`, see Needs approval). With the flag off on every deck, deploying changes nothing for anyone except the shares title fix. |
+| VIII. Accountable | Every decision is in the Accountability table and asserted in a test. Events carry ids only. The limit is env-tunable (`SUGGESTION_DAILY_CAP`, approved 2026-12-15), with its default in `@gobbit/shared`. |
 | IX. Reuse before writing | Checked and reused: the ingest door, caps window, worker role scoping, auto-publish hold, H11 skip, shares list, `ShareForm`, `SharesScreen`, `SurveysPublicSwitch`, the `GET /me/pending` sections, the existing sharer-deck index. See "Pruned" below. |
 | X. One UI system | UI reference line above; tokens and `ui/` primitives only; no new layout patterns. Each UI task reports phone and desktop screenshots in light and dark against its sibling. |
 
@@ -102,7 +102,7 @@ Full reasoning in [`research.md`](./research.md).
 | D618 | `canSuggest(role, deck)` in `@gobbit/shared/authz`, used by the API and the web; no matrix permission | ADR-096 |
 | D619 | Suggest gate in `ingest.service.submit` for members without `item.create`: session only, communal, flag on, per-deck cap, then the existing caps; every outcome writes `ingest.suggestion` | ADR-096 |
 | D620 | `ingest_jobs.suggestion` marks a suggestion for life | no |
-| D621 | 10 suggestions per person per deck per rolling 24 h, own 429 `suggestion-limit`; env override `SUGGESTION_DAILY_CAP` pending approval | no |
+| D621 | 5 suggestions per person per deck per rolling 24 h, own 429 `suggestion-limit`; env override `SUGGESTION_DAILY_CAP` (approved) | no |
 | D622 | No worker, auto-publish or smart-share change; reader behaviour pinned by tests | no |
 | D623 | "Your shares" attaches a card only when the caller can read it now, otherwise the share's own title (fix for every sharer) | no |
 | D624 | `canRetry` false for suggestions the caller cannot create; retry route unchanged | no |
@@ -110,7 +110,7 @@ Full reasoning in [`research.md`](./research.md).
 | D626 | Publish notice derived in `GET /me/pending` (`published`, 14 days, not counted by the bell); `suggestion.notice` created or skipped at publish | ADR-096 |
 | D627 | `/d/$slug/suggest` and `/d/$slug/suggestions` in `READER_ROUTES`, reusing `ShareForm` and `SharesScreen`; `/share` lists suggest decks and hands off with `?pending=` | ADR-096 |
 | D628 | Owner switch copies `SurveysPublicSwitch` | no |
-| D629 | Suggester copy records in English and Hebrew; Hebrew visible after 061 T051 | no |
+| D629 | Suggester copy records in English and Hebrew; 063 ships without waiting for 061 T051, Hebrew shows once it lands | no |
 | D630 | E2E tier full: one `@full` journey | no |
 
 ADR-096, "Suggesting is a proposal through the share door, gated per deck", records D617–D619, D626 and D627 at close-out.
@@ -148,7 +148,7 @@ apps/api/src/
 ├── services/review.service.ts (+ events)         # suggestion flag, review.suggestion, suggestion.notice
 ├── services/pending.service.ts                   # published section, no early return before it
 ├── errors/http-errors.ts                         # suggestionsClosed, suggestionLimit
-└── env.ts                                        # SUGGESTION_DAILY_CAP (only after approval)
+└── env.ts                                        # SUGGESTION_DAILY_CAP (approved 2026-12-15)
 apps/api/test/                                    # suggestions.int.test.ts, shares/pending/decks int additions
 apps/web/src/
 ├── routes/d.$slug.suggest.tsx, d.$slug.suggestions.tsx
@@ -177,7 +177,7 @@ docs/design/ingestion.md (suggestions section), docs/adr.md (ADR-096), docs/arch
 | FR-006 form copy | `suggest-copy.ts` | `SuggestScreen.test.tsx`, unit |
 | FR-007 shared / flag-off readers: nothing | gate + `canSuggest` in web | `create-actions.test.ts`, `share-deck.test.ts`, unit; int refusal rows |
 | FR-008 no model without smart share | worker (unchanged) | `jobs/ingest.int.test.ts`, int (reader suggestion → `smart_share_off`) |
-| FR-009 per-deck cap below editor caps | gate step 4 | `suggestions.int.test.ts`, int (11th refused 429 `suggestion-limit`; other deck still ok) |
+| FR-009 per-deck cap below editor caps | gate step 4 | `suggestions.int.test.ts`, int (6th refused 429 `suggestion-limit`; other deck still ok) |
 | FR-010 never a private category or card | worker role scope (unchanged); D623 | `jobs/ingest.int.test.ts` (reader's extraction categories), `shares.int.test.ts` (private + merged + discarded → no item, raw title), int |
 | FR-011 review as any proposal, flagged | review DTO | `review.int.test.ts`, int (flag, single + bulk publish, discard) |
 | FR-012 creator shown to members, not public | `createItemDtoMapper` (unchanged) | `suggestions.int.test.ts`, int (member DTO creator = suggester; public DTO none) |
@@ -202,22 +202,22 @@ docs/design/ingestion.md (suggestions section), docs/adr.md (ADR-096), docs/arch
 
 No analytics events are added. `invite-shared` and the other four content events are untouched; suggestions send nothing to Umami.
 
-**Operator controls**: `SUGGESTION_DAILY_CAP` (default 10 in `@gobbit/shared/ingest`) once approved; until then a code constant. The runbook entry in `docs/design/ingestion.md` says how to raise or lower it, and that switching a deck's flag off is the immediate stop.
+**Operator controls**: `SUGGESTION_DAILY_CAP` (default 5 in `@gobbit/shared/ingest`). The runbook entry in `docs/design/ingestion.md` says how to raise or lower it, and that switching a deck's flag off is the immediate stop.
 
 ## Needs approval
 
-Constitution VII: no new environment variable without the maintainer's approval first. **Not yet approved.** The plan is complete; implementing the env override waits for approval. If it is refused, the constant stays and a Complexity Tracking row records the VIII exception.
+Constitution VII: no new environment variable without the maintainer's approval first. **Approved by the maintainer on 2026-12-15, with the default lowered from the proposed 10 to 5**; the implementation PR links the approval.
 
 | Name | Purpose | Default | Optional / required |
 |------|---------|---------|---------------------|
-| `SUGGESTION_DAILY_CAP` | Most suggestions one person may send to one deck in a rolling 24 h (D621) | `10` (from `@gobbit/shared`) | optional, positive integer |
+| `SUGGESTION_DAILY_CAP` | Most suggestions one person may send to one deck in a rolling 24 h (D621) | `5` (from `@gobbit/shared`) | optional, positive integer |
 
 No other variable is added: the notice window (`SUGGESTION_NOTICE_DAYS`, 14) is a display window, not a limit, and stays a code constant.
 
 ## Rollout
 
 - **Migrations**: `0041_deck_suggestions` (or the next free number). Two `ADD COLUMN … DEFAULT false` and one CHECK. Reversible with the down file; no backfill.
-- **Env / config**: `SUGGESTION_DAILY_CAP` after approval → `env.ts`, README env table, Compose `x-api-env`, `CHANGELOG.md` entry (optional, not a deploy blocker).
+- **Env / config**: `SUGGESTION_DAILY_CAP` → `env.ts`, README env table, Compose `x-api-env`, `CHANGELOG.md` entry (optional, not a deploy blocker).
 - **API client**: yes, `pnpm api:openapi` (deck, patch, shares, review, pending schemas).
 - **Deploy order / flags**: normal CI → Dokploy. Every deck starts with the flag off, so nothing changes for readers until an owner switches it on. The shares title fix ships to everyone at once.
 
@@ -225,7 +225,7 @@ No other variable is added: the notice window (`SUGGESTION_NOTICE_DAYS`, 14) is 
 
 | Risk | Likelihood / impact | Mitigation |
 |------|---------------------|------------|
-| Hebrew suggester path cannot be seen before 061 T051 | H / M | Render tests with `he`; quickstart notes it; schedule after 061's switch or accept English until then |
+| Hebrew suggester path cannot be seen before 061 T051 | H / M | Decided 2026-12-15: ship without waiting; render tests with `he` cover the copy, and the Hebrew frame shows once T051 lands |
 | Review list floods on a busy deck | M / M | Per-deck cap; `daily_limit` alert; owner switch is an immediate stop |
 | The shares fix hides a title some editors saw before | L / L | Correct by FR-010 and D96; the state still shows published |
 | Notice not noticed (the bell does not count it) | M / L | The list shows the state too; revisit with a seen marker if suggesters ask (D626 alternative) |
@@ -234,10 +234,10 @@ No other variable is added: the notice window (`SUGGESTION_NOTICE_DAYS`, 14) is 
 
 ## Settle before starting
 
-- [ ] Maintainer approves or refuses `SUGGESTION_DAILY_CAP` (Needs approval).
-- [ ] Bring this branch up to date with main (5 commits, including #239's share form and the ledger plugin setting) before implementation.
-- [ ] Decide whether 063 waits for 061 T051 (Hebrew visible at launch) or ships first with the copy ready.
+- [x] Maintainer approves or refuses `SUGGESTION_DAILY_CAP`: approved 2026-12-15, default 5.
+- [x] Bring this branch up to date with main: merged 2026-12-15.
+- [x] Decide whether 063 waits for 061 T051: no, it ships first with the copy ready (2026-12-15).
 
 ## Complexity Tracking
 
-No violations. (If `SUGGESTION_DAILY_CAP` is refused, add a row here: limit not env-tunable, VIII.)
+No violations.

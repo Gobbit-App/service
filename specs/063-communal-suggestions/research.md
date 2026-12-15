@@ -59,13 +59,13 @@ Each outcome writes one `ingest.suggestion` decision event (deck id, user id, jo
 
 **Alternatives**: a new channel value `suggest` (channel means how a share arrived, and the share target and paste box would need to send a different value per deck); a separate suggestions table (duplicates the job).
 
-## D621: 10 suggestions per person per deck per rolling 24 h, env-tunable (needs approval)
+## D621: 5 suggestions per person per deck per rolling 24 h, env-tunable
 
-**Decision**: `SUGGESTION_DAILY_CAP` default **10** in `@gobbit/shared` ingest constants, counted as `ingest_jobs` rows with `user_id`, `deck_id`, `suggestion = true` and `created_at` in the last 24 h (the same rolling window as `createCapGuard`), checked before the existing per-person caps, which still apply. Env override `SUGGESTION_DAILY_CAP` (optional, positive integer) **waits for the maintainer's approval** (constitution VII); until approved the constant is used and the env line is not added.
+**Decision**: `SUGGESTION_DAILY_CAP` default **5** in `@gobbit/shared` ingest constants, counted as `ingest_jobs` rows with `user_id`, `deck_id`, `suggestion = true` and `created_at` in the last 24 h (the same rolling window as `createCapGuard`), checked before the existing per-person caps, which still apply. Env override `SUGGESTION_DAILY_CAP` (optional, positive integer), approved by the maintainer on 2026-12-15 with the default lowered from the proposed 10 to 5 (constitution VII).
 
-**Rationale**: FR-009 asks for a per-deck limit below an editor's 50; constitution VIII asks limits to be env-tunable. Ten a day lets an active reader contribute and keeps one person from flooding the review list.
+**Rationale**: FR-009 asks for a per-deck limit below an editor's 50; constitution VIII asks limits to be env-tunable. Five a day lets an active reader contribute and keeps one person from flooding the review list; the maintainer chose the lower value, and the env var raises it without a release.
 
-**Alternatives**: reuse `INGEST_DAILY_CAP` (per channel, not per deck, and five times too high); a per-deck limit set by the owner (a setting nobody asked for).
+**Alternatives**: reuse `INGEST_DAILY_CAP` (per channel, not per deck, and ten times too high); a per-deck limit set by the owner (a setting nobody asked for).
 
 ## D622: nothing new for auto-publish, extraction or smart share
 
@@ -130,7 +130,7 @@ Both guard with `canSuggest` (anyone else is sent to the deck). The create menu 
 
 ## D629: suggester copy in English and Hebrew; Hebrew shows after 061's switch
 
-**Decision**: new per-surface copy records `Record<Language, …>` with whole sentences: `share/suggest-copy.ts` (the action, form intro, send, confirmation, closed and limit messages), `shares/suggestions-copy.ts` (list title, states, empty state) and `notifications/suggestion-copy.ts` (the published entry). The problem messages for `suggestions-closed` and `suggestion-limit` come from these records, not from the API's English `detail`. The create-menu entry takes its label from the share record. Deck and member names render inside `<bdi>`. The frame is right to left for Hebrew via the routes in D627. Because `useReaderLanguage()` returns `en` until 061 T051, Hebrew can be unit-tested (render with `he`) but not seen in the running app or in e2e until then.
+**Decision**: new per-surface copy records `Record<Language, …>` with whole sentences: `share/suggest-copy.ts` (the action, form intro, send, confirmation, closed and limit messages), `shares/suggestions-copy.ts` (list title, states, empty state) and `notifications/suggestion-copy.ts` (the published entry). The problem messages for `suggestions-closed` and `suggestion-limit` come from these records, not from the API's English `detail`. The create-menu entry takes its label from the share record. Deck and member names render inside `<bdi>`. The frame is right to left for Hebrew via the routes in D627. Because `useReaderLanguage()` returns `en` until 061 T051, Hebrew can be unit-tested (render with `he`) but not seen in the running app or in e2e until then. 063 does not wait for T051 (maintainer, 2026-12-15).
 
 **Rationale**: the shape 054/061 already use, so typecheck checks completeness (FR-016).
 

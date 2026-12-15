@@ -69,7 +69,7 @@ Rows: the caller's jobs with `suggestion`, status `published`, `reviewed_at` wit
 ## Shared helpers
 
 - `@gobbit/shared/authz`: `canSuggest(role: MemberRole | null, deck: { kind: DeckKind; suggestionsOpen: boolean }): boolean` (D618).
-- `@gobbit/shared/ingest`: `SUGGESTION_DAILY_CAP = 10`, `SUGGESTION_NOTICE_DAYS = 14`.
+- `@gobbit/shared/ingest`: `SUGGESTION_DAILY_CAP = 5`, `SUGGESTION_NOTICE_DAYS = 14`.
 
 ## Unchanged (FR-017)
 
