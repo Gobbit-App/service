@@ -121,7 +121,7 @@ PR 1 can land first. PR 3 depends on PR 2's regenerated client.
   - **`token_or_email`**: the reader's unbound `ing_` token with the communal `deckId` in the body → 403 `forbidden('item.create', 'reader')`. Email-in from the reader's address, through the inbound webhook fixture the existing email-in tests use, is refused the same way. The reader's `POST /me/ingest-tokens` bound to the communal deck → 403, and no token is created (FR-004).
   - **`not_communal`**: a reader of a shared deck → 403 as today (FR-007).
   - **`suggestions_closed`**: the flag is off → 403 `/problems/suggestions-closed`.
-  - **`daily_limit`**: the 6th suggestion to the same deck within 24 h → 429 `/problems/suggestion-limit` with `Retry-After`. A second communal deck still accepts. `SUGGESTION_DAILY_CAP` overrides the default (FR-009).
+  - **`daily_limit`**: the 6th suggestion to the same deck within 24 h → 429 `/problems/suggestion-limit` with `Retry-After` equal to the oldest counted suggestion + 24 h − now. A second communal deck still accepts. `SUGGESTION_DAILY_CAP` overrides the default (FR-009).
   - **`user_cap`**: a reader past the existing per-person cap → 429 as today.
   - **Unchanged**: an editor on the same communal deck has no `ingest.suggestion` event and `suggestion = false`, and the job publishes as today (FR-017). A non-member → 404 with no event.
   - **Off keeps waiting** (FR-003): switching the flag off leaves earlier suggestions in `GET /decks/{id}/review` and in the reader's shares.
@@ -152,7 +152,7 @@ PR 1 can land first. PR 3 depends on PR 2's regenerated client.
 
 ### Implementation for User Story 1
 
-- [ ] T023 [US1] `apps/api/src/repositories/ingest-jobs.repo.ts`: add `countSuggestionsSince(userId, deckId, since)`. It counts rows where `suggestion` is true, `user_id` and `deck_id` match and `created_at > since`, on `ingest_jobs_sharer_deck_idx`. Let job insert accept `suggestion`.
+- [ ] T023 [US1] `apps/api/src/repositories/ingest-jobs.repo.ts`: add `suggestionsSince(userId, deckId, since)`. One query returns `{ count, oldestAt }` (`count(*)`, `min(created_at)`) over rows where `suggestion` is true, `user_id` and `deck_id` match and `created_at > since`, on `ingest_jobs_sharer_deck_idx`. Let job insert accept `suggestion`.
 - [ ] T024 [US1] Create `apps/api/src/ingest/suggestion.events.ts` in the `best-effort.events.ts` shape:
   - `'ingest.suggestion'`: `{ outcome: 'accepted' | 'refused'; reason?: 'suggestions_closed' | 'not_communal' | 'token_or_email' | 'daily_limit' | 'user_cap' }`;
   - levels: `info` for accepted, `warn` for refused;
@@ -161,7 +161,7 @@ PR 1 can land first. PR 3 depends on PR 2's regenerated client.
   1. `ing_` token or email-in → today's 403, reason `token_or_email`;
   2. a non-communal deck → today's 403, `not_communal`;
   3. flag off → `suggestionsClosed()`, `suggestions_closed`;
-  4. `countSuggestionsSince(now − 24 h) >= SUGGESTION_DAILY_CAP` → `suggestionLimit(...)`, `daily_limit`;
+  4. `suggestionsSince(now − 24 h).count >= SUGGESTION_DAILY_CAP` → `suggestionLimit(retryAfterSeconds)` with `oldestAt + 24 h − now` (rounded up), `daily_limit`;
   5. the existing caps → 429, `user_cap`;
   6. otherwise accept, queue with `suggestion = true`, record accepted with `jobId`.
   - Non-members keep the 404 with no event. Roles with `item.create` never enter the branch.
@@ -232,6 +232,7 @@ PR 1 can land first. PR 3 depends on PR 2's regenerated client.
   - A readable published share → `item` set.
   - A duplicate-held suggestion shows waiting for review with no matched card.
   - A discarded one shows not added.
+  - `GET /shares/{id}` for the unreadable share also returns `item: null` and `raw.title`.
   - The list shows only the caller's own jobs (FR-010, FR-013).
 - [ ] T041 [US3] [int] `apps/api/test/shares.int.test.ts` (D624, after T040 in the same file). A failed reader suggestion → `canRetry: false`, and `POST /shares/{id}/retry` by the reader → 403. An editor's failed share still has `canRetry: true` (FR-005, FR-013).
 - [ ] T042 [P] [US3] [int] `apps/api/test/pending.int.test.ts` (D626). Cover:
@@ -256,7 +257,7 @@ PR 1 can land first. PR 3 depends on PR 2's regenerated client.
 
 ### Implementation for User Story 3
 
-- [ ] T046 [US3] D623 in `apps/api/src/services/shares.service.ts`, with a readable-refs read in `apps/api/src/repositories/items.repo.ts` (status `published`, `visibleCategoriesWhere(role)`, `itemRevealedWhere`). It attaches `item` only when readable, otherwise uses `raw.title`. T040 passes.
+- [ ] T046 [US3] D623 in `summarize()` in `apps/api/src/services/shares.service.ts` (serves `list`, `get` and `retry`; pass the caller's role in, which T047 reuses), with a readable-refs read in `apps/api/src/repositories/items.repo.ts` (status `published`, `visibleCategoriesWhere(role)`, `itemRevealedWhere`). It attaches `item` only when readable, otherwise uses `raw.title`. T040 passes.
 - [ ] T047 [US3] D624 in `apps/api/src/services/shares.service.ts`: `canRetryJob` returns false for a `suggestion` job when the caller lacks `item.create`. The retry route keeps its `item.create` check. Needs T001. T041 passes.
 - [ ] T048 [US3] Pending section, per contracts/api.md § GET /me/pending:
   - add `publishedSuggestionSchema` and `published` to `pendingListSchema` in `packages/shared/src/reminders/pending.ts`;

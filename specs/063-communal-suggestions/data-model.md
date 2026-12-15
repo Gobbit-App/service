@@ -32,7 +32,7 @@ Drizzle: `suggestionsOpen` in `packages/db/src/schema/decks.ts` next to `surveys
 |-------|------|------|
 | `suggestion` | boolean, not null, default false | set true only by the suggest branch of `ingest.service.submit` (D619); never changed afterwards |
 
-The per-deck cap (D621) counts `WHERE suggestion AND user_id = $1 AND deck_id = $2 AND created_at > now() - interval '24 hours'` on the existing sharer-deck index. The publish-notice read (D626) filters one person's rows (`ingest_jobs_user_idx`) by `suggestion`, `status = 'published'` and `reviewed_at`.
+The per-deck cap (D621) reads `count(*)` and `min(created_at)` (for `Retry-After`) `WHERE suggestion AND user_id = $1 AND deck_id = $2 AND created_at > now() - interval '24 hours'` on the existing sharer-deck index. The publish-notice read (D626) filters one person's rows (`ingest_jobs_user_idx`) by `suggestion`, `status = 'published'` and `reviewed_at`.
 
 ## States a suggester sees
 

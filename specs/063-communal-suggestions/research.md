@@ -61,7 +61,7 @@ Each outcome writes one `ingest.suggestion` decision event (deck id, user id, jo
 
 ## D621: 5 suggestions per person per deck per rolling 24 h, env-tunable
 
-**Decision**: `SUGGESTION_DAILY_CAP` default **5** in `@gobbit/shared` ingest constants, counted as `ingest_jobs` rows with `user_id`, `deck_id`, `suggestion = true` and `created_at` in the last 24 h (the same rolling window as `createCapGuard`), checked before the existing per-person caps, which still apply. Env override `SUGGESTION_DAILY_CAP` (optional, positive integer), approved by the maintainer on 2026-12-15 with the default lowered from the proposed 10 to 5 (constitution VII).
+**Decision**: `SUGGESTION_DAILY_CAP` default **5** in `@gobbit/shared` ingest constants, counted as `ingest_jobs` rows with `user_id`, `deck_id`, `suggestion = true` and `created_at` in the last 24 h (the same rolling window as `createCapGuard`); one query returns the count and the oldest counted `created_at`, so `Retry-After` = oldest + 24 h − now (like `oldestCountedAt` in `ingest/caps.ts`), checked before the existing per-person caps, which still apply. Env override `SUGGESTION_DAILY_CAP` (optional, positive integer), approved by the maintainer on 2026-12-15 with the default lowered from the proposed 10 to 5 (constitution VII).
 
 **Rationale**: FR-009 asks for a per-deck limit below an editor's 50; constitution VIII asks limits to be env-tunable. Five a day lets an active reader contribute and keeps one person from flooding the review list; the maintainer chose the lower value, and the env var raises it without a release.
 
@@ -77,7 +77,7 @@ Each outcome writes one `ingest.suggestion` decision event (deck id, user id, jo
 
 ## D623: "Your shares" never shows a card the caller cannot read (bug fix for every sharer)
 
-**Decision**: `shares.service.list` attaches the result card only when the caller can read it now: `status = 'published'`, a category visible to the caller's role (`visibleCategoriesWhere`) and revealed (`itemRevealedWhere`). Otherwise `item` is null and `preview.title` is the title the share came with (`raw.title`), never the card's. The state still says published.
+**Decision**: `shares.service` attaches the result card in its shared `summarize()` helper, which serves `list`, `get` (`GET /shares/{id}`) and `retry`, so the rule lives there, with the caller's role passed in (D624's `canRetry` uses the same role). It attaches the card only when the caller can read it now: `status = 'published'`, a category visible to the caller's role (`visibleCategoriesWhere`) and revealed (`itemRevealedWhere`). Otherwise `item` is null and `preview.title` is the title the share came with (`raw.title`), never the card's. The state still says published.
 
 **Rationale**: FR-010 and Story 3 #3–#4: a suggester must never learn a private card's title or category, and a duplicate-held suggestion shows only "waiting for review" (the DTO already carries no matched card). The leak exists today for any sharer whose role cannot read the category a publisher chose, so this is a fix with its own regression test, not a suggester special case.
 

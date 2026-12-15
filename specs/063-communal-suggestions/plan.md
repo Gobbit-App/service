@@ -142,7 +142,7 @@ packages/shared/src/
 apps/api/src/
 ├── services/decks.service.ts, decks.events.ts    # flag rule + deck.suggestions
 ├── services/ingest.service.ts (+ events catalog) # suggest gate + ingest.suggestion
-├── repositories/ingest-jobs.repo.ts              # countSuggestionsSince, publishedSuggestionsFor
+├── repositories/ingest-jobs.repo.ts              # suggestionsSince, publishedSuggestionsFor
 ├── services/shares.service.ts                    # D623 visibility, D624 canRetry
 ├── repositories/items.repo.ts                    # readable refs for the caller
 ├── services/review.service.ts (+ events)         # suggestion flag, review.suggestion, suggestion.notice
