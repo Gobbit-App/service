@@ -229,7 +229,7 @@ description: "Tasks for 062-custom-deck-domains"
 
 ## Phase 10: Close-out (PR 4)
 
-- [ ] T088 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int`, `pnpm api:openapi` (no drift), `pnpm build:web && pnpm budget` (≤ 150 KB gzip initial)
+- [X] T088 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int`, `pnpm api:openapi` (no drift), `pnpm build:web && pnpm budget` (≤ 150 KB gzip initial)
 - [ ] T089 `@smoke` passes in CI's `e2e` job; `pnpm test:e2e --grep @full` passes for `custom-domain-*.spec.ts`
 - [X] T090 [P] `docs/design/custom-domains.md` (new): host resolution, route classes and the D599 table, sessions and cookies, CSRF, hand-off, links, lifecycle, the deck-host surface review, the operator runbook (assign, check, restore after confirming with the community out of band, remove, `pnpm job:run domain-check`, Cloudflare zone setup, the tunnel catch-all ingress rule, one zone and token per environment, no environment under another's `COOKIE_DOMAIN`, no zone cache rule for `/api` or HTML, bearer/CLI limit) and the "Deviations from the plan" list from implementation-notes.md; operator steps also in `infra/README.md`
 - [X] T091 [P] `docs/adr.md`: ADR-095 (D597–D601, D603, D614–D616 and the residual risks); `docs/architecture.md`: one index row and at most two lines (stay < 250 lines)
