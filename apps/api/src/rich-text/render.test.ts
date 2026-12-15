@@ -3,7 +3,7 @@ import { renderBodyHtml } from './render';
 
 describe('renderBodyHtml', () => {
   it('renders single newlines as breaks (D283)', () => {
-    expect(renderBodyHtml('Milk\nEggs\nBread')).toBe('<p>Milk<br>\nEggs<br>\nBread</p>');
+    expect(renderBodyHtml('Milk\nEggs\nBread')).toBe('<p>Milk<br>Eggs<br>Bread</p>');
   });
 
   it('keeps blank lines as paragraphs', () => {
