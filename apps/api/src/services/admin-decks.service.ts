@@ -1,3 +1,4 @@
+import type { DeckOriginOf } from '../domains/deck-origin';
 import type { DbExecutor } from '@gobbit/db';
 import type { Language } from '@gobbit/shared/i18n';
 import type { Actor } from '../types';
@@ -17,6 +18,7 @@ export interface AdminDecksDeps {
   deckService: Pick<DecksService, 'handOver'>;
   mailer: Pick<Mailer, 'send'>;
   origin: string;
+  deckOrigin?: DeckOriginOf;
   purgeDeck: (deckId: string) => void;
   deleteMedia: (deckId: string) => Promise<void>;
   decisions: DecisionLogger<DeckDecisions>;
@@ -82,7 +84,7 @@ export function createAdminDecksService(deps: AdminDecksDeps) {
         await deps.mailer.send({
           to: done.heir.email,
           ...deckOwnerEmail({
-            link: `${deps.origin}/d/${done.deck.slug}`,
+            link: `${(await deps.deckOrigin?.(deckId))?.url ?? deps.origin}/d/${done.deck.slug}`,
             deckName: done.deck.name,
             language: done.deck.language as Language,
           }),

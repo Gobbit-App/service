@@ -5,6 +5,7 @@ import {
   itemColumns,
   notificationDeliveries,
   pushSubscriptions,
+  deckDomains,
   reminders,
   users,
   type Db,
@@ -112,8 +113,11 @@ function planningRepo(tx: DbExecutor) {
       });
     },
 
-    /** Live users among `userIds`, with their email choice and push devices. */
-    async recipients(userIds: readonly string[]): Promise<Map<string, Recipient>> {
+    /**
+     * Live users among `userIds`, with their email choice and the push devices on the deck's
+     * host: its active domain, else the main app (D609; pending/failed count as none).
+     */
+    async recipients(deckId: string, userIds: readonly string[]): Promise<Map<string, Recipient>> {
       const result = new Map<string, Recipient>();
       if (userIds.length === 0) return result;
       const people = await tx
@@ -124,7 +128,14 @@ function planningRepo(tx: DbExecutor) {
       const devices = await tx
         .select({ id: pushSubscriptions.id, userId: pushSubscriptions.userId })
         .from(pushSubscriptions)
-        .where(inArray(pushSubscriptions.userId, [...result.keys()]));
+        .where(
+          and(
+            inArray(pushSubscriptions.userId, [...result.keys()]),
+            sql`${pushSubscriptions.domainId} is not distinct from (
+              select ${deckDomains.id} from ${deckDomains}
+              where ${deckDomains.deckId} = ${deckId} and ${deckDomains.status} = 'active')`,
+          ),
+        );
       for (const d of devices) result.get(d.userId)?.pushTargetIds.push(d.id);
       return result;
     },

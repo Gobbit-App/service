@@ -24,6 +24,7 @@ function makeRecord(
       ...overrides,
     } as ShareRecord['item'],
     deck: {
+      id: 'deck-1',
       slug: 'family',
       name: 'Family',
       kind: 'shared',
