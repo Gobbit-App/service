@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { isApiError } from '../api/api-error';
 import { useOnline } from '../api/offline';
 import { markOwnDeckNoteDone } from '../api/own-deck-note';
-import { categoriesQuery, configQuery, deckQuery, meQuery } from '../api/queries';
+import { categoriesQuery, configQuery, deckQuery, decksQuery, meQuery } from '../api/queries';
 import { followHandoff, handoffUrl } from '../app/handoff';
 import { backTarget } from '../app/back-target';
 import { BottomBar } from '../app/BottomBar';
@@ -104,15 +104,20 @@ function DeckLayout() {
   }, [deckSlug]);
 
   // FR-015, US4-3: a deck with its own domain is opened there, not on main.
-  const target = deck.data ? handoffUrl(deck.data) : null;
+  // The deck itself answers 404 on main once it has a domain, so its list entry carries the link.
+  const lookup = deck.isError && !deck.data;
+  const listed = useQuery({ ...decksQuery(), enabled: lookup });
+  const known = deck.data ?? listed.data?.find((d) => d.slug === slug || d.id === slug);
+  const target = known ? handoffUrl(known) : null;
   const handedOff = useRef(false);
   useEffect(() => {
-    if (!target || !deck.data || handedOff.current) return;
+    if (!target || !known || handedOff.current) return;
     handedOff.current = true;
-    followHandoff(deck.data, target, pathname);
-  }, [target, deck.data, pathname]);
+    followHandoff(known, target, pathname);
+  }, [target, known, pathname]);
 
-  if (deck.isPending || target) return <LoadingState label="Loading deck…" />;
+  if (deck.isPending || target || (lookup && listed.isPending))
+    return <LoadingState label="Loading deck…" />;
   if (deck.isError && !deck.data) {
     return (
       <main className="page">

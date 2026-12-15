@@ -70,8 +70,9 @@
 
 	handle {
 		# D606: the API's /host decides main or deck host; 421/503 pass through as they are.
-		# Hashed build output holds no deck data, so it is not asked about.
-		@check not path /assets/* /icons/* /og/* /favicon.svg
+		# Static build output holds no deck data, so it is not asked about; /version.json also has to
+		# answer the image HEALTHCHECK, which calls it by IP (the API refuses IP hosts with 421).
+		@check not path /assets/* /icons/* /og/* /favicon.svg /version.json
 		forward_auth @check {$API_UPSTREAM:api:3000} {
 			uri /host
 			copy_headers X-Gobbit-Host
