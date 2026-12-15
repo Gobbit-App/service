@@ -26,3 +26,11 @@ Deviations from the plan or spec, appended per task. Copy them into `docs/design
 - T043: classes with no D599 row: `/host`, `/openapi.json`, `/sitemap.xml`, `/robots.txt`, `/s/*`, `/waitlist/confirm` are `anon`; `/welcome/joined` is `main-only`.
 - T046: paths that call `resolveRole` directly and so skip the scope check: `ingest.get`, `public-pages.service`, `invite-links.repo`, `ingest/sharer-role`, `access/inviter`. The `scoped-ok` narrowing tasks must cover them.
 - T043: `DELETE /decks/:id`, `PATCH /decks/:id` and `PUT /decks/:id/owner` are `deck` class, so a scoped owner can use them on the custom domain (D599 lists no exception).
+
+## PR 2 e2e findings (T064)
+
+- Real bug found by the first e2e run: the web image `HEALTHCHECK` fetches `http://127.0.0.1/version.json`; with `forward_auth` the API 421'd the IP host and `web` was permanently unhealthy. `/version.json` is now excluded from the `forward_auth` matcher in `apps/web/Caddyfile`.
+- `recipes.localhost` as written in the plan cannot be assigned: `tldts` has no suffix for `localhost` (apex) and any `*.localhost` is under a `localhost` main host. The e2e stack uses main host `gobbit-e2e.localhost` and deck hosts of the form `r<hex>.recipes.localhost`. Neither check was weakened.
+- Node cannot resolve `*.localhost` (Chromium can): `e2e/lib/localhost-dns.cjs` patches `dns.lookup`; set by the runner through `NODE_OPTIONS`, tests read no env var.
+- The "Continue on the main site" screen triggers only on an `account-action` problem. A typed account URL on a deck host (e.g. `/settings/profile`) is rewritten under `/d/<slug>/` and shows "Page not found"; menu links leave the host correctly. Decide at review whether T062's "account destinations" needs wiring.
+- Invites on a deck with an active domain from the main host answer 404 (`deck_on_domain`) by design (FR-015); the e2e creates the member before assigning the domain.

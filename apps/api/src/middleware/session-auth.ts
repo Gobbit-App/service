@@ -16,6 +16,8 @@ export const LENIENT_PATHS = [
   '/health',
   '/openapi.json',
   '/config',
+  // D606: Caddy's forward_auth forwards every document request's cookie; a 401 here would replace the SPA page.
+  '/host',
   '/auth/magic-link',
   '/auth/callback',
   '/sitemap.xml',
