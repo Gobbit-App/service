@@ -8,17 +8,25 @@ import type { PageRequest } from '../services/public-pages.service';
 import type { PageResponse } from '../public/responses';
 import { PAGE_CACHE_CONTROL } from '../public/responses';
 import { rateLimitedPage } from '../public/pages';
+import { notFoundHandler } from '../middleware/error-handler';
 
 /** D177: every page varies by the session cookie (members are redirected, D178). */
 const VARY = 'Cookie';
 
 function pageRequest(c: Context<AppEnv>): PageRequest {
+  const host = c.get('host');
   return {
+    hostOrigin: host.kind === 'deck' ? host.origin : undefined,
     user: c.get('user'),
     view: c.req.query('view'),
     cursor: c.req.query('cursor'),
     q: c.req.query('q'),
   };
+}
+
+function deckHost(c: Context<AppEnv>) {
+  const host = c.get('host');
+  return host.kind === 'deck' ? { origin: host.origin, slug: host.slug } : undefined;
 }
 
 function send(c: Context<AppEnv>, page: PageResponse): Response {
@@ -66,21 +74,51 @@ export function registerPublicPagesRoutes(
   );
 
   app.get('/p/:slug/c/:category', async (c) =>
-    send(c, await pages.categoryPage(c.req.param('slug'), c.req.param('category'), pageRequest(c))),
+    send(
+      c,
+      await pages.categoryPage(c.req.param('slug'), c.req.param('category')!, pageRequest(c)),
+    ),
   );
 
   app.get('/p/:slug/i/:itemId', async (c) =>
-    send(c, await pages.itemPage(c.req.param('slug'), c.req.param('itemId'), pageRequest(c))),
+    send(c, await pages.itemPage(c.req.param('slug'), c.req.param('itemId')!, pageRequest(c))),
+  );
+
+  // 062: the deck host's own pages, the same service calls with the host's slug.
+  const onDeckHost =
+    (page: (c: Context<AppEnv>, slug: string) => Promise<PageResponse>) =>
+    async (c: Context<AppEnv>) => {
+      const host = c.get('host');
+      return host.kind === 'deck' ? send(c, await page(c, host.slug)) : notFoundHandler(c);
+    };
+
+  app.get(
+    '/search',
+    onDeckHost((c, slug) =>
+      pages.searchPage(slug, pageRequest(c), clientIp(c, env.CLIENT_IP_HEADER)),
+    ),
+  );
+  app.get(
+    '/',
+    onDeckHost((c, slug) => pages.deckPage(slug, pageRequest(c))),
+  );
+  app.get(
+    '/c/:category',
+    onDeckHost((c, slug) => pages.categoryPage(slug, c.req.param('category')!, pageRequest(c))),
+  );
+  app.get(
+    '/i/:itemId',
+    onDeckHost((c, slug) => pages.itemPage(slug, c.req.param('itemId')!, pageRequest(c))),
   );
 
   app.get('/sitemap.xml', async (c) =>
-    c.body(await pages.sitemap(), 200, {
+    c.body(await pages.sitemap(deckHost(c)), 200, {
       'Content-Type': 'application/xml; charset=utf-8',
       'Cache-Control': PAGE_CACHE_CONTROL,
     }),
   );
 
   app.get('/robots.txt', (c) =>
-    c.text(pages.robots(), 200, { 'Cache-Control': PAGE_CACHE_CONTROL }),
+    c.text(pages.robots(deckHost(c)?.origin), 200, { 'Cache-Control': PAGE_CACHE_CONTROL }),
   );
 }

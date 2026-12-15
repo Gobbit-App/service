@@ -12,6 +12,8 @@ export const CALLBACK_REASONS = [
   'closed',
   'invite_gone',
   'replaced',
+  'wrong_host',
+  'not_member',
 ] as const;
 export const REGISTER_OUTCOMES = ['created', 'existing', 'refused'] as const;
 
@@ -40,6 +42,9 @@ export const GOOGLE_CALLBACK_REASONS = [
 ] as const;
 export const GOOGLE_IDENTITY_RESULTS = ['linked', 'matched', 'mismatch'] as const;
 
+export type HandoffRefusal =
+  'used' | 'expired' | 'invalid' | 'wrong_host' | 'not_member' | 'no_domain';
+
 export type CallbackFailureReason = (typeof CALLBACK_REASONS)[number];
 
 export type AuthDecisions = {
@@ -50,6 +55,12 @@ export type AuthDecisions = {
     linkId: string;
   };
   'auth.callback': { outcome: (typeof CALLBACK_OUTCOMES)[number]; reason: CallbackFailureReason };
+  'auth.handoff': {
+    outcome: 'issued' | 'accepted' | 'refused';
+    reason: HandoffRefusal;
+    userId: string;
+    domainId: string;
+  };
   'auth.google_start': {
     outcome: (typeof GOOGLE_START_OUTCOMES)[number];
     reason: (typeof GOOGLE_START_REASONS)[number];
@@ -85,6 +96,7 @@ export type AuthDecisions = {
 export const AUTH_DECISION_LEVELS: Partial<Record<string, DecisionLevel>> = {
   'auth.magic_link:refused': 'warn',
   'auth.callback:failed': 'warn',
+  'auth.handoff:refused': 'warn',
   'auth.google_start:refused': 'warn',
   'auth.google_callback:failed': 'warn',
 };

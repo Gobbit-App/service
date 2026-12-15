@@ -55,7 +55,10 @@ function setup(o: { deck?: object; link?: object | null; creator?: object | null
     origin: 'https://x.test',
     decks,
     users: { findById: vi.fn().mockResolvedValue(o.creator === undefined ? user : o.creator) },
-    memberships: { findActive: vi.fn().mockResolvedValue(null) },
+    memberships: {
+      findActive: vi.fn().mockResolvedValue(null),
+      hasActiveDomain: vi.fn().mockResolvedValue(false),
+    },
     links,
     transaction: (fn: (tx: unknown) => unknown) => fn({}),
     summaries: {

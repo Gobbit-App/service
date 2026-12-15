@@ -22,6 +22,18 @@ describe('callbackSuccessLocation', () => {
   });
 });
 
+describe('on a deck host (D600)', () => {
+  it('answers relative locations', () => {
+    expect(callbackSuccessLocation(withApp, '/c/x', true)).toBe('/c/x');
+    expect(callbackSuccessLocation(withApp, null, true)).toBe('/');
+    expect(callbackFailureLocation(withApp, 'used', true)).toBe('/auth/error?reason=used');
+  });
+
+  it.each(['//evil.com', 'https://evil.com', '/\\evil.com'])('drops unsafe next %s', (next) => {
+    expect(callbackSuccessLocation(noApp, next, true)).toBe('/');
+  });
+});
+
 describe('callbackFailureLocation', () => {
   it('returns the web error page with the encoded reason', () => {
     expect(callbackFailureLocation(withApp, 'expired')).toBe(

@@ -1,6 +1,7 @@
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
 import { ConsentPrompt } from '../analytics/ConsentPrompt';
 import { useOfflineBanner } from '../api/offline';
+import { ContinueOnMain, useContinueOnMainTarget } from '../app/ContinueOnMain';
 import type { RouterContext } from '../app/router-context';
 import { ServiceWorkerUpdate } from '../app/ServiceWorkerUpdate';
 import { EmptyState, OfflineBanner } from '../ui/StatusViews';
@@ -14,11 +15,12 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 function RootLayout() {
   const offline = useOfflineBanner();
+  const mainUrl = useContinueOnMainTarget();
   return (
     <div className="app">
       <OfflineBanner visible={offline} />
       <ConsentPrompt />
-      <Outlet />
+      {mainUrl ? <ContinueOnMain mainUrl={mainUrl} /> : <Outlet />}
       <ToastHost />
       <ServiceWorkerUpdate />
     </div>

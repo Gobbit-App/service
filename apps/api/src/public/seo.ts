@@ -35,8 +35,10 @@ export type SitemapEntry = { loc: string; lastmod: Date | null };
  * D179: `<urlset>` with `lastmod` as a UTC date (YYYY-MM-DD). Every value escaped. The root
  * (030's landing page, D229) is always the first `<url>`, without `lastmod`.
  */
-export function sitemapXml(origin: string, entries: SitemapEntry[]): string {
-  const all: SitemapEntry[] = [{ loc: landingUrl(origin), lastmod: null }, ...entries];
+export function sitemapXml(origin: string, entries: SitemapEntry[], landing = true): string {
+  const all: SitemapEntry[] = landing
+    ? [{ loc: landingUrl(origin), lastmod: null }, ...entries]
+    : entries;
   return h`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${all.map(

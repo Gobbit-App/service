@@ -11,6 +11,7 @@ import { isApiError } from '../api/api-error';
 import { useOnline } from '../api/offline';
 import { markOwnDeckNoteDone } from '../api/own-deck-note';
 import { categoriesQuery, configQuery, deckQuery, meQuery } from '../api/queries';
+import { followHandoff, handoffUrl } from '../app/handoff';
 import { backTarget } from '../app/back-target';
 import { BottomBar } from '../app/BottomBar';
 import { isSearchPath, showsListTools } from '../app/list-tools';
@@ -102,7 +103,16 @@ function DeckLayout() {
     if (deckSlug) writeLastDeck(deckSlug);
   }, [deckSlug]);
 
-  if (deck.isPending) return <LoadingState label="Loading deck…" />;
+  // FR-015, US4-3: a deck with its own domain is opened there, not on main.
+  const target = deck.data ? handoffUrl(deck.data) : null;
+  const handedOff = useRef(false);
+  useEffect(() => {
+    if (!target || !deck.data || handedOff.current) return;
+    handedOff.current = true;
+    followHandoff(deck.data, target, pathname);
+  }, [target, deck.data, pathname]);
+
+  if (deck.isPending || target) return <LoadingState label="Loading deck…" />;
   if (deck.isError && !deck.data) {
     return (
       <main className="page">

@@ -1,6 +1,13 @@
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import type { SessionKind } from '@gobbit/shared';
-import { displayNameSql, sessions, users, type DbExecutor, type SessionRow } from '@gobbit/db';
+import {
+  deckDomains,
+  displayNameSql,
+  sessions,
+  users,
+  type DbExecutor,
+  type SessionRow,
+} from '@gobbit/db';
 import type { CurrentUser } from '../types';
 
 export interface NewSession {
@@ -10,6 +17,8 @@ export interface NewSession {
   expiresAt: Date;
   userAgent: string | null;
   now: Date;
+  /** D598: the custom domain this session was made on; null = main. */
+  domainId?: string | null;
 }
 
 export function createSessionsRepo(db: DbExecutor) {
@@ -24,6 +33,7 @@ export function createSessionsRepo(db: DbExecutor) {
           expiresAt: v.expiresAt,
           userAgent: v.userAgent,
           lastSeenAt: v.now,
+          domainId: v.domainId ?? null,
         })
         .returning();
       return row;
@@ -43,9 +53,11 @@ export function createSessionsRepo(db: DbExecutor) {
             email: users.email,
             displayName: displayNameSql(),
           },
+          scopeDeckId: deckDomains.deckId,
         })
         .from(sessions)
         .innerJoin(users, eq(users.id, sessions.userId))
+        .leftJoin(deckDomains, eq(deckDomains.id, sessions.domainId))
         .where(
           and(
             eq(sessions.tokenHash, tokenHash),
@@ -55,7 +67,13 @@ export function createSessionsRepo(db: DbExecutor) {
           ),
         )
         .limit(1);
-      return row ?? null;
+      if (!row) return null;
+      const { scopeDeckId, session, user } = row;
+      const scope =
+        session.domainId && scopeDeckId
+          ? { deckId: scopeDeckId, domainId: session.domainId }
+          : null;
+      return { session, user: { ...user, scope } };
     },
 
     /** D27: one UPDATE slides both `last_seen_at` and `expires_at`. */
@@ -68,6 +86,16 @@ export function createSessionsRepo(db: DbExecutor) {
         .update(sessions)
         .set({ revokedAt: now })
         .where(and(eq(sessions.id, id), isNull(sessions.revokedAt)));
+    },
+
+    /** D598: ends every live session bound to a domain; returns how many. */
+    async revokeForDomain(domainId: string, now: Date): Promise<number> {
+      const rows = await db
+        .update(sessions)
+        .set({ revokedAt: now })
+        .where(and(eq(sessions.domainId, domainId), isNull(sessions.revokedAt)))
+        .returning({ id: sessions.id });
+      return rows.length;
     },
 
     async revokeAllForUser(userId: string, now: Date): Promise<void> {

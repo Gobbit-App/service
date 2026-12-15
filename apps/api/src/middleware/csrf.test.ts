@@ -6,6 +6,10 @@ import { errorHandler } from './error-handler';
 
 function buildApp() {
   const app = new Hono<AppEnv>();
+  app.use('*', async (c, next) => {
+    c.set('requestId', 'req-1');
+    await next();
+  });
   app.onError(errorHandler);
   app.use('*', csrf(['https://app.test']));
   app.get('/x', (c) => c.text('ok'));

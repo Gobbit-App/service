@@ -45,6 +45,8 @@ export type PageRequest = {
   cursor?: string;
   /** `?q=` of the search page (D182). */
   q?: string;
+  /** 062: set on a deck's own host; the origin built from the stored hostname. */
+  hostOrigin?: string;
 };
 
 /** How a request is answered once the deck is known. */
@@ -84,9 +86,10 @@ export function createPublicPagesService({
     return req.view === 'public' ? 'member-public-view' : 'member';
   }
 
-  function contextFor(deck: PublicDeckRow, audience: Audience): PageContext {
+  function contextFor(deck: PublicDeckRow, audience: Audience, hostOrigin?: string): PageContext {
     return {
-      origin,
+      origin: hostOrigin ?? origin,
+      deckHost: !!hostOrigin,
       robots: robotsFor(deck),
       publicViewNote: audience === 'member-public-view',
       imageUrl: share.imageUrl,
@@ -110,11 +113,12 @@ export function createPublicPagesService({
   ): Promise<PageResponse> {
     const audience = await audienceOf(deck, req);
     if (audience === 'member') return redirect(302, appPath(target), PRIVATE_CACHE_CONTROL);
+    const contextOf = (a: Audience) => contextFor(deck, a, req.hostOrigin);
 
     const language = deck.language as Language;
     const noindex = robotsFor(deck) === 'noindex';
     if (audience === 'member-public-view') {
-      const html = await render(contextFor(deck, audience));
+      const html = await render(contextOf(audience));
       return html === null ? notFound(language) : htmlPage(html, PRIVATE_CACHE_CONTROL, noindex);
     }
 
@@ -122,7 +126,7 @@ export function createPublicPagesService({
     countPageCache(cached ? 'hit' : 'miss');
     if (cached) return cached;
 
-    const html = await render(contextFor(deck, audience));
+    const html = await render(contextOf(audience));
     if (html === null) return notFound(language);
     const page = htmlPage(html, PAGE_CACHE_CONTROL, noindex);
     cache.set(deck.id, cacheKey, { status: 200, html: page.html, headers: page.headers });
@@ -133,6 +137,9 @@ export function createPublicPagesService({
     const deck = await decks.findBySlug(slug);
     return isPublicDeck(deck) ? deck : null;
   }
+
+  const keyOf = (target: PageTarget, req: PageRequest) =>
+    pageCacheKey(publicPath(target, !!req.hostOrigin), { cursor: req.cursor }, req.hostOrigin);
 
   function validCursor(cursor: string | undefined): boolean {
     if (cursor === undefined) return true;
@@ -149,11 +156,12 @@ export function createPublicPagesService({
     /** `GET /p/{slug}` */
     async deckPage(slug: string, req: PageRequest): Promise<PageResponse> {
       const deck = await publicDeckBySlug(slug);
-      if (!deck) return notFound();
+      if (!deck)
+        return req.hostOrigin ? redirect(302, '/sign-in', PRIVATE_CACHE_CONTROL) : notFound();
       if (!validCursor(req.cursor)) return badRequest(deck.language as Language);
 
       const target: PageTarget = { kind: 'deck', slug: deck.slug };
-      const key = pageCacheKey(publicPath(target), { cursor: req.cursor });
+      const key = keyOf(target, req);
       return await answer(deck, target, req, key, async (ctx) => {
         const [summary, page] = await Promise.all([
           publicDecks.summaryFor(deck),
@@ -174,7 +182,7 @@ export function createPublicPagesService({
       if (!validCursor(req.cursor)) return badRequest(deck.language as Language);
 
       const target: PageTarget = { kind: 'category', slug: deck.slug, category: categorySlug };
-      const key = pageCacheKey(publicPath(target), { cursor: req.cursor });
+      const key = keyOf(target, req);
       return await answer(deck, target, req, key, async (ctx) => {
         const summary = await publicDecks.summaryFor(deck);
         const category = summary.categories.find((c) => c.slug === categorySlug);
@@ -200,9 +208,11 @@ export function createPublicPagesService({
       const { deck, item } = found;
 
       const target: PageTarget = { kind: 'item', slug: deck.slug, itemId: item.id };
-      if (deck.slug !== slug) return redirect(301, publicPath(target), PAGE_CACHE_CONTROL);
+      if (deck.slug !== slug) {
+        return req.hostOrigin ? notFound() : redirect(301, publicPath(target), PAGE_CACHE_CONTROL);
+      }
 
-      return await answer(deck, target, req, publicPath(target), async (ctx) =>
+      return await answer(deck, target, req, keyOf(target, req), async (ctx) =>
         itemPage(ctx, { deck, item, ogImage: await share.ogImageFor(item.id) }),
       );
     },
@@ -225,7 +235,7 @@ export function createPublicPagesService({
       const results = q
         ? await search.retrievePublic(deck, q, PUBLIC_SEARCH_LIMIT_DEFAULT, ip)
         : { data: [], semantic: true };
-      const html = searchPage(contextFor(deck, audience), {
+      const html = searchPage(contextFor(deck, audience, req.hostOrigin), {
         deck,
         q,
         items: results.data.map((hit) => hit.item),
@@ -237,9 +247,13 @@ export function createPublicPagesService({
     },
 
     /** D179: communal public decks, their public categories and cards. */
-    async sitemap(): Promise<string> {
+    async sitemap(host?: { origin: string; slug: string }): Promise<string> {
       const entries: SitemapEntry[] = [];
-      for (const deck of await sitemap.communalPublicDecks()) {
+      const o = host ? { url: host.origin, deckHost: true } : origin;
+      const decksListed = (await sitemap.communalPublicDecks()).filter(
+        (d) => !host || d.slug === host.slug,
+      );
+      for (const deck of decksListed) {
         const [cats, cards] = await Promise.all([
           sitemap.publicCategories(deck.id),
           sitemap.publicItems(deck.id),
@@ -249,27 +263,27 @@ export function createPublicPagesService({
           null,
         );
         entries.push({
-          loc: publicUrl(origin, { kind: 'deck', slug: deck.slug }),
+          loc: publicUrl(o, { kind: 'deck', slug: deck.slug }),
           lastmod: newest,
         });
         for (const cat of cats) {
           entries.push({
-            loc: publicUrl(origin, { kind: 'category', slug: deck.slug, category: cat.slug }),
+            loc: publicUrl(o, { kind: 'category', slug: deck.slug, category: cat.slug }),
             lastmod: cat.lastmod,
           });
         }
         for (const card of cards) {
           entries.push({
-            loc: publicUrl(origin, { kind: 'item', slug: deck.slug, itemId: card.id }),
+            loc: publicUrl(o, { kind: 'item', slug: deck.slug, itemId: card.id }),
             lastmod: card.updatedAt,
           });
         }
       }
-      return sitemapXml(origin, entries);
+      return sitemapXml(host?.origin ?? origin, entries, !host);
     },
 
-    robots(): string {
-      return robotsTxt(origin);
+    robots(hostOrigin?: string): string {
+      return robotsTxt(hostOrigin ?? origin);
     },
   };
 }
