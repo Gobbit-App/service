@@ -106,35 +106,35 @@
       },
       "models": {
         "claude-opus-5-5": {
-          "input": 182,
-          "output": 64095,
+          "input": 209,
+          "output": 72694,
           "cacheWrite5m": 149376,
-          "cacheWrite1h": 166158,
-          "cacheRead": 6012905,
-          "costUSD": 4.5614
+          "cacheWrite1h": 360332,
+          "cacheRead": 7413827,
+          "costUSD": 6.567
         }
       },
       "tokens": {
-        "input": 182,
-        "output": 64095,
-        "cacheWrite": 315534,
-        "cacheRead": 6012905,
-        "total": 6392716
+        "input": 209,
+        "output": 72694,
+        "cacheWrite": 509708,
+        "cacheRead": 7413827,
+        "total": 7996438
       },
-      "costUSD": 4.5614
+      "costUSD": 6.567
     }
   ],
   "totals": {
     "entries": 4,
     "sessions": 1,
     "tokens": {
-      "input": 337,
-      "output": 106798,
-      "cacheWrite": 733584,
-      "cacheRead": 13132128,
-      "total": 13972847
+      "input": 364,
+      "output": 115397,
+      "cacheWrite": 927758,
+      "cacheRead": 14533050,
+      "total": 15576569
     },
-    "costUSD": 10.1804,
+    "costUSD": 12.186,
     "byStep": {
       "specify": {
         "tokens": 3480962,
@@ -145,24 +145,24 @@
         "costUSD": 2.7554
       },
       "plan": {
-        "tokens": 6392716,
-        "costUSD": 4.5614
+        "tokens": 7996438,
+        "costUSD": 6.567
       }
     },
     "byModel": {
       "claude-opus-5-5": {
-        "input": 337,
-        "output": 106798,
+        "input": 364,
+        "output": 115397,
         "cacheWrite5m": 150656,
-        "cacheWrite1h": 582928,
-        "cacheRead": 13132128,
-        "costUSD": 10.1804
+        "cacheWrite1h": 777102,
+        "cacheRead": 14533050,
+        "costUSD": 12.186
       }
     },
     "byMachine": {
       "K4VH9MVNCF": {
-        "tokens": 13972847,
-        "costUSD": 10.1804
+        "tokens": 15576569,
+        "costUSD": 12.186
       }
     }
   }
