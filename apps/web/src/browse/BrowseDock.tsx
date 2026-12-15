@@ -4,10 +4,9 @@ import type { Item } from '@gobbit/shared';
 import { deckQuery } from '../api/queries';
 import { CardActionBar } from '../cards/CardActionBar';
 import { CardBar, ReaderActions } from '../cards/CardBar';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { IconButton } from '../ui/buttons/IconButton';
-
-const FIRST_CARD = 'this is the first card';
-const LAST_CARD = 'this is the last card';
+import { BROWSE_COPY } from './browse-copy';
 
 /**
  * D249/D329: the floating dock: Previous card · the current card's actions (D213, as in the
@@ -29,14 +28,15 @@ export function BrowseDock({
   onNextCard: ((toEdge?: boolean) => void) | null;
   onOpenFull: () => void;
 }): ReactElement {
+  const copy = BROWSE_COPY[useFrameLanguage()];
   const role = useQuery(deckQuery(deckSlug)).data?.role;
   return (
     <div className="browse-dock">
       <IconButton
         icon="arrow-up"
-        label="Previous card"
+        label={copy.previousCard}
         className="browse-dock__step"
-        disabledReason={onPrevCard ? null : FIRST_CARD}
+        disabledReason={onPrevCard ? null : copy.firstCard}
         onClick={(e) => onPrevCard?.(e.detail > 1)}
       />
       <div className="browse-dock__actions">
@@ -50,15 +50,15 @@ export function BrowseDock({
       </div>
       <IconButton
         icon="expand"
-        label="Full view"
+        label={copy.fullView}
         className="browse-dock__step"
         onClick={onOpenFull}
       />
       <IconButton
         icon="arrow-down"
-        label="Next card"
+        label={copy.nextCard}
         className="browse-dock__step"
-        disabledReason={onNextCard ? null : LAST_CARD}
+        disabledReason={onNextCard ? null : copy.lastCard}
         onClick={(e) => onNextCard?.(e.detail > 1)}
       />
     </div>

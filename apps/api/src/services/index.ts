@@ -48,6 +48,7 @@ import {
   ANALYTICS_CONSENT_DECISION_LEVELS,
   type AnalyticsConsentDecisions,
 } from './analytics-consent.events';
+import type { CurrentUser } from '../types';
 import { createAnalyticsConsentService } from './analytics-consent.service';
 import { createPageCache } from '../public/page-cache';
 import { extractPage } from '../fetch/extract-page';
@@ -448,6 +449,10 @@ export function buildServices({
           });
         }),
     }),
+    // Whether AI may process this member's shares (the worker applies the same rule).
+    canSmartShare: async (user: CurrentUser) =>
+      (await users.smartShareOf(user.id))?.smartShare === true ||
+      adminServices.platformAdmins.is(user),
     analyticsConsent: createAnalyticsConsentService({
       users,
       now,

@@ -1,13 +1,16 @@
 import type { Item } from '@gobbit/shared';
 import type { ReactElement, ReactNode } from 'react';
 import { useToggleFavorite } from '../api/favorites';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { CARD_COPY } from './card-copy';
 import { FavoriteButton } from '../ui/FavoriteButton';
 import { ShareButton } from '../ui/ShareButton';
 
 /** D213: the card's action bar, the last row inside the card. */
 export function CardBar({ children }: { children: ReactNode }): ReactElement {
+  const frame = useFrameLanguage();
   return (
-    <div className="card__bar" role="group" aria-label="Card actions">
+    <div className="card__bar" role="group" aria-label={CARD_COPY[frame].cardActions}>
       {children}
     </div>
   );

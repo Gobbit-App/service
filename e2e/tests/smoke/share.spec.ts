@@ -36,6 +36,8 @@ test('pasting a text reaches the API, which says ingestion is not configured @sm
 
   const send = page.getByRole('button', { name: 'Send to Gobbit' });
   await expect(send).toBeDisabled();
+  // No AI for this member, so the title is required.
+  await page.getByLabel('Title', { exact: true }).fill('Gate');
   await page.getByLabel('Text').fill('Gate code 1234');
   const ingest = page.waitForResponse(
     (res) =>
