@@ -43,7 +43,9 @@ function SignIn() {
       </h1>
       {host ? (
         <p className="lead">
+          {SIGN_IN_COPY[host.language].hostLead.split('{deck}')[0]}
           <bdi>{host.name}</bdi>
+          {SIGN_IN_COPY[host.language].hostLead.split('{deck}')[1]}
         </p>
       ) : (
         <p className="lead">Your family's deck of useful gobbits.</p>
