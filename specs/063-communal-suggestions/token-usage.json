@@ -36,7 +36,7 @@
       "id": "b2118450-b241-4eaf-98a1-1ccd56f0bb9e#4",
       "step": "tasks",
       "startedAt": "2026-12-15T14:24:54.027Z",
-      "endedAt": "2026-12-15T14:29:52.305Z",
+      "endedAt": "2026-12-15T14:31:59.438Z",
       "sessionId": "b2118450-b241-4eaf-98a1-1ccd56f0bb9e",
       "machine": "K4VH9MVNCF",
       "account": {
@@ -45,59 +45,93 @@
       },
       "models": {
         "claude-opus-5-5": {
-          "input": 25,
-          "output": 24771,
+          "input": 28,
+          "output": 26280,
           "cacheWrite5m": 0,
-          "cacheWrite1h": 192100,
-          "cacheRead": 1233323,
-          "costUSD": 2.279
+          "cacheWrite1h": 193261,
+          "cacheRead": 1415428,
+          "costUSD": 2.3549
         }
       },
       "tokens": {
-        "input": 25,
-        "output": 24771,
-        "cacheWrite": 192100,
-        "cacheRead": 1233323,
-        "total": 1450219
+        "input": 28,
+        "output": 26280,
+        "cacheWrite": 193261,
+        "cacheRead": 1415428,
+        "total": 1634997
       },
-      "costUSD": 2.279
+      "costUSD": 2.3549
+    },
+    {
+      "id": "b2118450-b241-4eaf-98a1-1ccd56f0bb9e#5",
+      "step": "analyze",
+      "startedAt": "2026-12-15T16:30:23.439Z",
+      "endedAt": "2026-12-15T22:05:48.596Z",
+      "sessionId": "b2118450-b241-4eaf-98a1-1ccd56f0bb9e",
+      "machine": "K4VH9MVNCF",
+      "account": {
+        "email": "yoav@cloudinary.tech",
+        "organization": "Cloudinary CTO"
+      },
+      "models": {
+        "claude-opus-5-5": {
+          "input": 38,
+          "output": 15105,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 226917,
+          "cacheRead": 1970291,
+          "costUSD": 2.5116
+        }
+      },
+      "tokens": {
+        "input": 38,
+        "output": 15105,
+        "cacheWrite": 226917,
+        "cacheRead": 1970291,
+        "total": 2212351
+      },
+      "costUSD": 2.5116
     }
   ],
   "totals": {
-    "entries": 2,
+    "entries": 3,
     "sessions": 1,
     "tokens": {
-      "input": 111,
-      "output": 43258,
-      "cacheWrite": 393285,
-      "cacheRead": 5112734,
-      "total": 5549388
+      "input": 152,
+      "output": 59872,
+      "cacheWrite": 621363,
+      "cacheRead": 7265130,
+      "total": 7946517
     },
-    "costUSD": 5.0344,
+    "costUSD": 7.6219,
     "byStep": {
       "clarify": {
         "tokens": 4099169,
         "costUSD": 2.7554
       },
       "tasks": {
-        "tokens": 1450219,
-        "costUSD": 2.279
+        "tokens": 1634997,
+        "costUSD": 2.3549
+      },
+      "analyze": {
+        "tokens": 2212351,
+        "costUSD": 2.5116
       }
     },
     "byModel": {
       "claude-opus-5-5": {
-        "input": 111,
-        "output": 43258,
+        "input": 152,
+        "output": 59872,
         "cacheWrite5m": 0,
-        "cacheWrite1h": 393285,
-        "cacheRead": 5112734,
-        "costUSD": 5.0344
+        "cacheWrite1h": 621363,
+        "cacheRead": 7265130,
+        "costUSD": 7.6219
       }
     },
     "byMachine": {
       "K4VH9MVNCF": {
-        "tokens": 5549388,
-        "costUSD": 5.0344
+        "tokens": 7946517,
+        "costUSD": 7.6219
       }
     }
   }

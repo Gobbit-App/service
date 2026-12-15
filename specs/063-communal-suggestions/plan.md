@@ -134,10 +134,10 @@ packages/db/
 ├── src/schema/decks.ts, ingest-jobs.ts          # suggestionsOpen, suggestion
 └── migrations/0041_deck_suggestions.sql + down/0041_deck_suggestions.down.sql
 packages/shared/src/
-├── deck.ts                                       # deckSchema / deckPatchSchema
+├── schemas/deck.ts                               # deckSchema / deckPatchSchema
 ├── authz/can-suggest.ts (+ test, authz index)    # canSuggest
 ├── ingest/constants.ts                           # SUGGESTION_DAILY_CAP, SUGGESTION_NOTICE_DAYS
-├── ingest/shares.ts (or review DTO file)         # job summary `suggestion`
+├── schemas/ingest.ts                             # review job summary `suggestion`
 └── reminders/pending.ts                          # published section
 apps/api/src/
 ├── services/decks.service.ts, decks.events.ts    # flag rule + deck.suggestions
