@@ -32,7 +32,7 @@ function SignIn() {
         <img className="brand__logo" src="/icons/logo.svg" alt="" width="48" height="48" />
         Gobbit
       </h1>
-      <p className="lead">Your family's deck of useful gobbits.</p>
+      <p className="lead">Your deck of useful gobbits.</p>
       <SignInForm onSubmit={requestLink} {...(googleHref ? { googleHref } : {})} />
       {/* D226: a plain anchor; /welcome is API-rendered, outside the SPA. */}
       <p className="sign-in__join">
