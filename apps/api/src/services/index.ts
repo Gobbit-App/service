@@ -53,6 +53,7 @@ import { createDomainsService, createDomainsTx } from './domains.service';
 import { DOMAIN_DECISION_LEVELS, type DomainDecisions } from './domains.events';
 import { createCloudflareClient } from '../domains/cloudflare';
 import { mainHostOf } from '../middleware/host-resolve';
+import { createDeckOrigin } from '../domains/deck-origin';
 import { createDeckDomainsRepo } from '../repositories/deck-domains.repo';
 import * as deckDomainChanges from '../repositories/deck-domain-changes.repo';
 import { createPageCache } from '../public/page-cache';
@@ -308,10 +309,12 @@ export function buildServices({
   });
   const transaction: CallbackTransaction = (fn) =>
     db.transaction((tx) => fn(buildCallbackRepos(tx, registration)));
+  const deckOrigin = createDeckOrigin(env, createDeckDomainsRepo(db));
   const inviteLinks = createInviteLinksService({
     env,
     now,
     origin: env.APP_URL ?? env.API_URL,
+    deckOrigin,
     decks,
     users,
     memberships,
@@ -409,6 +412,7 @@ export function buildServices({
     transaction: (fn) => db.transaction(fn),
     mailer,
     origin: env.APP_URL ?? env.API_URL,
+    deckOrigin,
   });
 
   const authService = createAuthService({
@@ -507,6 +511,7 @@ export function buildServices({
       deckService: decksService,
       mailer,
       origin: env.APP_URL ?? env.API_URL,
+      deckOrigin,
       purgeDeck,
       deleteMedia: mediaServices.media.deleteForDeck,
       decisions: decisionLogger<DeckDecisions>('deck', {
@@ -519,6 +524,7 @@ export function buildServices({
       env,
       now,
       mailer,
+      deckOrigin,
       decks,
       memberships,
       magicLinks,
@@ -595,6 +601,7 @@ export function buildServices({
         ),
       mailer,
       origin: env.APP_URL ?? env.API_URL,
+      deckOrigin,
       purgeDeck,
       rateLimits,
       reopenPerIpPerHour: env.MAGIC_LINK_PER_IP_PER_HOUR,
