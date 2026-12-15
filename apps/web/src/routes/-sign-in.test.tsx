@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setDeckHost } from '../app/host';
 import { renderInRouter } from '../test/render-in-router';
 
 vi.mock('../api/client', () => import('../test/api-mock').then((m) => m.clientModule));
@@ -30,5 +31,25 @@ describe('sign-in route Google link', () => {
       'href',
       '/api/auth/google/start?next=%2Fd%2Fa%3Fx%3D1%26y%3D2',
     );
+  });
+});
+
+describe('sign-in route on a deck host (062)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    setDeckHost(null);
+  });
+
+  it('says "Sign in to <deck>" in the deck language, not a bare name', async () => {
+    setDeckHost({
+      deckId: 'd',
+      slug: 's',
+      name: 'המשפחה שלנו',
+      language: 'he',
+      mainUrl: 'https://m.example',
+    });
+    await renderSignIn({});
+    const lead = await screen.findByText('המשפחה שלנו');
+    expect(lead.parentElement).toHaveTextContent('כניסה אל המשפחה שלנו');
   });
 });
