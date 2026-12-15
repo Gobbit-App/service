@@ -58,8 +58,12 @@ export function analyticsTag(
 export function withPage(
   config: AnalyticsConfig | undefined,
   page: Screen,
+  deckOrigin?: string,
 ): AnalyticsHead | undefined {
-  return config ? { ...config, page } : undefined;
+  // D610: on a deck host the tracker counts that host as its own.
+  return config
+    ? { ...config, host: deckOrigin ? new URL(deckOrigin).host : config.host, page }
+    : undefined;
 }
 
 /** D232: `{ siteId, host }` when `ANALYTICS_SITE_ID` is set, else `undefined` (no tag). */

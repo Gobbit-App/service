@@ -8,6 +8,7 @@ export type RouteClass = 'deck' | 'scoped-ok' | 'account' | 'admin' | 'anon' | '
 export const ROUTE_CLASSES: Record<string, RouteClass> = {
   'GET /health': 'anon',
   'GET /host': 'anon',
+  'GET /manifest.webmanifest': 'anon',
   'GET /config': 'anon',
   'GET /openapi.json': 'anon',
   'GET /sitemap.xml': 'anon',

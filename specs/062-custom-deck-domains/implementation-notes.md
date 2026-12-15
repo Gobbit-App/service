@@ -41,3 +41,14 @@ Deviations from the plan or spec, appended per task. Copy them into `docs/design
 - Main origin kept on purpose: `/admin/decks` and `/account/reopen` mail links (`account.service`, `worker.ts` erase deps: not deck links), DTO `toDeckDto` origin, `invitePage` canonical/image (`/s/invite` preview has no deck id; the invite link itself names the deck host), the static OG image URL, `waitlist`/`auth` non-deck mails, `landing`.
 - Invite mails on a deck host carry `magic_links.domain_id` so the callback on that host accepts them.
 - Reminder mail link and `notify` wiring: see report (needs `DeliveryContext.deckId` in files owned by another worker).
+
+## T084: how the service worker knows it is on a deck host
+
+D608 names no signal. The worker reads `host` from `/api/config` once per start (network, else a copy kept in the `gobbit-host` cache), so an offline start still knows. The navigation handler is network-first on a deck host and never stores the network response; the precached `/index.html` is the only offline fallback, so the API's public HTML is never kept as the shell.
+
+## PR 4 notes
+
+- FR-019 footer links: no privacy notice or take-down page exists on the main site yet (E7a/E9), so both footer links on a deck host point at `<mainUrl>/welcome` (the constant `MAIN_SITE_PATH` in `apps/api/src/public/layout.ts`); the take-down link has no real destination until E9. Change that constant (or give each link its own path) when the pages land. Error and not-found pages (`messagePage`) on a deck host carry no footer.
+- `apps/web/src/sw.ts` passes `directoryIndex: '__none__'` to `precacheAndRoute`: Workbox's default `index.html` answered `/` with the shell before the NavigationRoute, hiding a deck host's public page; `null` fails tsc in `tsconfig.sw.json`.
+
+- FR-018/SC-007 "last-viewed category" is met at deck level, as the main app does: only the last deck is remembered (localStorage `gobbit:last-deck`) and its Browse "All" opens offline from the persisted query cache. No last-category memory exists on either host; decision for the maintainer: accept, or add last-category memory as new behaviour.

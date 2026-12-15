@@ -11,6 +11,7 @@ import {
 import { configQuery, meQuery } from '../api/queries';
 import { queryKeys } from '../api/query-keys';
 import { isPublicPath } from '../api/session';
+import { getDeckHost } from '../app/host';
 import { screenFor } from './catalogue';
 import { readDeviceConsent } from './device-consent';
 import type { InstallOptions } from './tracker';
@@ -140,7 +141,13 @@ export async function startAnalytics(deps: AnalyticsDeps): Promise<() => void> {
     loading = true;
     whenIdle(() => {
       load()
-        .then(({ installTracker }) => installTracker({ ...config!, getContext }))
+        .then(({ installTracker }) =>
+          installTracker({
+            ...config!,
+            host: getDeckHost() ? window.location.hostname : config!.host,
+            getContext,
+          }),
+        )
         .then((umami) => {
           s.umami = umami;
           pageView();

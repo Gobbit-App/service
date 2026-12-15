@@ -26,3 +26,23 @@ export const NAVIGATION_DENYLIST: RegExp[] = [
   // D354: the open-source notices linked from About are a static file.
   /^\/licenses\.txt$/,
 ];
+
+/**
+ * D608: on a deck host `/` and `/i/<id>` are both a public page and an app route, so the shell
+ * cannot answer them online. Network first, the precached shell only when the network fails;
+ * nothing the network returns is ever stored as the shell.
+ */
+export async function networkFirstNavigation(
+  network: () => Promise<Response>,
+  shell: () => Promise<Response>,
+): Promise<Response> {
+  try {
+    return await network();
+  } catch {
+    return shell();
+  }
+}
+
+/** True when `/api/config` carries a `host` (the deck host answer, D605). */
+export const isDeckHostConfig = (config: unknown): boolean =>
+  !!(config as { host?: unknown } | null)?.host;
