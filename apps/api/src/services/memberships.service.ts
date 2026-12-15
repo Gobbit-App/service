@@ -1,3 +1,4 @@
+import type { DeckOriginOf } from '../domains/deck-origin';
 import { can, MEMBER_NAME } from '@gobbit/shared';
 import type { InviteCreate, Member, MemberRole, Membership } from '@gobbit/shared';
 import type { Language } from '@gobbit/shared/i18n';
@@ -61,6 +62,7 @@ export function createMembershipsService(deps: {
   env: MembershipsEnv;
   now: () => Date;
   mailer: Mailer;
+  deckOrigin?: DeckOriginOf;
   decks: DecksRepo;
   memberships: MembershipsRepo;
   magicLinks: MagicLinksRepo;
@@ -100,16 +102,18 @@ export function createMembershipsService(deps: {
     requestId: string,
   ): Promise<void> {
     const token = generateToken();
+    const host = deps.deckOrigin ? await deps.deckOrigin(deck.id) : null;
     await magicLinks.create({
       email: to.email,
       tokenHash: hashToken(token),
       purpose: 'invite',
       ...bound,
+      domainId: host?.domainId,
       next: `/d/${deck.slug}`,
       expiresAt: to.expiresAt,
     });
 
-    const link = `${env.API_URL}/auth/callback?token=${encodeURIComponent(token)}`;
+    const link = `${host?.deckHost ? `${host.url}/api` : env.API_URL}/auth/callback?token=${encodeURIComponent(token)}`;
     await mailer.send({
       kind: 'invite',
       requestId,

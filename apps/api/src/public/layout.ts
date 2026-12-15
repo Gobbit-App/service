@@ -22,6 +22,8 @@ export type PageHead = {
   language?: Language;
   /** D179: shared decks and error pages are `noindex`. */
   robots: 'index' | 'noindex';
+  /** 062: the deck's name on its own host; absent = Gobbit. */
+  siteName?: string;
   /** D232/D264: the consent-aware analytics loader and banner; only when configured. */
   analytics?: AnalyticsHead;
 };
@@ -53,7 +55,7 @@ export function layout(head: PageHead, main: Html, opts: LayoutOptions = {}): st
 <title>${head.title}</title>
 <meta name="description" content="${head.description}">
 ${head.canonical ? h`<link rel="canonical" href="${head.canonical}">` : ''}
-<meta property="og:site_name" content="${SITE_NAME}">
+<meta property="og:site_name" content="${head.siteName ?? SITE_NAME}">
 <meta property="og:type" content="${head.ogType}">
 <meta property="og:title" content="${head.title}">
 <meta property="og:description" content="${head.description}">

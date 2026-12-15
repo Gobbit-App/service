@@ -1,3 +1,4 @@
+import type { DeckOriginOf } from '../domains/deck-origin';
 import type { MembershipRow } from '@gobbit/db';
 import type { Actor, CurrentUser } from '../types';
 import type { DbExecutor } from '@gobbit/db';
@@ -57,6 +58,7 @@ export function createDecksService({
   transaction,
   mailer,
   origin = '',
+  deckOrigin,
 }: {
   decks: DecksRepo;
   categories: CategoriesRepo;
@@ -80,6 +82,8 @@ export function createDecksService({
   ) => Promise<() => Promise<void>>;
   mailer?: Pick<Mailer, 'send'>;
   origin?: string;
+  /** 062: the deck's own host, for links in mails. */
+  deckOrigin?: DeckOriginOf;
 }) {
   return {
     /** D33: owned ∪ member-of, each with the caller's role. */
@@ -372,7 +376,7 @@ export function createDecksService({
           await mailer.send({
             to: heir.email,
             ...deckOwnerEmail({
-              link: `${origin}/d/${deck.slug}`,
+              link: `${(await deckOrigin?.(deck.id))?.url ?? origin}/d/${deck.slug}`,
               deckName: deck.name,
               handedBy: user.displayName,
               language: deck.language as Language,

@@ -260,11 +260,11 @@ describe('host gate (062, D597)', () => {
       expect((await search('10.9.0.2')).status).toBe(200);
     });
 
-    it('keeps cached pages per host', async () => {
+    it('keeps cached pages per host, and the main host redirects (D607)', async () => {
       await publicDeck('cached', 'e.deck.test');
       await at('/', 'e.deck.test');
-      const viaMain = await (await get('/p/cached', { host: MAIN })).text();
-      expect(viaMain).toContain('href="/p/cached/c/tips"');
+      const viaMain = await get('/p/cached', { host: MAIN });
+      expect(viaMain.status).toBe(301);
       expect(await (await at('/', 'e.deck.test')).text()).toContain('href="/c/tips"');
     });
   });

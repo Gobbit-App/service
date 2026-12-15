@@ -1,3 +1,4 @@
+import type { DeckOriginOf } from '../domains/deck-origin';
 import { ACCOUNT_UNDO_DAYS, type DeletionConfirm, type DeletionPreview } from '@gobbit/shared';
 import type { DbExecutor, DeckRow } from '@gobbit/db';
 import type { Language } from '@gobbit/shared/i18n';
@@ -43,6 +44,7 @@ export interface AccountDeps {
   transaction<T>(fn: (t: CloseTx) => Promise<T>): Promise<T>;
   mailer: Pick<Mailer, 'send'>;
   origin: string;
+  deckOrigin?: DeckOriginOf;
   purgeDeck(deckId: string): void;
   rateLimits: Pick<RateLimitService, 'enforce'>;
   reopenPerIpPerHour: number;
@@ -331,7 +333,7 @@ export function createAccountService(deps: AccountDeps) {
           await deps.mailer.send({
             to: heir.user.email,
             ...deckOwnerEmail({
-              link: `${deps.origin}/d/${deck.row.slug}`,
+              link: `${(await deps.deckOrigin?.(deck.deckId))?.url ?? deps.origin}/d/${deck.row.slug}`,
               deckName: deck.name,
               handedBy: user.displayName,
               language: deck.row.language as Language,
