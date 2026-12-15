@@ -24,6 +24,8 @@ export type PageHead = {
   robots: 'index' | 'noindex';
   /** 062: the deck's name on its own host; absent = Gobbit. */
   siteName?: string;
+  /** 062 (D610): on a deck host, the main site's origin for "Powered by Gobbit", privacy and take-down. */
+  mainUrl?: string;
   /** D232/D264: the consent-aware analytics loader and banner; only when configured. */
   analytics?: AnalyticsHead;
 };
@@ -32,6 +34,14 @@ export type PageHead = {
 export const SITE_NAME = 'Gobbit';
 /** D321: the chimney-less logo tile, for small header sizes (the favicon file). */
 export const BRAND_ICON_PATH = '/favicon.svg';
+
+/** FR-019: no dedicated privacy or take-down page exists yet (E7a/E9), so both link the main site's landing. */
+const MAIN_SITE_PATH = '/welcome';
+
+const FOOTER_COPY: Record<Language, { powered: string; privacy: string; takedown: string }> = {
+  en: { powered: 'Powered by Gobbit', privacy: 'Privacy', takedown: 'Take-down requests' },
+  he: { powered: 'מופעל על ידי Gobbit', privacy: 'פרטיות', takedown: 'בקשות הסרה' },
+};
 
 /** Page-specific additions to the shell (030's landing page). */
 export type LayoutOptions = {
@@ -79,8 +89,14 @@ ${head.analytics ? analyticsTag(head.analytics, head.language) : ''}
 <header class="site"><a class="brand" href="/"><img src="${BRAND_ICON_PATH}" alt="" width="32" height="32">${SITE_NAME}</a>${opts.headerLink ?? ''}</header>
 ${head.analytics ? consentBanner(head.language) : ''}
 ${main}
+${head.mainUrl ? whiteLabelFooter(head.mainUrl, head.language) : ''}
 </main>
 </body>
 </html>
 `.toString();
+}
+
+function whiteLabelFooter(mainUrl: string, language: Language = 'en'): Html {
+  const c = FOOTER_COPY[language];
+  return h`<footer class="powered"><a href="${mainUrl}/">${c.powered}</a> · <a href="${mainUrl}${MAIN_SITE_PATH}">${c.privacy}</a> · <a href="${mainUrl}${MAIN_SITE_PATH}">${c.takedown}</a></footer>`;
 }

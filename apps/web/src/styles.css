@@ -852,6 +852,13 @@ h2 {
 
 /* ---------- Bottom bar (D274–D280, ADR-067) ---------- */
 
+.powered-by {
+  padding: var(--space-4) var(--gutter) calc(var(--bottom-bar-h) + var(--gutter));
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
 .bottom-bar__spacer {
   height: calc(var(--bottom-bar-h) + var(--gutter));
 }

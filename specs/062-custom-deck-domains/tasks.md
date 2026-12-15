@@ -214,14 +214,14 @@ description: "Tasks for 062-custom-deck-domains"
 
 **Independent test** (demo 5, J7): install from the host on Android Chrome; the icon carries the deck's name; offline it opens on the last-viewed category.
 
-- [ ] T080 [P] [US6] [int] `apps/api/test/manifest.int.test.ts`: `/manifest.webmanifest` on a deck host → `name`/`short_name` = deck name, `start_url` and `scope` `/`, `share_target` `/share`, Gobbit icons; on main → the static manifest unchanged (traceability FR-017)
-- [ ] T081 [P] [US6] [unit] `apps/web/src/sw-routes.test.ts`: on a deck host navigations are network-first with the cached shell as the offline fallback; the main host keeps its strategy and `/p/` denylist (traceability FR-018/SC-007)
-- [ ] T082 [P] [US6] [unit] `apps/api/src/public/analytics.test.ts` and a new `apps/api/src/public/layout.test.ts`: `data-domains` is the current deck host on a deck host; the layout footer has "Powered by Gobbit" (en and he) and the privacy and take-down links on a deck host; `apps/web/src/analytics/analytics.test.ts`: the SPA tracker uses the current host on a deck host (traceability FR-019)
-- [ ] T083 [US6] `apps/api/src/routes/manifest.ts` (class `anon`; outside OpenAPI), registered in `apps/api/src/app.ts`; `apps/web/Caddyfile` routes `/manifest.webmanifest` on deck hosts to it (extend the T048 matcher), so T080 passes (D610)
-- [ ] T084 [US6] `apps/web/src/sw.ts` + `apps/web/src/sw-routes.ts`: network-first navigations on a deck host, so T081 passes (D608)
-- [ ] T085 [US6] White-label API pages: `apps/api/src/public/layout.ts` footer ("Powered by Gobbit" link to the main site, privacy and take-down links, `Record<Language, …>` copy) and `apps/api/src/public/analytics.ts` `data-domains` per host, so T082 passes (D610, FR-019)
-- [ ] T086 [US6] White-label SPA: `document.title` from the deck on a deck host, the footer link in the existing footer link style, and the analytics host in `apps/web/src/analytics/analytics.ts`; sibling: the public pages footer in `public/layout.ts` and the SPA's existing footer link; screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the main-domain deck screen
-- [ ] T087 [US6] [e2e:full] `e2e/tests/full/custom-domain-install.spec.ts`: the deck host's manifest fields; with the service worker installed, `/` online without a cookie shows the public page, and offline the app opens on the last-viewed category (traceability FR-017, FR-018)
+- [X] T080 [P] [US6] [int] `apps/api/test/manifest.int.test.ts`: `/manifest.webmanifest` on a deck host → `name`/`short_name` = deck name, `start_url` and `scope` `/`, `share_target` `/share`, Gobbit icons; on main → the static manifest unchanged (traceability FR-017)
+- [X] T081 [P] [US6] [unit] `apps/web/src/sw-routes.test.ts`: on a deck host navigations are network-first with the cached shell as the offline fallback; the main host keeps its strategy and `/p/` denylist (traceability FR-018/SC-007)
+- [X] T082 [P] [US6] [unit] `apps/api/src/public/analytics.test.ts` and a new `apps/api/src/public/layout.test.ts`: `data-domains` is the current deck host on a deck host; the layout footer has "Powered by Gobbit" (en and he) and the privacy and take-down links on a deck host; `apps/web/src/analytics/analytics.test.ts`: the SPA tracker uses the current host on a deck host (traceability FR-019)
+- [X] T083 [US6] `apps/api/src/routes/manifest.ts` (class `anon`; outside OpenAPI), registered in `apps/api/src/app.ts`; `apps/web/Caddyfile` routes `/manifest.webmanifest` on deck hosts to it (extend the T048 matcher), so T080 passes (D610)
+- [X] T084 [US6] `apps/web/src/sw.ts` + `apps/web/src/sw-routes.ts`: network-first navigations on a deck host, so T081 passes (D608)
+- [X] T085 [US6] White-label API pages: `apps/api/src/public/layout.ts` footer ("Powered by Gobbit" link to the main site, privacy and take-down links, `Record<Language, …>` copy) and `apps/api/src/public/analytics.ts` `data-domains` per host, so T082 passes (D610, FR-019)
+- [X] T086 [US6] White-label SPA: `document.title` from the deck on a deck host, the footer link in the existing footer link style, and the analytics host in `apps/web/src/analytics/analytics.ts`; sibling: the public pages footer in `public/layout.ts` and the SPA's existing footer link; screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the main-domain deck screen
+- [X] T087 [US6] [e2e:full] `e2e/tests/full/custom-domain-install.spec.ts`: the deck host's manifest fields; with the service worker installed, `/` online without a cookie shows the public page, and offline the app opens on the last-viewed category (traceability FR-017, FR-018)
 
 **Checkpoint**: white-label finish done.
 
@@ -229,12 +229,12 @@ description: "Tasks for 062-custom-deck-domains"
 
 ## Phase 10: Close-out (PR 4)
 
-- [ ] T088 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int`, `pnpm api:openapi` (no drift), `pnpm build:web && pnpm budget` (≤ 150 KB gzip initial)
+- [X] T088 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int`, `pnpm api:openapi` (no drift), `pnpm build:web && pnpm budget` (≤ 150 KB gzip initial)
 - [ ] T089 `@smoke` passes in CI's `e2e` job; `pnpm test:e2e --grep @full` passes for `custom-domain-*.spec.ts`
-- [ ] T090 [P] `docs/design/custom-domains.md` (new): host resolution, route classes and the D599 table, sessions and cookies, CSRF, hand-off, links, lifecycle, the deck-host surface review, the operator runbook (assign, check, restore after confirming with the community out of band, remove, `pnpm job:run domain-check`, Cloudflare zone setup, the tunnel catch-all ingress rule, one zone and token per environment, no environment under another's `COOKIE_DOMAIN`, no zone cache rule for `/api` or HTML, bearer/CLI limit) and the "Deviations from the plan" list from implementation-notes.md; operator steps also in `infra/README.md`
-- [ ] T091 [P] `docs/adr.md`: ADR-095 (D597–D601, D603, D614–D616 and the residual risks); `docs/architecture.md`: one index row and at most two lines (stay < 250 lines)
-- [ ] T092 [P] `CLAUDE.md` ground rule "Custom domains" (host resolved first, never trusted; sessions and links bound by `domain_id`; every route classified in `route-scope.ts`; `deckOrigin()` for every deck link; only an admin restores; per-environment zone and token); `README.md` setup and commands
-- [ ] T093 `PLAN.md` Phase 12: link this spec; tick demos only once run on the deployed instance; `community-go-list.md`: J3–J9 and H10 tracking and progress log
+- [X] T090 [P] `docs/design/custom-domains.md` (new): host resolution, route classes and the D599 table, sessions and cookies, CSRF, hand-off, links, lifecycle, the deck-host surface review, the operator runbook (assign, check, restore after confirming with the community out of band, remove, `pnpm job:run domain-check`, Cloudflare zone setup, the tunnel catch-all ingress rule, one zone and token per environment, no environment under another's `COOKIE_DOMAIN`, no zone cache rule for `/api` or HTML, bearer/CLI limit) and the "Deviations from the plan" list from implementation-notes.md; operator steps also in `infra/README.md`
+- [X] T091 [P] `docs/adr.md`: ADR-095 (D597–D601, D603, D614–D616 and the residual risks); `docs/architecture.md`: one index row and at most two lines (stay < 250 lines)
+- [X] T092 [P] `CLAUDE.md` ground rule "Custom domains" (host resolved first, never trusted; sessions and links bound by `domain_id`; every route classified in `route-scope.ts`; `deckOrigin()` for every deck link; only an admin restores; per-environment zone and token); `README.md` setup and commands
+- [X] T093 `PLAN.md` Phase 12: link this spec; tick demos only once run on the deployed instance; `community-go-list.md`: J3–J9 and H10 tracking and progress log
 - [ ] T094 Run the quickstart.md manual walkthrough (including the Android install check for SC-007) and record results in implementation-notes.md
 - [ ] T095 `/speckit-converge` until it reports Converged, then `/ponytail:ponytail-review`
 

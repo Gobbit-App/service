@@ -45,6 +45,8 @@ export type PageContext = {
   language?: Language;
   /** 062: served on the deck's own host, so links drop the `/p/<slug>` prefix. */
   deckHost?: boolean;
+  /** 062: the main site's origin (`APP_URL`), for the white-label footer's links. */
+  mainUrl?: string;
 };
 
 const urlOf = (ctx: PageContext, target: PageTarget) =>
@@ -66,7 +68,8 @@ function frameFor(
 }
 
 /** 062: on a deck's own host the deck is the site. */
-const siteOf = (ctx: PageContext, deck: DeckRef) => (ctx.deckHost ? { siteName: deck.name } : {});
+const siteOf = (ctx: PageContext, deck: DeckRef) =>
+  ctx.deckHost ? { siteName: deck.name, ...(ctx.mainUrl && { mainUrl: ctx.mainUrl }) } : {};
 
 const copyOf = (ctx: PageContext) => PAGE_COPY[ctx.language ?? 'en'];
 
@@ -138,7 +141,7 @@ export function deckPage(ctx: PageContext, { deck, items, nextCursor }: DeckPage
     robots: ctx.robots,
     ...siteOf(ctx, deck),
     ...frameFor(ctx, deck.name),
-    analytics: withPage(ctx.analytics, PUBLIC_SCREENS.deck),
+    analytics: withPage(ctx.analytics, PUBLIC_SCREENS.deck, ctx.deckHost ? ctx.origin : undefined),
   };
   return layout(
     head,
@@ -178,7 +181,11 @@ export function categoryPage(
     robots: ctx.robots,
     ...siteOf(ctx, deck),
     ...frameFor(ctx, `${category.name} ${deck.name}`),
-    analytics: withPage(ctx.analytics, PUBLIC_SCREENS.category),
+    analytics: withPage(
+      ctx.analytics,
+      PUBLIC_SCREENS.category,
+      ctx.deckHost ? ctx.origin : undefined,
+    ),
   };
   return layout(
     head,
@@ -206,7 +213,7 @@ export function itemPage(ctx: PageContext, { deck, item, ogImage }: ItemPageMode
     robots: ctx.robots,
     ...siteOf(ctx, deck),
     ...frameFor(ctx, `${item.title} ${toPlainText(item.body)}`),
-    analytics: withPage(ctx.analytics, PUBLIC_SCREENS.item),
+    analytics: withPage(ctx.analytics, PUBLIC_SCREENS.item, ctx.deckHost ? ctx.origin : undefined),
   };
   return layout(
     head,
@@ -249,7 +256,11 @@ export function searchPage(
     robots: 'noindex',
     ...siteOf(ctx, deck),
     ...frameFor(ctx, `${q} ${deck.name}`),
-    analytics: withPage(ctx.analytics, PUBLIC_SCREENS.search),
+    analytics: withPage(
+      ctx.analytics,
+      PUBLIC_SCREENS.search,
+      ctx.deckHost ? ctx.origin : undefined,
+    ),
   };
   return layout(
     head,

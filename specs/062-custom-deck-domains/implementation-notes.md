@@ -41,3 +41,33 @@ Deviations from the plan or spec, appended per task. Copy them into `docs/design
 - Main origin kept on purpose: `/admin/decks` and `/account/reopen` mail links (`account.service`, `worker.ts` erase deps: not deck links), DTO `toDeckDto` origin, `invitePage` canonical/image (`/s/invite` preview has no deck id; the invite link itself names the deck host), the static OG image URL, `waitlist`/`auth` non-deck mails, `landing`.
 - Invite mails on a deck host carry `magic_links.domain_id` so the callback on that host accepts them.
 - Reminder mail link and `notify` wiring: see report (needs `DeliveryContext.deckId` in files owned by another worker).
+
+## T084: how the service worker knows it is on a deck host
+
+D608 names no signal. The worker reads `host` from `/api/config` once per start (network, else a copy kept in the `gobbit-host` cache), so an offline start still knows. The navigation handler is network-first on a deck host and never stores the network response; the precached `/index.html` is the only offline fallback, so the API's public HTML is never kept as the shell.
+
+## PR 4 notes
+
+- FR-019 footer links: no privacy notice or take-down page exists on the main site yet (E7a/E9), so both footer links on a deck host point at `<mainUrl>/welcome` (the constant `MAIN_SITE_PATH` in `apps/api/src/public/layout.ts`); the take-down link has no real destination until E9. Change that constant (or give each link its own path) when the pages land. Error and not-found pages (`messagePage`) on a deck host carry no footer.
+- `apps/web/src/sw.ts` passes `directoryIndex: '__none__'` to `precacheAndRoute`: Workbox's default `index.html` answered `/` with the shell before the NavigationRoute, hiding a deck host's public page; `null` fails tsc in `tsconfig.sw.json`.
+
+- FR-018/SC-007 "last-viewed category" is met at deck level, as the main app does: only the last deck is remembered (localStorage `gobbit:last-deck`) and its Browse "All" opens offline from the persisted query cache. No last-category memory exists on either host; decision for the maintainer: accept, or add last-category memory as new behaviour.
+
+## T094 quickstart walkthrough (what ran, what did not)
+
+No device or hosted instance was available, so the manual walkthrough was **not** run by hand; each step is covered by an automated test instead, and the manual-only parts are listed as pending.
+
+| Step | Covered by |
+|------|-----------|
+| 1–2 assign, check now, refusals | `admin-domains.int.test.ts`, `DomainsScreen.test.tsx`, `custom-domain.spec.ts` (@smoke) |
+| 3 stranger on the host, footer, other deck 404 | `host-resolve.int.test.ts`, `custom-domain-hosts.spec.ts`, `layout.test.ts` |
+| 4 old links 301/302, hand-off from main | `main-domain-refusal.int.test.ts`, `custom-domain-redirects.spec.ts`, `custom-domain-handoff.spec.ts` |
+| 5 sign-in on the host, no Google, one deck | `auth-domain.int.test.ts`, `custom-domain.spec.ts`, `SignInForm.test.tsx` |
+| 6 account actions → main, wrong-host link | `scoped-session.int.test.ts` (403 account-action), `ContinueOnMain.test.tsx`, `auth-domain.int.test.ts` (`wrong_host`) |
+| 7 install, offline | manifest: `manifest.int.test.ts`, `custom-domain-install.spec.ts`; offline `/` in Chromium via the install spec. **Android Chrome install not done.** |
+| 8 moved → failed → restore | `domain-sessions.int.test.ts`, `custom-domain-lifecycle.spec.ts` |
+| 9 remove → 421, links back to main | `domain-lifecycle.int.test.ts`, `custom-domain-lifecycle.spec.ts`, `deck-origin.int.test.ts` (reminder mails still main-origin, see PR 3) |
+| 10 `Host: evil.example` | `host-resolve.int.test.ts` (421, never echoed) |
+| 11 cross-origin form POST | `csrf.domain.int.test.ts` |
+
+**Pending manual checks:** the Android Chrome install (SC-007), and a human look at the deck-host public home, footer and sign-in at phone 412 px and desktop 1280 px, light and dark, on a running stack (screenshots of the sign-in, footer, admin and settings screens exist in the preview folder; the deck-host public home page was not screenshotted).

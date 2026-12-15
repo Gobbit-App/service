@@ -50,3 +50,11 @@ describe('deck host rewrite (D605)', () => {
     expect(mainUrl('/settings')).toBe('/settings');
   });
 });
+
+describe('deck host title (D610)', () => {
+  it('sets document.title to the deck name', () => {
+    setDeckHost({ ...host, name: 'Family Recipes' });
+    expect(document.title).toBe('Family Recipes');
+    setDeckHost(null);
+  });
+});
