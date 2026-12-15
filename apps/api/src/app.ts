@@ -16,6 +16,8 @@ import { requestLog } from './middleware/request-log';
 import { bodyLimits } from './middleware/body-limit';
 import { csrf, csrfOrigins } from './middleware/csrf';
 import { sessionAuth } from './middleware/session-auth';
+import { routeScope } from './middleware/route-scope';
+import { deckHostScope } from './middleware/deck-host-scope';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
 import { problemFromZodError, problemResponse } from './errors/http-errors';
 import { SESSION_COOKIE } from './lib/cookies';
@@ -63,6 +65,7 @@ import { registerAdminDeckRoutes } from './routes/admin-decks';
 import { registerAdminDomainRoutes } from './routes/admin-domains';
 import { rateLimitRefusal } from './middleware/rate-limit-refused';
 import { decisionLogger } from './lib/decision-event';
+import type { SessionScopeDecisions } from './services/domains.events';
 import type { GoogleClient } from './google/client';
 import type { Logger } from './lib/logger';
 
@@ -108,7 +111,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   });
 
   // D32: cors → csrf → bodyLimits (D101) → requestId → sessionAuth → routes (requestLog wraps them all, off in tests)
-  app.use('*', hostResolve(env));
+  app.use('*', hostResolve(env, deps.db));
   const metrics = getMetrics();
   if (metrics) app.use('*', metricsMiddleware(metrics.registry));
   if (env.NODE_ENV !== 'test') {
@@ -117,16 +120,19 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   if (env.CORS_ORIGINS.length > 0) {
     app.use('*', cors({ origin: env.CORS_ORIGINS, credentials: true }));
   }
-  app.use('*', csrf(csrfOrigins(env.CORS_ORIGINS, env.API_URL)));
-  app.use('*', bodyLimits());
   app.use('*', requestId());
+  app.use('*', csrf(csrfOrigins(env.CORS_ORIGINS, env.API_URL), deps.logger));
+  app.use('*', bodyLimits());
+  const scopeDecisions = decisionLogger<SessionScopeDecisions>('session', { parent: deps.logger });
   app.use(
     '*',
     sessionAuth({
       authenticate: services.auth.authenticate,
       cookie: { secure: env.COOKIE_SECURE, domain: env.COOKIE_DOMAIN },
+      decisions: scopeDecisions,
     }),
   );
+  app.use('*', routeScope(env, scopeDecisions));
 
   // D240: every per-IP refusal records `rate_limit.refused` with its bucket.
   const refusal = (bucket: string) =>
@@ -154,6 +160,14 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   app.use('/p/*', publicRateLimit({ ...anonLimit, onLimited: rateLimitedHtml }));
   app.use('/s/invite', publicRateLimit({ ...anonLimit, onLimited: rateLimitedHtml }));
   app.use('/invites/preview', publicRateLimit(anonLimit));
+  app.use('/host', publicRateLimit(anonLimit));
+  // 062: the deck host's own page paths count in the same budgets as `/p/*` (main-host calls pass).
+  const onDeckHost =
+    (mw: MiddlewareHandler<AppEnv>): MiddlewareHandler<AppEnv> =>
+    (c, next) =>
+      c.get('host').kind === 'deck' ? mw(c, next) : next();
+  const pageLimit = onDeckHost(publicRateLimit({ ...anonLimit, onLimited: rateLimitedHtml }));
+  for (const path of ['/', '/search', '/c/*', '/i/*']) app.use(path, pageLimit);
   // D182: searches also count in their own, lower bucket (each may cost an embedding).
   const searchLimit = {
     ...anonLimit,
@@ -162,6 +176,8 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   };
   app.use('/public/:slug/search', publicRateLimit(searchLimit));
   app.use('/p/:slug/search', publicRateLimit({ ...searchLimit, onLimited: rateLimitedHtml }));
+  app.use('/search', onDeckHost(publicRateLimit({ ...searchLimit, onLimited: rateLimitedHtml })));
+  app.use('*', deckHostScope(deps.db));
   // D219: waitlist joins and confirms share their own per-IP bucket; each refusal is recorded
   // (D240). 030's HTML form reuses `waitlistLimit` with its own page as the answer.
   const recordWaitlistRefusal = refusal('waitlist');
@@ -183,6 +199,8 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   app.use(LANDING_JOINED_PATH, landingReads);
 
   registerHealthRoutes(app, { pool: deps.pool, commit: env.GIT_SHA });
+  // D606: Caddy's forward_auth target; the host gate has already answered 421/503 by here.
+  app.get('/host', (c) => c.body(null, 200, { 'X-Gobbit-Host': c.var.host.kind }));
   registerConfigRoutes(app, env);
   registerAuthRoutes(app, services, env);
   registerAuthReopenRoutes(app, services, env);

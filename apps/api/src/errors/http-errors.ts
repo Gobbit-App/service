@@ -5,12 +5,15 @@ export interface HttpErrorExtras {
   /** Extra response headers, e.g. `Retry-After` or a cookie-clearing `Set-Cookie`. */
   headers?: Record<string, string>;
   /** RFC 7807 extension members (D35: `permission`, `role`). */
-  extensions?: Pick<Problem, 'permission' | 'role' | 'deck' | 'reason'>;
+  extensions?: Pick<Problem, 'permission' | 'role' | 'deck' | 'reason' | 'mainUrl'>;
+  /** 062 D599: why a scoped or main-domain session was refused; the scope middleware records it. */
+  scopeReason?: 'other_deck' | 'deck_on_domain';
 }
 
 export class HttpError extends Error {
   readonly headers: Record<string, string>;
-  readonly extensions: Pick<Problem, 'permission' | 'role' | 'deck' | 'reason'>;
+  readonly extensions: Pick<Problem, 'permission' | 'role' | 'deck' | 'reason' | 'mainUrl'>;
+  readonly scopeReason?: 'other_deck' | 'deck_on_domain';
 
   constructor(
     readonly status: number,
@@ -24,6 +27,7 @@ export class HttpError extends Error {
     this.name = 'HttpError';
     this.headers = extras.headers ?? {};
     this.extensions = extras.extensions ?? {};
+    this.scopeReason = extras.scopeReason;
   }
 
   toProblem(): Problem {
@@ -131,8 +135,22 @@ export function csrfRejected(): HttpError {
   );
 }
 
-export function notFound(detail?: string): HttpError {
-  return new HttpError(404, '/problems/not-found', 'Not Found', detail);
+export function notFound(detail?: string, scopeReason?: HttpErrorExtras['scopeReason']): HttpError {
+  return new HttpError(404, '/problems/not-found', 'Not Found', detail, undefined, {
+    scopeReason,
+  });
+}
+
+/** 062 D599: an account-wide action from a custom deck domain belongs on the main site. */
+export function accountAction(mainUrl: string): HttpError {
+  return new HttpError(
+    403,
+    '/problems/account-action',
+    'Forbidden',
+    'This is done on the main site',
+    undefined,
+    { extensions: { mainUrl } },
+  );
 }
 
 export function conflict(detail?: string, type = '/problems/conflict'): HttpError {

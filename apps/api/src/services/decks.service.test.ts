@@ -50,6 +50,7 @@ describe('createDecksService', () => {
 
     membershipsRepo = {
       findActive: vi.fn().mockResolvedValue(null),
+      hasActiveDomain: vi.fn().mockResolvedValue(false),
       dismissWelcome: vi.fn().mockResolvedValue(true),
     };
     capture = captureLogger();

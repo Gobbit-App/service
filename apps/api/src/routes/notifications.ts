@@ -50,8 +50,10 @@ export function registerNotificationRoutes(app: OpenAPIHono<AppEnv>, services: S
     },
   });
   app.openapi(addRoute, async (c) => {
-    await services.pushSubscriptions.add(getUser(c).id, c.req.valid('json'), {
+    const user = getUser(c);
+    await services.pushSubscriptions.add(user.id, c.req.valid('json'), {
       requestId: c.get('requestId'),
+      domainId: user.scope?.domainId,
     });
     return c.body(null, 204);
   });
@@ -68,8 +70,10 @@ export function registerNotificationRoutes(app: OpenAPIHono<AppEnv>, services: S
     },
   });
   app.openapi(removeRoute, async (c) => {
-    await services.pushSubscriptions.remove(getUser(c).id, c.req.valid('json').endpoint, {
+    const user = getUser(c);
+    await services.pushSubscriptions.remove(user.id, c.req.valid('json').endpoint, {
       requestId: c.get('requestId'),
+      domainId: user.scope?.domainId,
     });
     return c.body(null, 204);
   });
@@ -88,7 +92,8 @@ export function registerNotificationRoutes(app: OpenAPIHono<AppEnv>, services: S
     },
   });
   app.openapi(testRoute, async (c) => {
-    return c.json(await services.pushSubscriptions.test(getUser(c).id), 202);
+    const user = getUser(c);
+    return c.json(await services.pushSubscriptions.test(user.id, user.scope?.domainId), 202);
   });
 
   const getPrefsRoute = createRoute({

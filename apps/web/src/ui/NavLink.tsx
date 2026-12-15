@@ -5,6 +5,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { hostHref } from '../app/host';
 
 /** Client-side navigation; main.tsx provides the router's history, tests a spy. */
 export interface NavigateOptions {
@@ -47,16 +48,17 @@ export function NavLink({
   children: ReactNode;
 }): ReactElement {
   const navigate = useNavigateHref();
+  const target = hostHref(href);
   return (
     <a
-      href={href}
+      href={target.href}
       className={className}
       aria-label={label}
       data-tip={tip}
       onClick={(event) => {
-        if (!isPlainClick(event)) return;
+        if (target.document || !isPlainClick(event)) return;
         event.preventDefault();
-        navigate(href);
+        navigate(target.href);
       }}
     >
       {children}

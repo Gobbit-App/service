@@ -23,13 +23,17 @@ export function createProfileRepo(db: DbExecutor) {
      * D424: the two members can both see a live deck. A member sees a deck they own (owner
      * account) or hold an accepted membership on.
      */
-    async sharesDeckWith(callerId: string, targetId: string): Promise<boolean> {
+    async sharesDeckWith(
+      callerId: string,
+      targetId: string,
+      onlyDeckId?: string,
+    ): Promise<boolean> {
       const sees = (id: string) => sql`(
         d.owner_account_id = (select account_id from users where id = ${id})
         or exists (select 1 from memberships m where m.deck_id = d.id and m.user_id = ${id}
           and m.accepted_at is not null and m.deleted_at is null))`;
       const res = await db.execute(
-        sql`select 1 from decks d where d.deleted_at is null and ${sees(callerId)} and ${sees(targetId)} limit 1`,
+        sql`select 1 from decks d where d.deleted_at is null ${onlyDeckId ? sql`and d.id = ${onlyDeckId}` : sql``} and ${sees(callerId)} and ${sees(targetId)} limit 1`,
       );
       return res.rows.length > 0;
     },

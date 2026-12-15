@@ -151,7 +151,11 @@ export function registerAdminDomainRoutes(app: OpenAPIHono<AppEnv>, services: Se
   });
 
   app.openapi(deleteRoute, async (c) => {
-    if (!(await domains.remove(c.req.valid('param').id, getUser(c).id))) {
+    if (
+      !(await domains.remove(c.req.valid('param').id, getUser(c).id, {
+        requestId: c.get('requestId'),
+      }))
+    ) {
       throw notFound('Domain not found');
     }
     return c.body(null, 204);

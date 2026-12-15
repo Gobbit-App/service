@@ -22,6 +22,9 @@ function setup(status: 'pending' | 'active' | 'failed', cfGet: unknown) {
     transaction: (fn) =>
       fn({
         domains: { updateStatus } as never,
+        sessions: { revokeForDomain: async () => 0 },
+        magicLinks: { expireUnusedForDomain: async () => 0 },
+        inviteLinks: { revokeOpenForDeckSince: async () => 0 },
         recordChange: async (r) => void changes.push(r),
       }),
     mainHost: 'gobbit.test',

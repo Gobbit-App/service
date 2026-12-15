@@ -28,6 +28,10 @@ export const tokenExchangeResponseSchema = z.object({
   expiresAt: z.string(),
 });
 
+/** 062 D601: `next` is checked by `safeNextPath` on the server; a bad one is dropped. */
+export const handoffRequestSchema = z.object({ next: z.string().max(512).optional() });
+export const handoffResponseSchema = z.object({ url: z.string() });
+
 export const meSchema = z.object({
   user: z.object({
     id: z.string(),

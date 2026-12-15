@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { createFileRoute, Navigate } from '@tanstack/react-router';
 import { isNetworkError } from '../api/network-state';
 import { decksQuery } from '../api/queries';
+import { decksHere, followHandoff, handoffUrl } from '../app/handoff';
 import { AppHeader } from '../app/AppHeader';
 import { BottomBar } from '../app/BottomBar';
 import { ALL_CATEGORIES } from '../browse/browse-params';
@@ -40,15 +41,16 @@ function Home() {
     );
   }
 
+  const list = decksHere(decks.data);
   const landing = all
     ? null
     : pickLanding(
-        decks.data.map((d) => d.slug),
+        list.map((d) => d.slug),
         readLastDeck(),
       );
   if (landing) {
     // D268: members who don't run the deck land in Browse.
-    const role = decks.data.find((d) => d.slug === landing)?.role;
+    const role = list.find((d) => d.slug === landing)?.role;
     return role && opensInBrowse(role) ? (
       <Navigate
         to="/d/$slug/browse"
@@ -65,15 +67,28 @@ function Home() {
     <>
       <AppHeader title="Decks" back={null} />
       <main className="page">
-        {decks.data.length === 0 ? (
+        {list.length === 0 ? (
           <EmptyState title="No decks yet" />
         ) : (
           <ul className="deck-list">
-            {decks.data.map((deck) => (
+            {list.map((deck) => (
               <li key={deck.id}>
-                <NavLink href={deckEntryHref(deck)} className="deck-list__link">
-                  <span dir="auto">{deck.name}</span>
-                </NavLink>
+                {handoffUrl(deck) ? (
+                  <a
+                    href={handoffUrl(deck)!}
+                    className="deck-list__link"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      followHandoff(deck, handoffUrl(deck)!);
+                    }}
+                  >
+                    <span dir="auto">{deck.name}</span>
+                  </a>
+                ) : (
+                  <NavLink href={deckEntryHref(deck)} className="deck-list__link">
+                    <span dir="auto">{deck.name}</span>
+                  </NavLink>
+                )}
               </li>
             ))}
           </ul>

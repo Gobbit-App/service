@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setDeckHost } from '../app/host';
 import { makeCategory, makeDeck } from '../test/fixtures';
+import { api } from '../api/client';
 import { categorySwitchActions, deckSwitchActions } from './switcher-actions';
 
 describe('deckSwitchActions', () => {
@@ -19,6 +21,50 @@ describe('deckSwitchActions', () => {
 
   it('still offers All decks before the deck list loads', () => {
     expect(deckSwitchActions([], 'me').map((a) => a.key)).toEqual(['all-decks']);
+  });
+});
+
+describe('deckSwitchActions with custom domains (062)', () => {
+  const domain = {
+    hostname: 'cards.example.org',
+    status: 'active',
+    url: 'https://cards.example.org',
+  };
+  const decks = [
+    makeDeck({ id: 'd1', slug: 'family', name: 'Family', domain } as never),
+    makeDeck({ id: 'd2', slug: 'me', name: 'Niran' }),
+  ];
+  afterEach(() => {
+    setDeckHost(null);
+    vi.restoreAllMocks();
+  });
+
+  it('opens a deck with a domain through the hand-off', async () => {
+    const post = vi.spyOn(api, 'POST').mockResolvedValue({
+      data: { url: 'https://cards.example.org/auth/x' },
+      response: { ok: true },
+    } as never);
+    const assign = vi.fn();
+    vi.stubGlobal('location', { assign });
+    const family = deckSwitchActions(decks, 'me')[0]!;
+    expect(family.href).toBeUndefined();
+    family.onSelect!();
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith('https://cards.example.org/auth/x'));
+    expect(post.mock.calls[0]![0]).toBe('/decks/{id}/handoff');
+    vi.unstubAllGlobals();
+  });
+
+  it('lists only this deck on a deck host', () => {
+    setDeckHost({
+      deckId: 'd1',
+      slug: 'family',
+      name: 'Family',
+      language: 'en',
+      mainUrl: 'https://gobbit.app',
+    });
+    expect(deckSwitchActions(decks, 'family').map((a) => [a.label, a.href])).toEqual([
+      ['Family', '/d/family'],
+    ]);
   });
 });
 

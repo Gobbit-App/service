@@ -42,17 +42,35 @@ export function assertPermission(
 
 export interface MembershipLookup {
   findActive(deckId: string, userId: string): Promise<RoleMembership | null>;
+  hasActiveDomain(deckId: string): Promise<boolean>;
 }
 
-/** Resolves the caller's role on `deck` and asserts `permission`; returns the role. */
+export interface AuthorizeOptions {
+  /** `ing_` tokens and email-in are no session: they still reach a deck that has an active domain. */
+  notASession?: boolean;
+}
+
+/**
+ * Resolves the caller's role on `deck` and asserts `permission`; returns the role.
+ * 062 D599: a scoped session reaches only its own deck (`other_deck`), and a main-domain session
+ * never reaches a deck that has an active domain (`deck_on_domain`); both answer the member 404.
+ */
 export async function authorize(
   user: CurrentUser,
   deck: { id: string; ownerAccountId: string | null },
   permission: Permission,
   memberships: MembershipLookup,
   notFoundDetail?: string,
+  opts: AuthorizeOptions = {},
 ): Promise<MemberRole> {
-  const membership =
-    deck.ownerAccountId === user.accountId ? null : await memberships.findActive(deck.id, user.id);
+  const absent = notFoundDetail ?? 'Deck not found';
+  if (user.scope && user.scope.deckId !== deck.id) {
+    throw notFound(absent, 'other_deck');
+  }
+  const [membership, onDomain] = await Promise.all([
+    deck.ownerAccountId === user.accountId ? null : memberships.findActive(deck.id, user.id),
+    user.scope || opts.notASession ? false : memberships.hasActiveDomain(deck.id),
+  ]);
+  if (onDomain) throw notFound(absent, 'deck_on_domain');
   return assertPermission(resolveRole(user, deck, membership), permission, notFoundDetail);
 }
