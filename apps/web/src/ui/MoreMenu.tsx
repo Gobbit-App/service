@@ -14,6 +14,8 @@ import { classNames, tipText } from './buttons/button-props';
 import { Icon, type IconName } from './icons/Icon';
 import { isPlainClick, useNavigateHref } from './NavLink';
 import { useLongPress } from './use-long-press';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { UI_COPY } from './ui-copy';
 
 export interface MenuAction {
   key: string;
@@ -74,7 +76,7 @@ function focusItem(menu: HTMLElement | null, index: number): void {
  */
 export function MoreMenu({
   actions,
-  label = 'More actions',
+  label: labelProp,
   icon = 'more',
   trigger,
   className,
@@ -98,6 +100,8 @@ export function MoreMenu({
   /** Which trigger edge the menu lines up with; `start` for menus that open from a title. */
   align?: MenuAlign;
 }): ReactElement {
+  const frame = useFrameLanguage();
+  const label = labelProp ?? UI_COPY[frame].moreActions;
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLUListElement>(null);

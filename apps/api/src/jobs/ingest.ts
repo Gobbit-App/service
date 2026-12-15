@@ -416,7 +416,7 @@ export function createIngestHandler(deps: IngestHandlerDeps) {
       // D395: a PDF, audio or video share is proposed as is: no fetch, no model call.
       if (job.raw.file) return await proposeFile(jobRef, job.raw, opts?.signal);
 
-      if (!(await deps.smartShare(job.userId))) {
+      if (job.raw.smartShare === false || !(await deps.smartShare(job.userId))) {
         return await proposeBestEffort(job, jobRef, job.raw, opts?.signal, (s) => (stage = s));
       }
 

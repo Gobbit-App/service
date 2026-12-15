@@ -16,6 +16,8 @@ import {
   asSurveyPayload,
   asTablePayload,
 } from './payload-guards';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { CARD_COPY } from './card-copy';
 import { ReminderStatus } from '../reminders/ReminderStatus';
 
 /** D57: the calculator (and the expression evaluator) loads only when a calc card renders. */
@@ -25,10 +27,11 @@ const SurveyCard = lazy(async () => ({
   default: (await import('../surveys/SurveyCard')).SurveyCard,
 }));
 
-export const INVALID_CARD_COPY = "This card can't be shown.";
+export const INVALID_CARD_COPY = CARD_COPY.en.invalidCard;
 
 function Invalid(): ReactElement {
-  return <p className="card-muted">{INVALID_CARD_COPY}</p>;
+  const frame = useFrameLanguage();
+  return <p className="card-muted">{CARD_COPY[frame].invalidCard}</p>;
 }
 
 /** The type-specific part of a card; a malformed payload degrades to a note instead of throwing. */
@@ -47,6 +50,8 @@ function TypedBody({
   preview: boolean;
   list: boolean;
 }): ReactElement | null {
+  const frame = useFrameLanguage();
+  const copy = CARD_COPY[frame];
   // D387: items cached by a pre-045 build say `image`.
   const type = isMediaType(item.type) ? 'media' : item.type;
   switch (type) {
@@ -84,7 +89,7 @@ function TypedBody({
     case 'calc': {
       const payload = asCalcPayload(item.payload);
       return payload ? (
-        <Suspense fallback={<p className="card-muted">Loading calculator…</p>}>
+        <Suspense fallback={<p className="card-muted">{copy.loadingCalculator}</p>}>
           <CalcCard payload={payload} />
         </Suspense>
       ) : (
@@ -109,7 +114,7 @@ function TypedBody({
     case 'survey': {
       const payload = asSurveyPayload(item.payload);
       return payload ? (
-        <Suspense fallback={<p className="card-muted">Loading survey…</p>}>
+        <Suspense fallback={<p className="card-muted">{copy.loadingSurvey}</p>}>
           <SurveyCard
             item={item}
             payload={payload}
