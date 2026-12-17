@@ -35,6 +35,7 @@ const me = (id: string, value: AnalyticsConsentValue = 'allowed'): Me => ({
   },
   decks: [],
   isPlatformAdmin: false,
+  smartShare: false,
   analyticsConsent:
     value === 'unanswered'
       ? { value, at: null, source: null }

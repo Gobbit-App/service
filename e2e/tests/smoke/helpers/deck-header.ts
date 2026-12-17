@@ -12,8 +12,12 @@ export const viewSwitcher = (page: Page): Locator =>
 export const searchButton = (page: Page): Locator =>
   page.getByRole('banner').getByRole('button', { name: 'Search', exact: true });
 
+/** The sheet's box; the search page has its own (`searchPageBox`). */
 export const searchBox = (page: Page): Locator =>
-  page.getByRole('searchbox', { name: 'Search this deck' });
+  page.getByRole('dialog', { name: 'Search' }).getByRole('searchbox', { name: 'Search this deck' });
+
+export const searchPageBox = (page: Page): Locator =>
+  page.getByRole('main').getByRole('searchbox', { name: 'Search this deck' });
 
 /** Opens the view switcher and picks a view by its name. */
 export async function switchView(page: Page, name: string): Promise<void> {

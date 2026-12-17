@@ -69,7 +69,7 @@ export function AboutSheet({
           <h2 id={titleId} className="sheet__title about__title">
             Gobbit
           </h2>
-          <p className="about__tagline">Your family&apos;s deck of useful cards</p>
+          <p className="about__tagline">Your deck of useful cards</p>
         </div>
       </div>
 

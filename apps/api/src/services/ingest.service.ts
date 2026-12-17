@@ -381,6 +381,7 @@ export function createIngestService(deps: {
       if (s.url) raw.url = s.url;
       if (s.title?.trim()) raw.title = s.title.trim();
       if (s.timeZone) raw.timeZone = s.timeZone;
+      if (s.smartShare === false) raw.smartShare = false;
 
       await jobs.create({
         id,

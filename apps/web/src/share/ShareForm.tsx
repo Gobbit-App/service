@@ -1,8 +1,10 @@
 import { useId, useState, type FormEvent, type ReactElement } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import type { Deck } from '@gobbit/shared';
 import { isApiError } from '../api/api-error';
 import { useSubmitShare } from '../api/ingest';
 import { problemMessages } from '../api/problem-messages';
+import { meQuery } from '../api/queries';
 import { normalizeUrlInput } from '../lib/url-input';
 import { useUrlInput } from '../ui/use-url-input';
 import { DeckPicker } from './DeckPicker';
@@ -12,6 +14,7 @@ import { Button } from '../ui/buttons/Button';
 
 export const SEND_ERROR = "Couldn't send it. Check your connection and try again.";
 export const URL_ERROR = 'Enter a valid web address';
+export const TITLE_ERROR = 'Add a title';
 
 function sendErrors(err: unknown): string[] {
   return isApiError(err) && err.problem ? problemMessages(err) : [SEND_ERROR];
@@ -37,6 +40,11 @@ export function ShareForm({
   const baseId = useId();
   const submit = useSubmitShare();
   const [deckSlug, setDeckSlug] = useState(initialDeck);
+  const [title, setTitle] = useState(initial?.title ?? '');
+  const [useAi, setUseAi] = useState(true);
+  const [titleInvalid, setTitleInvalid] = useState(false);
+  const canUseAi = useQuery(meQuery()).data?.smartShare === true;
+  const aiOn = canUseAi && useAi;
   const [text, setText] = useState(initial?.text ?? '');
   const [url, setUrl] = useState(initial?.url ?? '');
   const [files, setFiles] = useState<File[]>(initial?.files ?? []);
@@ -50,9 +58,11 @@ export function ShareForm({
     const link = normalizeUrlInput(url);
     const invalid = link !== '' && !isHttpUrl(link);
     setUrlInvalid(invalid);
-    if (invalid) return;
+    const noTitle = !aiOn && title.trim() === '';
+    setTitleInvalid(noTitle);
+    if (invalid || noTitle) return;
     submit.mutate(
-      { deckId: deck.id, title: initial?.title ?? '', text, url: link, files, channel },
+      { deckId: deck.id, title, text, url: link, files, channel, smartShare: aiOn },
       { onSuccess: (accepted) => onSent(deck, accepted.id) },
     );
   };
@@ -61,9 +71,32 @@ export function ShareForm({
     <form className="card-editor share-form" onSubmit={handleSubmit} noValidate>
       <DeckPicker decks={decks} value={deck.slug} onChange={setDeckSlug} />
 
-      {initial?.title && (
-        <p className="share-form__title" dir="auto">
-          {initial.title}
+      {canUseAi && (
+        <label className="admin-public__switch">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={useAi}
+            onChange={(event) => setUseAi(event.currentTarget.checked)}
+          />
+          Use AI to improve sharing
+        </label>
+      )}
+
+      <label htmlFor={`${baseId}-title`}>{aiOn ? 'Title (optional)' : 'Title'}</label>
+      <input
+        id={`${baseId}-title`}
+        type="text"
+        dir="auto"
+        value={title}
+        aria-required={!aiOn}
+        aria-invalid={titleInvalid}
+        aria-describedby={titleInvalid ? `${baseId}-title-error` : undefined}
+        onChange={(event) => setTitle(event.currentTarget.value)}
+      />
+      {titleInvalid && (
+        <p id={`${baseId}-title-error`} className="form-error">
+          {TITLE_ERROR}
         </p>
       )}
 

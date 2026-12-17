@@ -412,7 +412,7 @@ describe('ingest handler best effort, smart share off (D453, D454)', () => {
     fallback: 'no_smart_share',
   };
 
-  function setupOff(raw: Record<string, unknown>) {
+  function setupOff(raw: Record<string, unknown>, memberHasAi = false) {
     const ctx = setup(jobRow({ raw: { images: [], ...raw } as never }));
     const items = {
       list: vi.fn().mockResolvedValue([]),
@@ -432,7 +432,7 @@ describe('ingest handler best effort, smart share off (D453, D454)', () => {
       extraction: { model: 'primary' } as never,
       embedQueue: { enqueueIfStale: vi.fn() } as never,
       autoPublish,
-      smartShare: async () => false,
+      smartShare: async () => memberHasAi,
       now: () => new Date('2026-10-25T10:00:00.000Z'),
       log: vi.fn(),
       logger: ctx.logger,
@@ -443,6 +443,13 @@ describe('ingest handler best effort, smart share off (D453, D454)', () => {
   beforeEach(() => {
     runExtraction.mockReset();
     logExtractionSkipped.mockReset();
+  });
+
+  it('skips the model when the sharer turned AI off for this share', async () => {
+    const { handler } = setupOff({ url: SHARED_URL, smartShare: false }, true);
+
+    await expect(handler('job-1')).resolves.toBe('proposed');
+    expect(runExtraction).not.toHaveBeenCalled();
   });
 
   it('proposes a link card from the page without the model, publishing or categories', async () => {

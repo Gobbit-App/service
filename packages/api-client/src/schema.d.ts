@@ -941,6 +941,7 @@ export interface paths {
                                 /** @enum {string|null} */
                                 source: "prompt" | "settings" | null;
                             };
+                            smartShare: boolean;
                         };
                     };
                 };
@@ -10873,6 +10874,7 @@ export interface paths {
                         /** @enum {string} */
                         channel?: "pwa" | "paste";
                         timeZone?: string;
+                        smartShare?: boolean;
                     };
                     "multipart/form-data": components["schemas"]["IngestMultipart"];
                 };
@@ -11127,6 +11129,8 @@ export interface paths {
                                     reason: "unsupported" | "too_large" | "extra_file";
                                 }[];
                                 timeZone?: string;
+                                /** @enum {boolean} */
+                                smartShare?: false;
                             } | null;
                             normalized: {
                                 text: string;
@@ -17053,6 +17057,7 @@ export interface components {
             title?: string;
             channel?: string;
             timeZone?: string;
+            smartShare?: string;
             files?: string | string[];
         };
     };

@@ -2,6 +2,8 @@ import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
 import { ConsentPrompt } from '../analytics/ConsentPrompt';
 import { useOfflineBanner } from '../api/offline';
 import { ContinueOnMain, useContinueOnMainTarget } from '../app/ContinueOnMain';
+import { APP_COPY } from '../app/app-copy';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import type { RouterContext } from '../app/router-context';
 import { ServiceWorkerUpdate } from '../app/ServiceWorkerUpdate';
 import { EmptyState, OfflineBanner } from '../ui/StatusViews';
@@ -28,11 +30,12 @@ function RootLayout() {
 }
 
 function NotFound() {
+  const copy = APP_COPY[useFrameLanguage()];
   return (
     <main className="page">
       <EmptyState
-        title="Page not found"
-        action={<ButtonLink href="/" icon="back" label="Go home" />}
+        title={copy.notFound}
+        action={<ButtonLink href="/" icon="back" label={copy.goHome} />}
       />
     </main>
   );

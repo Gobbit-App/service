@@ -45,6 +45,8 @@ export const meSchema = z.object({
   isPlatformAdmin: z.boolean(),
   /** 035 (D260): the member's analytics choice; follows them across devices. */
   analyticsConsent: analyticsConsentSchema,
+  /** The member can have shares processed by AI (their smart-share flag, or a platform admin). */
+  smartShare: z.boolean(),
 });
 
 export const callbackQuerySchema = z.object({ token: z.string().min(1).max(256) });

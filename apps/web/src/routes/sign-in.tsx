@@ -48,7 +48,7 @@ function SignIn() {
           {SIGN_IN_COPY[host.language].hostLead.split('{deck}')[1]}
         </p>
       ) : (
-        <p className="lead">Your family's deck of useful gobbits.</p>
+        <p className="lead">Your deck of useful gobbits.</p>
       )}
       <SignInForm
         onSubmit={requestLink}

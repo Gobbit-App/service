@@ -45,7 +45,7 @@ describe('AboutSheet (D354)', () => {
   it('shows the logo, version linked to its commit and the release date', () => {
     const { dialog } = setup();
     expect(dialog.querySelector('img.about__logo')).toHaveAttribute('src', '/favicon.svg');
-    expect(within(dialog).getByText("Your family's deck of useful cards")).toBeInTheDocument();
+    expect(within(dialog).getByText('Your deck of useful cards')).toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: '4553f42' })).toHaveAttribute(
       'href',
       `https://github.com/Gobbit-App/service/commit/${SHA}`,

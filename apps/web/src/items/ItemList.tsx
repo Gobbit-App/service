@@ -18,6 +18,8 @@ import { emptyListCopy } from './empty-copy';
 import { PersonalDeckEmpty } from './PersonalDeckEmpty';
 import { firstVisibleItemId } from './first-visible';
 import { useKeepPlace } from './use-keep-place';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { ITEMS_COPY } from './items-copy';
 import { Button } from '../ui/buttons/Button';
 
 /**
@@ -65,6 +67,8 @@ export function ItemList({
   /** Each card's action bar (D213); without it, cards get Favorite + Share. */
   renderActions?: (item: Item) => ReactNode;
 }): ReactElement {
+  const frame = useFrameLanguage();
+  const copy = ITEMS_COPY[frame];
   const query = useInfiniteQuery(itemsQuery(deckSlug, filter));
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = query;
   const sentinel = useRef<HTMLDivElement>(null);
@@ -90,16 +94,12 @@ export function ItemList({
     element: cardElement,
   });
 
-  if (query.isPending) return <LoadingState label="Loading cards…" />;
+  if (query.isPending) return <LoadingState label={copy.loadingCards} />;
 
   if (query.isError && !query.data) {
     return (
       <ErrorState
-        message={
-          isNetworkError(query.error)
-            ? "You're offline and these cards aren't saved on this device yet."
-            : 'Something went wrong loading these cards.'
-        }
+        message={isNetworkError(query.error) ? copy.offline : copy.loadFailed}
         onRetry={() => void query.refetch()}
       />
     );
@@ -108,8 +108,8 @@ export function ItemList({
   const items = query.data?.pages.flatMap((p) => p.data) ?? [];
   if (items.length === 0) {
     if (deckSlug === 'me' && filter.kind === 'all') return <PersonalDeckEmpty />;
-    const copy = emptyListCopy(filter);
-    return <EmptyState title={copy.title}>{copy.body}</EmptyState>;
+    const empty = emptyListCopy(filter, frame);
+    return <EmptyState title={empty.title}>{empty.body}</EmptyState>;
   }
 
   return (
@@ -131,7 +131,7 @@ export function ItemList({
         <div ref={sentinel} className="item-list__more">
           <Button
             icon="arrow-down"
-            label={isFetchingNextPage ? 'Loading…' : 'Load more'}
+            label={isFetchingNextPage ? copy.loading : copy.loadMore}
             variant="ghost"
             disabled={isFetchingNextPage}
             onClick={() => void fetchNextPage()}

@@ -2,14 +2,16 @@ import { useCallback, useEffect, type ReactElement, type ReactNode } from 'react
 import type { Category } from '@gobbit/shared';
 import { isNetworkError } from '../api/network-state';
 import type { ItemFilter } from '../api/query-keys';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { emptyListCopy } from '../items/empty-copy';
 import { PersonalDeckEmpty } from '../items/PersonalDeckEmpty';
 import { EmptyState, ErrorState, LoadingState } from '../ui/StatusViews';
+import { BROWSE_COPY } from './browse-copy';
 import { filterKey } from './browse-params';
 import { BrowseStack, type BrowseEndProps, type StackCurrent } from './BrowseStack';
 import { useBrowseItems } from './use-browse-items';
 
-export const OFFLINE_COPY = "You're offline and these cards aren't saved on this device yet.";
+export const OFFLINE_COPY = BROWSE_COPY.en.offline;
 
 /** Contract §4: one page with the list's copy; the top bar and sideways moves stay, no dock. */
 function StatePage({
@@ -61,6 +63,7 @@ export function BrowseCards({
   active: boolean;
   keysEnabled: boolean;
 }): ReactElement {
+  const copy = BROWSE_COPY[useFrameLanguage()];
   const { query, items, seeking, notFound, total } = useBrowseItems(deckSlug, filter, targetId);
   const settle = useCallback((itemId: string) => onSettle(category, itemId), [onSettle, category]);
   const state = (body: ReactNode) => (
@@ -69,13 +72,11 @@ export function BrowseCards({
     </StatePage>
   );
 
-  if (query.isPending || seeking) return state(<LoadingState label="Loading cards…" />);
+  if (query.isPending || seeking) return state(<LoadingState label={copy.loadingCards} />);
   if (query.isError && !query.data) {
     return state(
       <ErrorState
-        message={
-          isNetworkError(query.error) ? OFFLINE_COPY : 'Something went wrong loading these cards.'
-        }
+        message={isNetworkError(query.error) ? copy.offline : copy.loadError}
         onRetry={() => void query.refetch()}
       />,
     );
@@ -83,8 +84,8 @@ export function BrowseCards({
   const first = items[0];
   if (!first) {
     if (deckSlug === 'me' && filter.kind === 'all') return state(<PersonalDeckEmpty />);
-    const copy = emptyListCopy(filter);
-    return state(<EmptyState title={copy.title}>{copy.body}</EmptyState>);
+    const empty = emptyListCopy(filter);
+    return state(<EmptyState title={empty.title}>{empty.body}</EmptyState>);
   }
 
   return (

@@ -6,6 +6,8 @@ import { LinkCard } from './LinkCard';
 import type { EventCardPayload } from './payload-guards';
 import { deviceTimeZone } from '../lib/device-time-zone';
 import { useMinuteClock } from '../lib/use-minute-clock';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { CARD_COPY } from './card-copy';
 import { Icon } from '../ui/icons/Icon';
 import '../event-cards/event-cards.css';
 
@@ -29,6 +31,7 @@ export function EventCard({
   /** Tests pin the zone. */
   viewerTimeZone?: string;
 }): ReactElement {
+  const frame = useFrameLanguage();
   const now = useMinuteClock();
   // D402: a yearly event shows its next occurrence even when the stored one has ended.
   const current = nextOccurrence(payload, now);
@@ -42,7 +45,7 @@ export function EventCard({
       <p className={`event-status${ended ? ' event-status--muted' : ''}`}>
         {formatEventStatus(span, now, viewerTimeZone, options)}
       </p>
-      {current.repeat === 'yearly' && <p className="event-repeat">Every year</p>}
+      {current.repeat === 'yearly' && <p className="event-repeat">{CARD_COPY[frame].everyYear}</p>}
       <p className="event-when">{when.range}</p>
       {when.zoneNote && <p className="event-zone">{when.zoneNote}</p>}
       {payload.location && (

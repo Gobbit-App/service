@@ -35,10 +35,11 @@ export function registerMeRoutes(app: OpenAPIHono<AppEnv>, services: Services): 
 
   app.openapi(meRoute, async (c) => {
     const user = getUser(c);
-    const [decks, analyticsConsent, profile] = await Promise.all([
+    const [decks, analyticsConsent, profile, smartShare] = await Promise.all([
       services.decks.list(user),
       services.analyticsConsent.get(user),
       services.profile.get(user),
+      services.canSmartShare(user),
     ]);
     return c.json(
       {
@@ -47,6 +48,7 @@ export function registerMeRoutes(app: OpenAPIHono<AppEnv>, services: Services): 
         decks,
         isPlatformAdmin: !user.scope && services.platformAdmins.is(user),
         analyticsConsent,
+        smartShare,
       },
       200,
     );

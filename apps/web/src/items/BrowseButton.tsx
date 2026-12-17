@@ -2,6 +2,8 @@ import { useNavigate } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { fromListState } from '../browse/browse-params';
 import { firstVisibleItemId } from './first-visible';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { ITEMS_COPY } from './items-copy';
 import { IconButton } from '../ui/buttons/IconButton';
 
 /**
@@ -10,6 +12,7 @@ import { IconButton } from '../ui/buttons/IconButton';
  */
 export function BrowseButton({ deckSlug, c }: { deckSlug: string; c: string }): ReactElement {
   const navigate = useNavigate();
+  const copy = ITEMS_COPY[useFrameLanguage()];
   const open = () => {
     const i = firstVisibleItemId() ?? undefined;
     void navigate({
@@ -19,5 +22,5 @@ export function BrowseButton({ deckSlug, c }: { deckSlug: string; c: string }): 
       state: (prev) => ({ ...prev, ...fromListState(c) }),
     });
   };
-  return <IconButton icon="browse" label="Browse" className="browse-button" onClick={open} />;
+  return <IconButton icon="browse" label={copy.browse} className="browse-button" onClick={open} />;
 }

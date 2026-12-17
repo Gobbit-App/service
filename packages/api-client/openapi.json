@@ -38,6 +38,9 @@
           "timeZone": {
             "type": "string"
           },
+          "smartShare": {
+            "type": "string"
+          },
           "files": {
             "anyOf": [
               {
@@ -2401,6 +2404,9 @@
                         "at",
                         "source"
                       ]
+                    },
+                    "smartShare": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -2408,7 +2414,8 @@
                     "profile",
                     "decks",
                     "isPlatformAdmin",
-                    "analyticsConsent"
+                    "analyticsConsent",
+                    "smartShare"
                   ]
                 }
               }
@@ -35901,6 +35908,9 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64
+                  },
+                  "smartShare": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -36721,6 +36731,12 @@
                         },
                         "timeZone": {
                           "type": "string"
+                        },
+                        "smartShare": {
+                          "type": "boolean",
+                          "enum": [
+                            false
+                          ]
                         }
                       },
                       "required": [
