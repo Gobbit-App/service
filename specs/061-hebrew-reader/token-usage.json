@@ -31,23 +31,57 @@
         "total": 28457008
       },
       "costUSD": 8.8298
+    },
+    {
+      "id": "b2118450-b241-4eaf-98a1-1ccd56f0bb9e#3",
+      "step": "plan",
+      "startedAt": "2026-12-14T17:01:08.407Z",
+      "endedAt": "2026-12-14T17:03:58.720Z",
+      "sessionId": "b2118450-b241-4eaf-98a1-1ccd56f0bb9e",
+      "machine": "K4VH9MVNCF",
+      "account": {
+        "email": "yoav@cloudinary.tech",
+        "organization": "Cloudinary CTO"
+      },
+      "models": {
+        "claude-opus-5-5": {
+          "input": 225,
+          "output": 76151,
+          "cacheWrite5m": 149376,
+          "cacheWrite1h": 366521,
+          "cacheRead": 8113765,
+          "costUSD": 6.8257
+        }
+      },
+      "tokens": {
+        "input": 225,
+        "output": 76151,
+        "cacheWrite": 515897,
+        "cacheRead": 8113765,
+        "total": 8706038
+      },
+      "costUSD": 6.8257
     }
   ],
   "totals": {
-    "entries": 1,
-    "sessions": 1,
+    "entries": 2,
+    "sessions": 2,
     "tokens": {
-      "input": 546,
-      "output": 193315,
-      "cacheWrite": 1270418,
-      "cacheRead": 26992729,
-      "total": 28457008
+      "input": 771,
+      "output": 269466,
+      "cacheWrite": 1786315,
+      "cacheRead": 35106494,
+      "total": 37163046
     },
-    "costUSD": 8.8298,
+    "costUSD": 15.6555,
     "byStep": {
       "implement": {
         "tokens": 28457008,
         "costUSD": 8.8298
+      },
+      "plan": {
+        "tokens": 8706038,
+        "costUSD": 6.8257
       }
     },
     "byModel": {
@@ -58,12 +92,24 @@
         "cacheWrite1h": 680130,
         "cacheRead": 26992729,
         "costUSD": 8.8298
+      },
+      "claude-opus-5-5": {
+        "input": 225,
+        "output": 76151,
+        "cacheWrite5m": 149376,
+        "cacheWrite1h": 366521,
+        "cacheRead": 8113765,
+        "costUSD": 6.8257
       }
     },
     "byMachine": {
       "yoav-mini": {
         "tokens": 28457008,
         "costUSD": 8.8298
+      },
+      "K4VH9MVNCF": {
+        "tokens": 8706038,
+        "costUSD": 6.8257
       }
     }
   }
