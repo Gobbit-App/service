@@ -141,7 +141,7 @@ packages/shared/src/
 └── reminders/pending.ts                          # published section
 apps/api/src/
 ├── services/decks.service.ts, decks.events.ts    # flag rule + deck.suggestions
-├── services/ingest.service.ts (+ events catalog) # suggest gate + ingest.suggestion
+├── services/ingest.service.ts (+ events catalog) # suggest gate + ingest.suggestion; D623 in get
 ├── repositories/ingest-jobs.repo.ts              # suggestionsSince, publishedSuggestionsFor
 ├── services/shares.service.ts                    # D623 visibility, D624 canRetry
 ├── repositories/items.repo.ts                    # readable refs for the caller

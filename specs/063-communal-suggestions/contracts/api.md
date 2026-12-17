@@ -41,6 +41,10 @@ Same shape. Changes for every caller:
 - `item` is non-null only when the caller can read the result card now (published, a visible category for their role, revealed). Otherwise `item: null` and `preview.title` = the title the share came with (`raw.title`) or null.
 - `canRetry` is false for a `suggestion` job when the caller lacks `item.create` on the deck. `POST /shares/{id}/retry` still requires `item.create`.
 
+## `GET /ingest/{id}` (D623)
+
+Same shape. For the sharer without `item.publish` on the deck: `dedup` is null, and `resultItemId` is set only when the caller can read that card now (same rule as `item` above), else null. Publishers see the job unchanged.
+
 ## Review list `GET /decks/{id}/review` (D625)
 
 The job summary on each proposal gains `suggestion: boolean`. Publish (`POST /items/{id}/publish`, bulk publish), merge and discard are unchanged. After commit, for a suggestion:

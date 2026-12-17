@@ -233,6 +233,7 @@ PR 1 can land first. PR 3 depends on PR 2's regenerated client.
   - A duplicate-held suggestion shows waiting for review with no matched card.
   - A discarded one shows not added.
   - `GET /shares/{id}` for the unreadable share also returns `item: null` and `raw.title`.
+  - `GET /ingest/{id}` by that sharer returns `resultItemId: null`; a duplicate-matched share returns `dedup: null` to its sharer without `item.publish`, while a deck publisher still sees `dedup` and `resultItemId`.
   - The list shows only the caller's own jobs (FR-010, FR-013).
 - [ ] T041 [US3] [int] `apps/api/test/shares.int.test.ts` (D624, after T040 in the same file). A failed reader suggestion → `canRetry: false`, and `POST /shares/{id}/retry` by the reader → 403. An editor's failed share still has `canRetry: true` (FR-005, FR-013).
 - [ ] T042 [P] [US3] [int] `apps/api/test/pending.int.test.ts` (D626). Cover:
@@ -257,7 +258,7 @@ PR 1 can land first. PR 3 depends on PR 2's regenerated client.
 
 ### Implementation for User Story 3
 
-- [ ] T046 [US3] D623 in `summarize()` in `apps/api/src/services/shares.service.ts` (serves `list`, `get` and `retry`; pass the caller's role in, which T047 reuses), with a readable-refs read in `apps/api/src/repositories/items.repo.ts` (status `published`, `visibleCategoriesWhere(role)`, `itemRevealedWhere`). It attaches `item` only when readable, otherwise uses `raw.title`. T040 passes.
+- [ ] T046 [US3] D623 in `summarize()` in `apps/api/src/services/shares.service.ts` (serves `list`, `get` and `retry`; pass the caller's role in, which T047 reuses), with a readable-refs read in `apps/api/src/repositories/items.repo.ts` (status `published`, `visibleCategoriesWhere(role)`, `itemRevealedWhere`). It attaches `item` only when readable, otherwise uses `raw.title`. In `ingest.service.get` (`apps/api/src/services/ingest.service.ts`), for a sharer without `item.publish`, return `dedup: null` and `resultItemId` only when the same readable-refs read finds the card, else null. T040 passes.
 - [ ] T047 [US3] D624 in `apps/api/src/services/shares.service.ts`: `canRetryJob` returns false for a `suggestion` job when the caller lacks `item.create`. The retry route keeps its `item.create` check. Needs T001. T041 passes.
 - [ ] T048 [US3] Pending section, per contracts/api.md § GET /me/pending:
   - add `publishedSuggestionSchema` and `published` to `pendingListSchema` in `packages/shared/src/reminders/pending.ts`;
