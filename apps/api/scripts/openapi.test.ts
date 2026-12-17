@@ -14,7 +14,7 @@ describe('OpenAPI document', () => {
       env: parseEnv({ NODE_ENV: 'test', DATABASE_URL: 'postgres://stub@localhost:5432/stub' }),
       mailer: new MemoryMailer(),
     });
-    const res = await app.request('/openapi.json');
+    const res = await app.request('/openapi.json', { headers: { host: 'localhost' } });
     expect(res.ok).toBe(true);
     const doc = (await res.json()) as { paths: Record<string, unknown> };
     // A property is a quoted key; the `no_smart_share` fallback value is not.
