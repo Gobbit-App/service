@@ -76,7 +76,7 @@ export function createDecksService({
     /** D33: owned ∪ member-of, each with the caller's role. */
     async list(user: CurrentUser): Promise<Deck[]> {
       const rows = await decks.listForUser(user.id, user.accountId);
-      return rows.map(({ deck, role }) => toDeckDto(deck, role));
+      return rows.map(({ deck, role }) => toDeckDto(deck, role, origin));
     },
 
     async create(user: CurrentUser, input: DeckCreate): Promise<DeckWithCategories> {
@@ -107,7 +107,7 @@ export function createDecksService({
       const cats = await categories.listByDeck(created.id, 'owner');
 
       return {
-        ...toDeckDto(created, 'owner'),
+        ...toDeckDto(created, 'owner', origin),
         categories: cats.map(toCategoryDto),
       };
     },
@@ -116,7 +116,7 @@ export function createDecksService({
     async get(user: CurrentUser, idOrSlug: string): Promise<DeckDetail> {
       const deck = await resolveDeck(decks, idOrSlug, user);
       const role = await authorize(user, deck, 'deck.read', memberships);
-      const dto = toDeckDto(deck, role);
+      const dto = toDeckDto(deck, role, origin);
       const closed = { ...dto, welcome: null, ownDeckNote: null };
       if (deck.ownerAccountId === user.accountId) return closed;
       const m = await memberships.findActive(deck.id, user.id);
@@ -244,7 +244,7 @@ export function createDecksService({
           ...ctx,
         });
       }
-      return toDeckDto(updated, role);
+      return toDeckDto(updated, role, origin);
     },
 
     /**

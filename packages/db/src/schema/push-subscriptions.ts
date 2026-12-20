@@ -1,6 +1,7 @@
 import { index, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { tstz } from './common';
 import { users } from './users';
+import { deckDomains } from './deck-domains';
 
 /**
  * D297: one row per device a member turned notifications on for. Upserted by endpoint; deleted
@@ -18,8 +19,12 @@ export const pushSubscriptions = pgTable(
     auth: text().notNull(),
     /** Short device label for Settings ("Chrome on Android"); never the raw user agent. */
     label: text(),
+    domainId: uuid().references(() => deckDomains.id, { onDelete: 'cascade' }),
     createdAt: tstz().notNull().defaultNow(),
     lastUsedAt: tstz(),
   },
-  (t) => [index('push_subscriptions_user_idx').on(t.userId)],
+  (t) => [
+    index('push_subscriptions_user_idx').on(t.userId),
+    index('push_subscriptions_domain_id_idx').on(t.domainId),
+  ],
 );

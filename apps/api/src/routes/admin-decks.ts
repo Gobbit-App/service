@@ -14,11 +14,13 @@ export function registerAdminDeckRoutes(app: OpenAPIHono<AppEnv>, services: Serv
     path: '/admin/decks',
     tags: ['admin'],
     security: AUTH_SECURITY,
+    request: { query: z.object({ for: z.enum(['domain']).optional() }) },
     responses: {
-      ...problems('unauthorized', 'not-found'),
+      ...problems('bad-request', 'unauthorized', 'not-found'),
       200: {
         content: { 'application/json': { schema: adminDeckListSchema } },
-        description: 'Live communal decks sorted by name (at most 200)',
+        description:
+          'Live communal decks sorted by name (at most 200); `for=domain` adds shared decks (062)',
       },
     },
   });
@@ -65,7 +67,14 @@ export function registerAdminDeckRoutes(app: OpenAPIHono<AppEnv>, services: Serv
   });
 
   app.openapi(listRoute, async (c) =>
-    c.json({ data: await services.adminDecks.listLiveCommunal() }, 200),
+    c.json(
+      {
+        data: await services.adminDecks.listLiveCommunal(
+          c.req.valid('query').for === 'domain' ? ['communal', 'shared'] : undefined,
+        ),
+      },
+      200,
+    ),
   );
 
   app.openapi(waitingRoute, async (c) => {

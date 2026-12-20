@@ -74,7 +74,7 @@ function currentCommit(): string {
 const commit = currentCommit();
 
 function writeEnv(webPort: number, mailboxPort: number, googlePort: number): void {
-  const webUrl = `http://127.0.0.1:${webPort}`;
+  const webUrl = `http://localhost:${webPort}`; // host-resolve (421) rejects IP hosts
   const { cloudName, apiKey, apiSecret } = CLOUDINARY_DUMMY;
   const vars = {
     WEB_PORT: webPort,
@@ -142,7 +142,7 @@ async function main(): Promise<number> {
   let code = 3;
   try {
     const { webPort, mailboxPort, googlePort } = await start();
-    const webUrl = `http://127.0.0.1:${webPort}`;
+    const webUrl = `http://localhost:${webPort}`; // host-resolve (421) rejects IP hosts
     await waitForStack(webUrl, {
       expectedMigration: readLastJournalTag(`${root}/packages/db/migrations/meta/_journal.json`),
     });

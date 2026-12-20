@@ -21,7 +21,7 @@ async function main(): Promise<void> {
     mailer: new MemoryMailer(),
   });
 
-  const res = await app.request('/openapi.json');
+  const res = await app.request('/openapi.json', { headers: { host: 'localhost' } });
   if (!res.ok) throw new Error(`openapi.json responded ${res.status}`);
 
   const doc: unknown = await res.json();

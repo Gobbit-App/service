@@ -25,7 +25,14 @@ import { createWaitlistAdminService } from '../src/services/waitlist-admin.servi
 import { createPlatformAdmins, type PlatformAdmin } from '../src/access/platform-admin';
 import { captureLogger, expectDecision } from './capture-logger';
 import { createApp } from '../src/app';
-import { json, sessionTokenFromSetCookie, setupApiTest, testEnv, tokenFromMail } from './helpers';
+import {
+  json,
+  sessionTokenFromSetCookie,
+  setupApiTest,
+  testEnv,
+  tokenFromMail,
+  withMainHost,
+} from './helpers';
 
 const ADMIN_EMAIL = 'platform-admin@example.test';
 const DAY_MS = 86_400_000;
@@ -689,14 +696,22 @@ describe('admin waitlist (032)', () => {
         const e = await seed('confirmed');
         expect((await invite(e.id, undefined, ADMIN2_EMAIL)).status).toBe(201);
         const token = tokenOf();
-        const rebuilt = createApp({
-          db: ctx.t.db,
-          pool: ctx.t.pool,
-          env: testEnv({ APP_URL, CLIENT_IP_HEADER: 'x-test-ip', PLATFORM_ADMINS: ADMIN_EMAIL }),
-          mailer: ctx.mailer,
-          now: ctx.clock.now,
-          logger: capture.logger,
+        const rebuiltEnv = testEnv({
+          APP_URL,
+          CLIENT_IP_HEADER: 'x-test-ip',
+          PLATFORM_ADMINS: ADMIN_EMAIL,
         });
+        const rebuilt = withMainHost(
+          createApp({
+            db: ctx.t.db,
+            pool: ctx.t.pool,
+            env: rebuiltEnv,
+            mailer: ctx.mailer,
+            now: ctx.clock.now,
+            logger: capture.logger,
+          }),
+          rebuiltEnv,
+        );
         const open = (t: string) =>
           rebuilt.request(`/auth/callback?token=${encodeURIComponent(t)}`, {
             headers: { 'x-test-ip': `10.6.0.${++ipSeq}` },

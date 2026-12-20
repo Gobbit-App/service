@@ -31,6 +31,7 @@ const EXPECTED: Record<string, string[]> = {
     'user_agent:text:YES',
     `revoked_at:${TSTZ}:YES`,
     `created_at:${TSTZ}:NO`,
+    'domain_id:uuid:YES',
   ],
   magic_links: [
     'id:uuid:NO',
@@ -46,6 +47,7 @@ const EXPECTED: Record<string, string[]> = {
     'invite_link_id:uuid:YES',
     'deck_invite_id:uuid:YES',
     'waitlist_entry_id:uuid:YES',
+    'domain_id:uuid:YES',
   ],
   rate_limit_counters: ['key:text:NO', `window_start:${TSTZ}:NO`, 'count:integer:NO'],
 };
@@ -92,7 +94,7 @@ describe('auth schema (P2.0, D23/D27/D36/D39)', () => {
         GROUP BY t.typname ORDER BY t.typname`,
     );
     expect(rows).toEqual([
-      { typname: 'magic_link_purpose', labels: ['sign_in', 'invite'] },
+      { typname: 'magic_link_purpose', labels: ['sign_in', 'invite', 'handoff'] },
       { typname: 'member_role', labels: ['owner', 'maintainer', 'editor', 'reader'] },
       { typname: 'session_kind', labels: ['cookie', 'bearer'] },
     ]);

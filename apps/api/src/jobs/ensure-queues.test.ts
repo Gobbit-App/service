@@ -15,8 +15,8 @@ describe('ensureQueues', () => {
 
     await ensureQueues(boss as never);
 
-    expect(boss.getQueue).toHaveBeenCalledTimes(15);
-    expect(boss.createQueue).toHaveBeenCalledTimes(15);
+    expect(boss.getQueue).toHaveBeenCalledTimes(18);
+    expect(boss.createQueue).toHaveBeenCalledTimes(18);
     expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.embedItem, { policy: 'stately' });
     expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.embedSweep, { policy: 'singleton' });
     expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.pruneSearchQueries, {
@@ -74,11 +74,14 @@ describe('ensureQueues', () => {
       [QUEUES.eventRollSweep]: { name: QUEUES.eventRollSweep },
       [QUEUES.usagePoll]: { name: QUEUES.usagePoll },
       [QUEUES.eraseAccounts]: { name: QUEUES.eraseAccounts },
+      [QUEUES.domainCheckPending]: { name: QUEUES.domainCheckPending },
+      [QUEUES.domainCheckActive]: { name: QUEUES.domainCheckActive },
+      [QUEUES.domainSweep]: { name: QUEUES.domainSweep },
     });
 
     await ensureQueues(boss as never);
 
-    expect(boss.getQueue).toHaveBeenCalledTimes(15);
+    expect(boss.getQueue).toHaveBeenCalledTimes(18);
     expect(boss.createQueue).not.toHaveBeenCalled();
   });
 
@@ -89,7 +92,7 @@ describe('ensureQueues', () => {
 
     await ensureQueues(boss as never);
 
-    expect(boss.createQueue).toHaveBeenCalledTimes(14);
+    expect(boss.createQueue).toHaveBeenCalledTimes(17);
     expect(boss.createQueue).not.toHaveBeenCalledWith(QUEUES.embedItem, expect.anything());
     expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.embedSweep, { policy: 'singleton' });
     expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.pruneSearchQueries, {

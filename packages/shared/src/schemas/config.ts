@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { hostSchema } from '../deck-domain';
 
 /** D55: public runtime config the web app reads once at start. Never carries secrets. */
 export const appConfigSchema = z.object({
@@ -28,6 +29,8 @@ export const appConfigSchema = z.object({
   push: z.object({ publicKey: z.string() }).nullable(),
   /** 058: Google sign-in is configured; false hides the button. */
   auth: z.object({ google: z.boolean() }),
+  /** 062: set when served on a deck's own domain. */
+  host: hostSchema,
   /** D393: the effective upload limit per media kind (bytes), shown before signing. */
   media: z.object({
     maxBytes: z.object({

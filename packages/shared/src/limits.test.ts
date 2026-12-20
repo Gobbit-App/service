@@ -12,6 +12,10 @@ import {
   INGEST_CHANNEL_DAILY_CAPS,
   CARD_BODY_MAX,
   CALC_MAX_FIELDS,
+  DOMAIN_CHECK_ACTIVE_CRON,
+  DOMAIN_CHECK_PENDING_CRON,
+  DOMAIN_SWEEP_CRON,
+  HANDOFF_TTL_MS,
   PAGE_LIMIT_DEFAULT,
   PAGE_LIMIT_MAX,
   PAYLOAD_DB_BACKSTOP_BYTES,
@@ -23,6 +27,13 @@ import {
 } from './limits';
 
 describe('limits', () => {
+  it('custom-domain limits (062)', () => {
+    expect(HANDOFF_TTL_MS).toBe(60_000);
+    expect(DOMAIN_CHECK_PENDING_CRON).toBe('*/10 * * * *');
+    expect(DOMAIN_CHECK_ACTIVE_CRON).toBe('0 * * * *');
+    expect(DOMAIN_SWEEP_CRON).toBe('15 3 * * *');
+  });
+
   it('waitlist join limits default to 10 per IP and 3 per email per hour (D219)', () => {
     expect(WAITLIST_JOIN_PER_IP_PER_HOUR).toBe(10);
     expect(WAITLIST_JOIN_PER_EMAIL_PER_HOUR).toBe(3);

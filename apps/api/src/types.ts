@@ -33,9 +33,13 @@ export interface Authenticated {
   via: CredentialSource;
 }
 
+export type ResolvedHost = { kind: 'main' };
+
 export type AppEnv = {
   Variables: {
     requestId: string;
+    /** 062 D597: which host answered; deck hosts arrive with T042. */
+    host: ResolvedHost;
     user?: CurrentUser;
     auth?: Authenticated;
     /** D99: an `ing_` bearer on POST /ingest, resolved by the ingest route (never a session). */

@@ -57,6 +57,7 @@ describe('buildAppConfig', () => {
       analytics: null,
       push: null,
       auth: { google: false },
+      host: null,
       media: { maxBytes: MEDIA_MAX_BYTES_DEFAULTS },
     });
     expect(JSON.stringify(config)).not.toContain('key123');
@@ -72,6 +73,7 @@ describe('buildAppConfig', () => {
       analytics: null,
       push: null,
       auth: { google: false },
+      host: null,
       media: { maxBytes: MEDIA_MAX_BYTES_DEFAULTS },
     });
   });
@@ -173,6 +175,7 @@ describe('GET /config', () => {
       analytics: null,
       push: null,
       auth: { google: false },
+      host: null,
       media: { maxBytes: MEDIA_MAX_BYTES_DEFAULTS },
     });
     expect(body).not.toContain('not-a-real-secret');

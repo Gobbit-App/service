@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { toDeckDto, toCategoryDto, toItemDto } from './mappers';
 import { deckSchema, categorySchema, itemSchema } from '@gobbit/shared';
-import type { DeckRow, CategoryRow, ItemRow } from '@gobbit/db';
+import type { DeckRow, DeckDomainRow, CategoryRow, ItemRow } from '@gobbit/db';
 
 describe('mappers', () => {
   describe('toDeckDto', () => {
@@ -58,6 +58,37 @@ describe('mappers', () => {
       expect(dto.isDefault).toBe(true);
       expect(dto.autoPublishShares).toBe(true);
       expect(deckSchema.parse(dto).slug).toBe('me');
+    });
+
+    it('builds the domain url only while active, from APP_URL scheme and port', () => {
+      const d = new Date();
+      const row = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        kind: 'communal',
+        slug: 'x',
+        name: 'X',
+        ownerAccountId: null,
+        ownerWaitingSince: null,
+        isPublic: true,
+        surveysPublic: false,
+        isDefault: false,
+        autoPublishShares: false,
+        language: 'en',
+        createdAt: d,
+        updatedAt: d,
+        deletedAt: null,
+      } as DeckRow;
+      const domain = { hostname: 'cards.example.org', status: 'active' } as DeckDomainRow;
+      expect(toDeckDto({ ...row, domain }, 'owner', 'http://localhost:8080').domain).toEqual({
+        hostname: 'cards.example.org',
+        status: 'active',
+        url: 'http://cards.example.org:8080',
+      });
+      expect(
+        toDeckDto({ ...row, domain: { ...domain, status: 'pending' } }, 'owner', 'https://a.b')
+          .domain,
+      ).toEqual({ hostname: 'cards.example.org', status: 'pending' });
+      expect(toDeckDto({ ...row, domain: null }, 'owner').domain).toBeNull();
     });
 
     it('keeps the stored slug for non-default decks', () => {

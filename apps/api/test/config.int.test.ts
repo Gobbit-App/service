@@ -22,6 +22,7 @@ describe('GET /config (D55)', () => {
       analytics: null,
       push: null,
       auth: { google: false },
+      host: null,
       media: { maxBytes: MEDIA_MAX_BYTES_DEFAULTS },
     });
 
@@ -45,6 +46,7 @@ describe('GET /config without Cloudinary', () => {
       analytics: null,
       push: null,
       auth: { google: false },
+      host: null,
       media: { maxBytes: MEDIA_MAX_BYTES_DEFAULTS },
     });
   });

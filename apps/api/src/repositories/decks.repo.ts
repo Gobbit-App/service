@@ -1,10 +1,12 @@
 import { and, eq, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm';
 import type { DeckKind, MemberRole } from '@gobbit/shared';
 import {
+  deckDomains,
   decks,
   displayNameSql,
   memberships,
   users,
+  type DeckDomainRow,
   type DeckRow,
   type DbExecutor,
 } from '@gobbit/db';
@@ -14,13 +16,25 @@ export function personalDeckSlug(accountId: string): string {
   return `personal-${accountId}`;
 }
 
+/** 062: a deck row with its custom domain, read by one left join (no query per deck). */
+export type DeckWithDomain = DeckRow & { domain?: DeckDomainRow | null };
+const withDomain = <T extends { deck: DeckRow; domain: DeckDomainRow | null }>(r: T) => ({
+  ...r.deck,
+  domain: r.domain,
+});
+
 export function createDecksRepo(db: DbExecutor) {
-  async function listByOwner(accountId: string): Promise<DeckRow[]> {
-    return db
-      .select()
+  const selectWithDomain = () =>
+    db
+      .select({ deck: decks, domain: deckDomains })
       .from(decks)
+      .leftJoin(deckDomains, eq(deckDomains.deckId, decks.id));
+
+  async function listByOwner(accountId: string): Promise<DeckWithDomain[]> {
+    const rows = await selectWithDomain()
       .where(and(eq(decks.ownerAccountId, accountId), isNull(decks.deletedAt)))
       .orderBy(decks.createdAt, decks.id);
+    return rows.map(withDomain);
   }
 
   async function findDefaultForAccount(accountId: string): Promise<DeckRow | null> {
@@ -42,11 +56,13 @@ export function createDecksRepo(db: DbExecutor) {
     listByOwner,
 
     /** Admin deck picker (055); shortcut: capped at 200, add a search when communal decks outgrow it. */
-    async listLiveCommunal(): Promise<{ id: string; name: string; slug: string }[]> {
+    async listLiveCommunal(
+      kinds: ('communal' | 'shared')[] = ['communal'],
+    ): Promise<{ id: string; name: string; slug: string }[]> {
       return db
         .select({ id: decks.id, name: decks.name, slug: decks.slug })
         .from(decks)
-        .where(and(eq(decks.kind, 'communal'), isNull(decks.deletedAt)))
+        .where(and(inArray(decks.kind, kinds), isNull(decks.deletedAt)))
         .orderBy(decks.name, decks.id)
         .limit(200);
     },
@@ -114,12 +130,13 @@ export function createDecksRepo(db: DbExecutor) {
     async listForUser(
       userId: string,
       accountId: string,
-    ): Promise<{ deck: DeckRow; role: MemberRole }[]> {
+    ): Promise<{ deck: DeckWithDomain; role: MemberRole }[]> {
       const owned = await listByOwner(accountId);
-      const shared = await db
-        .select({ deck: decks, role: memberships.role })
+      const sharedRows = await db
+        .select({ deck: decks, domain: deckDomains, role: memberships.role })
         .from(memberships)
         .innerJoin(decks, eq(decks.id, memberships.deckId))
+        .leftJoin(deckDomains, eq(deckDomains.deckId, decks.id))
         .where(
           and(
             eq(memberships.userId, userId),
@@ -129,6 +146,7 @@ export function createDecksRepo(db: DbExecutor) {
             or(isNull(decks.ownerAccountId), ne(decks.ownerAccountId, accountId)),
           ),
         );
+      const shared = sharedRows.map((r) => ({ deck: withDomain(r), role: r.role }));
       return [...owned.map((deck) => ({ deck, role: 'owner' as const })), ...shared].sort(
         (a, b) =>
           a.deck.createdAt.getTime() - b.deck.createdAt.getTime() ||
@@ -146,22 +164,18 @@ export function createDecksRepo(db: DbExecutor) {
       return new Map(rows.map((r) => [r.id, r.kind]));
     },
 
-    async findById(id: string): Promise<DeckRow | null> {
-      const [row] = await db
-        .select()
-        .from(decks)
+    async findById(id: string): Promise<DeckWithDomain | null> {
+      const [row] = await selectWithDomain()
         .where(and(eq(decks.id, id), isNull(decks.deletedAt)))
         .limit(1);
-      return row ?? null;
+      return row ? withDomain(row) : null;
     },
 
-    async findBySlug(slug: string): Promise<DeckRow | null> {
-      const [row] = await db
-        .select()
-        .from(decks)
+    async findBySlug(slug: string): Promise<DeckWithDomain | null> {
+      const [row] = await selectWithDomain()
         .where(and(eq(decks.slug, slug), isNull(decks.deletedAt)))
         .limit(1);
-      return row ?? null;
+      return row ? withDomain(row) : null;
     },
 
     findDefaultForAccount,
@@ -213,12 +227,13 @@ export function createDecksRepo(db: DbExecutor) {
         language?: 'en' | 'he';
         surveysPublic?: boolean;
       },
-    ): Promise<DeckRow> {
+    ): Promise<DeckWithDomain> {
       const [row] = await db.update(decks).set(patch).where(eq(decks.id, id)).returning();
       if (!row) {
         throw new Error(`Deck ${id} not found`);
       }
-      return row;
+      const [d] = await db.select().from(deckDomains).where(eq(deckDomains.deckId, id)).limit(1);
+      return { ...row, domain: d ?? null };
     },
 
     /** D576: row-locks a live deck for an ownership change. */

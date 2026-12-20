@@ -1,3 +1,4 @@
+import { DOMAINS_LINK_LABEL } from '../admin/domains-copy';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
 import { useOnline } from '../api/offline';
@@ -96,6 +97,12 @@ export function SettingsScreen(): ReactElement {
         <SettingsSection title="Platform">
           <ButtonLink href="/admin/waitlist" icon="list" label="Waitlist" variant="ghost" />
           <ButtonLink href="/admin/decks" icon="key" label="Waiting decks" variant="ghost" />
+          <ButtonLink
+            href="/admin/domains"
+            icon="link"
+            label={DOMAINS_LINK_LABEL}
+            variant="ghost"
+          />
         </SettingsSection>
       )}
       {!ingest.enabled && (

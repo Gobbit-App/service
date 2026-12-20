@@ -10,6 +10,7 @@ import type { Mailer } from './mail/mailer';
 import { buildServices } from './services';
 import { getMetrics } from './metrics/registry';
 import { metricsMiddleware } from './metrics/http-middleware';
+import { hostResolve } from './middleware/host-resolve';
 import { requestId } from './middleware/request-id';
 import { requestLog } from './middleware/request-log';
 import { bodyLimits } from './middleware/body-limit';
@@ -59,6 +60,7 @@ import { LANDING_DECISION_LEVELS, type LandingDecisions } from './services/landi
 import { LANDING_JOINED_PATH, LANDING_PATH } from './public/public-url';
 import { registerAdminWaitlistRoutes } from './routes/admin-waitlist';
 import { registerAdminDeckRoutes } from './routes/admin-decks';
+import { registerAdminDomainRoutes } from './routes/admin-domains';
 import { rateLimitRefusal } from './middleware/rate-limit-refused';
 import { decisionLogger } from './lib/decision-event';
 import type { GoogleClient } from './google/client';
@@ -106,6 +108,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   });
 
   // D32: cors → csrf → bodyLimits (D101) → requestId → sessionAuth → routes (requestLog wraps them all, off in tests)
+  app.use('*', hostResolve(env));
   const metrics = getMetrics();
   if (metrics) app.use('*', metricsMiddleware(metrics.registry));
   if (env.NODE_ENV !== 'test') {
@@ -219,6 +222,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   });
   registerAdminWaitlistRoutes(app, services);
   registerAdminDeckRoutes(app, services);
+  registerAdminDomainRoutes(app, services);
 
   app.openAPIRegistry.registerComponent('securitySchemes', 'SessionCookie', {
     type: 'apiKey',

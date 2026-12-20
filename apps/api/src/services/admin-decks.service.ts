@@ -26,7 +26,7 @@ export interface AdminDecksDeps {
 export function createAdminDecksService(deps: AdminDecksDeps) {
   const { decisions } = deps;
   return {
-    listLiveCommunal: () => deps.decks.listLiveCommunal(),
+    listLiveCommunal: (kinds?: ('communal' | 'shared')[]) => deps.decks.listLiveCommunal(kinds),
     listWaiting: () => deps.decks.listWaitingWithMembers(),
 
     async assignOwner(actor: Actor, deckId: string, userId: string): Promise<void> {

@@ -96,6 +96,8 @@ A collaborative, categorizable knowledge repository supporting multiple item typ
 | `CORS_ORIGINS` | — | Comma-separated origins allowed for credentialed CORS and CSRF |
 | `MAIL_PROVIDER` | `console` | `console` (links logged), `resend` or `smtp` (the e2e stack's mailbox, 047) |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | — | Google sign-in (D544). Both or neither (startup fails on one); Google is off unless both are set. OAuth client: consent screen External and published, scopes `openid email`, redirect URI `${API_URL}/auth/google/callback` |
+| `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ZONE_ID` | — | Custom deck domains (062). Optional; the feature is off without them. One zone and one token per environment, never shared or copied (D616); the token needs "SSL and Certificates: Edit" on that zone only. Secret |
+| `CLOUDFLARE_API_URL` | `https://api.cloudflare.com/client/v4` | Optional; changed only for the e2e stand-in |
 | `GOOGLE_ISSUER_URL` | `https://accounts.google.com` | Optional; changed only for the e2e stand-in; must be https unless `COOKIE_SECURE=false` |
 | `METRICS_PORT` | — | Port of the internal Prometheus listener (D561); unset means none. Compose sets `9464` for `api` and `worker`; never published |
 | `RESEND_DAILY_LIMIT` / `RESEND_MONTHLY_LIMIT` | `100` / `3000` | Mail limits for the usage gauges (D565) |

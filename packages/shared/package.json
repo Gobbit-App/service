@@ -43,7 +43,8 @@
     "./survey-rules": "./src/survey-rules/index.ts",
     "./account-export": "./src/account-export.ts",
     "./account-deletion": "./src/account-deletion.ts",
-    "./limits": "./src/limits.ts"
+    "./limits": "./src/limits.ts",
+    "./deck-domain": "./src/deck-domain.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

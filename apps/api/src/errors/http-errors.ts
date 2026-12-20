@@ -5,12 +5,12 @@ export interface HttpErrorExtras {
   /** Extra response headers, e.g. `Retry-After` or a cookie-clearing `Set-Cookie`. */
   headers?: Record<string, string>;
   /** RFC 7807 extension members (D35: `permission`, `role`). */
-  extensions?: Pick<Problem, 'permission' | 'role' | 'deck'>;
+  extensions?: Pick<Problem, 'permission' | 'role' | 'deck' | 'reason'>;
 }
 
 export class HttpError extends Error {
   readonly headers: Record<string, string>;
-  readonly extensions: Pick<Problem, 'permission' | 'role' | 'deck'>;
+  readonly extensions: Pick<Problem, 'permission' | 'role' | 'deck' | 'reason'>;
 
   constructor(
     readonly status: number,
@@ -156,8 +156,14 @@ export const WAITLIST_PROBLEMS = {
   inviteRole: '/problems/invite-role',
 } as const;
 
-export function unprocessable(detail?: string, type = '/problems/unprocessable'): HttpError {
-  return new HttpError(422, type, 'Unprocessable Content', detail);
+export function unprocessable(
+  detail?: string,
+  type = '/problems/unprocessable',
+  reason?: string,
+): HttpError {
+  return new HttpError(422, type, 'Unprocessable Content', detail, undefined, {
+    extensions: reason ? { reason } : undefined,
+  });
 }
 
 /** A well-formed body whose value the server refuses (D157, D160): 422 validation with one field. */

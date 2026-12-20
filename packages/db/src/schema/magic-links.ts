@@ -1,6 +1,7 @@
 import { pgTable, uuid, text, index, uniqueIndex, check } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { magicLinkPurposeEnum, tstz } from './common';
+import { deckDomains } from './deck-domains';
 import { memberships } from './memberships';
 import { deckInviteLinks } from './deck-invite-links';
 import { deckInvites } from './deck-invites';
@@ -18,6 +19,7 @@ export const magicLinks = pgTable(
     inviteLinkId: uuid().references(() => deckInviteLinks.id, { onDelete: 'set null' }),
     deckInviteId: uuid().references(() => deckInvites.id, { onDelete: 'cascade' }),
     waitlistEntryId: uuid().references(() => waitlistEntries.id, { onDelete: 'cascade' }),
+    domainId: uuid().references(() => deckDomains.id, { onDelete: 'cascade' }),
     next: text(),
     expiresAt: tstz().notNull(),
     usedAt: tstz(),
@@ -25,6 +27,11 @@ export const magicLinks = pgTable(
     createdAt: tstz().notNull().defaultNow(),
   },
   (t) => [
+    index('magic_links_domain_id_idx').on(t.domainId),
+    check(
+      'magic_links_handoff_domain',
+      sql`${t.purpose}::text <> 'handoff' or ${t.domainId} is not null`,
+    ),
     uniqueIndex('magic_links_token_hash_uq').on(t.tokenHash),
     index('magic_links_email_created_at_idx').on(t.email, t.createdAt),
     check(

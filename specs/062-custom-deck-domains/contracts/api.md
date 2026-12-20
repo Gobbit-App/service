@@ -151,3 +151,8 @@ routes.
 | `gobbit_misdirected_requests_total` | counter | none |
 | `gobbit_deck_domains` | gauge | `status` |
 | `gobbit_deck_domain_oldest_seconds` | gauge | `status` (pending, failed) |
+
+## Addendum (PR 1 implementation)
+
+- `GET /admin/decks?for=domain` lists live communal **and shared** decks (the domain picker); without the query it is unchanged.
+- Refusals are 422 `/problems/domain-refused` with `reason`; restore refusals are 409 `/problems/domain-restore` with `reason`.

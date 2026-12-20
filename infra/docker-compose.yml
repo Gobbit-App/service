@@ -43,6 +43,10 @@ x-api-env: &api-env
   GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
   GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
   GOOGLE_ISSUER_URL: ${GOOGLE_ISSUER_URL:-}
+  # 062 custom deck domains: off unless the token and zone are set (API url defaults in env.ts).
+  CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+  CLOUDFLARE_ZONE_ID: ${CLOUDFLARE_ZONE_ID:-}
+  CLOUDFLARE_API_URL: ${CLOUDFLARE_API_URL:-}
   # JSON logs (pino): trace|debug|info|warn|error|fatal|silent.
   LOG_LEVEL: ${LOG_LEVEL:-info}
   # Image delivery and the OG image cache (D55, D60); required in production.

@@ -48,6 +48,7 @@ export function buildAppConfig(env: ConfigEnv): AppConfig {
   return appConfigSchema.parse({
     cloudinaryCloudName: cloudNameFrom(env.CLOUDINARY_URL),
     commit: env.GIT_SHA ?? 'dev',
+    host: null, // T0xx fills on a deck host
     search: {
       semantic: hasEmbeddingProvider(env),
       ask: askEnabled(env),
