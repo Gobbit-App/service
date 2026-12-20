@@ -71,6 +71,7 @@ describe('push subscriptions service (D297)', () => {
       p256dh: 'p',
       auth: 'a',
       label: 'Phone',
+      domainId: null,
     });
     expect(fresh.decisions.record.mock.calls[0]![1]).not.toHaveProperty('reason');
 

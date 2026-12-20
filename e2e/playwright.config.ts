@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import './lib/localhost-dns.cjs'; // every worker loads this config, so Node-side clients resolve *.localhost
 import { webUrl } from './lib/stack';
 
 // Run through `pnpm test:e2e` (run.ts), which brings the isolated stack up and writes the stack file.

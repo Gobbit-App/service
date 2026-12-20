@@ -130,6 +130,7 @@ describe('createAuthService', () => {
       sessions,
       magicLinks,
       transaction,
+      handoff: {} as never,
       rateLimits,
       usersService,
       waitlist,

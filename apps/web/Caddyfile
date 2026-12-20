@@ -1,7 +1,8 @@
 # D51: the web image owns the routing for the one public origin.
 #   /api/*  -> API with the prefix stripped     /s/*  -> API unchanged (share previews)
 #   /p/*, /sitemap.xml, /robots.txt -> API unchanged (public pages, D177/D179)
-#   / without a gobbit_session cookie -> API /welcome (landing page, D226; URL stays /)
+#   / without a session cookie -> API /welcome (landing page, D226; URL stays /); on a deck host (API /host, D606)
+#   /, /c/*, /i/*, /search without a cookie -> API public pages
 #   /welcome, /welcome/joined -> API unchanged (landing page and its form, D228)
 #   /stats/script.js, /stats/api/send -> Umami, prefix stripped (landing analytics, D232); other /stats/* -> 404
 #   files   -> served from /srv                  else  -> index.html (SPA fallback)
@@ -43,8 +44,6 @@
 		reverse_proxy {$API_UPSTREAM:api:3000}
 	}
 
-	# D226/D227: only cookie presence is checked; a stale cookie gets the SPA, whose 401
-	# handler sends the visitor to /welcome. X-Gobbit-Via only feeds landing.render (D242).
 	# D232: only the tracker and the collect endpoint reach Umami; its dashboard and API have
 	# their own hostname. Without an umami service these answer 502, but no page asks for them.
 	handle /stats/script.js {
@@ -63,16 +62,6 @@
 		respond 404
 	}
 
-	@landing {
-		path /
-		not header_regexp Cookie (^|;\s*)gobbit_session=
-	}
-	handle @landing {
-		request_header X-Gobbit-Via root
-		rewrite * /welcome?{query}
-		reverse_proxy {$API_UPSTREAM:api:3000}
-	}
-
 	@welcome path /welcome /welcome/joined
 	handle @welcome {
 		request_header -X-Gobbit-Via
@@ -80,26 +69,59 @@
 	}
 
 	handle {
-		root * /srv
-
-		# Hashed build output never changes; everything else (HTML, sw.js, the manifest,
-		# version.json and SPA routes) must be revalidated so a deploy is picked up.
-		@hashed path /assets/*
-		header @hashed Cache-Control "public, max-age=31536000, immutable"
-		@static path /icons/* /og/* /favicon.svg
-		header @static Cache-Control "public, max-age=86400"
-		@revalidate not path /assets/* /icons/* /og/* /favicon.svg
-		header @revalidate Cache-Control "no-cache"
-
-		# D98: the service worker answers the share target's POST /share. Without one (not
-		# installed yet, or bypassed) send the user to the paste box instead of a 405.
-		@sharePost {
-			method POST
-			path /share
+		# D606: the API's /host decides main or deck host; 421/503 pass through as they are.
+		# Static build output holds no deck data, so it is not asked about; /version.json also has to
+		# answer the image HEALTHCHECK, which calls it by IP (the API refuses IP hosts with 421).
+		@check not path /assets/* /icons/* /og/* /favicon.svg /version.json
+		forward_auth @check {$API_UPSTREAM:api:3000} {
+			uri /host
+			copy_headers X-Gobbit-Host
 		}
-		redir @sharePost /share?failed=1 303
 
-		try_files {path} /index.html
-		file_server
+		# D606: a deck host's strangers get the API's public pages; /sign-in, /share and any session get the SPA.
+		@deckPublic {
+			header X-Gobbit-Host deck
+			path / /c/* /i/* /search
+			not header_regexp Cookie (^|;\s*)(__Host-)?gobbit_session=
+		}
+		handle @deckPublic {
+			reverse_proxy {$API_UPSTREAM:api:3000}
+		}
+
+		# D226/D227: only cookie presence is checked (either cookie name, D598); a stale cookie gets
+		# the SPA, whose 401 handler sends the visitor to /welcome. X-Gobbit-Via only feeds landing.render (D242).
+		@landing {
+			path /
+			not header_regexp Cookie (^|;\s*)(__Host-)?gobbit_session=
+		}
+		handle @landing {
+			request_header X-Gobbit-Via root
+			rewrite * /welcome?{query}
+			reverse_proxy {$API_UPSTREAM:api:3000}
+		}
+
+		handle {
+			root * /srv
+
+			# Hashed build output never changes; everything else (HTML, sw.js, the manifest,
+			# version.json and SPA routes) must be revalidated so a deploy is picked up.
+			@hashed path /assets/*
+			header @hashed Cache-Control "public, max-age=31536000, immutable"
+			@static path /icons/* /og/* /favicon.svg
+			header @static Cache-Control "public, max-age=86400"
+			@revalidate not path /assets/* /icons/* /og/* /favicon.svg
+			header @revalidate Cache-Control "no-cache"
+
+			# D98: the service worker answers the share target's POST /share. Without one (not
+			# installed yet, or bypassed) send the user to the paste box instead of a 405.
+			@sharePost {
+				method POST
+				path /share
+			}
+			redir @sharePost /share?failed=1 303
+
+			try_files {path} /index.html
+			file_server
+		}
 	}
 }

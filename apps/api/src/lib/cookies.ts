@@ -1,21 +1,28 @@
 import { serialize } from 'hono/utils/cookie';
 
 export const SESSION_COOKIE = 'gobbit_session';
+/** D598: the prefix stops a sibling subdomain from tossing a cookie onto a deck host. */
+export const DECK_SESSION_COOKIE = '__Host-gobbit_session';
+
+export const sessionCookieName = (deckHost: boolean | undefined) =>
+  deckHost ? DECK_SESSION_COOKIE : SESSION_COOKIE;
 
 export interface CookieOptions {
   secure: boolean;
   domain?: string;
+  /** On a deck host: `__Host-` name, always Secure, never a Domain. */
+  deckHost?: boolean;
   maxAgeSeconds: number;
 }
 
 /** Set-Cookie header value for session cookie. */
 export function sessionCookie(token: string, opts: CookieOptions): string {
-  return serialize(SESSION_COOKIE, token, {
+  return serialize(sessionCookieName(opts.deckHost), token, {
     httpOnly: true,
     sameSite: 'Lax',
     path: '/',
-    secure: opts.secure,
-    domain: opts.domain || undefined,
+    secure: opts.secure || !!opts.deckHost,
+    domain: opts.deckHost ? undefined : opts.domain || undefined,
     maxAge: Math.floor(opts.maxAgeSeconds),
   });
 }
@@ -47,12 +54,12 @@ export function clearGoogleAttemptCookie(opts: { secure: boolean }): string {
 
 /** Set-Cookie header value to clear session cookie. */
 export function clearSessionCookie(opts: Omit<CookieOptions, 'maxAgeSeconds'>): string {
-  return serialize(SESSION_COOKIE, '', {
+  return serialize(sessionCookieName(opts.deckHost), '', {
     httpOnly: true,
     sameSite: 'Lax',
     path: '/',
-    secure: opts.secure,
-    domain: opts.domain || undefined,
+    secure: opts.secure || !!opts.deckHost,
+    domain: opts.deckHost ? undefined : opts.domain || undefined,
     maxAge: 0,
   });
 }

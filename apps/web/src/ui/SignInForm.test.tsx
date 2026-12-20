@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '../api/api-error';
+import { setDeckHost } from '../app/host';
 import { SignInForm } from './SignInForm';
 import { SIGN_IN_COPY } from './sign-in-copy';
 
@@ -123,5 +124,22 @@ describe('SignInForm', () => {
       'href',
       '/api/auth/google/start',
     );
+  });
+});
+
+describe('SignInForm on a deck host (062 FR-012)', () => {
+  afterEach(() => setDeckHost(null));
+
+  it('hides Google and uses the deck language', () => {
+    setDeckHost({
+      deckId: 'd',
+      slug: 's',
+      name: 'N',
+      language: 'he',
+      mainUrl: 'https://m.example',
+    });
+    render(<SignInForm onSubmit={async () => {}} googleHref="/g" copy={SIGN_IN_COPY.he} />);
+    expect(screen.queryByRole('link', { name: SIGN_IN_COPY.he.google })).toBeNull();
+    expect(screen.getByLabelText(SIGN_IN_COPY.he.email)).toBeInTheDocument();
   });
 });

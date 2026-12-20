@@ -1,7 +1,9 @@
 import type { MiddlewareHandler } from 'hono';
 import { getCookie } from 'hono/cookie';
 import type { AppEnv, Authenticated } from '../types';
-import { clearSessionCookie, SESSION_COOKIE } from '../lib/cookies';
+import { clearSessionCookie, sessionCookieName } from '../lib/cookies';
+import type { DecisionLogger } from '../lib/decision-event';
+import type { SessionScopeDecisions } from '../services/domains.events';
 import { sessionInvalid } from '../errors/http-errors';
 import { isIngestToken } from '../ingest/ingest-token';
 import { nonSessionPrefixOf } from '../lib/token-prefixes';
@@ -14,6 +16,8 @@ export const LENIENT_PATHS = [
   '/health',
   '/openapi.json',
   '/config',
+  // D606: Caddy's forward_auth forwards every document request's cookie; a 401 here would replace the SPA page.
+  '/host',
   '/auth/magic-link',
   '/auth/callback',
   '/sitemap.xml',
@@ -48,6 +52,7 @@ export function isIngestTokenRoute(method: string, path: string): boolean {
 export interface SessionAuthOptions {
   authenticate(credentials: { bearer?: string; cookie?: string }): Promise<Authenticated | null>;
   cookie: { secure: boolean; domain?: string };
+  decisions?: DecisionLogger<SessionScopeDecisions>;
 }
 
 /**
@@ -61,7 +66,28 @@ export function sessionAuth(opts: SessionAuthOptions): MiddlewareHandler<AppEnv>
       return next();
     }
     const header = c.req.header('Authorization');
-    const cookie = getCookie(c, SESSION_COOKIE);
+    const host = c.get('host');
+    const deckHost = host?.kind === 'deck';
+    const cookieOpts = { ...opts.cookie, deckHost };
+    const cookie = getCookie(c, sessionCookieName(deckHost));
+
+    // D598: a session works only on the host it was made on.
+    const bound = async (credentials: { bearer?: string; cookie?: string }) => {
+      const auth = await opts.authenticate(credentials);
+      if (!auth) return null;
+      const domainId = auth.session.domainId ?? null;
+      if (domainId === (host?.kind === 'deck' ? host.domainId : null)) return auth;
+      opts.decisions?.record('session.scope', {
+        outcome: 'refused',
+        reason: 'wrong_host',
+        requestId: c.get('requestId'),
+        userId: auth.user.id,
+        sessionId: auth.session.id,
+        domainId,
+        route: c.req.path,
+      });
+      return null;
+    };
 
     if (header !== undefined) {
       const bearer = BEARER_RE.exec(header)?.[1]?.trim();
@@ -77,7 +103,7 @@ export function sessionAuth(opts: SessionAuthOptions): MiddlewareHandler<AppEnv>
       if (bearer && nonSessionPrefixOf(bearer)) {
         throw sessionInvalid();
       }
-      const auth = bearer ? await opts.authenticate({ bearer }) : null;
+      const auth = bearer ? await bound({ bearer }) : null;
       if (!auth) {
         throw sessionInvalid();
       }
@@ -90,12 +116,12 @@ export function sessionAuth(opts: SessionAuthOptions): MiddlewareHandler<AppEnv>
       return next();
     }
 
-    const auth = await opts.authenticate({ cookie });
+    const auth = await bound({ cookie });
     if (!auth) {
       if (isLenientPath(c.req.path)) {
         return next();
       }
-      throw sessionInvalid({ 'Set-Cookie': clearSessionCookie(opts.cookie) });
+      throw sessionInvalid({ 'Set-Cookie': clearSessionCookie(cookieOpts) });
     }
 
     c.set('user', auth.user);

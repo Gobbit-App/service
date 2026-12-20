@@ -5,6 +5,7 @@ export interface Stack {
   webUrl: string;
   apiUrl: string;
   mailboxUrl: string;
+  cloudflareUrl: string;
   commit: string;
   startedAt: string;
 }
@@ -40,6 +41,7 @@ function load(): Stack {
     throw new Error('stack file: "apiUrl" must equal webUrl + "/api"');
   return {
     project,
+    cloudflareUrl: str('cloudflareUrl'),
     webUrl,
     apiUrl,
     mailboxUrl,
