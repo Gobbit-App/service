@@ -34,3 +34,10 @@ Deviations from the plan or spec, appended per task. Copy them into `docs/design
 - Node cannot resolve `*.localhost` (Chromium can): `e2e/lib/localhost-dns.cjs` patches `dns.lookup`; set by the runner through `NODE_OPTIONS`, tests read no env var.
 - The "Continue on the main site" screen triggers only on an `account-action` problem. A typed account URL on a deck host (e.g. `/settings/profile`) is rewritten under `/d/<slug>/` and shows "Page not found"; menu links leave the host correctly. Decide at review whether T062's "account destinations" needs wiring.
 - Invites on a deck with an active domain from the main host answer 404 (`deck_on_domain`) by design (FR-015); the e2e creates the member before assigning the domain.
+
+## T076: APP_URL left on purpose (deck-origin)
+
+- `deckOrigin` (`domains/deck-origin.ts`) is optional on each service so unit tests keep a plain `origin`; `services/index.ts` and `share/wiring.ts` always pass it.
+- Main origin kept on purpose: `/admin/decks` and `/account/reopen` mail links (`account.service`, `worker.ts` erase deps: not deck links), DTO `toDeckDto` origin, `invitePage` canonical/image (`/s/invite` preview has no deck id; the invite link itself names the deck host), the static OG image URL, `waitlist`/`auth` non-deck mails, `landing`.
+- Invite mails on a deck host carry `magic_links.domain_id` so the callback on that host accepts them.
+- Reminder mail link and `notify` wiring: see report (needs `DeliveryContext.deckId` in files owned by another worker).

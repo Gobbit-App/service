@@ -1,3 +1,5 @@
+import { createDeckOrigin } from '../domains/deck-origin';
+import { createDeckDomainsRepo } from '../repositories/deck-domains.repo';
 import type { Db } from '@gobbit/db';
 import type { Env } from '../env';
 import { analyticsHead } from '../public/analytics';
@@ -35,6 +37,7 @@ export function buildShareService(
   env: Pick<Env, 'APP_URL' | 'API_URL' | 'CLOUDINARY_URL' | 'ANALYTICS_SITE_ID'>,
   wiring: ShareWiring = {},
 ) {
+  const deckOrigin = createDeckOrigin(env, createDeckDomainsRepo(db));
   const store =
     wiring.ogStore !== undefined
       ? wiring.ogStore
@@ -46,6 +49,7 @@ export function buildShareService(
   return createShareService({
     repo: createShareRepo(db),
     origin: env.APP_URL ?? env.API_URL,
+    deckOrigin,
     store,
     renderer: ogRenderer ? async () => ogRenderer : lazyRenderer(),
     analytics: analyticsHead(env),

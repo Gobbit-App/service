@@ -16,7 +16,7 @@ import {
   type ComposeFiles,
 } from './lib/compose';
 import './lib/localhost-dns.cjs';
-import { ADMIN_EMAIL, CLOUDINARY_DUMMY, MAIN_HOST } from './lib/stack-config';
+import { ADMIN_EMAIL, CLOUDINARY_DUMMY, DOMAINS_ADMIN_EMAIL, MAIN_HOST } from './lib/stack-config';
 
 /** Single place to switch the Playwright config (T043). */
 const PLAYWRIGHT_CONFIG = 'playwright.config.ts';
@@ -90,7 +90,7 @@ function writeEnv(
     API_URL: `${webUrl}/api`,
     APP_URL: webUrl,
     CLOUDINARY_URL: `cloudinary://${apiKey}:${encodeURIComponent(apiSecret)}@${cloudName}`,
-    PLATFORM_ADMINS: ADMIN_EMAIL,
+    PLATFORM_ADMINS: `${ADMIN_EMAIL},${DOMAINS_ADMIN_EMAIL}`,
     LOG_HASH_KEY: randomBytes(32).toString('hex'),
     GIT_SHA: commit,
   };

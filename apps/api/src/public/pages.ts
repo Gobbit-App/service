@@ -65,6 +65,9 @@ function frameFor(
   return { lang: htmlLang(text), dir: textDirection(text), locale: ogLocale(text), language };
 }
 
+/** 062: on a deck's own host the deck is the site. */
+const siteOf = (ctx: PageContext, deck: DeckRef) => (ctx.deckHost ? { siteName: deck.name } : {});
+
 const copyOf = (ctx: PageContext) => PAGE_COPY[ctx.language ?? 'en'];
 
 /** A name in a Hebrew page keeps its own direction; English output stays unwrapped. */
@@ -133,6 +136,7 @@ export function deckPage(ctx: PageContext, { deck, items, nextCursor }: DeckPage
     image: ctx.siteImage,
     ogType: 'website',
     robots: ctx.robots,
+    ...siteOf(ctx, deck),
     ...frameFor(ctx, deck.name),
     analytics: withPage(ctx.analytics, PUBLIC_SCREENS.deck),
   };
@@ -172,6 +176,7 @@ export function categoryPage(
     image: ctx.siteImage,
     ogType: 'website',
     robots: ctx.robots,
+    ...siteOf(ctx, deck),
     ...frameFor(ctx, `${category.name} ${deck.name}`),
     analytics: withPage(ctx.analytics, PUBLIC_SCREENS.category),
   };
@@ -199,6 +204,7 @@ export function itemPage(ctx: PageContext, { deck, item, ogImage }: ItemPageMode
     image: ogImage,
     ogType: 'article',
     robots: ctx.robots,
+    ...siteOf(ctx, deck),
     ...frameFor(ctx, `${item.title} ${toPlainText(item.body)}`),
     analytics: withPage(ctx.analytics, PUBLIC_SCREENS.item),
   };
@@ -241,6 +247,7 @@ export function searchPage(
     image: ctx.siteImage,
     ogType: 'website',
     robots: 'noindex',
+    ...siteOf(ctx, deck),
     ...frameFor(ctx, `${q} ${deck.name}`),
     analytics: withPage(ctx.analytics, PUBLIC_SCREENS.search),
   };
