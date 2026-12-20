@@ -205,7 +205,7 @@ describe('BrowseScreen: cards (vertical)', () => {
     expect(within(page).queryByRole('list', { name: 'Categories' })).not.toBeInTheDocument();
     expect(within(page).queryByRole('region', { name: 'Details' })).not.toBeInTheDocument();
     expect(within(page).queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Full view' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Full view' })).toBeInTheDocument();
   });
 
   it('opens on the deep-linked card', async () => {
