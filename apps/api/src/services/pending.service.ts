@@ -48,7 +48,9 @@ export function createPendingService(deps: {
 
   return {
     async list(user: CurrentUser): Promise<PendingList> {
-      const memberOf = await decks.listForUser(user.id, user.accountId);
+      const memberOf = (await decks.listForUser(user.id, user.accountId)).filter(
+        (d) => !user.scope || d.deck.id === user.scope.deckId,
+      );
       const deckById = new Map(memberOf.map((d) => [d.deck.id, d.deck]));
       const roleByDeck = new Map<string, MemberRole>(memberOf.map((d) => [d.deck.id, d.role]));
 

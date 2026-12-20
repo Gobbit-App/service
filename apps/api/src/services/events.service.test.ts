@@ -25,7 +25,7 @@ describe('events.list actor (D419/D421)', () => {
     const photo = { publicId: 'p', width: 1, height: 2 };
     const svc = createEventsService({
       decks: { findById: async () => deck, findBySlug: async () => deck } as never,
-      memberships: { findActive: async () => null },
+      memberships: { findActive: async () => null, hasActiveDomain: async () => false },
       events: { list: async () => [row('e1', 'u1', 'Dana Lev'), row('e2', 'u2', null)] } as never,
       summaries: {
         summaries: async () =>

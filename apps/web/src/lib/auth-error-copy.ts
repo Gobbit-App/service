@@ -12,6 +12,8 @@ export type AuthErrorReason =
   | 'google_unverified'
   | 'google_off'
   | 'waitlisted'
+  | 'wrong_host'
+  | 'not_member'
   | 'unknown';
 
 const KNOWN_REASONS: readonly AuthErrorReason[] = [
@@ -27,6 +29,8 @@ const KNOWN_REASONS: readonly AuthErrorReason[] = [
   'google_unverified',
   'google_off',
   'waitlisted',
+  'wrong_host',
+  'not_member',
 ];
 
 /** Validates and parses an auth error reason. */
@@ -99,6 +103,16 @@ export function authErrorCopy(reason: AuthErrorReason): { title: string; body: s
       return {
         title: "You're on the waitlist",
         body: "You're on the waitlist. We'll email you when there's room.",
+      };
+    case 'wrong_host':
+      return {
+        title: 'That link is for a different address',
+        body: 'This sign-in link only works on the site it was made for. Request a new one below.',
+      };
+    case 'not_member':
+      return {
+        title: "You're not a member of this deck",
+        body: 'This email has no access to the deck. Ask an owner to invite you.',
       };
     case 'unknown':
       return {

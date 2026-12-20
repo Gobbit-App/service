@@ -24,6 +24,15 @@ export type DomainDecisions = {
     fromStatus?: string;
     toStatus?: string;
   };
+  'domain.sessions_ended': {
+    outcome: 'ended';
+    reason: 'failed' | 'removed' | 'deck_deleted';
+    domainId: string;
+    deckId: string;
+    sessionsEnded: number;
+    linksExpired: number;
+    inviteLinksRevoked: number;
+  };
   'domain.sweep': {
     outcome: 'deleted' | 'skipped';
     reason?: 'unknown_provider_id' | 'in_use' | 'provider_error';
@@ -35,4 +44,17 @@ export const DOMAIN_DECISION_LEVELS: Partial<Record<string, DecisionLevel>> = {
   'domain.check:error': 'warn',
   'domain.check:changed:failed': 'warn',
   'domain.restore:refused': 'warn',
+  'domain.sessions_ended': 'warn',
+};
+
+/** D598/D599: a session refused for the host or route class it was used on. */
+export type SessionScopeDecisions = {
+  'session.scope': {
+    outcome: 'refused';
+    reason: 'account_action' | 'other_deck' | 'wrong_host' | 'deck_on_domain';
+    userId?: string;
+    sessionId?: string;
+    domainId?: string | null;
+    route?: string;
+  };
 };

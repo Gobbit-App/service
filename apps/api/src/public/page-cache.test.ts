@@ -38,6 +38,7 @@ describe('pageCacheKey', () => {
   it('sorts keys and drops undefined values', () => {
     expect(pageCacheKey('/p/a', { view: undefined, cursor: 'x' })).toBe('/p/a?cursor=x');
     expect(pageCacheKey('/p/a', {})).toBe('/p/a');
+    expect(pageCacheKey('/', {}, 'http://x.test')).not.toBe(pageCacheKey('/', {}));
     expect(pageCacheKey('/p/a', { b: '2', a: '1' })).toBe('/p/a?a=1&b=2');
   });
 });

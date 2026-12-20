@@ -43,6 +43,7 @@ describe('createMembershipsService', () => {
     decks = { findById: vi.fn().mockResolvedValue(deck), findBySlug: vi.fn() };
     memberships = {
       findActive: vi.fn().mockResolvedValue(null),
+      hasActiveDomain: vi.fn().mockResolvedValue(false),
       listByDeck: vi.fn().mockResolvedValue([]),
       create: vi.fn(),
       reinvite: vi.fn(),

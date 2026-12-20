@@ -10,7 +10,7 @@ import * as changes from '../src/repositories/deck-domain-changes.repo';
 import { createDeckDomainsRepo } from '../src/repositories/deck-domains.repo';
 import { createDecksRepo } from '../src/repositories/decks.repo';
 import type { DomainDecisions } from '../src/services/domains.events';
-import { createDomainsService } from '../src/services/domains.service';
+import { createDomainsService, createDomainsTx } from '../src/services/domains.service';
 import { setupApiTest } from './helpers';
 // @ts-expect-error plain .mjs without types
 import { createServer } from '../../../e2e/fake-cloudflare/server.mjs';
@@ -44,13 +44,7 @@ describe('domain status checks and sweep (062, D603, D616)', () => {
       domains: createDeckDomainsRepo(db),
       decks: createDecksRepo(db),
       recordedProviderIds: () => changes.recordedProviderIds(db),
-      transaction: (fn) =>
-        db.transaction((tx) =>
-          fn({
-            domains: createDeckDomainsRepo(tx),
-            recordChange: (row) => changes.insert(tx, row),
-          }),
-        ),
+      transaction: (fn) => db.transaction((tx) => fn(createDomainsTx(tx))),
       mainHost: 'app.test',
       decisions: { record } as unknown as DecisionLogger<DomainDecisions>,
     });

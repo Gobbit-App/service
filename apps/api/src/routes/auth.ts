@@ -66,6 +66,7 @@ export function registerAuthRoutes(
       invite,
       ip: clientIp(c, env.CLIENT_IP_HEADER),
       requestId: c.get('requestId'),
+      host: c.get('host'),
     });
     return c.json({ ok: true as const }, 200);
   });
@@ -83,26 +84,30 @@ export function registerAuthRoutes(
 
   app.openapi(callbackRoute, async (c) => {
     const { token } = c.req.valid('query');
+    const host = c.get('host');
+    const deckHost = host.kind === 'deck';
     try {
       const result = await services.auth.consumeMagicLink({
         token,
         ip: clientIp(c, env.CLIENT_IP_HEADER),
         userAgent: userAgent(c),
         requestId: c.get('requestId'),
+        host,
       });
       c.header(
         'Set-Cookie',
         sessionCookie(result.token, {
           ...cookieOpts,
+          deckHost,
           maxAgeSeconds: env.SESSION_TTL_DAYS * 86_400,
         }),
       );
-      return c.redirect(callbackSuccessLocation(env, result.next), 303);
+      return c.redirect(callbackSuccessLocation(env, result.next, deckHost), 303);
     } catch (err) {
       if (!(err instanceof MagicLinkFailure)) {
         throw err;
       }
-      const location = callbackFailureLocation(env, err.reason);
+      const location = callbackFailureLocation(env, err.reason, deckHost);
       if (!location) {
         throw magicLinkInvalid(err.reason);
       }
@@ -124,9 +129,11 @@ export function registerAuthRoutes(
   app.openapi(logoutRoute, async (c) => {
     const auth = requireAuth(c);
     await services.auth.logout(auth.session);
+    const deckHost = c.get('host').kind === 'deck';
     if (auth.via === 'cookie') {
-      c.header('Set-Cookie', clearSessionCookie(cookieOpts));
+      c.header('Set-Cookie', clearSessionCookie({ ...cookieOpts, deckHost }));
     }
+    if (deckHost) c.header('Clear-Site-Data', '"cache", "storage"');
     return c.body(null, 204);
   });
 
@@ -145,7 +152,10 @@ export function registerAuthRoutes(
     const auth = requireAuth(c);
     await services.auth.logoutAll(auth.user.id);
     if (auth.via === 'cookie') {
-      c.header('Set-Cookie', clearSessionCookie(cookieOpts));
+      c.header(
+        'Set-Cookie',
+        clearSessionCookie({ ...cookieOpts, deckHost: c.get('host').kind === 'deck' }),
+      );
     }
     return c.body(null, 204);
   });

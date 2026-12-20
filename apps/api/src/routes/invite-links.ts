@@ -93,8 +93,10 @@ export function registerInviteLinksRoutes(app: OpenAPIHono<AppEnv>, services: Se
   });
 
   app.openapi(previewRoute, async (c) => {
+    const host = c.get('host');
     const preview = await services.inviteLinks.preview(c.req.valid('query').t, 'preview', {
       requestId: c.get('requestId'),
+      deckId: host.kind === 'deck' ? host.deckId : undefined,
     });
     c.header('Cache-Control', 'no-store');
     return c.json(preview, 200);

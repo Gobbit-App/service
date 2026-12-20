@@ -7,6 +7,8 @@ describe('SIGN_IN_COPY', () => {
       expect(value).toMatch(/[א-ת]/);
     }
     expect(SIGN_IN_COPY.he.sentBody).toContain('{email}');
+    expect(SIGN_IN_COPY.he.hostLead).toContain('{deck}');
+    expect(SIGN_IN_COPY.en.hostLead).toContain('{deck}');
     expect(SIGN_IN_COPY.en.sentBody).toContain('{email}');
   });
 

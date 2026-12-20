@@ -107,7 +107,7 @@ services:
       - 127.0.0.1:${GOOGLE_PORT}:8090
 
   fake-cloudflare:
-    # Cloudflare custom-hostnames stand-in (062): reached by the API at fake-cloudflare:8091, no host port.
+    # Cloudflare custom-hostnames stand-in (062): reached by the API at fake-cloudflare:8091; the host port serves the tests' /__control endpoint.
     image: node:22-alpine
     working_dir: /app
     command: ['node', 'server.mjs']
@@ -115,3 +115,5 @@ services:
       - ../e2e/fake-cloudflare:/app:ro
     environment:
       PORT: 8091
+    ports:
+      - 127.0.0.1:${CLOUDFLARE_PORT}:8091

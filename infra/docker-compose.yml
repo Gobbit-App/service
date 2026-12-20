@@ -193,6 +193,11 @@ services:
       - traefik.http.routers.gobbit.rule=Host(`${PUBLIC_HOST:-gobbit.niranhome.win}`)
       - traefik.http.routers.gobbit.entrypoints=${TRAEFIK_ENTRYPOINT:-web}
       - traefik.http.services.gobbit.loadbalancer.server.port=80
+      # D606: custom deck domains arrive on any host (Cloudflare terminates TLS); the API's /host refuses unknown ones.
+      - traefik.http.routers.gobbit-domains.rule=HostRegexp(`^.+$`)
+      - traefik.http.routers.gobbit-domains.priority=1
+      - traefik.http.routers.gobbit-domains.entrypoints=${TRAEFIK_ENTRYPOINT:-web}
+      - traefik.http.routers.gobbit-domains.service=gobbit
     restart: unless-stopped
 
 networks:

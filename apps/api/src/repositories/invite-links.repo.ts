@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gt, gte, isNull, sql } from 'drizzle-orm';
 import type { MemberRole } from '@gobbit/shared';
 import {
   decks,
@@ -50,6 +50,22 @@ const creatorIsOwner = sql`(${users.id} is not null and ${users.deletedAt} is nu
 
 export function createInviteLinksRepo(db: DbExecutor) {
   return {
+    /** D598: the deck's open links made since `since` named a domain that can no longer be trusted. */
+    async revokeOpenForDeckSince(deckId: string, since: Date, now: Date): Promise<number> {
+      const rows = await db
+        .update(deckInviteLinks)
+        .set({ revokedAt: now, revokedBy: null, updatedAt: now })
+        .where(
+          and(
+            eq(deckInviteLinks.deckId, deckId),
+            gte(deckInviteLinks.createdAt, since),
+            unended(now),
+          ),
+        )
+        .returning({ id: deckInviteLinks.id });
+      return rows.length;
+    },
+
     async findByToken(token: string): Promise<DeckInviteLinkRow | null> {
       const [row] = await db
         .select()

@@ -22,12 +22,15 @@ function queryString(q: string): string {
   return q ? `?q=${enc(q)}` : '';
 }
 
+/** An origin and whether it is a deck's own host, where pages live at `/`, `/c/…`, `/i/…`. */
+export type PublicOrigin = { url: string; deckHost: boolean };
+
 /** Path of a public page relative to the origin, e.g. `/p/our-street/c/emergency`. */
-export function publicPath(target: PageTarget): string {
-  const base = `/p/${enc(target.slug)}`;
+export function publicPath(target: PageTarget, deckHost = false): string {
+  const base = deckHost ? '' : `/p/${enc(target.slug)}`;
   switch (target.kind) {
     case 'deck':
-      return base;
+      return base || '/';
     case 'category':
       return `${base}/c/${enc(target.category)}`;
     case 'item':
@@ -39,10 +42,11 @@ export function publicPath(target: PageTarget): string {
 
 /**
  * D177: every absolute public URL (canonical, og:url, sitemap, share redirect) goes through
- * here, so a deck's own domain (Phase 12) changes one function. `origin` has no trailing slash.
+ * here. A plain string is the main origin; `origin.url` has no trailing slash.
  */
-export function publicUrl(origin: string, target: PageTarget): string {
-  return `${origin}${publicPath(target)}`;
+export function publicUrl(origin: string | PublicOrigin, target: PageTarget): string {
+  const { url, deckHost } = typeof origin === 'string' ? { url: origin, deckHost: false } : origin;
+  return `${url}${publicPath(target, deckHost)}`;
 }
 
 /** D178: the PWA route a member is sent to for the same content. */

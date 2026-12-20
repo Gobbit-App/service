@@ -50,7 +50,7 @@ import {
 } from './analytics-consent.events';
 import type { CurrentUser } from '../types';
 import { createAnalyticsConsentService } from './analytics-consent.service';
-import { createDomainsService } from './domains.service';
+import { createDomainsService, createDomainsTx } from './domains.service';
 import { DOMAIN_DECISION_LEVELS, type DomainDecisions } from './domains.events';
 import { createCloudflareClient } from '../domains/cloudflare';
 import { mainHostOf } from '../middleware/host-resolve';
@@ -379,6 +379,20 @@ export function buildServices({
   });
   const adminServices = buildAdminServices({ db, env, mailer, now, logger });
 
+  // 062 (D602, D603): custom deck domains; the Cloudflare client is null when unconfigured (D612).
+  const domainsService = createDomainsService({
+    cloudflare: createCloudflareClient({ env }),
+    domains: createDeckDomainsRepo(db),
+    decks,
+    recordedProviderIds: () => deckDomainChanges.recordedProviderIds(db),
+    transaction: (fn) => db.transaction((tx) => fn(createDomainsTx(tx))),
+    mainHost: mainHostOf(env),
+    decisions: decisionLogger<DomainDecisions>('domain', {
+      parent: logger,
+      levels: DOMAIN_DECISION_LEVELS,
+    }),
+  });
+
   const decksService = createDecksService({
     decks,
     categories,
@@ -392,6 +406,7 @@ export function buildServices({
     }),
     deleteMedia: mediaServices.media.deleteForDeck,
     purgeDeck,
+    removeDomain: domainsService.removeForDeck,
     transaction: (fn) => db.transaction(fn),
     mailer,
     origin: env.APP_URL ?? env.API_URL,
@@ -404,6 +419,7 @@ export function buildServices({
     sessions,
     magicLinks,
     transaction,
+    handoff: { decks, memberships, domains: createDeckDomainsRepo(db) },
     rateLimits,
     usersService,
     waitlist,
@@ -440,7 +456,7 @@ export function buildServices({
       findByUsername: (lower) => users.findByUsername(lower),
       findByEmail: (email) => users.findByEmail(email),
       activeHold: (lower, at) => createProfileRepo(db).activeHold(lower, at),
-      sharesDeckWith: (a, b) => createProfileRepo(db).sharesDeckWith(a, b),
+      sharesDeckWith: (a, b, deckId) => createProfileRepo(db).sharesDeckWith(a, b, deckId),
       profileById: (id) => users.profileById(id),
       assetByPublicId: (publicId) => assets.byPublicId(publicId),
       transaction: (fn) =>
@@ -467,25 +483,7 @@ export function buildServices({
         levels: ANALYTICS_CONSENT_DECISION_LEVELS,
       }),
     }),
-    // 062 (D602, D603): custom deck domains; the Cloudflare client is null when unconfigured (D612).
-    domains: createDomainsService({
-      cloudflare: createCloudflareClient({ env }),
-      domains: createDeckDomainsRepo(db),
-      decks,
-      recordedProviderIds: () => deckDomainChanges.recordedProviderIds(db),
-      transaction: (fn) =>
-        db.transaction((tx) =>
-          fn({
-            domains: createDeckDomainsRepo(tx),
-            recordChange: (row) => deckDomainChanges.insert(tx, row),
-          }),
-        ),
-      mainHost: mainHostOf(env),
-      decisions: decisionLogger<DomainDecisions>('domain', {
-        parent: logger,
-        levels: DOMAIN_DECISION_LEVELS,
-      }),
-    }),
+    domains: domainsService,
     rateLimits,
     logHash,
     waitlist,

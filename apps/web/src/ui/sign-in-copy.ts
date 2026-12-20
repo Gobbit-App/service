@@ -11,6 +11,8 @@ export interface SignInCopy {
   tooMany: string;
   failed: string;
   google: string;
+  /** The line under the logo on a deck host; `{deck}` marks where the deck name goes. */
+  hostLead: string;
 }
 
 export const SIGN_IN_COPY: Record<Language, SignInCopy> = {
@@ -25,6 +27,7 @@ export const SIGN_IN_COPY: Record<Language, SignInCopy> = {
     tooMany: 'Too many requests. Try again in a few minutes.',
     failed: "Couldn't send the link. Check your connection and try again.",
     google: 'Continue with Google',
+    hostLead: 'Sign in to {deck}',
   },
   he: {
     email: 'אימייל',
@@ -37,5 +40,6 @@ export const SIGN_IN_COPY: Record<Language, SignInCopy> = {
     tooMany: 'יותר מדי בקשות. נסו שוב בעוד כמה דקות.',
     failed: 'לא הצלחנו לשלוח את הקישור. בדקו את החיבור ונסו שוב.',
     google: 'המשך עם Google',
+    hostLead: 'כניסה אל {deck}',
   },
 };

@@ -38,6 +38,7 @@ import {
 } from '../errors/http-errors';
 
 type WelcomeMemberships = {
+  hasActiveDomain(deckId: string): Promise<boolean>;
   findActive(deckId: string, userId: string): Promise<MembershipRow | null>;
   dismissWelcome(id: string, now: Date): Promise<boolean>;
 };
@@ -52,6 +53,7 @@ export function createDecksService({
   now = () => new Date(),
   deleteMedia = async () => undefined,
   purgeDeck = () => {},
+  removeDomain,
   transaction,
   mailer,
   origin = '',
@@ -69,6 +71,13 @@ export function createDecksService({
   purgeDeck?: (deckId: string) => void;
   /** D576: hand-over runs in one transaction and mails the new owner; unset in the worker. */
   transaction?: <T>(fn: (tx: DbExecutor) => Promise<T>) => Promise<T>;
+  /** D604: drops the deck's custom domain inside the soft-delete transaction; returns the after-commit step. */
+  removeDomain?: (
+    tx: DbExecutor,
+    deckId: string,
+    actorId: string,
+    ctx: { requestId: string },
+  ) => Promise<() => Promise<void>>;
   mailer?: Pick<Mailer, 'send'>;
   origin?: string;
 }) {
@@ -76,7 +85,9 @@ export function createDecksService({
     /** D33: owned ∪ member-of, each with the caller's role. */
     async list(user: CurrentUser): Promise<Deck[]> {
       const rows = await decks.listForUser(user.id, user.accountId);
-      return rows.map(({ deck, role }) => toDeckDto(deck, role, origin));
+      return rows
+        .filter(({ deck }) => !user.scope || deck.id === user.scope.deckId)
+        .map(({ deck, role }) => toDeckDto(deck, role, origin));
     },
 
     async create(user: CurrentUser, input: DeckCreate): Promise<DeckWithCategories> {
@@ -375,7 +386,7 @@ export function createDecksService({
       }
     },
 
-    async remove(user: CurrentUser, idOrSlug: string): Promise<void> {
+    async remove(user: CurrentUser, idOrSlug: string, requestId = 'unknown'): Promise<void> {
       const deck = await resolveDeck(decks, idOrSlug, user);
       await authorize(user, deck, 'deck.delete', memberships);
       // Phase 3B: every user keeps their personal deck.
@@ -384,7 +395,17 @@ export function createDecksService({
       }
       // D50: co-owners (owner memberships) may not delete; only the owner account's users.
       if (deck.ownerAccountId !== user.accountId) throw accountOwnerRequired('deck.delete');
-      if (await decks.softDelete(deck.id)) {
+      let afterCommit: (() => Promise<void>) | undefined;
+      const deleted =
+        removeDomain && transaction
+          ? await transaction(async (tx) => {
+              const done = await createDecksRepo(tx).softDelete(deck.id);
+              if (done) afterCommit = await removeDomain(tx, deck.id, user.id, { requestId });
+              return done;
+            })
+          : await decks.softDelete(deck.id);
+      if (deleted) {
+        await afterCommit?.();
         purgeDeck(deck.id);
         await deleteMedia(deck.id);
       }

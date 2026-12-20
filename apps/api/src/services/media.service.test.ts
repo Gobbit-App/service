@@ -38,7 +38,7 @@ async function statusOf(promise: Promise<unknown>): Promise<number | null> {
 
 describe('media.service signUpload', () => {
   type Deps = Parameters<typeof createMediaService>[0];
-  let memberships: { findActive: Mock<Deps['memberships']['findActive']> };
+  let memberships: Deps['memberships'] & { findActive: Mock<Deps['memberships']['findActive']> };
   let rateLimits: { enforce: Mock<Deps['rateLimits']['enforce']> };
   const decks = {
     findById: vi.fn(async (id: string) => (id === deckId ? deck : null)),
@@ -68,7 +68,10 @@ describe('media.service signUpload', () => {
     );
 
   beforeEach(() => {
-    memberships = { findActive: vi.fn<Deps['memberships']['findActive']>() };
+    memberships = {
+      findActive: vi.fn<Deps['memberships']['findActive']>(),
+      hasActiveDomain: async () => false,
+    };
     rateLimits = { enforce: vi.fn<Deps['rateLimits']['enforce']>().mockResolvedValue(undefined) };
     store = new MemoryMediaStore();
     upsert = vi.fn<AssetsRepo['upsert']>(async (v: NewAsset) => ({

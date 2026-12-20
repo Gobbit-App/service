@@ -342,6 +342,7 @@ export interface OpenSessionOptions {
   token?: string;
   expiresAt?: Date;
   userAgent?: string;
+  domainId?: string;
 }
 
 /** Inserts a live session for `user` and returns the raw token alongside the row. */
@@ -359,6 +360,7 @@ export async function openSession(
       kind: opts.kind ?? 'bearer',
       expiresAt: opts.expiresAt ?? new Date(Date.now() + 90 * 86_400_000),
       userAgent: opts.userAgent ?? 'test',
+      domainId: opts.domainId,
     })
     .returning();
   return { token, session };

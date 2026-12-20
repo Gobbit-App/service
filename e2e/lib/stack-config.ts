@@ -21,3 +21,6 @@ export const TIMEOUTS = {
   healthSeconds: 120,
   mailSeconds: 10,
 } as const;
+
+/** The main host: a `*.localhost` name that is no parent of the deck hosts the tests assign (D597, D598). */
+export const MAIN_HOST = 'gobbit-e2e.localhost';

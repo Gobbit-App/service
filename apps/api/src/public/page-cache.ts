@@ -75,12 +75,17 @@ export function countPageCache(result: 'hit' | 'miss'): void {
 }
 
 /** D180: `path?query` with only the page-relevant query keys, sorted. */
-export function pageCacheKey(path: string, query: Record<string, string | undefined>): string {
+/** 062: pages differ per host (links, canonical), so the host is part of the key. */
+export function pageCacheKey(
+  path: string,
+  query: Record<string, string | undefined>,
+  host = '',
+): string {
   const params = new URLSearchParams();
   for (const name of Object.keys(query).sort()) {
     const value = query[name];
     if (value !== undefined) params.set(name, value);
   }
   const qs = params.toString();
-  return qs ? `${path}?${qs}` : path;
+  return `${host}${qs ? `${path}?${qs}` : path}`;
 }

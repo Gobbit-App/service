@@ -36,7 +36,7 @@ export interface ProfileServiceDeps {
   findByUsername(lower: string): Promise<{ id: string } | null>;
   findByEmail(email: string): Promise<{ id: string } | null>;
   activeHold(lower: string, now: Date): Promise<{ releasedBy: string | null } | null>;
-  sharesDeckWith(callerId: string, targetId: string): Promise<boolean>;
+  sharesDeckWith(callerId: string, targetId: string, onlyDeckId?: string): Promise<boolean>;
   profileById(id: string): Promise<ProfileRow | null>;
   assetByPublicId(publicId: string): Promise<AssetRow | null>;
   transaction<T>(fn: (repos: ProfileTxRepos) => Promise<T>): Promise<T>;
@@ -182,7 +182,9 @@ export function createProfileService(deps: ProfileServiceDeps) {
           ? await deps.findByEmail(q.toLowerCase())
           : await deps.findByUsername(q.toLowerCase());
       const visible =
-        target && (kind === 'username' || (await deps.sharesDeckWith(user.id, target.id)));
+        target &&
+        (kind === 'username' ||
+          (await deps.sharesDeckWith(user.id, target.id, user.scope?.deckId)));
       const member = visible
         ? ((await deps.summaries.summaries([target.id])).get(target.id) ?? null)
         : null;

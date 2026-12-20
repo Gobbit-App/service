@@ -105,7 +105,10 @@ describe('createItemsService', () => {
       favoritedAmong: vi.fn().mockResolvedValue(new Set()),
     } as unknown as FavoritesRepo;
 
-    memberships = { findActive: vi.fn().mockResolvedValue(null) };
+    memberships = {
+      findActive: vi.fn().mockResolvedValue(null),
+      hasActiveDomain: vi.fn().mockResolvedValue(false),
+    };
     embedQueue = { enqueueIfStale: vi.fn().mockResolvedValue(undefined) };
     links = {
       checks: {

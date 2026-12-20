@@ -1,4 +1,5 @@
 import {
+  HANDOFF_TTL_MS,
   RATE_MAGIC_LINK_PER_EMAIL,
   SESSION_TOUCH_INTERVAL_MS,
   type SessionKind,
@@ -19,14 +20,17 @@ import type { SessionsRepo } from '../repositories/sessions.repo';
 import type { MagicLinksRepo } from '../repositories/magic-links.repo';
 import type { MembershipsRepo } from '../repositories/memberships.repo';
 import type { DecksRepo } from '../repositories/decks.repo';
+import type { DeckDomainsRepo } from '../repositories/deck-domains.repo';
 import type { createWaitlistRepo } from '../repositories/waitlist.repo';
 import type { PlatformAdmins } from '../access/platform-admin';
 import { lockAddress, type UsersRepo } from '../repositories/users.repo';
-import type { Authenticated, CredentialSource, CurrentUser } from '../types';
+import type { Authenticated, CredentialSource, CurrentUser, ResolvedHost } from '../types';
+import { resolveDeck } from '../lib/resolve-deck';
+import { resolveRole } from '../access/authorize';
 import { generateToken, hashesEqual, hashToken } from '../lib/tokens';
 import { rateKeys } from '../lib/rate-window';
 import { safeNextPath } from '../lib/next-path';
-import { cookieSessionRequired, rateLimited } from '../errors/http-errors';
+import { cookieSessionRequired, notFound, rateLimited } from '../errors/http-errors';
 import { findPgError } from '../errors/pg-error-map';
 import {
   AccountClosed,
@@ -43,6 +47,7 @@ import {
   AUTH_DECISION_LEVELS,
   type AuthDecisions,
   type CallbackFailureReason,
+  type HandoffRefusal,
   type GOOGLE_CALLBACK_REASONS,
   type GOOGLE_IDENTITY_RESULTS,
 } from './auth.events';
@@ -110,7 +115,8 @@ export type AuthEnv = Pick<
   | 'CALLBACK_PER_IP_PER_HOUR'
   | 'GOOGLE_CLIENT_ID'
   | 'GOOGLE_ISSUER_URL'
->;
+> &
+  Partial<Pick<Env, 'APP_URL'>>;
 
 /** The repositories a magic-link callback reads and writes, bound to one transaction (Phase 3B). */
 export interface CallbackRepos {
@@ -143,6 +149,12 @@ export function createAuthService(deps: {
   sessions: SessionsRepo;
   magicLinks: MagicLinksRepo;
   transaction: CallbackTransaction;
+  /** 062 D601: who may be handed off to which deck host. */
+  handoff: {
+    decks: Pick<DecksRepo, 'findById' | 'findBySlug' | 'findDefaultForAccount'>;
+    memberships: Pick<MembershipsRepo, 'findActive'>;
+    domains: Pick<DeckDomainsRepo, 'findByDeck'>;
+  };
   rateLimits: RateLimitService;
   /** D222: the request-time gate looks users up and lists unknown emails. */
   usersService: Pick<UsersService, 'findExisting' | 'isClosed'>;
@@ -184,6 +196,7 @@ export function createAuthService(deps: {
     userId: string,
     kind: SessionKind,
     userAgent: string | null,
+    domainId: string | null = null,
   ): Promise<{ token: string; session: SessionRow }> {
     const token = generateToken();
     const at = now();
@@ -194,6 +207,7 @@ export function createAuthService(deps: {
       expiresAt: new Date(at.getTime() + sessionTtlMs),
       userAgent,
       now: at,
+      domainId,
     });
     return { token, session };
   }
@@ -470,8 +484,11 @@ export function createAuthService(deps: {
     token: string;
     userAgent: string | null;
     requestId: string;
+    host?: ResolvedHost;
   }): Promise<{ token: string; next: string | null; user: CurrentUser; created: boolean }> {
     const tokenHash = hashToken(input.token);
+    const hostDeck = input.host?.kind === 'deck' ? input.host : null;
+    let handoffDomain: string | null = null;
     let join: InviteAcceptResult | undefined;
     let opened: { inviteId?: string; membershipId?: string; registered: boolean } | undefined;
     let converted: Awaited<ReturnType<DeckInvitesRepo['convertForAddress']>> = [];
@@ -484,6 +501,11 @@ export function createAuthService(deps: {
       // D505: the address lock comes before the link is touched, so a concurrent conversion
       // (which re-points unused links) never waits on a row we hold while we wait on the lock.
       const peek = await r.magicLinks.findByTokenHash(tokenHash);
+      handoffDomain = peek?.purpose === 'handoff' ? peek.domainId : null;
+      // D600: a link works only on the host it was made for; checked before use, so it stays usable there.
+      if (peek && (peek.domainId ?? null) !== (hostDeck?.domainId ?? null)) {
+        throw new MagicLinkFailure('wrong_host');
+      }
       if (peek?.deckInviteId || peek?.waitlistEntryId) await lockAddress(r.tx, peek.email);
       const row = await r.magicLinks.consume(tokenHash, now());
       if (!row) {
@@ -527,6 +549,16 @@ export function createAuthService(deps: {
         opened = { inviteId: res.inviteId, registered: res.created };
       } else if (row.purpose === 'invite') {
         resolved = { user: null, created: false };
+      } else if (row.purpose === 'handoff') {
+        // D601: membership is re-checked now, not trusted from when the link was made.
+        const user = await r.usersService.findExisting(row.email);
+        const deck = hostDeck ? await r.decks.findById(hostDeck.deckId) : null;
+        const role =
+          user && deck && !deck.deletedAt
+            ? resolveRole(user, deck, await r.memberships.findActive(deck.id, user.id))
+            : null;
+        if (!user || !role) throw new MagicLinkFailure('not_member');
+        resolved = { user, created: false };
       } else if (row.waitlistEntryId && !row.requestedIp) {
         // shortcut: a null requested_ip marks the admin-mailed link (self-requested ones carry the IP); add a column if another mailer appears
         // A link the admin mailed (no request ip); one the person asked for signs in only (D512).
@@ -548,9 +580,33 @@ export function createAuthService(deps: {
       }
 
       await ensureOnboarding(r.usersService, user);
-      const { token } = await openSessionWith(r.sessions, user.id, 'cookie', input.userAgent);
+      const { token } = await openSessionWith(
+        r.sessions,
+        user.id,
+        'cookie',
+        input.userAgent,
+        hostDeck?.domainId ?? null,
+      );
       return { token, next, user, created };
+    }).catch((err) => {
+      if (handoffDomain && err instanceof MagicLinkFailure) {
+        decisions.record('auth.handoff', {
+          outcome: 'refused',
+          reason: err.reason as HandoffRefusal,
+          domainId: handoffDomain,
+          requestId: input.requestId,
+        });
+      }
+      throw err;
     });
+    if (handoffDomain) {
+      decisions.record('auth.handoff', {
+        outcome: 'accepted',
+        userId: out.user.id,
+        domainId: handoffDomain,
+        requestId: input.requestId,
+      });
+    }
     if (opened) {
       decisions.record('deck_invite.open', {
         outcome: 'accepted',
@@ -832,6 +888,46 @@ export function createAuthService(deps: {
       });
     },
 
+    /**
+     * 062 D601: a short-lived link that signs a member of the deck in on its custom host. The
+     * caller is a main-domain session (the route class `account` refuses scoped ones).
+     */
+    async createHandoff(input: {
+      user: CurrentUser;
+      deck: string;
+      next?: string;
+      requestId: string;
+    }): Promise<{ url: string }> {
+      const { user } = input;
+      const deck = await resolveDeck(deps.handoff.decks, input.deck, user);
+      const base = { userId: user.id, requestId: input.requestId };
+      const refuse = (reason: 'not_member' | 'no_domain', domainId?: string): never => {
+        decisions.record('auth.handoff', { outcome: 'refused', reason, domainId, ...base });
+        throw notFound('Deck not found');
+      };
+      const membership =
+        deck.ownerAccountId === user.accountId
+          ? null
+          : await deps.handoff.memberships.findActive(deck.id, user.id);
+      if (deck.deletedAt || !resolveRole(user, deck, membership)) refuse('not_member');
+      const domain = await deps.handoff.domains.findByDeck(deck.id);
+      if (!domain || domain.status !== 'active') return refuse('no_domain');
+
+      const token = generateToken();
+      await magicLinks.create({
+        email: user.email,
+        tokenHash: hashToken(token),
+        purpose: 'handoff',
+        expiresAt: new Date(now().getTime() + HANDOFF_TTL_MS),
+        domainId: domain.id,
+        next: safeNextPath(input.next),
+      });
+      decisions.record('auth.handoff', { outcome: 'issued', domainId: domain.id, ...base });
+      const app = new URL(env.APP_URL ?? env.API_URL);
+      const origin = `${app.protocol}//${domain.hostname}${app.port ? `:${app.port}` : ''}`;
+      return { url: `${origin}/api/auth/callback?token=${encodeURIComponent(token)}` };
+    },
+
     /** D29: bearer wins over cookie; D27: slides `expires_at` at most once per interval. */
     async authenticate(credentials: {
       bearer?: string;
@@ -895,8 +991,10 @@ export function createAuthService(deps: {
       next?: string;
       invite?: string;
       requestId: string;
+      host?: ResolvedHost;
     }): Promise<void> {
       const email = normalizeEmail(input.email);
+      const hostDeck = input.host?.kind === 'deck' ? input.host : null;
       const subject = {
         requestId: input.requestId,
         emailHash: logHash('email', email),
@@ -967,6 +1065,7 @@ export function createAuthService(deps: {
         purpose: 'sign_in',
         expiresAt: new Date(now().getTime() + env.MAGIC_LINK_TTL_MINUTES * MINUTE_MS),
         requestedIp: input.ip,
+        domainId: hostDeck?.domainId,
         // An off-site or malformed next is dropped, never stored (the callback re-checks it).
         next: safeNextPath(
           existing && input.invite ? `/join?t=${encodeURIComponent(input.invite)}` : input.next,
@@ -975,7 +1074,8 @@ export function createAuthService(deps: {
         waitlistEntryId: waiting ? undefined : entryWaiting?.id,
       });
 
-      const link = `${env.API_URL}/auth/callback?token=${encodeURIComponent(token)}`;
+      // D600: on a deck host the link is built from the stored origin, never from the request Host.
+      const link = `${hostDeck ? `${hostDeck.origin}/api` : env.API_URL}/auth/callback?token=${encodeURIComponent(token)}`;
       await mailer.send({
         kind: 'sign_in',
         requestId: input.requestId,
@@ -984,7 +1084,7 @@ export function createAuthService(deps: {
           link,
           email,
           ttlMinutes: env.MAGIC_LINK_TTL_MINUTES,
-          language: found?.language ?? 'en',
+          language: hostDeck?.language ?? found?.language ?? 'en',
         }),
       });
       decisions.record('auth.magic_link', {
@@ -1009,6 +1109,7 @@ export function createAuthService(deps: {
       ip: string;
       userAgent: string | null;
       requestId: string;
+      host?: ResolvedHost;
     }): Promise<{ token: string; next: string | null; user: CurrentUser }> {
       await deps.rateLimits.enforce(rateKeys.callbackIp(input.ip), env.CALLBACK_PER_IP_PER_HOUR);
 

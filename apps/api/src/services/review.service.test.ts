@@ -40,6 +40,7 @@ function setup(
       findActive: vi
         .fn()
         .mockResolvedValue({ role: opts.role ?? 'maintainer', acceptedAt: new Date() }),
+      hasActiveDomain: vi.fn().mockResolvedValue(false),
     },
     items,
     jobs: { findByResultItem: vi.fn().mockResolvedValue(null) },
@@ -157,7 +158,7 @@ function listWith(extraction: IngestJobRow['extraction']) {
   } as unknown as IngestJobRow;
   const service = createReviewService({
     decks: { findById: async () => listDeck, findBySlug: async () => listDeck },
-    memberships: { findActive: async () => null },
+    memberships: { findActive: async () => null, hasActiveDomain: async () => false },
     users: { findById: async () => null },
     summaries: { summaries: async () => new Map() },
     items: {

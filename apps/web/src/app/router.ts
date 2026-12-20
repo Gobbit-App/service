@@ -1,6 +1,7 @@
 import { createRouter } from '@tanstack/react-router';
 import { isBrowsePath } from '../browse/browse-params';
 import { routeTree } from '../routeTree.gen';
+import { hostRewrite } from './host';
 import type { RouterContext } from './router-context';
 
 /**
@@ -12,6 +13,7 @@ export function createAppRouter(context: RouterContext) {
   return createRouter({
     routeTree,
     context,
+    rewrite: hostRewrite,
     scrollRestoration: ({ location }) => !isBrowsePath(location.pathname),
     getScrollRestorationKey: (location) => location.pathname,
     defaultPreload: 'intent',

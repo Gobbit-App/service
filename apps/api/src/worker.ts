@@ -95,7 +95,7 @@ import { createCloudflareClient } from './domains/cloudflare';
 import { mainHostOf } from './middleware/host-resolve';
 import { createDeckDomainsRepo } from './repositories/deck-domains.repo';
 import * as deckDomainChanges from './repositories/deck-domain-changes.repo';
-import { createDomainsService } from './services/domains.service';
+import { createDomainsService, createDomainsTx } from './services/domains.service';
 import { DOMAIN_DECISION_LEVELS, type DomainDecisions } from './services/domains.events';
 import { deadManPingFor, reportHeartbeat } from './monitoring/heartbeat';
 
@@ -291,13 +291,7 @@ async function main() {
         domains: createDeckDomainsRepo(db),
         decks: createDecksRepo(db),
         recordedProviderIds: () => deckDomainChanges.recordedProviderIds(db),
-        transaction: (fn) =>
-          db.transaction((tx) =>
-            fn({
-              domains: createDeckDomainsRepo(tx),
-              recordChange: (row) => deckDomainChanges.insert(tx, row),
-            }),
-          ),
+        transaction: (fn) => db.transaction((tx) => fn(createDomainsTx(tx))),
         mainHost: mainHostOf(env),
         decisions: decisionLogger<DomainDecisions>('domain', {
           parent: log,

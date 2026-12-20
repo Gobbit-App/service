@@ -13,6 +13,7 @@ export interface NewMagicLink {
   next?: string | null;
   expiresAt: Date;
   requestedIp?: string | null;
+  domainId?: string | null;
 }
 
 export function createMagicLinksRepo(db: DbExecutor) {
@@ -31,6 +32,7 @@ export function createMagicLinksRepo(db: DbExecutor) {
           next: v.next ?? null,
           expiresAt: v.expiresAt,
           requestedIp: v.requestedIp ?? null,
+          domainId: v.domainId ?? null,
         })
         .returning();
       return row;
@@ -67,6 +69,22 @@ export function createMagicLinksRepo(db: DbExecutor) {
             gt(magicLinks.expiresAt, now),
           ),
         );
+    },
+
+    /** D598: every unconsumed link minted for a domain (sign-in, typed invite, hand-off) stops working. */
+    async expireUnusedForDomain(domainId: string, now: Date): Promise<number> {
+      const rows = await db
+        .update(magicLinks)
+        .set({ expiresAt: now })
+        .where(
+          and(
+            eq(magicLinks.domainId, domainId),
+            isNull(magicLinks.usedAt),
+            gt(magicLinks.expiresAt, now),
+          ),
+        )
+        .returning({ id: magicLinks.id });
+      return rows.length;
     },
 
     /** D37 for an address invite: only the newest link of the invite stays usable. */

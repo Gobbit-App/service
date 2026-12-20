@@ -48,7 +48,7 @@ export function buildAppConfig(env: ConfigEnv): AppConfig {
   return appConfigSchema.parse({
     cloudinaryCloudName: cloudNameFrom(env.CLOUDINARY_URL),
     commit: env.GIT_SHA ?? 'dev',
-    host: null, // T0xx fills on a deck host
+    host: null,
     search: {
       semantic: hasEmbeddingProvider(env),
       ask: askEnabled(env),
@@ -82,6 +82,7 @@ export function buildAppConfig(env: ConfigEnv): AppConfig {
 /** Registers `GET /config` (public, no auth). */
 export function registerConfigRoutes(app: OpenAPIHono<AppEnv>, env: ConfigEnv): void {
   const config = buildAppConfig(env);
+  const mainUrl = new URL(env.APP_URL ?? env.API_URL ?? 'http://localhost').origin;
 
   const route = createRoute({
     method: 'get',
@@ -97,6 +98,17 @@ export function registerConfigRoutes(app: OpenAPIHono<AppEnv>, env: ConfigEnv): 
 
   app.openapi(route, (c) => {
     c.header('Cache-Control', CONFIG_CACHE_CONTROL);
-    return c.json(config, 200);
+    const h = c.var.host;
+    const host =
+      h?.kind === 'deck'
+        ? {
+            deckId: h.deckId,
+            slug: h.slug,
+            name: h.name,
+            language: h.language,
+            mainUrl,
+          }
+        : null;
+    return c.json({ ...config, host }, 200);
   });
 }

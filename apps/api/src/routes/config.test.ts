@@ -180,4 +180,36 @@ describe('GET /config', () => {
     });
     expect(body).not.toContain('not-a-real-secret');
   });
+
+  it('adds the deck host per request and leaves the cached rest alone', async () => {
+    const app = new OpenAPIHono<AppEnv>();
+    const host = {
+      kind: 'deck' as const,
+      domainId: 'd',
+      deckId: '11111111-1111-4111-8111-111111111111',
+      slug: 'learn',
+      name: 'Learn',
+      language: 'he' as const,
+      hostname: 'learn.deck.test',
+      origin: 'https://learn.deck.test',
+    };
+    app.use('*', async (c, next) => {
+      c.set('host', c.req.header('x-test-deck') ? host : { kind: 'main' });
+      return next();
+    });
+    registerConfigRoutes(app, {
+      CLOUDINARY_URL: FAKE_URL,
+      GIT_SHA: 'abc',
+      APP_URL: 'https://gobbit.example',
+    });
+    const on = await (await app.request('/config', { headers: { 'x-test-deck': '1' } })).json();
+    expect(on.host).toEqual({
+      deckId: host.deckId,
+      slug: 'learn',
+      name: 'Learn',
+      language: 'he',
+      mainUrl: 'https://gobbit.example',
+    });
+    expect((await (await app.request('/config')).json()).host).toBeNull();
+  });
 });

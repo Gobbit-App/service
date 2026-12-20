@@ -7,6 +7,8 @@ import {
   deckPatchSchema,
   deckSchema,
   deckWithCategoriesSchema,
+  handoffRequestSchema,
+  handoffResponseSchema,
 } from '@gobbit/shared';
 import type { AppEnv } from '../types';
 import type { Services } from '../services';
@@ -148,6 +150,40 @@ export function registerDecksRoutes(app: OpenAPIHono<AppEnv>, services: Services
     return c.body(null, 204);
   });
 
+  const handoffRoute = createRoute({
+    method: 'post',
+    path: '/decks/{id}/handoff',
+    tags: ['decks'],
+    security,
+    request: {
+      params: z.object({ id: z.string().min(1) }),
+      body: { content: { 'application/json': { schema: handoffRequestSchema } }, required: false },
+    },
+    responses: {
+      200: {
+        content: { 'application/json': { schema: handoffResponseSchema } },
+        description:
+          'A single-use link, valid 60 seconds, that signs the member in on the deck host',
+      },
+      ...problems('unauthorized', 'forbidden', 'not-found'),
+    },
+  });
+
+  app.openapi(handoffRoute, async (c) => {
+    const user = getUser(c);
+    const { id } = c.req.valid('param');
+    const body = c.req.valid('json');
+    return c.json(
+      await services.auth.createHandoff({
+        user,
+        deck: id,
+        next: body?.next,
+        requestId: c.get('requestId'),
+      }),
+      200,
+    );
+  });
+
   const changeOwnerRoute = createRoute({
     method: 'put',
     path: '/decks/{id}/owner',
@@ -193,7 +229,7 @@ export function registerDecksRoutes(app: OpenAPIHono<AppEnv>, services: Services
   app.openapi(deleteRoute, async (c) => {
     const user = getUser(c);
     const { id } = c.req.valid('param');
-    await services.decks.remove(user, id);
+    await services.decks.remove(user, id, c.get('requestId'));
     return c.body(null, 204);
   });
 }

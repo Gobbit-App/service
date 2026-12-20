@@ -44,9 +44,9 @@ export function registerMeRoutes(app: OpenAPIHono<AppEnv>, services: Services): 
     return c.json(
       {
         user: { id: user.id, email: user.email, displayName: user.displayName },
-        profile,
+        profile: user.scope ? { ...profile, location: null } : profile,
         decks,
-        isPlatformAdmin: services.platformAdmins.is(user),
+        isPlatformAdmin: !user.scope && services.platformAdmins.is(user),
         analyticsConsent,
         smartShare,
       },

@@ -29,7 +29,7 @@ function setup() {
   const service = createCategoriesService({
     decks: decks as never,
     categories: categories as never,
-    memberships: { findActive: vi.fn() },
+    memberships: { findActive: vi.fn(), hasActiveDomain: vi.fn().mockResolvedValue(false) },
     decisions: decisionLogger<CategoryDecisions>('categories', { parent: capture.logger }),
   } as never);
   return { ...capture, categories, service };

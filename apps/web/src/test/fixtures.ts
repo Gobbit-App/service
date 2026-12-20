@@ -58,6 +58,7 @@ export function makeDeck(overrides: Partial<Deck> = {}): Deck {
     createdAt: STAMP,
     updatedAt: STAMP,
     role: 'owner',
+    domain: null,
     ...overrides,
   } as Deck;
 }

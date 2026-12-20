@@ -124,6 +124,7 @@ describe('sessionAuth', () => {
 
   it('isLenientPath matches only exact paths and the /s/ prefix', () => {
     expect(isLenientPath('/config')).toBe(true);
+    expect(isLenientPath('/host')).toBe(true);
     expect(isLenientPath('/s/x')).toBe(true);
     expect(isLenientPath('/sx')).toBe(false);
     expect(isLenientPath('/decks')).toBe(false);

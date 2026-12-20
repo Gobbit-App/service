@@ -17,6 +17,10 @@ const columns = {
   auth: pushSubscriptions.auth,
 };
 
+/** D609: a session sees only the devices registered on its own host (null = main). */
+const onDomain = (domainId: string | null) =>
+  sql`${pushSubscriptions.domainId} is not distinct from ${domainId}`;
+
 export function createPushSubscriptionsRepo(db: DbExecutor) {
   return {
     /**
@@ -29,29 +33,52 @@ export function createPushSubscriptionsRepo(db: DbExecutor) {
       p256dh: string;
       auth: string;
       label: string | null;
+      domainId?: string | null;
     }): Promise<{ id: string; created: boolean }> {
       const [row] = await db
         .insert(pushSubscriptions)
-        .values(v)
+        .values({ ...v, domainId: v.domainId ?? null })
         .onConflictDoUpdate({
           target: pushSubscriptions.endpoint,
-          set: { userId: v.userId, p256dh: v.p256dh, auth: v.auth, label: v.label },
+          set: {
+            userId: v.userId,
+            p256dh: v.p256dh,
+            auth: v.auth,
+            label: v.label,
+            domainId: v.domainId ?? null,
+          },
         })
         .returning({ id: pushSubscriptions.id, created: sql<boolean>`(xmax = 0)` });
       return row!;
     },
 
     /** Removes the caller's subscription for `endpoint`; false when there was none. */
-    async removeForUser(userId: string, endpoint: string): Promise<boolean> {
+    async removeForUser(
+      userId: string,
+      endpoint: string,
+      domainId: string | null = null,
+    ): Promise<boolean> {
       const rows = await db
         .delete(pushSubscriptions)
-        .where(and(eq(pushSubscriptions.userId, userId), eq(pushSubscriptions.endpoint, endpoint)))
+        .where(
+          and(
+            eq(pushSubscriptions.userId, userId),
+            eq(pushSubscriptions.endpoint, endpoint),
+            onDomain(domainId),
+          ),
+        )
         .returning({ id: pushSubscriptions.id });
       return rows.length > 0;
     },
 
-    async listForUser(userId: string): Promise<StoredPushSubscription[]> {
-      return db.select(columns).from(pushSubscriptions).where(eq(pushSubscriptions.userId, userId));
+    async listForUser(
+      userId: string,
+      domainId: string | null = null,
+    ): Promise<StoredPushSubscription[]> {
+      return db
+        .select(columns)
+        .from(pushSubscriptions)
+        .where(and(eq(pushSubscriptions.userId, userId), onDomain(domainId)));
     },
 
     async findById(id: string): Promise<StoredPushSubscription | null> {

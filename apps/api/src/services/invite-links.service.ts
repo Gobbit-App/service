@@ -155,10 +155,12 @@ export function createInviteLinksService(deps: {
     async preview(
       token: string,
       surface: 'page' | 'preview',
-      ctx: { requestId: string },
+      ctx: { requestId: string; deckId?: string },
     ): Promise<InvitePreview> {
       const link = await links.findByToken(token);
-      const deck = link && !ended(link) ? await stillValid(link) : null;
+      // 062 D599: on a deck host only that deck's invite shows; another's answers 404.
+      const otherDeck = !!(link && ctx.deckId && link.deckId !== ctx.deckId);
+      const deck = link && !otherDeck && !ended(link) ? await stillValid(link) : null;
       const gone: Gone | null = !link ? 'invalid' : (ended(link) ?? (deck ? null : 'invalid'));
       const base = { surface, requestId: ctx.requestId, linkId: link?.id };
       if (gone || !link || !deck) {
@@ -167,6 +169,7 @@ export function createInviteLinksService(deps: {
           outcome: 'refused',
           reason: gone ?? 'invalid',
         });
+        if (otherDeck) throw notFound('Invite not found');
         return { state: gone ?? 'invalid' };
       }
       const inviter = (await deps.summaries.summaries([link.createdBy!])).get(link.createdBy!);
@@ -202,6 +205,13 @@ export function createInviteLinksService(deps: {
       token: string,
     ): Promise<{ deck: { id: string; slug: string; name: string } }> {
       const { user, requestId } = actor;
+      if (user.scope && (await links.findByToken(token))?.deckId !== user.scope.deckId) {
+        this.recordJoin(
+          { result: 'invalid', link: null },
+          { userId: user.id, requestId: requestId!, via: 'join' },
+        );
+        throw notFound('Invite not found');
+      }
       const r = await deps.transaction((tx) =>
         links.accept(tx, { by: { token }, user, now: now() }),
       );
