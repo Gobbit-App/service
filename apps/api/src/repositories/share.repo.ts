@@ -16,6 +16,7 @@ export type ShareRecord = {
     cover: { publicId: string } | null;
   };
   deck: {
+    id: string;
     slug: string;
     name: string;
     kind: DeckKind;
@@ -43,6 +44,7 @@ export function createShareRepo(db: Db) {
           payload: items.payload,
           deletedAt: items.deletedAt,
           cover: items.cover,
+          deckId: decks.id,
           deckSlug: decks.slug,
           deckName: decks.name,
           deckIsDefault: decks.isDefault,
@@ -76,6 +78,7 @@ export function createShareRepo(db: Db) {
           cover: row.cover,
         },
         deck: {
+          id: row.deckId,
           slug: row.deckSlug,
           name: row.deckName,
           kind: row.deckKind,

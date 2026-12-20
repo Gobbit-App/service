@@ -1,5 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { decks, type CategoryRow, type DeckRow, type ItemRow, type UserRow } from '@gobbit/db';
+import {
+  deckDomains,
+  decks,
+  type CategoryRow,
+  type DeckRow,
+  type ItemRow,
+  type UserRow,
+} from '@gobbit/db';
 import { eq } from 'drizzle-orm';
 import { ANALYTICS_BANNER_COPY } from '@gobbit/shared/analytics';
 import {
@@ -335,6 +342,45 @@ describe('public pages (D177–D181)', () => {
         expect(await res.text()).toContain('<meta name="robots" content="noindex">');
       }
     });
+  });
+});
+
+/** 062 FR-016: sitemaps per host. */
+describe('sitemaps with a deck domain (062)', () => {
+  const ctx = setupApiTest({});
+
+  it('the main sitemap skips a deck with an active domain; its host lists only it', async () => {
+    const db = ctx.t.db;
+    const mk = async (slug: string) => {
+      const deck = await createDeck(db, ctx.world.owner, {
+        slug,
+        kind: 'communal',
+        isPublic: true,
+      });
+      const cat = await createCategory(db, deck, { slug: 'info', visibility: 'public' });
+      await createItem(db, deck, {
+        card: { type: 'text', title: slug, body: '', payload: {} },
+        categoryIds: [cat.id],
+      });
+      return deck;
+    };
+    const own = await mk('on-domain');
+    await mk('on-main');
+    await db
+      .insert(deckDomains)
+      .values({ deckId: own.id, hostname: 'sm.deck.test', status: 'active', providerId: 'p-sm' });
+
+    const main = await (await ctx.app.request('/sitemap.xml')).text();
+    expect(main).toContain('/p/on-main');
+    expect(main).not.toContain('on-domain');
+    expect(main).not.toContain('sm.deck.test');
+
+    const host = { host: 'sm.deck.test' };
+    const sm = await (await ctx.app.request('/sitemap.xml', { headers: host })).text();
+    expect(sm).toContain('<loc>http://sm.deck.test/c/info</loc>');
+    expect(sm).not.toContain('on-main');
+    const robots = await (await ctx.app.request('/robots.txt', { headers: host })).text();
+    expect(robots).toContain('Sitemap: http://sm.deck.test/sitemap.xml');
   });
 });
 

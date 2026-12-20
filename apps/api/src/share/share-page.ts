@@ -21,6 +21,8 @@ export type ShareMeta = {
   lang: string;
   dir?: 'ltr' | 'rtl';
   openLabel?: string;
+  /** 062: the deck's name on its own host; absent = Gobbit. */
+  siteName?: string;
 };
 
 /**
@@ -39,7 +41,7 @@ export function renderSharePage(meta: ShareMeta, analyticsTags?: string): string
     '<meta name="robots" content="noindex">',
     `<meta name="description" content="${esc(meta.description)}">`,
     '<meta property="og:type" content="website">',
-    '<meta property="og:site_name" content="Gobbit">',
+    `<meta property="og:site_name" content="${esc(meta.siteName ?? 'Gobbit')}">`,
     `<meta property="og:title" content="${esc(meta.title)}">`,
     `<meta property="og:description" content="${esc(meta.description)}">`,
     `<meta property="og:url" content="${esc(meta.canonicalUrl)}">`,

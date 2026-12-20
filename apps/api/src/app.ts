@@ -17,6 +17,7 @@ import { bodyLimits } from './middleware/body-limit';
 import { csrf, csrfOrigins } from './middleware/csrf';
 import { sessionAuth } from './middleware/session-auth';
 import { routeScope } from './middleware/route-scope';
+import { mainDomainRedirect } from './middleware/main-domain-redirect';
 import { deckHostScope } from './middleware/deck-host-scope';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
 import { problemFromZodError, problemResponse } from './errors/http-errors';
@@ -178,6 +179,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   app.use('/p/:slug/search', publicRateLimit({ ...searchLimit, onLimited: rateLimitedHtml }));
   app.use('/search', onDeckHost(publicRateLimit({ ...searchLimit, onLimited: rateLimitedHtml })));
   app.use('*', deckHostScope(deps.db));
+  app.use('*', mainDomainRedirect(env, deps.db));
   // D219: waitlist joins and confirms share their own per-IP bucket; each refusal is recorded
   // (D240). 030's HTML form reuses `waitlistLimit` with its own page as the answer.
   const recordWaitlistRefusal = refusal('waitlist');

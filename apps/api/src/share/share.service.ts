@@ -1,3 +1,4 @@
+import type { DeckOriginOf } from '../domains/deck-origin';
 import { htmlLang, ogLocale, type InvitePreview } from '@gobbit/shared';
 import { ROLE_COPY } from '@gobbit/shared/authz';
 import { frameOf } from '@gobbit/shared/i18n';
@@ -42,6 +43,8 @@ export interface ShareServiceDeps {
   repo: ShareRepo;
   /** Public origin of the PWA, e.g. https://gobbit.niranhome.win (no trailing slash). */
   origin: string;
+  /** 062: a card's links name its deck's own host while the domain is active. */
+  deckOrigin?: DeckOriginOf;
   /** Absent when Cloudinary isn't configured: public items then use the private image. */
   store: OgImageStore | null;
   /** Lazily created so the fonts load on the first public share, not at boot of every test. */
@@ -143,9 +146,9 @@ export function createShareService(deps: ShareServiceDeps) {
   const inviteHead = withPage(deps.analytics, PUBLIC_SCREENS.invite);
   const inviteAnalytics = inviteHead ? analyticsTag(inviteHead).toString() : undefined;
 
-  function frame(itemId: string): Pick<ShareMeta, 'canonicalUrl' | 'redirectPath'> {
+  function frame(itemId: string, base = origin): Pick<ShareMeta, 'canonicalUrl' | 'redirectPath'> {
     const id = encodeURIComponent(itemId);
-    return { canonicalUrl: `${origin}/s/${id}`, redirectPath: `/i/${id}` };
+    return { canonicalUrl: `${base}/s/${id}`, redirectPath: `/i/${id}` };
   }
 
   /** D58/D59: identical for missing, deleted, invisible and private items. Nothing content-derived. */
@@ -235,8 +238,10 @@ export function createShareService(deps: ShareServiceDeps) {
     const { item } = record;
     const imageUrl = await imageFor(record);
     const text = `${item.title} ${toPlainText(item.body)}`;
+    const host = await deps.deckOrigin?.(record.deck.id);
     return {
-      ...frame(item.id),
+      ...frame(item.id, host?.url),
+      ...(host?.deckHost ? { siteName: record.deck.name } : {}),
       title: item.title,
       // 042: an event's preview reads "date · location"; the audience never appears.
       description: eventSummary(item) ?? (excerpt(item.body, OG_DESCRIPTION_MAX) || item.title),
@@ -294,7 +299,11 @@ export function createShareService(deps: ShareServiceDeps) {
     async publicTarget(itemId: string): Promise<string | null> {
       const record = await publicRecord(itemId);
       if (!record || record.deck.kind === 'personal' || record.deck.isDefault) return null;
-      return publicUrl(origin, { kind: 'item', slug: record.deck.slug, itemId: record.item.id });
+      return publicUrl((await deps.deckOrigin?.(record.deck.id)) ?? origin, {
+        kind: 'item',
+        slug: record.deck.slug,
+        itemId: record.item.id,
+      });
     },
 
     /** D177: og:image of a card's public page, the same image `/s/` previews use. */

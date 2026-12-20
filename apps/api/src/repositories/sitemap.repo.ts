@@ -1,5 +1,5 @@
-import { and, desc, eq, isNull, sql } from 'drizzle-orm';
-import { categories, decks, itemCategories, items, type DbExecutor } from '@gobbit/db';
+import { and, desc, eq, exists, isNull, not, sql } from 'drizzle-orm';
+import { categories, deckDomains, decks, itemCategories, items, type DbExecutor } from '@gobbit/db';
 import { itemHasVisibleCategory, itemRevealedWhere } from '../access/visibility';
 
 /** D179: anonymous readers have no role. */
@@ -16,7 +16,8 @@ const publishedPublicItem = and(
 /** D179: the rows behind `/sitemap.xml`. Communal public decks only; public content only. */
 export function createSitemapRepo(db: DbExecutor) {
   return {
-    async communalPublicDecks(): Promise<{ id: string; slug: string }[]> {
+    /** `onMain`: a deck with an active domain is listed only by its own host (062). */
+    async communalPublicDecks(onMain = false): Promise<{ id: string; slug: string }[]> {
       return await db
         .select({ id: decks.id, slug: decks.slug })
         .from(decks)
@@ -26,6 +27,18 @@ export function createSitemapRepo(db: DbExecutor) {
             eq(decks.kind, 'communal'),
             eq(decks.isDefault, false),
             isNull(decks.deletedAt),
+            onMain
+              ? not(
+                  exists(
+                    db
+                      .select({ one: sql`1` })
+                      .from(deckDomains)
+                      .where(
+                        and(eq(deckDomains.deckId, decks.id), eq(deckDomains.status, 'active')),
+                      ),
+                  ),
+                )
+              : undefined,
           ),
         )
         .orderBy(decks.slug);

@@ -124,7 +124,7 @@ export async function planDueEvents(
       claimed,
       audience,
       ctx,
-      recipients: await repo.recipients(audience),
+      recipients: await repo.recipients(deckId, audience),
       muted: await repo.mutedAmong(id, audience),
       pushOn: opts.pushOn,
     });

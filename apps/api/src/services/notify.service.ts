@@ -102,7 +102,7 @@ export function createNotifyService(deps: {
         }
       }
     }
-    const recipients = await repo.recipients(dismissers);
+    const recipients = await repo.recipients(item.deckId, dismissers);
     for (const userId of dismissers) {
       const person = recipients.get(userId);
       if (!person) {

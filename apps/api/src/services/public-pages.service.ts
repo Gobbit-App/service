@@ -250,7 +250,7 @@ export function createPublicPagesService({
     async sitemap(host?: { origin: string; slug: string }): Promise<string> {
       const entries: SitemapEntry[] = [];
       const o = host ? { url: host.origin, deckHost: true } : origin;
-      const decksListed = (await sitemap.communalPublicDecks()).filter(
+      const decksListed = (await sitemap.communalPublicDecks(!host)).filter(
         (d) => !host || d.slug === host.slug,
       );
       for (const deck of decksListed) {
