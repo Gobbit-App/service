@@ -57,10 +57,16 @@ services:
       GOOGLE_CLIENT_ID: e2e-google-client
       GOOGLE_CLIENT_SECRET: e2e-google-secret
       GOOGLE_ISSUER_URL: http://fake-google:8090
+      # Dummy values: the API only ever talks to the in-network stand-in (D612).
+      CLOUDFLARE_API_URL: http://fake-cloudflare:8091
+      CLOUDFLARE_ZONE_ID: e2e-zone
+      CLOUDFLARE_API_TOKEN: e2e-dummy-token
     depends_on:
       mailpit:
         condition: service_healthy
       fake-google:
+        condition: service_started
+      fake-cloudflare:
         condition: service_started
 
   worker:
@@ -99,3 +105,13 @@ services:
       INTERNAL_URL: http://fake-google:8090
     ports:
       - 127.0.0.1:${GOOGLE_PORT}:8090
+
+  fake-cloudflare:
+    # Cloudflare custom-hostnames stand-in (062): reached by the API at fake-cloudflare:8091, no host port.
+    image: node:22-alpine
+    working_dir: /app
+    command: ['node', 'server.mjs']
+    volumes:
+      - ../e2e/fake-cloudflare:/app:ro
+    environment:
+      PORT: 8091

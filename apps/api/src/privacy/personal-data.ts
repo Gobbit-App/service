@@ -74,6 +74,14 @@ export const personalData: Record<string, PersonalDataEntry> = {
   },
   account_deletions: { fate: ['unlink'], why: 'the audit record; ids only' },
   deck_owner_changes: { fate: ['unlink'], why: 'the audit record; ids only' },
+  deck_domains: {
+    fate: ['unlink'],
+    why: 'assigned_by is a person id and becomes null; the hostname is public DNS, not personal',
+  },
+  deck_domain_changes: {
+    fate: ['unlink'],
+    why: 'the audit record; actor_id is a person id and becomes null; the hostname is public DNS',
+  },
   mail_sends: { fate: ['none'], why: 'no recipient, hash, subject or user id' },
   google_sign_ins: { fate: ['none'], why: 'single-use short-lived state; no user reference' },
   decks: {

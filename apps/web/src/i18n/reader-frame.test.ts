@@ -37,6 +37,7 @@ const ENGLISH = [
   '/d/$slug/settings',
   '/admin/waitlist',
   '/admin/decks',
+  '/admin/domains',
   '/account/reopen',
   '/settings_/delete',
   '/sign-in',
