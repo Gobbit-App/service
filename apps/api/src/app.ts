@@ -10,6 +10,7 @@ import type { Mailer } from './mail/mailer';
 import { buildServices } from './services';
 import { getMetrics } from './metrics/registry';
 import { metricsMiddleware } from './metrics/http-middleware';
+import { registerManifestRoutes } from './routes/manifest';
 import { hostResolve } from './middleware/host-resolve';
 import { requestId } from './middleware/request-id';
 import { requestLog } from './middleware/request-log';
@@ -203,6 +204,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerHealthRoutes(app, { pool: deps.pool, commit: env.GIT_SHA });
   // D606: Caddy's forward_auth target; the host gate has already answered 421/503 by here.
   app.get('/host', (c) => c.body(null, 200, { 'X-Gobbit-Host': c.var.host.kind }));
+  registerManifestRoutes(app);
   registerConfigRoutes(app, env);
   registerAuthRoutes(app, services, env);
   registerAuthReopenRoutes(app, services, env);

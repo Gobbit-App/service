@@ -78,6 +78,15 @@
 			copy_headers X-Gobbit-Host
 		}
 
+		# D610: a deck host installs as the deck, so its manifest is the API's, not the static one.
+		@deckManifest {
+			header X-Gobbit-Host deck
+			path /manifest.webmanifest
+		}
+		handle @deckManifest {
+			reverse_proxy {$API_UPSTREAM:api:3000}
+		}
+
 		# D606: a deck host's strangers get the API's public pages; /sign-in, /share and any session get the SPA.
 		@deckPublic {
 			header X-Gobbit-Host deck

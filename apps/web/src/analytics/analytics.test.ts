@@ -3,6 +3,7 @@ import type { AppConfig, Me } from '@gobbit/shared';
 import type { AnalyticsConsentValue } from '@gobbit/shared/analytics';
 import { queryKeys } from '../api/query-keys';
 import { testQueryClient } from '../test/render';
+import { setDeckHost } from '../app/host';
 import { deckIdFromCache, startAnalytics, trackContent, type Place } from './analytics';
 import type { InstallOptions } from './tracker';
 
@@ -312,5 +313,30 @@ describe('deckIdFromCache', () => {
     expect(deckIdFromCache(queryClient, 'smith')).toBeUndefined();
     queryClient.setQueryData(queryKeys.deck('smith'), { id: DECK });
     expect(deckIdFromCache(queryClient, 'smith')).toBe(DECK);
+  });
+});
+
+describe('deck host (D610)', () => {
+  afterEach(() => setDeckHost(null));
+
+  it('counts the current host on a deck host, the configured one otherwise', async () => {
+    const { load, started } = setup();
+    stop = await started;
+    await settle();
+    const installed = (await load.mock.results[0]!.value).installTracker.mock.calls[0][0];
+    expect(installed.host).toBe('gobbit.example');
+    stop();
+    setDeckHost({
+      deckId: DECK,
+      slug: 'family',
+      name: 'Family',
+      language: 'en',
+      mainUrl: 'https://gobbit.example',
+    });
+    const next = setup();
+    stop = await next.started;
+    await settle();
+    const calls = (await next.load.mock.results[0]!.value).installTracker.mock.calls;
+    expect(calls[0][0].host).toBe(window.location.hostname);
   });
 });

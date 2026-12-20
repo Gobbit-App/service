@@ -381,7 +381,7 @@ Each PR is green on its own. The feature stays off in production until PR 4 merg
 runbook (`docs/design/custom-domains.md` and `infra/README.md`) covers:
 
 - assigning, re-checking and removing a domain;
-- `pnpm job:run domain-check` to run a check now;
+- `pnpm job:run domain-check-pending` (or `domain-check-active`, `domain-sweep`) to run a check now;
 - what "failed" and "not connected" mean;
 - the one-time Cloudflare zone setup (fallback origin, token scope) and the tunnel ingress rule;
 - restoring a failed domain: confirm with the community, out of band, that it still controls the

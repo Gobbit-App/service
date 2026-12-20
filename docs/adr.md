@@ -859,3 +859,20 @@ Revises D167/D168 (015's locked-host rules).
 - **A waiting deck has no owning account**: a shared or communal deck whose owner closes with no co-owner gets `owner_account_id` null and `owner_waiting_since` set, enforced by CHECKs. Nobody holds the implicit owner role until a platform admin assigns one of its members; memberships keep working (D577).
 
 **Rationale**: reads already treat `deleted_at` users as gone, so closing is one column and undo is clearing it; deleting the account row lets the schema's FKs define what goes and what stays; "no owner" stated as null cannot be faked by code, where a placeholder platform account would make every admin an implicit owner. Details: `docs/design/privacy.md`, `specs/060-export-and-delete/research.md`.
+
+## ADR-095: Custom deck domains: host resolved first, sessions and sign-in links bound to a domain, deny-by-default route scopes, Cloudflare decides, one zone per environment (D597–D601, D603, D614–D616)
+
+**Decision**: an admin can give a deck its own hostname, served by the same API and SPA, without letting that host reach anything beyond its deck.
+
+- **Host first, never trusted**: one `host-resolve` middleware classifies `Host` once per request as main, deck, not connected (503) or misdirected (421). The lookup is uncached, so removal and failure apply on the next request. Every deck URL is built from the stored hostname and the scheme and port of `APP_URL` (`deckOrigin()`), never from the request, `X-Forwarded-Host`, `APP_URL` or `API_URL` (D597).
+- **Sessions bound to a domain**: `sessions.domain_id` (null = main); a session whose domain differs from the request's host is no session. On a deck host the cookie is `__Host-gobbit_session` (a sibling subdomain cannot set it) and the plain cookie is ignored. Failure of a domain revokes its sessions, sign-in links and invite links in the same transaction; restoring brings none back (D598).
+- **Deny by default**: `apps/api/src/access/route-scope.ts` classifies every route; a scoped session reaches only routes marked scoped-ok, narrowed to its deck, and a test fails on an unclassified route (D599).
+- **Sign-in tokens bound to a domain**: `magic_links.domain_id`; `consume` refuses a link opened on another host, and callback redirects are relative. A hand-off from the main app is a 60-second single-use magic link with purpose `handoff`; nothing on a deck host can create a main-domain session (D600, D601).
+- **Cloudflare's status decides**: no DNS lookup of our own. Pending becomes active only on `active` plus `ssl.active`; active fails only on a definitive `moved`, `deleted`, `blocked` or 404; errors and 5xx change nothing. Failed is never promoted by a check, and the orphan sweep deletes only ids this database recorded (D603).
+- **Exact-origin CSRF**: on a deck host exactly that deck's origin passes, `same-site` is refused, because SameSite=Lax treats sibling subdomains as one site (D614).
+- **Only a platform admin restores a failed domain**, since it may have changed hands (D615).
+- **One Cloudflare zone and one scoped token per environment**, never shared or copied, so no staging bug or production dump can reach production hostnames (D616).
+
+**Residual risks accepted**: whoever controls a domain's DNS can repoint it and, until the next hourly check sees `moved`, read cookies and tokens sent to it (bounded by the hourly check, the one-deck session without account actions and failure revoking everything); deck data persisted in a member's browser for the deck origin is readable by whoever serves the hostname later; a deck host reveals that its deck exists even when private (an exception to D35, made when an admin assigns the domain at the community's request); login CSRF through sign-in links and the hand-off, as magic links already allow.
+
+**Rationale**: the host is attacker-influenced input and a custom domain is outside our control, so every trust decision (cookie, token, route, URL) is tied to the resolved domain row and fails closed. Details: `docs/design/custom-domains.md`, `specs/062-custom-deck-domains/research.md`.

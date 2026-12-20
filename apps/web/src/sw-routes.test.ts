@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { isCloudinaryImageRequest, NAVIGATION_DENYLIST } from './sw-routes';
+import {
+  isCloudinaryImageRequest,
+  isDeckHostConfig,
+  NAVIGATION_DENYLIST,
+  networkFirstNavigation,
+} from './sw-routes';
 
 const at = (href: string, destination: RequestDestination) => ({
   url: new URL(href),
@@ -34,5 +39,28 @@ describe('isCloudinaryImageRequest (D394)', () => {
       isCloudinaryImageRequest(at('https://res.cloudinary.com/c/video/upload/a.mp3', 'audio')),
     ).toBe(false);
     expect(isCloudinaryImageRequest(at('https://example.com/p.png', 'image'))).toBe(false);
+  });
+});
+
+describe('networkFirstNavigation (D608, FR-018)', () => {
+  const page = (body: string) => () => Promise.resolve(new Response(body));
+  const offline = () => Promise.reject(new TypeError('offline'));
+
+  it('answers from the network while online, never the shell', async () => {
+    const res = await networkFirstNavigation(page('public page'), page('shell'));
+    expect(await res.text()).toBe('public page');
+  });
+
+  it('falls back to the cached shell offline', async () => {
+    const res = await networkFirstNavigation(offline, page('shell'));
+    expect(await res.text()).toBe('shell');
+  });
+});
+
+describe('isDeckHostConfig', () => {
+  it('is true only when config carries a host', () => {
+    expect(isDeckHostConfig({ host: { slug: 'x' } })).toBe(true);
+    expect(isDeckHostConfig({ host: null })).toBe(false);
+    expect(isDeckHostConfig({})).toBe(false);
   });
 });

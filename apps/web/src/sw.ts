@@ -22,7 +22,12 @@ import {
 } from './push/sw-push';
 import { savePending } from './share/share-store';
 import { handleShareTarget, isShareTargetPost } from './share/share-target';
-import { isCloudinaryImageRequest, NAVIGATION_DENYLIST } from './sw-routes';
+import {
+  isCloudinaryImageRequest,
+  isDeckHostConfig,
+  NAVIGATION_DENYLIST,
+  networkFirstNavigation,
+} from './sw-routes';
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -69,13 +74,43 @@ self.addEventListener('message', (event) => {
 });
 
 cleanupOutdatedCaches();
-precacheAndRoute(self.__WB_MANIFEST);
+// A directoryIndex no file has: Workbox would answer `/` with the shell before the navigation route below, hiding a deck host's public page.
+precacheAndRoute(self.__WB_MANIFEST, { directoryIndex: '__none__' });
+
+// D608: the worker learns it is on a deck host from /api/config, remembered for offline starts.
+const HOST_CACHE = 'gobbit-host';
+let deckHost: Promise<boolean> | undefined;
+function onDeckHost(): Promise<boolean> {
+  deckHost ??= (async () => {
+    const cache = await caches.open(HOST_CACHE);
+    try {
+      const res = await fetch('/api/config');
+      if (res.ok) await cache.put('/api/config', res.clone());
+      return isDeckHostConfig(await res.json());
+    } catch {
+      const saved = await cache.match('/api/config');
+      return saved ? isDeckHostConfig(await saved.json()) : false;
+    }
+  })();
+  return deckHost;
+}
+
+const shell = createHandlerBoundToURL('/index.html');
 
 registerRoute(
-  new NavigationRoute(createHandlerBoundToURL('/index.html'), {
-    // D177/D226: public pages, the landing page, the sitemap and robots.txt are server-rendered by the API.
-    denylist: NAVIGATION_DENYLIST,
-  }),
+  new NavigationRoute(
+    async (options) => {
+      if (!(await onDeckHost())) return shell(options);
+      return networkFirstNavigation(
+        () => fetch(options.request),
+        () => shell(options),
+      );
+    },
+    {
+      // D177/D226: public pages, the landing page, the sitemap and robots.txt are server-rendered by the API.
+      denylist: NAVIGATION_DENYLIST,
+    },
+  ),
 );
 
 registerRoute(

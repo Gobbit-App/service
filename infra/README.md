@@ -139,6 +139,20 @@ Google is on only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are both se
 | Identity conflict | `jq -c 'select(.event=="auth.google_callback" and .reason=="identity_conflict") \| [.requestId,.userId]'` | any |
 | Registrations | `jq -c 'select(.event=="users.register" and .method=="google") \| [.outcome,.via]' \| sort \| uniq -c` | the existing registration alerts |
 
+## Custom deck domains (062)
+
+Off until `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ZONE_ID` are both set (Dokploy secrets; `CLOUDFLARE_API_URL` defaults to Cloudflare's). Behaviour and decisions: [docs/design/custom-domains.md](../docs/design/custom-domains.md). Steps:
+
+1. **One Cloudflare for SaaS zone and one token per environment.** The token is scoped to that zone only ("SSL and Certificates: Edit") and never leaves the environment's secrets. No zone cache rule for `/api` or HTML.
+2. **Tunnel**: add a catch-all ingress rule as the last entry of the `cloudflared` configuration, to `web`, so a custom host reaches Traefik with its `Host`. The Compose file already has the matching low-priority Traefik router (`gobbit-domains`, no certificate resolver; the label is Traefik v3 syntax).
+3. **Cookies**: no environment sits under another's `COOKIE_DOMAIN`.
+4. **Assign** a hostname on `/admin/domains` (platform admin) and give the community the CNAME target shown. `domain-check-pending` runs every 10 minutes; the domain turns active when Cloudflare's hostname and certificate are both active. Check `curl -sI https://<host>/` answers 200 (a 421 means the tunnel rule or the row is missing).
+5. **Check now**: the button, or `pnpm job:run domain-check-pending` / `domain-check-active` / `domain-sweep`.
+6. **Restore** a failed domain only after confirming with the community, out of band, that they still control the DNS; members sign in again.
+7. **Remove** on the same screen; the host then answers 421.
+
+The CLI and other bearer sessions from the main domain cannot reach a deck whose domain is active; use the web import there.
+
 ## Landing analytics
 
 Self-hosted [Umami](https://umami.is) (v3, PostgreSQL only, pinned in `docker-compose.yml`) counts landing-page visitors (D231–D233, ADR-062). The browser loads `/stats/script.js` and posts to `/stats/api/send` on the app origin; Caddy proxies only those two paths to `ANALYTICS_UPSTREAM`, by default the container of the Umami that several projects share (`services-umami-4viuzs-umami-1:3000`, its own Dokploy project, reached over `dokploy-network`; D341). That project owns Umami's image, database, secrets and dashboard hostname; this Compose only points at it. If the shared container is renamed, change the default in `docker-compose.yml`. Nothing carries the tag unless `ANALYTICS_SITE_ID` is set. Then the landing page, public pages and share previews carry it, and the SPA loads it for signed-in members; every payload is reduced to route patterns, screen names, the member id and four content events (033, ADR-066).

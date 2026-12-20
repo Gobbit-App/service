@@ -157,7 +157,7 @@ A collaborative, categorizable knowledge repository supporting multiple item typ
 | `pnpm test:search` | Search recall eval over the fixture deck (requires Docker; hybrid part needs the committed embedding cache) |
 | `pnpm test:search:update` | Same, filling missing vectors in `search-embeddings.json` with the real API (needs `OPENROUTER_API_KEY` or `OPENAI_API_KEY`; commit the file) |
 | `pnpm media:reconcile` | List Cloudinary images tagged `editor`/`ingest` that have no `assets` row (dry run; `-- --delete` removes them). Needs `CLOUDINARY_URL` and `DATABASE_URL` |
-| `pnpm job:run <queue>` | Enqueue one job on a named pg-boss queue (e.g. `media-sweep`, `link-check-sweep`, `erase-accounts`) for the running worker |
+| `pnpm job:run <queue>` | Enqueue one job on a named pg-boss queue (e.g. `media-sweep`, `link-check-sweep`, `erase-accounts`, `domain-check-pending`, `domain-check-active`) for the running worker |
 | `pnpm links:snapshot-backfill` | Enqueue `link-snapshot` for existing link cards whose preview image isn't stored yet (run once after deploying 014; needs `DATABASE_URL`, the worker needs `CLOUDINARY_URL`) |
 | `pnpm links:image-backfill [--dry-run] [--host-spacing 60]` | Enqueue `link-snapshot` for existing link cards with text but no picture, spaced per host (run once after deploying 041; needs `DATABASE_URL` and, unless `--dry-run`, `CLOUDINARY_URL`) |
 | `pnpm search:load` | Create/fill a `search-demo` deck with the fixture cards through the API (`--deck`, `--base-url`/`BASE_URL`, `--token`/`SMOKE_SESSION_TOKEN`) |
@@ -192,7 +192,7 @@ The app is at `http://localhost:8080`; the API is also published directly at `ht
 
 ## End-to-end tests
 
-E2E is self-contained (047): it needs Docker with Compose ≥ 2.24 and nothing else — no running stack, no seed, no token, no environment variable. `pnpm test:e2e` builds both images from the working tree, starts a throwaway Compose project (`gobbit-e2e-<ts>-<rand>`: Postgres, API, worker, web, a Mailpit mailbox, Umami) on free loopback ports, runs Playwright, and removes the project and its volumes afterwards (also on Ctrl-C). Every test signs in as its own fresh user through the real magic link, so tests run in parallel and share nothing.
+E2E is self-contained (047): it needs Docker with Compose ≥ 2.24 and nothing else — no running stack, no seed, no token, no environment variable. `pnpm test:e2e` builds both images from the working tree, starts a throwaway Compose project (`gobbit-e2e-<ts>-<rand>`: Postgres, API, worker, web, a Mailpit mailbox, Umami, a `fake-cloudflare` stand-in for custom domains) on free loopback ports, runs Playwright, and removes the project and its volumes afterwards (also on Ctrl-C). Every test signs in as its own fresh user through the real magic link, so tests run in parallel and share nothing.
 
 ```bash
 pnpm test:e2e                          # whole suite
@@ -410,6 +410,8 @@ The landing page is at `https://<host>/` for anyone without a session (and alway
 ### Your data and deleting your account (060)
 
 **Settings → Your data** downloads everything Gobbit holds about you as one JSON file (`GET /me/export`, at most twice an hour) and opens **Delete my account** (`/settings/delete`). Deleting closes the account at once: you are signed out everywhere and the closing mail carries an undo link that works for 7 days. For each shared or communal deck you own, you choose who inherits it (a co-owner must); with other members but no co-owner it can instead wait for a platform admin to assign an owner (`/admin/decks`), and with no other member it goes offline and is removed. After 7 days the daily `erase-accounts` job deletes the account; your cards in shared decks stay and show "Member". Owners can also hand a deck over from deck settings → Ownership. Run the erasure now with `pnpm job:run erase-accounts`. No env vars. Details and runbook: [`docs/design/privacy.md`](./docs/design/privacy.md).
+
+**Custom deck domains** (062): a platform admin can give a deck its own hostname through Cloudflare for SaaS (`/admin/domains`). It is off unless `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ZONE_ID` are set; use one zone and one token per environment. Check domains now with `pnpm job:run domain-check-pending` or `domain-check-active`. Design and runbook: [`docs/design/custom-domains.md`](./docs/design/custom-domains.md), ADR-095.
 
 Platform admins (`PLATFORM_ADMINS`) work the list in the PWA at `/admin/waitlist` (Settings → Platform → Waitlist): `GET /admin/waitlist?status=&kind=&cursor=` (default `confirmed`, oldest first, counts per status), `POST /admin/waitlist/{id}/invite` (creates the account and mails a sign-in link valid `WAITLIST_INVITE_TTL_DAYS`; `201` first invite, `200` resend) and `DELETE /admin/waitlist/{id}` (pending or confirmed only). Everyone else gets `404` on `/admin/*`. See [`docs/design/waitlist.md`](./docs/design/waitlist.md#admin-032-d234d238-adr-064).
 

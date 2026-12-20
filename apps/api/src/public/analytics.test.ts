@@ -110,3 +110,17 @@ describe('recordAnalyticsConfig (D243, D265)', () => {
     expect(line.consent).toBeUndefined();
   });
 });
+
+describe('withPage on a deck host (D610, FR-019)', () => {
+  it('data-domains is the deck host, not the main host', () => {
+    const head = withPage(
+      { siteId: SITE_ID, host: 'gobbit.example.test' },
+      { pattern: '/', name: 'Deck' },
+      'https://cards.example.org',
+    );
+    expect(analyticsTag(head!).toString()).toContain('data-domains="cards.example.org"');
+    expect(
+      withPage({ siteId: SITE_ID, host: 'm.test' }, { pattern: '/', name: 'Deck' })!.host,
+    ).toBe('m.test');
+  });
+});

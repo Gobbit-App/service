@@ -11,6 +11,7 @@ let current: DeckHost | null = null;
 /** D605: set once from `config.host` before the router is created. */
 export function setDeckHost(host: DeckHost | null): void {
   current = host;
+  if (host) document.title = host.name;
 }
 
 export function getDeckHost(): DeckHost | null {

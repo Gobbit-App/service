@@ -90,6 +90,7 @@ export function createPublicPagesService({
     return {
       origin: hostOrigin ?? origin,
       deckHost: !!hostOrigin,
+      mainUrl: origin,
       robots: robotsFor(deck),
       publicViewNote: audience === 'member-public-view',
       imageUrl: share.imageUrl,
