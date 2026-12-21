@@ -27,6 +27,12 @@ inputs:
 
 steps:
   # ── 1. Spec ────────────────────────────────────────────────────────────
+  # Drop the previous feature pointer so a specify step that does nothing can't
+  # let later steps rewrite an older feature.
+  - id: reset-feature
+    type: shell
+    run: "rm -f .specify/feature.json"
+
   - id: specify
     command: speckit.specify
     integration: claude
@@ -38,6 +44,12 @@ steps:
         (Unattended run: do not ask questions or wait for answers. Leave any
         [NEEDS CLARIFICATION] markers in spec.md; the next step resolves them.)
 
+  - id: check-spec
+    type: shell
+    run: >-
+      node -e 'const fs=require("fs"); const d=JSON.parse(fs.readFileSync(".specify/feature.json","utf8")).feature_directory;
+      fs.accessSync(d+"/spec.md"); console.log("feature: "+d)'
+
   # Non-interactive replacement for /speckit.clarify.
   # Remove this step if you prefer to answer clarify questions yourself
   # (then run /speckit-clarify manually and start the workflow from plan).
@@ -47,7 +59,8 @@ steps:
     integration: claude
     prompt: >
       Act as /speckit.clarify for the current feature, but do not ask me questions.
-      Scan spec.md for ambiguities and underspecified areas. Resolve each one
+      Scan spec.md for ambiguities, underspecified areas and any
+      [NEEDS CLARIFICATION] markers (replace every marker). Resolve each one
       yourself using the constitution, the existing codebase, and existing specs
       as precedent. Record every decision in spec.md under a "Clarifications"
       section as "Q: ... / A: ... (assumed)". If something genuinely cannot be

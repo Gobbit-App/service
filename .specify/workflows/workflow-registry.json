@@ -13,7 +13,7 @@
       "name": "Spec to Implement-Ready",
       "version": "1.0.0",
       "description": "Runs specify -> clarify -> plan -> checklist -> tasks -> analyze -> ponytail review (-> optional security audit), fixing ALL findings at every review stage, and stops when the feature is ready for /speckit-implement.\n",
-      "source": "/Users/yoavniran/.claude/jobs/2d962ab9/tmp/src/workflow.yml",
+      "source": "local",
       "installed_at": "2026-12-21T11:51:36.428267+00:00",
       "updated_at": "2026-12-21T11:51:36.428875+00:00"
     }
