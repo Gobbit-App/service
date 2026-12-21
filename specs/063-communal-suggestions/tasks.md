@@ -117,7 +117,7 @@ PR 1 can land first. PR 3 depends on PR 2's regenerated client.
 ### Tests for User Story 1
 
 - [ ] T016 [P] [US1] [int] New file `apps/api/test/suggestions.int.test.ts`: the gate, with one assertion per `ingest.suggestion` outcome and reason (D619, contracts/api.md § POST /ingest).
-  - **Accepted**: a reader with a session, channel `pwa` and `paste`, on a communal deck with the flag on → 202. The job has `suggestion = true`, and `ingest.suggestion` accepted carries `jobId`, `deckId`, `userId` and `requestId`, with no text or URL (FR-004).
+  - **Accepted**: a reader with a session, channel `pwa` and `paste`, on a communal deck with the flag on → 202. The job has `suggestion = true`, and `ingest.suggestion` accepted carries `jobId`, `deckId`, `userId` and `requestId`, with no text or URL (FR-004). A suggestion carrying a PDF file → 202 with `suggestion = true`, proposed as a media card like any share (D395).
   - **`token_or_email`**: the reader's unbound `ing_` token with the communal `deckId` in the body → 403 `forbidden('item.create', 'reader')`. Email-in from the reader's address, through the inbound webhook fixture the existing email-in tests use, is refused the same way. The reader's `POST /me/ingest-tokens` bound to the communal deck → 403, and no token is created (FR-004).
   - **`not_communal`**: a reader of a shared deck → 403 as today (FR-007).
   - **`suggestions_closed`**: the flag is off → 403 `/problems/suggestions-closed`.
@@ -175,7 +175,7 @@ PR 1 can land first. PR 3 depends on PR 2's regenerated client.
 - [ ] T030 [US1] Create the route `apps/web/src/routes/d.$slug.suggest.tsx` and `apps/web/src/share/SuggestScreen.tsx`.
   - The route guards with `canSuggest(role, deck)` and otherwise redirects to `/d/$slug`. It validates the optional `pending` search param.
   - The screen renders `ShareForm` with the deck fixed (no picker) and the suggest copy, then a `ShareSent`-style confirmation. Add to `ShareForm` / `ShareSent` only the props this needs (fixed deck, copy overrides); their existing tests stay green.
-  - No photo picker: photos come only from a share-target payload. The AI toggle shows only for people with smart share (as on main after #239).
+  - No file picker: photos, PDF, audio and video come only from a share-target payload, rendered as `ShareForm` renders them. The AI toggle shows only for people with smart share (as on main after #239).
   - T022 passes.
   - Screenshots: phone 412 px + desktop 1280 px, light + dark (English and the local `'he'` override), compared with `ShareForm` (paste box) and `ShareSent`.
 - [ ] T031 [US1] Add `/d/$slug/suggest` to `READER_ROUTES` in `apps/web/src/i18n/reader-frame.ts`, and the new route id to `apps/web/src/i18n/reader-frame.test.ts`, after `routeTree.gen.ts` regenerates. `reader-copy.test.ts` must not rise (D627).
@@ -204,7 +204,7 @@ PR 1 can land first. PR 3 depends on PR 2's regenerated client.
   - publish and merge write `suggestion.notice` created;
   - `suggestion.notice` skipped · `not_member` when the suggester left before publish, and skipped · `account_closed` when `users.deleted_at` is set;
   - discard writes no `suggestion.notice`;
-  - a discarded suggestion's photo asset is left unreferenced, so `media-sweep` removes it as for any discarded proposal (spec edge case "Photos on a discarded suggestion");
+  - a discarded suggestion's photo or file asset is left unreferenced, so `media-sweep` removes it as for any discarded proposal (spec edge case "Files on a discarded suggestion");
   - a non-suggestion proposal writes neither event (FR-011, FR-013a).
 - [ ] T035 [P] [US2] [int] `apps/api/test/suggestions.int.test.ts`: after publish, the member item DTO's `creator` is the suggester (no email or location), and the `toPublicItem` DTO and `/p/{slug}/i/{id}` show no creator (FR-012).
 - [ ] T036 [P] [US2] [unit] `apps/web/src/review/ReviewCard.test.tsx`: a "Suggestion" label renders beside the sender when `job.suggestion` is true and is absent otherwise.

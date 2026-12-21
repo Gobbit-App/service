@@ -36,6 +36,10 @@ What exists and stays:
 - Q: Can a reader attach photos on the suggest form opened from the deck? → A: No photo picker. Photos come in only from another app's share sheet, as the paste box works today (analyze I1).
 - Q: Does the `/share` deck picker follow the reader language for a suggester? → A: No. The picker, its "Suggest to {deck}" option included, stays English; the suggest form it hands off to follows the reader language (analyze I2, D627).
 
+### Session 2026-12-21
+
+- Q: Can a suggestion carry PDF, audio or video files, or photos only? → A: Any file a share takes today (photos, PDF, audio, video), with the same limits; they come in only from another app's share sheet, like photos.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reader suggests a card (Priority: P1)
@@ -50,7 +54,7 @@ Noa reads the community deck as a reader. The deck's owner has switched suggesti
 
 1. **Given** a reader of a communal deck with suggesting on, **When** they open the deck, **Then** they see a way to suggest a card, and no way to create a published card, import or edit existing cards.
 2. **Given** the suggest form, **When** the reader looks at it before sending, **Then** it names the deck and says the suggestion goes to the deck's curators for review; it never reads as saving to their own deck.
-3. **Given** the suggest form, **When** the reader sends a link, text, photos shared in from another app, or any mix of them, **Then** a proposal is created on that deck, and the reader sees a confirmation that it is waiting for review.
+3. **Given** the suggest form, **When** the reader sends a link, text, files shared in from another app (photos, PDF, audio or video), or any mix of them, **Then** a proposal is created on that deck, and the reader sees a confirmation that it is waiting for review.
 4. **Given** a reader sharing from another app on Android, **When** the share picker lists decks, **Then** communal decks where they can suggest are listed and marked as decks they suggest to, and sending there creates a proposal as in 3.
 5. **Given** a reader of a communal deck with suggesting off, or of a shared deck, **When** they look for a way to add, share or suggest, **Then** there is none, as today, and sending to that deck by any route is refused.
 6. **Given** a reader without the smart share switch, **When** they suggest, **Then** nothing reaches the model; the suggestion is saved as sent, with the existing smart share notice.
@@ -121,7 +125,7 @@ Rina owns the community deck. In deck settings she finds "Members can suggest ca
 - **The deck stops being communal or loses its last owner**: decks cannot change kind today; a deck waiting for an owner (060) keeps its setting and its review list.
 - **Category the reader cannot see**: a suggestion is never filed by the suggester or by extraction into a category the suggester cannot read; a suggested new category reaches the publisher, as today, and is created only on publish.
 - **Surveys**: a reader's shared poll never becomes a survey card (surveys need `survey.manage`); it is saved as an ordinary proposal, as for any sharer without that permission.
-- **Photos on a discarded suggestion**: photos uploaded with a suggestion that is discarded are cleaned up like any unreferenced image.
+- **Files on a discarded suggestion**: photos or other files uploaded with a suggestion that is discarded are cleaned up like any unreferenced media.
 - **Offline**: the suggest action is unavailable offline, as sharing is today; a pending share from the share target waits for the connection, as today.
 - **On the deck's own domain** (062): suggesting works there as on the main domain; the installed app's share target stays on the main domain and suggestions sent through it are reviewed on the custom domain.
 - **Public visitors**: nothing changes for anonymous readers; suggestions are never public and never in public search.
@@ -139,7 +143,7 @@ Rina owns the community deck. In deck settings she finds "Members can suggest ca
 
 **Who can suggest and how**
 
-- **FR-004**: When the setting is on, readers of that deck MUST be able to suggest cards through: a "Suggest a card" form in the deck (a link and text, plus photos when shared in from another app, as the existing paste box takes), the paste box, and the share target. Send-in tokens (iPhone Shortcut, email-in) MUST NOT be available to a suggester for that deck, and a token request or token send by a suggester MUST be refused. Editors, maintainers and owners keep their current paths unchanged.
+- **FR-004**: When the setting is on, readers of that deck MUST be able to suggest cards through: a "Suggest a card" form in the deck (a link and text, plus files shared in from another app — photos, PDF, audio or video — as the existing paste box and share target take), the paste box, and the share target. Send-in tokens (iPhone Shortcut, email-in) MUST NOT be available to a suggester for that deck, and a token request or token send by a suggester MUST be refused. Editors, maintainers and owners keep their current paths unchanged.
 - **FR-005**: Every suggestion MUST arrive as a proposal. No route MUST let a reader publish, edit, file, archive or delete any card, their own suggestion included.
 - **FR-006**: Before sending, the suggest form and the share picker MUST make clear that the suggestion goes to the named deck's curators for review, is not published until they accept it, and once published shows the suggester's name to the deck's members.
 - **FR-007**: Readers on a communal deck with the setting off, and readers on shared decks, MUST have no way to add, share or suggest, as today; requests by any route MUST be refused.
@@ -201,7 +205,7 @@ Under constitution VIII, the plan's Accountability table MUST cover at least:
 - **The outcome: an in-app notice on publish, the list for everything** (clarified 2026-12-14). A published suggestion gives its suggester one notice in Notifications; "not added" shows only in their list, so a dropped suggestion never pushes bad news at them. No push or mail for any suggestion outcome until people ask for it. Rejected: the list only (suggesters would not know their suggestion landed), and push for both outcomes.
 - **No editing or withdrawing a waiting suggestion**: the suggester sends a new one or asks a curator. Today only roles that can edit cards can change a proposal; this feature keeps that.
 - **The daily limit is per person per deck** and lower than an editor's share caps (for example 10 a day); its exact value and whether it is tunable are for the plan (a new env var needs the maintainer's approval, constitution VII).
-- **Photos are allowed** as in the paste box: they come in from another app's share sheet (the paste box has no photo picker), with the existing limits.
+- **Files are allowed** as in any share: photos, PDF, audio and video come in from another app's share sheet (the paste box has no file picker), with the existing limits and byte checks.
 - **"Suggest a card" is the paste box's short form addressed to the deck**, not the card editor: the card editor's types and fields are a publisher's tool.
 - **No change for editors on communal decks**: their cards still publish at once. Curators who want review for everyone keep giving readers the reader role and switch suggesting on.
 - **Owners only, not maintainers, switch the setting** (go-list H5): it decides who may send content to the deck, which is a membership matter.

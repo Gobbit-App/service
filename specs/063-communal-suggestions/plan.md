@@ -87,7 +87,7 @@ It also fixes "Your shares" so it never shows a card title the caller cannot rea
 | A new partial index for the cap | `ingest_jobs_sharer_deck_idx` already covers `(user_id, deck_id, created_at)`. |
 | A new channel value `suggest` | Channel means how a share arrived; the marker column answers "was it a suggestion" (D620). |
 | Retry for suggestions | Resending is the fix; keeps one caps path (D624). |
-| A photo picker on the suggest form | The paste box takes photos only from the share target; `media/sign` stays untouched. Spec: "as the existing paste box takes". |
+| A file picker on the suggest form | The paste box takes photos, PDF, audio and video only from the share target; `media/sign` stays untouched. Spec: "as the existing paste box and share target take". |
 | Worker or auto-publish changes | The worker already scopes categories and surveys by the sharer's role, and the hold already refuses non-publishers (D622). Only tests are added. |
 | An owner-set daily limit | Not asked for; env-tunable is enough (D621). |
 | Push or mail for outcomes | Out of scope by clarification. |

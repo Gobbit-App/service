@@ -24,7 +24,7 @@ Every new control copies a named sibling (constitution X, `docs/design/ui-system
 Sibling: the paste box (`ShareForm`, as on main after #239), the deck fixed (no picker).
 
 - Intro paragraph (`p.muted`), before the fields: "Your suggestion goes to the curators of <bdi>{deck}</bdi> for review. It isn't published until they accept it, and then members see your name on it." (FR-006)
-- Fields: as `ShareForm` (text, link, editable title; photos only from a share-target payload; the AI toggle only for people with smart share).
+- Fields: as `ShareForm` (text, link, editable title; photos, PDF, audio or video only from a share-target payload; the AI toggle only for people with smart share).
 - Send: primary button "Send suggestion", disabled offline and while sending.
 - Confirmation: sibling `share/ShareSent`, "Sent for review. You'll see it in Your suggestions." with a link to `/d/$slug/suggestions`.
 - Problems: `suggestions-closed` → "This deck isn't taking suggestions right now."; `suggestion-limit` → "You've reached today's limit for suggestions to this deck. Try again tomorrow."; other problems as the form shows them today.
