@@ -50,7 +50,9 @@ specs/NNN-short-name/
 
 Small fixes with no new behaviour can skip the workflow.
 
-Steps 1–5 can run unattended: start on a fresh branch off `main`, then
+Steps 1–5 can run unattended. In Claude Code, run `/spec-to-ready <outcome> [--security|--no-security]`
+from `main`: it runs the same steps in the chat and creates the feature branch itself. Headless, start on a
+fresh branch off `main` and run
 `pnpm spec:auto -i spec="<outcome>" -i security_audit=yes|no`. It runs the spec-kit workflow
 `.specify/workflows/spec-to-implement/` (specify → auto-clarify → plan → checklist → tasks →
 analyze-and-fix → ponytail review → optional security review), with one headless
