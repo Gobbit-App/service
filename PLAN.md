@@ -320,7 +320,7 @@ Open decisions (TBD):
 - **Relationship to the activity log:** whether reactions and reports go into `item_events` or their own tables.
 
 - [ ] **1. Like and useful** — TBD with the feature spec.
-- [ ] **2. Report a problem** — TBD with the feature spec.
+- [ ] **2. Report a problem** → [`064-report-a-problem`](specs/064-report-a-problem/spec.md).
 - [ ] **3. Discussion threads** — TBD; needs a detailed plan first.
 
 ## Phase 15 — Feature toggles and cohort releases
