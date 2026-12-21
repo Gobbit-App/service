@@ -8,6 +8,14 @@
       "source": "bundled",
       "installed_at": "2026-10-20T12:30:23.701633+00:00",
       "updated_at": "2026-10-20T12:30:23.701636+00:00"
+    },
+    "spec-to-implement": {
+      "name": "Spec to Implement-Ready",
+      "version": "1.0.0",
+      "description": "Runs specify -> clarify -> plan -> checklist -> tasks -> analyze -> ponytail review (-> optional security audit), fixing ALL findings at every review stage, and stops when the feature is ready for /speckit-implement.\n",
+      "source": "local",
+      "installed_at": "2026-12-21T11:51:36.428267+00:00",
+      "updated_at": "2026-12-21T11:51:36.428875+00:00"
     }
   }
 }
