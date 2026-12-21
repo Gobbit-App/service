@@ -179,11 +179,12 @@ steps:
       if [ "$(git branch --show-current)" = main ]; then git switch -c "$n"; fi
       pnpm exec prettier --write --ignore-unknown --log-level warn "$d"
       git add -A
-      git commit -m "docs(specs): $n — spec"
-      git push -u origin HEAD
-      gh pr create --draft --title "docs(specs): $n — spec" --body "## What and why
+      git diff --cached --quiet || git commit -m "docs(specs): $n — spec"
+      # shortcut: some unit tests fail under non-English locales (pre-push hook), fix those tests then drop LC_ALL
+      LC_ALL=en_US.UTF-8 git push -u origin HEAD
+      gh pr view >/dev/null 2>&1 || gh pr create --draft --title "docs(specs): $n — spec" --body "## What and why
 
-      Spec, plan and tasks for \`$d\`, produced by the spec-to-implement flow. \`READY.md\` reports READY; review it, \`review-log.md\` and the \`(assumed)\` clarifications before \`/speckit-implement\`.
+      Spec, plan and tasks for \`specs/$n\`, produced by the spec-to-implement flow. \`READY.md\` reports READY; review it, \`review-log.md\` and the \`(assumed)\` clarifications before \`/speckit-implement\`.
 
       ## Tests
 

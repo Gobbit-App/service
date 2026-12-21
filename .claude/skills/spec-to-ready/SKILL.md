@@ -45,3 +45,5 @@ Report:
 - if READY: the draft PR URL from `publish`; the next step is to review it, then `/speckit-implement`;
 - if BLOCKED: the blocking open questions and what needs a decision. Nothing was committed;
 - any findings that were skipped, and why.
+
+The token-ledger hook updates the spec's `token-usage.json` when this turn ends, after `publish`. On the next turn, commit and push it to the same branch.

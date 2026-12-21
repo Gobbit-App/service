@@ -61,5 +61,6 @@ analyze-and-fix → ponytail review → optional security review), with one head
 `## Open Questions (BLOCKING)` in `spec.md`. Each review stage logs to `review-log.md`, and
 `READY.md` starts with `STATUS: READY` or `STATUS: BLOCKED`. A BLOCKED run stops there with
 nothing committed. A READY run commits everything, pushes and opens a draft PR, so the run
-needs a clean tree. Review the PR and `READY.md` before running `/speckit-implement`. `specify workflow resume <run-id>`
+needs a clean tree and `gh` signed in as an account that can push here (export `GH_TOKEN` if you
+have several). Review the PR and `READY.md` before running `/speckit-implement`. `specify workflow resume <run-id>`
 continues a run that failed.
