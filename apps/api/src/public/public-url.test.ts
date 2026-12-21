@@ -22,6 +22,16 @@ describe('public URLs (D177, D178)', () => {
     );
   });
 
+  it('drops the /p/<slug> prefix on a deck host', () => {
+    const origin = { url: 'https://recipes.example', deckHost: true };
+    expect(publicPath({ kind: 'deck', slug: 's' }, true)).toBe('/');
+    expect(publicPath({ kind: 'category', slug: 's', category: 'a b' }, true)).toBe('/c/a%20b');
+    expect(publicPath({ kind: 'search', slug: 's', q: 'x y' }, true)).toBe('/search?q=x%20y');
+    expect(publicUrl(origin, { kind: 'item', slug: 's', itemId: 'abc' })).toBe(
+      'https://recipes.example/i/abc',
+    );
+  });
+
   it('encodes path segments', () => {
     expect(publicPath({ kind: 'category', slug: 'a b', category: 'x/y' })).toBe('/p/a%20b/c/x%2Fy');
   });

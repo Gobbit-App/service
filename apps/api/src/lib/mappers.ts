@@ -8,12 +8,24 @@ import {
   type MemberRole,
   type ReminderState,
 } from '@gobbit/shared';
-import type { CategoryRow, ItemRow, DeckRow } from '@gobbit/db';
+import type { CategoryRow, ItemRow, DeckRow, DeckDomainRow } from '@gobbit/db';
 import type { EventState } from '@gobbit/shared/events-cards';
 import type { SurveyState } from '@gobbit/shared/surveys';
 
+/** 062: the url is built from the stored hostname plus APP_URL's scheme and port, never the request host. */
+function toDomainDto(d: DeckDomainRow, appOrigin: string): NonNullable<Deck['domain']> {
+  const base = { hostname: d.hostname, status: d.status };
+  if (d.status !== 'active' || !URL.canParse(appOrigin)) return base;
+  const { protocol, port } = new URL(appOrigin);
+  return { ...base, url: `${protocol}//${d.hostname}${port ? `:${port}` : ''}` };
+}
+
 /** The personal deck is addressed as `me` whatever its stored slug (Phase 3B). */
-export function toDeckDto(r: DeckRow, role: MemberRole): Deck {
+export function toDeckDto(
+  r: DeckRow & { domain?: DeckDomainRow | null },
+  role: MemberRole,
+  appOrigin = '',
+): Deck {
   return {
     id: r.id,
     kind: r.kind,
@@ -25,6 +37,7 @@ export function toDeckDto(r: DeckRow, role: MemberRole): Deck {
     isDefault: r.isDefault,
     autoPublishShares: r.autoPublishShares,
     ownerAccountId: r.ownerAccountId,
+    domain: r.domain ? toDomainDto(r.domain, appOrigin) : null,
     role,
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),

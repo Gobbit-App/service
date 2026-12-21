@@ -54,6 +54,7 @@ describe('appConfigSchema', () => {
         analytics: null,
         push: null,
         auth: { google: false },
+        host: null,
         media: MEDIA,
       }).commit,
     ).toBe('dev');
@@ -68,6 +69,7 @@ describe('appConfigSchema', () => {
       analytics: { siteId: 'site-1', host: 'gobbit.example', secret: 'nope' },
       push: { publicKey: 'pub', privateKey: 'nope' },
       auth: { google: false },
+      host: null,
       media: MEDIA,
       apiSecret: 'nope',
     });
@@ -79,6 +81,7 @@ describe('appConfigSchema', () => {
       analytics: { siteId: 'site-1', host: 'gobbit.example' },
       push: { publicKey: 'pub' },
       auth: { google: false },
+      host: null,
       media: MEDIA,
     });
   });
@@ -92,6 +95,7 @@ describe('058 google schemas', () => {
     ingest: { enabled: false, emailDomain: null, shortcutUrl: null },
     analytics: null,
     push: null,
+    host: null,
     media: { maxBytes: { image: 1, pdf: 2, audio: 3, video: 4 } },
   };
 

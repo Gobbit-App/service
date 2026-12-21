@@ -1,3 +1,4 @@
+import type { DeckOriginOf } from '../domains/deck-origin';
 import { MEMBER_NAME } from '@gobbit/shared';
 import type { InviteLink, InvitePreview } from '@gobbit/shared';
 import type { Language } from '@gobbit/shared/i18n';
@@ -31,6 +32,8 @@ export function createInviteLinksService(deps: {
   now: () => Date;
   /** Public origin of the app, no trailing slash (as share.service). */
   origin: string;
+  /** 062: invite links name the deck's own host while its domain is active. */
+  deckOrigin?: DeckOriginOf;
   decks: DecksRepo;
   users: Pick<UsersRepo, 'findById'>;
   memberships: MembershipLookup;
@@ -41,7 +44,7 @@ export function createInviteLinksService(deps: {
 }) {
   const { env, now, origin, decks, users, memberships, links, decisions } = deps;
 
-  const urlOf = (token: string) => `${origin}/s/invite?t=${encodeURIComponent(token)}`;
+  const urlOf = (base: string, token: string) => `${base}/s/invite?t=${encodeURIComponent(token)}`;
   const shownName = (s?: { username: string | null; name: string | null }) =>
     s?.username || s?.name || MEMBER_NAME;
 
@@ -62,6 +65,8 @@ export function createInviteLinksService(deps: {
   async function toDtos(
     rows: { link: DeckInviteLinkRow; invalid: boolean }[],
   ): Promise<InviteLink[]> {
+    const deckId = rows[0]?.link.deckId;
+    const base = deckId && deps.deckOrigin ? (await deps.deckOrigin(deckId)).url : origin;
     const people = await deps.summaries.summaries(
       rows.flatMap(({ link }) => [link.createdBy, link.acceptedBy].filter((x): x is string => !!x)),
     );
@@ -78,7 +83,7 @@ export function createInviteLinksService(deps: {
         acceptedBy: (link.acceptedBy && people.get(link.acceptedBy)) || null,
         createdAt: link.createdAt.toISOString(),
         expiresAt: link.expiresAt.toISOString(),
-        url: state === 'waiting' ? urlOf(link.token) : null,
+        url: state === 'waiting' ? urlOf(base, link.token) : null,
       };
     });
   }
@@ -155,10 +160,12 @@ export function createInviteLinksService(deps: {
     async preview(
       token: string,
       surface: 'page' | 'preview',
-      ctx: { requestId: string },
+      ctx: { requestId: string; deckId?: string },
     ): Promise<InvitePreview> {
       const link = await links.findByToken(token);
-      const deck = link && !ended(link) ? await stillValid(link) : null;
+      // 062 D599: on a deck host only that deck's invite shows; another's answers 404.
+      const otherDeck = !!(link && ctx.deckId && link.deckId !== ctx.deckId);
+      const deck = link && !otherDeck && !ended(link) ? await stillValid(link) : null;
       const gone: Gone | null = !link ? 'invalid' : (ended(link) ?? (deck ? null : 'invalid'));
       const base = { surface, requestId: ctx.requestId, linkId: link?.id };
       if (gone || !link || !deck) {
@@ -167,6 +174,7 @@ export function createInviteLinksService(deps: {
           outcome: 'refused',
           reason: gone ?? 'invalid',
         });
+        if (otherDeck) throw notFound('Invite not found');
         return { state: gone ?? 'invalid' };
       }
       const inviter = (await deps.summaries.summaries([link.createdBy!])).get(link.createdBy!);
@@ -202,6 +210,13 @@ export function createInviteLinksService(deps: {
       token: string,
     ): Promise<{ deck: { id: string; slug: string; name: string } }> {
       const { user, requestId } = actor;
+      if (user.scope && (await links.findByToken(token))?.deckId !== user.scope.deckId) {
+        this.recordJoin(
+          { result: 'invalid', link: null },
+          { userId: user.id, requestId: requestId!, via: 'join' },
+        );
+        throw notFound('Invite not found');
+      }
       const r = await deps.transaction((tx) =>
         links.accept(tx, { by: { token }, user, now: now() }),
       );

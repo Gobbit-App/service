@@ -90,6 +90,13 @@ import { createMailSendsRepo } from './repositories/mail-sends.repo';
 import { createUsagePollService } from './services/usage-poll.service';
 import { USAGE_POLL_DECISION_LEVELS, type UsagePollDecisions } from './services/usage-poll.events';
 import { scheduleUsagePoll } from './jobs/usage-poll';
+import { registerDomainGauges, scheduleDomainChecks } from './jobs/domain-check';
+import { createCloudflareClient } from './domains/cloudflare';
+import { mainHostOf } from './middleware/host-resolve';
+import { createDeckDomainsRepo } from './repositories/deck-domains.repo';
+import * as deckDomainChanges from './repositories/deck-domain-changes.repo';
+import { createDomainsService, createDomainsTx } from './services/domains.service';
+import { DOMAIN_DECISION_LEVELS, type DomainDecisions } from './services/domains.events';
 import { deadManPingFor, reportHeartbeat } from './monitoring/heartbeat';
 
 const log = childLogger('worker');
@@ -273,6 +280,31 @@ async function main() {
   } else {
     await boss.unschedule(QUEUES.usagePoll);
   }
+
+  // D603: without a Cloudflare client there is nothing to check.
+  const cloudflare = createCloudflareClient({ env });
+  if (cloudflare) {
+    await scheduleDomainChecks(
+      boss,
+      createDomainsService({
+        cloudflare,
+        domains: createDeckDomainsRepo(db),
+        decks: createDecksRepo(db),
+        recordedProviderIds: () => deckDomainChanges.recordedProviderIds(db),
+        transaction: (fn) => db.transaction((tx) => fn(createDomainsTx(tx))),
+        mainHost: mainHostOf(env),
+        decisions: decisionLogger<DomainDecisions>('domain', {
+          parent: log,
+          levels: DOMAIN_DECISION_LEVELS,
+        }),
+      }),
+    );
+  } else {
+    await boss.unschedule(QUEUES.domainCheckPending);
+    await boss.unschedule(QUEUES.domainCheckActive);
+    await boss.unschedule(QUEUES.domainSweep);
+  }
+  if (metrics) registerDomainGauges(metrics.registry, createDeckDomainsRepo(db));
 
   // D346: one preview builder for ingest and the snapshot job.
   const buildPreview = (url: string, previewLog?: Parameters<typeof buildLinkPreview>[2]) =>

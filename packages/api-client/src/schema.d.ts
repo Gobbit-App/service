@@ -102,6 +102,15 @@ export interface paths {
                             auth: {
                                 google: boolean;
                             };
+                            host: {
+                                /** Format: uuid */
+                                deckId: string;
+                                slug: string;
+                                name: string;
+                                /** @enum {string} */
+                                language: "en" | "he";
+                                mainUrl: string;
+                            } | null;
                             media: {
                                 maxBytes: {
                                     image: number;
@@ -184,6 +193,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -209,6 +220,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -267,6 +280,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -292,6 +307,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -317,6 +334,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -377,6 +396,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -402,6 +423,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -460,6 +483,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -485,6 +510,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -548,6 +575,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -573,6 +602,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -637,6 +668,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -662,6 +695,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -687,6 +722,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -753,6 +790,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -815,6 +854,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -881,6 +922,12 @@ export interface paths {
                                 language: "en" | "he";
                                 surveysPublic: boolean;
                                 ownerAccountId: string | null;
+                                domain: {
+                                    hostname: string;
+                                    /** @enum {string} */
+                                    status: "pending" | "active" | "failed";
+                                    url?: string;
+                                } | null;
                                 createdAt: string;
                                 updatedAt: string;
                                 /** @enum {string} */
@@ -920,6 +967,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -996,6 +1045,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1021,6 +1072,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1046,6 +1099,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1111,6 +1166,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1136,6 +1193,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1224,6 +1283,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1249,6 +1310,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1274,6 +1337,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1299,6 +1364,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1365,6 +1432,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1390,6 +1459,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1415,6 +1486,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1490,6 +1563,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1515,6 +1590,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1540,6 +1617,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1668,6 +1747,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1693,6 +1774,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1718,6 +1801,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1743,6 +1828,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1768,6 +1855,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1935,6 +2024,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -1960,6 +2051,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2039,6 +2132,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2064,6 +2159,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2125,6 +2222,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2150,6 +2249,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2175,6 +2276,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2200,6 +2303,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2225,6 +2330,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2328,6 +2435,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2400,6 +2509,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2425,6 +2536,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2450,6 +2563,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2475,6 +2590,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2524,6 +2641,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2549,6 +2668,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2574,6 +2695,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2599,6 +2722,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2660,6 +2785,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2685,6 +2812,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2710,6 +2839,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2735,6 +2866,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2795,6 +2928,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2848,6 +2983,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2873,6 +3010,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2898,6 +3037,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -2946,6 +3087,12 @@ export interface paths {
                                 language: "en" | "he";
                                 surveysPublic: boolean;
                                 ownerAccountId: string | null;
+                                domain: {
+                                    hostname: string;
+                                    /** @enum {string} */
+                                    status: "pending" | "active" | "failed";
+                                    url?: string;
+                                } | null;
                                 createdAt: string;
                                 updatedAt: string;
                                 /** @enum {string} */
@@ -2976,6 +3123,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3020,6 +3169,12 @@ export interface paths {
                             language: "en" | "he";
                             surveysPublic: boolean;
                             ownerAccountId: string | null;
+                            domain: {
+                                hostname: string;
+                                /** @enum {string} */
+                                status: "pending" | "active" | "failed";
+                                url?: string;
+                            } | null;
                             createdAt: string;
                             updatedAt: string;
                             /** @enum {string} */
@@ -3061,6 +3216,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3086,6 +3243,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3111,6 +3270,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3159,6 +3320,12 @@ export interface paths {
                             language: "en" | "he";
                             surveysPublic: boolean;
                             ownerAccountId: string | null;
+                            domain: {
+                                hostname: string;
+                                /** @enum {string} */
+                                status: "pending" | "active" | "failed";
+                                url?: string;
+                            } | null;
                             createdAt: string;
                             updatedAt: string;
                             /** @enum {string} */
@@ -3207,6 +3374,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3232,6 +3401,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3279,6 +3450,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3304,6 +3477,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3329,6 +3504,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3378,6 +3555,12 @@ export interface paths {
                             language: "en" | "he";
                             surveysPublic: boolean;
                             ownerAccountId: string | null;
+                            domain: {
+                                hostname: string;
+                                /** @enum {string} */
+                                status: "pending" | "active" | "failed";
+                                url?: string;
+                            } | null;
                             createdAt: string;
                             updatedAt: string;
                             /** @enum {string} */
@@ -3407,6 +3590,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3432,6 +3617,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3457,6 +3644,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3482,6 +3671,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3507,6 +3698,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3564,6 +3757,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3589,11 +3784,139 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/decks/{id}/handoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        next?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description A single-use link, valid 60 seconds, that signs the member in on the deck host */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            url: string;
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3654,6 +3977,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3679,6 +4004,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3704,6 +4031,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3729,6 +4058,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3754,6 +4085,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3779,6 +4112,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3861,6 +4196,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3886,6 +4223,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3911,6 +4250,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -3975,6 +4316,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4000,6 +4343,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4025,6 +4370,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4050,6 +4397,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4126,6 +4475,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4151,6 +4502,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4176,6 +4529,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4201,6 +4556,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4226,6 +4583,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4354,6 +4713,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4379,6 +4740,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4404,6 +4767,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4429,6 +4794,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4454,6 +4821,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4516,6 +4885,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4541,6 +4912,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4566,6 +4939,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4591,6 +4966,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4669,6 +5046,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4694,6 +5073,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4719,6 +5100,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4792,6 +5175,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4817,6 +5202,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4842,6 +5229,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4911,6 +5300,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4936,6 +5327,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4961,6 +5354,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -4986,6 +5381,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -5011,6 +5408,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -5036,6 +5435,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -5123,6 +5524,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -5148,6 +5551,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -5173,6 +5578,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -5198,6 +5605,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -5363,6 +5772,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -5388,6 +5799,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -5413,6 +5826,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -5438,6 +5853,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6025,6 +6442,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6050,6 +6469,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6075,6 +6496,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6100,6 +6523,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6125,6 +6550,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6150,6 +6577,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6308,6 +6737,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6333,6 +6764,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6358,6 +6791,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6405,6 +6840,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6430,6 +6867,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6455,6 +6894,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6632,6 +7073,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6657,6 +7100,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6682,6 +7127,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6707,6 +7154,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6732,6 +7181,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6757,6 +7208,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6913,6 +7366,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6938,6 +7393,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6963,6 +7420,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -6988,6 +7447,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7148,6 +7609,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7173,6 +7636,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7198,6 +7663,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7223,6 +7690,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7390,6 +7859,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7415,6 +7886,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7440,6 +7913,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7465,6 +7940,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7490,6 +7967,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7515,6 +7994,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7675,6 +8156,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7700,6 +8183,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7725,6 +8210,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7750,6 +8237,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7775,6 +8264,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7935,6 +8426,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7960,6 +8453,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -7985,6 +8480,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8010,6 +8507,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8035,6 +8534,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8202,6 +8703,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8227,6 +8730,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8252,6 +8757,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8277,6 +8784,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8302,6 +8811,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8327,6 +8838,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8396,6 +8909,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8421,6 +8936,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8446,6 +8963,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8509,6 +9028,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8534,6 +9055,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8559,6 +9082,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8617,6 +9142,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8642,6 +9169,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8667,6 +9196,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8713,6 +9244,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8738,6 +9271,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8763,6 +9298,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8822,6 +9359,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8847,6 +9386,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8892,6 +9433,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -8917,6 +9460,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9086,6 +9631,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9111,6 +9658,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9136,6 +9685,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9161,6 +9712,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9240,6 +9793,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9265,6 +9820,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9290,6 +9847,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9315,6 +9874,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9340,6 +9901,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9365,6 +9928,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9390,6 +9955,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9470,6 +10037,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9495,6 +10064,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9520,6 +10091,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9545,6 +10118,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9570,6 +10145,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9595,6 +10172,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9725,6 +10304,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9750,6 +10331,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9775,6 +10358,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9800,6 +10385,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9825,6 +10412,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9850,6 +10439,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9875,6 +10466,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9945,6 +10538,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9970,6 +10565,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -9995,6 +10592,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10020,6 +10619,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10045,6 +10646,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10122,6 +10725,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10147,6 +10752,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10172,6 +10779,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10197,6 +10806,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10222,6 +10833,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10303,6 +10916,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10328,6 +10943,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10353,6 +10970,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10378,6 +10997,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10403,6 +11024,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10428,6 +11051,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10624,6 +11249,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10649,6 +11276,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10720,6 +11349,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10784,6 +11415,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10809,6 +11442,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10834,6 +11469,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10859,6 +11496,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10884,6 +11523,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10945,6 +11586,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -10970,6 +11613,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11270,6 +11915,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11295,6 +11942,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11320,6 +11969,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11345,6 +11996,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11409,6 +12062,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11434,6 +12089,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11459,6 +12116,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11632,6 +12291,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11657,6 +12318,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11682,6 +12345,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11707,6 +12372,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11732,6 +12399,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11757,6 +12426,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11833,6 +12504,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11858,6 +12531,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11883,6 +12558,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11908,6 +12585,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -11979,6 +12658,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12004,6 +12685,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12029,6 +12712,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12054,6 +12739,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12114,6 +12801,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12139,6 +12828,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12164,6 +12855,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12189,6 +12882,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12301,6 +12996,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12326,6 +13023,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12351,6 +13050,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12463,6 +13164,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12488,6 +13191,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12602,6 +13307,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12627,6 +13334,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12652,6 +13361,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12677,6 +13388,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12702,6 +13415,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12727,6 +13442,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12752,6 +13469,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12888,6 +13607,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12913,6 +13634,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12938,6 +13661,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12963,6 +13688,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -12988,6 +13715,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13076,6 +13805,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13101,6 +13832,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13126,6 +13859,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13151,6 +13886,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13223,6 +13960,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13248,6 +13987,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13323,6 +14064,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13348,6 +14091,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13373,6 +14118,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13470,6 +14217,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13495,6 +14244,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13520,6 +14271,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13611,6 +14364,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13636,6 +14391,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13661,6 +14418,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13686,6 +14445,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13711,6 +14472,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13773,6 +14536,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13798,6 +14563,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13823,6 +14590,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13848,6 +14617,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13918,6 +14689,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13943,6 +14716,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -13968,6 +14743,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14074,6 +14851,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14099,6 +14878,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14124,6 +14905,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14224,6 +15007,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14249,6 +15034,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14274,6 +15061,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14387,6 +15176,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14412,6 +15203,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14437,6 +15230,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14513,6 +15308,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14538,6 +15335,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14638,6 +15437,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14663,6 +15464,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14688,6 +15491,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14834,6 +15639,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14859,6 +15666,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14884,6 +15693,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14909,6 +15720,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14970,6 +15783,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -14995,6 +15810,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -15020,6 +15837,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -15039,14 +15858,16 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    for?: "domain";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description Live communal decks sorted by name (at most 200) */
+                /** @description Live communal decks sorted by name (at most 200); `for=domain` adds shared decks (062) */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -15058,6 +15879,33 @@ export interface paths {
                                 name: string;
                                 slug: string;
                             }[];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -15083,6 +15931,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -15108,6 +15958,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -15184,6 +16036,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -15209,6 +16063,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -15277,6 +16133,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -15302,6 +16160,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -15327,6 +16187,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -15352,6 +16214,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -15414,6 +16278,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -15439,6 +16305,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -15464,6 +16332,8 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };
@@ -15489,6 +16359,683 @@ export interface paths {
                             deck?: {
                                 slug: string;
                             };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Custom domains with whether Cloudflare is configured */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            configured: boolean;
+                            cnameTarget: string | null;
+                            domains: {
+                                /** Format: uuid */
+                                id: string;
+                                deck: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    slug: string;
+                                    /** @enum {string} */
+                                    visibility: "personal" | "shared" | "communal";
+                                };
+                                hostname: string;
+                                /** @enum {string} */
+                                status: "pending" | "active" | "failed";
+                                checkedAt: string | null;
+                                statusChangedAt: string;
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        deckId: string;
+                        hostname: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Domain assigned, pending */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            deck: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                slug: string;
+                                /** @enum {string} */
+                                visibility: "personal" | "shared" | "communal";
+                            };
+                            hostname: string;
+                            /** @enum {string} */
+                            status: "pending" | "active" | "failed";
+                            checkedAt: string | null;
+                            statusChangedAt: string;
+                            createdAt: string;
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/domains/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The domain after a status check */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            deck: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                slug: string;
+                                /** @enum {string} */
+                                visibility: "personal" | "shared" | "communal";
+                            };
+                            hostname: string;
+                            /** @enum {string} */
+                            status: "pending" | "active" | "failed";
+                            checkedAt: string | null;
+                            statusChangedAt: string;
+                            createdAt: string;
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/domains/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The failed domain, active again */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            deck: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                slug: string;
+                                /** @enum {string} */
+                                visibility: "personal" | "shared" | "communal";
+                            };
+                            hostname: string;
+                            /** @enum {string} */
+                            status: "pending" | "active" | "failed";
+                            checkedAt: string | null;
+                            statusChangedAt: string;
+                            createdAt: string;
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/domains/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Domain removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
                         };
                     };
                 };

@@ -1,3 +1,4 @@
+import type { DeckOriginOf } from '../domains/deck-origin';
 import type { MembershipRow } from '@gobbit/db';
 import type { Actor, CurrentUser } from '../types';
 import type { DbExecutor } from '@gobbit/db';
@@ -38,6 +39,7 @@ import {
 } from '../errors/http-errors';
 
 type WelcomeMemberships = {
+  hasActiveDomain(deckId: string): Promise<boolean>;
   findActive(deckId: string, userId: string): Promise<MembershipRow | null>;
   dismissWelcome(id: string, now: Date): Promise<boolean>;
 };
@@ -52,9 +54,11 @@ export function createDecksService({
   now = () => new Date(),
   deleteMedia = async () => undefined,
   purgeDeck = () => {},
+  removeDomain,
   transaction,
   mailer,
   origin = '',
+  deckOrigin,
 }: {
   decks: DecksRepo;
   categories: CategoriesRepo;
@@ -69,14 +73,25 @@ export function createDecksService({
   purgeDeck?: (deckId: string) => void;
   /** D576: hand-over runs in one transaction and mails the new owner; unset in the worker. */
   transaction?: <T>(fn: (tx: DbExecutor) => Promise<T>) => Promise<T>;
+  /** D604: drops the deck's custom domain inside the soft-delete transaction; returns the after-commit step. */
+  removeDomain?: (
+    tx: DbExecutor,
+    deckId: string,
+    actorId: string,
+    ctx: { requestId: string },
+  ) => Promise<() => Promise<void>>;
   mailer?: Pick<Mailer, 'send'>;
   origin?: string;
+  /** 062: the deck's own host, for links in mails. */
+  deckOrigin?: DeckOriginOf;
 }) {
   return {
     /** D33: owned ∪ member-of, each with the caller's role. */
     async list(user: CurrentUser): Promise<Deck[]> {
       const rows = await decks.listForUser(user.id, user.accountId);
-      return rows.map(({ deck, role }) => toDeckDto(deck, role));
+      return rows
+        .filter(({ deck }) => !user.scope || deck.id === user.scope.deckId)
+        .map(({ deck, role }) => toDeckDto(deck, role, origin));
     },
 
     async create(user: CurrentUser, input: DeckCreate): Promise<DeckWithCategories> {
@@ -107,7 +122,7 @@ export function createDecksService({
       const cats = await categories.listByDeck(created.id, 'owner');
 
       return {
-        ...toDeckDto(created, 'owner'),
+        ...toDeckDto(created, 'owner', origin),
         categories: cats.map(toCategoryDto),
       };
     },
@@ -116,7 +131,7 @@ export function createDecksService({
     async get(user: CurrentUser, idOrSlug: string): Promise<DeckDetail> {
       const deck = await resolveDeck(decks, idOrSlug, user);
       const role = await authorize(user, deck, 'deck.read', memberships);
-      const dto = toDeckDto(deck, role);
+      const dto = toDeckDto(deck, role, origin);
       const closed = { ...dto, welcome: null, ownDeckNote: null };
       if (deck.ownerAccountId === user.accountId) return closed;
       const m = await memberships.findActive(deck.id, user.id);
@@ -244,7 +259,7 @@ export function createDecksService({
           ...ctx,
         });
       }
-      return toDeckDto(updated, role);
+      return toDeckDto(updated, role, origin);
     },
 
     /**
@@ -361,7 +376,7 @@ export function createDecksService({
           await mailer.send({
             to: heir.email,
             ...deckOwnerEmail({
-              link: `${origin}/d/${deck.slug}`,
+              link: `${(await deckOrigin?.(deck.id))?.url ?? origin}/d/${deck.slug}`,
               deckName: deck.name,
               handedBy: user.displayName,
               language: deck.language as Language,
@@ -375,7 +390,7 @@ export function createDecksService({
       }
     },
 
-    async remove(user: CurrentUser, idOrSlug: string): Promise<void> {
+    async remove(user: CurrentUser, idOrSlug: string, requestId = 'unknown'): Promise<void> {
       const deck = await resolveDeck(decks, idOrSlug, user);
       await authorize(user, deck, 'deck.delete', memberships);
       // Phase 3B: every user keeps their personal deck.
@@ -384,7 +399,17 @@ export function createDecksService({
       }
       // D50: co-owners (owner memberships) may not delete; only the owner account's users.
       if (deck.ownerAccountId !== user.accountId) throw accountOwnerRequired('deck.delete');
-      if (await decks.softDelete(deck.id)) {
+      let afterCommit: (() => Promise<void>) | undefined;
+      const deleted =
+        removeDomain && transaction
+          ? await transaction(async (tx) => {
+              const done = await createDecksRepo(tx).softDelete(deck.id);
+              if (done) afterCommit = await removeDomain(tx, deck.id, user.id, { requestId });
+              return done;
+            })
+          : await decks.softDelete(deck.id);
+      if (deleted) {
+        await afterCommit?.();
         purgeDeck(deck.id);
         await deleteMedia(deck.id);
       }

@@ -26,6 +26,10 @@ export const QUEUES = {
   usagePoll: 'usage-poll',
   /** D571: daily erasure of closed accounts past their undo window. */
   eraseAccounts: 'erase-accounts',
+  /** D603: status checks of custom deck domains, pending and active, and the orphan sweep. */
+  domainCheckPending: 'domain-check-pending',
+  domainCheckActive: 'domain-check-active',
+  domainSweep: 'domain-sweep',
 } as const;
 
 export interface EmbedItemJob {

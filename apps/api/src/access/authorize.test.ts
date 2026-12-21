@@ -32,7 +32,10 @@ describe('resolveRole', () => {
 
 describe('authorize', () => {
   it('throws 404 when the caller has no role', async () => {
-    const memberships = { findActive: vi.fn().mockResolvedValue(null) };
+    const memberships = {
+      findActive: vi.fn().mockResolvedValue(null),
+      hasActiveDomain: vi.fn().mockResolvedValue(false),
+    };
     const err = await authorize(user, deck, 'deck.read', memberships).catch((e) => e);
     expect(err).toBeInstanceOf(HttpError);
     expect(err.status).toBe(404);
@@ -41,6 +44,7 @@ describe('authorize', () => {
   it('throws 403 with permission and role extensions when the role lacks the permission', async () => {
     const memberships = {
       findActive: vi.fn().mockResolvedValue({ role: 'reader', acceptedAt: new Date() }),
+      hasActiveDomain: vi.fn().mockResolvedValue(false),
     };
     const err = await authorize(user, deck, 'deck.delete', memberships).catch((e) => e);
     expect(err).toBeInstanceOf(HttpError);
@@ -51,14 +55,47 @@ describe('authorize', () => {
   it('returns the role when allowed', async () => {
     const memberships = {
       findActive: vi.fn().mockResolvedValue({ role: 'editor', acceptedAt: new Date() }),
+      hasActiveDomain: vi.fn().mockResolvedValue(false),
     };
     await expect(authorize(user, deck, 'item.create', memberships)).resolves.toBe('editor');
     expect(memberships.findActive).toHaveBeenCalledWith('d1', 'u1');
   });
 
   it('skips the membership lookup for the owner account', async () => {
-    const memberships = { findActive: vi.fn() };
+    const memberships = { findActive: vi.fn(), hasActiveDomain: vi.fn().mockResolvedValue(false) };
     await expect(authorize(user, ownDeck, 'deck.delete', memberships)).resolves.toBe('owner');
     expect(memberships.findActive).not.toHaveBeenCalled();
+  });
+
+  describe('domain scope (D599)', () => {
+    const editor = { role: 'editor' as const, acceptedAt: new Date() };
+    const lookup = (onDomain: boolean) => ({
+      findActive: vi.fn().mockResolvedValue(editor),
+      hasActiveDomain: vi.fn().mockResolvedValue(onDomain),
+    });
+    const scoped = (deckId: string) => ({ ...user, scope: { deckId, domainId: 'dom1' } });
+
+    it('lets a scoped session reach its own deck without asking about the domain', async () => {
+      const m = lookup(true);
+      await expect(authorize(scoped('d1'), deck, 'item.read', m)).resolves.toBe('editor');
+      expect(m.hasActiveDomain).not.toHaveBeenCalled();
+    });
+
+    it('answers the member 404 for another deck, tagged other_deck', async () => {
+      const err = await authorize(scoped('d9'), deck, 'item.read', lookup(false)).catch((e) => e);
+      expect(err).toMatchObject({
+        status: 404,
+        detail: 'Deck not found',
+        scopeReason: 'other_deck',
+      });
+    });
+
+    it('answers 404 deck_on_domain to a main session, unless the caller is no session', async () => {
+      const err = await authorize(user, deck, 'item.read', lookup(true)).catch((e) => e);
+      expect(err).toMatchObject({ status: 404, scopeReason: 'deck_on_domain' });
+      await expect(
+        authorize(user, deck, 'item.read', lookup(true), undefined, { notASession: true }),
+      ).resolves.toBe('editor');
+    });
   });
 });

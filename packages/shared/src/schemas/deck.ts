@@ -5,6 +5,7 @@ import { memberSummarySchema } from './profile';
 import { deckKinds, memberRoles } from '../enums';
 import { RESERVED_DECK_SLUG } from '../decks';
 import { LANGUAGES } from '../i18n';
+import { deckDomainSchema } from '../deck-domain';
 
 export const deckLanguageSchema = z.enum(LANGUAGES);
 
@@ -26,6 +27,8 @@ export const deckSchema = z.object({
   language: deckLanguageSchema,
   surveysPublic: z.boolean(),
   ownerAccountId: z.string().nullable(),
+  /** 062: the deck's own domain, null when it has none. */
+  domain: deckDomainSchema.nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
   /** D33: the caller's role on this deck. */

@@ -36,7 +36,11 @@ export function createPushSubscriptionsService(deps: {
   }
 
   return {
-    async add(userId: string, input: PushSubscriptionInput, ctx: { requestId: string }) {
+    async add(
+      userId: string,
+      input: PushSubscriptionInput,
+      ctx: { requestId: string; domainId?: string | null },
+    ) {
       requirePush();
       if (!isAllowedPushEndpoint(input.endpoint)) {
         decisions.record('push.subscription', {
@@ -58,6 +62,7 @@ export function createPushSubscriptionsService(deps: {
         p256dh: input.keys.p256dh,
         auth: input.keys.auth,
         label: input.label ?? null,
+        domainId: ctx.domainId ?? null,
       });
       decisions.record('push.subscription', {
         outcome: 'added',
@@ -69,9 +74,13 @@ export function createPushSubscriptionsService(deps: {
     },
 
     /** Idempotent: removing an unknown endpoint is not an error (the device may be gone already). */
-    async remove(userId: string, endpoint: string, ctx: { requestId: string }) {
+    async remove(
+      userId: string,
+      endpoint: string,
+      ctx: { requestId: string; domainId?: string | null },
+    ) {
       requirePush();
-      if (await subscriptions.removeForUser(userId, endpoint)) {
+      if (await subscriptions.removeForUser(userId, endpoint, ctx.domainId ?? null)) {
         decisions.record('push.subscription', {
           outcome: 'removed',
           userId,
@@ -81,10 +90,10 @@ export function createPushSubscriptionsService(deps: {
     },
 
     /** D297: sends a test notice to each of the caller's devices; gone devices are removed. */
-    async test(userId: string): Promise<PushTestResult> {
+    async test(userId: string, domainId: string | null = null): Promise<PushTestResult> {
       const sender = requirePush();
       await rateLimits.enforce(`push-test:${userId}`, PUSH_TEST_PER_HOUR);
-      const devices = await subscriptions.listForUser(userId);
+      const devices = await subscriptions.listForUser(userId, domainId);
       let sent = 0;
       for (const device of devices) {
         const outcome = await sender.send(device, {

@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderInRouter } from '../test/render-in-router';
+import { setDeckHost } from '../app/host';
 import { Route } from './auth.error';
 
 function renderReason(reason: string) {
@@ -10,7 +11,10 @@ function renderReason(reason: string) {
 }
 
 describe('auth error route', () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    setDeckHost(null);
+  });
 
   it.each(['closed', 'invite_gone'])('should offer the waitlist for "%s"', async (reason) => {
     await renderReason(reason);
@@ -37,5 +41,23 @@ describe('auth error route', () => {
   it('should still fall back for an unknown reason', async () => {
     await renderReason('unknown');
     expect(screen.getByRole('alert').textContent).toContain('Sign-in failed');
+  });
+
+  it('shows the deck-language not_member screen on a deck host and keeps sign-in one click away', async () => {
+    setDeckHost({
+      deckId: 'd1',
+      slug: 'family',
+      name: 'Family',
+      language: 'he',
+      mainUrl: 'https://gobbit.app',
+    });
+    await renderReason('not_member');
+    expect(screen.getByRole('alert').textContent).toContain('אינכם חברים');
+    expect(screen.getByRole('link', { name: 'נסו שוב' }).getAttribute('href')).toBe('/sign-in');
+  });
+
+  it('names the wrong address for wrong_host', async () => {
+    await renderReason('wrong_host');
+    expect(screen.getByRole('alert').textContent).toContain('different address');
   });
 });

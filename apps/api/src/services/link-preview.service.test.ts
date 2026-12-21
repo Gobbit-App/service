@@ -41,7 +41,7 @@ describe('linkPreview.service lookup', () => {
   let safeFetch: Mock<SafeFetch>;
   let extract: Mock<Deps['extract']>;
   let rateLimits: { enforce: Mock<Deps['rateLimits']['enforce']> };
-  let memberships: { findActive: Mock<Deps['memberships']['findActive']> };
+  let memberships: Deps['memberships'] & { findActive: Mock<Deps['memberships']['findActive']> };
   let log: { info: Mock; warn: Mock };
   const decks = {
     findById: vi.fn(async (id: string) => (id === deckId ? deck : null)),
@@ -64,6 +64,7 @@ describe('linkPreview.service lookup', () => {
     rateLimits = { enforce: vi.fn<Deps['rateLimits']['enforce']>().mockResolvedValue(undefined) };
     memberships = {
       findActive: vi.fn<Deps['memberships']['findActive']>().mockResolvedValue(null),
+      hasActiveDomain: async () => false,
     };
     log = { info: vi.fn(), warn: vi.fn() };
   });

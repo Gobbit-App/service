@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MEDIA_MAX_BYTES_DEFAULTS } from '@gobbit/shared';
+import { deckDomains, decks } from '@gobbit/db';
+import { createDeck } from '@gobbit/db/test';
+import { eq } from 'drizzle-orm';
 import { json, setupApiTest } from './helpers';
 
 /** Built from parts so no credentials-shaped literal sits in the source. */
@@ -22,6 +25,7 @@ describe('GET /config (D55)', () => {
       analytics: null,
       push: null,
       auth: { google: false },
+      host: null,
       media: { maxBytes: MEDIA_MAX_BYTES_DEFAULTS },
     });
 
@@ -45,7 +49,30 @@ describe('GET /config without Cloudinary', () => {
       analytics: null,
       push: null,
       auth: { google: false },
+      host: null,
       media: { maxBytes: MEDIA_MAX_BYTES_DEFAULTS },
     });
+  });
+});
+
+describe('GET /config on a deck host (062, D605)', () => {
+  const ctx = setupApiTest({ env: { APP_URL: 'http://app.test' } });
+
+  it('names the deck and points at the main origin, from the stored host only', async () => {
+    const deck = await createDeck(ctx.t.db, ctx.world.owner, { name: 'Street' });
+    await ctx.t.db.update(decks).set({ language: 'he' }).where(eq(decks.id, deck.id));
+    await ctx.t.db
+      .insert(deckDomains)
+      .values({ deckId: deck.id, hostname: 'learn.deck.test', status: 'active', providerId: 'p' });
+    const res = await ctx.app.request('/config', { headers: { host: 'learn.deck.test' } });
+    expect((await json(res)).host).toEqual({
+      deckId: deck.id,
+      slug: deck.slug,
+      name: 'Street',
+      language: 'he',
+      mainUrl: 'http://app.test',
+    });
+    const main = await ctx.app.request('/config', { headers: { host: 'app.test' } });
+    expect((await json(main)).host).toBeNull();
   });
 });

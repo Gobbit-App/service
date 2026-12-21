@@ -105,6 +105,10 @@ const baseSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   GOOGLE_ISSUER_URL: z.url().default('https://accounts.google.com'),
+  /** 062: custom deck domains are on only with the token and zone; one pair per environment (D616). */
+  CLOUDFLARE_API_TOKEN: z.string().optional(),
+  CLOUDFLARE_ZONE_ID: z.string().optional(),
+  CLOUDFLARE_API_URL: z.url().default('https://api.cloudflare.com/client/v4'),
   MAGIC_LINK_PER_IP_PER_HOUR: positiveInt(RATE_MAGIC_LINK_PER_IP_DEFAULT),
   CALLBACK_PER_IP_PER_HOUR: positiveInt(RATE_CALLBACK_PER_IP_DEFAULT),
   MAIL_FROM: z.string().optional(),

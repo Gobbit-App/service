@@ -52,6 +52,26 @@ describe('env', () => {
     });
   });
 
+  describe('Cloudflare custom domains (062)', () => {
+    const base = { DATABASE_URL: validUrl };
+    it('is optional and defaults the API url', () => {
+      const env = parseEnv(base);
+      expect(env.CLOUDFLARE_API_TOKEN).toBeUndefined();
+      expect(env.CLOUDFLARE_ZONE_ID).toBeUndefined();
+      expect(env.CLOUDFLARE_API_URL).toBe('https://api.cloudflare.com/client/v4');
+    });
+
+    it('takes the three values', () => {
+      const env = parseEnv({
+        ...base,
+        CLOUDFLARE_API_TOKEN: 't',
+        CLOUDFLARE_ZONE_ID: 'z',
+        CLOUDFLARE_API_URL: 'http://fake-cloudflare:4010',
+      });
+      expect(env.CLOUDFLARE_API_URL).toBe('http://fake-cloudflare:4010');
+    });
+  });
+
   describe.each(['HEALTHCHECK_WORKER_URL', 'HEALTHCHECK_API_URL'] as const)('%s (D342)', (key) => {
     it('is unset by default', () => {
       expect(parseEnv({ DATABASE_URL: validUrl })[key]).toBeUndefined();

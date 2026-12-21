@@ -22,7 +22,7 @@ function setup() {
   };
   const service = createImportsService({
     decks: { findBySlug: vi.fn().mockResolvedValue(deck), findById: vi.fn() } as never,
-    memberships: { findActive: vi.fn() },
+    memberships: { findActive: vi.fn(), hasActiveDomain: vi.fn().mockResolvedValue(false) },
     ingest,
     decisions: decisionLogger<ImportDecisions>('imports', { parent: capture.logger }),
   } as never);

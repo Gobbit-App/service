@@ -2,8 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { api, unwrap } from '../api/client';
 import { configQuery } from '../api/queries';
+import { getDeckHost } from '../app/host';
 import { safeNext } from '../api/session-redirect';
+import { frameOf } from '@gobbit/shared/i18n';
 import { SignInForm } from '../ui/SignInForm';
+import { SIGN_IN_COPY } from '../ui/sign-in-copy';
 
 export const Route = createFileRoute('/sign-in')({
   validateSearch: (search: Record<string, unknown>): { next?: string } => {
@@ -15,6 +18,7 @@ export const Route = createFileRoute('/sign-in')({
 
 function SignIn() {
   const { next } = Route.useSearch();
+  const host = getDeckHost();
   const google = useQuery(configQuery()).data?.auth.google;
   const googleHref = google
     ? `/api/auth/google/start${next ? `?${new URLSearchParams({ next })}` : ''}`
@@ -26,18 +30,37 @@ function SignIn() {
   };
 
   return (
-    <main className="page page--narrow">
+    <main
+      className="page page--narrow"
+      {...(host?.language === 'he'
+        ? { lang: frameOf(host.language).lang, dir: frameOf(host.language).dir }
+        : {})}
+    >
       <h1 className="brand">
         {/* D321: decorative, so the heading's accessible name stays "Gobbit". */}
         <img className="brand__logo" src="/icons/logo.svg" alt="" width="48" height="48" />
         Gobbit
       </h1>
-      <p className="lead">Your family's deck of useful gobbits.</p>
-      <SignInForm onSubmit={requestLink} {...(googleHref ? { googleHref } : {})} />
+      {host ? (
+        <p className="lead">
+          {SIGN_IN_COPY[host.language].hostLead.split('{deck}')[0]}
+          <bdi>{host.name}</bdi>
+          {SIGN_IN_COPY[host.language].hostLead.split('{deck}')[1]}
+        </p>
+      ) : (
+        <p className="lead">Your deck of useful gobbits.</p>
+      )}
+      <SignInForm
+        onSubmit={requestLink}
+        {...(host ? { copy: SIGN_IN_COPY[host.language] } : {})}
+        {...(googleHref ? { googleHref } : {})}
+      />
       {/* D226: a plain anchor; /welcome is API-rendered, outside the SPA. */}
-      <p className="sign-in__join">
-        New here? <a href="/welcome">Join the waitlist</a>
-      </p>
+      {!host && (
+        <p className="sign-in__join">
+          New here? <a href="/welcome">Join the waitlist</a>
+        </p>
+      )}
     </main>
   );
 }

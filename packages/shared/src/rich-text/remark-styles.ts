@@ -131,6 +131,11 @@ function mapChildren(parent: Parent): void {
     if (child.type === 'textDirective') {
       child.data = { ...child.data, ...hastFor(child) } as TextDirective['data'];
     }
+    // remark-rehype follows a `break` with a "\n" text node, which `pre-wrap` paragraphs show as a second line.
+    if (child.type === 'break') {
+      (child as { type: string }).type = 'bareBreak';
+      child.data = { hName: 'br' } as typeof child.data;
+    }
     if ('children' in child) mapChildren(child as Parent);
   }
 }

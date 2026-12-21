@@ -1,4 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { frameOf } from '@gobbit/shared/i18n';
+import { getDeckHost } from '../app/host';
+import { authErrorHostCopy } from '../lib/auth-error-host-copy';
 import { authErrorCopy, parseReason, type AuthErrorReason } from '../lib/auth-error-copy';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
 
@@ -12,20 +15,27 @@ export const Route = createFileRoute('/auth/error')({
 
 function AuthError() {
   const { reason } = Route.useSearch();
-  const copy = authErrorCopy(reason);
+  const host = getDeckHost();
+  const copy = host ? authErrorHostCopy(reason, host.language) : authErrorCopy(reason);
+  const tryAgain = host ? authErrorHostCopy(reason, host.language).tryAgain : 'Try again';
   return (
-    <main className="page page--narrow">
+    <main
+      className="page page--narrow"
+      {...(host?.language === 'he'
+        ? { lang: frameOf(host.language).lang, dir: frameOf(host.language).dir }
+        : {})}
+    >
       <section className="error-state" role="alert">
         <h1>{copy.title}</h1>
         <p>{copy.body}</p>
-        {reason === 'closed' || reason === 'invite_gone' || reason === 'replaced' ? (
+        {!host && (reason === 'closed' || reason === 'invite_gone' || reason === 'replaced') ? (
           <div className="error-state__actions">
             {/* D226: the landing page is API-rendered, so this is a page load, not an app route. */}
             <ButtonLink href="/welcome" icon="plus" label="Join the waitlist" document />
-            <ButtonLink href="/sign-in" icon="send" label="Try again" variant="ghost" />
+            <ButtonLink href="/sign-in" icon="send" label={tryAgain} variant="ghost" />
           </div>
         ) : (
-          <ButtonLink href="/sign-in" icon="send" label="Try again" />
+          <ButtonLink href="/sign-in" icon="send" label={tryAgain} />
         )}
       </section>
     </main>

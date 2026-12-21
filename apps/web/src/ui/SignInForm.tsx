@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { isApiError } from '../api/api-error';
+import { getDeckHost } from '../app/host';
 import { Button } from './buttons/Button';
 import { ButtonLink } from './buttons/ButtonLink';
 import { SIGN_IN_COPY, type SignInCopy } from './sign-in-copy';
@@ -93,7 +94,7 @@ export function SignInForm({
           {errorMessage}
         </p>
       )}
-      {googleHref && (
+      {googleHref && !getDeckHost() && (
         <ButtonLink
           document
           variant="ghost"

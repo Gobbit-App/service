@@ -15,7 +15,8 @@ import {
   waitForStack,
   type ComposeFiles,
 } from './lib/compose';
-import { ADMIN_EMAIL, CLOUDINARY_DUMMY } from './lib/stack-config';
+import './lib/localhost-dns.cjs';
+import { ADMIN_EMAIL, CLOUDINARY_DUMMY, DOMAINS_ADMIN_EMAIL, MAIN_HOST } from './lib/stack-config';
 
 /** Single place to switch the Playwright config (T043). */
 const PLAYWRIGHT_CONFIG = 'playwright.config.ts';
@@ -73,17 +74,23 @@ function currentCommit(): string {
 }
 const commit = currentCommit();
 
-function writeEnv(webPort: number, mailboxPort: number, googlePort: number): void {
-  const webUrl = `http://127.0.0.1:${webPort}`;
+function writeEnv(
+  webPort: number,
+  mailboxPort: number,
+  googlePort: number,
+  cloudflarePort: number,
+): void {
+  const webUrl = `http://${MAIN_HOST}:${webPort}`; // host-resolve (421) rejects IP hosts
   const { cloudName, apiKey, apiSecret } = CLOUDINARY_DUMMY;
   const vars = {
     WEB_PORT: webPort,
     MAILBOX_PORT: mailboxPort,
     GOOGLE_PORT: googlePort,
+    CLOUDFLARE_PORT: cloudflarePort,
     API_URL: `${webUrl}/api`,
     APP_URL: webUrl,
     CLOUDINARY_URL: `cloudinary://${apiKey}:${encodeURIComponent(apiSecret)}@${cloudName}`,
-    PLATFORM_ADMINS: ADMIN_EMAIL,
+    PLATFORM_ADMINS: `${ADMIN_EMAIL},${DOMAINS_ADMIN_EMAIL}`,
     LOG_HASH_KEY: randomBytes(32).toString('hex'),
     GIT_SHA: commit,
   };
@@ -95,15 +102,25 @@ function writeEnv(webPort: number, mailboxPort: number, googlePort: number): voi
   );
 }
 
-/** `compose up`, retried once with new ports on a bind error. Returns the three ports. */
-async function start(): Promise<{ webPort: number; mailboxPort: number; googlePort: number }> {
+/** `compose up`, retried once with new ports on a bind error. Returns the ports. */
+async function start(): Promise<{
+  webPort: number;
+  mailboxPort: number;
+  googlePort: number;
+  cloudflarePort: number;
+}> {
   for (let attempt = 1; ; attempt++) {
-    const [webPort, mailboxPort, googlePort] = (await freePorts(3)) as [number, number, number];
-    writeEnv(webPort, mailboxPort, googlePort);
+    const [webPort, mailboxPort, googlePort, cloudflarePort] = (await freePorts(4)) as [
+      number,
+      number,
+      number,
+      number,
+    ];
+    writeEnv(webPort, mailboxPort, googlePort, cloudflarePort);
     up = true;
     const r = await docker(upArgs(project, files, { build: !has('--no-build') }), { cwd: root });
     process.stderr.write(r.stdout + r.stderr);
-    if (r.code === 0) return { webPort, mailboxPort, googlePort };
+    if (r.code === 0) return { webPort, mailboxPort, googlePort, cloudflarePort };
     if (attempt === 1 && /port is already allocated|address already in use|bind/i.test(r.stderr)) {
       await docker(downArgs(project, files));
       continue;
@@ -119,7 +136,10 @@ function runPlaywright(): Promise<number> {
     current = spawn(
       `${root}/e2e/node_modules/.bin/playwright`,
       ['test', '-c', PLAYWRIGHT_CONFIG, ...passthrough],
-      { cwd: `${root}/e2e`, stdio: 'inherit' },
+      {
+        cwd: `${root}/e2e`,
+        stdio: 'inherit',
+      },
     );
     current.on('error', () => resolve(1));
     current.on('close', (code) => resolve(code ?? 1));
@@ -141,8 +161,8 @@ async function main(): Promise<number> {
   project = projectName();
   let code = 3;
   try {
-    const { webPort, mailboxPort, googlePort } = await start();
-    const webUrl = `http://127.0.0.1:${webPort}`;
+    const { webPort, mailboxPort, googlePort, cloudflarePort } = await start();
+    const webUrl = `http://${MAIN_HOST}:${webPort}`; // host-resolve (421) rejects IP hosts
     await waitForStack(webUrl, {
       expectedMigration: readLastJournalTag(`${root}/packages/db/migrations/meta/_journal.json`),
     });
@@ -155,6 +175,7 @@ async function main(): Promise<number> {
           apiUrl: `${webUrl}/api`,
           mailboxUrl: `http://127.0.0.1:${mailboxPort}`,
           googleUrl: `http://127.0.0.1:${googlePort}`,
+          cloudflareUrl: `http://127.0.0.1:${cloudflarePort}`,
           commit,
           startedAt: new Date().toISOString(),
         },

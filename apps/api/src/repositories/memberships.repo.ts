@@ -1,6 +1,7 @@
 import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm';
 import type { MemberRole } from '@gobbit/shared';
 import {
+  deckDomains,
   displayNameSql,
   memberships,
   users,
@@ -31,6 +32,16 @@ export function createMembershipsRepo(db: DbExecutor) {
         )
         .limit(1);
       return row ?? null;
+    },
+
+    /** 062 D599: a deck with an active custom domain is reachable only from that domain. */
+    async hasActiveDomain(deckId: string): Promise<boolean> {
+      const [row] = await db
+        .select({ id: deckDomains.id })
+        .from(deckDomains)
+        .where(and(eq(deckDomains.deckId, deckId), eq(deckDomains.status, 'active')))
+        .limit(1);
+      return !!row;
     },
 
     /** True when the address has a live membership (pending or accepted) on the deck. */

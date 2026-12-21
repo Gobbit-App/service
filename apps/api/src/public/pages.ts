@@ -43,7 +43,14 @@ export type PageContext = {
   analytics?: AnalyticsConfig;
   /** D494: the deck's chrome language; absent = English. */
   language?: Language;
+  /** 062: served on the deck's own host, so links drop the `/p/<slug>` prefix. */
+  deckHost?: boolean;
+  /** 062: the main site's origin (`APP_URL`), for the white-label footer's links. */
+  mainUrl?: string;
 };
+
+const urlOf = (ctx: PageContext, target: PageTarget) =>
+  publicUrl({ url: ctx.origin, deckHost: !!ctx.deckHost }, target);
 
 type DeckRef = Pick<PublicDeck, 'slug' | 'name'>;
 
@@ -59,6 +66,10 @@ function frameFor(
   }
   return { lang: htmlLang(text), dir: textDirection(text), locale: ogLocale(text), language };
 }
+
+/** 062: on a deck's own host the deck is the site. */
+const siteOf = (ctx: PageContext, deck: DeckRef) =>
+  ctx.deckHost ? { siteName: deck.name, ...(ctx.mainUrl && { mainUrl: ctx.mainUrl }) } : {};
 
 const copyOf = (ctx: PageContext) => PAGE_COPY[ctx.language ?? 'en'];
 
@@ -91,7 +102,7 @@ function openInApp(ctx: PageContext, target: PageTarget): Html {
 /** D182: a plain GET form, so search works without JavaScript. */
 function searchForm(ctx: PageContext, deck: DeckRef, q = ''): Html {
   const c = copyOf(ctx).page;
-  return h`<form class="search" method="get" action="/p/${encodeURIComponent(deck.slug)}/search" role="search">
+  return h`<form class="search" method="get" action="${publicPath({ kind: 'search', slug: deck.slug, q: '' }, ctx.deckHost)}" role="search">
 <input type="search" name="q" value="${q}" maxlength="${SEARCH_Q_MAX}" required aria-label="${c.searchLabel({ deck: deck.name })}" placeholder="${c.searchPlaceholder}">
 <button type="submit">${c.searchButton}</button>
 </form>`;
@@ -102,7 +113,7 @@ function cardList(ctx: PageContext, deck: DeckRef, items: PublicItem[], empty?: 
   return h`<ul class="cards">${items.map((item) => {
     const summary =
       eventSummary(item, undefined, ctx.language) ?? excerpt(item.body, LIST_EXCERPT_MAX);
-    return h`<li><a class="title" href="${publicPath({ kind: 'item', slug: deck.slug, itemId: item.id })}">${name(ctx, item.title)}</a>
+    return h`<li><a class="title" href="${publicPath({ kind: 'item', slug: deck.slug, itemId: item.id }, ctx.deckHost)}">${name(ctx, item.title)}</a>
 ${summary ? h`<div class="muted">${summary}</div>` : ''}</li>`;
   })}</ul>`;
 }
@@ -124,12 +135,13 @@ export function deckPage(ctx: PageContext, { deck, items, nextCursor }: DeckPage
   const head: PageHead = {
     title: deck.name,
     description,
-    canonical: publicUrl(ctx.origin, target),
+    canonical: urlOf(ctx, target),
     image: ctx.siteImage,
     ogType: 'website',
     robots: ctx.robots,
+    ...siteOf(ctx, deck),
     ...frameFor(ctx, deck.name),
-    analytics: withPage(ctx.analytics, PUBLIC_SCREENS.deck),
+    analytics: withPage(ctx.analytics, PUBLIC_SCREENS.deck, ctx.deckHost ? ctx.origin : undefined),
   };
   return layout(
     head,
@@ -137,10 +149,10 @@ export function deckPage(ctx: PageContext, { deck, items, nextCursor }: DeckPage
 ${searchForm(ctx, deck)}
 <nav class="cats" aria-label="${copyOf(ctx).page.categories}">${deck.categories.map(
       (c) =>
-        h`<a href="${publicPath({ kind: 'category', slug: deck.slug, category: c.slug })}">${name(ctx, c.name)} <span class="muted">${c.itemCount}</span></a>`,
+        h`<a href="${publicPath({ kind: 'category', slug: deck.slug, category: c.slug }, ctx.deckHost)}">${name(ctx, c.name)} <span class="muted">${c.itemCount}</span></a>`,
     )}</nav>
 ${cardList(ctx, deck, items)}
-${pager(ctx, publicPath(target), nextCursor)}
+${pager(ctx, publicPath(target, ctx.deckHost), nextCursor)}
 ${openInApp(ctx, target)}`,
   );
 }
@@ -163,20 +175,25 @@ export function categoryPage(
       copyOf(ctx).page.categoryDescription({ category: category.name, deck: deck.name }),
       OG_DESCRIPTION_MAX,
     ),
-    canonical: publicUrl(ctx.origin, target),
+    canonical: urlOf(ctx, target),
     image: ctx.siteImage,
     ogType: 'website',
     robots: ctx.robots,
+    ...siteOf(ctx, deck),
     ...frameFor(ctx, `${category.name} ${deck.name}`),
-    analytics: withPage(ctx.analytics, PUBLIC_SCREENS.category),
+    analytics: withPage(
+      ctx.analytics,
+      PUBLIC_SCREENS.category,
+      ctx.deckHost ? ctx.origin : undefined,
+    ),
   };
   return layout(
     head,
-    h`${publicViewNote(ctx)}<p class="muted"><a href="${publicPath({ kind: 'deck', slug: deck.slug })}">${name(ctx, deck.name)}</a></p>
+    h`${publicViewNote(ctx)}<p class="muted"><a href="${publicPath({ kind: 'deck', slug: deck.slug }, ctx.deckHost)}">${name(ctx, deck.name)}</a></p>
 <h1>${name(ctx, category.name)}</h1>
 ${searchForm(ctx, deck)}
 ${cardList(ctx, deck, items)}
-${pager(ctx, publicPath(target), nextCursor)}
+${pager(ctx, publicPath(target, ctx.deckHost), nextCursor)}
 ${openInApp(ctx, target)}`,
   );
 }
@@ -190,22 +207,23 @@ export function itemPage(ctx: PageContext, { deck, item, ogImage }: ItemPageMode
     description:
       eventSummary(item, undefined, ctx.language) ??
       (excerpt(item.body, OG_DESCRIPTION_MAX) || item.title),
-    canonical: publicUrl(ctx.origin, target),
+    canonical: urlOf(ctx, target),
     image: ogImage,
     ogType: 'article',
     robots: ctx.robots,
+    ...siteOf(ctx, deck),
     ...frameFor(ctx, `${item.title} ${toPlainText(item.body)}`),
-    analytics: withPage(ctx.analytics, PUBLIC_SCREENS.item),
+    analytics: withPage(ctx.analytics, PUBLIC_SCREENS.item, ctx.deckHost ? ctx.origin : undefined),
   };
   return layout(
     head,
-    h`${publicViewNote(ctx)}<p class="muted"><a href="${publicPath({ kind: 'deck', slug: deck.slug })}">${name(ctx, deck.name)}</a></p>
+    h`${publicViewNote(ctx)}<p class="muted"><a href="${publicPath({ kind: 'deck', slug: deck.slug }, ctx.deckHost)}">${name(ctx, deck.name)}</a></p>
 ${renderItem(item, ctx.imageUrl, ctx.mediaUrl, ctx.language)}
 ${
   item.categories.length > 0
     ? h`<nav class="cats" aria-label="${copyOf(ctx).page.categories}">${item.categories.map(
         (c) =>
-          h`<a href="${publicPath({ kind: 'category', slug: deck.slug, category: c.slug })}">${name(ctx, c.name)}</a>`,
+          h`<a href="${publicPath({ kind: 'category', slug: deck.slug, category: c.slug }, ctx.deckHost)}">${name(ctx, c.name)}</a>`,
       )}</nav>`
     : ''
 }
@@ -236,12 +254,17 @@ export function searchPage(
     image: ctx.siteImage,
     ogType: 'website',
     robots: 'noindex',
+    ...siteOf(ctx, deck),
     ...frameFor(ctx, `${q} ${deck.name}`),
-    analytics: withPage(ctx.analytics, PUBLIC_SCREENS.search),
+    analytics: withPage(
+      ctx.analytics,
+      PUBLIC_SCREENS.search,
+      ctx.deckHost ? ctx.origin : undefined,
+    ),
   };
   return layout(
     head,
-    h`${publicViewNote(ctx)}<p class="muted"><a href="${publicPath({ kind: 'deck', slug: deck.slug })}">${name(ctx, deck.name)}</a></p>
+    h`${publicViewNote(ctx)}<p class="muted"><a href="${publicPath({ kind: 'deck', slug: deck.slug }, ctx.deckHost)}">${name(ctx, deck.name)}</a></p>
 <h1>${c.searchHeading}</h1>
 ${searchForm(ctx, deck, q)}
 ${
@@ -254,7 +277,7 @@ ${openInApp(ctx, target)}`,
   );
 }
 
-function messagePage(title: string, message: string, language: Language = 'en'): string {
+export function messagePage(title: string, message: string, language: Language = 'en'): string {
   return layout(
     {
       title,

@@ -373,7 +373,7 @@ Each PR is green on its own. The feature stays off in production until PR 4 merg
 | Orphan hostname deleted, or skipped as not ours | `domain.sweep` | deleted · skipped · unknown_provider_id | jobId, provider id | info / warn on skipped | instance | any skipped (another environment's hostname in this zone) | `domain-check.int.test.ts` |
 | Form POST refused by CSRF on a deck host | `csrf` (existing `csrfRejected` problem) | refused | requestId, host kind | info | rate | > 20/h | `csrf.domain.int.test.ts` |
 | Scoped or main session refused | `session.scope` | refused · account_action, other_deck, wrong_host, deck_on_domain | requestId, userId, sessionId, domainId, route pattern | info | rate | > 50/h | `scoped-session.int.test.ts`, `main-domain-refusal.int.test.ts` |
-| Hand-off | `auth.handoff` | accepted · refused · used, expired, invalid, wrong_host, not_member | requestId, userId (when known), domainId | info / warn on refused | rate of refused | refused > 20/h | `handoff.int.test.ts` |
+| Hand-off | `auth.handoff` | accepted · issued · refused · used, expired, invalid, wrong_host, not_member, no_domain | requestId, userId (when known), domainId | info / warn on refused | rate of refused | refused > 20/h | `handoff.int.test.ts` |
 | Sign-in link opened on the wrong host | `auth.consume` (existing) | refused · wrong_host | requestId, domainId | warn | rate | > 10/h | `auth-domain.int.test.ts` |
 | Misdirected request | `gobbit_misdirected_requests_total` (counter, no labels; no person behind it) | — | — | — | rate | > 100/h | `host-resolve.int.test.ts` |
 
@@ -381,7 +381,7 @@ Each PR is green on its own. The feature stays off in production until PR 4 merg
 runbook (`docs/design/custom-domains.md` and `infra/README.md`) covers:
 
 - assigning, re-checking and removing a domain;
-- `pnpm job:run domain-check` to run a check now;
+- `pnpm job:run domain-check-pending` (or `domain-check-active`, `domain-sweep`) to run a check now;
 - what "failed" and "not connected" mean;
 - the one-time Cloudflare zone setup (fallback origin, token scope) and the tunnel ingress rule;
 - restoring a failed domain: confirm with the community, out of band, that it still controls the

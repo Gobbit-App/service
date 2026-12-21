@@ -1,0 +1,175 @@
+schema_version: "1.0"
+
+workflow:
+  id: "spec-to-implement"
+  name: "Spec to Implement-Ready"
+  version: "1.0.0"
+  author: "Yoav Niran"
+  description: >
+    Runs specify -> clarify -> plan -> checklist -> tasks -> analyze -> ponytail review
+    (-> optional security audit), fixing ALL findings at every review stage,
+    and stops when the feature is ready for /speckit-implement.
+
+requires:
+  speckit_version: ">=0.7.2"
+  integrations:
+    any: ["claude"]
+
+inputs:
+  spec:
+    type: string
+    required: true
+    prompt: "Describe the feature to specify"
+  security_audit:
+    type: boolean
+    required: true
+    prompt: "Run the security audit for this spec? (yes/no)"
+
+steps:
+  # ── 1. Spec ────────────────────────────────────────────────────────────
+  # Drop the previous feature pointer so a specify step that does nothing can't
+  # let later steps rewrite an older feature.
+  - id: reset-feature
+    type: shell
+    run: "rm -f .specify/feature.json"
+
+  - id: specify
+    command: speckit.specify
+    integration: claude
+    input:
+      # Headless (claude -p): a question exits 0 and the run moves on with nothing done.
+      args: >-
+        {{ inputs.spec }}
+
+        (Unattended run: do not ask questions or wait for answers. Leave any
+        [NEEDS CLARIFICATION] markers in spec.md; the next step resolves them.)
+
+  - id: check-spec
+    type: shell
+    run: >-
+      node -e 'const fs=require("fs"); const d=JSON.parse(fs.readFileSync(".specify/feature.json","utf8")).feature_directory;
+      fs.accessSync(d+"/spec.md"); console.log("feature: "+d)'
+
+  # Non-interactive replacement for /speckit.clarify.
+  # Remove this step if you prefer to answer clarify questions yourself
+  # (then run /speckit-clarify manually and start the workflow from plan).
+  - id: auto-clarify
+    type: prompt
+    timeout: 3600  # default 300 s would kill the review loops
+    integration: claude
+    prompt: >
+      Act as /speckit.clarify for the current feature, but do not ask me questions.
+      Scan spec.md for ambiguities, underspecified areas and any
+      [NEEDS CLARIFICATION] markers (replace every marker). Resolve each one
+      yourself using the constitution, the existing codebase, and existing specs
+      as precedent. Record every decision in spec.md under a "Clarifications"
+      section as "Q: ... / A: ... (assumed)". If something genuinely cannot be
+      decided without me (product or business intent, irreversible choices),
+      do NOT guess: list it under "## Open Questions (BLOCKING)" in spec.md.
+
+  # ── 2. Plan and tasks ──────────────────────────────────────────────────
+  - id: plan
+    command: speckit.plan
+    integration: claude
+
+  - id: checklist
+    command: speckit.checklist
+    integration: claude
+    input:
+      args: >-
+        Unattended run: do not ask clarifying questions. Derive scope, depth and
+        focus from spec.md, plan.md and the constitution, and write the checklist.
+
+  - id: tasks
+    command: speckit.tasks
+    integration: claude
+
+  # ── 3. Analyze + fix everything ────────────────────────────────────────
+  - id: analyze-and-fix
+    type: prompt
+    timeout: 3600  # default 300 s would kill the review loops
+    integration: claude
+    prompt: >
+      Run /speckit.analyze for the current feature. Then fix EVERY finding it
+      reports, in severity order: CRITICAL, HIGH, MEDIUM, LOW. Low-severity
+      findings are in scope and must be fixed, not deferred. Apply the fixes to
+      spec.md, plan.md and tasks.md as appropriate, keeping the three consistent.
+      For gaps in the Constrained-Field Coverage table: define or correct the
+      constraint in data-model.md, and have the task cite data-model.md and the
+      exact Entity.field. Never copy constraint text into tasks.md.
+      Re-run /speckit.analyze after fixing and repeat until it reports no
+      findings, for at most 3 passes. Skip a finding only if fixing it would
+      change product intent or contradict the constitution; log each skipped
+      finding with the reason in review-log.md in the feature directory.
+      Append a short summary of this stage (findings per severity, fixed,
+      skipped) to review-log.md.
+
+  # ── 4. Ponytail review + fix everything (always runs) ─────────────────
+  - id: ponytail-review
+    type: prompt
+    timeout: 3600  # default 300 s would kill the review loops
+    integration: claude
+    prompt: >
+      Run the ponytail-review command/skill on the current feature's spec.md,
+      plan.md and tasks.md. Then fix EVERY issue it identifies, from highest
+      to lowest severity; low-severity issues are in scope. Any new or changed
+      field constraint goes into data-model.md, and tasks cite it as
+      data-model.md Entity.field rather than restating it. Re-run the review
+      after fixing and repeat until it comes back clean, for at most 2 passes.
+      Skip an issue only if fixing it would change product intent; log each
+      skipped issue with the reason. Append a summary of this stage (issues
+      per severity, fixed, skipped) to review-log.md in the feature directory.
+
+  # ── 5. Security audit + fix everything (only if chosen at start) ──────
+  - id: security-gate
+    type: if
+    condition: "{{ inputs.security_audit }}"
+    then:
+      - id: security-audit
+        type: prompt
+        timeout: 3600  # default 300 s would kill the review loops
+        integration: claude
+        prompt: >
+          Run the security-audit command/skill on the current feature's
+          spec.md, plan.md and tasks.md as a focused review of those three
+          files: no full audit, no audit output directory, no questions. Then fix EVERY finding, from highest
+          to lowest severity; low-severity findings are in scope. Fixes go
+          into the spec artifacts (requirements, plan decisions, added or
+          amended tasks). Security-driven field constraints (lengths, formats,
+          allowed values) go into data-model.md, and tasks cite them as
+          data-model.md Entity.field rather than restating them. Re-run the
+          audit after fixing and repeat until
+          clean, for at most 2 passes. Skip a finding only if fixing it would
+          change product intent; log each skipped finding with the reason.
+          Append a summary of this stage to review-log.md in the feature
+          directory.
+
+  # ── 6. Final consistency pass + readiness report ──────────────────────
+  - id: readiness
+    type: prompt
+    timeout: 3600  # default 300 s would kill the review loops
+    integration: claude
+    prompt: >
+      The review stages edited spec.md, plan.md and tasks.md. Run
+      /speckit.analyze one final time and fix anything the edits introduced
+      (all severities). Then write READY.md in the feature directory with:
+      a first line of exactly "STATUS: READY" or "STATUS: BLOCKED";
+      any blocking open questions from spec.md; the assumptions made during
+      clarification; the final Constrained-Field Coverage result; and the
+      per-stage totals from review-log.md, including every skipped finding and
+      why. STATUS is BLOCKED if any blocking open question, unresolved
+      CRITICAL/HIGH finding, or uncovered constrained field remains.
+
+  # claude -p exits 0 either way, so fail the run here unless READY.md says READY.
+  - id: ready-gate
+    type: shell
+    run: >-
+      node -e 'const fs=require("fs"); const d=JSON.parse(fs.readFileSync(".specify/feature.json","utf8")).feature_directory;
+      const s=fs.readFileSync(d+"/READY.md","utf8").split("\n")[0].trim(); console.log(d+": "+s);
+      process.exit(s==="STATUS: READY"?0:1)'
+
+  # To go all the way, uncomment. I'd keep implement manual until you trust
+  # the READY.md reports.
+  # - id: implement
+  #   command: speckit.implement
+  #   integration: claude

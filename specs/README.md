@@ -49,3 +49,14 @@ specs/NNN-short-name/
 | 7 | `/speckit-converge` | remaining work appended to `tasks.md`; repeat 6–7 until Converged |
 
 Small fixes with no new behaviour can skip the workflow.
+
+Steps 1–5 can run unattended: start on a fresh branch off `main`, then
+`pnpm spec:auto -i spec="<outcome>" -i security_audit=yes|no`. It runs the spec-kit workflow
+`.specify/workflows/spec-to-implement/` (specify → auto-clarify → plan → checklist → tasks →
+analyze-and-fix → ponytail review → optional security review), with one headless
+`claude -p --permission-mode auto` per step. Decisions it makes itself are marked
+`(assumed)` under Clarifications, and anything only a person can decide goes under
+`## Open Questions (BLOCKING)` in `spec.md`. Each review stage logs to `review-log.md`, and
+`READY.md` starts with `STATUS: READY` or `STATUS: BLOCKED`. The run fails unless the status is
+READY. Read `READY.md` before running `/speckit-implement`. `specify workflow resume <run-id>`
+continues a run that failed.

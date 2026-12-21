@@ -335,9 +335,11 @@ export function createIngestService(deps: {
       assertSubmissionShape(s);
 
       const { user } = caller;
-      const deckRef = caller.tokenDeckId ?? s.deckId ?? RESERVED_DECK_SLUG;
+      const deckRef = caller.tokenDeckId ?? s.deckId ?? user.scope?.deckId ?? RESERVED_DECK_SLUG;
       const deck = await resolveDeck(decks, deckRef, user);
-      await authorize(user, deck, 'item.create', memberships);
+      await authorize(user, deck, 'item.create', memberships, undefined, {
+        notASession: caller.via !== 'session',
+      });
 
       const channel = channelFor(caller, s.channel);
       await assertWithinCaps(user.id, channel);
@@ -469,7 +471,9 @@ export function createIngestService(deps: {
     /** D109: the sharer or a deck publisher may see a job; anyone else gets 404. */
     async get(user: CurrentUser, id: string): Promise<IngestJob> {
       const job = isUuid(id) ? await jobs.findById(id) : null;
-      if (!job) throw notFound('Ingest job not found');
+      if (!job || (user.scope && job.deckId !== user.scope.deckId)) {
+        throw notFound('Ingest job not found');
+      }
 
       if (job.userId !== user.id) {
         const deck = await decks.findById(job.deckId);

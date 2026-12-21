@@ -1,5 +1,6 @@
 import type { SessionRow } from '@gobbit/db';
 import type { ActorVia } from '@gobbit/shared';
+import type { Language } from '@gobbit/shared/i18n';
 import type { PlatformAdmin } from './access/platform-admin';
 
 export interface CurrentUser {
@@ -7,6 +8,8 @@ export interface CurrentUser {
   accountId: string;
   email: string;
   displayName: string;
+  /** D598: set when the session belongs to a custom deck domain. */
+  scope?: { deckId: string; domainId: string } | null;
 }
 
 /** How the request presented its session token (D29). */
@@ -33,9 +36,25 @@ export interface Authenticated {
   via: CredentialSource;
 }
 
+export type ResolvedHost =
+  | { kind: 'main' }
+  | {
+      kind: 'deck';
+      domainId: string;
+      deckId: string;
+      slug: string;
+      name: string;
+      language: Language;
+      hostname: string;
+      /** Built from the stored hostname and APP_URL's scheme and port, never from the request. */
+      origin: string;
+    };
+
 export type AppEnv = {
   Variables: {
     requestId: string;
+    /** 062 D597: which host answered;  */
+    host: ResolvedHost;
     user?: CurrentUser;
     auth?: Authenticated;
     /** D99: an `ing_` bearer on POST /ingest, resolved by the ingest route (never a session). */
