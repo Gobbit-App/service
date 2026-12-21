@@ -42,7 +42,8 @@
     "dev:worker": "pnpm --filter @gobbit/api dev:worker",
     "dev:web": "pnpm --filter @gobbit/web dev",
     "build:web": "pnpm --filter @gobbit/web build",
-    "budget": "pnpm --filter @gobbit/web budget"
+    "budget": "pnpm --filter @gobbit/web budget",
+    "spec:auto": "SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS=\"${SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS:---permission-mode auto}\" uvx --from specify-cli==1.2.2 specify workflow run spec-to-implement"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
