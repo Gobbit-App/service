@@ -45,7 +45,7 @@ PR 1 can land first. PR 3 depends on PR 2's regenerated client.
 **Purpose**: schema, shared DTOs and helpers, the env var and problem types.
 
 - [ ] T001 Drizzle schema. In `packages/db/src/schema/decks.ts`, next to `surveysPublic`, add `suggestionsOpen` = `suggestions_open boolean NOT NULL DEFAULT false` with check `decks_suggestions_open_chk`: `NOT suggestions_open OR kind = 'communal'`. In `packages/db/src/schema/ingest-jobs.ts`, add `suggestion` = `suggestion boolean NOT NULL DEFAULT false`. No new index: `ingest_jobs_sharer_deck_idx` already covers the cap count (data-model.md).
-- [ ] T002 `pnpm db:generate` → `packages/db/migrations/0041_deck_suggestions.sql`. Use the next free number if 062 or anything else took 0041, and log the number in implementation-notes.md. The SQL must match data-model.md § Migration. Hand-write `packages/db/migrations/down/0041_deck_suggestions.down.sql`, which drops the constraint and both columns.
+- [ ] T002 `pnpm db:generate` → `packages/db/migrations/0042_deck_suggestions.sql` (062 took 0041). Use the next free number if anything else took 0042, and log the number in implementation-notes.md. The SQL must match data-model.md § Migration. Hand-write `packages/db/migrations/down/0042_deck_suggestions.down.sql`, which drops the constraint and both columns.
 - [ ] T003 [P] [int] `packages/db/test/deck-suggestions.int.test.ts`. Cover:
   - existing decks and jobs read `false` after migrate;
   - setting `suggestions_open = true` on a `shared` or `personal` deck fails on `decks_suggestions_open_chk`, and on a `communal` deck it succeeds;
@@ -123,7 +123,7 @@ PR 1 can land first. PR 3 depends on PR 2's regenerated client.
   - **`suggestions_closed`**: the flag is off → 403 `/problems/suggestions-closed`.
   - **`daily_limit`**: the 6th suggestion to the same deck within 24 h → 429 `/problems/suggestion-limit` with `Retry-After` equal to the oldest counted suggestion + 24 h − now. A second communal deck still accepts. `SUGGESTION_DAILY_CAP` overrides the default (FR-009).
   - **`user_cap`**: a reader past the existing per-person cap → 429 as today.
-  - **Unchanged**: an editor on the same communal deck has no `ingest.suggestion` event and `suggestion = false`, and the job publishes as today (FR-017). A non-member → 404 with no event.
+  - **Unchanged**: an editor on the same communal deck has no `ingest.suggestion` event and `suggestion = false`, and the job publishes as today (FR-017). A non-member → 404 with no event. A main-domain session suggesting to a deck with an active custom domain → 404 `deck_on_domain` with no event (062 D599).
   - **Off keeps waiting** (FR-003): switching the flag off leaves earlier suggestions in `GET /decks/{id}/review` and in the reader's shares.
   - **Proposal only** (FR-005): on a deck with auto-publish, the reader's job is held `held_not_publisher`. The reader's `POST /items/{id}/publish`, PATCH, archive and delete on their own suggestion → 403.
   - **Not visible** (FR-014): before publish, another reader's deck list, search and Ask exclude the suggestion. `/public/{slug}`, public search and `/p/{slug}` exclude it.
@@ -165,6 +165,7 @@ PR 1 can land first. PR 3 depends on PR 2's regenerated client.
   5. the existing caps → 429, `user_cap`;
   6. otherwise accept, queue with `suggestion = true`, record accepted with `jobId`.
   - Non-members keep the 404 with no event. Roles with `item.create` never enter the branch.
+  - 062 order kept: resolve the role with `authorize(user, deck, 'deck.read', memberships, undefined, { notASession: caller.via !== 'session' })` first, so `other_deck` and `deck_on_domain` still answer 404 before any suggest check, then branch on `can(role, 'item.create')`. The deck ref keeps the `user.scope?.deckId` fallback, so a deck-host session suggests to its own deck.
   - No worker, auto-publish or smart-share change (D622).
   - T016–T018 pass.
 - [ ] T026 [US1] Run `pnpm api:openapi` (deck schema from T004/T013 and the problem types from T009; the only run before T037) and commit the regenerated `@gobbit/api-client`.
@@ -258,11 +259,11 @@ PR 1 can land first. PR 3 depends on PR 2's regenerated client.
 
 ### Implementation for User Story 3
 
-- [ ] T046 [US3] D623 in `summarize()` in `apps/api/src/services/shares.service.ts` (serves `list`, `get` and `retry`; pass the caller's role in, which T047 reuses), with a readable-refs read in `apps/api/src/repositories/items.repo.ts` (status `published`, `visibleCategoriesWhere(role)`, `itemRevealedWhere`). It attaches `item` only when readable, otherwise uses `raw.title`. In `ingest.service.get` (`apps/api/src/services/ingest.service.ts`), for a sharer without `item.publish`, return `dedup: null` and `resultItemId` only when the same readable-refs read finds the card, else null. T040 passes.
+- [ ] T046 [US3] D623 in `summarize()` in `apps/api/src/services/shares.service.ts` (serves `list`, `get` and `retry`; pass the caller's role in, which T047 reuses), with a readable-refs read in `apps/api/src/repositories/items.repo.ts` (status `published`, `visibleCategoriesWhere(role)`, `itemRevealedWhere`). It attaches `item` only when readable, otherwise uses `raw.title`. In `ingest.service.get` (`apps/api/src/services/ingest.service.ts`), keeping 062's scoped-session 404, for a sharer without `item.publish`, return `dedup: null` and `resultItemId` only when the same readable-refs read finds the card, else null. T040 passes.
 - [ ] T047 [US3] D624 in `apps/api/src/services/shares.service.ts`: `canRetryJob` returns false for a `suggestion` job when the caller lacks `item.create`. The retry route keeps its `item.create` check. Needs T001. T041 passes.
 - [ ] T048 [US3] Pending section, per contracts/api.md § GET /me/pending:
   - add `publishedSuggestionSchema` and `published` to `pendingListSchema` in `packages/shared/src/reminders/pending.ts`;
-  - add `publishedSuggestionsFor(userId, since)` to `ingest-jobs.repo.ts`, using `ingest_jobs_user_idx`, current memberships only;
+  - add `publishedSuggestionsFor(userId, since)` to `ingest-jobs.repo.ts`, using `ingest_jobs_user_idx`, current memberships only — the `memberOf` list already filtered by `user.scope` (062), so a deck host lists only its own deck;
   - add the section to `apps/api/src/services/pending.service.ts`, with no early return before it and the D623 readability rule for `itemId` and `title`;
   - run `pnpm api:openapi`;
   - T042 passes.

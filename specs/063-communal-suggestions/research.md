@@ -36,7 +36,7 @@ Feature: [`spec.md`](./spec.md) · Plan: [`plan.md`](./plan.md) · Decisions D61
 
 ## D619: the suggest gate in `ingest.service.submit`; every reader refusal recorded
 
-**Decision**: `submit` keeps its order. When `authorize(..., 'item.create')` would refuse a **member** of the deck (any role resolved, no `item.create`), it takes the suggest branch instead of throwing at once:
+**Decision**: `submit` keeps its order. When `authorize(..., 'item.create')` would refuse a **member** of the deck (any role resolved, no `item.create`), it takes the suggest branch instead of throwing at once. The role comes from `authorize(..., 'deck.read')` with the same `notASession` option, so 062's `other_deck` and `deck_on_domain` 404s still come first (D599):
 
 1. caller is an `ing_` token or email-in → refuse 403 `forbidden('item.create', role)` (unchanged answer), reason `token_or_email` (FR-004: no send-in tokens for suggesters);
 2. deck is not communal → refuse as today, reason `not_communal`;

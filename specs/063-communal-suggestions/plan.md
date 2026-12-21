@@ -132,7 +132,7 @@ specs/063-communal-suggestions/
 ```text
 packages/db/
 ├── src/schema/decks.ts, ingest-jobs.ts          # suggestionsOpen, suggestion
-└── migrations/0041_deck_suggestions.sql + down/0041_deck_suggestions.down.sql
+└── migrations/0042_deck_suggestions.sql + down/0042_deck_suggestions.down.sql
 packages/shared/src/
 ├── schemas/deck.ts                               # deckSchema / deckPatchSchema
 ├── authz/can-suggest.ts (+ test, authz index)    # canSuggest
@@ -216,7 +216,7 @@ No other variable is added: the notice window (`SUGGESTION_NOTICE_DAYS`, 14) is 
 
 ## Rollout
 
-- **Migrations**: `0041_deck_suggestions` (or the next free number). Two `ADD COLUMN … DEFAULT false` and one CHECK. Reversible with the down file; no backfill.
+- **Migrations**: `0042_deck_suggestions` (0041 is 062's; or the next free number). Two `ADD COLUMN … DEFAULT false` and one CHECK. Reversible with the down file; no backfill.
 - **Env / config**: `SUGGESTION_DAILY_CAP` → `env.ts`, README env table, Compose `x-api-env`, `CHANGELOG.md` entry (optional, not a deploy blocker).
 - **API client**: yes, `pnpm api:openapi` (deck, patch, shares, review, pending schemas).
 - **Deploy order / flags**: normal CI → Dokploy. Every deck starts with the flag off, so nothing changes for readers until an owner switches it on. The shares title fix ships to everyone at once.
@@ -229,7 +229,7 @@ No other variable is added: the notice window (`SUGGESTION_NOTICE_DAYS`, 14) is 
 | Review list floods on a busy deck | M / M | Per-deck cap; `daily_limit` alert; owner switch is an immediate stop |
 | The shares fix hides a title some editors saw before | L / L | Correct by FR-010 and D96; the state still shows published |
 | Notice not noticed (the bell does not count it) | M / L | The list shows the state too; revisit with a seen marker if suggesters ask (D626 alternative) |
-| Migration number clashes with 062 | M / L | Take the next free number at implementation |
+| Migration number clashes with another merge | L / L | 062 took 0041, so 063 is 0042; take the next free number if another lands first |
 | A reader with only a personal deck and suggest decks finds the `/share` picker English | M / L | Picking a suggest deck switches to the reader-frame form at once (D627) |
 
 ## Settle before starting

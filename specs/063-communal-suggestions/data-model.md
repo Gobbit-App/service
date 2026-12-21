@@ -2,7 +2,7 @@
 
 One migration, two columns. No new table, so nothing new for `apps/api/src/privacy/personal-data.ts` (a new column on a classified table needs no entry).
 
-## Migration `0041_deck_suggestions` (take the next free number at implementation)
+## Migration `0042_deck_suggestions` (0041 is 062's `custom_deck_domains`; take the next free number if another lands first)
 
 ```sql
 ALTER TABLE decks ADD COLUMN suggestions_open boolean NOT NULL DEFAULT false;
@@ -14,7 +14,7 @@ ALTER TABLE ingest_jobs ADD COLUMN suggestion boolean NOT NULL DEFAULT false;
 
 No new index: `ingest_jobs_sharer_deck_idx (user_id, deck_id, created_at desc)` already serves the cap count, and `ingest_jobs_user_idx` the notice read.
 
-Down file `packages/db/migrations/down/0041_deck_suggestions.down.sql` drops the constraint and both columns.
+Down file `packages/db/migrations/down/0042_deck_suggestions.down.sql` drops the constraint and both columns.
 
 Every existing deck and job gets `false` (FR-001, no backfill).
 

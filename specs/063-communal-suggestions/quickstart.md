@@ -4,7 +4,7 @@ How to prove the feature works. Rules are in [`contracts/api.md`](./contracts/ap
 
 ## Prerequisites
 
-- `pnpm install`, Docker running, `pnpm db:migrate` (applies `0041_deck_suggestions`).
+- `pnpm install`, Docker running, `pnpm db:migrate` (applies `0042_deck_suggestions`).
 - `pnpm dev` (API :3000, worker, web :5173). No AI key needed: without one every share is saved as sent.
 
 ## Automated
