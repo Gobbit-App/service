@@ -65,6 +65,14 @@ needs a clean tree and `gh` signed in as an account that can push here (export `
 have several). Review the PR and `READY.md` before running `/speckit-implement`. `specify workflow resume <run-id>`
 continues a run that failed.
 
+Merging a READY spec PR can start the implementation by itself. A machine set up with
+`/spec-implement-setup` (Ubuntu or macOS) runs `scripts/spec-implement-poll.sh` every 15 minutes. Each
+run takes the oldest spec whose `READY.md` on `main` says `STATUS: READY`. It claims the branch
+`NNN-name-impl` with a create-only push, so with several machines each spec is taken once, then runs
+implement → converge → ponytail review in a headless `claude -p` and opens a draft PR. That PR sets
+`READY.md` to `STATUS: IMPLEMENTED`. A run that halts comments the reason on the spec PR and keeps the
+branch; delete the branch to have the spec picked up again.
+
 ## PR artifacts
 
 `pnpm pr:artifacts` publishes to the PR's Artifacts tab: Spec overview (also published by the spec flow's
