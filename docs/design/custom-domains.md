@@ -42,7 +42,7 @@ fails on a route without one. A scoped session (below) on an unclassified route 
 | `scoped-ok` | allowed | allowed, narrowed to its deck | `/auth/logout`, `/me`, `/me/analytics-consent`, `/me/pending`, `/me/push-subscriptions*`, `GET /decks`, `/members/lookup`, `/shares/:id*`, `POST /ingest`, `GET /ingest/:id`, `/invites/preview`, `/invite-links/accept` |
 | `account` | allowed | 403 `account-action` | `/auth/logout-all`, `/auth/token-exchange`, `/auth/reopen`, `/me/own-deck-note`, `/me/profile`, `/me/username/check`, `/me/avatar/*`, `/me/export`, `/me/deletion`, `/me/notification-preferences`, `/me/ingest-tokens*`, `POST /decks`, `POST /decks/:id/handoff` |
 | `admin` | platform admins | 403 `account-action` | `/admin/waitlist*`, `/admin/decks*`, `/admin/domains*` |
-| `anon` / `auth` | as without a domain | as without a domain, for the host's deck only | `/health`, `/host`, `/manifest.webmanifest`, `/config`, `/openapi.json`, `/sitemap.xml`, `/robots.txt`, `/waitlist`, `/waitlist/confirm`, `/public/:slug*`, `/p/:slug*`, `/`, `/search`, `/c/:category`, `/i/:itemId`, `/s/*`, `/auth/magic-link`, `/auth/callback` |
+| `anon` / `auth` | as without a domain | as without a domain, for the host's deck only | `/health`, `/host`, `/manifest.webmanifest`, `/config`, `/openapi.json`, `/sitemap.xml`, `/robots.txt`, `/waitlist`, `/waitlist/confirm`, `/public/:slug*`, `/p/:slug*`, `/`, `/search`, `/c/:category`, `/i/:itemId`, `/i/:itemId/report`, `/s/*`, `/auth/magic-link`, `/auth/callback` |
 | `main-only` | as today | 404 on a deck host, for everyone | `/auth/google/*`, `/welcome`, `/welcome/joined`, `POST /welcome`, `/webhooks/*` (any path under it, registered or not) |
 
 `GET /me` on a scoped session lists only this deck, `isPlatformAdmin` false, no `location`. Narrowing
@@ -173,7 +173,8 @@ Status: `pending` -> `active` -> `failed` (`services/domains.service.ts`, `nextS
 `apps/web/Caddyfile`: for HTML navigations (everything not under `/assets`, `/icons`, `/og`,
 `/favicon.svg`, `/version.json`) `forward_auth` asks the API's `/host`. On a deck host without a session
 cookie (either name), `/`, `/c/*`, `/i/*` and `/search` go to the API's public pages; with a cookie, and
-for `/sign-in` and `/share`, the SPA is served. Compose adds a second Traefik router on `web`,
+for `/sign-in` and `/share`, the SPA is served. The exception is the visitor report form,
+`/i/{id}/report`, which goes to the API with or without a cookie (064). Compose adds a second Traefik router on `web`,
 `gobbit-domains`, `HostRegexp(`^.+$`)` at priority 1 with no certificate resolver (Cloudflare
 terminates TLS); the API's `/host` refuses unknown hosts with 421.
 

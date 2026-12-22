@@ -119,7 +119,14 @@ describe('account export (060)', () => {
     // 064: a's two reports, plus another member's and a visitor's, which are not a's to export
     const report = { deckId: shared.id, reason: 'wrong' as const };
     await ctx.t.db.insert(cardReports).values([
-      { ...report, itemId: theirs.id, reporterUserId: a.id, note: 'My report' },
+      {
+        ...report,
+        itemId: theirs.id,
+        reporterUserId: a.id,
+        note: 'My report',
+        // one statement shares now(), and the export orders by created_at
+        createdAt: new Date(Date.now() - 1000),
+      },
       {
         ...report,
         itemId: text.id,

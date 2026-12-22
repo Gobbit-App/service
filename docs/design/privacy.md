@@ -17,6 +17,9 @@ field outside the allow-list cannot leak. Field list: `specs/060-export-and-dele
   (`visibleCategoriesWhere`, `itemRevealedWhere`). Proposals they made are included; the personal deck in full.
 - Images are delivery URLs, never embedded. No other member appears (no creator, inviter or reviewer names); invites
   they sent carry deck, role, state and dates, no address. Devices, tokens and Google identities are descriptions.
+- `reportsMade` (064) lists the person's own card reports: card id, deck slug, reason, note, state, created and closed
+  times. Visitor reports are linked to nobody. Erasure nulls the reporter and closer of a report; curators then see
+  "Former member".
 - `EXPORT_PER_HOUR` (2, code constant in `@gobbit/shared/limits.ts`): over it answers 429, `me.export · refused · limited`.
 - The web saves it as `gobbit-export-YYYY-MM-DD.json` through a Blob and `<a download>`; the button is disabled offline.
 

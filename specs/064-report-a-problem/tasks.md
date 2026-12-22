@@ -245,10 +245,10 @@ description: "Tasks for 064 Report a problem"
 
 - [ ] T041 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int` and `pnpm budget` (web chunks touched).
 - [X] T042 `pnpm test:e2e --grep @full` passes for report-a-problem.spec.ts.
-- [ ] T043 [P] docs/design/card-lifecycle.md: a Reports section with routing, closing and retention; the FR-024 alert thresholds from plan § Accountability, each with the log query that reads it until K3 wires the rules; and Deviations from implementation-notes.md. docs/design/public.md: one line linking the visitor form.
-- [ ] T044 [P] docs/adr.md: ADR-097 (D631, D632, D634, D638, D639). docs/architecture.md: one index row and at most one line in the area summary (stays < 250 lines).
-- [ ] T045 [P] CLAUDE.md ground rule: one line for "Reports" (own table, curators only, visitor form only through `public-deck.service`).
-- [ ] T046 PLAN.md Phase 14 item 2 link (already present); tick community-go-list.md E3b on merge and log deviations in its Progress log.
+- [X] T043 [P] docs/design/card-lifecycle.md: a Reports section with routing, closing and retention; the FR-024 alert thresholds from plan § Accountability, each with the log query that reads it until K3 wires the rules; and Deviations from implementation-notes.md. docs/design/public.md: one line linking the visitor form.
+- [X] T044 [P] docs/adr.md: ADR-097 (D631, D632, D634, D638, D639). docs/architecture.md: one index row and at most one line in the area summary (stays < 250 lines).
+- [X] T045 [P] CLAUDE.md ground rule: one line for "Reports" (own table, curators only, visitor form only through `public-deck.service`).
+- [X] T046 PLAN.md Phase 14 item 2 link (already present); tick community-go-list.md E3b on merge and log deviations in its Progress log.
 - [ ] T047 Run the quickstart.md validation scenarios.
 - [ ] T048 Run `/speckit-converge` until it reports Converged, then `/ponytail:ponytail-review`.
 
