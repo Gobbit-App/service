@@ -23,3 +23,7 @@ Unattended run. Each line is an assumption or a departure from the plan.
 - D636: a fifth removal path exists, `PATCH` of a published card back to `proposed`; it also closes the reports as `card_removed`.
 - D636: a submit racing a removal can leave an open report behind, so the curators' list and count include live published cards only.
 - Curator list: `item.href` is `/i/{id}` (the app has no `/d/<slug>/i/<id>` route). `report.close` for `card_removed` is recorded only when something closed.
+- T021/T026: the Reports section renders nothing when no card has an open report; with reports and no proposals the queue says "No proposals to review". It also shows under `?source=`. Curator copy is English, like the review queue.
+- T026: "Reports · N" (cards) heads the section and "Proposals" heads the queue only while reports sit above it. "Open card" is an icon link in the row's action bar, like Edit on a proposal.
+- T026: Fixed and Dismissed keep their labels on phones (`.report-card__close`), unlike other row buttons.
+- T025: publish, discard and import actions leave the reports query alone; archive, restore, delete, undelete and reminder dismiss refetch it (`item-lifecycle.ts`), as do the member's own submit and withdraw.

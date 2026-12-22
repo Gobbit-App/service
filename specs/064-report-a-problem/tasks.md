@@ -123,7 +123,7 @@ description: "Tasks for 064 Report a problem"
   - FR-017: no mail is recorded and no push is queued by a submit or a close.
   - `report.close` events.
 - [X] T020 [P] [US2] [int] apps/api/test/review.int.test.ts: `GET /decks/{id}/review/count` returns `reports` as distinct cards with open reports (two reports on one card count 1); closed reports are not counted (FR-009, FR-017).
-- [ ] T021 [P] [US2] [unit] apps/web/src/review/ReportsSection.test.tsx: a note holding `<a href>`/markup renders as literal text, with no link element (FR-005); empty state; buttons disabled offline.
+- [X] T021 [P] [US2] [unit] apps/web/src/review/ReportsSection.test.tsx: a note holding `<a href>`/markup renders as literal text, with no link element (FR-005); empty state; buttons disabled offline.
 
 ### Implementation for User Story 2
 
@@ -137,11 +137,11 @@ description: "Tasks for 064 Report a problem"
   - packages/shared/src/schemas/ingest.ts: `reviewCountSchema` gains `reports`.
   - apps/api/src/services/review.service.ts: `count` returns `{ count, reports }`.
   - Run `pnpm api:openapi`.
-- [ ] T025 [US2] apps/web/src/api/reports.ts: `deckReportsQuery` plus a `closeReports` mutation that invalidates the reports list and the review count.
+- [X] T025 [US2] apps/web/src/api/reports.ts: `deckReportsQuery` plus a `closeReports` mutation that invalidates the reports list and the review count.
   - apps/web/src/api/review.ts: the count type.
   - apps/web/src/app/BottomBar.tsx `ReviewPill`: shows `count + reports`.
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the current ReviewPill.
-- [ ] T026 [US2] apps/web/src/review/ReportsSection.tsx, rendered above the proposals by apps/web/src/routes/d.$slug.review.tsx for `can(role,'item.publish')`.
+- [X] T026 [US2] apps/web/src/review/ReportsSection.tsx, rendered above the proposals by apps/web/src/routes/d.$slug.review.tsx for `can(role,'item.publish')`.
   - Copies the `review/ReviewQueue.tsx` / `ReviewCard` rows: card title with an "Open card" link (`deckHref`), its reports as plain text (reason label, note in an element with `dir="auto"`, time, reporter label inside `<bdi>`), and an action row with Fixed and Dismissed from `ui/buttons`.
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with ReviewQueue.
 

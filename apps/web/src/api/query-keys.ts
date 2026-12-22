@@ -61,6 +61,8 @@ export const queryKeys = {
   /** D107: never persisted (see `persist.ts`). */
   review: (deckSlug: string) => [REVIEW_KEY, deckSlug] as const,
   reviewCount: (deckSlug: string) => [REVIEW_KEY, deckSlug, 'count'] as const,
+  /** 064: the curators' open reports; under the review prefix, so never persisted. */
+  reports: (deckSlug: string) => [REVIEW_KEY, deckSlug, 'reports'] as const,
   /** D191: the queue narrowed to one import (`?source=<label>`). */
   reviewSource: (deckSlug: string, source: string) =>
     [REVIEW_KEY, deckSlug, 'source', source] as const,
