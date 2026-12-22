@@ -523,7 +523,7 @@ Skip once with `--no-verify`.
 
 ### Planning (spec-kit)
 
-From Phase 6 on, features are specified, planned and implemented with [spec-kit](https://github.com/github/spec-kit) 1.2.2 and Claude Code. Nothing to install beyond [uv](https://docs.astral.sh/uv/) (only needed to run the `specify` CLI); the agent skills are committed in `.claude/skills/speckit-*`.
+From Phase 6 on, features are specified, planned and implemented with [spec-kit](https://github.com/github/spec-kit) 1.5.1 and Claude Code. Nothing to install beyond [uv](https://docs.astral.sh/uv/) (only needed to run the `specify` CLI); the agent skills are committed in `.claude/skills/speckit-*`.
 
 1. In Claude Code, run `/speckit-specify <the outcome you want>`: this creates `specs/NNN-name/spec.md` (numbered from `006`).
 2. `/speckit-clarify`, then `/speckit-plan`, `/speckit-tasks` and `/speckit-analyze`.
@@ -532,7 +532,7 @@ From Phase 6 on, features are specified, planned and implemented with [spec-kit]
 Plans gate on [`.specify/memory/constitution.md`](./.specify/memory/constitution.md); project-specific templates live in `.specify/templates/overrides/`. Conventions (numbering, decision IDs, how specs age) are in [`specs/README.md`](./specs/README.md). To upgrade spec-kit, change the version in the command below, run it on a branch and review the diff:
 
 ```bash
-uvx --from specify-cli==1.2.2 specify init --here --force --non-interactive --integration claude --script sh
+uvx --from specify-cli==1.5.1 specify init --here --force --non-interactive --integration claude --script sh
 ```
 
 ### Database
