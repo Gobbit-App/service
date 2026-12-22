@@ -233,7 +233,7 @@ description: "Tasks for 064 Report a problem"
   - erasing a curator nulls `card_reports.closed_by_user_id`;
   - deck exports contain no reports (FR-025, FR-008).
 - [X] T039 packages/shared/src/account-export.ts gains `reportsMade` (contracts/pending-and-export.md); apps/api/src/repositories/account-export.repo.ts reads `reportsRepo.listMadeByMember`.
-- [ ] T040 [e2e:full] e2e/tests/full/report-a-problem.spec.ts:
+- [X] T040 [e2e:full] e2e/tests/full/report-a-problem.spec.ts:
   - a reader reports a card, the owner sees the pill count and closes it as Fixed, and the reader sees the notice;
   - a visitor submits the public form and gets the thank-you;
   - a filled honeypot stores nothing.
@@ -244,7 +244,7 @@ description: "Tasks for 064 Report a problem"
 ## Phase 7: Close-out
 
 - [ ] T041 `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:unit && pnpm test:int` and `pnpm budget` (web chunks touched).
-- [ ] T042 `pnpm test:e2e --grep @full` passes for report-a-problem.spec.ts.
+- [X] T042 `pnpm test:e2e --grep @full` passes for report-a-problem.spec.ts.
 - [ ] T043 [P] docs/design/card-lifecycle.md: a Reports section with routing, closing and retention; the FR-024 alert thresholds from plan § Accountability, each with the log query that reads it until K3 wires the rules; and Deviations from implementation-notes.md. docs/design/public.md: one line linking the visitor form.
 - [ ] T044 [P] docs/adr.md: ADR-097 (D631, D632, D634, D638, D639). docs/architecture.md: one index row and at most one line in the area summary (stays < 250 lines).
 - [ ] T045 [P] CLAUDE.md ground rule: one line for "Reports" (own table, curators only, visitor form only through `public-deck.service`).
