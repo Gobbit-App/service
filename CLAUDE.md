@@ -70,7 +70,7 @@ specs/           — spec-kit features `NNN-name/` (spec, plan, tasks); README.m
 ## Bugs
 
 - When the user reports a bug (UI, UX or logic), follow the `bugfix` skill: fix it, add the regression guard and an entry in `docs/bugs/log/` (format: `docs/bugs/README.md`)
-- Don't read the whole log: lessons load by path from `.claude/rules/lessons-*.md`; when planning, search the log for the areas the plan touches
+- Don't read the whole log: lessons load by path from `.claude/rules/lessons-*.md`; when specifying or planning, search the log for the areas the work touches
 
 ## Planning (spec-kit)
 
