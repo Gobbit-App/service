@@ -1,4 +1,4 @@
-STATUS: READY
+STATUS: IMPLEMENTED
 
 # 064 Report a problem — readiness
 

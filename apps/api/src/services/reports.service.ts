@@ -194,6 +194,8 @@ export function createReportsService(deps: {
     closed: Awaited<ReturnType<ReportsRepo['closeOpenForItem']>>,
   ): Promise<void> {
     const roles = new Map((await deckMembers(deckId)).map((m) => [m.userId, m.role]));
+    // readability depends on the role alone: one query per role, however many reporters
+    const readable = new Map<MemberRole, boolean>();
     for (const { id, reporterUserId, fromVisitor } of closed) {
       const who = {
         requestId,
@@ -201,11 +203,12 @@ export function createReportsService(deps: {
         ...(reporterUserId && { reporterId: reporterUserId }),
       };
       const role = reporterUserId ? roles.get(reporterUserId) : undefined;
+      if (role && !readable.has(role)) readable.set(role, await repo.isReadable(itemId, role));
       if (fromVisitor) {
         decisions.record('report.notice', { outcome: 'skipped', reason: 'visitor', ...who });
       } else if (!reporterUserId) {
         decisions.record('report.notice', { outcome: 'skipped', reason: 'former_member', ...who });
-      } else if (!role || !(await repo.isReadable(itemId, role))) {
+      } else if (!role || !readable.get(role)) {
         decisions.record('report.notice', { outcome: 'skipped', reason: 'no_access', ...who });
       } else {
         decisions.record('report.notice', { outcome: 'created', ...who });

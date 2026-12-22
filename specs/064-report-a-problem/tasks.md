@@ -250,7 +250,7 @@ description: "Tasks for 064 Report a problem"
 - [X] T045 [P] CLAUDE.md ground rule: one line for "Reports" (own table, curators only, visitor form only through `public-deck.service`).
 - [X] T046 PLAN.md Phase 14 item 2 link (already present); tick community-go-list.md E3b on merge and log deviations in its Progress log.
 - [X] T047 Run the quickstart.md validation scenarios.
-- [ ] T048 Run `/speckit-converge` until it reports Converged, then `/ponytail:ponytail-review`.
+- [X] T048 Run `/speckit-converge` until it reports Converged, then `/ponytail:ponytail-review`.
 
 ---
 
