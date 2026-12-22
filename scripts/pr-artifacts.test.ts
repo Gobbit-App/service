@@ -1,7 +1,6 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
   type Deps,
@@ -16,7 +15,6 @@ import {
   section,
 } from './pr-artifacts';
 
-const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const BLOB = 'https://github.com/o/r/blob/branch/specs/x';
 const pr: PrInfo = { number: 255, title: 'Feature', url: 'https://x/pr/255', headRefName: 'b' };
 
@@ -46,37 +44,48 @@ describe('section', () => {
   });
 });
 
+const SPEC = [
+  '# Feature Specification: Demo',
+  '## User Scenarios & Testing *(mandatory)*',
+  '### User Story 1 - A reader suggests (Priority: P1)',
+  '## Success Criteria *(mandatory)*',
+  '### Measurable Outcomes',
+  '- **SC-001**: works',
+].join('\n');
+const PLAN_SPLIT =
+  '# Plan\n## Summary\nShort.\n**E2E tier**: full.\n## PR split (small PRs)\n1. **One**';
+const TASKS_SLICING = '# Tasks\n## PR slicing\n| PR | Tasks |\n## Phase 1: Setup\n- [ ] T001 a';
+
 describe('buildSpecOverview', () => {
-  it('builds the overview for a real folder with PR split and success criteria', async () => {
-    const files = await readMarkdown(path.join(repoRoot, 'specs/062-custom-deck-domains'));
-    const md = overviewOf('specs/062-custom-deck-domains', files);
-    expect(md).toContain('## PR split');
-    expect(md).toContain('## Success criteria');
+  it('copies the PR split, summary, stories and success criteria from plan.md and spec.md', () => {
+    const md = overviewOf('specs/001-demo', { 'spec.md': SPEC, 'plan.md': PLAN_SPLIT });
+    expect(md).toMatch(/^# Demo\n/);
+    expect(md).toContain('## PR split\n\n1. **One**');
+    expect(md).toContain('## Summary\n\nShort.');
+    expect(md).toContain('**E2E tier**: full.');
+    expect(md).toContain('- **P1** A reader suggests');
+    expect(md).toContain('## Success criteria\n\n### Measurable Outcomes');
     expect(md).toContain(`[plan.md](${BLOB}/plan.md)`);
   });
 
-  it('takes the PR split from tasks.md for a real folder that has the slicing table there', async () => {
-    const files = await readMarkdown(path.join(repoRoot, 'specs/063-communal-suggestions'));
-    const md = overviewOf('specs/063-communal-suggestions', files);
-    expect(md).toContain('## PR split');
-    expect(md).toContain('| PR | Tasks | Ships |');
+  it('takes the PR split from the tasks.md slicing section', () => {
+    const md = overviewOf('specs/001-demo', { 'spec.md': SPEC, 'tasks.md': TASKS_SLICING });
+    expect(md).toContain('## PR split\n\n| PR | Tasks |');
   });
 
-  it('omits the PR split when no source has one', async () => {
-    const files = await readMarkdown(path.join(repoRoot, 'specs/057-full-user-onboarding'));
-    expect(overviewOf('specs/057-full-user-onboarding', files)).not.toContain('## PR split');
+  it('omits the PR split when no source has one', () => {
+    expect(overviewOf('specs/001-demo', { 'spec.md': SPEC })).not.toContain('## PR split');
   });
 });
 
 describe('buildFeatureStatus', () => {
-  it('is null for a folder with no checked tasks and no implementation notes', async () => {
-    const files = await readMarkdown(path.join(repoRoot, 'specs/063-communal-suggestions'));
-    expect(buildFeatureStatus(files)).toBeNull();
+  it('is null with no checked tasks and no implementation notes', () => {
+    expect(buildFeatureStatus({ 'spec.md': SPEC, 'tasks.md': TASKS_SLICING })).toBeNull();
   });
 
-  it('is published for a real folder with checked tasks', async () => {
-    const files = await readMarkdown(path.join(repoRoot, 'specs/062-custom-deck-domains'));
-    expect(buildFeatureStatus(files)).toContain('# Feature status');
+  it('is published once implementation notes exist', () => {
+    const md = buildFeatureStatus({ 'implementation-notes.md': '# Notes\n## Deviations\n- x' });
+    expect(md).toContain('## Implementation notes\n\n### Deviations');
   });
 
   it('counts tasks per phase and lists the open ones', () => {
