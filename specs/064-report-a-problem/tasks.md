@@ -91,15 +91,15 @@ description: "Tasks for 064 Report a problem"
   - Record events (T007).
 - [X] T013 [US1] apps/api/src/routes/reports.ts: `GET`/`PUT`/`DELETE /items/{id}/report` with OpenAPI definitions (contracts/member-api.md). Register them in app.ts, and classify all three as `deck` in apps/api/src/access/route-scope.ts (`route-scope.test.ts` [unit] must pass).
 - [X] T014 [US1] Run `pnpm api:openapi` to regenerate @gobbit/api-client.
-- [ ] T015 [P] [US1] apps/web/src/api/reports.ts: `myReportQuery(itemId)` (fetched on sheet open, not persisted for offline) plus `submitReport` and `withdrawReport` mutations that invalidate it.
-- [ ] T016 [US1] apps/web/src/cards/report-copy.ts: `Record<Language, ReportCopy>` (EN/HE, whole sentences; D644).
+- [X] T015 [P] [US1] apps/web/src/api/reports.ts: `myReportQuery(itemId)` (fetched on sheet open, not persisted for offline) plus `submitReport` and `withdrawReport` mutations that invalidate it.
+- [X] T016 [US1] apps/web/src/cards/report-copy.ts: `Record<Language, ReportCopy>` (EN/HE, whole sentences; D644).
   - apps/web/src/cards/ReportSheet.tsx: a native `<dialog>` copying `reminders/DismissDialog.tsx`, with reason radios copying `settings/AppearanceSection.tsx`, a note textarea with a counter at the limit of data-model.md `card_reports.note`, Send/Update and Withdraw, and the confirmation saying only the deck's curators see it.
   - Language via `useDeckLanguage()`; member names inside `<bdi>`.
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with DismissDialog.
-- [ ] T017 [US1] apps/web/src/cards/CardActionBar.tsx: add the "Report a problem" `MenuAction` for published cards in non-personal decks. It is disabled offline with the existing offline hint and opens `ReportSheet`.
+- [X] T017 [US1] apps/web/src/cards/CardActionBar.tsx: add the "Report a problem" `MenuAction` for published cards in non-personal decks. It is disabled offline with the existing offline hint and opens `ReportSheet`.
   - Icon from `ui/icons` per ADR-059; if none fits, add one there.
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the existing More menu.
-- [ ] T018 [P] [US1] [unit] apps/web/src/cards/ReportSheet.test.tsx: open report prefilled; `other` needs a note before Send is enabled; the counter stops at 500; Withdraw is shown only with an open report; offline disables the action (CardActionBar).
+- [X] T018 [P] [US1] [unit] apps/web/src/cards/ReportSheet.test.tsx: open report prefilled; `other` needs a note before Send is enabled; the counter stops at 500; Withdraw is shown only with an open report; offline disables the action (CardActionBar).
 
 **Checkpoint**: US1 works alone. Reports are stored, but no one sees them yet.
 

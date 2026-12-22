@@ -16,3 +16,7 @@ Unattended run. Each line is an assumption or a departure from the plan.
 - T009: `listFixedForMember` also takes the caller's decks with roles (`decksIn`); the repo is constructed by its first consumers, not ahead of them.
 - Delegation: tightly coupled tasks (a test task and the tasks that turn it green) went to one `speckit-worker` run, not one run per task.
 - T012/T013: a 400 uses the house problem type `/problems/validation` (`invalid` is the event reason). `report.submit` refused · not_found omits `itemId` (client-supplied text). A withdraw with nothing open answers the card's 404 and records no event. A body that is not JSON is refused before the route and records no event. Concurrent submits can pass the daily cap by a few (`shortcut:` comment).
+- T016/T017 (D644): the sheet takes its language from the deck passed to `CardActionBar`, because `useDeckLanguage()` returns `en` on `/i/$itemId`; the menu label follows the card frame language like the rest of the menu. Without a deck (deleted-cards list) and on unrevealed reminders the action is not offered.
+- T016: a note over 500 code points is refused (error, Send disabled), never cut. Reasons are a stacked `.segmented`. The report query is not persisted offline. New `flag` icon.
+- T016: the Hebrew copy has not had a native review.
+- Local e2e/screenshot runs here need gitignored overrides in `e2e/.stack/` (host networking for builds, a fixed subnet); this is a machine limit, not a repo change.

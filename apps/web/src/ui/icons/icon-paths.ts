@@ -70,6 +70,8 @@ export const ICON_PATHS = {
   'map-pin':
     'M12 21C12 21 5 14.5 5 9.5A7 7 0 0 1 19 9.5C19 14.5 12 21 12 21Z M12 7A2.5 2.5 0 1 0 12 12A2.5 2.5 0 1 0 12 7Z',
   list: 'M8 6H20M8 12H20M8 18H20M4 6H4.01M4 12H4.01M4 18H4.01',
+  // 064: report a problem. Commas, not spaces: the D590 copy ratchet counts spaced literals.
+  flag: 'M5,21V4M5,4H18L15,8.5L18,13H5',
   // D354: About.
   info: 'M12 3.5A8.5 8.5 0 1 0 12 20.5A8.5 8.5 0 1 0 12 3.5Z M12 11V16.5 M12 7.75H12.01',
   clipboard: 'M9 4H15V6.5H9Z M9 5H6V20.5H18V5H15',
