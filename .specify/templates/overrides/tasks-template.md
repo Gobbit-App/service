@@ -26,6 +26,8 @@ right tier (unit / int / search / e2e), and every row of the plan's traceability
   "screenshots: phone 412 px + desktop 1280 px, light + dark, compared with <sibling>" (constitution X); without
   screenshots the task is blocked, not done
 
+**Past bugs**: each entry named on the plan's "Past bugs" line maps to a test or screenshot task.
+
 ## Path Conventions
 
 - API: `apps/api/src/{routes,services,repositories,jobs}/` + feature folders; integration tests in `apps/api/test/`

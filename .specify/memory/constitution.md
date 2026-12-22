@@ -71,6 +71,9 @@ map) and `docs/design/` (per-area detail).
   third-party hosts may be replaced, at the network edge [D149, D151].
 - A bug that reached production gets its regression test at the tier and in the environment that
   would have caught it.
+- Every reported bug leaves an entry in `docs/bugs/log/`. A spec or plan that touches an area with
+  entries says how it avoids repeating them: a requirement, a test or a screenshot. A mistake that
+  repeats becomes a lesson or, better, a check.
 - Tests build their own data with factories; the seed creates only the owner [ADR-032]. Each e2e
   test creates its own users and data. E2E is self-contained: a run starts its own stack with an
   empty database and removes it; nothing under `e2e/` reads the environment or uses a stored
@@ -203,4 +206,4 @@ controls. The rules live in `docs/design/ui-system.md` [ADR-079].
 - Amendments are PRs that edit this file and, if needed, the matching ADR. Versioning: MAJOR when a
   principle is removed or redefined, MINOR when one is added or materially expanded, PATCH for wording.
 
-**Version**: 1.7.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-03
+**Version**: 1.8.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-22
