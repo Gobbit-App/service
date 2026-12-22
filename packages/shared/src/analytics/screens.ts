@@ -12,6 +12,7 @@ export const PUBLIC_SCREENS = {
   deck: { pattern: '/p/:deck', name: 'Public deck' },
   category: { pattern: '/p/:deck/c/:category', name: 'Public category' },
   item: { pattern: '/p/:deck/i/:item', name: 'Public card' },
+  report: { pattern: '/p/:deck/i/:item/report', name: 'Public report' },
   search: { pattern: '/p/:deck/search', name: 'Public search' },
   share: { pattern: '/s/:item', name: 'Share preview' },
   invite: { pattern: '/s/invite', name: 'Invite preview' },

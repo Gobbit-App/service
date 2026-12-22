@@ -157,7 +157,7 @@ description: "Tasks for 064 Report a problem"
 
 ### Tests for User Story 3
 
-- [ ] T027 [P] [US3] [int] apps/api/test/public-report.int.test.ts. Cover:
+- [X] T027 [P] [US3] [int] apps/api/test/public-report.int.test.ts. Cover:
   - FR-002/003: 404 parity with the card page for a non-public deck, a personal or shared deck, a private category, an archived card and a proposal; a signed-in member GET → 302 to the app.
   - FR-020: a filled `website` → 303 thank-you, no row, `report.submit` dropped · honeypot.
   - FR-019: per-IP limit → 429 page + `Retry-After` + `report` limiter label; deck ceiling → 429 page.
@@ -171,19 +171,19 @@ description: "Tasks for 064 Report a problem"
 
 ### Implementation for User Story 3
 
-- [ ] T028 [US3] apps/api/src/services/reports.service.ts: `visitorForm(slug|deckHost, itemId)` and `visitorSubmit`.
+- [X] T028 [US3] apps/api/src/services/reports.service.ts: `visitorForm(slug|deckHost, itemId)` and `visitorSubmit`.
   - Card through `public-deck.service` with `role = null`.
   - Order per contracts/public-form.md: honeypot, then per-IP limiter, visibility, validation, deck ceiling (`REPORT_VISITOR_DECK_DAILY_CAP` via `countVisitorSince`), insert.
   - Events carry the keyed `ipHash` only.
-- [ ] T029 [US3] apps/api/src/app.ts: a `report` anon limiter, `createAnonRateLimiter({ limit: REPORT_VISITOR_PER_IP_PER_HOUR })`.
+- [X] T029 [US3] apps/api/src/app.ts: a `report` anon limiter, `createAnonRateLimiter({ limit: REPORT_VISITOR_PER_IP_PER_HOUR })`.
   - apps/api/src/metrics/catalogue.ts: `LIMITERS` gains `report`.
   - docs/design/metrics.md: the label.
-- [ ] T030 [US3] apps/api/src/routes/public-pages.ts: `GET`/`POST /p/:slug/i/:itemId/report` and the deck-host `GET`/`POST /i/:itemId/report` (through `onDeckHost`).
+- [X] T030 [US3] apps/api/src/routes/public-pages.ts: `GET`/`POST /p/:slug/i/:itemId/report` and the deck-host `GET`/`POST /i/:itemId/report` (through `onDeckHost`).
   - Use the landing form helpers (`isFormPost`, `parseBody`, `clientIp`, `recordIpRefusal`).
   - PRG 303 to `?sent=1`; no-store headers from `public/responses.ts`; session credentials never read.
   - Classify the four routes as `anon` in route-scope.ts.
   - The routes stay behind the existing `/p/*` and deck-host `/i/*` page limiter in app.ts (so honeypot posts are bounded too); the `report` bucket is counted in addition.
-- [ ] T031 [US3] apps/api/src/public/pages.ts: the form, thank-you and limit pages, plus a "Report a problem" link on the card page built with `publicPath()`/`deckOrigin()`.
+- [X] T031 [US3] apps/api/src/public/pages.ts: the form, thank-you and limit pages, plus a "Report a problem" link on the card page built with `publicPath()`/`deckOrigin()`.
   - The honeypot is hidden from sight, keyboard (`tabindex=-1`) and assistive tech (`aria-hidden`), with `autocomplete=off`.
   - The note is escaped by `hono/html`.
   - apps/api/src/public/page-copy.ts: EN/HE copy, whole sentences.

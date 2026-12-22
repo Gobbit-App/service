@@ -40,7 +40,7 @@ Labels come only from fixed sets. Anything outside a set is `other` and raises `
 |--------|------|--------|-------|
 | `gobbit_http_requests_total` | counter | `route`, `status_class` | `route` is the pattern, or `unmatched` (D562); class is `2xx`, `3xx`, `4xx`, `5xx` |
 | `gobbit_http_request_duration_seconds` | histogram | `route` | buckets 0.025, 0.1, 0.25, 0.5, 1, 2.5 |
-| (anonymous rate-limit refusals) | none new | none | counted by `gobbit_decisions_total{event="rate_limit.refused"}`; the task checks every anonymous limiter records that event |
+| (anonymous rate-limit refusals) | none new | none | counted by `gobbit_decisions_total{event="rate_limit.refused"}`; the task checks every anonymous limiter records that event. Limiter labels: `public`, `search`, `invite`, `landing`, `waitlist`, `report` (064: visitor reports) |
 | `gobbit_public_page_cache_total` | counter | `result` | `hit`, `miss` |
 | `gobbit_query_budget_used` / `gobbit_query_budget_limit` | gauge | `scope` | `global` only (per-IP would be an IP label); read at scrape from `query-budget` |
 | `gobbit_query_budget_refused_total` | counter | `scope` | `ip`, `global` |

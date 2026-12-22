@@ -27,3 +27,10 @@ Unattended run. Each line is an assumption or a departure from the plan.
 - T026: "Reports · N" (cards) heads the section and "Proposals" heads the queue only while reports sit above it. "Open card" is an icon link in the row's action bar, like Edit on a proposal.
 - T026: Fixed and Dismissed keep their labels on phones (`.report-card__close`), unlike other row buttons.
 - T025: publish, discard and import actions leave the reports query alone; archive, restore, delete, undelete and reminder dismiss refetch it (`item-lifecycle.ts`), as do the member's own submit and withdraw.
+- T027: a `shared` deck flagged public has card pages, but FR-002 names public communal decks, so it gets no link and its report form is 404.
+- T027: a cross-site post of the visitor form is refused 403 by the existing CSRF middleware; the spec edge case expects it to count as a visitor report. The stricter behaviour is kept.
+- T028/T030: `visitorForm(itemId)` returns the card; slug handling and the member redirect live in `public-pages.service` (`reportForm`, `reportRefused`) with the card page's. A stale slug is a 301 on GET (404 on a deck host); a POST on the main host is accepted by card id.
+- T030: for a deck with its own domain the card page on the main host redirects, but `…/report` is served there too (the contract allows either host).
+- T030: Caddy needed a rule of its own: a deck host's `/i/{id}/report` goes to the API with or without a cookie. `session-auth` ignores credentials on the POST and a stale cookie on the GET; the SW never answers the path with the shell.
+- T030: analytics has a new public screen, `/p/:deck/i/:item/report`, so form views are not counted as card views.
+- T031: the Hebrew copy of the public form has not had a native review.

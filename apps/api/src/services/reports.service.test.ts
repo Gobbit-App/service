@@ -29,6 +29,8 @@ function setup(o: { open?: boolean; count?: number; status?: string; kind?: stri
   const service = createReportsService({
     db: {} as never,
     memberships: {} as never,
+    publicDecks: {} as never,
+    logHash: () => '',
     repo: repo as never,
     getItem,
     decks: { findById: async () => ({ kind: o.kind ?? 'shared' }) as never } as never,

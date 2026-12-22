@@ -90,8 +90,12 @@ export function createReportsRepo(db: DbExecutor) {
       return row!.count;
     },
 
-    async insertVisitor(v: NewReport): Promise<void> {
-      await db.insert(cardReports).values({ ...v, fromVisitor: true });
+    async insertVisitor(v: NewReport): Promise<string> {
+      const [row] = await db
+        .insert(cardReports)
+        .values({ ...v, fromVisitor: true })
+        .returning({ id: cardReports.id });
+      return row!.id;
     },
 
     /**

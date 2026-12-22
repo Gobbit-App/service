@@ -1,7 +1,9 @@
 import type { DbExecutor, DbTx } from '@gobbit/db';
-import type { Item } from '@gobbit/shared';
+import type { Item, PublicItem } from '@gobbit/shared';
 import {
   REPORT_DAILY_CAP,
+  REPORT_NOTE_MAX,
+  REPORT_VISITOR_DECK_DAILY_CAP,
   REPORTS_LIST_MAX,
   reportInputSchema,
   type CloseReports,
@@ -11,15 +13,32 @@ import {
 import { authorize, type MembershipLookup } from '../access/authorize';
 import { conflict, HttpError, notFound } from '../errors/http-errors';
 import type { DecisionLogger } from '../lib/decision-event';
+import type { LogHash } from '../lib/log-hash';
 import { resolveDeck } from '../lib/resolve-deck';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { ReportRow, ReportsRepo } from '../repositories/reports.repo';
 import type { Actor } from '../types';
+import type { PublicDeckRow, PublicDeckService } from './public-deck.service';
 import type { ReportDecisions } from './reports.events';
 
 const DAY_MS = 86_400_000;
 // the card read's own detail, so an unreportable card answers exactly like an unreadable one
 const ITEM_NOT_FOUND = 'Item not found';
+
+/** A card a visitor may report. */
+export type VisitorCard = { deck: PublicDeckRow; item: PublicItem };
+
+export type VisitorOutcome =
+  | { kind: 'sent' }
+  | { kind: 'not_found' }
+  /** `card` only picks the page's language; null = not a card a visitor can see. */
+  | { kind: 'limited'; card: VisitorCard | null; retryAfterSeconds?: number }
+  | {
+      kind: 'invalid';
+      card: VisitorCard;
+      values: { reason: string; note: string };
+      errors: { reason?: 'missing'; note?: 'required' | 'too_long' };
+    };
 
 const toMyReport = (r: ReportRow): MyReport => ({
   id: r.id,
@@ -39,7 +58,11 @@ export function createReportsService(deps: {
     | 'countCreatedSince'
     | 'listOpenByDeck'
     | 'closeOpenForItem'
+    | 'countVisitorSince'
+    | 'insertVisitor'
   >;
+  publicDecks: Pick<PublicDeckService, 'itemById'>;
+  logHash: LogHash;
   decks: DecksRepo;
   memberships: MembershipLookup;
   /** The member item read (membership, visibility, reveal: 404). */
@@ -47,7 +70,7 @@ export function createReportsService(deps: {
   decisions: DecisionLogger<ReportDecisions>;
   now: () => Date;
 }) {
-  const { db, repo, decks, memberships, getItem, decisions, now } = deps;
+  const { db, repo, decks, memberships, getItem, decisions, now, publicDecks, logHash } = deps;
 
   /** D632: a readable, published card on a shared or communal deck. */
   async function loadCard(actor: Actor, itemId: string): Promise<Item> {
@@ -59,7 +82,100 @@ export function createReportsService(deps: {
     return item;
   }
 
+  /** FR-002: the card page's own visibility, on communal decks only. */
+  async function visitorForm(itemId: string): Promise<VisitorCard | null> {
+    const found = await publicDecks.itemById(itemId);
+    return found?.deck.kind === 'communal' ? found : null;
+  }
+
+  /**
+   * D638: a stranger's report, in the contract's order. Nothing about them is stored; events
+   * carry a keyed hash of the address only.
+   */
+  async function visitorSubmit(input: {
+    itemId: string;
+    /** Set on a deck's own host: only that deck's cards answer there. */
+    hostSlug?: string;
+    body: Record<string, unknown>;
+    ip: string;
+    requestId: string;
+    /** Counts the address; seconds to wait when it is over its limit. */
+    checkIp: () => number | null;
+  }): Promise<VisitorOutcome> {
+    const who = {
+      channel: 'visitor',
+      requestId: input.requestId,
+      ipHash: logHash('ip', input.ip),
+    };
+    const findCard = async () => {
+      const found = await visitorForm(input.itemId);
+      return !found || (input.hostSlug && found.deck.slug !== input.hostSlug) ? null : found;
+    };
+
+    if (input.body.website) {
+      decisions.record('report.submit', { outcome: 'dropped', reason: 'honeypot', ...who });
+      return { kind: 'sent' };
+    }
+    const retryAfterSeconds = input.checkIp();
+    if (retryAfterSeconds !== null) {
+      decisions.record('report.submit', { outcome: 'refused', reason: 'per_ip', ...who });
+      return { kind: 'limited', card: await findCard(), retryAfterSeconds };
+    }
+    const found = await findCard();
+    if (!found) {
+      decisions.record('report.submit', { outcome: 'refused', reason: 'not_found', ...who });
+      return { kind: 'not_found' };
+    }
+    const card = { ...who, deckId: found.deck.id, itemId: found.item.id };
+
+    const parsed = reportInputSchema.safeParse(input.body);
+    if (!parsed.success) {
+      decisions.record('report.submit', { outcome: 'refused', reason: 'invalid', ...card });
+      const text = (v: unknown) => (typeof v === 'string' ? v : '');
+      const values = { reason: text(input.body.reason), note: text(input.body.note) };
+      const failed = new Set(parsed.error.issues.map((i) => i.path[0]));
+      return {
+        kind: 'invalid',
+        card: found,
+        values,
+        errors: {
+          ...(failed.has('reason') && { reason: 'missing' as const }),
+          ...(failed.has('note') && {
+            // CRLF from the form counts once, as it is stored
+            note:
+              [...values.note.replace(/\r/g, '').trim()].length > REPORT_NOTE_MAX
+                ? ('too_long' as const)
+                : ('required' as const),
+          }),
+        },
+      };
+    }
+
+    // shortcut: concurrent submits can pass the ceiling by a few; lock per deck if that matters
+    const since = new Date(now().getTime() - DAY_MS);
+    if ((await repo.countVisitorSince(found.deck.id, since)) >= REPORT_VISITOR_DECK_DAILY_CAP) {
+      decisions.record('report.submit', { outcome: 'refused', reason: 'deck_ceiling', ...card });
+      return { kind: 'limited', card: found };
+    }
+
+    const reportId = await repo.insertVisitor({
+      ...parsed.data,
+      deckId: found.deck.id,
+      itemId: found.item.id,
+    });
+    decisions.record('report.submit', {
+      outcome: 'accepted',
+      ...card,
+      reportId,
+      reportReason: parsed.data.reason,
+    });
+    return { kind: 'sent' };
+  }
+
   return {
+    visitorForm,
+    visitorSubmit,
+
     async getMine(actor: Actor, itemId: string): Promise<{ report: MyReport | null }> {
       const item = await loadCard(actor, itemId);
       const row = await repo.findOpenByMember(item.id, actor.user.id);

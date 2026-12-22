@@ -237,6 +237,8 @@ export function buildServices({
     repo: reportsRepo,
     decks,
     memberships,
+    publicDecks,
+    logHash,
     getItem: (actor, id) => itemsService.get(actor, id),
     decisions: decisionLogger<ReportDecisions>('reports', {
       parent: logger,
@@ -578,6 +580,7 @@ export function buildServices({
     publicDecks,
     publicPages: createPublicPagesService({
       publicDecks,
+      reports: reportsService,
       decks,
       memberships,
       sitemap: createSitemapRepo(db),
