@@ -16,7 +16,7 @@ e2e/             — Playwright: `tests/smoke` (@smoke, every PR) and `tests/ful
 infra/           — Docker Compose (base = deployed, docker-compose.local.yml = local ports/dev defaults)
 apps/api/Dockerfile — API image (also used by Compose)
 apps/web/Dockerfile + Caddyfile — web image (static PWA; routes /api and /s to the API)
-docs/            — architecture.md (compact map), design/*.md (per-area detail), adr.md (full ADRs), shortcut/README.md (iPhone Shortcut + email-in)
+docs/            — bugs/ (bug log and its format), architecture.md (compact map), design/*.md (per-area detail), adr.md (full ADRs), shortcut/README.md (iPhone Shortcut + email-in)
 specs/           — spec-kit features `NNN-name/` (spec, plan, tasks); README.md = conventions
 .specify/        — spec-kit: constitution (`memory/constitution.md`), templates (+ `templates/overrides/`), scripts
 ```
@@ -66,6 +66,11 @@ specs/           — spec-kit features `NNN-name/` (spec, plan, tasks); README.m
 - **Rich text**: a body is Markdown plus four text directives (`:u`, `:small`, `:large`, `:color[…]{.<palette>}`), single newlines are breaks; every renderer (reader, public pages, editor) uses the `@gobbit/shared/rich-text` remark plugins, never a parser of our own; raw HTML never renders; plain text and model inputs go through the API `rich-text/plain-text.ts` helpers; the Milkdown editor stays in a lazy chunk (D282–D290, ADR-069)
 - **Language**: a deck has a `language` (`en` | `he`, owners set it, personal decks stay `en`); the surface in front of a person takes it from the deck it shows (invite preview, deck DTO, public deck), never from the browser (`Accept-Language`, `navigator.language`); copy is a per-surface typed `Record<Language, T>` object with whole-sentence entries, so typecheck is the completeness check; deckless surfaces (landing, `/s`, waitlist, `/auth/error`) stay English; a Hebrew error is shown only for a deck already known public; member and deck names render inside `<bdi>`; use logical CSS properties (D490–D502, ADR-087)
 - **Docs**: Keep `README.md` and `docs/` synced with code. `docs/architecture.md` stays a compact map (< 250 lines): a feature adds at most a line or two and one ADR index row there; its detail and "Deviations" list go in `docs/design/<area>.md`, full ADRs in `docs/adr.md`. Never paste route tables, step lists, bundle numbers or deviation lists into `architecture.md`
+
+## Bugs
+
+- When the user reports a bug (UI, UX or logic), follow the `bugfix` skill: fix it, add the regression guard and an entry in `docs/bugs/log/` (format: `docs/bugs/README.md`)
+- Don't read the whole log: lessons load by path from `.claude/rules/lessons-*.md`; when planning, search the log for the areas the plan touches
 
 ## Planning (spec-kit)
 

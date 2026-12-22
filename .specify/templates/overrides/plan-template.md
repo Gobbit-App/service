@@ -41,6 +41,8 @@ repository is public (constitution, Constraints).
 
 **UI reference**: [none — no UI | for each new screen, field or control: the existing sibling it copies (e.g. "cover field → `.field-group` + action row like `LinkFields`' URL"), or "none — <why>" with the layout described in `docs/design/ui-system.md` terms; constitution X]
 
+**Past bugs**: [search `docs/bugs/log/` by the areas this plan touches (commands in `docs/bugs/README.md`): for each relevant entry, what the plan does about it, including the test or e2e case | none found]
+
 **Target Platform**: Docker Compose on Dokploy; PWA on Android Chrome (iOS where stated)
 
 **Project Type**: pnpm monorepo — API + worker, PWA, shared packages
