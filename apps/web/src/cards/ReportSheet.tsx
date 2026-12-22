@@ -130,7 +130,7 @@ function ReportForm({
   const name = useId();
   const noteId = useId();
   const counterId = useId();
-  const [reason, setReason] = useState<ReportReason | null>(report?.reason ?? null);
+  const [reason, setReason] = useState<ReportReason>(report?.reason ?? REPORT_REASONS[0]);
   const [note, setNote] = useState(report?.note ?? '');
   const submit = useSubmitReport(itemId);
   const withdraw = useWithdrawReport(itemId);
@@ -169,7 +169,7 @@ function ReportForm({
           {REPORT_REASONS.map((value) => (
             <label key={value} className="segmented__option">
               <input
-                ref={value === (report?.reason ?? REPORT_REASONS[0]) ? initial : undefined}
+                ref={value === reason ? initial : undefined}
                 type="radio"
                 name={name}
                 value={value}
@@ -215,10 +215,7 @@ function ReportForm({
           <Button
             icon="send"
             label={report ? copy.update : copy.send}
-            disabledReason={
-              offline ??
-              (!reason ? copy.chooseReason : input.success || tooLong ? null : copy.addNote)
-            }
+            disabledReason={offline ?? (input.success || tooLong ? null : copy.addNote)}
             disabled={busy || tooLong}
             onClick={send}
           />

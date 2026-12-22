@@ -16,7 +16,6 @@ export interface ReportCopy {
   withdraw: string;
   cancel: string;
   loading: string;
-  chooseReason: string;
   addNote: string;
   offline: string;
   sent: string;
@@ -50,7 +49,6 @@ const en: ReportCopy = {
   withdraw: 'Withdraw',
   cancel: 'Cancel',
   loading: 'Loading…',
-  chooseReason: 'choose a reason',
   addNote: 'add a note first',
   offline: 'Reporting needs a connection.',
   sent: "Report sent. Only the deck's curators see it.",
@@ -86,7 +84,6 @@ const he: ReportCopy = {
   withdraw: 'הסרת הדיווח',
   cancel: 'ביטול',
   loading: 'בטעינה…',
-  chooseReason: 'יש לבחור סיבה',
   addNote: 'יש להוסיף הערה',
   offline: 'לדיווח נדרש חיבור לאינטרנט.',
   sent: 'הדיווח נשלח. רק בעלי החפיסה ומנהלי התוכן רואים אותו.',

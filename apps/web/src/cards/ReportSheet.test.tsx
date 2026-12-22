@@ -54,8 +54,10 @@ describe('ReportSheet (064)', () => {
     await screen.findByRole('radio', { name: 'Wrong or outdated' });
     expect(screen.queryByRole('button', { name: 'Withdraw' })).not.toBeInTheDocument();
     expect(screen.getByText(copy.privacy)).toBeInTheDocument();
-    expect(blocked('Send')).toBe(true);
-    fireEvent.click(screen.getByRole('radio', { name: 'Wrong or outdated' }));
+    const preselected = screen.getByRole('radio', { name: 'Wrong or outdated' });
+    expect(preselected).toBeChecked();
+    expect(preselected).toHaveFocus();
+    expect(blocked('Send')).toBe(false);
     fireEvent.click(button('Send'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(PUT).toHaveBeenCalledWith('/items/{id}/report', {
@@ -79,7 +81,7 @@ describe('ReportSheet (064)', () => {
   it('counts code points and blocks Send past 500, without cutting the note', async () => {
     answer(null);
     renderSheet();
-    fireEvent.click(await screen.findByRole('radio', { name: 'Wrong or outdated' }));
+    await screen.findByRole('radio', { name: 'Wrong or outdated' });
     fireEvent.change(note(), { target: { value: '😀'.repeat(500) } });
     expect(screen.getByText('500/500')).toBeInTheDocument();
     expect(button('Send')).toBeEnabled();
