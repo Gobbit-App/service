@@ -202,21 +202,21 @@ description: "Tasks for 064 Report a problem"
 
 ### Tests for User Story 4
 
-- [ ] T032 [P] [US4] [int] apps/api/test/pending.int.test.ts. Cover:
+- [X] T032 [P] [US4] [int] apps/api/test/pending.int.test.ts. Cover:
   - `reportsFixed` contains the fixed report (contracts/pending-and-export.md);
   - not for dismissed or card_removed;
   - gone after 14 days (`REPORT_NOTICE_DAYS`), after the member leaves the deck, or when the card moves to a category they can't see;
   - capped by `PENDING_LIST_MAX`;
   - `report.notice` created or skipped (visitor, former_member, no_access) recorded at close.
-- [ ] T033 [P] [US4] [unit] apps/web/src/api/pending.test.ts: `bellState` ignores `reportsFixed`. apps/web/src/notifications/NotificationsScreen.test.tsx: a `reportsFixed` row renders with its card link.
+- [X] T033 [P] [US4] [unit] apps/web/src/api/pending.test.ts: `bellState` ignores `reportsFixed`. apps/web/src/notifications/NotificationsScreen.test.tsx: a `reportsFixed` row renders with its card link.
 
 ### Implementation for User Story 4
 
-- [ ] T034 [US4] packages/shared/src/reminders/pending.ts: `pendingListSchema` gains `reportsFixed`.
+- [X] T034 [US4] packages/shared/src/reminders/pending.ts: `pendingListSchema` gains `reportsFixed`.
   - apps/api/src/services/pending.service.ts: fill it from `reportsRepo.listFixedForMember`, with no early return before it (next to 063's `published` if merged).
   - apps/api/src/services/reports.service.ts `close`: record `report.notice` per member reporter when the outcome is `fixed`.
   - Run `pnpm api:openapi`.
-- [ ] T035 [US4] apps/web/src/notifications/NotificationsScreen.tsx: render `reportsFixed` rows copying the `comingUp` / 063 `published` entry rows (card title linking to the card, "fixed" copy from a `Record<Language,…>` record).
+- [X] T035 [US4] apps/web/src/notifications/NotificationsScreen.tsx: render `reportsFixed` rows copying the `comingUp` / 063 `published` entry rows (card title linking to the card, "fixed" copy from a `Record<Language,…>` record).
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the comingUp rows.
 
 **Checkpoint**: all four stories work.
@@ -225,14 +225,14 @@ description: "Tasks for 064 Report a problem"
 
 ## Phase 6: Cross-cutting: retention, export, journey
 
-- [ ] T036 [P] [int] apps/api/test/prune-deleted-items.int.test.ts (new file): reports closed more than 90 days ago (`REPORT_RETENTION_DAYS`) are deleted, while open reports and recent closed ones stay; the summary log has `reportsPruned` (FR-015, D640).
-- [ ] T037 apps/api/src/jobs/prune-deleted-items.ts: call `reportsRepo.pruneClosedBefore(now - REPORT_RETENTION_DAYS)` and log `reportsPruned`.
-- [ ] T038 [P] [int] apps/api/test/account-export.int.test.ts and apps/api/test/account-erasure.int.test.ts:
+- [X] T036 [P] [int] apps/api/test/prune-deleted-items.int.test.ts (new file): reports closed more than 90 days ago (`REPORT_RETENTION_DAYS`) are deleted, while open reports and recent closed ones stay; the summary log has `reportsPruned` (FR-015, D640).
+- [X] T037 apps/api/src/jobs/prune-deleted-items.ts: call `reportsRepo.pruneClosedBefore(now - REPORT_RETENTION_DAYS)` and log `reportsPruned`.
+- [X] T038 [P] [int] apps/api/test/account-export.int.test.ts and apps/api/test/account-erasure.int.test.ts:
   - export holds `reportsMade` with only the member's own reports;
   - erasing a reporter leaves the report with the "Former member" label;
   - erasing a curator nulls `card_reports.closed_by_user_id`;
   - deck exports contain no reports (FR-025, FR-008).
-- [ ] T039 packages/shared/src/account-export.ts gains `reportsMade` (contracts/pending-and-export.md); apps/api/src/repositories/account-export.repo.ts reads `reportsRepo.listMadeByMember`.
+- [X] T039 packages/shared/src/account-export.ts gains `reportsMade` (contracts/pending-and-export.md); apps/api/src/repositories/account-export.repo.ts reads `reportsRepo.listMadeByMember`.
 - [ ] T040 [e2e:full] e2e/tests/full/report-a-problem.spec.ts:
   - a reader reports a card, the owner sees the pill count and closes it as Fixed, and the reader sees the notice;
   - a visitor submits the public form and gets the thank-you;

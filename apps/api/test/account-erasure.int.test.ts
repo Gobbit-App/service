@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ACCOUNT_ERASE_LEASE_MINUTES, ACCOUNT_UNDO_DAYS } from '@gobbit/shared';
-import type { UserRow } from '@gobbit/db';
+import { cardReports, type UserRow } from '@gobbit/db';
 import { addMember, createAccountUser, createAsset, createDeck, createItem } from '@gobbit/db/test';
 import { createCategoriesRepo } from '../src/repositories/categories.repo';
 import { createDecksRepo } from '../src/repositories/decks.repo';
@@ -153,6 +153,20 @@ describe('account erasure (060)', () => {
       hostedItem = await createItem(db, hosted, { createdBy: person.id });
       await createItem(db, hosted, { createdBy: person.id, status: 'proposed' });
 
+      // 064: one report the person made, one they closed
+      const report = { deckId: hosted.id, itemId: hostedItem.id, reason: 'wrong' as const };
+      await db.insert(cardReports).values([
+        { ...report, reporterUserId: person.id, note: 'made by them' },
+        {
+          ...report,
+          reporterUserId: host.id,
+          note: 'closed by them',
+          state: 'fixed',
+          closedByUserId: person.id,
+          closedAt: new Date(),
+        },
+      ]);
+
       // rows that carry the address or id without a cascade
       await ctx.app.request('/auth/magic-link', {
         method: 'POST',
@@ -253,6 +267,25 @@ describe('account erasure (060)', () => {
       expect(
         await q('SELECT 1 FROM items WHERE deck_id = ANY($1) AND created_by IS NOT NULL', [kept]),
       ).toEqual([]);
+    });
+
+    it('keeps the reports, unlinked from the person (064, FR-025)', async () => {
+      const rows = await q(
+        `SELECT note, reporter_user_id, closed_by_user_id FROM card_reports
+         WHERE item_id = $1 ORDER BY note`,
+        [hostedItem.id],
+      );
+      expect(rows).toEqual([
+        { note: 'closed by them', reporter_user_id: host.id, closed_by_user_id: null },
+        { note: 'made by them', reporter_user_id: null, closed_by_user_id: null },
+      ]);
+      await ctx.sessionFor(host);
+      const res = await ctx.app.request(`/decks/${hosted.id}/reports`, {
+        headers: ctx.as(host.email),
+      });
+      expect(await res.json()).toMatchObject({
+        data: [{ reports: [{ note: 'made by them', reporter: { kind: 'former_member' } }] }],
+      });
     });
 
     it('holds the username', async () => {

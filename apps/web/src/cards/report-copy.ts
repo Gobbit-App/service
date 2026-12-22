@@ -26,6 +26,9 @@ export interface ReportCopy {
   gone: string;
   failed: string;
   loadFailed: string;
+  /** The reporter's notice on /notifications; the heading is screen chrome, shown in English. */
+  fixedHeading: string;
+  fixedNotice: string;
 }
 
 const en: ReportCopy = {
@@ -60,6 +63,8 @@ const en: ReportCopy = {
   gone: 'This card or report is no longer available.',
   failed: "Couldn't save your report. Check your connection and try again.",
   loadFailed: "Couldn't load your report. Check your connection and try again.",
+  fixedHeading: 'Your reports',
+  fixedNotice: 'Your report was fixed',
 };
 
 const he: ReportCopy = {
@@ -94,6 +99,8 @@ const he: ReportCopy = {
   gone: 'הכרטיס או הדיווח כבר לא זמינים.',
   failed: 'לא הצלחנו לשמור את הדיווח. כדאי לבדוק את החיבור ולנסות שוב.',
   loadFailed: 'לא הצלחנו לטעון את הדיווח. כדאי לבדוק את החיבור ולנסות שוב.',
+  fixedHeading: 'הדיווחים שלך',
+  fixedNotice: 'הדיווח שלך טופל',
 };
 
 export const REPORT_COPY: Record<Language, ReportCopy> = { en, he };

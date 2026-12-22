@@ -5587,6 +5587,63 @@
                         ]
                       }
                     },
+                    "reportsMade": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "itemId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "deckSlug": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "wrong",
+                              "broken_link",
+                              "inappropriate",
+                              "other"
+                            ]
+                          },
+                          "note": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "fixed",
+                              "dismissed",
+                              "card_removed"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "closedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "itemId",
+                          "deckSlug",
+                          "reason",
+                          "note",
+                          "state",
+                          "createdAt",
+                          "closedAt"
+                        ]
+                      }
+                    },
                     "searches": {
                       "type": "array",
                       "items": {
@@ -5710,6 +5767,7 @@
                     "sharesSent",
                     "eventMutes",
                     "invitesSent",
+                    "reportsMade",
                     "searches",
                     "devices"
                   ]
@@ -6971,12 +7029,45 @@
                           "location"
                         ]
                       }
+                    },
+                    "reportsFixed": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "reportId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "itemId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "deckSlug": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "closedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "reportId",
+                          "itemId",
+                          "deckSlug",
+                          "title",
+                          "closedAt"
+                        ]
+                      }
                     }
                   },
                   "required": [
                     "items",
                     "upcoming",
-                    "comingUp"
+                    "comingUp",
+                    "reportsFixed"
                   ]
                 }
               }

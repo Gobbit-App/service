@@ -32,6 +32,7 @@ function setup(o: { open?: boolean; count?: number; status?: string; kind?: stri
     publicDecks: {} as never,
     logHash: () => '',
     repo: repo as never,
+    deckMembers: async () => [],
     getItem,
     decks: { findById: async () => ({ kind: o.kind ?? 'shared' }) as never } as never,
     decisions: { record } as unknown as DecisionLogger<ReportDecisions>,

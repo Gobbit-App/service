@@ -15,23 +15,53 @@ const entry = (overdue: boolean): PendingItem => ({
 describe('bellState (037, D298)', () => {
   it('is plain "Notifications" with no light while nothing waits (or before loading)', () => {
     expect(bellState(undefined)).toEqual({ light: 'none', label: 'Notifications' });
-    expect(bellState({ items: [], upcoming: [entry(false)], comingUp: [] })).toEqual({
+    expect(
+      bellState({ items: [], upcoming: [entry(false)], comingUp: [], reportsFixed: [] }),
+    ).toEqual({
       light: 'none',
       label: 'Notifications',
     });
   });
 
   it('lights up and counts what is pending', () => {
-    expect(bellState({ items: [entry(false), entry(false)], upcoming: [], comingUp: [] })).toEqual({
+    expect(
+      bellState({
+        items: [entry(false), entry(false)],
+        upcoming: [],
+        comingUp: [],
+        reportsFixed: [],
+      }),
+    ).toEqual({
       light: 'pending',
       label: 'Notifications, 2 pending',
     });
   });
 
   it('turns to overdue once one is late and counts it', () => {
-    expect(bellState({ items: [entry(true), entry(false)], upcoming: [], comingUp: [] })).toEqual({
+    expect(
+      bellState({
+        items: [entry(true), entry(false)],
+        upcoming: [],
+        comingUp: [],
+        reportsFixed: [],
+      }),
+    ).toEqual({
       light: 'overdue',
       label: 'Notifications, 2 pending, 1 overdue',
+    });
+  });
+
+  it('never counts fixed reports (064)', () => {
+    const fixed = {
+      reportId: '00000000-0000-4000-8000-000000000002',
+      itemId: '00000000-0000-4000-8000-000000000001',
+      deckSlug: 'home',
+      title: 'Bins',
+      closedAt: '2026-11-05T09:00:00.000Z',
+    };
+    expect(bellState({ items: [], upcoming: [], comingUp: [], reportsFixed: [fixed] })).toEqual({
+      light: 'none',
+      label: 'Notifications',
     });
   });
 });

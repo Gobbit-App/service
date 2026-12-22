@@ -235,6 +235,7 @@ export function buildServices({
   const reportsService: ReportsService = createReportsService({
     db,
     repo: reportsRepo,
+    deckMembers: (deckId) => remindersRepo.deckMembers(deckId),
     decks,
     memberships,
     publicDecks,
@@ -515,6 +516,7 @@ export function buildServices({
     waitlist,
     // 037 (D298): what is waiting on the member (the bell and /notifications).
     pending: createPendingService({
+      reports: reportsRepo,
       decks,
       reminders: remindersRepo,
       events: createEventCardsRepo(db),

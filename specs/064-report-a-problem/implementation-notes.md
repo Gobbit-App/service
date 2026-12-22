@@ -34,3 +34,6 @@ Unattended run. Each line is an assumption or a departure from the plan.
 - T030: Caddy needed a rule of its own: a deck host's `/i/{id}/report` goes to the API with or without a cookie. `session-auth` ignores credentials on the POST and a stale cookie on the GET; the SW never answers the path with the shell.
 - T030: analytics has a new public screen, `/p/:deck/i/:item/report`, so form views are not counted as card views.
 - T031: the Hebrew copy of the public form has not had a native review.
+- T034: `report.notice` skipped is `former_member` for an erased reporter (as the curator list uses it), and `no_access` for one who left the deck or can't read the card. A lookup error after the close is not swallowed (the close stays; the curator sees an error).
+- T035: the contract's row has only `deckSlug`, so the web reads the deck's name and language from the deck list. The heading "Your reports" is English like the rest of Notifications; the row follows the deck's language. The Hebrew copy has not had a native review.
+- T035: the rows live in `notifications/ReportsFixed.tsx` (sibling of `ComingUp.tsx`), their copy in `cards/report-copy.ts`. A card fixed twice within 14 days shows two rows.

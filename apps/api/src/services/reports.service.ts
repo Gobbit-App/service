@@ -1,5 +1,5 @@
 import type { DbExecutor, DbTx } from '@gobbit/db';
-import type { Item, PublicItem } from '@gobbit/shared';
+import type { Item, MemberRole, PublicItem } from '@gobbit/shared';
 import {
   REPORT_DAILY_CAP,
   REPORT_NOTE_MAX,
@@ -60,7 +60,10 @@ export function createReportsService(deps: {
     | 'closeOpenForItem'
     | 'countVisitorSince'
     | 'insertVisitor'
+    | 'isReadable'
   >;
+  /** A deck's live members with their role, the account's implicit owners included. */
+  deckMembers: (deckId: string) => Promise<{ userId: string; role: MemberRole }[]>;
   publicDecks: Pick<PublicDeckService, 'itemById'>;
   logHash: LogHash;
   decks: DecksRepo;
@@ -70,7 +73,18 @@ export function createReportsService(deps: {
   decisions: DecisionLogger<ReportDecisions>;
   now: () => Date;
 }) {
-  const { db, repo, decks, memberships, getItem, decisions, now, publicDecks, logHash } = deps;
+  const {
+    db,
+    repo,
+    deckMembers,
+    decks,
+    memberships,
+    getItem,
+    decisions,
+    now,
+    publicDecks,
+    logHash,
+  } = deps;
 
   /** D632: a readable, published card on a shared or communal deck. */
   async function loadCard(actor: Actor, itemId: string): Promise<Item> {
@@ -170,6 +184,33 @@ export function createReportsService(deps: {
       reportReason: parsed.data.reason,
     });
     return { kind: 'sent' };
+  }
+
+  /** D639: each reporter's own access decides their notice, never the curator's. */
+  async function recordNotices(
+    requestId: string,
+    deckId: string,
+    itemId: string,
+    closed: Awaited<ReturnType<ReportsRepo['closeOpenForItem']>>,
+  ): Promise<void> {
+    const roles = new Map((await deckMembers(deckId)).map((m) => [m.userId, m.role]));
+    for (const { id, reporterUserId, fromVisitor } of closed) {
+      const who = {
+        requestId,
+        reportId: id,
+        ...(reporterUserId && { reporterId: reporterUserId }),
+      };
+      const role = reporterUserId ? roles.get(reporterUserId) : undefined;
+      if (fromVisitor) {
+        decisions.record('report.notice', { outcome: 'skipped', reason: 'visitor', ...who });
+      } else if (!reporterUserId) {
+        decisions.record('report.notice', { outcome: 'skipped', reason: 'former_member', ...who });
+      } else if (!role || !(await repo.isReadable(itemId, role))) {
+        decisions.record('report.notice', { outcome: 'skipped', reason: 'no_access', ...who });
+      } else {
+        decisions.record('report.notice', { outcome: 'created', ...who });
+      }
+    }
   }
 
   return {
@@ -315,6 +356,9 @@ export function createReportsService(deps: {
         throw conflict('This card has no open reports', '/problems/no-open-reports');
       }
       decisions.record('report.close', { outcome, ...card, count: closed.length });
+      if (outcome === 'fixed') {
+        await recordNotices(card.requestId, item.deckId, item.id, closed);
+      }
       return { closed: closed.length };
     },
 

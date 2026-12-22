@@ -1975,6 +1975,18 @@ export interface paths {
                                 state: string;
                                 at: string;
                             }[];
+                            reportsMade: {
+                                /** Format: uuid */
+                                itemId: string;
+                                deckSlug: string;
+                                /** @enum {string} */
+                                reason: "wrong" | "broken_link" | "inappropriate" | "other";
+                                note: string | null;
+                                /** @enum {string} */
+                                state: "open" | "fixed" | "dismissed" | "card_removed";
+                                createdAt: string;
+                                closedAt: string | null;
+                            }[];
                             searches: {
                                 query: string;
                                 at: string;
@@ -2409,6 +2421,15 @@ export interface paths {
                                 allDay: boolean;
                                 timeZone: string;
                                 location: string | null;
+                            }[];
+                            reportsFixed: {
+                                /** Format: uuid */
+                                reportId: string;
+                                /** Format: uuid */
+                                itemId: string;
+                                deckSlug: string;
+                                title: string;
+                                closedAt: string;
                             }[];
                         };
                     };

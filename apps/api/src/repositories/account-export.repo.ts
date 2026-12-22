@@ -27,6 +27,7 @@ import {
   visibleCategoriesWhere,
   type DeckRole,
 } from '../access/visibility';
+import { createReportsRepo } from './reports.repo';
 
 export interface ExportDeck {
   id: string;
@@ -263,6 +264,9 @@ export function createAccountExportRepo(db: DbExecutor) {
         );
       return [...typed, ...existing].sort((a, b) => a.at.getTime() - b.at.getTime());
     },
+
+    /** 064: the person's own reports; visitor reports are linked to nobody. */
+    reportsMade: (userId: string) => createReportsRepo(db).listMadeByMember(userId),
 
     async searches(userId: string) {
       return db

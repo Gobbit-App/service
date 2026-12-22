@@ -15,6 +15,7 @@ import {
   sql,
 } from 'drizzle-orm';
 import { cardReports, decks, displayNameSql, items, users, type DbExecutor } from '@gobbit/db';
+import type { MemberRole } from '@gobbit/shared';
 import type { ReportInput, ReportState } from '@gobbit/shared/reports';
 import {
   byRole,
@@ -166,15 +167,27 @@ export function createReportsRepo(db: DbExecutor) {
       itemId: string,
       state: Exclude<ReportState, 'open'>,
       closedBy: string | null,
-    ): Promise<{ reporterUserId: string | null; fromVisitor: boolean }[]> {
+    ): Promise<{ id: string; reporterUserId: string | null; fromVisitor: boolean }[]> {
       return await tx
         .update(cardReports)
         .set({ state, closedByUserId: closedBy, closedAt: sql`now()` })
         .where(and(eq(cardReports.itemId, itemId), open))
         .returning({
+          id: cardReports.id,
           reporterUserId: cardReports.reporterUserId,
           fromVisitor: cardReports.fromVisitor,
         });
+    },
+
+    /** D639: whether `role` can read the published card, as `listFixedForMember` requires. */
+    async isReadable(itemId: string, role: MemberRole): Promise<boolean> {
+      const rows = await db
+        .select({ id: items.id })
+        .from(items)
+        .where(
+          and(eq(items.id, itemId), live, itemHasVisibleCategory(role), itemRevealedWhere(role)),
+        );
+      return rows.length > 0;
     },
 
     /** D639: fixed reports on cards the member can still read, newest first. */
