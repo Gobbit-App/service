@@ -203,6 +203,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-16 | J9 | deviation | The privacy notice and take-down links in the deck-host footer both point at `<main>/welcome` (`MAIN_SITE_PATH`) until E7a and E9 give them real pages; error and not-found pages on a deck host carry no footer. | [`062` notes](specs/062-custom-deck-domains/implementation-notes.md), PR 4 notes |
 | 2026-12-16 | J7 | addition | The service worker learns it is on a deck host from `host` in `/api/config` (kept in the `gobbit-host` cache for offline starts); on a deck host navigations are network-first and the precached `/index.html` is the only offline shell. `main.tsx` still awaits one `/api/config` fetch before first render. | [`062` notes](specs/062-custom-deck-domains/implementation-notes.md), T084 |
 | 2026-12-16 | J3–J9 | addition | New dependency `tldts` (public-suffix check of domains); `authorize()` takes `{ notASession: true }` for `ing_` tokens and email-in; the web image `HEALTHCHECK` path `/version.json` skips `forward_auth`. ADR-095, D597–D616. | [`062` notes](specs/062-custom-deck-domains/implementation-notes.md), `docs/design/custom-domains.md` |
+| 2026-12-22 | L4 | start | Part 2, passwords, specified in `065-password-sign-in` (part 1, Google, is 058). The mail link stays for everyone. H12's "no mail at all" holds for Google only: a new person who chooses a password gets one mail that proves the address | [spec](specs/065-password-sign-in/spec.md) |
 
 ## Goal and definition of done
 
@@ -319,7 +320,7 @@ Left out on purpose: table, calc, reminder and event cards on import (events hav
 - [ ] **E4. "Last verified"** (G11; small fix). `verifiedAt` shown on cards and public pages, so readers can judge how fresh a phone number or price is.
 - [ ] **E5. Backups that restore** (Phase 11.1; delivered by I5). Hundreds of hand-reviewed cards.
 - [ ] **E6. Abuse controls on public routes** (Phase 11.3). Run the demo against the `anon-rate-limiter` and the Cloudflare rule; a failure becomes a small fix.
-- [ ] **E7a. Privacy notice and requests by contact** (Phase 11.4; no spec). A privacy notice linked from the landing page, sign-in, the app menu and public pages, naming a contact for export, correction and deletion; requests handled by hand within the legal deadline, with a runbook in `infra/README.md`. Enough for alpha and the cohort.
+- [ ] **E7a. Privacy notice and requests by contact** (Phase 11.4; no spec). A privacy notice linked from the landing page, sign-in, the app menu and public pages, naming a contact for export, correction and deletion; requests handled by hand within the legal deadline, with a runbook in `infra/README.md`. Enough for alpha and the cohort. Once 065 ships, the notice names the stored protected form of the password.
 - [ ] **E7b. Self-serve export and delete** → [`060-export-and-delete`](specs/060-export-and-delete/spec.md) (Phase 11.4 demo; plan). Before the deck goes public.
 - [ ] **E8. Monitoring thresholds on decision events** (Phase 11.2; delivered by Track K).
 - [ ] **E9. Take-down path** (process). A named contact and a same-day way to unpublish a card; archive already unpublishes, and with L1 a Cloudflare purge clears the cached page.
@@ -601,6 +602,7 @@ Small changes to do now, before load arrives. L1–L3 are small fixes (no spec-k
     - Existing users: they keep a "mail me a link" fallback until they have set a method.
   - Before stage 4 (waitlist cohort), where mail volume peaks.
   - E2E tier: smoke for sign-up and sign-in by password; full for Google (faked provider) and reset.
+  - Part 2 started → [`065-password-sign-in`](specs/065-password-sign-in/spec.md)
 
 ## Order
 
