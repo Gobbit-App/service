@@ -64,6 +64,9 @@ import { createAdminDecksService } from './admin-decks.service';
 import { DECK_DECISION_LEVELS, type DeckDecisions } from './decks.events';
 import { createCategoriesService } from './categories.service';
 import type { CategoryDecisions } from './categories.events';
+import { createReportsRepo } from '../repositories/reports.repo';
+import { createReportsService } from './reports.service';
+import { REPORT_DECISION_LEVELS, type ReportDecisions } from './reports.events';
 import { createPublicDeckService } from './public-deck.service';
 import { createPublicPagesService } from './public-pages.service';
 import { createItemsService } from './items.service';
@@ -576,6 +579,16 @@ export function buildServices({
         levels: SURVEY_DECISION_LEVELS,
       }),
       purgeDeck,
+    }),
+    reports: createReportsService({
+      repo: createReportsRepo(db),
+      decks,
+      getItem: (actor, id) => itemsService.get(actor, id),
+      decisions: decisionLogger<ReportDecisions>('reports', {
+        parent: logger,
+        levels: REPORT_DECISION_LEVELS,
+      }),
+      now,
     }),
     favorites: createFavoritesService({ decks, items, favorites, memberships }),
     export: createExportService({

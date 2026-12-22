@@ -72,25 +72,25 @@ description: "Tasks for 064 Report a problem"
 
 ### Tests for User Story 1
 
-- [ ] T010 [P] [US1] [int] apps/api/test/reports.int.test.ts, member section. Cover:
+- [X] T010 [P] [US1] [int] apps/api/test/reports.int.test.ts, member section. Cover:
   - FR-001: every role (owner, maintainer, editor, reader) × shared and communal can report; personal → 404.
   - FR-003: 404 parity with `GET /items/{id}` for a non-member, a private category, a proposal, a hidden reminder, archived and deleted cards.
   - FR-006: second PUT updates the same row; `GET` returns it; `DELETE` removes the row; `DELETE` with nothing open → 404.
   - D633: 400 for a bad reason, an over-long note, or `other` without a note (data-model.md `card_reports.note`, `card_reports.reason`).
   - FR-018/D637: 20 creates pass and the 21st → 429 `report-limit` with `Retry-After`; an update at the cap passes.
   - FR-011: the item's `updatedAt` and status are unchanged.
-- [ ] T011 [P] [US1] [unit] apps/api/src/services/reports.service.test.ts, member rules and events (FR-023): `report.submit` accepted (new, updated) and refused (daily_limit, not_found, invalid); `report.withdraw`; no event payload contains the note.
+- [X] T011 [P] [US1] [unit] apps/api/src/services/reports.service.test.ts, member rules and events (FR-023): `report.submit` accepted (new, updated) and refused (daily_limit, not_found, invalid); `report.withdraw`; no event payload contains the note.
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] apps/api/src/services/reports.service.ts: `getMine`, `submit` and `withdraw`.
+- [X] T012 [US1] apps/api/src/services/reports.service.ts: `getMine`, `submit` and `withdraw`.
   - Load the card through the existing member item read in `items.service`, for 404 parity.
   - Refuse personal decks with the same 404.
   - Validate with `reportInputSchema`.
   - Before a new insert, count against `REPORT_DAILY_CAP`; `Retry-After` comes from the oldest counted `card_reports.created_at` + 24 h.
   - Record events (T007).
-- [ ] T013 [US1] apps/api/src/routes/reports.ts: `GET`/`PUT`/`DELETE /items/{id}/report` with OpenAPI definitions (contracts/member-api.md). Register them in app.ts, and classify all three as `deck` in apps/api/src/access/route-scope.ts (`route-scope.test.ts` [unit] must pass).
-- [ ] T014 [US1] Run `pnpm api:openapi` to regenerate @gobbit/api-client.
+- [X] T013 [US1] apps/api/src/routes/reports.ts: `GET`/`PUT`/`DELETE /items/{id}/report` with OpenAPI definitions (contracts/member-api.md). Register them in app.ts, and classify all three as `deck` in apps/api/src/access/route-scope.ts (`route-scope.test.ts` [unit] must pass).
+- [X] T014 [US1] Run `pnpm api:openapi` to regenerate @gobbit/api-client.
 - [ ] T015 [P] [US1] apps/web/src/api/reports.ts: `myReportQuery(itemId)` (fetched on sheet open, not persisted for offline) plus `submitReport` and `withdrawReport` mutations that invalidate it.
 - [ ] T016 [US1] apps/web/src/cards/report-copy.ts: `Record<Language, ReportCopy>` (EN/HE, whole sentences; D644).
   - apps/web/src/cards/ReportSheet.tsx: a native `<dialog>` copying `reminders/DismissDialog.tsx`, with reason radios copying `settings/AppearanceSection.tsx`, a note textarea with a counter at the limit of data-model.md `card_reports.note`, Send/Update and Withdraw, and the confirmation saying only the deck's curators see it.

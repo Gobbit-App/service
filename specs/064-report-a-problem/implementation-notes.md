@@ -14,3 +14,5 @@ Unattended run. Each line is an assumption or a departure from the plan.
 - T007: `report.submit` accepted carries `reason: new | updated` (no "changed" value, following T011 and the contract); the card's report reason is logged as `reportReason` so it does not collide with the decision `reason`; refused `daily_limit`, `per_ip` and `deck_ceiling` are `warn`, the rest `info`.
 - T004: tab and carriage return are removed from notes with the other control characters.
 - T009: `listFixedForMember` also takes the caller's decks with roles (`decksIn`); the repo is constructed by its first consumers, not ahead of them.
+- Delegation: tightly coupled tasks (a test task and the tasks that turn it green) went to one `speckit-worker` run, not one run per task.
+- T012/T013: a 400 uses the house problem type `/problems/validation` (`invalid` is the event reason). `report.submit` refused · not_found omits `itemId` (client-supplied text). A withdraw with nothing open answers the card's 404 and records no event. A body that is not JSON is refused before the route and records no event. Concurrent submits can pass the daily cap by a few (`shortcut:` comment).
