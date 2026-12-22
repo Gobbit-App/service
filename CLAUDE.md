@@ -83,7 +83,7 @@ specs/           — spec-kit features `NNN-name/` (spec, plan, tasks); README.m
 - **E2E tier**: decide it in `/speckit-plan` (Technical Context "E2E tier" line) and tag tasks `[e2e:smoke]` / `[e2e:full]`; small fixes state it in the PR template
 - **Implementing**: log decisions the plan didn't make and deviations in `specs/NNN-*/implementation-notes.md` (committed with the feature); at close-out copy deviations into the "Deviations" list of the matching `docs/design/<area>.md`; work from `community-go-list.md` also updates its Tracking section (start, tick on merge, deviations and additions in the progress log)
 - **Public repo**: specs are committed and public — no personal data, private notes, costs or secrets (ADR-023, ADR-049). Private scratch still goes in gitignored `plans/`
-- **spec-kit version**: pinned 1.2.2 (`uvx --from specify-cli==1.2.2 specify …`); upgrade deliberately and review the diff
+- **spec-kit version**: pinned 1.5.1 (`uvx --from specify-cli==1.5.1 specify …`); upgrade deliberately and review the diff
 
 ### /speckit-implement
 
