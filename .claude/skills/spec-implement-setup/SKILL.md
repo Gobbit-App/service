@@ -8,7 +8,7 @@ disable-model-invocation: false
 
 # Spec implement setup
 
-`scripts/spec-implement-poll.sh` runs on a timer. Each run takes the oldest spec whose `READY.md` on `origin/main` says `STATUS: READY` and has no `<spec>-impl` branch. It claims that branch with a create-only push, so across machines each spec is taken once. It then runs `claude -p` in a worktree (implement → converge → ponytail review → draft PR) and exits. If a run halts, it comments on the spec PR and keeps the branch; deleting the branch lets a machine pick the spec up again. Read the script before setting up.
+`scripts/spec-implement-poll.sh` runs on a timer. Each run takes the oldest spec whose `READY.md` on `origin/main` says `STATUS: READY` and has no `<spec>-impl` branch. It claims that branch with a create-only push, so across machines each spec is taken once. It then runs `claude -p` in a worktree (implement → converge → ponytail review → draft PR) and exits. Success means an open PR on that branch. A run that halts comments on the spec PR and keeps the branch; deleting the branch lets a machine pick the spec up again. A run that pushed nothing and gave no reason (login, usage limit, network) releases the claim and exits non-zero, so the next run retries. Read the script before setting up.
 
 You are running on the machine being set up. Everything here changes this machine outside the repo. Show the plan (clone path, timer, interval) and ask once before the first change.
 
@@ -25,9 +25,9 @@ You are running on the machine being set up. Everything here changes this machin
    - `gh auth status`, and `gh api repos/Gobbit-App/service -q .permissions.push` is `true`. If not signed in, ask the user to run `! gh auth login`. Also `gh extension install github/gh-pr-artifact` (needed by `pnpm pr:artifacts`).
    - Docker usable without sudo: `docker info`.
    - `claude` on PATH and signed in: `claude -p "reply OK"`. On a machine without a browser, ask the user to run `! claude setup-token`, then store the token as `CLAUDE_CODE_OAUTH_TOKEN=…` in `~/.config/gobbit-spec-implement.env` (mode 600). Never print the token or put it in a command line.
-   - The ponytail plugin is installed for this user. The implement prompt runs `/ponytail:ponytail-review`.
+   - User-level Claude setup the run relies on: the ponytail plugin (`/ponytail:ponytail-review`), the speckit-token-ledger plugin (the repo enables it, its marketplace must be added) and the `speckit-worker` agent in `~/.claude/agents/` (CLAUDE.md delegates every task to it; it is not in the repo). Copy what is missing from the user's other machine.
    - Playwright Chromium for UI screenshots (`pnpm exec playwright install --with-deps chromium` in the clone; `--with-deps` needs sudo on Linux).
-2. **Clone.** Make a dedicated clone (default `~/gobbit-implement`) on `main` and run `pnpm install`. Never use a working copy someone edits: each run fast-forwards it.
+2. **Clone.** Make a dedicated clone (default `~/gobbit-implement`) on `main` and run `pnpm install`, then `pnpm typecheck && pnpm test:unit`: the pre-push hook runs these on every push the run makes, so they must pass on this machine (some unit tests fail under non-English locales). Never use a working copy someone edits: each run fast-forwards it.
 3. **Dry run.** `scripts/spec-implement-poll.sh --dry-run` in the clone lists what it would claim without claiming.
 4. **Install the timer** (default every 15 minutes). Use the PATH of the current shell so `claude`, `pnpm`, `node` and `gh` resolve.
    - **Linux** (systemd user units in `~/.config/systemd/user/`):

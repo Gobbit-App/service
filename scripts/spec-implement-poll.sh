@@ -19,7 +19,7 @@ main() {
 
   # One run per machine; a lock left by a killed run is taken over.
   if ! mkdir "$state/lock" 2>/dev/null; then
-    if kill -0 "$(cat "$state/lock/pid" 2>/dev/null || echo 0)" 2>/dev/null; then
+    if kill -0 "$(cat "$state/lock/pid" 2>/dev/null)" 2>/dev/null; then
       echo "another run is active"
       return 0
     fi
@@ -70,28 +70,49 @@ claim() {
 }
 
 implement() {
-  local name=$1 branch=$2 wt=$3 log=$4 last
+  local name=$1 branch=$2 wt=$3 log=$4 claim_sha head pr halted spec_pr
+  claim_sha=$(git -C "$wt" rev-parse HEAD)
   printf '{"feature_directory":"specs/%s"}\n' "$name" >"$wt/.specify/feature.json"
   echo "implementing $name, log: $log"
   (
     cd "$wt"
     pnpm install --frozen-lockfile
     claude -p --permission-mode auto "$(prompt "$name" "$branch")"
-  ) >"$log" 2>&1 || true
-  last=$(grep -E '^(PR|HALTED):' "$log" | tail -n 1 || true)
-  echo "${last:-HALTED: run ended without a result line}"
+  ) >"$log" 2>&1 || echo "run exited non-zero" >>"$log"
 
-  case "$last" in
-    PR:*)
-      git worktree remove --force "$wt"
-      ;;
-    *)
-      # Keep the branch (the claim) and the worktree for inspection; tell the spec PR why.
-      local pr
-      pr=$(gh pr list --state merged --base main --search "$name in:title" --json number -q '.[0].number' || true)
-      if [ -n "$pr" ]; then gh pr comment "$pr" --body "Automatic implementation of \`specs/$name\` stopped on branch \`$branch\`: ${last:-the run ended without a result}. Delete the branch to let it be picked up again." >/dev/null; fi
-      ;;
-  esac
+  # The token-ledger hook writes on session end, after the model's last push.
+  git -C "$wt" add "specs/$name/token-usage.json" 2>/dev/null || true
+  if ! git -C "$wt" diff --cached --quiet; then
+    git -C "$wt" commit -q -m "docs(specs): $name token usage"
+    # shortcut: some unit tests fail under non-English locales (pre-push hook), fix those tests then drop LC_ALL
+    LC_ALL=en_US.UTF-8 git -C "$wt" push -q origin "HEAD:$branch" >>"$log" 2>&1 || true
+  fi
+
+  pr=$(gh pr list --head "$branch" --state open --json url -q '.[0].url' || true)
+  if [ -n "$pr" ]; then
+    echo "PR: $pr"
+    git worktree remove --force "$wt"
+    return
+  fi
+
+  halted=$(grep -E '^HALTED:' "$log" | tail -n 1 || true)
+  git -C "$wt" fetch -q origin "$branch" || true
+  head=$(git -C "$wt" rev-parse -q --verify "refs/remotes/origin/$branch" || true)
+  if [ -z "$halted" ] && [ "$head" = "$claim_sha" ]; then
+    # Nothing pushed and no reason given: a tooling failure (login, usage limit, network), not the
+    # spec. Release the claim, only if it is still ours, so the next run retries.
+    git -C "$wt" push -q --no-verify origin ":refs/heads/$branch" --force-with-lease="refs/heads/$branch:$claim_sha" || true
+    git worktree remove --force "$wt"
+    echo "run failed before any work, claim released; see $log" >&2
+    return 1
+  fi
+
+  # A real halt: keep the branch (the claim) and the worktree for inspection; tell the spec PR why.
+  echo "${halted:-HALTED: the run ended without a PR}"
+  spec_pr=$(gh pr list --state merged --head "$name" --json number -q '.[0].number' || true)
+  if [ -n "$spec_pr" ]; then
+    gh pr comment "$spec_pr" --body "Automatic implementation of \`specs/$name\` stopped on branch \`$branch\`: ${halted:-the run ended without a PR}. Delete the branch to let it be picked up again." >/dev/null
+  fi
 }
 
 prompt() {
