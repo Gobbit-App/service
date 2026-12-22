@@ -14,7 +14,7 @@ You are running on the machine being set up. Everything here changes this machin
 
 ## With an argument
 
-- `status`: show the timer state, the last run's output and the newest log in `${XDG_STATE_HOME:-~/.local/state}/gobbit-spec-implement/logs/`.
+- `status`: run `scripts/spec-implement-status.sh` (see `/spec-implement-status`).
 - `pause` / `resume`: stop or start the timer (Linux `systemctl --user stop|start gobbit-spec-implement.timer`; macOS `launchctl bootout|bootstrap`).
 - `uninstall`: disable and remove the units (or plist). Leave the clone, logs and worktrees, and say where they are.
 
