@@ -73,6 +73,9 @@ implement → converge → ponytail review in a headless `claude -p` and opens a
 `READY.md` to `STATUS: IMPLEMENTED`. A run that halts comments the reason on the spec PR and keeps the
 branch; delete the branch to have the spec picked up again.
 
+On that machine, `/spec-implement-status` (`scripts/spec-implement-status.sh`) reports the running spec,
+task progress, the queue, halts and open implementation PRs.
+
 ## PR artifacts
 
 `pnpm pr:artifacts` publishes to the PR's Artifacts tab: Spec overview (also published by the spec flow's
