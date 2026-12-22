@@ -28,8 +28,13 @@ running=""
 pid=$(cat "$state/lock/pid" 2>/dev/null)
 if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
   latest=$(ls -t "$state"/logs/*.log 2>/dev/null | head -n 1)
-  [ -n "$latest" ] && running=$(basename "$latest" | sed -E 's/-[0-9]{8}-[0-9]{6}\.log$//')
-  echo "active (pid $pid)"
+  # The poller locks on every tick; only a log newer than the lock belongs to this run.
+  if [ -n "$latest" ] && [ "$latest" -nt "$state/lock/pid" ]; then
+    running=$(basename "$latest" | sed -E 's/-[0-9]{8}-[0-9]{6}\.log$//')
+    echo "active (pid $pid)"
+  else
+    echo "active (pid $pid), no spec started"
+  fi
 else
   echo "idle"
 fi
@@ -42,7 +47,8 @@ for wt in "$state"/worktrees/*; do
     echo "== $name: RUNNING"
   else
     echo "== $name: STOPPED (worktree kept)"
-    [ -n "$log" ] && grep -E '^HALTED:' "$log" | tail -n 1
+    halted=$([ -n "$log" ] && grep -E '^HALTED:' "$log" | tail -n 1)
+    echo "${halted:-no HALTED line: the run ended without a PR or was killed}"
   fi
   tasks="$wt/specs/$name/tasks.md"
   if [ -f "$tasks" ]; then
@@ -50,7 +56,7 @@ for wt in "$state"/worktrees/*; do
     next=$(grep -m 1 '^ *- \[ \]' "$tasks" | cut -c1-120)
     [ -n "$next" ] && echo "next: $next"
   fi
-  echo "commits ahead of main: $(git -C "$wt" rev-list --count origin/main..HEAD 2>/dev/null || echo '?'), uncommitted files: $(git -C "$wt" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+  echo "commits ahead of main: $(git -C "$wt" rev-list --count origin/main..HEAD 2>/dev/null || echo '?'), uncommitted files: $(git --no-optional-locks -C "$wt" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
   git -C "$wt" log -n 3 --format='  %h %cr: %s' origin/main..HEAD 2>/dev/null
   # Claude keys a session's transcripts by its directory, non-alphanumerics replaced by "-".
   dir="$projects/$(printf %s "$wt" | sed 's/[^A-Za-z0-9]/-/g')"
