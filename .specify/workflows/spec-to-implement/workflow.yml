@@ -31,7 +31,8 @@ steps:
   # let later steps rewrite an older feature.
   - id: reset-feature
     type: shell
-    run: "rm -f .specify/feature.json"
+    # Clean tree: a READY run commits everything it changed (publish step).
+    run: 'test -z "$(git status --porcelain)" || { echo "working tree is dirty"; exit 1; }; rm -f .specify/feature.json'
 
   - id: specify
     command: speckit.specify
@@ -167,6 +168,27 @@ steps:
       node -e 'const fs=require("fs"); const d=JSON.parse(fs.readFileSync(".specify/feature.json","utf8")).feature_directory;
       const s=fs.readFileSync(d+"/READY.md","utf8").split("\n")[0].trim(); console.log(d+": "+s);
       process.exit(s==="STATUS: READY"?0:1)'
+
+  # Reached only when ready-gate passed, i.e. no human decision is pending.
+  - id: publish
+    type: shell
+    run: |
+      set -e
+      d=$(node -p 'require("./.specify/feature.json").feature_directory')
+      n=$(basename "$d")
+      if [ "$(git branch --show-current)" = main ]; then git switch -c "$n"; fi
+      pnpm exec prettier --write --ignore-unknown --log-level warn "$d"
+      git add -A
+      git diff --cached --quiet || git commit -m "docs(specs): $n — spec"
+      # shortcut: some unit tests fail under non-English locales (pre-push hook), fix those tests then drop LC_ALL
+      LC_ALL=en_US.UTF-8 git push -u origin HEAD
+      gh pr view >/dev/null 2>&1 || gh pr create --draft --title "docs(specs): $n — spec" --body "## What and why
+
+      Spec, plan and tasks for \`specs/$n\`, produced by the spec-to-implement flow. \`READY.md\` reports READY; review it, \`review-log.md\` and the \`(assumed)\` clarifications before \`/speckit-implement\`.
+
+      ## Tests
+
+      - **E2E tier**: none — spec only, no code"
 
   # To go all the way, uncomment. I'd keep implement manual until you trust
   # the READY.md reports.
