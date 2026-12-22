@@ -1,0 +1,16 @@
+# Implementation notes: 064 Report a problem
+
+Unattended run. Each line is an assumption or a departure from the plan.
+
+## Assumptions
+
+- `checklists/report-flow.md` has 36 unchecked items. They are reviewer-owned requirement-quality questions, not work items, and `READY.md` records no open findings, so implementation proceeds and the boxes stay unticked.
+- 063 is not merged, so the migration takes the next free number after 0041 (not the plan's expected 0043). 063 has to renumber when it lands. ADR-097 and D631+ stay as reserved.
+- T004 runs before T001, so the DB enums can take their values from `@gobbit/shared/reports`.
+- T046: community-go-list E3b is not ticked here ("on merge"); only its tracking and deviations are recorded.
+- FR-013 removal paths follow research D636 and T023 (four paths), which `contracts/curator-api.md` lists only in part.
+
+## Deviations
+- T007: `report.submit` accepted carries `reason: new | updated` (no "changed" value, following T011 and the contract); the card's report reason is logged as `reportReason` so it does not collide with the decision `reason`; refused `daily_limit`, `per_ip` and `deck_ceiling` are `warn`, the rest `info`.
+- T004: tab and carriage return are removed from notes with the other control characters.
+- T009: `listFixedForMember` also takes the caller's decks with roles (`decksIn`); the repo is constructed by its first consumers, not ahead of them.

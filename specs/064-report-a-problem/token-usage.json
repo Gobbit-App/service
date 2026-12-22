@@ -181,19 +181,80 @@
         "total": 3748928
       },
       "costUSD": 2.1817
+    },
+    {
+      "id": "1a7210a3-2505-4ad3-aee0-5c0d01e75070#0",
+      "step": "analyze",
+      "continued": true,
+      "startedAt": "2026-12-22T16:15:37.353Z",
+      "endedAt": "2026-12-22T16:15:37.353Z",
+      "sessionId": "1a7210a3-2505-4ad3-aee0-5c0d01e75070",
+      "machine": "yoav-mini",
+      "account": {
+        "email": "yoavniran@gmail.com",
+        "organization": "yoavniran@gmail.com's Organization"
+      },
+      "models": {
+        "claude-sonnet-5-6": {
+          "input": 2,
+          "output": 53,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 34097,
+          "cacheRead": 9501,
+          "costUSD": 0.1388
+        }
+      },
+      "tokens": {
+        "input": 2,
+        "output": 53,
+        "cacheWrite": 34097,
+        "cacheRead": 9501,
+        "total": 43653
+      },
+      "costUSD": 0.1388
+    },
+    {
+      "id": "1a7210a3-2505-4ad3-aee0-5c0d01e75070#1",
+      "step": "implement",
+      "startedAt": "2026-12-22T16:15:37.353Z",
+      "endedAt": "2026-12-22T16:33:42.684Z",
+      "sessionId": "1a7210a3-2505-4ad3-aee0-5c0d01e75070",
+      "machine": "yoav-mini",
+      "account": {
+        "email": "yoavniran@gmail.com",
+        "organization": "yoavniran@gmail.com's Organization"
+      },
+      "models": {
+        "claude-sonnet-5-6": {
+          "input": 98,
+          "output": 38829,
+          "cacheWrite5m": 234654,
+          "cacheWrite1h": 81793,
+          "cacheRead": 2567936,
+          "costUSD": 1.8159
+        }
+      },
+      "tokens": {
+        "input": 98,
+        "output": 38829,
+        "cacheWrite": 316447,
+        "cacheRead": 2567936,
+        "total": 2923310
+      },
+      "costUSD": 1.8159
     }
   ],
   "totals": {
-    "entries": 6,
-    "sessions": 1,
+    "entries": 8,
+    "sessions": 2,
     "tokens": {
-      "input": 352,
-      "output": 138546,
-      "cacheWrite": 639409,
-      "cacheRead": 15078265,
-      "total": 15856572
+      "input": 452,
+      "output": 177428,
+      "cacheWrite": 989953,
+      "cacheRead": 17655702,
+      "total": 18823535
     },
-    "costUSD": 10.6924,
+    "costUSD": 12.6471,
     "byStep": {
       "specify": {
         "tokens": 2717942,
@@ -212,8 +273,12 @@
         "costUSD": 0.9182
       },
       "analyze": {
-        "tokens": 7301750,
-        "costUSD": 4.3809
+        "tokens": 7345403,
+        "costUSD": 4.5197
+      },
+      "implement": {
+        "tokens": 2923310,
+        "costUSD": 1.8159
       }
     },
     "byModel": {
@@ -224,12 +289,24 @@
         "cacheWrite1h": 569137,
         "cacheRead": 15078265,
         "costUSD": 10.6924
+      },
+      "claude-sonnet-5-6": {
+        "input": 100,
+        "output": 38882,
+        "cacheWrite5m": 234654,
+        "cacheWrite1h": 115890,
+        "cacheRead": 2577437,
+        "costUSD": 1.9547
       }
     },
     "byMachine": {
       "K4VH9MVNCF": {
         "tokens": 15856572,
         "costUSD": 10.6924
+      },
+      "yoav-mini": {
+        "tokens": 2966963,
+        "costUSD": 1.9547
       }
     }
   }

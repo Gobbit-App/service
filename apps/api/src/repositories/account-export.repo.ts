@@ -1,5 +1,4 @@
-import type { PgColumn } from 'drizzle-orm/pg-core';
-import { and, asc, desc, eq, inArray, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import type { MemberRole } from '@gobbit/shared';
 import {
   analyticsConsentEvents,
@@ -22,9 +21,11 @@ import {
   type DbExecutor,
 } from '@gobbit/db';
 import {
+  byRole,
   itemHasVisibleCategory,
   itemRevealedWhere,
   visibleCategoriesWhere,
+  type DeckRole,
 } from '../access/visibility';
 
 export interface ExportDeck {
@@ -33,28 +34,6 @@ export interface ExportDeck {
   kind: 'personal' | 'shared' | 'communal';
   role: MemberRole;
   joinedAt: Date;
-}
-
-type DeckRole = Pick<ExportDeck, 'id' | 'role'>;
-
-/** One clause per role present, so each deck is read with that role's visibility. */
-function byRole(
-  decksIn: DeckRole[],
-  column: PgColumn,
-  perRole: (role: MemberRole) => SQL | undefined,
-) {
-  const roles = [...new Set(decksIn.map((d) => d.role))];
-  return or(
-    ...roles.map((role) =>
-      and(
-        inArray(
-          column,
-          decksIn.filter((d) => d.role === role).map((d) => d.id),
-        ),
-        perRole(role),
-      ),
-    ),
-  );
 }
 
 const visibleItems = (decksIn: DeckRole[]) =>

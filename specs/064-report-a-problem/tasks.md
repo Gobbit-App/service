@@ -28,30 +28,30 @@ description: "Tasks for 064 Report a problem"
 
 **Purpose**: table, shared contracts and plumbing that every story uses.
 
-- [ ] T001 Add the Drizzle table `card_reports` in packages/db/src/schema/card-reports.ts and export it from packages/db/src/schema/index.ts.
+- [X] T001 Add the Drizzle table `card_reports` in packages/db/src/schema/card-reports.ts and export it from packages/db/src/schema/index.ts.
   - Columns, enums, CHECKs and indexes exactly as data-model.md `card_reports`: `card_reports.id`, `.deck_id`, `.item_id`, `.reporter_user_id`, `.from_visitor`, `.reason`, `.note`, `.state`, `.closed_by_user_id`, `.closed_at`, `.created_at`, `.updated_at`.
   - Constraints: `card_reports_note_len_chk`, `card_reports_other_note_chk`, `card_reports_visitor_chk`, `card_reports_closed_chk`.
   - Indexes: `card_reports_open_member_uq`, `card_reports_deck_open_idx`, `card_reports_item_open_idx`, `card_reports_reporter_idx`, `card_reports_visitor_deck_idx`, `card_reports_closed_idx`.
-- [ ] T002 Run `pnpm db:generate` → packages/db/migrations/00NN_card_reports.sql (next free number; expected 0043) with the `updated_at` auto-timestamp trigger, plus a hand-written packages/db/migrations/down/00NN_card_reports.down.sql (drop table, then both enums).
-- [ ] T003 [P] [int] Migration round-trip and constraints in packages/db/test/card-reports.int.test.ts. Cover:
+- [X] T002 Run `pnpm db:generate` → packages/db/migrations/00NN_card_reports.sql (next free number; expected 0043) with the `updated_at` auto-timestamp trigger, plus a hand-written packages/db/migrations/down/00NN_card_reports.down.sql (drop table, then both enums).
+- [X] T003 [P] [int] Migration round-trip and constraints in packages/db/test/card-reports.int.test.ts. Cover:
   - each CHECK in data-model.md `card_reports`: note length 500 accepted / 501 refused for `card_reports.note`; `other` without a note refused; visitor with a reporter refused; open with `closed_at` refused;
   - the partial unique index allows a second open report by another member and a new open report after a close;
   - deck delete and item hard delete cascade (FR-026);
   - user delete sets `card_reports.reporter_user_id` and `card_reports.closed_by_user_id` to null.
-- [ ] T004 [P] Shared module packages/shared/src/reports/index.ts, exported as subpath `@gobbit/shared/reports` in packages/shared/package.json:
+- [X] T004 [P] Shared module packages/shared/src/reports/index.ts, exported as subpath `@gobbit/shared/reports` in packages/shared/package.json:
   - constants from data-model.md § Shared constants, including the three limits (FR-021: code constants, no env var);
   - `reportReasonSchema` (values of data-model.md `card_reports.reason`);
   - `reportNoteSchema` (data-model.md `card_reports.note`: control and bidi characters removed, trimmed, empty → null, refused not cut);
   - `reportInputSchema` (other needs a note);
   - `myReportSchema`, `reportsListSchema` and `closeReportsSchema` (contracts/member-api.md, contracts/curator-api.md);
   - `reportFixedEntrySchema` and `reportsMadeEntrySchema` (contracts/pending-and-export.md).
-- [ ] T005 [P] [unit] Schema tests in packages/shared/src/reports/index.test.ts. Cover:
+- [X] T005 [P] [unit] Schema tests in packages/shared/src/reports/index.test.ts. Cover:
   - each reason accepted and an unknown one refused;
   - for the note: removes control and bidi-override characters but keeps newlines, trims, empty → null, counts code points (an emoji counts as 1), 500 passes and 501 refused, required for `other`.
 - T006 (removed 2026-12-21): no limits config. The limits are code constants from T004 (data-model.md § Shared constants), imported directly by the services and app.ts.
-- [ ] T007 [P] Decision event types `report.submit`, `report.withdraw`, `report.close` and `report.notice` in apps/api/src/services/reports.events.ts, following the `landing.events.ts` template. Outcomes and reasons follow plan § Accountability. Fields are ids and keyed hashes only, with no note field in the type.
-- [ ] T008 [P] Add `card_reports: { fate: ['export', 'unlink'], why }` to apps/api/src/privacy/personal-data.ts (D641). The existing `personal-data.test.ts` [unit] must pass.
-- [ ] T009 Repository apps/api/src/repositories/reports.repo.ts. Methods:
+- [X] T007 [P] Decision event types `report.submit`, `report.withdraw`, `report.close` and `report.notice` in apps/api/src/services/reports.events.ts, following the `landing.events.ts` template. Outcomes and reasons follow plan § Accountability. Fields are ids and keyed hashes only, with no note field in the type.
+- [X] T008 [P] Add `card_reports: { fate: ['export', 'unlink'], why }` to apps/api/src/privacy/personal-data.ts (D641). The existing `personal-data.test.ts` [unit] must pass.
+- [X] T009 Repository apps/api/src/repositories/reports.repo.ts. Methods:
   - `findOpenByMember`, `upsertOpen` (`onConflictDoUpdate` on `card_reports_open_member_uq`, with `targetWhere` repeating the index predicate), `deleteOpenByMember`;
   - `countCreatedSince(reporterId, since)` and `countVisitorSince(deckId, since)`;
   - `insertVisitor`, `listOpenByDeck(deckId, limit)` (grouped by card, ordered per contracts/curator-api.md, reporter label through `displayNameSql`), `countOpenCards(deckId)`;
