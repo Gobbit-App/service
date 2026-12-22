@@ -137,6 +137,8 @@ export const ROUTE_CLASSES: Record<string, RouteClass> = {
   'GET /items/:id/report': 'deck',
   'PUT /items/:id/report': 'deck',
   'DELETE /items/:id/report': 'deck',
+  'GET /decks/:id/reports': 'deck',
+  'POST /items/:id/reports/close': 'deck',
   'POST /items/:id/publish': 'deck',
   'POST /items/:id/discard': 'deck',
 };

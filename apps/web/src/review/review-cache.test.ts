@@ -95,8 +95,8 @@ describe('review-cache', () => {
 
   describe('decrementCount', () => {
     it('decrements by a given amount, never below 0', () => {
-      expect(decrementCount({ count: 3 }, 2)).toEqual({ count: 1 });
-      expect(decrementCount({ count: 3 }, 5)).toEqual({ count: 0 });
+      expect(decrementCount({ count: 3, reports: 1 }, 2)).toEqual({ count: 1, reports: 1 });
+      expect(decrementCount({ count: 3, reports: 0 }, 5)).toEqual({ count: 0, reports: 0 });
     });
 
     it('returns undefined when count is undefined', () => {
@@ -104,15 +104,15 @@ describe('review-cache', () => {
     });
 
     it('decrements a positive count', () => {
-      const count: ReviewCount = { count: 3 };
+      const count: ReviewCount = { count: 3, reports: 1 };
 
-      expect(decrementCount(count)).toEqual({ count: 2 });
+      expect(decrementCount(count)).toEqual({ count: 2, reports: 1 });
     });
 
     it('keeps a zero count at zero', () => {
-      const count: ReviewCount = { count: 0 };
+      const count: ReviewCount = { count: 0, reports: 0 };
 
-      expect(decrementCount(count)).toEqual({ count: 0 });
+      expect(decrementCount(count)).toEqual({ count: 0, reports: 0 });
     });
   });
 

@@ -27,9 +27,11 @@ function setup(o: { open?: boolean; count?: number; status?: string; kind?: stri
     return { id, deckId: 'd1', status: o.status ?? 'published' } as never;
   });
   const service = createReportsService({
-    repo,
+    db: {} as never,
+    memberships: {} as never,
+    repo: repo as never,
     getItem,
-    decks: { findById: async () => ({ kind: o.kind ?? 'shared' }) as never },
+    decks: { findById: async () => ({ kind: o.kind ?? 'shared' }) as never } as never,
     decisions: { record } as unknown as DecisionLogger<ReportDecisions>,
     now: () => now,
   });

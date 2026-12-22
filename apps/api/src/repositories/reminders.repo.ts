@@ -16,6 +16,7 @@ import type { CategoryVisibility, MemberRole, ReminderOutcome } from '@gobbit/sh
 import type { DismisserMember } from '@gobbit/shared/reminders';
 import type { ItemEventInput } from '../events/item-event';
 import { insertItemEvents } from './item-events.repo';
+import type { InTx } from './items.repo';
 
 export interface ReminderStateRow {
   itemId: string;
@@ -164,6 +165,8 @@ export function createRemindersRepo(db: DbExecutor) {
       itemId: string,
       v: { outcome: Exclude<ReminderOutcome, 'pending'>; by: string; resolution: string | null },
       events: readonly ItemEventInput[],
+      /** D636: extra writes in the same transaction (closing reports). */
+      inTx?: InTx,
     ): Promise<ItemRow | null> {
       return await db.transaction(async (tx) => {
         const [updated] = await tx
@@ -183,6 +186,7 @@ export function createRemindersRepo(db: DbExecutor) {
           .where(and(eq(items.id, itemId), eq(items.status, 'published')));
         const [item] = await tx.select(itemColumns).from(items).where(eq(items.id, itemId));
         await insertItemEvents(tx, item!, events);
+        if (inTx) await inTx(tx);
         return item!;
       });
     },

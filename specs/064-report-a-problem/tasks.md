@@ -113,7 +113,7 @@ description: "Tasks for 064 Report a problem"
 
 ### Tests for User Story 2
 
-- [ ] T019 [P] [US2] [int] apps/api/test/reports.int.test.ts, curator section. Cover:
+- [X] T019 [P] [US2] [int] apps/api/test/reports.int.test.ts, curator section. Cover:
   - FR-008: an editor or reader → 403 on list and close; a non-member → 404.
   - FR-010: grouping and order, with reporter labels member, `former_member` and `visitor`, and no email in the payload.
   - `truncated` when over `REPORTS_LIST_MAX`.
@@ -122,18 +122,18 @@ description: "Tasks for 064 Report a problem"
   - FR-013/D636: each of archive, PATCH with `status: 'archived'`, soft delete and reminder dismiss closes open reports as `card_removed` with the actor in the same transaction (roll back the removal and the reports stay open); restore and undelete don't reopen them.
   - FR-017: no mail is recorded and no push is queued by a submit or a close.
   - `report.close` events.
-- [ ] T020 [P] [US2] [int] apps/api/test/review.int.test.ts: `GET /decks/{id}/review/count` returns `reports` as distinct cards with open reports (two reports on one card count 1); closed reports are not counted (FR-009, FR-017).
+- [X] T020 [P] [US2] [int] apps/api/test/review.int.test.ts: `GET /decks/{id}/review/count` returns `reports` as distinct cards with open reports (two reports on one card count 1); closed reports are not counted (FR-009, FR-017).
 - [ ] T021 [P] [US2] [unit] apps/web/src/review/ReportsSection.test.tsx: a note holding `<a href>`/markup renders as literal text, with no link element (FR-005); empty state; buttons disabled offline.
 
 ### Implementation for User Story 2
 
-- [ ] T022 [US2] apps/api/src/services/reports.service.ts: `listForDeck` and `close`, gated on `item.publish` through the deck role like `review.service.reviewerDeck()`, plus `closeForRemoval(tx, itemId, actor)`, which records `report.close` with `card_removed`.
-- [ ] T023 [US2] apps/api/src/repositories/items.repo.ts: give `softDelete(id, at, events, inTx?)` an optional `inTx` hook like `update`.
+- [X] T022 [US2] apps/api/src/services/reports.service.ts: `listForDeck` and `close`, gated on `item.publish` through the deck role like `review.service.reviewerDeck()`, plus `closeForRemoval(tx, itemId, actor)`, which records `report.close` with `card_removed`.
+- [X] T023 [US2] apps/api/src/repositories/items.repo.ts: give `softDelete(id, at, events, inTx?)` an optional `inTx` hook like `update`.
   - apps/api/src/services/items.service.ts: `archive`, `update` with a `status: 'archived'` patch, and `remove` pass `reports.closeForRemoval` through `composeInTx`.
   - apps/api/src/repositories/reminders.repo.ts: `dismiss` gains an optional `inTx`, and apps/api/src/services/reminders.service.ts `dismiss` passes the same hook (research D636).
   - Restore and undelete stay unchanged.
   - The `softDelete` calls in `review.service.ts` discard proposals, which are never reportable, so they pass no hook.
-- [ ] T024 [US2] apps/api/src/routes/reports.ts: `GET /decks/{id}/reports` and `POST /items/{id}/reports/close` (contracts/curator-api.md), classified as `deck` in route-scope.ts.
+- [X] T024 [US2] apps/api/src/routes/reports.ts: `GET /decks/{id}/reports` and `POST /items/{id}/reports/close` (contracts/curator-api.md), classified as `deck` in route-scope.ts.
   - packages/shared/src/schemas/ingest.ts: `reviewCountSchema` gains `reports`.
   - apps/api/src/services/review.service.ts: `count` returns `{ count, reports }`.
   - Run `pnpm api:openapi`.

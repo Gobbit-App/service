@@ -20,3 +20,6 @@ Unattended run. Each line is an assumption or a departure from the plan.
 - T016: a note over 500 code points is refused (error, Send disabled), never cut. Reasons are a stacked `.segmented`. The report query is not persisted offline. New `flag` icon.
 - T016: the Hebrew copy has not had a native review.
 - Local e2e/screenshot runs here need gitignored overrides in `e2e/.stack/` (host networking for builds, a fixed subnet); this is a machine limit, not a repo change.
+- D636: a fifth removal path exists, `PATCH` of a published card back to `proposed`; it also closes the reports as `card_removed`.
+- D636: a submit racing a removal can leave an open report behind, so the curators' list and count include live published cards only.
+- Curator list: `item.href` is `/i/{id}` (the app has no `/d/<slug>/i/<id>` route). `report.close` for `card_removed` is recorded only when something closed.

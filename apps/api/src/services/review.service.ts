@@ -26,6 +26,7 @@ import type { MediaReferenceCheck } from './media-reference';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { IngestJobsRepo } from '../repositories/ingest-jobs.repo';
 import type { ItemsRepo } from '../repositories/items.repo';
+import type { ReportsRepo } from '../repositories/reports.repo';
 import type { UsersRepo } from '../repositories/users.repo';
 import {
   bulkSkipReason,
@@ -69,6 +70,7 @@ export function createReviewService(deps: {
   users: Pick<UsersRepo, 'findById'>;
   summaries: Pick<MemberSummaries, 'summaries'>;
   items: Pick<ItemsRepo, 'list' | 'findById' | 'countByStatus'>;
+  reports: Pick<ReportsRepo, 'countOpenCards'>;
   jobs: Pick<IngestJobsRepo, 'findByResultItem' | 'findByResultItems'>;
   toDtos: ItemDtoMapper;
   transaction: ReviewTransaction;
@@ -308,7 +310,11 @@ export function createReviewService(deps: {
     /** D107: the pill on the deck header. */
     async count(user: CurrentUser, idOrSlug: string): Promise<ReviewCount> {
       const { deck } = await reviewerDeck(user, idOrSlug);
-      return { count: await items.countByStatus(deck.id, 'proposed') };
+      const [count, reports] = await Promise.all([
+        items.countByStatus(deck.id, 'proposed'),
+        deps.reports.countOpenCards(deck.id),
+      ]);
+      return { count, reports };
     },
 
     /**

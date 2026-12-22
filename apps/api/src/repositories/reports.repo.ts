@@ -31,6 +31,8 @@ const open = eq(cardReports.state, 'open');
 const openOfMember = (itemId: string, userId: string) =>
   and(eq(cardReports.itemId, itemId), eq(cardReports.reporterUserId, userId), open);
 const openInDeck = (deckId: string) => and(eq(cardReports.deckId, deckId), open);
+// a submit racing a removal can leave an open report behind; it must not reach the curators
+const live = and(eq(items.status, 'published'), isNull(items.deletedAt));
 
 export function createReportsRepo(db: DbExecutor) {
   return {
@@ -102,7 +104,7 @@ export function createReportsRepo(db: DbExecutor) {
         .select({ id: items.id, title: items.title, type: items.type })
         .from(cardReports)
         .innerJoin(items, eq(items.id, cardReports.itemId))
-        .where(openInDeck(deckId))
+        .where(and(openInDeck(deckId), live))
         .groupBy(items.id)
         .orderBy(desc(max(cardReports.createdAt)), asc(items.id))
         .limit(limit);
@@ -149,7 +151,8 @@ export function createReportsRepo(db: DbExecutor) {
       const [row] = await db
         .select({ count: countDistinct(cardReports.itemId) })
         .from(cardReports)
-        .where(openInDeck(deckId));
+        .innerJoin(items, eq(items.id, cardReports.itemId))
+        .where(and(openInDeck(deckId), live));
       return row!.count;
     },
 
@@ -189,8 +192,7 @@ export function createReportsRepo(db: DbExecutor) {
             eq(cardReports.reporterUserId, userId),
             eq(cardReports.state, 'fixed'),
             gt(cardReports.closedAt, since),
-            eq(items.status, 'published'),
-            isNull(items.deletedAt),
+            live,
             byRole(decksIn, items.deckId, (role) =>
               and(itemHasVisibleCategory(role), itemRevealedWhere(role)),
             ),

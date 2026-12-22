@@ -24,7 +24,7 @@ export function removeReviewEntries(
 /** Decrements the pill count alongside the queue. */
 export function decrementCount(count: ReviewCount | undefined, by = 1): ReviewCount | undefined {
   if (!count) return undefined;
-  return { count: Math.max(0, count.count - by) };
+  return { ...count, count: Math.max(0, count.count - by) };
 }
 
 /** Swaps in the proposal returned by an inline edit (PATCH), keeping its job and target. */
