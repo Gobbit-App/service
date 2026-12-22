@@ -189,6 +189,7 @@ steps:
       ## Tests
 
       - **E2E tier**: none — spec only, no code"
+      pnpm pr:artifacts --feature "$d" || echo "pr-artifacts: not published (see above); the PR is open"
 
   # To go all the way, uncomment. I'd keep implement manual until you trust
   # the READY.md reports.

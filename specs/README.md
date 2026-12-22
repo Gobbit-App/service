@@ -64,3 +64,12 @@ nothing committed. A READY run commits everything, pushes and opens a draft PR, 
 needs a clean tree and `gh` signed in as an account that can push here (export `GH_TOKEN` if you
 have several). Review the PR and `READY.md` before running `/speckit-implement`. `specify workflow resume <run-id>`
 continues a run that failed.
+
+## PR artifacts
+
+`pnpm pr:artifacts` publishes to the PR's Artifacts tab: Spec overview (also published by the spec flow's
+`publish` step), Feature status (once a task is checked or implementation notes exist) and UI walkthrough
+(screenshots). Implementation PRs run it after each push. Screenshots go in
+`specs/NNN-name/.artifacts/screenshots/<screen>--<variant>.png` with an optional `<screen>.md` note; `.artifacts/`
+is gitignored and screenshots use throwaway test data only (the repo is public). One-time setup:
+`gh extension install github/gh-pr-artifact`; each reviewer enables Feature preview → Pull Request Artifacts.

@@ -87,7 +87,8 @@ Follow the skill exactly, with one change: execute each task by delegating to th
 - You alone mark tasks [X] in tasks.md, only after the worker reports STATUS: done with passing tests
 - Run [P] tasks in parallel only if they touch different files; otherwise run them sequentially
 - On STATUS: failed/blocked for a non-[P] task, halt per the skill's rules and tell me
-- UI tasks (`.tsx`/`.css`): also pass the plan's "UI reference" sibling and `docs/design/ui-system.md`; the worker must report screenshots of the changed screen (phone 412 px + desktop 1280 px, light + dark) from the running app and how they compare with the sibling. No screenshots → treat as blocked, never mark [X]. Look at the screenshots yourself before marking the task
+- UI tasks (`.tsx`/`.css`): also pass the plan's "UI reference" sibling and `docs/design/ui-system.md`; the worker must report screenshots of the changed screen (phone 412 px + desktop 1280 px, light + dark) from the running app and how they compare with the sibling. No screenshots → treat as blocked, never mark [X]. Look at the screenshots yourself before marking the task. The worker saves them to `$FEATURE_DIR/.artifacts/screenshots/<screen>--<variant>.png` (variants `phone-light`, `phone-dark`, `desktop-light`, `desktop-dark`, plus `sibling-…`) and its comparison note to `<screen>.md` beside them (gitignored; test data only, the repo is public)
+- After each push of the feature branch with an open PR, run `pnpm pr:artifacts` (spec overview, feature status and UI walkthrough in the PR's Artifacts tab; needs `gh extension install github/gh-pr-artifact`, a public preview)
 
 ### Spec-kit + ponytail
 
@@ -111,6 +112,7 @@ pnpm build:web / budget / og:static # Web build, 150 KB gzip budget, static OG/i
 pnpm compose:{up,down}             # Docker (Postgres + API + worker + web on 127.0.0.1:8080)
 pnpm job:run <queue>               # Enqueue one run of a scheduled job now (running worker picks it up)
 pnpm media:reconcile [--delete]    # List (or delete) Cloudinary uploads with no assets row; dry run by default
+pnpm pr:artifacts [--feature <dir>] [--pr <n>] [--dry-run]  # Spec overview / status / screenshots → PR Artifacts tab
 ```
 
 See `README.md` for setup, `docs/architecture.md` for the system map (links to `docs/design/` and `docs/adr.md`).
