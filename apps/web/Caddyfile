@@ -3,6 +3,7 @@
 #   /p/*, /sitemap.xml, /robots.txt -> API unchanged (public pages, D177/D179)
 #   / without a session cookie -> API /welcome (landing page, D226; URL stays /); on a deck host (API /host, D606)
 #   /, /c/*, /i/*, /search without a cookie -> API public pages
+#   a deck host's /i/{id}/report -> API, cookie or not (064)
 #   /welcome, /welcome/joined -> API unchanged (landing page and its form, D228)
 #   /stats/script.js, /stats/api/send -> Umami, prefix stripped (landing analytics, D232); other /stats/* -> 404
 #   files   -> served from /srv                  else  -> index.html (SPA fallback)
@@ -84,6 +85,16 @@
 			path /manifest.webmanifest
 		}
 		handle @deckManifest {
+			reverse_proxy {$API_UPSTREAM:api:3000}
+		}
+
+		# 064: a deck host's report form and its POST go to the API with or without a cookie; the
+		# SPA has no such route.
+		@deckReport {
+			header X-Gobbit-Host deck
+			path_regexp ^/i/[^/]+/report$
+		}
+		handle @deckReport {
 			reverse_proxy {$API_UPSTREAM:api:3000}
 		}
 

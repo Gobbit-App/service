@@ -50,7 +50,7 @@ export function registerReviewRoutes(app: OpenAPIHono<AppEnv>, services: Service
       ...problems('unauthorized', 'forbidden', 'not-found'),
       200: {
         content: { 'application/json': { schema: reviewCountSchema } },
-        description: 'Number of proposals awaiting review',
+        description: 'Proposals awaiting review, and cards with open reports',
       },
     },
   });

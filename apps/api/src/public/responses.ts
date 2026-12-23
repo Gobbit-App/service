@@ -12,7 +12,7 @@ export const PRIVATE_CACHE_CONTROL = 'private, no-store';
 
 /** What a public route answers; the route copies it onto the response unchanged. */
 export type PageResponse = {
-  status: 200 | 301 | 302 | 400 | 404;
+  status: 200 | 301 | 302 | 303 | 400 | 404 | 429;
   /** HTML body; empty for redirects. */
   html: string;
   headers: Record<string, string>;
@@ -28,7 +28,11 @@ export function htmlPage(html: string, cacheControl: string, noindex: boolean): 
   };
 }
 
-export function redirect(status: 301 | 302, location: string, cacheControl: string): PageResponse {
+export function redirect(
+  status: 301 | 302 | 303,
+  location: string,
+  cacheControl: string,
+): PageResponse {
   return { status, html: '', headers: { Location: location, 'Cache-Control': cacheControl } };
 }
 

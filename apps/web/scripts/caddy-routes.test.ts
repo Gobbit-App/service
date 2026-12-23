@@ -41,3 +41,15 @@ describe('Caddyfile analytics proxy (D232, contract §1)', () => {
     expect(caddyfile).toContain(`Content-Security-Policy "${CSP}"`);
   });
 });
+
+describe('Caddyfile deck-host report form (064)', () => {
+  it('goes to the API whatever the cookie, ahead of the cookieless public pages', () => {
+    const matcher = /@deckReport \{[^}]*\}/.exec(caddyfile)?.[0];
+    expect(matcher).toContain('path_regexp ^/i/[^/]+/report$');
+    expect(matcher).not.toContain('Cookie');
+    expect(caddyfile.indexOf('handle @deckReport')).toBeGreaterThan(0);
+    expect(caddyfile.indexOf('handle @deckReport')).toBeLessThan(
+      caddyfile.indexOf('handle @deckPublic'),
+    );
+  });
+});

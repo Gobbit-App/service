@@ -37,9 +37,16 @@ export const LENIENT_PREFIXES = ['/s/', '/public/', '/p/'];
 /** D174: the anonymous JSON surface never looks at credentials, so any cookie or bearer is ignored. */
 export const CREDENTIAL_FREE_PREFIXES = ['/public/', '/invites/preview'];
 
+/** D638: the visitor report form, on the product domain or a deck's host. */
+const REPORT_PAGE = /^(\/p\/[^/]+)?\/i\/[^/]+\/report$/;
+
 /** True when a stale cookie must not block this path. */
 export function isLenientPath(path: string): boolean {
-  return LENIENT_PATHS.includes(path) || LENIENT_PREFIXES.some((p) => path.startsWith(p));
+  return (
+    LENIENT_PATHS.includes(path) ||
+    LENIENT_PREFIXES.some((p) => path.startsWith(p)) ||
+    REPORT_PAGE.test(path)
+  );
 }
 
 const BEARER_RE = /^Bearer\s+(.+)$/i;
@@ -62,7 +69,11 @@ export interface SessionAuthOptions {
  */
 export function sessionAuth(opts: SessionAuthOptions): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
-    if (CREDENTIAL_FREE_PREFIXES.some((p) => c.req.path.startsWith(p))) {
+    if (
+      CREDENTIAL_FREE_PREFIXES.some((p) => c.req.path.startsWith(p)) ||
+      // D638: a visitor report never carries an account.
+      (c.req.method === 'POST' && REPORT_PAGE.test(c.req.path))
+    ) {
       return next();
     }
     const header = c.req.header('Authorization');

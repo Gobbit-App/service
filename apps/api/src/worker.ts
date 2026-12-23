@@ -60,6 +60,7 @@ import { createPruneSearchQueries } from './jobs/prune-search-queries';
 import { createPruneIngestJobs } from './jobs/prune-ingest-jobs';
 import { createPruneDeletedItems } from './jobs/prune-deleted-items';
 import { createProfileRepo } from './repositories/profile.repo';
+import { createReportsRepo } from './repositories/reports.repo';
 import { createPruneWaitlist } from './jobs/prune-waitlist';
 import { createEraseAccounts } from './jobs/erase-accounts';
 import { createAccountEraser } from './services/account.service';
@@ -165,6 +166,7 @@ async function main() {
   const pruneDeletedItems = createPruneDeletedItems({
     items: createItemsRepo(db),
     profile: createProfileRepo(db),
+    reports: createReportsRepo(db),
   });
   await boss.schedule(QUEUES.pruneDeletedItems, DELETED_ITEM_PRUNE_CRON);
   await boss.work(QUEUES.pruneDeletedItems, async () => {

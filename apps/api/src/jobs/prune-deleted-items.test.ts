@@ -5,6 +5,7 @@ import { createPruneDeletedItems } from './prune-deleted-items';
 const DAY_MS = 86_400_000;
 const NOW = new Date('2026-10-18T05:00:00.000Z');
 
+const reports = { pruneClosedBefore: vi.fn(async (_at: Date) => 0) };
 const profile = () => ({ pruneExpiredHolds: vi.fn(async (_now: Date) => 0) });
 
 function repo(purged = 0) {
@@ -14,7 +15,13 @@ function repo(purged = 0) {
 describe('createPruneDeletedItems (D132)', () => {
   it('purges rows deleted before now minus the undo window (30 days)', async () => {
     const items = repo();
-    await createPruneDeletedItems({ items, profile: profile(), now: () => NOW, log: vi.fn() })();
+    await createPruneDeletedItems({
+      items,
+      reports,
+      profile: profile(),
+      now: () => NOW,
+      log: vi.fn(),
+    })();
 
     const cutoff = items.purgeDeletedBefore.mock.calls[0]?.[0] as Date;
     expect(ITEM_UNDELETE_DAYS).toBe(30);
@@ -25,6 +32,7 @@ describe('createPruneDeletedItems (D132)', () => {
     const log = vi.fn();
     const purged = await createPruneDeletedItems({
       items: repo(3),
+      reports,
       profile: profile(),
       now: () => NOW,
       log,
@@ -38,6 +46,7 @@ describe('createPruneDeletedItems (D132)', () => {
     const items = repo();
     await createPruneDeletedItems({
       items,
+      reports,
       profile: profile(),
       now: () => NOW,
       undeleteDays: 7,
@@ -51,7 +60,13 @@ describe('createPruneDeletedItems (D132)', () => {
   it('prunes expired username holds and logs the count', async () => {
     const holds = { pruneExpiredHolds: vi.fn(async (_now: Date) => 2) };
     const log = vi.fn();
-    await createPruneDeletedItems({ items: repo(), profile: holds, now: () => NOW, log })();
+    await createPruneDeletedItems({
+      items: repo(),
+      profile: holds,
+      reports,
+      now: () => NOW,
+      log,
+    })();
 
     expect(holds.pruneExpiredHolds).toHaveBeenCalledWith(NOW);
     expect(log).toHaveBeenCalledWith(expect.stringContaining('profile.holds_pruned {"count":2}'));

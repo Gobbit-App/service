@@ -264,7 +264,11 @@ export const reviewListSchema = z.object({
 });
 export type ReviewList = z.infer<typeof reviewListSchema>;
 
-export const reviewCountSchema = z.object({ count: z.number().int().nonnegative() });
+export const reviewCountSchema = z.object({
+  count: z.number().int().nonnegative(),
+  /** 064: distinct cards with open reports. */
+  reports: z.number().int().nonnegative(),
+});
 export type ReviewCount = z.infer<typeof reviewCountSchema>;
 
 /** D106: POST /items/{id}/publish. */

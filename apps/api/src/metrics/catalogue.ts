@@ -3,7 +3,7 @@ import { countOverflow } from './registry.js';
 
 export const QUEUE_NAMES: readonly string[] = Object.values(QUEUES);
 export const MAIL_KINDS = ['sign_in', 'invite', 'waitlist', 'reminder', 'other'] as const;
-export const LIMITERS = ['public', 'search', 'invite', 'landing', 'waitlist'] as const;
+export const LIMITERS = ['public', 'search', 'invite', 'landing', 'waitlist', 'report'] as const;
 export const DOMAIN_STATUSES = ['pending', 'active', 'failed'] as const;
 export const STATUS_CLASSES = ['2xx', '3xx', '4xx', '5xx'] as const;
 export const USAGE_RESOURCES = [

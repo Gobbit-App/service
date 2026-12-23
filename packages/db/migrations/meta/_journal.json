@@ -295,6 +295,13 @@
       "when": 1797179927033,
       "tag": "0041_custom_deck_domains",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797956659581,
+      "tag": "0042_card_reports",
+      "breakpoints": true
     }
   ]
 }

@@ -74,6 +74,7 @@ describe('createRemindersService', () => {
     decisions = { record: vi.fn() };
     service = createRemindersService({
       reminders: repo as never,
+      reports: { closeForRemoval: vi.fn() },
       limits: { maxDeadlineDays: 30, maxShowBeforeDays: 7, resolutionMax: 10 },
       decisions: decisions as never,
       now: () => NOW,
@@ -176,6 +177,7 @@ describe('createRemindersService', () => {
         ITEM,
         { outcome: 'done', by: ME, resolution: 'ok' },
         [expect.objectContaining({ kind: 'completed' })],
+        expect.any(Function),
       );
       expect(decisions.record).toHaveBeenCalledWith(
         'reminder.dismiss',

@@ -22,6 +22,7 @@ import type { RemindersRepo } from '../repositories/reminders.repo';
 import { eventFrom } from '../events/item-event';
 import type { Actor, CurrentUser } from '../types';
 import type { ReminderDecisions } from './reminders.events';
+import type { ReportsService } from './reports.service';
 
 const DAY_MS = 86_400_000;
 
@@ -73,11 +74,12 @@ export function createRemindersService(deps: {
     RemindersRepo,
     'states' | 'deckContext' | 'deckMembers' | 'categoryVisibilities' | 'dismiss'
   >;
+  reports: Pick<ReportsService, 'closeForRemoval'>;
   limits: ReminderLimits;
   decisions: DecisionLogger<ReminderDecisions>;
   now?: () => Date;
 }) {
-  const { reminders, limits, decisions, now = () => new Date() } = deps;
+  const { reminders, reports, limits, decisions, now = () => new Date() } = deps;
 
   function refuse(
     event: 'reminder.dismissers',
@@ -296,9 +298,13 @@ export function createRemindersService(deps: {
       }
 
       const outcome = input.done ? 'done' : 'dismissed';
-      const row = await reminders.dismiss(item.id, { outcome, by: actor.user.id, resolution }, [
-        eventFrom(actor, input.done ? 'completed' : 'dismissed'),
-      ]);
+      const row = await reminders.dismiss(
+        item.id,
+        { outcome, by: actor.user.id, resolution },
+        [eventFrom(actor, input.done ? 'completed' : 'dismissed')],
+        // D636: dismissing archives the card
+        (tx) => reports.closeForRemoval(tx, item.id, actor),
+      );
       if (!row) {
         record('refused', 'not_pending');
         throw conflict('This reminder was already dismissed', INVALID_TRANSITION);

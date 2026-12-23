@@ -32,13 +32,25 @@ export const comingUpEntrySchema = z.object({
 });
 export type ComingUpEntry = z.infer<typeof comingUpEntrySchema>;
 
+/** 064 (D639): a report of yours that curators closed as fixed, for `REPORT_NOTICE_DAYS`. */
+export const reportFixedEntrySchema = z.object({
+  reportId: z.uuid(),
+  itemId: z.uuid(),
+  deckSlug: z.string(),
+  title: z.string(),
+  closedAt: z.string(),
+});
+export type ReportFixedEntry = z.infer<typeof reportFixedEntrySchema>;
+
 /**
  * D298: `items` = waiting on you (overdue first, then deadline); `upcoming` = your hidden ones.
  * D366: `comingUp` = events notifying you now, soonest start first; the bell never counts them.
+ * 064: `reportsFixed` newest first; the bell never counts them either.
  */
 export const pendingListSchema = z.object({
   items: z.array(pendingItemSchema),
   upcoming: z.array(pendingItemSchema),
   comingUp: z.array(comingUpEntrySchema),
+  reportsFixed: z.array(reportFixedEntrySchema),
 });
 export type PendingList = z.infer<typeof pendingListSchema>;

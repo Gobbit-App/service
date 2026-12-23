@@ -1,0 +1,55 @@
+/* 064: report sheet, on top of the .dismiss-dialog shell */
+
+.report-dialog__card {
+  margin: 0 0 var(--space-4);
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.report-dialog__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.report-dialog__form p,
+.report-dialog__reasons,
+.report-dialog__form .dismiss-dialog__buttons {
+  margin: 0;
+}
+
+.report-dialog__open {
+  font-weight: 600;
+}
+
+/* Four reasons don't fit one strip, so the segments stack. */
+.report-dialog__reasons .segmented__options {
+  display: grid;
+}
+
+.report-dialog__reasons .segmented__option + .segmented__option {
+  border-inline-start: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Also without surveys.css loaded: the sheet's buttons keep their labels on a phone. */
+.report-dialog .button--icon .button__label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+.report-dialog .button--icon[data-tip]:not([aria-disabled='true'])::after {
+  display: none;
+}
+
+.report-dialog textarea {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+}

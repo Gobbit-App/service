@@ -39,6 +39,7 @@ export * from './account-deletions';
 export * from './deck-owner-changes';
 export * from './deck-domains';
 export * from './deck-domain-changes';
+export * from './card-reports';
 
 import { accounts } from './accounts';
 import { users } from './users';
@@ -76,6 +77,7 @@ import { accountDeletions } from './account-deletions';
 import { deckOwnerChanges } from './deck-owner-changes';
 import { deckDomains } from './deck-domains';
 import { deckDomainChanges } from './deck-domain-changes';
+import { cardReports } from './card-reports';
 
 export type AccountRow = typeof accounts.$inferSelect;
 export type UserRow = typeof users.$inferSelect;
@@ -115,6 +117,7 @@ export type AccountDeletionRow = typeof accountDeletions.$inferSelect;
 export type DeckOwnerChangeRow = typeof deckOwnerChanges.$inferSelect;
 export type DeckDomainRow = typeof deckDomains.$inferSelect;
 export type DeckDomainChangeRow = typeof deckDomainChanges.$inferSelect;
+export type CardReportRow = typeof cardReports.$inferSelect;
 
 export type NewDeckRow = typeof decks.$inferInsert;
 export type NewCategoryRow = typeof categories.$inferInsert;
@@ -139,3 +142,4 @@ export type NewDeckInviteRow = typeof deckInvites.$inferInsert;
 export type NewGoogleIdentityRow = typeof googleIdentities.$inferInsert;
 export type NewGoogleSignInRow = typeof googleSignIns.$inferInsert;
 export type NewMailSendRow = typeof mailSends.$inferInsert;
+export type NewCardReportRow = typeof cardReports.$inferInsert;

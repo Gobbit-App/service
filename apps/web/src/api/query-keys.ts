@@ -9,6 +9,9 @@ export const REVIEW_KEY = 'review';
 /** First segment of every activity-log key (D188: never persisted). */
 export const EVENTS_KEY = 'events';
 
+/** 064: the caller's own report on a card, read only when the sheet opens; never persisted. */
+export const REPORT_KEY = 'report';
+
 /** First segment of every platform-admin key (032: never persisted, the data holds emails). */
 export const ADMIN_KEY = 'admin';
 /** 052: the invite preview holds a deck name for a stranger, so it is never persisted. */
@@ -52,11 +55,14 @@ export const queryKeys = {
   /** Every list of one deck (lifecycle actions invalidate them all). */
   deckItemLists: (deckSlug: string) => ['items', deckSlug] as const,
   item: (itemId: string) => ['item', itemId] as const,
+  myReport: (itemId: string) => [REPORT_KEY, itemId] as const,
   /** D79: never persisted (see `persist.ts`). */
   search: (deckSlug: string, q: string) => [SEARCH_KEY, deckSlug, q] as const,
   /** D107: never persisted (see `persist.ts`). */
   review: (deckSlug: string) => [REVIEW_KEY, deckSlug] as const,
   reviewCount: (deckSlug: string) => [REVIEW_KEY, deckSlug, 'count'] as const,
+  /** 064: the curators' open reports; under the review prefix, so never persisted. */
+  reports: (deckSlug: string) => [REVIEW_KEY, deckSlug, 'reports'] as const,
   /** D191: the queue narrowed to one import (`?source=<label>`). */
   reviewSource: (deckSlug: string, source: string) =>
     [REVIEW_KEY, deckSlug, 'source', source] as const,

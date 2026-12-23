@@ -1,4 +1,5 @@
-import { eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, eq, inArray, or, sql, type SQL } from 'drizzle-orm';
+import type { PgColumn } from 'drizzle-orm/pg-core';
 import { can, type MemberRole } from '@gobbit/shared';
 import { categories, decks, itemCategories, items } from '@gobbit/db';
 
@@ -43,4 +44,32 @@ export function itemRevealedWhere(role: MemberRole | null): SQL {
     return sql`(${items.type} <> 'reminder' and (${items.type}::text <> 'survey' or (${items.payload}->>'showToVisitors' = 'true' and exists (select 1 from ${decks} d where d.id = ${items.deckId} and d.kind = 'communal' and d.surveys_public))))`;
   }
   return sql`(${items.revealAt} is null or ${items.revealAt} <= now())`;
+}
+
+export interface DeckRole {
+  id: string;
+  role: MemberRole;
+}
+
+/**
+ * One clause per role present, so each deck is read with that role's visibility.
+ * `decksIn` must not be empty: the result is then `undefined`, which filters nothing.
+ */
+export function byRole(
+  decksIn: DeckRole[],
+  column: PgColumn,
+  perRole: (role: MemberRole) => SQL | undefined,
+) {
+  const roles = [...new Set(decksIn.map((d) => d.role))];
+  return or(
+    ...roles.map((role) =>
+      and(
+        inArray(
+          column,
+          decksIn.filter((d) => d.role === role).map((d) => d.id),
+        ),
+        perRole(role),
+      ),
+    ),
+  );
 }

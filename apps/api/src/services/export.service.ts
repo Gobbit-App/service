@@ -85,6 +85,7 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
         shares,
         invites,
         searches,
+        reports,
         sessions,
         push,
         tokens,
@@ -97,6 +98,7 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
         repo.sharesSent(user.id),
         repo.invitesSent(user.id),
         repo.searches(user.id),
+        repo.reportsMade(user.id),
         repo.sessions(user.id),
         repo.pushSubscriptions(user.id),
         repo.ingestTokens(user.id),
@@ -195,6 +197,11 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
           role: i.role,
           state: inviteState(i),
           at: iso(i.at),
+        })),
+        reportsMade: reports.map((r) => ({
+          ...r,
+          createdAt: iso(r.createdAt),
+          closedAt: r.closedAt ? iso(r.closedAt) : null,
         })),
         searches: searches.map((s) => ({ query: s.query, at: iso(s.at) })),
         devices: {

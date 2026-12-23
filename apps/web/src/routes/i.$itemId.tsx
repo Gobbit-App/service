@@ -58,6 +58,7 @@ function ItemPage() {
                 item={item.data}
                 deckSlug={deckSlug}
                 role={deck.data.role}
+                deck={deck.data}
                 onDone={(action) => {
                   // D146: back to the deck, where the toast offers Undo
                   if (action === 'archive' || action === 'delete') navigate(deckHref(deckSlug));

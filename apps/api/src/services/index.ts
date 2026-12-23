@@ -64,6 +64,9 @@ import { createAdminDecksService } from './admin-decks.service';
 import { DECK_DECISION_LEVELS, type DeckDecisions } from './decks.events';
 import { createCategoriesService } from './categories.service';
 import type { CategoryDecisions } from './categories.events';
+import { createReportsRepo } from '../repositories/reports.repo';
+import { createReportsService, type ReportsService } from './reports.service';
+import { REPORT_DECISION_LEVELS, type ReportDecisions } from './reports.events';
 import { createPublicDeckService } from './public-deck.service';
 import { createPublicPagesService } from './public-pages.service';
 import { createItemsService } from './items.service';
@@ -227,8 +230,26 @@ export function buildServices({
   const rateLimits = createRateLimitService({ repo: createRateLimitsRepo(db), now });
   // 037 (D291–D299): reminder rules and the `reminder` DTO field on every item response.
   const remindersRepo = createRemindersRepo(db);
+  const reportsRepo = createReportsRepo(db);
+  // 064: built ahead of the services that close reports on removal; `getItem` is read lazily.
+  const reportsService: ReportsService = createReportsService({
+    db,
+    repo: reportsRepo,
+    deckMembers: (deckId) => remindersRepo.deckMembers(deckId),
+    decks,
+    memberships,
+    publicDecks,
+    logHash,
+    getItem: (actor, id) => itemsService.get(actor, id),
+    decisions: decisionLogger<ReportDecisions>('reports', {
+      parent: logger,
+      levels: REPORT_DECISION_LEVELS,
+    }),
+    now,
+  });
   const reminders = createRemindersService({
     reminders: remindersRepo,
+    reports: reportsService,
     limits: {
       maxDeadlineDays: env.REMINDER_MAX_DEADLINE_DAYS,
       maxShowBeforeDays: env.REMINDER_MAX_SHOW_BEFORE_DAYS,
@@ -286,6 +307,7 @@ export function buildServices({
     decks,
     memberships,
     items,
+    reports: reportsRepo,
     users,
     summaries: memberSummaries,
     toDtos,
@@ -369,6 +391,7 @@ export function buildServices({
       rateLimits,
     },
     reminders,
+    reports: reportsService,
     eventCards,
     surveys: {
       repo: surveysRepo,
@@ -493,6 +516,7 @@ export function buildServices({
     waitlist,
     // 037 (D298): what is waiting on the member (the bell and /notifications).
     pending: createPendingService({
+      reports: reportsRepo,
       decks,
       reminders: remindersRepo,
       events: createEventCardsRepo(db),
@@ -558,6 +582,7 @@ export function buildServices({
     publicDecks,
     publicPages: createPublicPagesService({
       publicDecks,
+      reports: reportsService,
       decks,
       memberships,
       sitemap: createSitemapRepo(db),
@@ -577,6 +602,7 @@ export function buildServices({
       }),
       purgeDeck,
     }),
+    reports: reportsService,
     favorites: createFavoritesService({ decks, items, favorites, memberships }),
     export: createExportService({
       repo: createAccountExportRepo(db),

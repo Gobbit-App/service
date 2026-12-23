@@ -503,6 +503,7 @@ h2 {
 .error-state .button--icon .button__label,
 .sign-in-form .button--icon .button__label,
 .sign-in__google .button__label,
+.report-card__close .button__label,
 .consent-prompt .button--icon .button__label {
   position: static;
   width: auto;
@@ -2392,11 +2393,30 @@ input[type='checkbox']:disabled {
   margin: 0 0 8px;
 }
 
+/* 064: a reported card's open reports, above the proposals. */
+.report-list {
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report-list p {
+  margin: 0;
+}
+
+.report-list__note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* A proposal opened on its own page: the review decision sits above the card. */
 .proposal-review {
   margin-bottom: var(--gap);
 }
 
+.review-queue > h2,
 .proposal-review__title {
   margin: 0;
   font-size: var(--text-md);

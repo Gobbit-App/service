@@ -35,10 +35,16 @@ export const reviewQuery = (deckSlug: string, source?: string) =>
     refetchOnWindowFocus: 'always',
   });
 
-/** Every cached queue of the deck (whole and per source), not the pill count. */
+/** The deck's queues and pill count: review actions never change the reports (064). */
+const proposalsFilter = (deckSlug: string): QueryFilters => ({
+  queryKey: queryKeys.review(deckSlug),
+  predicate: (query) => query.queryKey[2] !== 'reports',
+});
+
+/** Every cached queue of the deck (whole and per source), not the pill count or the reports. */
 export const reviewListsFilter = (deckSlug: string): QueryFilters => ({
   queryKey: queryKeys.review(deckSlug),
-  predicate: (query) => query.queryKey[2] !== 'count',
+  predicate: (query) => query.queryKey[2] !== 'count' && query.queryKey[2] !== 'reports',
 });
 
 /** D107: the header pill's count. */
@@ -61,7 +67,7 @@ export async function removeFromReview(
   deckSlug: string,
   itemIds: readonly string[],
 ): Promise<ReviewSnapshot> {
-  await qc.cancelQueries({ queryKey: queryKeys.review(deckSlug) });
+  await qc.cancelQueries(proposalsFilter(deckSlug));
   const snapshot: ReviewSnapshot = {
     lists: qc.getQueriesData<ReviewList>(reviewListsFilter(deckSlug)),
     count: qc.getQueryData<ReviewCount>(queryKeys.reviewCount(deckSlug)),
@@ -86,7 +92,7 @@ export function restoreReview(qc: QueryClient, deckSlug: string, snapshot: Revie
 /** Refetches the queues and lists after a review action (publishing may create a category). */
 function refreshAfterReview(qc: QueryClient, deckSlug: string): Promise<unknown> {
   return Promise.all([
-    qc.invalidateQueries({ queryKey: queryKeys.review(deckSlug) }),
+    qc.invalidateQueries(proposalsFilter(deckSlug)),
     qc.invalidateQueries({ queryKey: queryKeys.itemLists }),
     qc.invalidateQueries({ queryKey: queryKeys.categories(deckSlug) }),
   ]);

@@ -1,4 +1,5 @@
 import type { Language } from '@gobbit/shared/i18n';
+import type { ReportReason } from '@gobbit/shared/reports';
 
 // Names (deck, category, person) and "Gobbit" are passed in; renderers wrap them in <bdi>.
 const EN = {
@@ -21,6 +22,31 @@ const EN = {
     notFoundMessage: "This page doesn't exist or isn't public.",
     badRequestTitle: 'Bad request',
     badRequestMessage: "That link isn't valid. Go back to the first page.",
+  },
+  report: {
+    link: 'Report a problem',
+    title: 'Report a problem',
+    reasonLegend: "What's wrong?",
+    reasons: {
+      wrong: 'Wrong or outdated',
+      broken_link: 'Broken link',
+      inappropriate: 'Inappropriate',
+      other: 'Other',
+    } as Record<ReportReason, string>,
+    note: 'Note (required for “Other”)',
+    privacy: "Only the deck's curators see your report.",
+    honeypot: 'Leave this empty',
+    send: 'Send',
+    formError: 'Your report was not sent.',
+    chooseReason: 'Choose a reason.',
+    addNote: 'Add a note to explain.',
+    noteTooLong: (p: { max: number }) => `Keep the note to ${p.max} characters.`,
+    sentTitle: 'Report sent',
+    sentMessage:
+      'Thanks — the people who look after this deck will see it. It is not shown publicly.',
+    back: 'Back to the card',
+    limitedTitle: 'Too many reports',
+    limitedMessage: 'Please try again later.',
   },
   item: {
     fileUnavailable: 'File unavailable',
@@ -65,6 +91,30 @@ const HE: typeof EN = {
     notFoundMessage: 'הדף הזה לא קיים או לא ציבורי.',
     badRequestTitle: 'בקשה לא תקינה',
     badRequestMessage: 'הקישור הזה לא תקין. אפשר לחזור לדף הראשון.',
+  },
+  report: {
+    link: 'דיווח על בעיה',
+    title: 'דיווח על בעיה',
+    reasonLegend: 'מה הבעיה?',
+    reasons: {
+      wrong: 'שגוי או לא עדכני',
+      broken_link: 'קישור שבור',
+      inappropriate: 'תוכן לא הולם',
+      other: 'אחר',
+    },
+    note: 'הערה (חובה אם בוחרים „אחר”)',
+    privacy: 'רק בעלי החפיסה ומנהלי התוכן רואים את הדיווח.',
+    honeypot: 'יש להשאיר ריק',
+    send: 'שליחה',
+    formError: 'הדיווח לא נשלח.',
+    chooseReason: 'יש לבחור סיבה.',
+    addNote: 'יש להוסיף הערה שמסבירה.',
+    noteTooLong: (p) => `ההערה יכולה להכיל עד ${p.max} תווים.`,
+    sentTitle: 'הדיווח נשלח',
+    sentMessage: 'תודה — מי שמטפלים בחפיסה הזו יראו את הדיווח. הוא לא מוצג בפומבי.',
+    back: 'חזרה לכרטיס',
+    limitedTitle: 'יותר מדי דיווחים',
+    limitedMessage: 'אפשר לנסות שוב מאוחר יותר.',
   },
   item: {
     fileUnavailable: 'הקובץ לא זמין',

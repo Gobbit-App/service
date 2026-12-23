@@ -8,11 +8,13 @@ import {
   type PublicItem,
 } from '@gobbit/shared';
 import { frameOf, type Language } from '@gobbit/shared/i18n';
+import { REPORT_NOTE_MAX, REPORT_REASONS } from '@gobbit/shared/reports';
 import { PUBLIC_SCREENS } from '@gobbit/shared/analytics';
 import { toPlainText } from '../rich-text/plain-text';
 import { excerpt, OG_DESCRIPTION_MAX } from '../share/excerpt';
 import { withPage, type AnalyticsConfig } from './analytics';
 import { h, type Html } from './html';
+import { FORM_CSS } from './landing-styles';
 import { consentOpenButton } from './consent-banner';
 import { eventSummary } from './event-summary';
 import { layout, SITE_NAME, type PageHead } from './layout';
@@ -198,9 +200,23 @@ ${openInApp(ctx, target)}`,
   );
 }
 
-export type ItemPageModel = { deck: DeckRef; item: PublicItem; ogImage: string };
+export type ItemPageModel = {
+  deck: DeckRef;
+  item: PublicItem;
+  ogImage: string;
+  /** 064: visitors may report this card (communal decks). Never carries report data. */
+  reportable?: boolean;
+};
 
-export function itemPage(ctx: PageContext, { deck, item, ogImage }: ItemPageModel): string {
+/** 064: the report form's path, also the card page's link to it. */
+export function reportPath(slug: string, itemId: string, deckHost?: boolean): string {
+  return `${publicPath({ kind: 'item', slug, itemId }, deckHost)}/report`;
+}
+
+export function itemPage(
+  ctx: PageContext,
+  { deck, item, ogImage, reportable }: ItemPageModel,
+): string {
   const target: PageTarget = { kind: 'item', slug: deck.slug, itemId: item.id };
   const head: PageHead = {
     title: item.title,
@@ -227,8 +243,87 @@ ${
       )}</nav>`
     : ''
 }
+${
+  reportable
+    ? h`<p class="muted"><a href="${reportPath(deck.slug, item.id, ctx.deckHost)}" rel="nofollow">${copyOf(ctx).report.link}</a></p>`
+    : ''
+}
 ${openInApp(ctx, target)}`,
   );
+}
+
+export type ReportPageModel = {
+  deck: DeckRef;
+  item: PublicItem;
+  sent?: boolean;
+  values?: { reason: string; note: string };
+  errors?: { reason?: 'missing'; note?: 'required' | 'too_long' };
+};
+
+function reportForm(ctx: PageContext, model: ReportPageModel): Html {
+  const c = copyOf(ctx).report;
+  const { deck, item, values, errors = {} } = model;
+  const noteError =
+    errors.note === 'too_long' ? c.noteTooLong({ max: REPORT_NOTE_MAX }) : c.addNote;
+  const invalid = (id: string) => h` aria-invalid="true" aria-describedby="${id}"`;
+  return h`<form class="join" method="post" action="${reportPath(deck.slug, item.id, ctx.deckHost)}">
+${errors.reason || errors.note ? h`<p class="notice" role="alert">${c.formError}</p>` : ''}
+<fieldset${errors.reason ? invalid('reason-error') : ''}>
+<legend>${c.reasonLegend}</legend>
+${REPORT_REASONS.map(
+  (reason) =>
+    h`<label class="choice"><input type="radio" name="reason" value="${reason}" required${values?.reason === reason ? h` checked` : ''}> ${c.reasons[reason]}</label>`,
+)}
+${errors.reason ? h`<p class="error" id="reason-error">${c.chooseReason}</p>` : ''}
+</fieldset>
+<label class="field">${c.note}
+<textarea name="note" maxlength="${REPORT_NOTE_MAX}" rows="3" dir="auto"${errors.note ? invalid('note-error') : ''}>${values?.note ?? ''}</textarea>
+${errors.note ? h`<p class="error" id="note-error">${noteError}</p>` : ''}
+</label>
+<div class="hp" aria-hidden="true"><label>${c.honeypot} <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<p class="muted">${c.privacy}</p>
+<button type="submit">${c.send}</button>
+</form>`;
+}
+
+/** 064 (D638): the report form, and with `sent` its thank-you page. Always `noindex`. */
+export function reportPage(ctx: PageContext, model: ReportPageModel): string {
+  const { deck, item, sent } = model;
+  const c = copyOf(ctx).report;
+  const target: PageTarget = { kind: 'item', slug: deck.slug, itemId: item.id };
+  const title = sent ? c.sentTitle : c.title;
+  const head: PageHead = {
+    title: `${title} · ${deck.name}`,
+    description: c.privacy,
+    ogType: 'website',
+    robots: 'noindex',
+    ...siteOf(ctx, deck),
+    ...frameFor(ctx, `${item.title} ${deck.name}`),
+    analytics: withPage(
+      ctx.analytics,
+      PUBLIC_SCREENS.report,
+      ctx.deckHost ? ctx.origin : undefined,
+    ),
+  };
+  const card = publicPath(target, ctx.deckHost);
+  return layout(
+    head,
+    h`<h1>${title}</h1>
+${
+  sent
+    ? h`<p role="status">${c.sentMessage}</p><p><a href="${card}">${c.back}</a></p>`
+    : h`<p><a href="${card}">${name(ctx, item.title)}</a></p>
+${reportForm(ctx, model)}`
+}
+${openInApp(ctx, target)}`,
+    { css: FORM_CSS },
+  );
+}
+
+/** 064: past a visitor report limit; English unless the card is one a visitor can see. */
+export function reportLimitedPage(language: Language = 'en'): string {
+  const { limitedTitle, limitedMessage } = PAGE_COPY[language].report;
+  return messagePage(limitedTitle, limitedMessage, language);
 }
 
 export type SearchPageModel = {

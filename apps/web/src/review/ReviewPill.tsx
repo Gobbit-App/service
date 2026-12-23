@@ -9,7 +9,9 @@ import { IconLink } from '../ui/buttons/IconLink';
  * while the queue is empty) so the way into review never disappears.
  */
 export function ReviewPill({ deckSlug }: { deckSlug: string }): ReactElement {
-  const count = useQuery(reviewCountQuery(deckSlug)).data?.count ?? 0;
+  const { data } = useQuery(reviewCountQuery(deckSlug));
+  // Proposals plus reported cards (064); either may be missing from older data.
+  const count = (data?.count ?? 0) + (data?.reports ?? 0);
   return (
     <IconLink
       href={deckHref(deckSlug, 'review')}

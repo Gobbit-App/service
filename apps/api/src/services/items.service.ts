@@ -48,6 +48,7 @@ import type { LinkSnapshotQueue } from '../jobs/link-snapshot-queue';
 import { rateKeys } from '../lib/rate-window';
 import type { LinkChecksRepo } from '../repositories/link-checks.repo';
 import { markNotifiedIfPast, reopenReminder } from '../repositories/reminders.repo';
+import type { ReportsService } from './reports.service';
 import type { RemindersService } from './reminders.service';
 import type { EventCardsService } from './event-cards.service';
 import type { CoverRefusal, MediaReferenceCheck } from './media-reference';
@@ -114,6 +115,8 @@ export function createItemsService(deps: {
   links: ItemLinkDeps;
   /** 037: reminder payload rules, dismiss and the `reminder` DTO field (D291–D294). */
   reminders: RemindersService;
+  /** D636: a card leaving reading closes its open reports in the same transaction. */
+  reports: Pick<ReportsService, 'closeForRemoval'>;
   /** 042: event payload rules, notice sync and the `event` DTO field (D356–D363). */
   eventCards: EventCardsService;
   /** 056: survey rules (D519–D521). */
@@ -139,6 +142,7 @@ export function createItemsService(deps: {
     coverReference,
     links,
     reminders,
+    reports,
     eventCards,
     surveys,
     now = () => new Date(),
@@ -817,6 +821,10 @@ export function createItemsService(deps: {
                 publishing ? 'past_at_publish' : 'past_at_save',
               )
             : undefined,
+          // D636: 'archived' or back to 'proposed', either way the card leaves reading.
+          item.status === 'published' && resultingStatus !== 'published'
+            ? (tx) => reports.closeForRemoval(tx, item.id, actor)
+            : undefined,
         ),
       );
       if (notifyChanged) eventCards.notifyChanged({ actor, role, deck }, item.id);
@@ -847,7 +855,9 @@ export function createItemsService(deps: {
       const { item, role } = await loadItem(actor.user, itemId, 'item.read');
       if (item.type === 'survey') assertSurveyManage(actor, role, item.deckId, item.id);
       reminders.assertCanDelete(actor, item, role);
-      await items.softDelete(item.id, now(), [eventFrom(actor, 'deleted')]);
+      await items.softDelete(item.id, now(), [eventFrom(actor, 'deleted')], (tx) =>
+        reports.closeForRemoval(tx, item.id, actor),
+      );
       purgeDeck(item.deckId);
     },
 
@@ -860,9 +870,13 @@ export function createItemsService(deps: {
 
       if (item.status === 'archived') return toDto(user, item, role);
 
-      const archived = await items.update(item.id, { status: 'archived' }, undefined, [
-        eventFrom(actor, 'archived'),
-      ]);
+      const archived = await items.update(
+        item.id,
+        { status: 'archived' },
+        undefined,
+        [eventFrom(actor, 'archived')],
+        (tx) => reports.closeForRemoval(tx, item.id, actor),
+      );
       purgeDeck(archived.deckId);
       return toDto(user, archived, role);
     },

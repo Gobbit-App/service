@@ -33,6 +33,7 @@ const LIST: PendingList = {
     }),
   ],
   comingUp: [],
+  reportsFixed: [],
 };
 
 const COMING_UP: ComingUpEntry = {
@@ -46,6 +47,22 @@ const COMING_UP: ComingUpEntry = {
   timeZone: 'UTC',
   location: 'Town hall',
 };
+
+const FIXED = {
+  reportId: '00000000-0000-4000-8000-000000000004',
+  itemId: ID_2,
+  title: 'Pharmacy hours',
+  deckSlug: 'home',
+  closedAt: new Date().toISOString(),
+};
+
+/** The pending list plus the deck list the fixed rows read name and language from. */
+const answerWithDecks = (language: 'en' | 'he') =>
+  respond.mockImplementation(async (request) =>
+    request === 'GET /decks'
+      ? { data: [{ slug: 'home', name: 'Home', language }] }
+      : { items: [], upcoming: [], comingUp: [], reportsFixed: [FIXED] },
+  );
 
 const section = (name: string) => screen.getByRole('region', { name });
 
@@ -69,21 +86,26 @@ describe('NotificationsScreen (037, D298)', () => {
   });
 
   it('says nothing is waiting, and hides an empty Upcoming', async () => {
-    respond.mockResolvedValue({ items: [], upcoming: [], comingUp: [] });
+    respond.mockResolvedValue({ items: [], upcoming: [], comingUp: [], reportsFixed: [] });
     renderWithClient(<NotificationsScreen />);
     expect(await screen.findByText('Nothing waiting on you')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Upcoming' })).not.toBeInTheDocument();
   });
 
   it('keeps Upcoming under the empty state', async () => {
-    respond.mockResolvedValue({ items: [], upcoming: LIST.upcoming, comingUp: [] });
+    respond.mockResolvedValue({
+      items: [],
+      upcoming: LIST.upcoming,
+      comingUp: [],
+      reportsFixed: [],
+    });
     renderWithClient(<NotificationsScreen />);
     expect(await screen.findByText('Nothing waiting on you')).toBeInTheDocument();
     expect(section('Upcoming')).toBeInTheDocument();
   });
 
   it('orders Waiting on you, Coming up, Upcoming (D366)', async () => {
-    respond.mockResolvedValue({ ...LIST, comingUp: [COMING_UP] });
+    respond.mockResolvedValue({ ...LIST, comingUp: [COMING_UP], reportsFixed: [] });
     renderWithClient(<NotificationsScreen />);
     const comingUp = await screen.findByRole('region', { name: 'Coming up' });
     expect(within(comingUp).getByText('Choir concert')).toBeInTheDocument();
@@ -93,7 +115,7 @@ describe('NotificationsScreen (037, D298)', () => {
   });
 
   it('shows Coming up under the empty state and hides it when empty', async () => {
-    respond.mockResolvedValue({ items: [], upcoming: [], comingUp: [COMING_UP] });
+    respond.mockResolvedValue({ items: [], upcoming: [], comingUp: [COMING_UP], reportsFixed: [] });
     renderWithClient(<NotificationsScreen />);
     expect(await screen.findByText('Nothing waiting on you')).toBeInTheDocument();
     expect(section('Coming up')).toBeInTheDocument();
@@ -103,7 +125,7 @@ describe('NotificationsScreen (037, D298)', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     respond.mockRejectedValue(new TypeError('Failed to fetch'));
     const queryClient = testQueryClient();
-    const { comingUp: _dropped, ...old } = LIST;
+    const { comingUp: _dropped, reportsFixed: _also, ...old } = LIST;
     queryClient.setQueryData(queryKeys.pending, old as PendingList);
     renderWithClient(<NotificationsScreen />, { queryClient });
     expect(await screen.findByText('Pay the plumber')).toBeInTheDocument();
@@ -135,5 +157,24 @@ describe('NotificationsScreen (037, D298)', () => {
     respond.mockRejectedValue(new Error('boom'));
     renderWithClient(<NotificationsScreen />);
     expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load your notifications.");
+  });
+
+  it('lists fixed reports under the empty state, linking to the card (064)', async () => {
+    answerWithDecks('en');
+    const { navigate } = renderWithClient(<NotificationsScreen />);
+    const fixed = await screen.findByRole('region', { name: 'Your reports' });
+    expect(screen.getByText('Nothing waiting on you')).toBeInTheDocument();
+    expect(within(fixed).getByText('Pharmacy hours')).toBeInTheDocument();
+    expect(await within(fixed).findByText('Home')).toBeInTheDocument();
+    expect(within(fixed).getByText(/Your report was fixed$/)).toBeInTheDocument();
+    fireEvent.click(within(fixed).getByRole('link'));
+    expect(navigate).toHaveBeenCalledWith(`/i/${ID_2}`);
+  });
+
+  it('words a fixed report in its deck’s language (064)', async () => {
+    answerWithDecks('he');
+    renderWithClient(<NotificationsScreen />);
+    const text = await screen.findByText(/הדיווח שלך טופל$/);
+    expect(text.closest('[lang="he"]')).toHaveAttribute('dir', 'rtl');
   });
 });

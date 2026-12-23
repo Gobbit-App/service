@@ -144,6 +144,8 @@ export function invalidateAfterLifecycle(
     qc.invalidateQueries({ queryKey: queryKeys.item(item.id) }),
     // 037 (D298): archiving, restoring or dismissing a reminder changes what is waiting on you.
     qc.invalidateQueries({ queryKey: queryKeys.pending }),
+    // 064: removing a card closes its reports.
+    qc.invalidateQueries({ queryKey: queryKeys.review(deckSlug) }),
   ]);
 }
 

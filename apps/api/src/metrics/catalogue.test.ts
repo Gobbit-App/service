@@ -34,7 +34,7 @@ describe('labelOr', () => {
   it('exposes the contract sets', () => {
     expect(QUEUE_NAMES).toEqual(Object.values(QUEUES));
     expect(MAIL_KINDS).toEqual(['sign_in', 'invite', 'waitlist', 'reminder', 'other']);
-    expect(LIMITERS).toEqual(['public', 'search', 'invite', 'landing', 'waitlist']);
+    expect(LIMITERS).toEqual(['public', 'search', 'invite', 'landing', 'waitlist', 'report']);
     expect(STATUS_CLASSES).toEqual(['2xx', '3xx', '4xx', '5xx']);
     expect(USAGE_RESOURCES).toContain('mail_day');
     expect(USAGE_RESOURCES).toHaveLength(8);

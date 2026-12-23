@@ -44,3 +44,123 @@ deleted > 30 days ──prune-deleted-items (weekly)──▶ hard-deleted
 - **The card view navigates back to the deck** after archive or delete.
 - **Days left are floored**, so seconds after a deletion the label reads "29 days left".
 - **E2E ran locally** against `pnpm dev`; the deployed-instance run (quickstart §5) and the `PLAN.md` demo 2 tick wait for the deploy.
+
+## Reports (064, `specs/064-report-a-problem`, ADR-097)
+
+A reader reports a published card as wrong, a broken link, inappropriate or other, with a plain-text
+note of at most 500 code points (required for "other", refused rather than cut). Reports live in their
+own table, `card_reports`, never in `item_events`, and never change the card. They appear in no public
+page, DTO, search, Ask or deck export.
+
+**Who reports** (D632):
+
+- Members of any role on shared and communal decks, on published cards they can read: "Report a
+  problem" in the card's More menu (`GET`/`PUT`/`DELETE /items/{id}/report`). One open report per
+  member per card; reporting again updates it, withdrawing deletes it.
+- Visitors on public communal decks only: the no-JS form at `/p/{slug}/i/{id}/report`, or
+  `/i/{id}/report` on the deck's own domain (see [public](public.md#public-pages-017-d177)). It has a
+  honeypot, a per-IP limit and a per-deck daily ceiling, and stores nothing about the visitor.
+
+**Routing** (D634): owners and maintainers (`item.publish`) see open reports grouped by card in the
+review screen (`GET /decks/{id}/reports`), and the Review pill counts proposals plus cards with open
+reports. There is no push or mail.
+
+**Closing** (D635, D636): `POST /items/{id}/reports/close` closes every open report on a card as
+`fixed` or `dismissed`; with nothing open it is 409 `/problems/no-open-reports`. Removing the card
+(archive, PATCH to `archived`, PATCH back to `proposed`, delete, reminder dismiss) closes them as
+`card_removed` in the same transaction. A closed report never reopens, restore and undelete included.
+
+**Notice** (D639): a member whose report closed `fixed` sees it for 14 days in Notifications
+(`reportsFixed` in `GET /me/pending`), while they can still read the card. The bell doesn't count it.
+
+**Retention** (D640): the weekly `prune-deleted-items` job deletes reports closed more than 90 days
+ago (`report.pruned` log line, `reportsPruned`). Open reports are kept. A hard-deleted card or deck
+takes its reports with it.
+
+**Limits** are code constants in `@gobbit/shared/reports`, not env vars: 20 reports per member per
+24 h, 5 visitor submits per IP per hour, 50 visitor reports per deck per 24 h.
+
+### Alert thresholds
+
+Decision events: `report.submit`, `report.withdraw`, `report.close`, `report.notice` (ids and keyed
+hashes, never the note). Until K3 turns these into rules, read them with:
+
+```sh
+# Alert: 5 or more accepted reports on one card in an hour (members and visitors together; updates count)
+docker logs --since 1h <api> | jq -r 'select(.event=="report.submit" and .outcome=="accepted") | .itemId' | sort | uniq -c | awk '$1>=5'
+
+# Alert: more than 50 refused visitor submits in an hour
+docker logs --since 1h <api> | jq -c 'select(.event=="report.submit" and .channel=="visitor" and .outcome=="refused")' | wc -l
+```
+
+A per-IP refusal also writes `rate_limit.refused` (bucket `report`), so don't add the two. Honeypot
+hits are `dropped`, not `refused`.
+
+## Deviations from the 064 plan
+
+**Decision events**
+
+- An accepted member submit carries `reason: new | updated` (no "changed" value); the card's own
+  reason is logged as `reportReason`. `daily_limit`, `per_ip` and `deck_ceiling` refusals are `warn`.
+- A `not_found` refusal of a member submit omits `itemId` (client-supplied text). Withdrawing with
+  nothing open answers the card's 404 and records nothing; so does a body that is not JSON.
+- `report.close` for `card_removed` is recorded only when something closed.
+- `report.notice` skipped is `former_member` for an erased reporter and `no_access` for one who left
+  the deck or can't read the card. A lookup error after the close is not swallowed: the close stays and
+  the curator sees an error.
+
+**API and data**
+
+- Migration `0042_card_reports`, not 0043: 063 wasn't merged, so it renumbers when it lands.
+- A 400 uses the house type `/problems/validation` (`invalid` is the event reason).
+- Concurrent submits can pass the daily cap or the deck ceiling by a few (`shortcut:` comments).
+- Tab and carriage return are removed from notes with the other control characters.
+- A fifth removal path exists (PATCH of a published card back to `proposed`) and also closes reports.
+- A submit racing a removal can leave an open report, so the curators' list and count include live
+  published cards only.
+- A curator list item's `href` is `/i/{id}` (the app has no `/d/<slug>/i/<id>` route).
+- `listFixedForMember` also takes the caller's decks with roles (`decksIn`).
+
+**Member and curator UI**
+
+- The sheet takes its language from the deck passed to `CardActionBar` (`useDeckLanguage()` answers
+  `en` on `/i/$itemId`), and the menu label follows the card frame language. Without a deck
+  (deleted-cards list) and on unrevealed reminders the action is not offered.
+- A note over 500 code points is refused in the sheet (error, Send disabled). Reasons are a stacked
+  `.segmented`. The report query is not persisted offline. There is a new `flag` icon.
+- The Reports section renders nothing without open reports; with reports and no proposals the queue
+  says "No proposals to review". It shows under `?source=` too. "Reports · N" heads it, and
+  "Proposals" heads the queue only then. Curator copy is English, like the review queue.
+- "Open card" is an icon link in the row's action bar; Fixed and Dismissed keep their labels on phones.
+- Publish, discard and import leave the reports query alone; lifecycle actions, reminder dismiss,
+  submit and withdraw refetch it.
+
+**Visitor form**
+
+- A `shared` deck flagged public has card pages but no report link, and its form is 404.
+- A cross-site post is refused 403 by the CSRF middleware, though the spec's edge case expected it to
+  count as a visitor report.
+- `visitorForm(itemId)` returns the card; slug handling and the member redirect live in
+  `public-pages.service`. A stale slug is a 301 on GET (404 on a deck host); a POST on the main host is
+  accepted by card id.
+- For a deck with its own domain, `…/report` is served on the main host too, though the card page
+  redirects.
+- Caddy needed its own rule: a deck host's `/i/{id}/report` goes to the API with or without a cookie.
+  The POST ignores credentials and the GET ignores a stale cookie; the service worker never answers the
+  path with the shell.
+- Analytics has its own public screen, `/p/:deck/i/:item/report`, so form views aren't card views.
+
+**Notice**
+
+- The `reportsFixed` row carries only `deckSlug`, so the web reads the deck's name and language from
+  the deck list. The heading "Your reports" is English; the row follows the deck's language.
+- The rows live in `notifications/ReportsFixed.tsx`. A card fixed twice within 14 days shows two rows.
+
+**Process and open items**
+
+- The Hebrew copy (sheet, public form, notice) has not had a native review.
+- Tightly coupled test and implementation tasks ran as one delegated run.
+- E2E ran with Playwright against a kept stack (`pnpm test:e2e` can't build on that machine, which
+  also needs gitignored overrides in `e2e/.stack/`). On the same stack `@smoke` had 83 passes and one
+  timeout, `decks.spec.ts` "DELETE /decks/:id hides the deck"; this feature changes no code on that
+  path, and the likely cause (containers can't reach Cloudinary) is not proven.

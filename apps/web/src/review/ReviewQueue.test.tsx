@@ -44,6 +44,42 @@ describe('ReviewQueue', () => {
     expect(await screen.findByText('Nothing to review')).toBeInTheDocument();
   });
 
+  it('does not say there is nothing to review while reports wait above (064)', async () => {
+    unwrap.mockImplementation((request) =>
+      Promise.resolve(
+        request === 'GET /decks/{id}/reports' ? { data: [{}], truncated: false } : queue(),
+      ),
+    );
+    renderQueue();
+    expect(await screen.findByText('No proposals to review')).toBeInTheDocument();
+    expect(screen.queryByText('Nothing to review')).not.toBeInTheDocument();
+  });
+
+  it('heads the proposals when reports sit above them (064)', async () => {
+    unwrap.mockImplementation((request) =>
+      Promise.resolve(
+        request === 'GET /decks/{id}/reports' ? { data: [{}], truncated: false } : queue('Dentist'),
+      ),
+    );
+    renderQueue();
+    expect(await screen.findByRole('heading', { name: 'Proposals' })).toBeInTheDocument();
+  });
+
+  it('leaves the reports cache alone when a proposal is published (064)', async () => {
+    unwrap.mockImplementation((request) =>
+      request === 'GET /decks/{id}/review'
+        ? Promise.resolve(queue('Dentist'))
+        : new Promise(() => undefined),
+    );
+    const { queryClient } = renderQueue();
+    const reports = { data: [], truncated: false };
+    queryClient.setQueryData(queryKeys.reports('family'), reports);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Publish' }));
+    await waitFor(() => expect(screen.queryByText('Dentist')).not.toBeInTheDocument());
+    expect(queryClient.getQueryData(queryKeys.reports('family'))).toBe(reports);
+  });
+
   it('links an empty queue to Your shares (D198)', async () => {
     unwrap.mockResolvedValue(queue());
     const { navigate } = renderQueue();

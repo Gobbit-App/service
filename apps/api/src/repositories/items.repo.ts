@@ -554,6 +554,8 @@ export function createItemsRepo(db: DbExecutor) {
       id: string,
       at: Date = new Date(),
       events: readonly ItemEventInput[] = [],
+      /** D636: extra writes in the same transaction (closing reports). */
+      inTx?: InTx,
     ): Promise<void> {
       await db.transaction(async (tx) => {
         const [item] = await tx
@@ -562,6 +564,7 @@ export function createItemsRepo(db: DbExecutor) {
           .where(eq(items.id, id))
           .returning({ id: items.id, deckId: items.deckId, title: items.title });
         if (item) await insertItemEvents(tx, item, events);
+        if (inTx) await inTx(tx);
       });
     },
 

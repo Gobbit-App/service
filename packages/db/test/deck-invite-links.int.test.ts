@@ -124,6 +124,7 @@ describe('0030 waitlist tidy (D477)', () => {
 
   it('removes live entries whose address has a user, with a null-actor event, and leaves others', async () => {
     await runMigrations(t.pool);
+    expect(await rollbackLatest(t.pool)).toBe('0042_card_reports');
     expect(await rollbackLatest(t.pool)).toBe('0041_custom_deck_domains');
     expect(await rollbackLatest(t.pool)).toBe('0040_account_deletion');
     expect(await rollbackLatest(t.pool)).toBe('0039_mail_sends');

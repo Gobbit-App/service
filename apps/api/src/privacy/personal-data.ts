@@ -49,6 +49,10 @@ export const personalData: Record<string, PersonalDataEntry> = {
   search_queries: { fate: ['export', 'unlink'], why: 'the search log stays for ranking review' },
   llm_calls: { fate: ['unlink'], why: 'spend accounting' },
   survey_responses: { fate: ['export', 'unlink'], why: 'results stay counted (056)' },
+  card_reports: {
+    fate: ['export', 'unlink'],
+    why: 'reports a member made; kept for curators without the name',
+  },
   profile_events: { fate: ['unlink'], why: 'field names only' },
   assets: {
     fate: ['erase', 'unlink'],

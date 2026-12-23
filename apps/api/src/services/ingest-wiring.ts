@@ -27,6 +27,7 @@ import type { EmbedQueue } from '../jobs/embed-queue';
 import type { LinkSnapshotQueue } from '../jobs/link-snapshot-queue';
 import { createCategoriesRepo } from '../repositories/categories.repo';
 import type { ItemsRepo } from '../repositories/items.repo';
+import type { ReportsRepo } from '../repositories/reports.repo';
 import type { UsersRepo } from '../repositories/users.repo';
 import type { AssetsRepo } from '../repositories/assets.repo';
 import type { EventNoticeHook } from './event-cards.service';
@@ -61,6 +62,7 @@ export function buildIngestServices(deps: {
   decks: DecksRepo;
   memberships: MembershipLookup;
   items: ItemsRepo;
+  reports: Pick<ReportsRepo, 'countOpenCards'>;
   users: Pick<UsersRepo, 'findById'>;
   summaries: MemberSummaries;
   toDtos: ItemDtoMapper;
@@ -147,6 +149,7 @@ export function buildIngestServices(deps: {
       users: deps.users,
       summaries: deps.summaries,
       items: deps.items,
+      reports: deps.reports,
       jobs,
       toDtos: deps.toDtos,
       transaction: reviewTransaction(db),

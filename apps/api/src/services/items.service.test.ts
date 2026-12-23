@@ -148,8 +148,10 @@ describe('createItemsService', () => {
       coverReference: coverReference as any,
       decisions: itemDecisions as any,
       links,
+      reports: { closeForRemoval: vi.fn() },
       reminders: createRemindersService({
         reminders: remindersRepo,
+        reports: { closeForRemoval: vi.fn() },
         limits: { maxDeadlineDays: 1825, maxShowBeforeDays: 365, resolutionMax: 600 },
         decisions: decisions as any,
         now: () => NOW,
@@ -612,9 +614,12 @@ describe('createItemsService', () => {
     it('remove: soft-deletes at the service clock', async () => {
       await service.remove(ACTOR, itemId);
 
-      expect(items.softDelete).toHaveBeenCalledWith(itemId, NOW, [
-        expect.objectContaining({ kind: 'deleted', via: 'session', actorUserId: USER.id }),
-      ]);
+      expect(items.softDelete).toHaveBeenCalledWith(
+        itemId,
+        NOW,
+        [expect.objectContaining({ kind: 'deleted', via: 'session', actorUserId: USER.id })],
+        expect.any(Function),
+      );
     });
 
     it('undelete: inside the window clears deleted_at and re-embeds if stale', async () => {
@@ -932,6 +937,7 @@ describe('createItemsService', () => {
         itemId,
         { outcome: 'done', by: USER.id, resolution: 'renewed' },
         [expect.objectContaining({ kind: 'completed' })],
+        expect.any(Function),
       );
     });
   });

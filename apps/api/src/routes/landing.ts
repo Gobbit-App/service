@@ -36,7 +36,7 @@ export type LandingRoutesDeps = {
 const VARY = 'Cookie';
 const FORM_TYPES = ['application/x-www-form-urlencoded', 'multipart/form-data'];
 
-function isFormPost(c: Context<AppEnv>): boolean {
+export function isFormPost(c: Context<AppEnv>): boolean {
   const type = c.req.header('Content-Type')?.split(';')[0]?.trim().toLowerCase() ?? '';
   return FORM_TYPES.includes(type);
 }
