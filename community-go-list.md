@@ -206,6 +206,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-21 | E3b | start | Specified as `064-report-a-problem` (after 063). Members report on shared and communal decks, visitors on public pages; reports go to owners and maintainers in the review area; notice on Fixed only. Overlap: the card's report action covers what E3a's card link was for; E3a stays its own alpha item. | [`specs/064-report-a-problem`](specs/064-report-a-problem/spec.md) |
 | 2026-12-22 | E3b | progress | `064-report-a-problem` implemented on its branch; not merged, so E3b stays unticked. Per D645, E3a's mail link, when built, is not added to cards that have the report action. | [`064` notes](specs/064-report-a-problem/implementation-notes.md), `docs/design/card-lifecycle.md` |
 | 2026-12-22 | E3b | deviation | Built before 063 merged (063 renumbers its migration); a cross-site post of the visitor form is refused rather than counted; the Hebrew copy has not had a native review. | [`064` notes](specs/064-report-a-problem/implementation-notes.md), `docs/design/card-lifecycle.md` |
+| 2026-12-22 | L4 | start | Part 2, passwords, specified in `065-password-sign-in` (part 1, Google, is 058). The mail link stays for everyone. H12's "no mail at all" holds for Google only: a new person who chooses a password gets one mail that proves the address | [spec](specs/065-password-sign-in/spec.md) |
 
 ## Goal and definition of done
 
@@ -322,7 +323,7 @@ Left out on purpose: table, calc, reminder and event cards on import (events hav
 - [ ] **E4. "Last verified"** (G11; small fix). `verifiedAt` shown on cards and public pages, so readers can judge how fresh a phone number or price is.
 - [ ] **E5. Backups that restore** (Phase 11.1; delivered by I5). Hundreds of hand-reviewed cards.
 - [ ] **E6. Abuse controls on public routes** (Phase 11.3). Run the demo against the `anon-rate-limiter` and the Cloudflare rule; a failure becomes a small fix.
-- [ ] **E7a. Privacy notice and requests by contact** (Phase 11.4; no spec). A privacy notice linked from the landing page, sign-in, the app menu and public pages, naming a contact for export, correction and deletion; requests handled by hand within the legal deadline, with a runbook in `infra/README.md`. Enough for alpha and the cohort.
+- [ ] **E7a. Privacy notice and requests by contact** (Phase 11.4; no spec). A privacy notice linked from the landing page, sign-in, the app menu and public pages, naming a contact for export, correction and deletion; requests handled by hand within the legal deadline, with a runbook in `infra/README.md`. Enough for alpha and the cohort. Once 065 ships, the notice names the stored protected form of the password.
 - [ ] **E7b. Self-serve export and delete** → [`060-export-and-delete`](specs/060-export-and-delete/spec.md) (Phase 11.4 demo; plan). Before the deck goes public.
 - [ ] **E8. Monitoring thresholds on decision events** (Phase 11.2; delivered by Track K).
 - [ ] **E9. Take-down path** (process). A named contact and a same-day way to unpublish a card; archive already unpublishes, and with L1 a Cloudflare purge clears the cached page.
@@ -604,6 +605,7 @@ Small changes to do now, before load arrives. L1–L3 are small fixes (no spec-k
     - Existing users: they keep a "mail me a link" fallback until they have set a method.
   - Before stage 4 (waitlist cohort), where mail volume peaks.
   - E2E tier: smoke for sign-up and sign-in by password; full for Google (faked provider) and reset.
+  - Part 2 started → [`065-password-sign-in`](specs/065-password-sign-in/spec.md)
 
 ## Order
 
