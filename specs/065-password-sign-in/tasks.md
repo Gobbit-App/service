@@ -19,18 +19,18 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Check that ADR-098, D646–D658 and the next migration number are free on `origin/main`; add `@node-rs/argon2` to `apps/api/package.json` with `pnpm --filter @gobbit/api add` and confirm that hashing works inside the image built from `apps/api/Dockerfile` (D649)
+- [X] T001 Check that ADR-098, D646–D658 and the next migration number are free on `origin/main`; add `@node-rs/argon2` to `apps/api/package.json` with `pnpm --filter @gobbit/api add` and confirm that hashing works inside the image built from `apps/api/Dockerfile` (D649)
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T002 [P] [unit] `packages/shared/src/password.test.ts`: `passwordLength` counts code points after NFC (accents typed two ways, emoji), spaces count, bounds at 11/12/128/129
-- [ ] T003 [P] [unit] `apps/api/src/auth/password-hash.test.ts`: round trip; two hashes of one password differ; NFC variants match; surrounding spaces matter; the result is an Argon2id string with the parameters of D649; `verifyDummy` resolves to false and hashes nothing on its first call
-- [ ] T004 [P] [int] `apps/api/test/password-credentials.int.test.ts`: a value that is not an Argon2id string is refused by the database; a second row for a user is refused; deleting the user removes the row; `sets_password` is refused on `invite` and `handoff` rows and on a row with a domain; the down file reverses the migration
-- [ ] T005 Create `packages/shared/src/password.ts` (data-model.md `Input limits.PASSWORD_MIN`, data-model.md `Input limits.PASSWORD_MAX`, data-model.md `Input limits.PASSWORD_RAW_MAX`, and `passwordLength`) with a subpath export in `packages/shared/package.json`, and data-model.md `Input limits.RATE_PASSWORD_PER_IDENTIFIER` in `packages/shared/src/limits.ts`
-- [ ] T006 Create `packages/db/src/schema/password-credentials.ts` (data-model.md `password_credentials.user_id`, data-model.md `password_credentials.password_hash`, data-model.md `password_credentials.created_at`, data-model.md `password_credentials.updated_at`), add data-model.md `magic_links.sets_password` to `packages/db/src/schema/magic-links.ts`, generate the migration and write its down file in `packages/db/migrations/down/`
-- [ ] T007 Create `apps/api/src/auth/password-hash.ts`: `hashPassword`, `verifyPassword`, `verifyDummy` (against one hash made when the module loads, with the same parameters; D651); the only importer of the library
-- [ ] T008 Create `apps/api/src/repositories/password-credentials.repo.ts` (`findByUserId`, `findForUpdate`, `upsert`) and classify the table in `apps/api/src/privacy/personal-data.ts` (D658), so the classification test passes
-- [ ] T009 Add the two events, their closed outcome and reason sets, their levels, and `intent` on `auth.magic_link` to `apps/api/src/services/auth.events.ts` (plan § Accountability), and the three rate keys to `apps/api/src/lib/rate-window.ts` (D652)
+- [X] T002 [P] [unit] `packages/shared/src/password.test.ts`: `passwordLength` counts code points after NFC (accents typed two ways, emoji), spaces count, bounds at 11/12/128/129
+- [X] T003 [P] [unit] `apps/api/src/auth/password-hash.test.ts`: round trip; two hashes of one password differ; NFC variants match; surrounding spaces matter; the result is an Argon2id string with the parameters of D649; `verifyDummy` resolves to false and hashes nothing on its first call
+- [X] T004 [P] [int] `apps/api/test/password-credentials.int.test.ts`: a value that is not an Argon2id string is refused by the database; a second row for a user is refused; deleting the user removes the row; `sets_password` is refused on `invite` and `handoff` rows and on a row with a domain; the down file reverses the migration
+- [X] T005 Create `packages/shared/src/password.ts` (data-model.md `Input limits.PASSWORD_MIN`, data-model.md `Input limits.PASSWORD_MAX`, data-model.md `Input limits.PASSWORD_RAW_MAX`, and `passwordLength`) with a subpath export in `packages/shared/package.json`, and data-model.md `Input limits.RATE_PASSWORD_PER_IDENTIFIER` in `packages/shared/src/limits.ts`
+- [X] T006 Create `packages/db/src/schema/password-credentials.ts` (data-model.md `password_credentials.user_id`, data-model.md `password_credentials.password_hash`, data-model.md `password_credentials.created_at`, data-model.md `password_credentials.updated_at`), add data-model.md `magic_links.sets_password` to `packages/db/src/schema/magic-links.ts`, generate the migration and write its down file in `packages/db/migrations/down/`
+- [X] T007 Create `apps/api/src/auth/password-hash.ts`: `hashPassword`, `verifyPassword`, `verifyDummy` (against one hash made when the module loads, with the same parameters; D651); the only importer of the library
+- [X] T008 Create `apps/api/src/repositories/password-credentials.repo.ts` (`findByUserId`, `findForUpdate`, `upsert`) and classify the table in `apps/api/src/privacy/personal-data.ts` (D658), so the classification test passes
+- [X] T009 Add the two events, their closed outcome and reason sets, their levels, and `intent` on `auth.magic_link` to `apps/api/src/services/auth.events.ts` (plan § Accountability), and the three rate keys to `apps/api/src/lib/rate-window.ts` (D652)
 
 **Checkpoint**: migration applies and reverses; nothing visible changes.
 
