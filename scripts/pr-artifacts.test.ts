@@ -187,6 +187,7 @@ describe('main', () => {
     expect(publish.args).toEqual(
       expect.arrayContaining(['--body-file', 'spec-overview.md', '--name', 'Spec overview']),
     );
+    expect(publish.args[publish.args.indexOf('--commit') + 1]).toBe('');
     expect(publish.cwd?.endsWith(path.join('specs', '063-demo', '.artifacts'))).toBe(true);
   });
 
