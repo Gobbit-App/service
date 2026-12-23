@@ -447,6 +447,9 @@ export async function main(argv: string[], deps: Deps): Promise<number> {
           doc.file,
           '--name',
           doc.name,
+          // Unassociated: a version tied to the head commit is hidden by the next push.
+          '--commit',
+          '',
           ...attach,
         ],
         { cwd: artifactsDir },
