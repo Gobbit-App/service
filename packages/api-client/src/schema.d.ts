@@ -2260,6 +2260,10 @@ export interface paths {
                                     linked: true;
                                     linkedAt: string;
                                 } | null;
+                                password: {
+                                    setAt: string;
+                                    changedAt: string;
+                                } | null;
                             };
                         };
                     };

@@ -76,6 +76,7 @@ function setup(over: Record<string, unknown> = {}, allowed = true) {
     pushSubscriptions: async () => [{ createdAt: at, endpoint: 'https://push.example/abc' }],
     ingestTokens: async () => [{ label: 'phone', createdAt: at, lastUsedAt: null, hash: 'h' }],
     googleIdentity: async () => ({ linkedAt: at, sub: 'google-sub-123' }),
+    passwordCredential: async () => ({ setAt: at, changedAt: at, passwordHash: '$argon2id$x' }),
     ...over,
   } as unknown as AccountExportRepo;
   const record = vi.fn();
@@ -122,8 +123,9 @@ describe('createExportService.build', () => {
     const doc = await built(setup().svc);
     expect(doc.devices.sessions[0]!.browser).toBe('Firefox on Linux');
     expect(doc.devices.googleSignIn).toEqual({ linked: true, linkedAt: at.toISOString() });
+    expect(doc.devices.password).toEqual({ setAt: at.toISOString(), changedAt: at.toISOString() });
     const body = JSON.stringify(doc);
-    for (const leak of ['google-sub-123', 'push.example', 'Mozilla', '"hash"'])
+    for (const leak of ['google-sub-123', 'push.example', 'Mozilla', '"hash"', 'argon2'])
       expect(body).not.toContain(leak);
   });
 

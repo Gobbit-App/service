@@ -70,7 +70,7 @@
 - [X] T017 [P] [US2] [unit] `apps/api/src/services/auth.service.test.ts`: `setPassword` creates a flagged row, mails the set-password link, records `intent`; shares the counters of sign-in links; unknown address in waitlist mode joins the waitlist; closed account is dropped with the usual answer; on a deck host refused as `wrong_host`; without the field, row, mail and event are as before. `apps/api/src/mail/templates.test.ts`: address and token only in the fragment, URL-encoded, both languages
 - [X] T018 [P] [US2] [int] `apps/api/test/password-set.int.test.ts`: registers in open mode, through a waiting deck invite and through a link invite, with the same rows and events as a sign-in link; no account before submission; wrong length answers `400` and the link still works; address mismatch, unflagged link, used, expired, closed account, invitation gone all give one `410` body and the right reason; a flagged link at `GET /auth/callback` is refused and still works afterwards; two submissions of one link at once give one winner; two different password links of one address submitted at once give one `200` and one `410`, never a `500`; a failure after the credential write leaves link, old password and sessions as they were; per-IP limit runs before hashing; captured logs hold no password or token
 - [X] T019 [P] [US2] [unit] `apps/web/src/account/SetPasswordScreen.test.tsx` and `UsernameStep.test.tsx`: address read-only with `autocomplete="username"`, field `new-password`; nothing is sent before the button; length message before sending; `410` and a missing or malformed fragment show the "no longer works" view; the username step shows only for a new person, can be skipped, shows "unavailable", then goes to `next`; success clears the cached queries and the last deck of an earlier member
-- [ ] T020 [P] [US2] [e2e:smoke] `e2e/tests/smoke/password-sign-in.spec.ts` with a set-password wait in `e2e/lib/mailbox.ts`: join by password, skip the username, sign out, sign in with the password
+- [X] T020 [P] [US2] [e2e:smoke] `e2e/tests/smoke/password-sign-in.spec.ts` with a set-password wait in `e2e/lib/mailbox.ts`: join by password, skip the username, sign out, sign in with the password
 
 ### Implementation
 
@@ -95,14 +95,14 @@
 ### Tests first
 
 - [X] T028 [P] [US3] [int] Add to `apps/api/test/password-set.int.test.ts`: replacing ends every cookie, bearer and deck-domain session and the old password; an unused hand-off link and a second password link stop working, an ordinary sign-in link and an `ing_` token do not; a hand-off link being used while the password is replaced leaves no working deck-domain session; `sessionsRevoked` is the real count; a session alone cannot set a password
-- [ ] T029 [P] [US3] [int] Add to `apps/api/test/account-export.int.test.ts`: `password` is null without one, holds the two dates with one, and the file never contains the hash
-- [ ] T030 [P] [US3] [unit] `apps/web/src/settings/PasswordSection.test.tsx`: sends the member's own address with `setPassword` and `next=/settings`; sent, paused and offline messages; absent on a deck host; does not say whether a password exists
-- [ ] T031 [P] [US3] [e2e:full] `e2e/tests/full/password-sign-in.spec.ts`: reset from Settings signs a second browser out and the old password is refused; username sign-in; one message for wrong password and unknown address; a link invite accepted by a new person with a password
+- [X] T029 [P] [US3] [int] Add to `apps/api/test/account-export.int.test.ts`: `password` is null without one, holds the two dates with one, and the file never contains the hash
+- [X] T030 [P] [US3] [unit] `apps/web/src/settings/PasswordSection.test.tsx`: sends the member's own address with `setPassword` and `next=/settings`; sent, paused and offline messages; absent on a deck host; does not say whether a password exists
+- [X] T031 [P] [US3] [e2e:full] `e2e/tests/full/password-sign-in.spec.ts`: reset from Settings signs a second browser out and the old password is refused; username sign-in; one message for wrong password and unknown address; a link invite accepted by a new person with a password
 
 ### Implementation
 
-- [ ] T032 [US3] Create `apps/web/src/settings/PasswordSection.tsx` and place it in `apps/web/src/settings/SettingsScreen.tsx` (D656; sibling: `DataSection`). Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `DataSection`
-- [ ] T033 [US3] Add `password` to the shared account-export schema, `apps/api/src/repositories/account-export.repo.ts` and `apps/api/src/services/export.service.ts` (D658; sibling: `googleIdentity`); run `pnpm api:openapi`
+- [X] T032 [US3] Create `apps/web/src/settings/PasswordSection.tsx` and place it in `apps/web/src/settings/SettingsScreen.tsx` (D656; sibling: `DataSection`). Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with `DataSection`
+- [X] T033 [US3] Add `password` to the shared account-export schema, `apps/api/src/repositories/account-export.repo.ts` and `apps/api/src/services/export.service.ts` (D658; sibling: `googleIdentity`); run `pnpm api:openapi`
 
 **Checkpoint**: all three stories work; full tier passes.
 

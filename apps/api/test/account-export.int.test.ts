@@ -9,6 +9,7 @@ import {
   ingestJobs,
   ingestTokens,
   items,
+  passwordCredentials,
   pushSubscriptions,
   searchQueries,
   surveyResponses,
@@ -220,6 +221,12 @@ describe('account export (060)', () => {
       prefix: 'ing_ab12',
     });
     await ctx.t.db.insert(googleIdentities).values({ userId: a.id, subject: 'google-sub-secret' });
+    await ctx.t.db.insert(passwordCredentials).values({
+      userId: a.id,
+      passwordHash: '$argon2id$v=19$HASHSECRET',
+      createdAt: new Date('2026-01-02T03:04:05.000Z'),
+      updatedAt: new Date('2026-02-03T04:05:06.000Z'),
+    });
     await ctx.t.db
       .update(users)
       .set({
@@ -244,6 +251,8 @@ describe('account export (060)', () => {
       'AUTHSECRET',
       'TOKENHASHSECRET',
       'google-sub-secret',
+      'HASHSECRET',
+      'argon2',
       ctx.as(a.email).Authorization.replace('Bearer ', ''),
     );
 
@@ -289,6 +298,10 @@ describe('account export (060)', () => {
     expect(doc.devices.pushSubscriptions).toHaveLength(1);
     expect(doc.devices.shareTokens).toMatchObject([{ label: 'My phone' }]);
     expect(doc.devices.googleSignIn).toMatchObject({ linked: true });
+    expect(doc.devices.password).toEqual({
+      setAt: '2026-01-02T03:04:05.000Z',
+      changedAt: '2026-02-03T04:05:06.000Z',
+    });
   });
 
   it('holds only the reports the person made, outside the decks (064, FR-025)', () => {
@@ -328,6 +341,7 @@ describe('account export (060)', () => {
     const res = await get(u);
     expect(res.headers.get('Cache-Control')).toBe('no-store');
     const mineDoc = accountExportSchema.parse(await res.json());
+    expect(mineDoc.devices.password).toBeNull(); // 065: none set
     expect(mineDoc.decks[0]!.cards.map((c) => c.title)).toEqual(['MY-HIDDEN-REMINDER']);
     expect(mineDoc.decks[0]!.cards[0]!.categories).toHaveLength(1);
   });

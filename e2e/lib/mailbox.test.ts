@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { extractCallbackLink, forRecipient, latestMessage } from './mailbox';
+import {
+  extractCallbackLink,
+  extractSetPasswordLink,
+  forRecipient,
+  latestMessage,
+} from './mailbox';
 
 const msg = (ID: string, to: string, Created?: string) => ({ ID, To: [{ Address: to }], Created });
 
@@ -17,6 +22,16 @@ describe('extractCallbackLink', () => {
 
   it('returns null when absent', () => {
     expect(extractCallbackLink('hello http://web.test/other?token=1')).toBeNull();
+  });
+});
+
+describe('extractSetPasswordLink', () => {
+  const link = 'http://web.test/set-password#t=tok_-1&email=a%2Bb%40example.test';
+
+  it('finds the link in text and in HTML', () => {
+    expect(extractSetPasswordLink(`Set it: ${link}\n`)).toBe(link);
+    expect(extractSetPasswordLink(`<a href="${link.replace('&', '&amp;')}">go</a>`)).toBe(link);
+    expect(extractSetPasswordLink('http://web.test/auth/callback?token=1')).toBeNull();
   });
 });
 

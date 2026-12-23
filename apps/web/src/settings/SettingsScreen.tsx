@@ -11,6 +11,7 @@ import { ErrorState, LoadingState } from '../ui/StatusViews';
 import { AppearanceSection } from './AppearanceSection';
 import { downloadExport, EXPORT_LABEL, exportErrorMessage } from './export';
 import { NotificationsSection } from './NotificationsSection';
+import { PasswordSection } from './PasswordSection';
 import { PrivacySection } from './PrivacySection';
 import { SendInSection } from './SendInSection';
 import { SettingsSection } from './SettingsSection';
@@ -123,6 +124,7 @@ export function SettingsScreen(): ReactElement {
         configured={Boolean(config.data.analytics)}
         consent={me.data?.analyticsConsent}
       />
+      <PasswordSection email={me.data?.user.email} />
       <DataSection />
     </>
   );

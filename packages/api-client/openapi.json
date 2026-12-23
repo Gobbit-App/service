@@ -6436,13 +6436,32 @@
                             "linked",
                             "linkedAt"
                           ]
+                        },
+                        "password": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "setAt": {
+                              "type": "string"
+                            },
+                            "changedAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "setAt",
+                            "changedAt"
+                          ]
                         }
                       },
                       "required": [
                         "sessions",
                         "pushSubscriptions",
                         "shareTokens",
-                        "googleSignIn"
+                        "googleSignIn",
+                        "password"
                       ]
                     }
                   },
