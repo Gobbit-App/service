@@ -876,3 +876,15 @@ Revises D167/D168 (015's locked-host rules).
 **Residual risks accepted**: whoever controls a domain's DNS can repoint it and, until the next hourly check sees `moved`, read cookies and tokens sent to it (bounded by the hourly check, the one-deck session without account actions and failure revoking everything); deck data persisted in a member's browser for the deck origin is readable by whoever serves the hostname later; a deck host reveals that its deck exists even when private (an exception to D35, made when an admin assigns the domain at the community's request); login CSRF through sign-in links and the hand-off, as magic links already allow.
 
 **Rationale**: the host is attacker-influenced input and a custom domain is outside our control, so every trust decision (cookie, token, route, URL) is tied to the resolved domain row and fails closed. Details: `docs/design/custom-domains.md`, `specs/062-custom-deck-domains/research.md`.
+
+## ADR-097: Card reports: own table, routed to curators in the review area, closed per card (D631, D632, D634, D638, D639)
+
+**Decision**: a problem report is private feedback to the people who curate the deck.
+
+- **Own table** (D631): `card_reports`, not `item_events`. At most one open report per member per card; reporting again updates it and withdrawing deletes the row. States are open, fixed, dismissed and card_removed; a closed report never reopens.
+- **Who reports** (D632): members in any role on shared and communal decks, visitors only on public communal decks. Never on personal decks.
+- **Routing** (D634): owners and maintainers see open reports grouped by card in the review screen; the Review count adds cards with open reports. No push or mail.
+- **Visitor form** (D638): no-JS pages beside the public card page, visible only through `public-deck.service` with `role = null`; honeypot, per-IP and per-deck daily limits; the POST ignores credentials and no address, user agent or device is stored.
+- **Notice** (D639): a Fixed close shows in the reporter's `GET /me/pending` for 14 days, derived at read time with no table, seen marker or bell count.
+
+**Rationale**: reports are not changes to the card, and they must stay out of every public and search read; one table with its own reads keeps that true. The review screen is where curators already act. Details: `docs/design/card-lifecycle.md`, `specs/064-report-a-problem/research.md`.

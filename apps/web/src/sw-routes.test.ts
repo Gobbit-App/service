@@ -19,6 +19,15 @@ describe('NAVIGATION_DENYLIST', () => {
   });
 });
 
+describe('visitor report pages', () => {
+  it('never serves the SPA shell for them, on either host', () => {
+    for (const p of ['/p/street/i/1/report', '/i/1/report']) {
+      expect(NAVIGATION_DENYLIST.some((re) => re.test(p))).toBe(true);
+    }
+    expect(NAVIGATION_DENYLIST.some((re) => re.test('/i/1'))).toBe(false);
+  });
+});
+
 describe('isCloudinaryImageRequest (D394)', () => {
   it('caches Cloudinary images, PDF pages and video stills', () => {
     expect(

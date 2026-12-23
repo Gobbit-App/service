@@ -103,6 +103,7 @@ function service(
       comingUpIn: async () => o.events ?? [],
       mutedBy: async () => new Set(o.muted ?? []),
     },
+    reports: { listFixedForMember: async () => [] },
     now: () => NOW,
   });
   return { svc, pendingIn };
@@ -148,7 +149,12 @@ describe('createPendingService (037, D298)', () => {
 
   it('answers empty without loading deck context when nothing is pending', async () => {
     const { svc } = service([]);
-    expect(await svc.list(USER)).toEqual({ items: [], upcoming: [], comingUp: [] });
+    expect(await svc.list(USER)).toEqual({
+      items: [],
+      upcoming: [],
+      comingUp: [],
+      reportsFixed: [],
+    });
   });
 
   it('caps each section', async () => {

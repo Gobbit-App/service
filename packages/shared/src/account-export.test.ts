@@ -48,6 +48,17 @@ const example = () => ({
   sharesSent: [{ channel: 'paste', deck: 'Home', at, status: 'done' }],
   eventMutes: [{ deck: 'Home', card: 'Party', at }],
   invitesSent: [{ deck: 'Home', role: 'reader', state: 'pending', at }],
+  reportsMade: [
+    {
+      itemId: '00000000-0000-4000-8000-000000000001',
+      deckSlug: 'home',
+      reason: 'wrong',
+      note: null,
+      state: 'open',
+      createdAt: at,
+      closedAt: null,
+    },
+  ],
   searches: [{ query: 'wifi', at }],
   devices: {
     sessions: [{ createdAt: at, lastSeenAt: at, browser: 'Firefox' }],

@@ -9,15 +9,18 @@ import {
   type PendingItem,
   type PendingList,
 } from '@gobbit/shared/reminders';
+import { REPORT_NOTICE_DAYS } from '@gobbit/shared/reports';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { EventCardsRepo } from '../repositories/event-cards.repo';
 import type { PendingReminderRow, RemindersRepo } from '../repositories/reminders.repo';
+import type { ReportsRepo } from '../repositories/reports.repo';
 import type { CurrentUser } from '../types';
 import { comingUpFor } from './pending.coming-up';
 import { storedPayload } from './reminders.service';
 
 /** D298: rows scanned per call before filtering by who may act (keeps the query bounded). */
 export const PENDING_SCAN_MAX = 1000;
+const DAY_MS = 86_400_000;
 
 type DeckContext = { personal: boolean; members: DismisserMember[] };
 
@@ -37,14 +40,16 @@ function toPendingItem(row: PendingReminderRow, deck: DeckRow, now: Date): Pendi
  * D298: what is waiting on the member across their decks (FR-021–FR-023): revealed reminders they
  * may dismiss (`reminderDismissers`, the same rule as dismiss and the notifier) and the hidden ones
  * they created while they can still act on them. D366: plus the events notifying them now.
+ * D639: plus their reports that were fixed lately.
  */
 export function createPendingService(deps: {
   decks: Pick<DecksRepo, 'listForUser'>;
   reminders: Pick<RemindersRepo, 'pendingIn' | 'deckContext' | 'categoryVisibilities'>;
   events: Pick<EventCardsRepo, 'comingUpIn' | 'mutedBy'>;
+  reports: Pick<ReportsRepo, 'listFixedForMember'>;
   now?: () => Date;
 }) {
-  const { decks, reminders, events, now = () => new Date() } = deps;
+  const { decks, reminders, events, reports, now = () => new Date() } = deps;
 
   return {
     async list(user: CurrentUser): Promise<PendingList> {
@@ -54,12 +59,19 @@ export function createPendingService(deps: {
       const deckById = new Map(memberOf.map((d) => [d.deck.id, d.deck]));
       const roleByDeck = new Map<string, MemberRole>(memberOf.map((d) => [d.deck.id, d.role]));
 
-      const [rows, eventRows] = await Promise.all([
+      const [rows, eventRows, fixed] = await Promise.all([
         reminders.pendingIn([...deckById.keys()], PENDING_SCAN_MAX),
         events.comingUpIn([...deckById.keys()], PENDING_SCAN_MAX),
+        reports.listFixedForMember(
+          user.id,
+          memberOf.map((d) => ({ id: d.deck.id, role: d.role })),
+          new Date(now().getTime() - REPORT_NOTICE_DAYS * DAY_MS),
+          PENDING_LIST_MAX,
+        ),
       ]);
+      const reportsFixed = fixed.map((r) => ({ ...r, closedAt: r.closedAt.toISOString() }));
       if (rows.length === 0 && eventRows.length === 0) {
-        return { items: [], upcoming: [], comingUp: [] };
+        return { items: [], upcoming: [], comingUp: [], reportsFixed };
       }
 
       const itemsOf = [...rows, ...eventRows].map((r) => r.item);
@@ -117,6 +129,7 @@ export function createPendingService(deps: {
           muted,
           max: PENDING_LIST_MAX,
         }),
+        reportsFixed,
       };
     },
   };

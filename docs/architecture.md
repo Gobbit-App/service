@@ -110,6 +110,7 @@ only on `POST /ingest`.
 | Export and delete | `GET /me/export` (allow-list JSON); account deletion closes at once (`users.deleted_at`, undo mail) and the daily `erase-accounts` job deletes the account row after 7 days; owner hand-over; a deck with no co-owner waits with a null owner until an admin assigns one; every table classified in a personal-data registry (060) | [privacy](design/privacy.md) · ADR-093 |
 | Custom deck domains | An admin gives a deck its own hostname (Cloudflare for SaaS): the host is resolved first and never trusted, sessions and sign-in links are bound to `domain_id`, every route is classified in `route-scope.ts`, one zone and token per environment (062) | [custom-domains](design/custom-domains.md) · ADR-095 |
 | Card cover | Optional image on text, reminder, event, table and calc cards: own `items.cover` column (not payload), D160-style reference check, counted by the media sweep, bar below the title in lists, Browse and share previews; never on public pages or ingestion (044) | [card-media](design/card-media.md) · ADR-078 |
+| Reports | Members and public-page visitors report a card; owners and maintainers close reports in review; `card_reports`, never public (064) | [card-lifecycle](design/card-lifecycle.md) · ADR-097 |
 
 ## Testing
 
@@ -218,3 +219,4 @@ Full text in [adr.md](adr.md). Decisions in specs continue the `D` series; durab
 | [089](adr.md#adr-089-a-waitlist-invite-registers-on-opening-its-deck-rides-as-a-deck-invite-d510-d511-d515-d532) | Waitlist invite registers on opening; its deck rides as a `deck_invites` row (reader/editor, no account, never an admin) |
 | [090](adr.md#adr-090-survey-cards-one-response-row-per-member-edit-locks-one-reveal-rule-visitors-by-deck-and-card-flag-d519d525-d529) | Survey cards: one `survey_responses` row per member, edit locks after the first response, one reveal rule, visitors need deck and card flags |
 | [092](adr.md#adr-092-app-metrics-one-registry-per-process-on-an-internal-port-decisions-counted-in-decisionlogger-mail-recorded-in-mail_sends-d561-d565) | App metrics: one registry per process on an internal port, decisions counted in `decisionLogger`, mail recorded in `mail_sends` |
+| [097](adr.md#adr-097-card-reports-own-table-routed-to-curators-in-the-review-area-closed-per-card-d631-d632-d634-d638-d639) | Card reports: own table, routed to curators in the review area, closed per card |

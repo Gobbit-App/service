@@ -55,6 +55,8 @@ instance (one instance today). The limiter is injectable through `createApp({ an
   categories + newest 20 cards, "Older" link by cursor), `GET /p/{slug}/c/{category}` and
   `GET /p/{slug}/i/{itemId}`. Caddy and the Vite dev proxy send `/p/*`, `/sitemap.xml` and
   `/robots.txt` to the API; the service worker's navigation fallback skips them.
+- Card pages of public communal decks link to a visitor report form, `GET`/`POST
+  /p/{slug}/i/{itemId}/report` (064; see [reports](card-lifecycle.md#reports-064-specs064-report-a-problem-adr-097)).
 - `services/public-pages.service.ts` reads through `public-deck.service` (`summaryFor`, `listFor`,
   `itemById`), so the deck rule, `role = null` filter and allow-list DTO are the same as `/public/*`.
 - Rendering lives in `apps/api/src/public/`: `html.ts` (`hono/html`, escaped by default), `markdown.ts`
@@ -107,7 +109,7 @@ unchanged.
 
 ## Analytics on public pages (033, D257)
 
-With `ANALYTICS_SITE_ID` set, the deck, category, card and search pages set `analytics.page` (`{ pattern, screen }`, e.g. `/p/:deck/i/:item`, "Public card") on their head, and share previews of private cards (`/s/:item`) do the same. `layout()` then renders only `<script defer src="/analytics/page.js" data-website-id data-domains data-pattern data-screen>`; `page.js` injects Umami's tag (`data-before-send`, `data-exclude-search`) only once this browser allowed it (035, D264, opt-in D281, ADR-068). `page.js` sends page views only: pattern, screen name, referrer origin, no id, no events, nothing offline, nothing once declined. A closed `<dialog>` ("Allow" / "No thanks", equal weight) after the site header is opened modally by `page.js` while unanswered, and an "Analytics" footer button reopens it; the choice stays in `localStorage` and is never sent. Error pages, the sitemap and robots never carry it. The share preview's instant redirect may win the race against the view (best effort).
+With `ANALYTICS_SITE_ID` set, the deck, category, card and search pages set `analytics.page` (`{ pattern, screen }`, e.g. `/p/:deck/i/:item`, "Public card") on their head, the report form sets `/p/:deck/i/:item/report` ("Public report"), and share previews of private cards (`/s/:item`) do the same. `layout()` then renders only `<script defer src="/analytics/page.js" data-website-id data-domains data-pattern data-screen>`; `page.js` injects Umami's tag (`data-before-send`, `data-exclude-search`) only once this browser allowed it (035, D264, opt-in D281, ADR-068). `page.js` sends page views only: pattern, screen name, referrer origin, no id, no events, nothing offline, nothing once declined. A closed `<dialog>` ("Allow" / "No thanks", equal weight) after the site header is opened modally by `page.js` while unanswered, and an "Analytics" footer button reopens it; the choice stays in `localStorage` and is never sent. Error pages, the sitemap and robots never carry it. The share preview's instant redirect may win the race against the view (best effort).
 
 ## Public search (018, D182)
 

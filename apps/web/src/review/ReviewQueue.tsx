@@ -3,6 +3,7 @@ import { useState, type ReactElement } from 'react';
 import type { Category, Deck, DiscardImportResult } from '@gobbit/shared';
 import { IMPORT_DISCARD_MAX } from '@gobbit/shared/ingest-constants';
 import { problemMessages } from '../api/problem-messages';
+import { deckReportsQuery } from '../api/reports';
 import {
   reviewQuery,
   useBulkPublish,
@@ -39,6 +40,8 @@ export function ReviewQueue({
 }): ReactElement {
   const deckSlug = deck.slug;
   const queue = useQuery(reviewQuery(deckSlug, source));
+  // Drawn by ReportsSection; read here only so the empty state stays true (064).
+  const reports = useQuery(deckReportsQuery(deckSlug));
   const publish = usePublishProposal(deckSlug);
   const discard = useDiscardProposal(deckSlug);
   const bulk = useBulkPublish(deckSlug);
@@ -114,14 +117,17 @@ export function ReviewQueue({
     });
   };
 
+  const reportsAbove = reports.isError || (reports.data?.data.length ?? 0) > 0;
+
   if (entries.length === 0) {
+    if (reports.isLoading) return <LoadingState label="Loading proposals…" />;
     return (
       <section className="review-queue" aria-label="Proposals">
         {sourceChip}
         {summary && <BulkPublishNotice summary={summary} onDismiss={() => setSummary(null)} />}
         {discardNotice}
         <EmptyState
-          title="Nothing to review"
+          title={reportsAbove ? 'No proposals to review' : 'Nothing to review'}
           action={
             <ButtonLink
               href={deckHref(deckSlug, 'shares')}
@@ -140,6 +146,7 @@ export function ReviewQueue({
 
   return (
     <section className="review-queue" aria-label="Proposals">
+      {reportsAbove && <h2>Proposals</h2>}
       {sourceChip}
       <ReviewSelectBar
         selecting={selecting}

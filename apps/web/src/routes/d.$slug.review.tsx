@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { can } from '@gobbit/shared/authz';
 import { categoriesQuery, deckQuery } from '../api/queries';
+import { ReportsSection } from '../review/ReportsSection';
 import { ReviewQueue } from '../review/ReviewQueue';
 import { parseReviewSearch } from '../review/review-search';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
@@ -28,11 +29,14 @@ function Review() {
   }
 
   return (
-    <ReviewQueue
-      deck={deck.data}
-      categories={categories.data ?? []}
-      canCreateCategory={can(deck.data.role, 'category.create')}
-      source={source}
-    />
+    <div className="review-queue">
+      <ReportsSection deckSlug={deck.data.slug} />
+      <ReviewQueue
+        deck={deck.data}
+        categories={categories.data ?? []}
+        canCreateCategory={can(deck.data.role, 'category.create')}
+        source={source}
+      />
+    </div>
   );
 }

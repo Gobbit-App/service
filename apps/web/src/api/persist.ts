@@ -2,7 +2,14 @@ import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persi
 import { defaultShouldDehydrateQuery, type Query, type QueryClient } from '@tanstack/react-query';
 import type { Persister } from '@tanstack/react-query-persist-client';
 import { del, get, set } from 'idb-keyval';
-import { ADMIN_KEY, EVENTS_KEY, INVITE_PREVIEW_KEY, REVIEW_KEY, SEARCH_KEY } from './query-keys';
+import {
+  ADMIN_KEY,
+  EVENTS_KEY,
+  INVITE_PREVIEW_KEY,
+  REPORT_KEY,
+  REVIEW_KEY,
+  SEARCH_KEY,
+} from './query-keys';
 
 /** IndexedDB key holding the dehydrated query cache (D56). */
 export const PERSIST_KEY = 'gobbit:query-cache';
@@ -21,7 +28,8 @@ export function createIdbPersister(): Persister {
 
 /**
  * Query keys whose data never reaches IndexedDB: search (D79), the review queue (D107), the
- * activity log (D188) and the platform admin's waitlist (032).
+ * activity log (D188), the platform
+ * admin's waitlist (032) and the caller's card report (064).
  */
 const NOT_PERSISTED: ReadonlySet<unknown> = new Set([
   SEARCH_KEY,
@@ -29,6 +37,7 @@ const NOT_PERSISTED: ReadonlySet<unknown> = new Set([
   EVENTS_KEY,
   ADMIN_KEY,
   INVITE_PREVIEW_KEY,
+  REPORT_KEY,
 ]);
 
 /** Everything else follows the default rule. */

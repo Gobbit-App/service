@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { and, eq, inArray } from 'drizzle-orm';
 import {
+  cardReports,
   categories,
   ingestJobs,
   itemEvents,
@@ -175,7 +176,21 @@ describe('review queue (D106, D107)', () => {
     await ctx.t.db.update(items).set({ deletedAt: new Date() }).where(eq(items.id, item.id));
 
     const res = await ctx.app.request(`/decks/${deck.id}/review/count`, { headers: ctx.as() });
-    expect(await json(res)).toEqual({ count: 1 });
+    expect(await json(res)).toEqual({ count: 1, reports: 0 });
+  });
+
+  it('GET /decks/{id}/review/count counts cards with open reports, once each (064)', async () => {
+    const card = () =>
+      createItem(ctx.t.db, deck, { card: { type: 'text', title: 'Card', body: 'x' } as never });
+    const [a, b, closed] = [await card(), await card(), await card()];
+    const add = (itemId: string, extra: Partial<typeof cardReports.$inferInsert> = {}) =>
+      ctx.t.db.insert(cardReports).values({ deckId: deck.id, itemId, reason: 'wrong', ...extra });
+    await add(a.id);
+    await add(a.id);
+    await add(b.id);
+    await add(closed.id, { state: 'fixed', closedAt: new Date() });
+    const res = await ctx.app.request(`/decks/${deck.id}/review/count`, { headers: ctx.as() });
+    expect(await json(res)).toEqual({ count: 0, reports: 2 });
   });
 
   describe('POST /items/{id}/publish', () => {

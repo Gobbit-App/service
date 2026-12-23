@@ -44,7 +44,8 @@
     "./account-export": "./src/account-export.ts",
     "./account-deletion": "./src/account-deletion.ts",
     "./limits": "./src/limits.ts",
-    "./deck-domain": "./src/deck-domain.ts"
+    "./deck-domain": "./src/deck-domain.ts",
+    "./reports": "./src/reports/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

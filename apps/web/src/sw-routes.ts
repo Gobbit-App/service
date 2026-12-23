@@ -18,6 +18,8 @@ export const NAVIGATION_DENYLIST: RegExp[] = [
   /^\/api\//,
   /^\/s\//,
   /^\/p\//,
+  // 064: the deck host's report form.
+  /^\/i\/[^/]+\/report$/,
   /^\/welcome(\/joined)?$/,
   /^\/stats\//,
   /^\/version\.json$/,

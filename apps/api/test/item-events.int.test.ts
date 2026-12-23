@@ -6,6 +6,7 @@ import { itemEventPageSchema, type ItemEvent } from '@gobbit/shared';
 import { buildServices } from '../src/services';
 import { createItemsRepo } from '../src/repositories/items.repo';
 import { createProfileRepo } from '../src/repositories/profile.repo';
+import { createReportsRepo } from '../src/repositories/reports.repo';
 import { createPruneDeletedItems } from '../src/jobs/prune-deleted-items';
 import { json, OTHER_EMAIL, setupApiTest } from './helpers';
 
@@ -266,6 +267,7 @@ describe('item events (020)', () => {
       await createPruneDeletedItems({
         items: createItemsRepo(ctx.t.db),
         profile: createProfileRepo(ctx.t.db),
+        reports: createReportsRepo(ctx.t.db),
         log: () => undefined,
       })();
 

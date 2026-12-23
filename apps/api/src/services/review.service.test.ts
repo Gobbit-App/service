@@ -43,6 +43,7 @@ function setup(
       hasActiveDomain: vi.fn().mockResolvedValue(false),
     },
     items,
+    reports: { countOpenCards: async () => 0 },
     jobs: { findByResultItem: vi.fn().mockResolvedValue(null) },
     transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
       fn({

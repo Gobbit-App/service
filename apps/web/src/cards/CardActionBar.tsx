@@ -1,6 +1,6 @@
 import type { Deck, Item } from '@gobbit/shared';
 import { can } from '@gobbit/shared/authz';
-import { useState, type ReactElement } from 'react';
+import { lazy, Suspense, useState, type ReactElement } from 'react';
 import type { LifecycleAction } from '../api/item-lifecycle';
 import { linkCheckActions } from '../api/link-checks';
 import { useOnline } from '../api/offline';
@@ -21,6 +21,9 @@ import { useFrameLanguage } from '../i18n/reader-frame';
 import { UI_COPY } from '../ui/ui-copy';
 import { ITEMS_COPY } from '../items/items-copy';
 import { CARD_COPY } from './card-copy';
+import { REPORT_COPY } from './report-copy';
+
+const ReportSheet = lazy(() => import('./ReportSheet'));
 
 /** English reason; components read `UI_COPY[lang].offlineReason`. */
 export const OFFLINE_REASON = UI_COPY.en.offlineReason;
@@ -34,6 +37,15 @@ export function canDismissReminder(item: Item): boolean {
     item.status === 'published' &&
     item.reminder?.state === 'pending' &&
     item.reminder.canDismiss
+  );
+}
+
+/** 064 (D632): published, revealed cards of shared and communal decks. */
+function canReport(item: Item, kind: Deck['kind']): boolean {
+  return (
+    kind !== 'personal' &&
+    item.status === 'published' &&
+    !(item.reminder && new Date(item.reminder.revealAt) > new Date())
   );
 }
 
@@ -59,11 +71,14 @@ export function CardActionBar({
   item,
   deckSlug,
   role,
+  deck,
   onDone,
 }: {
   item: Item;
   deckSlug: string;
   role: Deck['role'];
+  /** 064: without it (deleted lists) there is no "Report a problem". */
+  deck?: Pick<Deck, 'kind' | 'language'>;
   onDone?: (action: LifecycleAction) => void;
 }): ReactElement {
   const online = useOnline();
@@ -77,6 +92,7 @@ export function CardActionBar({
   const offline = online ? null : UI_COPY[frame].offlineReason;
   const [dismissing, setDismissing] = useState(false);
   const [revealing, setRevealing] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const mute = useEventMuteToggle(item, deckSlug);
 
   if (item.deletedAt !== undefined) {
@@ -123,6 +139,15 @@ export function CardActionBar({
       label: copy.history,
       icon: 'history',
       href: itemHistoryHref(deckSlug, item.id),
+    });
+  }
+  if (deck && canReport(item, deck.kind)) {
+    menu.push({
+      key: 'report',
+      label: REPORT_COPY[frame].title,
+      icon: 'flag',
+      disabledReason: offline,
+      onSelect: () => setReporting(true),
     });
   }
   for (const action of linkActions) {
@@ -175,6 +200,11 @@ export function CardActionBar({
       )}
       {revealing && (
         <RevealDialog item={item} deckSlug={deckSlug} onClose={() => setRevealing(false)} />
+      )}
+      {reporting && deck && (
+        <Suspense fallback={null}>
+          <ReportSheet item={item} language={deck.language} onClose={() => setReporting(false)} />
+        </Suspense>
       )}
       {barAction && (
         <IconButton

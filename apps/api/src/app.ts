@@ -37,6 +37,7 @@ import { registerMembersRoutes } from './routes/members';
 import { registerCategoriesRoutes } from './routes/categories';
 import { registerItemsRoutes } from './routes/items';
 import { registerFavoritesRoutes } from './routes/favorites';
+import { registerReportRoutes } from './routes/reports';
 import { registerShareRoutes } from './routes/share';
 import type { ShareWiring } from './share/wiring';
 import type { PushSender } from './push/push-sender';
@@ -58,6 +59,7 @@ import { rateLimitedHtml, registerPublicPagesRoutes } from './routes/public-page
 import { publicRateLimit } from './middleware/public-rate-limit';
 import { createAnonRateLimiter, type AnonRateLimiter } from './lib/anon-rate-limiter';
 import { PUBLIC_READ_PER_HOUR, PUBLIC_SEARCH_PER_HOUR } from '@gobbit/shared';
+import { REPORT_VISITOR_PER_IP_PER_HOUR } from '@gobbit/shared/reports';
 import { registerWaitlistRoutes } from './routes/waitlist';
 import { registerLandingRoutes } from './routes/landing';
 import { LANDING_DECISION_LEVELS, type LandingDecisions } from './services/landing.events';
@@ -218,6 +220,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerCategoriesRoutes(app, services);
   registerItemsRoutes(app, services);
   registerFavoritesRoutes(app, services);
+  registerReportRoutes(app, services);
   registerShareRoutes(app, services);
   registerSearchRoutes(app, services);
   registerMediaRoutes(app, services);
@@ -229,7 +232,12 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerEventsRoutes(app, services);
   registerInviteLinksRoutes(app, services);
   registerPublicRoutes(app, services, env);
-  registerPublicPagesRoutes(app, services, env);
+  // 064: visitor reports count in their own per-IP bucket, on top of the page budget.
+  registerPublicPagesRoutes(app, services, env, {
+    limiter: createAnonRateLimiter({ limit: REPORT_VISITOR_PER_IP_PER_HOUR }),
+    now: anonLimit.now,
+    recordIpRefusal: refusal('report'),
+  });
   registerWebhookRoutes(app, { env, services, inbound: deps.ingest?.emailInbound });
   registerWaitlistRoutes(app, services, env);
   registerLandingRoutes(app, services, {

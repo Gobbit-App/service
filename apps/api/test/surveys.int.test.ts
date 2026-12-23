@@ -10,6 +10,7 @@ import {
 } from '@gobbit/db/test';
 import { createItemsRepo } from '../src/repositories/items.repo';
 import { createProfileRepo } from '../src/repositories/profile.repo';
+import { createReportsRepo } from '../src/repositories/reports.repo';
 import { SURVEY_ANSWERS_MAX } from '@gobbit/shared/survey-constants';
 import { createPruneDeletedItems } from '../src/jobs/prune-deleted-items';
 import { captureLogger, expectDecision } from './capture-logger';
@@ -226,6 +227,7 @@ describe('survey create and update (056)', () => {
     await createPruneDeletedItems({
       items: createItemsRepo(ctx.t.db),
       profile: createProfileRepo(ctx.t.db),
+      reports: createReportsRepo(ctx.t.db),
       log: () => undefined,
     })();
     expect(

@@ -3,6 +3,10 @@ import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { AppEnv } from '../types';
 import type { Env } from '../env';
 import { clientIp } from '../lib/client-ip';
+import type { AnonRateLimiter } from '../lib/anon-rate-limiter';
+import type { RecordRefusal } from '../middleware/rate-limit-refused';
+import { reportPath } from '../public/pages';
+import { isFormPost } from './landing';
 import type { Services } from '../services';
 import type { PageRequest } from '../services/public-pages.service';
 import type { PageResponse } from '../public/responses';
@@ -31,7 +35,7 @@ function deckHost(c: Context<AppEnv>) {
 
 function send(c: Context<AppEnv>, page: PageResponse): Response {
   const headers = { ...page.headers, Vary: VARY };
-  if (page.status === 301 || page.status === 302) {
+  if (page.status === 301 || page.status === 302 || page.status === 303) {
     return c.body(null, page.status, headers);
   }
   return c.html(page.html, page.status, headers);
@@ -54,6 +58,7 @@ export function registerPublicPagesRoutes(
   app: OpenAPIHono<AppEnv>,
   services: Services,
   env: Pick<Env, 'CLIENT_IP_HEADER'>,
+  reportLimit: { limiter: AnonRateLimiter; now: () => Date; recordIpRefusal: RecordRefusal },
 ): void {
   const pages = services.publicPages;
 
@@ -110,6 +115,56 @@ export function registerPublicPagesRoutes(
     '/i/:itemId',
     onDeckHost((c, slug) => pages.itemPage(slug, c.req.param('itemId')!, pageRequest(c))),
   );
+
+  // 064 (D638): the no-JS report form. Every answer is `no-store`; the POST never reads a session.
+  const noStore = (c: Context<AppEnv>, page: PageResponse) =>
+    send(c, { ...page, headers: { ...page.headers, 'Cache-Control': 'no-store' } });
+
+  const reportForm = async (c: Context<AppEnv>, slug: string) =>
+    noStore(
+      c,
+      await pages.reportForm(
+        slug,
+        c.req.param('itemId')!,
+        pageRequest(c),
+        c.req.query('sent') === '1',
+      ),
+    );
+
+  const reportSubmit = async (c: Context<AppEnv>, slug: string) => {
+    const host = deckHost(c);
+    const itemId = c.req.param('itemId')!;
+    const ip = clientIp(c, env.CLIENT_IP_HEADER);
+    const outcome = await services.reports.visitorSubmit({
+      itemId,
+      hostSlug: host?.slug,
+      body: isFormPost(c) ? await c.req.parseBody() : {},
+      ip,
+      requestId: c.get('requestId'),
+      checkIp: () => {
+        const hit = reportLimit.limiter.hit(ip, reportLimit.now());
+        if (hit.allowed) return null;
+        reportLimit.recordIpRefusal(c, hit.retryAfterSeconds);
+        return hit.retryAfterSeconds;
+      },
+    });
+    if (outcome.kind !== 'sent') return noStore(c, pages.reportRefused(outcome, host?.origin));
+    // relative, so it stays on whichever origin served the form
+    const location = `${reportPath(slug, itemId, !!host)}?sent=1`;
+    return c.body(null, 303, { Location: location, 'Cache-Control': 'no-store' });
+  };
+
+  app.get('/p/:slug/i/:itemId/report', (c) => reportForm(c, c.req.param('slug')));
+  app.post('/p/:slug/i/:itemId/report', (c) => reportSubmit(c, c.req.param('slug')));
+  for (const [method, handler] of [
+    ['get', reportForm],
+    ['post', reportSubmit],
+  ] as const) {
+    app[method]('/i/:itemId/report', (c) => {
+      const host = c.get('host');
+      return host.kind === 'deck' ? handler(c, host.slug) : notFoundHandler(c);
+    });
+  }
 
   app.get('/sitemap.xml', async (c) =>
     c.body(await pages.sitemap(deckHost(c)), 200, {
