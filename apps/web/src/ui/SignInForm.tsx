@@ -20,7 +20,8 @@ export function SignInForm({
   googleHref,
   password,
 }: {
-  onSubmit: (email: string, invite?: string) => Promise<void>;
+  /** `setPassword` (065): mail a password link instead of a sign-in link. */
+  onSubmit: (email: string, invite?: string, setPassword?: boolean) => Promise<void>;
   /** 052: invite-link token, sent with the address so the mail lands on the invite. */
   invite?: string;
   /** 054: language of the deck the person arrived through; English by default. */
@@ -32,7 +33,14 @@ export function SignInForm({
 }): ReactElement {
   const [state, setState] = useState<State>({ step: 'idle' });
   const [emailInput, setEmailInput] = useState('');
-  const [usePassword, setUsePassword] = useState(false);
+  /** 065: the mail form, the password form, or the mail form asking for a password link. */
+  const [view, setView] = useState<'link' | 'password' | 'set'>('link');
+  const setting = view === 'set';
+
+  const show = (next: typeof view) => {
+    setState({ step: 'idle' });
+    setView(next);
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -40,7 +48,11 @@ export function SignInForm({
 
     setState({ step: 'sending' });
     try {
-      await (invite ? onSubmit(trimmedEmail, invite) : onSubmit(trimmedEmail));
+      await (setting
+        ? onSubmit(trimmedEmail, invite, true)
+        : invite
+          ? onSubmit(trimmedEmail, invite)
+          : onSubmit(trimmedEmail));
       setState({ step: 'sent', email: trimmedEmail });
     } catch (error) {
       let message = copy.failed;
@@ -57,7 +69,9 @@ export function SignInForm({
   };
 
   if (state.step === 'sent') {
-    const [before = '', after = ''] = copy.sentBody.split('{email}');
+    const [before = '', after = ''] = (setting ? copy.passwordSentBody : copy.sentBody).split(
+      '{email}',
+    );
     return (
       <div className="sign-in-sent" role="status">
         <h2>{copy.sentTitle}</h2>
@@ -78,15 +92,17 @@ export function SignInForm({
     <ButtonLink document variant="ghost" href={googleHref} icon="user" label={copy.google} />
   );
 
-  if (usePassword && password) {
+  if (view === 'password' && password) {
     return (
-      <PasswordSignInForm {...password} copy={copy} onBack={() => setUsePassword(false)}>
+      <PasswordSignInForm {...password} copy={copy} onBack={() => show('link')}>
+        <Button icon="key" label={copy.setPassword} variant="ghost" onClick={() => show('set')} />
         {google}
       </PasswordSignInForm>
     );
   }
 
   const offerPassword = password && mainHost;
+  const extra = setting ? null : google;
 
   return (
     <>
@@ -104,7 +120,7 @@ export function SignInForm({
         <Button
           type="submit"
           icon="send"
-          label={isSending ? copy.sending : copy.send}
+          label={isSending ? copy.sending : setting ? copy.sendPassword : copy.send}
           disabled={isSending}
         />
       </form>
@@ -113,20 +129,17 @@ export function SignInForm({
           {errorMessage}
         </p>
       )}
-      {(offerPassword || google) && (
+      {(offerPassword || extra) && (
         <div className="sign-in__alternatives">
           {offerPassword && (
             <Button
               icon="key"
               label={copy.usePassword}
               variant="ghost"
-              onClick={() => {
-                setState({ step: 'idle' });
-                setUsePassword(true);
-              }}
+              onClick={() => show('password')}
             />
           )}
-          {google}
+          {extra}
         </div>
       )}
     </>

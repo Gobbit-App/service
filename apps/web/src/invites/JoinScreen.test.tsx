@@ -250,3 +250,29 @@ describe('JoinScreen with a password (065, FR-015, FR-021)', () => {
     },
   );
 });
+
+describe('JoinScreen password link (065 T027)', () => {
+  beforeEach(() => {
+    respond.mockReset();
+    requests.mockClear();
+  });
+
+  it('asks for a password link with the invite token', async () => {
+    answer(waiting, false);
+    renderWithClient(<JoinScreen token="tok" forgetDevice={async () => {}} />);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Join' }));
+    await user.click(await screen.findByRole('button', { name: 'Use a password' }));
+    await user.click(await screen.findByRole('button', { name: 'Set or reset password' }));
+    await user.type(await screen.findByLabelText('Email'), 'new@example.com');
+    await user.click(await screen.findByRole('button', { name: 'Send password link' }));
+
+    expect(requests).toHaveBeenCalledWith(
+      'POST /auth/magic-link',
+      expect.objectContaining({
+        body: { email: 'new@example.com', invite: 'tok', setPassword: true },
+      }),
+    );
+  });
+});

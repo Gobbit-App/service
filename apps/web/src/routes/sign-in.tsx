@@ -28,8 +28,16 @@ function SignIn() {
     : undefined;
 
   /** D66: `next` rides in the magic link, so the email lands the user where they were. */
-  const requestLink = async (email: string) => {
-    await unwrap(api.POST('/auth/magic-link', { body: { email, ...(next ? { next } : {}) } }));
+  const requestLink = async (email: string, _invite?: string, setPassword?: boolean) => {
+    await unwrap(
+      api.POST('/auth/magic-link', {
+        body: {
+          email,
+          ...(next ? { next } : {}),
+          ...(setPassword ? { setPassword: true as const } : {}),
+        },
+      }),
+    );
   };
 
   return (

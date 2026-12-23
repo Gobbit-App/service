@@ -77,8 +77,16 @@ export function JoinScreen({
     },
   };
 
-  const requestLink = async (email: string, invite?: string) => {
-    await unwrap(api.POST('/auth/magic-link', { body: { email, ...(invite ? { invite } : {}) } }));
+  const requestLink = async (email: string, invite?: string, setPassword?: boolean) => {
+    await unwrap(
+      api.POST('/auth/magic-link', {
+        body: {
+          email,
+          ...(invite ? { invite } : {}),
+          ...(setPassword ? { setPassword: true as const } : {}),
+        },
+      }),
+    );
   };
 
   const language: Language =

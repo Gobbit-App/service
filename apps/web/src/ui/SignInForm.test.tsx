@@ -177,3 +177,43 @@ describe('SignInForm with a password (065, D656)', () => {
     expect(screen.queryByRole('button', { name: 'Use a password' })).toBeNull();
   });
 });
+
+describe('SignInForm "Set or reset password" (065 T027)', () => {
+  const password = { forgetDevice: async () => {}, onSignedIn: () => {} };
+
+  async function toSetPassword(onSubmit: () => Promise<void>, invite?: string) {
+    render(<SignInForm onSubmit={onSubmit} password={password} {...(invite ? { invite } : {})} />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Use a password' }));
+    await user.click(await screen.findByRole('button', { name: 'Set or reset password' }));
+    return user;
+  }
+
+  it.each([undefined, 'tok'])(
+    'mails a password link with its own sent message (invite %s)',
+    async (invite) => {
+      const onSubmit = vi.fn(async () => {});
+      const user = await toSetPassword(onSubmit, invite);
+
+      await user.type(await screen.findByLabelText('Email'), 'ada@example.com');
+      await user.click(await screen.findByRole('button', { name: 'Send password link' }));
+
+      expect(onSubmit).toHaveBeenCalledWith('ada@example.com', invite, true);
+      const status = await screen.findByRole('status');
+      expect(status).toHaveTextContent('a link to set a password is on its way');
+      expect(status).toHaveTextContent('a link to join the waitlist');
+    },
+  );
+
+  it('goes back to the password form', async () => {
+    const user = await toSetPassword(async () => {});
+    await user.click(await screen.findByRole('button', { name: 'Use a password' }));
+    expect(await screen.findByLabelText('Password')).toBeInTheDocument();
+  });
+
+  it('points a refused sign-in to the mail link and to a new password (US1 3)', () => {
+    expect(SIGN_IN_COPY.en.refused).toMatch(/link/);
+    expect(SIGN_IN_COPY.en.refused).toMatch(/new password/);
+    expect(SIGN_IN_COPY.he.refused).toContain('סיסמה חדשה');
+  });
+});

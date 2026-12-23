@@ -10,6 +10,8 @@ describe('isPublicPath / unauthorizedRedirect', () => {
     expect(isPublicPath('/sign-in')).toBe(true);
     expect(isPublicPath('/auth/error')).toBe(true);
     expect(isPublicPath('/join')).toBe(true);
+    expect(isPublicPath('/set-password')).toBe(true);
+    expect(unauthorizedRedirect({ pathname: '/set-password', search: '' })).toBeNull();
     expect(unauthorizedRedirect({ pathname: '/join', search: '?t=abc' })).toBeNull();
     expect(isPublicPath('/d/family')).toBe(false);
     expect(unauthorizedRedirect({ pathname: '/sign-in', search: '' })).toBeNull();

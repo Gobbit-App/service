@@ -1761,6 +1761,10 @@ h2 {
   gap: var(--space-5);
 }
 
+.sign-in-form input[readonly] {
+  color: var(--color-muted);
+}
+
 .sign-in-form input {
   min-height: var(--tap);
   padding: 0 12px;

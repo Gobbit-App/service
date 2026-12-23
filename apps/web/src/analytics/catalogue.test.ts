@@ -13,6 +13,7 @@ describe('screen catalogue (D252)', () => {
   it('sign-in, auth error and layouts are not tracked', () => {
     expect(screenFor('/sign-in')).toBeNull();
     expect(screenFor('/auth/error')).toBeNull();
+    expect(screenFor('/set-password')).toBeNull();
     expect(screenFor('__root__')).toBeNull();
     expect(screenFor(undefined)).toBeNull();
   });
