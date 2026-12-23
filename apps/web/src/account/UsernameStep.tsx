@@ -40,7 +40,7 @@ export function UsernameStep({ onDone }: { onDone: () => void }): ReactElement {
     <main className="page page--narrow">
       <h1>Choose a username</h1>
       <p className="lead">Your password is set and you're signed in.</p>
-      <form className="sign-in-form sign-in-form--password" noValidate onSubmit={handleSubmit}>
+      <form className="sign-in-form" noValidate onSubmit={handleSubmit}>
         <TextInput
           label="Username"
           value={value}

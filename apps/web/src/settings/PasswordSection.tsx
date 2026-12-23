@@ -43,6 +43,7 @@ export function PasswordSection({ email }: { email: string | undefined }): React
           <p className="settings-notice">{copy.intro}</p>
           <div className="settings-actions">
             <Button
+              className="settings-password"
               icon="key"
               label={signIn.sendPassword}
               variant="ghost"

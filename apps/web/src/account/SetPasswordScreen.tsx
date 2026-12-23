@@ -88,7 +88,7 @@ export function SetPasswordScreen({
   return (
     <main className="page page--narrow">
       <h1>Set your password</h1>
-      <form className="sign-in-form sign-in-form--password" onSubmit={handleSubmit}>
+      <form className="sign-in-form" onSubmit={handleSubmit}>
         <div className="field">
           <label htmlFor="set-password-email">Email</label>
           <input

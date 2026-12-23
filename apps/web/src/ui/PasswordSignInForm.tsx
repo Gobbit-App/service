@@ -49,7 +49,7 @@ export function PasswordSignInForm({
 
   return (
     <>
-      <form className="sign-in-form sign-in-form--password" onSubmit={handleSubmit}>
+      <form className="sign-in-form" onSubmit={handleSubmit}>
         <div className="field">
           <label htmlFor="identifier-input">{copy.identifier}</label>
           <input

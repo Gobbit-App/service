@@ -527,6 +527,7 @@ h2 {
 .error-state .button--icon .button__label,
 .sign-in-form .button--icon .button__label,
 .sign-in__alternatives .button__label,
+.settings-password .button__label,
 .report-card__close .button__label,
 .consent-prompt .button--icon .button__label {
   position: static;
@@ -1768,13 +1769,9 @@ h2 {
 
 /* ---------- Sign in ---------- */
 
+/* D323: fields and the submit sit 24 px apart, in every view, so switching views doesn't jump. */
 .sign-in-form {
   display: grid;
-  gap: 8px;
-}
-
-/* D323: separate fields sit 24 px apart. */
-.sign-in-form--password {
   gap: var(--space-5);
 }
 

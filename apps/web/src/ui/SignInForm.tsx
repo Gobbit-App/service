@@ -73,14 +73,16 @@ export function SignInForm({
       '{email}',
     );
     return (
-      <div className="sign-in-sent" role="status">
-        <h2>{copy.sentTitle}</h2>
-        <p>
-          {before}
-          <strong>{state.email}</strong>
-          {after}
-        </p>
-        <Button icon="back" label={copy.reset} variant="ghost" onClick={handleReset} />
+      <div className="sign-in">
+        <div className="sign-in-sent" role="status">
+          <h2>{copy.sentTitle}</h2>
+          <p>
+            {before}
+            <strong>{state.email}</strong>
+            {after}
+          </p>
+          <Button icon="back" label={copy.reset} variant="ghost" onClick={handleReset} />
+        </div>
       </div>
     );
   }
@@ -113,16 +115,18 @@ export function SignInForm({
   return (
     <div className="sign-in">
       <form className="sign-in-form" onSubmit={handleSubmit}>
-        <label htmlFor="email-input">{copy.email}</label>
-        <input
-          id="email-input"
-          type="email"
-          name="email"
-          autoComplete="email"
-          required
-          value={emailInput}
-          onChange={(e) => setEmailInput(e.currentTarget.value)}
-        />
+        <div className="field">
+          <label htmlFor="email-input">{copy.email}</label>
+          <input
+            id="email-input"
+            type="email"
+            name="email"
+            autoComplete="email"
+            required
+            value={emailInput}
+            onChange={(e) => setEmailInput(e.currentTarget.value)}
+          />
+        </div>
         <Button
           type="submit"
           icon="send"

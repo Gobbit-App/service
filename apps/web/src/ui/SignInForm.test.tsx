@@ -205,6 +205,20 @@ describe('SignInForm "Set or reset password" (065 T027)', () => {
     },
   );
 
+  it('has one secondary button in either form, with Google on', async () => {
+    const { container } = render(
+      <SignInForm
+        onSubmit={async () => {}}
+        googleHref="/api/auth/google/start"
+        password={{ forgetDevice: async () => {}, onSignedIn: () => {} }}
+      />,
+    );
+    const secondary = () => container.querySelectorAll('.button--ghost');
+    expect(secondary()).toHaveLength(1);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Use a password' }));
+    expect(secondary()).toHaveLength(1);
+  });
+
   it('goes back to the password form', async () => {
     const user = await toSetPassword(async () => {});
     await user.click(await screen.findByRole('button', { name: 'Use a password' }));
