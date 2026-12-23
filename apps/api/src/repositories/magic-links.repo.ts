@@ -93,7 +93,8 @@ export function createMagicLinksRepo(db: DbExecutor) {
     async expireUnusedForPasswordSet(email: string, now: Date): Promise<void> {
       await db
         .update(magicLinks)
-        .set({ expiresAt: now })
+        // The epoch, not `now`: a consume that read its clock just before and is waiting on this row must still fail.
+        .set({ expiresAt: new Date(0) })
         .where(
           and(
             eq(magicLinks.email, email),
