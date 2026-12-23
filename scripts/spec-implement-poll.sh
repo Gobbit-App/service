@@ -91,6 +91,9 @@ implement() {
   pr=$(gh pr list --head "$branch" --state open --json url -q '.[0].url' || true)
   if [ -n "$pr" ]; then
     echo "PR: $pr"
+    # Before the worktree goes: its gitignored .artifacts/ holds the screenshots.
+    (cd "$wt" && pnpm pr:artifacts --feature "specs/$name") >>"$log" 2>&1 ||
+      echo "pr-artifacts: not published, see $log" >&2
     git worktree remove --force "$wt"
     return
   fi
