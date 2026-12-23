@@ -3,8 +3,9 @@ import { createFileRoute } from '@tanstack/react-router';
 import { api, unwrap } from '../api/client';
 import { configQuery } from '../api/queries';
 import { getDeckHost } from '../app/host';
-import { safeNext } from '../api/session-redirect';
+import { postSignInTarget, safeNext } from '../api/session-redirect';
 import { frameOf } from '@gobbit/shared/i18n';
+import { useNavigateHref } from '../ui/NavLink';
 import { SignInForm } from '../ui/SignInForm';
 import { SIGN_IN_COPY } from '../ui/sign-in-copy';
 
@@ -18,6 +19,8 @@ export const Route = createFileRoute('/sign-in')({
 
 function SignIn() {
   const { next } = Route.useSearch();
+  const { forgetDevice } = Route.useRouteContext();
+  const navigate = useNavigateHref();
   const host = getDeckHost();
   const google = useQuery(configQuery()).data?.auth.google;
   const googleHref = google
@@ -52,6 +55,7 @@ function SignIn() {
       )}
       <SignInForm
         onSubmit={requestLink}
+        password={{ forgetDevice, onSignedIn: () => navigate(postSignInTarget(next)) }}
         {...(host ? { copy: SIGN_IN_COPY[host.language] } : {})}
         {...(googleHref ? { googleHref } : {})}
       />

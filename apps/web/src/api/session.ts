@@ -38,29 +38,56 @@ export function unauthorizedRedirect(location: {
   return { href: signInHref(`${location.pathname}${location.search}`), full: false };
 }
 
-export type SignOutDeps = {
+export type ForgetDeps = {
   queryClient: QueryClient;
   /** Removes the persisted cache from IndexedDB. */
   removePersisted: () => Promise<void>;
   /** D145: removes every unsaved editor draft (FR-013). */
   clearDrafts: () => Promise<void>;
+  log?: (message: string, err: unknown) => void;
+};
+
+export type SignOutDeps = ForgetDeps & {
   /** 037: drops this device's push subscription (needs the session, so it runs first). */
   forgetPush?: () => Promise<void>;
   logout?: () => Promise<unknown>;
-  log?: (message: string, err: unknown) => void;
 };
+
+const logError = (message: string, err: unknown) => console.error(message, err);
+
+/**
+ * Forgets what the last user of this device saw (cache, last deck, drafts). Never rejects.
+ * Also run after a password sign-in, which stays inside the app (065 FR-015).
+ */
+export async function forgetDevice({
+  queryClient,
+  removePersisted,
+  clearDrafts,
+  log = logError,
+}: ForgetDeps): Promise<void> {
+  queryClient.clear();
+  clearLastDeck();
+  try {
+    await removePersisted();
+  } catch (err) {
+    log('[session] could not clear the persisted cache', err);
+  }
+  try {
+    await clearDrafts();
+  } catch (err) {
+    log('[session] could not clear the editor drafts', err);
+  }
+}
 
 /**
  * D66 / D145 / 037: drop this device's push subscription, end the session, then forget everything this user saw (cache, last deck, drafts). Local data is cleared even
  * when the logout call fails (offline), so a shared phone never keeps the previous user's cards.
  */
 export async function signOut({
-  queryClient,
-  removePersisted,
-  clearDrafts,
   logout = () => unwrap(api.POST('/auth/logout')),
-  log = (message, err) => console.error(message, err),
+  log = logError,
   forgetPush,
+  ...local
 }: SignOutDeps): Promise<void> {
   if (forgetPush) {
     try {
@@ -74,16 +101,5 @@ export async function signOut({
   } catch (err) {
     log('[session] logout request failed; clearing local data anyway', err);
   }
-  queryClient.clear();
-  clearLastDeck();
-  try {
-    await removePersisted();
-  } catch (err) {
-    log('[session] could not clear the persisted cache', err);
-  }
-  try {
-    await clearDrafts();
-  } catch (err) {
-    log('[session] could not clear the editor drafts', err);
-  }
+  await forgetDevice({ ...local, log });
 }

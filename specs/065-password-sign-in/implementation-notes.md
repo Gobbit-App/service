@@ -16,3 +16,5 @@ Unattended run. Each line is an assumption or a departure from the plan.
 - T010/T011: tests and implementation were written together, so they were not seen failing first; the `changed` case was checked by removing the hash re-check.
 - T014: `users.repo` gains `findForSignIn` (sees closed accounts, so `closed` is recorded by username too) and `lockLive` (share lock on the user row while the session opens).
 - T013/T015: a NUL in `identifier` is a 400 (was a 500); a form-encoded post is refused with 415.
+- T016: a password sign-in also clears unsaved editor drafts, as sign-out does, so a member who signs in again after an expired session loses them (the mail link keeps them). The earlier member's push subscription is not dropped.
+- T016: `routes/join.tsx` passes the clearing helper to `JoinScreen`; on an invite the form closes and the screen asks who is signed in again instead of navigating to the same address.

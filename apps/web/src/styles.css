@@ -343,8 +343,15 @@ h2 {
   margin-top: 0;
 }
 
-.sign-in__google {
+.sign-in__alternatives {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin-top: calc(var(--gutter) * 2);
+}
+
+.error-state .sign-in__alternatives {
+  justify-content: center;
 }
 
 .sign-in__join {
@@ -502,7 +509,7 @@ h2 {
 /* A button on its own line has room for words: keep its label on phones (the sheet does the same). */
 .error-state .button--icon .button__label,
 .sign-in-form .button--icon .button__label,
-.sign-in__google .button__label,
+.sign-in__alternatives .button__label,
 .report-card__close .button__label,
 .consent-prompt .button--icon .button__label {
   position: static;
@@ -1747,6 +1754,11 @@ h2 {
 .sign-in-form {
   display: grid;
   gap: 8px;
+}
+
+/* D323: separate fields sit 24 px apart. */
+.sign-in-form--password {
+  gap: var(--space-5);
 }
 
 .sign-in-form input {

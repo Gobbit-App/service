@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ROLE_COPY } from '@gobbit/shared/authz';
 import { ApiError } from '../api/api-error';
-import { renderWithClient } from '../test/render';
+import { SIGN_IN_COPY } from '../ui/sign-in-copy';
+import { renderWithClient, testQueryClient } from '../test/render';
 
 vi.mock('../api/client', () => import('../test/api-mock').then((m) => m.clientModule));
 const { respond, requests, mockConfig } = await import('../test/api-mock');
@@ -194,4 +195,58 @@ describe('JoinScreen in Hebrew (D498)', () => {
     expect(screen.getByRole('main')).not.toHaveAttribute('dir', 'rtl');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
+});
+
+describe('JoinScreen with a password (065, FR-015, FR-021)', () => {
+  beforeEach(() => {
+    respond.mockReset();
+    requests.mockClear();
+  });
+
+  it.each([
+    ['en', 'Use a password', 'Email or username', 'Password', 'Sign in'],
+    [
+      'he',
+      SIGN_IN_COPY.he.usePassword,
+      SIGN_IN_COPY.he.identifier,
+      SIGN_IN_COPY.he.password,
+      SIGN_IN_COPY.he.signIn,
+    ],
+  ])(
+    '%s: success stays on the invite, signed in, with nothing of the earlier member',
+    async (language, use, identifier, passwordLabel, signIn) => {
+      let signedIn = false;
+      respond.mockImplementation(async (request) => {
+        if (request === 'GET /invites/preview') return { ...waiting, language };
+        if (request === 'GET /me') {
+          if (signedIn) return me;
+          throw new ApiError(401, null);
+        }
+        if (request === 'POST /auth/password/sign-in') signedIn = true;
+        return {};
+      });
+      const queryClient = testQueryClient();
+      queryClient.setQueryData(['deck', 'earlier'], { name: 'Earlier member' });
+      const forgetDevice = vi.fn(async () => queryClient.clear());
+      renderWithClient(<JoinScreen token="tok" forgetDevice={forgetDevice} />, { queryClient });
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button'));
+      await user.click(await screen.findByRole('button', { name: use }));
+      await user.type(await screen.findByLabelText(identifier), 'ada');
+      await user.type(await screen.findByLabelText(passwordLabel), 'correct horse battery');
+      await user.click(await screen.findByRole('button', { name: signIn }));
+
+      expect(await screen.findByText('Dana Levi', { exact: false })).toBeInTheDocument();
+      expect(screen.queryByLabelText(passwordLabel)).toBeNull();
+      expect(forgetDevice).toHaveBeenCalled();
+      expect(queryClient.getQueryData(['deck', 'earlier'])).toBeUndefined();
+      // Join is offered again, on the same invite.
+      await user.click(await screen.findByRole('button'));
+      expect(requests).toHaveBeenCalledWith(
+        'POST /invite-links/accept',
+        expect.objectContaining({ body: { token: 'tok' } }),
+      );
+    },
+  );
 });

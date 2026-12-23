@@ -1,8 +1,9 @@
-import { useState, type ReactElement } from 'react';
+import { useState, type ComponentProps, type ReactElement } from 'react';
 import { isApiError } from '../api/api-error';
 import { getDeckHost } from '../app/host';
 import { Button } from './buttons/Button';
 import { ButtonLink } from './buttons/ButtonLink';
+import { PasswordSignInForm } from './PasswordSignInForm';
 import { SIGN_IN_COPY, type SignInCopy } from './sign-in-copy';
 
 type State =
@@ -17,6 +18,7 @@ export function SignInForm({
   invite,
   copy = SIGN_IN_COPY.en,
   googleHref,
+  password,
 }: {
   onSubmit: (email: string, invite?: string) => Promise<void>;
   /** 052: invite-link token, sent with the address so the mail lands on the invite. */
@@ -25,9 +27,12 @@ export function SignInForm({
   copy?: SignInCopy;
   /** 058: where "Continue with Google" goes; absent when Google sign-in is off. */
   googleHref?: string;
+  /** 065: offers "Use a password" (main address only). */
+  password?: Pick<ComponentProps<typeof PasswordSignInForm>, 'forgetDevice' | 'onSignedIn'>;
 }): ReactElement {
   const [state, setState] = useState<State>({ step: 'idle' });
   const [emailInput, setEmailInput] = useState('');
+  const [usePassword, setUsePassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -68,6 +73,20 @@ export function SignInForm({
 
   const isSending = state.step === 'sending';
   const errorMessage = state.step === 'error' ? state.message : null;
+  const mainHost = !getDeckHost();
+  const google = googleHref && mainHost && (
+    <ButtonLink document variant="ghost" href={googleHref} icon="user" label={copy.google} />
+  );
+
+  if (usePassword && password) {
+    return (
+      <PasswordSignInForm {...password} copy={copy} onBack={() => setUsePassword(false)}>
+        {google}
+      </PasswordSignInForm>
+    );
+  }
+
+  const offerPassword = password && mainHost;
 
   return (
     <>
@@ -94,15 +113,21 @@ export function SignInForm({
           {errorMessage}
         </p>
       )}
-      {googleHref && !getDeckHost() && (
-        <ButtonLink
-          document
-          variant="ghost"
-          className="sign-in__google"
-          href={googleHref}
-          icon="user"
-          label={copy.google}
-        />
+      {(offerPassword || google) && (
+        <div className="sign-in__alternatives">
+          {offerPassword && (
+            <Button
+              icon="key"
+              label={copy.usePassword}
+              variant="ghost"
+              onClick={() => {
+                setState({ step: 'idle' });
+                setUsePassword(true);
+              }}
+            />
+          )}
+          {google}
+        </div>
       )}
     </>
   );

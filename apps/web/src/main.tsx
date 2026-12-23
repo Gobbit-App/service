@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { startAnalytics } from './analytics/analytics';
 import { createIdbPersister, revalidateRestored, shouldPersistQuery } from './api/persist';
 import { CACHE_MAX_AGE_MS, createAppQueryClient } from './api/query-client';
-import { signOut, unauthorizedRedirect } from './api/session';
+import { forgetDevice, signOut, unauthorizedRedirect } from './api/session';
 import { setDeckHost } from './app/host';
 import { historyNavigate } from './app/history-navigate';
 import { createAppRouter } from './app/router';
@@ -26,16 +26,21 @@ function start(): void {
     else router.history.replace(target.href);
   });
 
+  const local = {
+    queryClient,
+    removePersisted: async () => {
+      await persister.removeClient();
+    },
+    // Loaded on demand: the drafts store is not part of the initial bundle.
+    clearDrafts: async () => (await import('./editor/drafts-store')).clearDrafts(),
+  };
+
   const router = createAppRouter({
     queryClient,
+    forgetDevice: () => forgetDevice(local),
     signOut: () =>
       signOut({
-        queryClient,
-        removePersisted: async () => {
-          await persister.removeClient();
-        },
-        // Loaded on demand: the drafts store is not part of the initial bundle.
-        clearDrafts: async () => (await import('./editor/drafts-store')).clearDrafts(),
+        ...local,
         // 037: the next person on this device must not get this member's reminders.
         forgetPush: async () => {
           const push = await import('./push/push-client');

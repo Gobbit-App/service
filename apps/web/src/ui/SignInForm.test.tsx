@@ -143,3 +143,37 @@ describe('SignInForm on a deck host (062 FR-012)', () => {
     expect(screen.getByLabelText(SIGN_IN_COPY.he.email)).toBeInTheDocument();
   });
 });
+
+describe('SignInForm with a password (065, D656)', () => {
+  const password = { forgetDevice: async () => {}, onSignedIn: () => {} };
+  afterEach(() => setDeckHost(null));
+
+  it('shows the mail form first; "Use a password" swaps in the password form and back', async () => {
+    render(<SignInForm onSubmit={async () => {}} password={password} googleHref="/g" />);
+    const user = userEvent.setup();
+
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Password')).toBeNull();
+
+    await user.click(await screen.findByRole('button', { name: 'Use a password' }));
+    expect(await screen.findByLabelText('Password')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Send sign-in link' })).toBeNull();
+    expect(await screen.findByRole('link', { name: 'Continue with Google' })).toBeInTheDocument();
+
+    await user.click(await screen.findByRole('button', { name: 'Email me a link instead' }));
+    expect(await screen.findByRole('button', { name: 'Send sign-in link' })).toBeInTheDocument();
+  });
+
+  it('is absent on a deck host', async () => {
+    setDeckHost({
+      deckId: 'd',
+      slug: 's',
+      name: 'N',
+      language: 'en',
+      mainUrl: 'https://m.example',
+    });
+    render(<SignInForm onSubmit={async () => {}} password={password} />);
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Use a password' })).toBeNull();
+  });
+});
