@@ -42,6 +42,7 @@ function form(props: Partial<Parameters<typeof PasswordSignInForm>[0]> = {}) {
       forgetDevice={async () => {}}
       onSignedIn={() => {}}
       onBack={() => {}}
+      onSetPassword={() => {}}
       {...props}
     />
   );
@@ -126,6 +127,16 @@ describe('PasswordSignInForm (065)', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
     expect(await screen.findByRole('button', { name: 'Sign in' })).toBeEnabled();
+  });
+
+  it('keeps one secondary button: reset and the view switch are links', async () => {
+    renderWithClient(form({ onSetPassword: () => {} }));
+    const reset = await screen.findByRole('button', { name: 'Set or reset password' });
+    expect(reset).toHaveClass('button--link');
+    expect(reset.closest('.field-group')).toContainElement(screen.getByLabelText('Password'));
+    expect(screen.getByRole('button', { name: 'Email me a link instead' })).toHaveClass(
+      'button--link',
+    );
   });
 
   it('offers the mail link instead', async () => {

@@ -94,10 +94,16 @@ export function SignInForm({
 
   if (view === 'password' && password) {
     return (
-      <PasswordSignInForm {...password} copy={copy} onBack={() => show('link')}>
-        <Button icon="key" label={copy.setPassword} variant="ghost" onClick={() => show('set')} />
-        {google}
-      </PasswordSignInForm>
+      <div className="sign-in">
+        <PasswordSignInForm
+          {...password}
+          copy={copy}
+          onBack={() => show('link')}
+          onSetPassword={() => show('set')}
+        >
+          {google}
+        </PasswordSignInForm>
+      </div>
     );
   }
 
@@ -105,7 +111,7 @@ export function SignInForm({
   const extra = setting ? null : google;
 
   return (
-    <>
+    <div className="sign-in">
       <form className="sign-in-form" onSubmit={handleSubmit}>
         <label htmlFor="email-input">{copy.email}</label>
         <input
@@ -131,17 +137,17 @@ export function SignInForm({
       )}
       {(offerPassword || extra) && (
         <div className="sign-in__alternatives">
+          {extra}
           {offerPassword && (
             <Button
               icon="key"
               label={copy.usePassword}
-              variant="ghost"
+              variant="link"
               onClick={() => show('password')}
             />
           )}
-          {extra}
         </div>
       )}
-    </>
+    </div>
   );
 }

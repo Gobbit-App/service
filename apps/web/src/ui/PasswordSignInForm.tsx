@@ -14,6 +14,7 @@ export function PasswordSignInForm({
   forgetDevice,
   onSignedIn,
   onBack,
+  onSetPassword,
   children,
 }: {
   copy: SignInCopy;
@@ -21,7 +22,8 @@ export function PasswordSignInForm({
   forgetDevice: RouterContext['forgetDevice'];
   onSignedIn: () => void;
   onBack: () => void;
-  /** Further ways in, shown beside "Email me a link instead". */
+  onSetPassword: () => void;
+  /** Another way in (Google), above "Email me a link instead". */
   children?: ReactNode;
 }): ReactElement {
   const [identifier, setIdentifier] = useState('');
@@ -64,17 +66,20 @@ export function PasswordSignInForm({
             onChange={(e) => setIdentifier(e.currentTarget.value)}
           />
         </div>
-        <div className="field">
-          <label htmlFor="password-input">{copy.password}</label>
-          <input
-            id="password-input"
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.currentTarget.value)}
-          />
+        <div className="field-group">
+          <div className="field">
+            <label htmlFor="password-input">{copy.password}</label>
+            <input
+              id="password-input"
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.currentTarget.value)}
+            />
+          </div>
+          <Button icon="key" label={copy.setPassword} variant="link" onClick={onSetPassword} />
         </div>
         <Button
           type="submit"
@@ -89,8 +94,8 @@ export function PasswordSignInForm({
         </p>
       )}
       <div className="sign-in__alternatives">
-        <Button icon="send" label={copy.emailInstead} variant="ghost" onClick={onBack} />
         {children}
+        <Button icon="send" label={copy.emailInstead} variant="link" onClick={onBack} />
       </div>
     </>
   );
