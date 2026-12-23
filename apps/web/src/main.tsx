@@ -37,7 +37,14 @@ function start(): void {
 
   const router = createAppRouter({
     queryClient,
-    forgetDevice: () => forgetDevice(local),
+    forgetDevice: () =>
+      forgetDevice({
+        ...local,
+        dropPush: async () => {
+          const push = await import('./push/push-client');
+          await push.dropBrowserSubscription(push.browserPushDeps());
+        },
+      }),
     signOut: () =>
       signOut({
         ...local,

@@ -44,6 +44,8 @@ export type ForgetDeps = {
   removePersisted: () => Promise<void>;
   /** D145: removes every unsaved editor draft (FR-013). */
   clearDrafts: () => Promise<void>;
+  /** 065: unsubscribes in the browser only; sign-out uses `forgetPush` instead. */
+  dropPush?: () => Promise<void>;
   log?: (message: string, err: unknown) => void;
 };
 
@@ -53,6 +55,7 @@ export type SignOutDeps = ForgetDeps & {
   logout?: () => Promise<unknown>;
 };
 
+const PUSH_OFF_FAILED = '[session] could not turn off notifications on this device';
 const logError = (message: string, err: unknown) => console.error(message, err);
 
 /**
@@ -63,8 +66,16 @@ export async function forgetDevice({
   queryClient,
   removePersisted,
   clearDrafts,
+  dropPush,
   log = logError,
 }: ForgetDeps): Promise<void> {
+  if (dropPush) {
+    try {
+      await dropPush();
+    } catch (err) {
+      log(PUSH_OFF_FAILED, err);
+    }
+  }
   queryClient.clear();
   clearLastDeck();
   try {
@@ -93,7 +104,7 @@ export async function signOut({
     try {
       await forgetPush();
     } catch (err) {
-      log('[session] could not turn off notifications on this device', err);
+      log(PUSH_OFF_FAILED, err);
     }
   }
   try {

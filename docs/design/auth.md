@@ -127,11 +127,11 @@ A member can also sign in with their address or username and a password; the mai
 - The migration is `0043_password_sign_in` (`data-model.md` says `0042`, taken by 064); its `updated_at` trigger is appended by hand.
 - `users.repo` gains `findForSignIn` (sees closed accounts, so `closed` is recorded by username too) and `lockLive` (share lock on the user row while the session opens).
 - A NUL in `identifier` is a `400` (was a `500`); a form-encoded post is refused with `415`.
-- A password sign-in clears unsaved editor drafts, as sign-out does, so a member who signs in again after an expired session loses them (the mail link keeps them). The earlier member's push subscription is not dropped.
 - `routes/join.tsx` passes the clearing helper to `JoinScreen`; on an invite the form closes and the screen asks who is signed in again instead of navigating to the same address.
 - The password mail is its own template, `setPasswordEmail` (it builds the fragment link), sharing the sign-in rules sentence; the mail kind stays `sign_in`. A deck-host `setPassword` request is refused before the rate limits, so it does not count against them.
 - The flag and address checks run before the wrong-host check, so a hand-off or deck-host token posted to `POST /auth/password` is `wrong_kind`. A link classified `replaced` is recorded as `expired` by `auth.password_set`. `CallbackRepos` gains `credentials`.
-- Known limit (D653): a hand-off that read the clock a few milliseconds before the reset and then blocked on the reset's link update can still pass its expiry check (`expires_at = now`).
+- D653: retired links get `expires_at` = the epoch, not `now`, so a hand-off already waiting on the row fails too.
+- FR-015: a successful password form also clears editor drafts and unsubscribes this device from push (browser only). The same member signing in again after an expired session loses unsaved drafts (the mail link keeps them) and must turn notifications back on.
 - "Set or reset password" is passed by `SignInForm` as a child of `PasswordSignInForm`; `onSubmit` gets `(email, invite, true)` for a password link, and `routes/sign-in.tsx` and `JoinScreen` send `setPassword`.
 - `/set-password` reads `window.location.hash` (the router's copy may be decoded, turning `+` into a space). The "no longer works" view links to sign-in and names the two buttons. The used fragment stays in the address bar; leaving replaces the history entry.
 - The Settings section is hidden until `/me` has answered. Its words are in `settings/password-copy.ts` (en, he), since Settings is a reader surface (D590); its sent text does not reuse the sign-in page's waitlist wording.
