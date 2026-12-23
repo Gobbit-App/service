@@ -85,6 +85,7 @@ export const ROUTE_CLASSES: Record<string, RouteClass> = {
   'POST /admin/domains/:id/restore': 'admin',
   'DELETE /admin/domains/:id': 'admin',
 
+  'POST /auth/password': 'main-only',
   'POST /auth/password/sign-in': 'main-only',
   'GET /auth/google/start': 'main-only',
   'GET /auth/google/callback': 'main-only',

@@ -20,6 +20,7 @@ export const LENIENT_PATHS = [
   '/host',
   '/auth/magic-link',
   '/auth/callback',
+  '/auth/password',
   '/auth/password/sign-in',
   '/sitemap.xml',
   '/robots.txt',

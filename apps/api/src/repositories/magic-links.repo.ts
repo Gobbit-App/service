@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull } from 'drizzle-orm';
+import { and, eq, gt, isNull, or } from 'drizzle-orm';
 import type { MagicLinkPurpose } from '@gobbit/shared';
 import { magicLinks, type DbExecutor, type MagicLinkRow } from '@gobbit/db';
 
@@ -14,6 +14,7 @@ export interface NewMagicLink {
   expiresAt: Date;
   requestedIp?: string | null;
   domainId?: string | null;
+  setsPassword?: boolean;
 }
 
 export function createMagicLinksRepo(db: DbExecutor) {
@@ -33,6 +34,7 @@ export function createMagicLinksRepo(db: DbExecutor) {
           expiresAt: v.expiresAt,
           requestedIp: v.requestedIp ?? null,
           domainId: v.domainId ?? null,
+          setsPassword: v.setsPassword ?? false,
         })
         .returning();
       return row;
@@ -85,6 +87,21 @@ export function createMagicLinksRepo(db: DbExecutor) {
         )
         .returning({ id: magicLinks.id });
       return rows.length;
+    },
+
+    /** D653: the address's unused hand-off and password links stop working. */
+    async expireUnusedForPasswordSet(email: string, now: Date): Promise<void> {
+      await db
+        .update(magicLinks)
+        .set({ expiresAt: now })
+        .where(
+          and(
+            eq(magicLinks.email, email),
+            or(eq(magicLinks.purpose, 'handoff'), eq(magicLinks.setsPassword, true)),
+            isNull(magicLinks.usedAt),
+            gt(magicLinks.expiresAt, now),
+          ),
+        );
     },
 
     /** D37 for an address invite: only the newest link of the invite stays usable. */

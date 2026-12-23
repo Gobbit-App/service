@@ -4,6 +4,7 @@ import { ROLE_COPY } from '@gobbit/shared/authz';
 import {
   escapeHtml,
   signInEmail,
+  setPasswordEmail,
   inviteEmail,
   deckOwnerEmail,
   deckWaitingEmail,
@@ -341,5 +342,32 @@ describe('Hebrew mails (054, D497)', () => {
     expect(inviteEmail({ ...inv, language: 'en' })).toEqual(inviteEmail(inv));
     expect(inviteEmail(inv).text).toContain('with the role "editor"');
     expect(inviteEmail(inv).html.startsWith('<p>')).toBe(true);
+  });
+});
+
+describe('setPasswordEmail (065, D648)', () => {
+  const p = {
+    appUrl: 'https://app.example.test',
+    token: 'tok_-1',
+    email: 'a+b&c@example.test',
+    ttlMinutes: 15,
+  };
+  const link = 'https://app.example.test/set-password#t=tok_-1&email=a%2Bb%26c%40example.test';
+
+  it.each(['en', 'he'] as const)(
+    'carries address and token only in the fragment (%s)',
+    (language) => {
+      const mail = setPasswordEmail({ ...p, language });
+      expect(mail.text).toContain(link);
+      expect(mail.html).toContain(`href="${escapeHtml(link)}"`);
+      expect(mail.text.match(/https:\/\/\S+/g)).toEqual([link]);
+      expect(mail.text).toContain('15');
+    },
+  );
+
+  it('is Hebrew with lang and dir for a Hebrew deck', () => {
+    const mail = setPasswordEmail({ ...p, language: 'he' });
+    expect(mail.subject).toMatch(/[\u{590}-\u{5FF}]/u);
+    expect(mail.html.startsWith('<div lang="he" dir="rtl">')).toBe(true);
   });
 });

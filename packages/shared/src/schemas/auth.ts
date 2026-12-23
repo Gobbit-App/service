@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { deckSchema } from './deck';
 import { analyticsConsentSchema } from './analytics-consent';
 import { profileSchema } from './profile';
-import { PASSWORD_RAW_MAX } from '../password';
+import { PASSWORD_MAX, PASSWORD_MIN, PASSWORD_RAW_MAX, passwordLength } from '../password';
 
 /** Maximum length of an email address (RFC 5321 path limit). */
 export const EMAIL_MAX = 254;
@@ -19,8 +19,28 @@ export const magicLinkRequestSchema = z
     next: z.string().max(NEXT_PATH_MAX).optional(),
     /** 052: invite-link token; the sign-in mail then lands on the invite page. */
     invite: z.string().min(1).max(256).optional(),
+    /** 065: mail a link that sets a password instead of a sign-in link. */
+    setPassword: z.literal(true).optional(),
   })
   .strict();
+
+/** 065 D646: the token of a password link, the address it was mailed to and the new password. */
+export const passwordSetRequestSchema = z
+  .object({
+    token: z.string().min(1).max(200),
+    // Not `emailSchema`: it only has to equal the link's address after normalising.
+    email: z.string().min(1).max(EMAIL_MAX),
+    password: z
+      .string()
+      .max(PASSWORD_RAW_MAX)
+      .refine(
+        (v) => passwordLength(v) >= PASSWORD_MIN && passwordLength(v) <= PASSWORD_MAX,
+        `Must be ${PASSWORD_MIN} to ${PASSWORD_MAX} characters`,
+      ),
+  })
+  .strict();
+
+export const passwordSetResponseSchema = z.object({ next: z.string(), created: z.boolean() });
 
 /** 065: an identifier with `@` is an address, else a username. */
 export const passwordSignInRequestSchema = z

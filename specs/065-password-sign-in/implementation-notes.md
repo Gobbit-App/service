@@ -18,3 +18,6 @@ Unattended run. Each line is an assumption or a departure from the plan.
 - T013/T015: a NUL in `identifier` is a 400 (was a 500); a form-encoded post is refused with 415.
 - T016: a password sign-in also clears unsaved editor drafts, as sign-out does, so a member who signs in again after an expired session loses them (the mail link keeps them). The earlier member's push subscription is not dropped.
 - T016: `routes/join.tsx` passes the clearing helper to `JoinScreen`; on an invite the form closes and the screen asks who is signed in again instead of navigating to the same address.
+- T022: the password mail is its own template, `setPasswordEmail` (it builds the fragment link), sharing the sign-in rules sentence; the mail kind stays `sign_in`. A deck-host `setPassword` request is refused before the rate limits, so it does not count against them.
+- T023: the flag and address checks run before the wrong-host check, so a hand-off or deck-host token posted to `POST /auth/password` is `wrong_kind`. A link classified `replaced` is recorded as `expired` by `auth.password_set`. `CallbackRepos` gains `credentials` (`services/index.ts`).
+- D653, known limit: a hand-off that read the clock a few milliseconds before the reset and then blocked on the reset's link update can still pass its expiry check (`expires_at = now`, the convention D653 names).

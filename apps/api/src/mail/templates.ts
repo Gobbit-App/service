@@ -28,6 +28,24 @@ function wrapHtml(html: string, language: Language): string {
   return `<div lang="${lang}" dir="${dir}">${html}</div>`;
 }
 
+/** A mail that is an intro, one link and the link's rules. */
+function linkEmail(
+  subject: string,
+  intro: string,
+  link: string,
+  rules: string,
+  language: Language,
+): RenderedMail {
+  return {
+    subject,
+    text: `${intro}\n\n${link}\n\n${rules}`,
+    html: wrapHtml(
+      `<p>${escapeHtml(intro)}</p>\n<p><a href="${escapeHtml(link)}">${escapeHtml(link)}</a></p>\n<p>${escapeHtml(rules)}</p>`,
+      language,
+    ),
+  };
+}
+
 /** Renders the sign-in email: who asked, how long the link lives, and that it works once. */
 export function signInEmail(p: {
   link: string;
@@ -37,16 +55,22 @@ export function signInEmail(p: {
 }): RenderedMail {
   const language = p.language ?? 'en';
   const c = MAIL_COPY[language].signIn;
-  const intro = c.intro(p);
-  const rules = c.rules(p);
-  return {
-    subject: c.subject,
-    text: `${intro}\n\n${p.link}\n\n${rules}`,
-    html: wrapHtml(
-      `<p>${escapeHtml(intro)}</p>\n<p><a href="${escapeHtml(p.link)}">${escapeHtml(p.link)}</a></p>\n<p>${escapeHtml(rules)}</p>`,
-      language,
-    ),
-  };
+  return linkEmail(c.subject, c.intro(p), p.link, c.rules(p), language);
+}
+
+/** 065 D648: address and token travel in the fragment, so no access log sees them. */
+export function setPasswordEmail(p: {
+  appUrl: string;
+  token: string;
+  email: string;
+  ttlMinutes: number;
+  language?: Language;
+}): RenderedMail {
+  const language = p.language ?? 'en';
+  const c = MAIL_COPY[language].setPassword;
+  const link = `${p.appUrl}/set-password#t=${encodeURIComponent(p.token)}&email=${encodeURIComponent(p.email)}`;
+  const rules = MAIL_COPY[language].signIn.rules(p);
+  return linkEmail(c.subject, c.intro(p), link, rules, language);
 }
 
 /** Renders invite email template */

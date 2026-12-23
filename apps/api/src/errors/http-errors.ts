@@ -213,6 +213,13 @@ export function rateLimited(retryAfterSeconds: number): HttpError {
   );
 }
 
+/** 065 D654: a password link is asked for on the main address only. */
+export function passwordLinkMainOnly(): HttpError {
+  return new HttpError(400, '/problems/validation', 'Validation failed', undefined, [
+    { path: 'setPassword', message: 'Not available on this address' },
+  ]);
+}
+
 /** D77: the feature's provider is not configured or failed. */
 export function serviceUnavailable(detail?: string): HttpError {
   return new HttpError(503, '/problems/unavailable', 'Service Unavailable', detail);

@@ -159,6 +159,7 @@ export function buildCallbackRepos(tx: DbTx, registration: RegistrationDeps): Ca
       ...registration,
     }),
     acceptInvite: (v) => createInviteLinksRepo(tx).accept(tx, v),
+    credentials: createPasswordCredentialsRepo(tx),
   };
 }
 
