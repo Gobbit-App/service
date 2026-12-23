@@ -13,3 +13,6 @@ Unattended run. Each line is an assumption or a departure from the plan.
 
 - Delegation: tightly coupled tasks (test tasks and the tasks that turn them green) go to one `speckit-worker` run, not one run per task (as in 064).
 - T001: the migration is `0043_password_sign_in` (`data-model.md` says `0042`); the `updated_at` trigger is appended to it by hand. `pnpm add` also deduped unrelated `tldts`/`source-map-js` versions; reverted, so the lockfile diff is additions only.
+- T010/T011: tests and implementation were written together, so they were not seen failing first; the `changed` case was checked by removing the hash re-check.
+- T014: `users.repo` gains `findForSignIn` (sees closed accounts, so `closed` is recorded by username too) and `lockLive` (share lock on the user row while the session opens).
+- T013/T015: a NUL in `identifier` is a 400 (was a 500); a form-encoded post is refused with 415.

@@ -20,6 +20,7 @@ export const LENIENT_PATHS = [
   '/host',
   '/auth/magic-link',
   '/auth/callback',
+  '/auth/password/sign-in',
   '/sitemap.xml',
   '/robots.txt',
   // 030: an expired cookie on the landing page shows the anonymous page, not a 401.

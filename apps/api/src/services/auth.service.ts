@@ -212,8 +212,13 @@ export function createAuthService(deps: {
     return { token, session };
   }
 
-  const openSession = (userId: string, kind: SessionKind, userAgent: string | null) =>
-    openSessionWith(sessions, userId, kind, userAgent);
+  /** `repo` lets a caller open the session inside its own transaction. */
+  const openSession = (
+    userId: string,
+    kind: SessionKind,
+    userAgent: string | null,
+    repo: SessionsRepo = sessions,
+  ) => openSessionWith(repo, userId, kind, userAgent);
 
   /** D531: an invite is its inviter's delegated authority; gone once they can't invite. */
   const inviterGone = async (r: CallbackRepos, inviterId: string | null, deck: DeckRow) =>

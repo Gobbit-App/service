@@ -81,6 +81,8 @@ import { createEventsService } from './events.service';
 import { createUsersService } from './users.service';
 import { createRateLimitService } from './rate-limit.service';
 import { createGoogleSignInRepo } from '../repositories/google-sign-in.repo';
+import { createPasswordService } from './password.service';
+import { createPasswordCredentialsRepo } from '../repositories/password-credentials.repo';
 import { createAuthService, type CallbackRepos, type CallbackTransaction } from './auth.service';
 import { createMembershipsService } from './memberships.service';
 import { buildShareService, type ShareWiring } from '../share/wiring';
@@ -469,6 +471,27 @@ export function buildServices({
       levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
     }),
   });
+  const passwordService = createPasswordService({
+    env,
+    users,
+    credentials: createPasswordCredentialsRepo(db),
+    rateLimits,
+    transaction: (fn) =>
+      db.transaction((tx) =>
+        fn({
+          users: createUsersRepo(tx),
+          credentials: createPasswordCredentialsRepo(tx),
+          sessions: createSessionsRepo(tx),
+        }),
+      ),
+    openSession: (userId, userAgent, repo) =>
+      authService.openSession(userId, 'cookie', userAgent, repo),
+    logHash,
+    decisions: decisionLogger<AuthDecisions>('auth', {
+      parent: logger,
+      levels: AUTH_DECISION_LEVELS,
+    }),
+  });
   return {
     users: usersService,
     profile: createProfileService({
@@ -549,6 +572,7 @@ export function buildServices({
       }),
     }),
     auth: authService,
+    password: passwordService,
     members: createMembershipsService({
       env,
       now,
