@@ -111,7 +111,8 @@
 ## Phase 6: Polish
 
 - [X] T034 [P] Docs: "Password sign-in (065, ADR-098)" in `docs/design/auth.md`; ADR-098 in `docs/adr.md` and its row in `docs/architecture.md`; the inventory in `docs/design/privacy.md`; the runbook table with queries and thresholds in `infra/README.md`; a "Password sign-in" line in `CLAUDE.md`; in `docs/design/privacy.md` also that the future privacy notice (E7a) names the stored protected form of the password; `README.md` if it lists sign-in methods
-- [ ] T035 Run `quickstart.md` by hand with a password manager on a phone; run `pnpm typecheck`, `lint`, `test:unit`, `test:int`, `test:e2e`, `budget`; record deviations in `specs/065-password-sign-in/implementation-notes.md` and `community-go-list.md`
+- [X] T035 Run `pnpm typecheck`, `lint`, `test:unit`, `test:int`, `test:e2e`, `budget`; record deviations in `specs/065-password-sign-in/implementation-notes.md` and `community-go-list.md`
+- [ ] T036 (maintainer, manual: skip in `/speckit-implement`) Run `quickstart.md` by hand with a password manager on a phone
 
 ---
 
