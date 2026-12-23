@@ -47,6 +47,7 @@ None.
 | ponytail-review | 2 | 2 (1 should fix, 1 nice to have) | 2 | 0 |
 | security-audit | 2 | 2 LOW | 2 | 0 |
 | readiness (final analyze) | 1 | 0 | 0 | 0 |
+| re-read after publishing | 1 | 2 LOW | 2 | 0 |
 
 No findings were skipped.
 

@@ -56,6 +56,7 @@ description: "Tasks for 066 Like and useful"
   - a repeated add and a repeated remove answer 200 and change nothing; two simultaneous adds by one member count once; two members at once count twice (FR-002, SC-002);
   - removing never touches another member's reaction (FR-003);
   - 404 with the same body as `GET /items/{id}` for: unknown card, non-member (also on a public deck), hidden category, personal deck, proposed, archived, deleted, unrevealed reminder (FR-004);
+  - a session of a deck's own domain adds and removes a reaction on that deck's card (200), so the `deck` route class is proven;
   - the same 404 for a session of a deck's own domain on a card of another deck the person belongs to, and for a main-domain session on a card of a deck with an active domain; no row is written (FR-004; set up as scoped-session.int.test.ts does);
   - 400 for an unknown kind and for an `id` that is not a uuid, with no decision recorded; 401 signed out;
   - the card's `updatedAt`, list order, search order, item events, notifications and deck export are the same before and after (FR-012);
@@ -74,7 +75,7 @@ description: "Tasks for 066 Like and useful"
 
 ### Implementation for User Story 1
 
-- [ ] T014 [US1] Attach `reactions` in apps/api/src/services/item-dtos.ts for eligible cards only (D661), pass it through `toItemDto` in apps/api/src/lib/mappers.ts, and give the repository to both mapper constructions (apps/api/src/services/index.ts and apps/api/src/services/items.service.ts). The dependency is required, like `favorites`, not optional like `surveyStates`: a construction that forgets it must fail typecheck, not drop the field. Depends on T007.
+- [ ] T014 [US1] Attach `reactions` in apps/api/src/services/item-dtos.ts for eligible cards only (D661), pass it through `toItemDto` in apps/api/src/lib/mappers.ts, and give the repository to both mapper constructions (apps/api/src/services/index.ts and apps/api/src/services/items.service.ts). The dependency is required, like `favorites`, not optional like `surveyStates`: a construction that forgets it must fail typecheck, not drop the field. Give the fakes in apps/api/src/services/item-dtos.test.ts and apps/api/src/services/items.service.test.ts the new dependency. Depends on T007.
 - [ ] T015 [US1] Service apps/api/src/services/reactions.service.ts: `set(user, itemId, kind, on)` reads the card with `items.service.get`, throws the same not-found when `reactions` is missing, writes, records the decision when a row changed, and returns that kind's fresh state from `statesFor`. Wire it in apps/api/src/services/index.ts. Depends on T008, T014.
 - [ ] T016 [US1] Routes apps/api/src/routes/reactions.ts per contracts/reactions-api.md (`id` parsed as a uuid, data-model.md `item_reactions.item_id`), registered in apps/api/src/app.ts and classified `deck` in apps/api/src/access/route-scope.ts. Run `pnpm api:openapi`. Depends on T015.
 - [ ] T017 [P] [US1] Add `thumb-up` and `lightbulb` to apps/web/src/ui/icons/icon-paths.ts and to `FILLABLE`; the existing icon-paths.test.ts passes.

@@ -49,3 +49,14 @@ Skipped: none. Accepted by the spec or plan, not counted as findings: in a two-m
 ## Stage: readiness (final analyze, 1 pass)
 
 CRITICAL 0 · HIGH 0 · MEDIUM 0 · LOW 0. Every FR and SC has a task, the four constrained fields are cited in T003, and the review edits contradict nothing in the spec, plan, contract or data model.
+
+## Stage: re-read after publishing
+
+A second read of the edited tasks, contract and quickstart against the code found two gaps, both fixed.
+
+| ID | Sev | Finding | Fix |
+|----|-----|---------|-----|
+| R1 | LOW | The required mapper dependency (P1) breaks the fakes of two existing test files, which T014 did not name. | T014 names both. |
+| R2 | LOW | T009 tested only refusals for deck-domain sessions. A wrong route class would turn reactions off on a deck's own domain and still pass. | T009 also covers the success case. |
+
+Skipped: none.
