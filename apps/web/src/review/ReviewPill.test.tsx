@@ -20,6 +20,12 @@ describe('ReviewPill', () => {
     expect(unwrap).toHaveBeenCalledWith('GET /decks/{id}/review/count');
   });
 
+  it('adds reported cards to the proposals (064)', async () => {
+    unwrap.mockResolvedValue({ count: 3, reports: 2 });
+    renderWithClient(<ReviewPill deckSlug="family" />);
+    expect(await screen.findByRole('link', { name: 'Review · 5' })).toBeInTheDocument();
+  });
+
   it('stays visible without a number while the queue is empty (FR-007)', async () => {
     unwrap.mockResolvedValue({ count: 0 });
     const { navigate } = renderWithClient(<ReviewPill deckSlug="family" />);

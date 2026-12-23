@@ -29,7 +29,7 @@ export function BrowseDock({
   onOpenFull: () => void;
 }): ReactElement {
   const copy = BROWSE_COPY[useFrameLanguage()];
-  const role = useQuery(deckQuery(deckSlug)).data?.role;
+  const deck = useQuery(deckQuery(deckSlug)).data;
   return (
     <div className="browse-dock">
       <IconButton
@@ -40,8 +40,8 @@ export function BrowseDock({
         onClick={(e) => onPrevCard?.(e.detail > 1)}
       />
       <div className="browse-dock__actions">
-        {role ? (
-          <CardActionBar item={item} deckSlug={deckSlug} role={role} />
+        {deck ? (
+          <CardActionBar item={item} deckSlug={deckSlug} role={deck.role} deck={deck} />
         ) : (
           <CardBar>
             <ReaderActions item={item} />

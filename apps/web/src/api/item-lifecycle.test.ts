@@ -138,6 +138,8 @@ describe('runLifecycle', () => {
         [SEARCH_KEY],
         queryKeys.deckItemLists('family'),
         queryKeys.item('i1'),
+        // 064: the review count and the reports list
+        queryKeys.review('family'),
       ]),
     );
   });

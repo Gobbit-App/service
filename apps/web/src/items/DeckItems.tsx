@@ -20,7 +20,7 @@ export function DeckItems({
   renderActions?: (item: Item) => ReactNode;
 }): ReactElement {
   const categories = useQuery(categoriesQuery(slug));
-  const role = useQuery(deckQuery(slug)).data?.role;
+  const deck = useQuery(deckQuery(slug)).data;
   return (
     <ItemList
       deckSlug={slug}
@@ -28,7 +28,9 @@ export function DeckItems({
       categories={categories.data ?? []}
       renderActions={
         renderActions ??
-        (role ? (item) => <CardActionBar item={item} deckSlug={slug} role={role} /> : undefined)
+        (deck
+          ? (item) => <CardActionBar item={item} deckSlug={slug} role={deck.role} deck={deck} />
+          : undefined)
       }
     />
   );

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   analyticsConsentEvents,
+  cardReports,
   deckInviteLinks,
   deckInvites,
   eventMutes,
@@ -115,6 +116,30 @@ describe('account export (060)', () => {
       card: { type: 'text', title: 'B-FAV-TITLE', body: 'B-BODY-SECRET', payload: {} },
       createdBy: b.id,
     });
+    // 064: a's two reports, plus another member's and a visitor's, which are not a's to export
+    const report = { deckId: shared.id, reason: 'wrong' as const };
+    await ctx.t.db.insert(cardReports).values([
+      {
+        ...report,
+        itemId: theirs.id,
+        reporterUserId: a.id,
+        note: 'My report',
+        // one statement shares now(), and the export orders by created_at
+        createdAt: new Date(Date.now() - 1000),
+      },
+      {
+        ...report,
+        itemId: text.id,
+        reporterUserId: a.id,
+        state: 'fixed',
+        closedByUserId: b.id,
+        closedAt: new Date(),
+      },
+      { ...report, itemId: text.id, reporterUserId: b.id, note: 'B-REPORT-NOTE' },
+      { ...report, itemId: text.id, fromVisitor: true, note: 'VISITOR-REPORT-NOTE' },
+    ]);
+    secrets.push('B-REPORT-NOTE', 'VISITOR-REPORT-NOTE');
+
     await addFavorite(ctx.t.db, a, text);
     await addFavorite(ctx.t.db, a, theirs);
     secrets.push('B-BODY-SECRET', 'HIDDEN-CAT', 'DELETED-CARD', 'UNREVEALED-REMINDER');
@@ -264,6 +289,15 @@ describe('account export (060)', () => {
     expect(doc.devices.pushSubscriptions).toHaveLength(1);
     expect(doc.devices.shareTokens).toMatchObject([{ label: 'My phone' }]);
     expect(doc.devices.googleSignIn).toMatchObject({ linked: true });
+  });
+
+  it('holds only the reports the person made, outside the decks (064, FR-025)', () => {
+    expect(doc.reportsMade).toMatchObject([
+      { deckSlug: shared.slug, reason: 'wrong', note: 'My report', state: 'open', closedAt: null },
+      { deckSlug: shared.slug, reason: 'wrong', note: null, state: 'fixed' },
+    ]);
+    expect(doc.reportsMade[1]!.closedAt).toEqual(expect.any(String));
+    expect(JSON.stringify(doc.decks)).not.toMatch(/My report|reportsMade|reporter/);
   });
 
   it('leaves out other people, hidden or removed cards, invite links and every secret', () => {

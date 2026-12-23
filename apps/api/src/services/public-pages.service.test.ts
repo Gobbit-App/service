@@ -62,6 +62,7 @@ function setup({
   );
   const service = createPublicPagesService({
     publicDecks: { summaryFor, listFor, itemById },
+    reports: { visitorForm: async () => null },
     decks: { findBySlug: vi.fn(async (slug: string) => (slug === deckRow.slug ? deckRow : null)) },
     memberships: { findActive } as never,
     sitemap: {} as SitemapRepo,

@@ -26,7 +26,7 @@ describe('NotificationsBell (037, D298)', () => {
   });
 
   it('opens /notifications', async () => {
-    answer({ items: [], upcoming: [], comingUp: [] });
+    answer({ items: [], upcoming: [], comingUp: [], reportsFixed: [] });
     const { navigate } = renderWithClient(<NotificationsBell />);
     await vi.waitFor(() => expect(respond).toHaveBeenCalledWith('GET /me/pending'));
     fireEvent.click(screen.getByRole('link', { name: 'Notifications' }));
@@ -35,14 +35,14 @@ describe('NotificationsBell (037, D298)', () => {
   });
 
   it('shows the pending light with the count in its name', async () => {
-    answer({ items: [entry(false)], upcoming: [], comingUp: [] });
+    answer({ items: [entry(false)], upcoming: [], comingUp: [], reportsFixed: [] });
     renderWithClient(<NotificationsBell />);
     await screen.findByRole('link', { name: 'Notifications, 1 pending' });
     expect(light()).toBe('pending');
   });
 
   it('shows the overdue light once one is late', async () => {
-    answer({ items: [entry(true), entry(false)], upcoming: [], comingUp: [] });
+    answer({ items: [entry(true), entry(false)], upcoming: [], comingUp: [], reportsFixed: [] });
     renderWithClient(<NotificationsBell />);
     await screen.findByRole('link', { name: 'Notifications, 2 pending, 1 overdue' });
     expect(light()).toBe('overdue');
@@ -52,6 +52,7 @@ describe('NotificationsBell (037, D298)', () => {
     answer({
       items: [],
       upcoming: [],
+      reportsFixed: [],
       comingUp: [
         {
           kind: 'event',

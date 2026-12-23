@@ -65,6 +65,7 @@ function setup(over: Record<string, unknown> = {}, allowed = true) {
       },
     ],
     searches: async () => [],
+    reportsMade: async () => [],
     sessions: async () => [
       {
         createdAt: at,

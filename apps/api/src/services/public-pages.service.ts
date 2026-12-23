@@ -18,6 +18,9 @@ import {
   deckPage,
   itemPage,
   PUBLIC_PAGE_SIZE,
+  reportLimitedPage,
+  reportPage,
+  reportPath,
   searchPage,
   type PageContext,
 } from '../public/pages';
@@ -34,6 +37,7 @@ import {
 } from '../public/responses';
 import { robotsFor, robotsTxt, sitemapXml, type SitemapEntry } from '../public/seo';
 import { isPublicDeck, type PublicDeckRow, type PublicDeckService } from './public-deck.service';
+import type { ReportsService, VisitorOutcome } from './reports.service';
 import type { SearchService } from './search.service';
 
 /** Who is asking and how (D178). */
@@ -54,6 +58,7 @@ type Audience = 'stranger' | 'member' | 'member-public-view';
 
 export function createPublicPagesService({
   publicDecks,
+  reports,
   decks,
   memberships,
   sitemap,
@@ -63,6 +68,7 @@ export function createPublicPagesService({
   analytics,
 }: {
   publicDecks: Pick<PublicDeckService, 'summaryFor' | 'listFor' | 'itemById'>;
+  reports: Pick<ReportsService, 'visitorForm'>;
   decks: Pick<DecksRepo, 'findBySlug'>;
   memberships: MembershipLookup;
   sitemap: SitemapRepo;
@@ -214,8 +220,66 @@ export function createPublicPagesService({
       }
 
       return await answer(deck, target, req, keyOf(target, req), async (ctx) =>
-        itemPage(ctx, { deck, item, ogImage: await share.ogImageFor(item.id) }),
+        itemPage(ctx, {
+          deck,
+          item,
+          ogImage: await share.ogImageFor(item.id),
+          reportable: deck.kind === 'communal',
+        }),
       );
+    },
+
+    /**
+     * 064: `GET …/i/{itemId}/report` (`sent`: the thank-you page). Visibility, slug handling and
+     * the member redirect are the card page's; nothing here is cached.
+     */
+    async reportForm(
+      slug: string,
+      itemId: string,
+      req: PageRequest,
+      sent: boolean,
+    ): Promise<PageResponse> {
+      const found = await reports.visitorForm(itemId);
+      if (!found) return notFound();
+      const { deck, item } = found;
+      if (deck.slug !== slug) {
+        if (req.hostOrigin) return notFound();
+        const current = reportPath(deck.slug, item.id);
+        return redirect(301, sent ? `${current}?sent=1` : current, PRIVATE_CACHE_CONTROL);
+      }
+      const audience = await audienceOf(deck, req);
+      if (audience === 'member') {
+        const target: PageTarget = { kind: 'item', slug: deck.slug, itemId: item.id };
+        return redirect(302, appPath(target), PRIVATE_CACHE_CONTROL);
+      }
+      const ctx = contextFor(deck, audience, req.hostOrigin);
+      return htmlPage(reportPage(ctx, { deck, item, sent }), 'no-store', true);
+    },
+
+    /** 064: the pages a refused `POST …/report` answers with. */
+    reportRefused(
+      outcome: Exclude<VisitorOutcome, { kind: 'sent' }>,
+      hostOrigin?: string,
+    ): PageResponse {
+      if (outcome.kind === 'not_found') return notFound();
+      if (outcome.kind === 'limited') {
+        const language = outcome.card?.deck.language as Language | undefined;
+        return {
+          status: 429,
+          html: reportLimitedPage(language),
+          headers: {
+            'Cache-Control': 'no-store',
+            'X-Robots-Tag': 'noindex',
+            ...(outcome.retryAfterSeconds && {
+              'Retry-After': String(outcome.retryAfterSeconds),
+            }),
+          },
+        };
+      }
+      const { card, values, errors } = outcome;
+      const ctx = contextFor(card.deck, 'stranger', hostOrigin);
+      const html = reportPage(ctx, { ...card, values, errors });
+      return { ...htmlPage(html, 'no-store', true), status: 400 };
     },
 
     /**

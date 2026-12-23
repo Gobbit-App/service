@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { deckKinds, itemStatuses, itemTypes, memberRoles } from './enums';
+import { reportsMadeEntrySchema } from './reports';
 
 const at = z.string();
 const nullableString = z.string().nullable();
@@ -54,6 +55,7 @@ export const accountExportSchema = z.object({
   sharesSent: z.array(z.object({ channel: z.string(), deck: z.string(), at, status: z.string() })),
   eventMutes: z.array(z.object({ deck: z.string(), card: z.string(), at })),
   invitesSent: z.array(z.object({ deck: z.string(), role: z.string(), state: z.string(), at })),
+  reportsMade: z.array(reportsMadeEntrySchema),
   searches: z.array(z.object({ query: z.string(), at })),
   devices: z.object({
     sessions: z.array(z.object({ createdAt: at, lastSeenAt: at, browser: z.string() })),
