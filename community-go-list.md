@@ -211,7 +211,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-23 | L4 | deviation | Migration is `0043`. A successful password form clears unsaved editor drafts and unsubscribes the device from push. Retired links get an expiry at the epoch, not at the time of the reset | [`065` notes](specs/065-password-sign-in/implementation-notes.md) |
 | 2026-12-23 | L4 | addition | A NUL in the sign-in identifier is refused with 400; the data export says when the password was set and changed; E7a's privacy notice must name the stored protected form | [`065` notes](specs/065-password-sign-in/implementation-notes.md), `docs/design/privacy.md` |
 | 2026-12-23 | F | start | Like and useful specified in `066-like-and-useful`: members only, shared and communal decks, totals without names. G12 moved to the end of the build order (not needed for the first release). | [spec](specs/066-like-and-useful/spec.md) |
-| 2026-12-24 | F | progress | `066-like-and-useful` implemented on branch `066-like-and-useful-impl`; not merged, so it stays unticked (Phase 14.1). | [`066` notes](specs/066-like-and-useful/implementation-notes.md), `docs/design/card-lifecycle.md` |
+| 2026-12-24 | F | progress | `066-like-and-useful` implemented, in draft PR [#269](https://github.com/Gobbit-App/service/pull/269); not merged, so it stays unticked (Phase 14.1). | [`066` notes](specs/066-like-and-useful/implementation-notes.md), `docs/design/card-lifecycle.md` |
 | 2026-12-24 | F | deviation | Hebrew decks show "Like" and "Useful" in English until the reader-wide Hebrew switch (D595). | [`066` notes](specs/066-like-and-useful/implementation-notes.md) |
 
 ## Goal and definition of done
