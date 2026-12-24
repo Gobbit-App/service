@@ -8,6 +8,11 @@ const EN = {
     rules: (p: { ttlMinutes: number }) =>
       `The link works once and expires in ${p.ttlMinutes} minutes. If you didn't request this, you can ignore it.`,
   },
+  setPassword: {
+    subject: 'Set your Gobbit password',
+    intro: (p: { email: string }) =>
+      `Someone (hopefully you) asked to set a Gobbit password for ${p.email}.`,
+  },
   invite: {
     floorInviter: 'A Gobbit member',
     subject: (p: { who: string; deck: string }) => `${p.who} invited you to ${p.deck} on Gobbit`,
@@ -32,6 +37,10 @@ const HE: typeof EN = {
     intro: (p) => `מישהו (כנראה את/ה) ביקש להתחבר ל-Gobbit עם הכתובת ${p.email}.`,
     rules: (p) =>
       `הקישור תקף לשימוש חד-פעמי ופג אחרי ${p.ttlMinutes} דקות. אם לא ביקשת אותו, אפשר להתעלם מהמייל.`,
+  },
+  setPassword: {
+    subject: 'קביעת סיסמה ל-Gobbit',
+    intro: (p) => `מישהו (כנראה את/ה) ביקש לקבוע סיסמת Gobbit לכתובת ${p.email}.`,
   },
   invite: {
     floorInviter: 'חבר/ה ב-Gobbit',

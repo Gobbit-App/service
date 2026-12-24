@@ -408,6 +408,103 @@ describe('createAuthService', () => {
     });
   });
 
+  describe('requestMagicLink for a password (065, D646)', () => {
+    const request = {
+      email: ' A@B.co ',
+      ip: '1.2.3.4',
+      requestId: 'r',
+      setPassword: true as const,
+    };
+
+    it('creates a flagged link, mails the set-password page and records the intent', async () => {
+      await service.requestMagicLink(request);
+
+      const created = magicLinks.create.mock.calls[0][0];
+      expect(created).toMatchObject({ purpose: 'sign_in', setsPassword: true, email: 'a@b.co' });
+      const mail = mailer.send.mock.calls[0][0];
+      expect(mail.kind).toBe('sign_in');
+      const url = new URL(mail.text.match(/https:\/\/\S+/)[0]);
+      expect(url.pathname).toBe('/set-password');
+      expect(url.search).toBe('');
+      const fragment = new URLSearchParams(url.hash.slice(1));
+      expect(fragment.get('email')).toBe('a@b.co');
+      expect(hashToken(fragment.get('t')!)).toBe(created.tokenHash);
+      await capture.flush();
+      expect(expectDecision(capture.lines, 'auth.magic_link', { outcome: 'sent' })).toMatchObject({
+        intent: 'password',
+      });
+    });
+
+    it('counts against the same limits as a sign-in link', async () => {
+      await service.requestMagicLink({ ...request, setPassword: undefined });
+      await service.requestMagicLink(request);
+      const keys = rateLimits.check.mock.calls.map((c: unknown[]) => c[0]);
+      expect(keys.slice(2)).toEqual(keys.slice(0, 2));
+    });
+
+    it('lists an unknown address in waitlist mode instead', async () => {
+      usersService.findExisting.mockResolvedValue(null);
+      await service.requestMagicLink(request);
+      expect(waitlist.join).toHaveBeenCalledTimes(1);
+      expect(magicLinks.create).not.toHaveBeenCalled();
+      expect(mailer.send).not.toHaveBeenCalled();
+      await capture.flush();
+      expect(
+        expectDecision(capture.lines, 'auth.magic_link', { outcome: 'waitlisted' }),
+      ).toMatchObject({ intent: 'password' });
+    });
+
+    it('drops a closed account with the usual answer', async () => {
+      usersService.isClosed.mockResolvedValue(true);
+      await expect(service.requestMagicLink(request)).resolves.toBeUndefined();
+      expect(magicLinks.create).not.toHaveBeenCalled();
+      await capture.flush();
+      expect(
+        expectDecision(capture.lines, 'auth.magic_link', {
+          outcome: 'dropped',
+          reason: 'account_closed',
+        }),
+      ).toMatchObject({ intent: 'password' });
+    });
+
+    it('is refused on a deck host before anything else happens', async () => {
+      const err = await service
+        .requestMagicLink({
+          ...request,
+          host: {
+            kind: 'deck',
+            deckId: 'd1',
+            domainId: 'dom1',
+            origin: 'https://deck.test',
+            language: 'en',
+          } as never,
+        })
+        .catch((e) => e);
+      expect(err).toBeInstanceOf(HttpError);
+      expect(err.status).toBe(400);
+      expect(magicLinks.create).not.toHaveBeenCalled();
+      expect(mailer.send).not.toHaveBeenCalled();
+      await capture.flush();
+      expect(
+        expectDecision(capture.lines, 'auth.magic_link', {
+          outcome: 'refused',
+          reason: 'wrong_host',
+        }),
+      ).toMatchObject({ intent: 'password' });
+    });
+
+    it('leaves the row, mail and event of a plain sign-in link as they were', async () => {
+      await service.requestMagicLink({ email: 'a@b.co', ip: '1.2.3.4', requestId: 'r' });
+      expect(magicLinks.create.mock.calls[0][0].setsPassword).toBeFalsy();
+      expect(mailer.send.mock.calls[0][0].text).toContain('/auth/callback?token=');
+      expect(signInEmail).toHaveBeenCalled();
+      await capture.flush();
+      expect(
+        expectDecision(capture.lines, 'auth.magic_link', { outcome: 'sent' }),
+      ).not.toHaveProperty('intent');
+    });
+  });
+
   describe('consumeMagicLink', () => {
     it('throws a classified failure when the link cannot be consumed', async () => {
       magicLinks.consume.mockResolvedValue(null);

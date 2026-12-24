@@ -139,6 +139,18 @@ Google is on only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are both se
 | Identity conflict | `jq -c 'select(.event=="auth.google_callback" and .reason=="identity_conflict") \| [.requestId,.userId]'` | any |
 | Registrations | `jq -c 'select(.event=="users.register" and .method=="google") \| [.outcome,.via]' \| sort \| uniq -c` | the existing registration alerts |
 
+### Password sign-in (065)
+
+Always on, on the main address only; no env var of its own. Setting a password and signing in are limited per IP with `CALLBACK_PER_IP_PER_HOUR` (each under its own key), asking for a password link shares `MAGIC_LINK_PER_IP_PER_HOUR` and the per-address limit with sign-in links, and a link lives `MAGIC_LINK_TTL_MINUTES`. Change a value in the Dokploy environment and redeploy. The 10 password tries per identifier per hour are a code constant (`RATE_PASSWORD_PER_IDENTIFIER`). Records carry ids and keyed hashes only.
+
+| Event | Query | Alert when (default) |
+| --- | --- | --- |
+| Password links asked for | `jq -c 'select(.event=="auth.magic_link" and .intent=="password") \| [.outcome,.reason]' \| sort \| uniq -c` | the existing sign-in request alerts |
+| Passwords set or refused | `jq -c 'select(.event=="auth.password_set") \| [.outcome,.reason,.created,.replaced]' \| sort \| uniq -c` | `failed` > 20 per hour |
+| Address mismatch | `jq -c 'select(.event=="auth.password_set" and .reason=="address_mismatch") \| [.requestId,.ipHash]'` | any; a doctored link, investigate the instance |
+| Sign-ins | `jq -c 'select(.event=="auth.password_sign_in") \| [.outcome,.reason,.by]' \| sort \| uniq -c` | `refused` > 100 per hour; watch `refused` ÷ all per hour |
+| One identifier guessed | `jq -c 'select(.event=="auth.password_sign_in" and .reason=="per_identifier") \| [.identifierHash,.ipHash]' \| sort \| uniq -c` | `per_identifier` > 10 per hour |
+
 ## Custom deck domains (062)
 
 Off until `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ZONE_ID` are both set (Dokploy secrets; `CLOUDFLARE_API_URL` defaults to Cloudflare's). Behaviour and decisions: [docs/design/custom-domains.md](../docs/design/custom-domains.md). Steps:

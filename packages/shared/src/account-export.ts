@@ -64,6 +64,8 @@ export const accountExportSchema = z.object({
       z.object({ label: z.string(), createdAt: at, lastUsedAt: nullableString }),
     ),
     googleSignIn: z.object({ linked: z.literal(true), linkedAt: at }).nullable(),
+    // 065: that a password exists, never the hash (D658)
+    password: z.object({ setAt: at, changedAt: at }).nullable(),
   }),
 });
 

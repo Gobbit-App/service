@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   disablePush,
+  dropBrowserSubscription,
   enablePush,
   forgetPushOnSignOut,
   PushPermissionDenied,
@@ -96,5 +97,15 @@ describe('forgetPushOnSignOut', () => {
     const { d, existing } = deps({ remove: async () => Promise.reject(new Error('offline')) });
     await expect(forgetPushOnSignOut(d)).rejects.toThrow('offline');
     expect(existing.unsubscribe).toHaveBeenCalled();
+  });
+});
+
+describe('dropBrowserSubscription (065 FR-015)', () => {
+  it('unsubscribes without calling the server', async () => {
+    const remove = vi.fn(async () => undefined);
+    const { d, existing } = deps({ remove });
+    await dropBrowserSubscription(d);
+    expect(existing.unsubscribe).toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
   });
 });

@@ -92,3 +92,12 @@ export async function forgetPushOnSignOut(deps: PushClientDeps): Promise<void> {
     await subscription.unsubscribe();
   }
 }
+
+/**
+ * 065 FR-015: the earlier member's session is not ours to use, so unsubscribe in the browser only;
+ * the push service then answers 410 and the server forgets the device.
+ */
+export async function dropBrowserSubscription(deps: PushClientDeps): Promise<void> {
+  const subscription = await currentSubscription(deps);
+  await subscription?.unsubscribe();
+}

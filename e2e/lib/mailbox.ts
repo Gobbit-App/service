@@ -32,6 +32,12 @@ export function extractCallbackLink(text: string): string | null {
   return m ? m[0].replace(/&amp;/g, '&') : null;
 }
 
+/** First `/set-password#t=…` URL in a message body (065: token and address are in the fragment). */
+export function extractSetPasswordLink(text: string): string | null {
+  const m = /https?:\/\/[^\s<>"')\]]+\/set-password#[^\s<>"')\]]*t=[^\s<>"')\]]+/.exec(text);
+  return m ? m[0].replace(/&amp;/g, '&') : null;
+}
+
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`mailbox ${url}: HTTP ${res.status}`);
@@ -47,21 +53,30 @@ export async function latestMessage(baseUrl: string, address: string): Promise<M
   return newest ? getJson<MailMessage>(`${baseUrl}/api/v1/message/${newest.ID}`) : null;
 }
 
+type WaitOptions = { timeoutMs?: number; skip?: string[] };
+
 /**
- * Polls until a message for `address` carrying a callback link arrives; returns the link.
+ * Polls until the newest message for `address` carries a link `extract` finds; returns the link.
  * `skip` ignores links already seen (a second mail to the same address).
  */
-export async function waitForCallbackLink(
+async function waitForLink(
+  extract: (body: string) => string | null,
   baseUrl: string,
   address: string,
-  opts: { timeoutMs?: number; skip?: string[] } = {},
+  opts: WaitOptions,
 ): Promise<string> {
   const deadline = Date.now() + (opts.timeoutMs ?? TIMEOUTS.mailSeconds * 1000);
   for (;;) {
     const msg = await latestMessage(baseUrl, address);
-    const link = msg && (extractCallbackLink(msg.Text) ?? extractCallbackLink(msg.HTML));
+    const link = msg && (extract(msg.Text) ?? extract(msg.HTML));
     if (link && !opts.skip?.includes(link)) return link;
     if (Date.now() > deadline) throw new Error(`no sign-in mail for ${address} in time`);
     await new Promise((r) => setTimeout(r, 250));
   }
 }
+
+export const waitForCallbackLink = (baseUrl: string, address: string, opts: WaitOptions = {}) =>
+  waitForLink(extractCallbackLink, baseUrl, address, opts);
+
+export const waitForSetPasswordLink = (baseUrl: string, address: string, opts: WaitOptions = {}) =>
+  waitForLink(extractSetPasswordLink, baseUrl, address, opts);

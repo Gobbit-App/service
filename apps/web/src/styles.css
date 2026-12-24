@@ -343,8 +343,32 @@ h2 {
   margin-top: 0;
 }
 
-.sign-in__google {
-  margin-top: calc(var(--gutter) * 2);
+/* One column, one pair of edges; also inside the centred invite (`.error-state`). */
+.sign-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  justify-self: stretch;
+  text-align: start;
+}
+
+.sign-in .form-error {
+  margin: 0;
+}
+
+/* The one other way in is a full-width button; switching form is a quiet link. */
+.sign-in__alternatives {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sign-in .button--link {
+  justify-self: center;
+  padding-inline: 0;
+}
+
+.sign-in .field-group > .button--link {
+  justify-self: start;
 }
 
 .sign-in__join {
@@ -502,7 +526,8 @@ h2 {
 /* A button on its own line has room for words: keep its label on phones (the sheet does the same). */
 .error-state .button--icon .button__label,
 .sign-in-form .button--icon .button__label,
-.sign-in__google .button__label,
+.sign-in__alternatives .button__label,
+.settings-password .button__label,
 .report-card__close .button__label,
 .consent-prompt .button--icon .button__label {
   position: static;
@@ -1744,9 +1769,14 @@ h2 {
 
 /* ---------- Sign in ---------- */
 
+/* D323: fields and the submit sit 24 px apart, in every view, so switching views doesn't jump. */
 .sign-in-form {
   display: grid;
-  gap: 8px;
+  gap: var(--space-5);
+}
+
+.sign-in-form input[readonly] {
+  color: var(--color-muted);
 }
 
 .sign-in-form input {

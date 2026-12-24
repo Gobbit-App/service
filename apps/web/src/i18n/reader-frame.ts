@@ -32,6 +32,7 @@ export const ENGLISH_ROUTES: readonly string[] = [
   '/admin/decks',
   '/admin/domains',
   '/account/reopen',
+  '/set-password',
   '/settings_/delete',
   '/sign-in',
   '/auth/error',

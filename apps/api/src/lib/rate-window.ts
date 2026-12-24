@@ -27,6 +27,10 @@ export const rateKeys = {
   magicLinkIp: (ip: string) => `magic-link:ip:${ip}`,
   reopenIp: (ip: string) => `reopen:ip:${ip}`,
   callbackIp: (ip: string) => `callback:ip:${ip}`,
+  /** D652: password sign-in per IP and per identifier (keyed hash), password setting per IP. */
+  passwordSignInIp: (ip: string) => `password-sign-in:ip:${ip}`,
+  passwordSignInIdentifier: (identifierHash: string) => `password-sign-in:id:${identifierHash}`,
+  passwordSetIp: (ip: string) => `password-set:ip:${ip}`,
   googleStartIp: (ip: string) => `google-start:ip:${ip}`,
   googleCallbackIp: (ip: string) => `google-callback:ip:${ip}`,
   askUser: (userId: string) => `ask:user:${userId}`,

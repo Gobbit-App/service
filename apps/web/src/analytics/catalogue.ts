@@ -28,6 +28,7 @@ export const SCREENS: Record<RouteId, Screen | null> = {
   '/auth/error': null,
   '/join': { pattern: '/join', name: 'Join' },
   '/account/reopen': null,
+  '/set-password': null,
   '/d/$slug': null,
   '/i/$itemId': { pattern: '/i/:item', name: 'Card' },
   '/d/$slug/': { pattern: '/d/:deck', name: 'Deck' },

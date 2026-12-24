@@ -98,11 +98,14 @@ export function createSessionsRepo(db: DbExecutor) {
       return rows.length;
     },
 
-    async revokeAllForUser(userId: string, now: Date): Promise<void> {
-      await db
+    /** Returns how many sessions were ended. */
+    async revokeAllForUser(userId: string, now: Date): Promise<number> {
+      const rows = await db
         .update(sessions)
         .set({ revokedAt: now })
-        .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)));
+        .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
+        .returning({ id: sessions.id });
+      return rows.length;
     },
   };
 }

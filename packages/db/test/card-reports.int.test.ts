@@ -3,6 +3,7 @@ import { runMigrations, rollbackLatest, getLatestMigrationTag } from '../src/mig
 import { withTestDb } from './db-fixture';
 
 const TAG = '0042_card_reports';
+const LATEST = '0043_password_sign_in';
 
 describe('0042_card_reports (064)', () => {
   const t = withTestDb({ template: false });
@@ -68,7 +69,7 @@ describe('0042_card_reports (064)', () => {
 
   it('applies, enforces constraints, cascades, and rolls back', async () => {
     await runMigrations(t.pool);
-    expect(await getLatestMigrationTag(t.pool)).toBe(TAG);
+    expect(await getLatestMigrationTag(t.pool)).toBe(LATEST);
 
     const deckId = await mkDeck();
     const itemId = await mkItem(deckId);
@@ -127,6 +128,7 @@ describe('0042_card_reports (064)', () => {
     expect(await count()).toBe(0);
 
     // round trip
+    expect(await rollbackLatest(t.pool)).toBe(LATEST);
     expect(await rollbackLatest(t.pool)).toBe(TAG);
     const gone = await q(
       `SELECT to_regclass('card_reports') AS a, to_regtype('card_report_reason') AS b,
@@ -134,6 +136,6 @@ describe('0042_card_reports (064)', () => {
     );
     expect(gone.rows[0]).toEqual({ a: null, b: null, c: null });
     await runMigrations(t.pool);
-    expect(await getLatestMigrationTag(t.pool)).toBe(TAG);
+    expect(await getLatestMigrationTag(t.pool)).toBe(LATEST);
   });
 });

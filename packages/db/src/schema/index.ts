@@ -40,6 +40,7 @@ export * from './deck-owner-changes';
 export * from './deck-domains';
 export * from './deck-domain-changes';
 export * from './card-reports';
+export * from './password-credentials';
 
 import { accounts } from './accounts';
 import { users } from './users';
@@ -78,6 +79,7 @@ import { deckOwnerChanges } from './deck-owner-changes';
 import { deckDomains } from './deck-domains';
 import { deckDomainChanges } from './deck-domain-changes';
 import { cardReports } from './card-reports';
+import { passwordCredentials } from './password-credentials';
 
 export type AccountRow = typeof accounts.$inferSelect;
 export type UserRow = typeof users.$inferSelect;
@@ -118,6 +120,7 @@ export type DeckOwnerChangeRow = typeof deckOwnerChanges.$inferSelect;
 export type DeckDomainRow = typeof deckDomains.$inferSelect;
 export type DeckDomainChangeRow = typeof deckDomainChanges.$inferSelect;
 export type CardReportRow = typeof cardReports.$inferSelect;
+export type PasswordCredentialRow = typeof passwordCredentials.$inferSelect;
 
 export type NewDeckRow = typeof decks.$inferInsert;
 export type NewCategoryRow = typeof categories.$inferInsert;

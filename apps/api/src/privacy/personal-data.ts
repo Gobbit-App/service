@@ -22,6 +22,10 @@ export const personalData: Record<string, PersonalDataEntry> = {
     fate: ['export', 'erase'],
     why: 'credential: described only, never the secret',
   },
+  password_credentials: {
+    fate: ['export', 'erase'],
+    why: 'credential: described only, never the secret',
+  },
   memberships: {
     fate: ['export', 'erase', 'unlink'],
     why: "their roles; invited_by on others' rows set null",

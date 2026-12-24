@@ -17,6 +17,10 @@ field outside the allow-list cannot leak. Field list: `specs/060-export-and-dele
   (`visibleCategoriesWhere`, `itemRevealedWhere`). Proposals they made are included; the personal deck in full.
 - Images are delivery URLs, never embedded. No other member appears (no creator, inviter or reviewer names); invites
   they sent carry deck, role, state and dates, no address. Devices, tokens and Google identities are descriptions.
+- `devices.password` (065) is `{ setAt, changedAt }` or null: the member learns a password exists; the stored hash is never
+  exported. `password_credentials` is `export`, `erase` in the registry: it stays with a closed account through the undo
+  window (undo brings it back; sign-in refuses a closed account) and goes by FK cascade at erasure. The future privacy
+  notice (E7a) names this stored protected form of the password.
 - `reportsMade` (064) lists the person's own card reports: card id, deck slug, reason, note, state, created and closed
   times. Visitor reports are linked to nobody. Erasure nulls the reporter and closer of a report; curators then see
   "Former member".

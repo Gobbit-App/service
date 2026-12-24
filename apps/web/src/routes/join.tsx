@@ -11,5 +11,6 @@ export const Route = createFileRoute('/join')({
 
 function Join() {
   const { t } = Route.useSearch();
-  return <JoinScreen token={t} />;
+  const { forgetDevice } = Route.useRouteContext();
+  return <JoinScreen token={t} forgetDevice={forgetDevice} />;
 }

@@ -437,7 +437,7 @@ Paging is native CSS scroll-snap; there is no gesture library.
 
 ### Authentication
 
-Passwordless magic links with server-side sessions. Browsers get an HttpOnly session cookie (unsafe methods require an allowed `Origin`, CSRF); scripts and native clients use `Authorization: Bearer <token>`.
+Members sign in by a mailed magic link, with Google (when configured) or with a password (set through a mailed link); sessions are server-side. Browsers get an HttpOnly session cookie (unsafe methods require an allowed `Origin`, CSRF); scripts and native clients use `Authorization: Bearer <token>`.
 
 ```bash
 # 1. request a link (with MAIL_PROVIDER=console it is printed to the API log)

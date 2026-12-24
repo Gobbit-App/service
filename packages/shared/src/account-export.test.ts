@@ -65,6 +65,7 @@ const example = () => ({
     pushSubscriptions: [{ createdAt: at }],
     shareTokens: [{ label: 'phone', createdAt: at, lastUsedAt: null }],
     googleSignIn: { linked: true, linkedAt: at },
+    password: { setAt: at, changedAt: at },
   },
 });
 
