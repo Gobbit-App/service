@@ -1,0 +1,61 @@
+# Production overlay (ADR-099): layered on docker-compose.yml by production-deploy.sh on the
+# production server. Adds the database and the tunnel; no service publishes a host port.
+# Non-secret values are literals here; secrets live in /opt/gobbit/.env on the server.
+name: gobbit
+
+x-production-env: &production-env
+  DATABASE_URL: postgres://gobbit:${POSTGRES_PASSWORD:?}@db:5432/gobbit
+  API_URL: https://thegobbit.app/api
+  APP_URL: https://thegobbit.app
+  MAIL_FROM: Gobbit <hello@thegobbit.app>
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: gobbit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: gobbit
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gobbit -d gobbit']
+      interval: 5s
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: 50m
+        max-file: '10'
+    restart: unless-stopped
+
+  api:
+    # Always one exact commit, never `latest`; the tag is immutable, so a present image is current.
+    image: ghcr.io/gobbit-app/service/api:${API_IMAGE_TAG:?}
+    pull_policy: missing
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: *production-env
+
+  worker:
+    image: ghcr.io/gobbit-app/service/api:${API_IMAGE_TAG:?}
+    pull_policy: missing
+    environment: *production-env
+
+  web:
+    image: ghcr.io/gobbit-app/service/web:${WEB_IMAGE_TAG:?}
+    pull_policy: missing
+
+  cloudflared:
+    # Off until COMPOSE_PROFILES=tunnel is set next to the token.
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:2026.12.2
+    # http2 = TCP: the server's stateless firewall would drop the replies of the default QUIC (UDP).
+    command: tunnel --no-autoupdate --protocol http2 run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    logging: *logging
+    restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -1,0 +1,91 @@
+name: Deploy production
+
+# ADR-099: manual only. Ships images CI already built from main; staging gets every merge by itself.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full commit SHA on main (empty = the newest one with images)
+        required: false
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: Production
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Docs-only commits have no images, so the head of main is not always deployable.
+      - id: pick
+        name: Pick the commit
+        env:
+          COMMIT: ${{ inputs.commit }}
+          IMAGE_REPO: ghcr.io/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ -n "$COMMIT" ]; then
+            [[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || { echo '::error::commit must be a full 40-character SHA'; exit 1; }
+            git merge-base --is-ancestor "$COMMIT" HEAD || { echo '::error::commit is not on main'; exit 1; }
+            candidates=$COMMIT
+          else
+            candidates=$(git rev-list --first-parent -n 50 HEAD)
+          fi
+          for sha in $candidates; do
+            if docker manifest inspect "${IMAGE_REPO,,}/api:$sha" >/dev/null 2>&1 &&
+              docker manifest inspect "${IMAGE_REPO,,}/web:$sha" >/dev/null 2>&1; then
+              echo "sha=$sha" >> "$GITHUB_OUTPUT"
+              echo "### Production: $(git log -1 --format='%h %s' "$sha")" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          echo '::error::no api and web images found for that commit'
+          exit 1
+
+      - name: Deploy over SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ steps.pick.outputs.sha }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          printf '%s\n' "$GHCR_TOKEN" | ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            -o ConnectTimeout=20 -o ServerAliveInterval=30 "deploy@$DEPLOY_HOST" "$SHA"
+
+      # Skipped until the Production environment has API_BASE_URL (set once the domain resolves).
+      - if: vars.API_BASE_URL != ''
+        uses: pnpm/action-setup@v6
+      - if: vars.API_BASE_URL != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: 'pnpm'
+      - if: vars.API_BASE_URL != ''
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          SHA: ${{ steps.pick.outputs.sha }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm post-deploy-check "${API_BASE_URL%/api}" --sha "$SHA"
