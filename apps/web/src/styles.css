@@ -529,6 +529,7 @@ h2 {
 .sign-in__alternatives .button__label,
 .settings-password .button__label,
 .report-card__close .button__label,
+.card__reactions .button__label,
 .consent-prompt .button--icon .button__label {
   position: static;
   width: auto;
@@ -1241,6 +1242,31 @@ h2 {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* 066 (D665): Like and Useful, above the action bar. */
+.card__reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  position: relative;
+  gap: var(--space-2);
+  margin-top: var(--gap);
+}
+
+.card__reactions [aria-pressed='true'] {
+  color: var(--color-accent);
+}
+
+/* The offline tip is wider than its button: anchor it to the row's start so the card never
+   clips it. */
+.card__reactions [data-tip] {
+  position: static;
+}
+
+.card__reactions [data-tip]::after {
+  inset-inline: 0 auto;
+  transform: none;
 }
 
 .card-muted {

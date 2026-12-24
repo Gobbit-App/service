@@ -9,4 +9,9 @@ Unattended run. Each assumption takes the most conservative option.
 
 ## Decisions the plan did not make
 
+- The reaction buttons' tooltip is anchored to the row, not the button: the offline text is wider than a button and the card clipped it (seen with Hebrew words).
+- The Hebrew screenshots come from a temporary local build: `useReaderLanguage` is pinned to `en`, so the Hebrew words do not show in the app until that pin is lifted.
+
 ## Deviations
+
+- FR-010, T023: the reaction words follow the reader language like all card copy, but `useReaderLanguage` is pinned to `en` app-wide until the Hebrew switch (D595). Hebrew decks show "Like" and "Useful" until then. The Hebrew words are covered by unit tests; the e2e spec does not assert them.

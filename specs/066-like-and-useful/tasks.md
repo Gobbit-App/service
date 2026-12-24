@@ -81,7 +81,7 @@ description: "Tasks for 066 Like and useful"
 - [X] T017 [P] [US1] Add `thumb-up` and `lightbulb` to apps/web/src/ui/icons/icon-paths.ts and to `FILLABLE`; the existing icon-paths.test.ts passes.
 - [X] T018 [P] [US1] Optional `pressed` and `count` props on apps/web/src/ui/buttons/Button.tsx (D665). Callers that pass neither render as before.
 - [X] T019 [US1] `useSetReaction(itemId, kind)` in apps/web/src/api/reactions.ts per D666, including its mutation `scope`, with a `patchItemInPages` helper in apps/web/src/api/favorite-cache.ts. Cancel in-flight reads of the patched queries first, as `applyFavorite` does. Existing favorites code is not changed. Depends on T016.
-- [ ] T020 [US1] apps/web/src/cards/CardReactions.tsx, rendered in apps/web/src/cards/Card.tsx between the meta row and the action bar when not a preview; copy in apps/web/src/cards/card-copy.ts (D665); styles in apps/web/src/styles.css (tokens and logical properties only; labels added to the existing keep-label rule).
+- [X] T020 [US1] apps/web/src/cards/CardReactions.tsx, rendered in apps/web/src/cards/Card.tsx between the meta row and the action bar when not a preview; copy in apps/web/src/cards/card-copy.ts (D665); styles in apps/web/src/styles.css (tokens and logical properties only; labels added to the existing keep-label rule).
   - Sibling: `ui/FavoriteButton.tsx` (pressed state) and `.card__source` / `.card__clamp-toggle` (labelled button in a card).
   - Screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the sibling, for the deck list and Browse, plus one Hebrew phone shot and one at 360 px (SC-005).
   - Depends on T017, T018, T019.
