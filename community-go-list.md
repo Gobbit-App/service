@@ -101,13 +101,13 @@ Every work item in this file, in the order it is built (from the Order section b
 | H | H5 | spec | Suggesting on communal decks (063) | no |
 | E | E3b | spec | Report a problem, stored and routed | no |
 | L | L4 | spec | Sign-in without magic links, part 2: passwords | no |
-| F | — | spec | Suggest a card without an invite (G12) | no |
 | F | — | spec | Staleness watcher and gap detection | no |
 | F | — | spec | Like and useful | no |
 | F | — | spec | Copy a card into your own deck | no |
 | H | H13 | spec | Finish your profile | no |
 | H | H14 | spec | Back office for platform admin tools | no |
 | H | H9 | decision | Crawler policy (deferred) | no |
+| F | — | spec | Suggest a card without an invite (G12) | no |
 
 ## Tracking
 
@@ -210,6 +210,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-23 | L4 | progress | `065-password-sign-in` implemented on its branch (draft PR #264); not merged, so L4 stays unticked. One PR for all phases, not three | [`065` notes](specs/065-password-sign-in/implementation-notes.md), `docs/design/auth.md` |
 | 2026-12-23 | L4 | deviation | Migration is `0043`. A successful password form clears unsaved editor drafts and unsubscribes the device from push. Retired links get an expiry at the epoch, not at the time of the reset | [`065` notes](specs/065-password-sign-in/implementation-notes.md) |
 | 2026-12-23 | L4 | addition | A NUL in the sign-in identifier is refused with 400; the data export says when the password was set and changed; E7a's privacy notice must name the stored protected form | [`065` notes](specs/065-password-sign-in/implementation-notes.md), `docs/design/privacy.md` |
+| 2026-12-23 | F | start | Like and useful specified in `066-like-and-useful`: members only, shared and communal decks, totals without names. G12 moved to the end of the build order (not needed for the first release). | [spec](specs/066-like-and-useful/spec.md) |
 
 ## Goal and definition of done
 
@@ -335,16 +336,16 @@ Items marked "spec" go through `/speckit-specify`; the rest are small fixes, con
 
 ## Track F — Soon after launch
 
-- **Suggest a card** without an invite (G12; members suggesting is H5): a public form that creates a proposal, behind the anonymous rate limiter, or a low-friction contributor role. Needs Phase 11.3 first.
 - **Staleness watcher** (Phase 10.1) and **gap detection** from failed searches (Phase 10.4).
 - **Member app in Hebrew**: moved into E2b.
-- **Like and useful** (Phase 14.1). Threads (14.3) and MCP (Phase 13) can wait.
+- **Like and useful** (Phase 14.1) → [`specs/066-like-and-useful`](specs/066-like-and-useful/spec.md). Threads (14.3) and MCP (Phase 13) can wait.
 - **Copy a card into your own deck.** A member reading a published card in a shared or communal deck copies it into a personal deck they own, then lands on the copy to edit it there. The copy is independent: later changes to the original never reach it. It shows where it came from: "Copied from <deck>" links to the original while the person can still open it, else "Copied from a card you can no longer open"; only the source deck and card ids are stored (cleared when the source is removed), no copied deck name. The copy goes into the deck's default category, its creator is the copier, it is part of their export (060) and its new columns are classified in `personal-data.ts`.
   - **Who may copy:** owners switch copying for the whole deck (on by default); a per-card switch overrides it, set by anyone who can edit the card (an ordinary edit, in the activity log) and by a `copyable` field in the import file. Turning copying off only hides the copy action; readers can still read, select and share the card, so the copy never calls a card protected.
   - **Not copyable:** reminders and surveys; cards in personal decks; proposed, archived or deleted cards; anything on public pages (no button for visitors). Offline the action is disabled.
   - **Per type:** an image card or cover gets its own copy of the image and an `assets` row in the target deck (D160; the original's sweep never touches it); a link copy takes a fresh preview snapshot through the existing job; text, table, calc and event are copied as they are. Open for the spec: whether an event copy sends its own notifications, which go stale if the original's time changes.
   - **Left out:** no guard against copying the same card twice; no copy limit (it costs no more than creating cards with images); source deck owners see no record of who copied. Accountability: a decision event for each copy made or refused (copying off, no access, type not copyable) and an activity entry in the target deck.
   - **Later, separate:** favorites seen across all your decks (a different feature, not designed).
+- **Suggest a card** without an invite (G12; members suggesting is H5): a public form that creates a proposal, behind the anonymous rate limiter, or a low-friction contributor role. Needs Phase 11.3 first.
 
 ## Track H — People and access
 
@@ -658,7 +659,7 @@ Mandatory items (backups, privacy) come first in their simplest compliant form a
 
 ### After launch — improve and expand
 
-H5 suggesting (spec), E3b report a problem (spec), password sign-in (L4, second spec), and Track F (staleness watcher, gap detection, like and useful, copy a card into your own deck).
+H5 suggesting (spec), E3b report a problem (spec), password sign-in (L4, second spec), and Track F (staleness watcher, gap detection, like and useful, copy a card into your own deck). Last of all, suggest a card without an invite (G12).
 
 ## Open decisions
 
@@ -666,7 +667,7 @@ H5 suggesting (spec), E3b report a problem (spec), password sign-in (L4, second 
 - A8: env-tunable cap or an owner exemption.
 - B3: location as categories or something new.
 - E: Hebrew chrome (decided Nov 16: right to left correct for alpha (E2a); Hebrew labels before the cohort, the surfaces new people meet first; the rest of the reader before public (E2b)).
-- F: "suggest a card" (decided Nov 16: after the launch basics, see Order).
+- F: "suggest a card" (decided Nov 16: after the launch basics, see Order; Dec 23: moved to the very end of the list).
 - Whether the import can target an existing card later (G14), should the seed file need a second pass.
 - I1: Hetzner or another VM provider (decided: one small paid VM, Postgres on it, deployed by Dokploy as a remote server).
 - I2 and J2: the product domain and the community domain.
