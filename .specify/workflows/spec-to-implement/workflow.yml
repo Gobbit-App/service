@@ -155,8 +155,16 @@ steps:
       /speckit.analyze one final time and fix anything the edits introduced
       (all severities). Then write READY.md in the feature directory with:
       a first line of exactly "STATUS: READY" or "STATUS: BLOCKED";
-      any blocking open questions from spec.md; the assumptions made during
-      clarification; the final Constrained-Field Coverage result; and the
+      then "## Decisions to check", the product decisions the spec made that
+      cost most to change later, each with its reason and what it means for
+      people using the product;
+      then "## Deviations", every departure from the feature description,
+      PLAN.md, community-go-list.md or an earlier decision, and every skipped
+      finding, each with why. Always write both sections, with "None." when
+      empty. They open the PR's Spec overview, so write them for a product
+      manager: plain language, no code names or file paths.
+      After them: any blocking open questions from spec.md; the other
+      assumptions made during clarification; the final Constrained-Field Coverage result; and the
       per-stage totals from review-log.md, including every skipped finding and
       why. STATUS is BLOCKED if any blocking open question, unresolved
       CRITICAL/HIGH finding, or uncovered constrained field remains.
