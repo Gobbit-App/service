@@ -4,14 +4,21 @@ STATUS: READY
 
 There are no blocking open questions, no unresolved CRITICAL or HIGH findings and no uncovered constrained fields.
 
-## Check these product calls first
+## Decisions to check
 
 The spec settled these without asking. Changing one after implementation costs the most.
 
-1. **Members only.** Visitors to a public deck can't react. PLAN.md said "members and visitors"; the later go-list says any interaction needs a registered user, and the later one was followed. PLAN.md is corrected in this PR.
+1. **Members only.** Only members of the deck can react, in any role. Visitors to a public deck can't, because any interaction needs a registered user.
 2. **Totals are not public.** Visitors see neither buttons nor numbers on public pages. This can be added later without changing stored data.
-3. **Nobody sees who reacted,** not even owners or the card's author. In a two-member deck a total still gives it away; that is accepted.
-4. **Reactions stay counted when a member leaves,** and go only when the account is erased.
+3. **Nobody sees who reacted,** not even owners or the card's author, so people can react freely. In a two-member deck a total still gives it away; that is accepted.
+4. **Reactions stay counted when a member leaves,** so totals don't drop when people move on. They go only when the account is erased.
+
+## Deviations
+
+1. **Visitors can't react.** The roadmap's Phase 14 intro said "members and visitors". The later go-list says any interaction needs a registered user, so the later one was followed, and the roadmap is corrected in this PR.
+2. **This came before go-list item G12.** G12 is not needed for the first release, so it moved to the very end of the list, as the maintainer asked.
+
+No review findings were skipped.
 
 ## Blocking open questions
 
@@ -48,8 +55,6 @@ None.
 | security-audit | 2 | 2 LOW | 2 | 0 |
 | readiness (final analyze) | 1 | 0 | 0 | 0 |
 | re-read after publishing | 1 | 2 LOW | 2 | 0 |
-
-No findings were skipped.
 
 `checklists/reactions.md` holds 24 unticked questions for the reviewer.
 
