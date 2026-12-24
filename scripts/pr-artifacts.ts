@@ -29,6 +29,8 @@ export type SpecFiles = Partial<Record<string, string>>;
 const USAGE = 'usage: pr-artifacts [--feature specs/NNN-name] [--pr <number>] [--dry-run]';
 const MEDIA_RE = /\.(png|jpe?g|webp|gif|mp4|mov)$/i;
 const VIDEO_RE = /\.(mp4|mov)$/i;
+// `gh pr-artifact publish` takes at most this many `--attach` per command.
+const MAX_ATTACH = 50;
 const TASK_RE = /^- \[([ xX])\] T\d+/;
 const SPEC_LINKS = [
   'spec.md',
@@ -235,6 +237,25 @@ function splitName(file: string): { screen: string; variant: string } {
     : { screen: stem.slice(0, cut), variant: stem.slice(cut + 2) };
 }
 
+/** Screenshot names in groups one publish can attach, a screen's variants kept together. */
+export function splitMedia(files: string[]): string[][] {
+  const screens = new Map<string, string[]>();
+  for (const file of files.filter((f) => MEDIA_RE.test(f)).sort()) {
+    const { screen } = splitName(file);
+    screens.set(screen, [...(screens.get(screen) ?? []), file]);
+  }
+  const parts: string[][] = [];
+  for (const group of screens.values()) {
+    for (let i = 0; i < group.length; i += MAX_ATTACH) {
+      const slice = group.slice(i, i + MAX_ATTACH);
+      const last = parts.at(-1);
+      if (last && last.length + slice.length <= MAX_ATTACH) last.push(...slice);
+      else parts.push(slice);
+    }
+  }
+  return parts;
+}
+
 /** `files` are the screenshot folder's names; `notes` maps `<screen>.md` to its text. */
 export function buildUiWalkthrough(files: string[], notes: SpecFiles): string | null {
   const media = files.filter((f) => MEDIA_RE.test(f)).sort();
@@ -412,15 +433,16 @@ export async function main(argv: string[], deps: Deps): Promise<number> {
     const artifactsDir = path.join(featureDir, '.artifacts');
     const shotsDir = path.join(artifactsDir, 'screenshots');
     const shots = await readdir(shotsDir).catch(() => [] as string[]);
-    const ui = buildUiWalkthrough(shots, await readMarkdown(shotsDir));
-    if (ui) {
+    const notes = await readMarkdown(shotsDir);
+    // shortcut: a republish with fewer parts leaves the old last part; delete it by hand if that happens.
+    splitMedia(shots).forEach((media, i) => {
       docs.push({
-        file: 'ui-walkthrough.md',
-        name: 'UI walkthrough',
-        text: ui,
-        attach: shots.filter((f) => MEDIA_RE.test(f)),
+        file: i ? `ui-walkthrough-${i + 1}.md` : 'ui-walkthrough.md',
+        name: i ? `UI walkthrough ${i + 1}` : 'UI walkthrough',
+        text: buildUiWalkthrough(media, notes) as string,
+        attach: media,
       });
-    }
+    });
 
     await mkdir(artifactsDir, { recursive: true });
     for (const doc of docs) {
