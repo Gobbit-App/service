@@ -3,13 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LAST_DECK_KEY } from '../lib/last-deck';
 
 vi.mock('./client', () => ({ api: {}, unwrap: vi.fn() }));
-const { isPublicPath, signOut, unauthorizedRedirect } = await import('./session');
+const { forgetDevice, isPublicPath, signOut, unauthorizedRedirect } = await import('./session');
 
 describe('isPublicPath / unauthorizedRedirect', () => {
   it('treats sign-in and auth error pages as public', () => {
     expect(isPublicPath('/sign-in')).toBe(true);
     expect(isPublicPath('/auth/error')).toBe(true);
     expect(isPublicPath('/join')).toBe(true);
+    expect(isPublicPath('/set-password')).toBe(true);
+    expect(unauthorizedRedirect({ pathname: '/set-password', search: '' })).toBeNull();
     expect(unauthorizedRedirect({ pathname: '/join', search: '?t=abc' })).toBeNull();
     expect(isPublicPath('/d/family')).toBe(false);
     expect(unauthorizedRedirect({ pathname: '/sign-in', search: '' })).toBeNull();
@@ -129,5 +131,23 @@ describe('signOut', () => {
       '[session] could not clear the persisted cache',
       expect.any(Error),
     );
+  });
+});
+
+describe('forgetDevice (065 FR-015)', () => {
+  it('clears everything even when one store fails, and never rejects', async () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(['x'], 1);
+    const clearDrafts = vi.fn().mockResolvedValue(undefined);
+    const log = vi.fn();
+    await forgetDevice({
+      queryClient,
+      removePersisted: () => Promise.reject(new Error('idb')),
+      clearDrafts,
+      log,
+    });
+    expect(queryClient.getQueryData(['x'])).toBeUndefined();
+    expect(clearDrafts).toHaveBeenCalled();
+    expect(log).toHaveBeenCalled();
   });
 });

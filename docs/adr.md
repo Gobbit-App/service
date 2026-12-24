@@ -888,3 +888,14 @@ Revises D167/D168 (015's locked-host rules).
 - **Notice** (D639): a Fixed close shows in the reporter's `GET /me/pending` for 14 days, derived at read time with no table, seen marker or bell count.
 
 **Rationale**: reports are not changes to the card, and they must stay out of every public and search read; one table with its own reads keeps that true. The review screen is where curators already act. Details: `docs/design/card-lifecycle.md`, `specs/064-report-a-problem/research.md`.
+
+## ADR-098: Passwords beside the mail link: written only with a mailed link, Argon2id, one refusal (D646–D649, D651–D653)
+
+**Decision**: a password is a third way in; the mail link and Google are unchanged.
+
+- **One way to write it** (D646–D648): joining, a first password and a reset all go through a mailed `sign_in` link flagged `sets_password`, used by `POST /auth/password` through the same consume path as the sign-in callback. No route writes a password on the strength of a session.
+- **Storage** (D649): `password_credentials`, one Argon2id PHC string per user through `@node-rs/argon2`; described in the export, never included.
+- **Sign-in** (D651, D652): address or username; per-IP then per-identifier limits, one verification always, one refusal for every failure; no account lock.
+- **Reset** (D653): ends the person's sessions, hand-off links and other password links in the same transaction.
+
+**Rationale**: one path keeps every registration rule, limit and event without a copy, stores nothing for an unproven address, and means a stolen session cannot take an account over for good. Details: `docs/design/auth.md`, `specs/065-password-sign-in/research.md`.

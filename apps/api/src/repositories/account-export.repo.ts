@@ -8,6 +8,7 @@ import {
   eventMutes,
   favorites,
   googleIdentities,
+  passwordCredentials,
   ingestJobs,
   ingestTokens,
   itemCategories,
@@ -320,6 +321,14 @@ export function createAccountExportRepo(db: DbExecutor) {
         .select({ linkedAt: googleIdentities.createdAt })
         .from(googleIdentities)
         .where(eq(googleIdentities.userId, userId));
+      return row ?? null;
+    },
+
+    async passwordCredential(userId: string) {
+      const [row] = await db
+        .select({ setAt: passwordCredentials.createdAt, changedAt: passwordCredentials.updatedAt })
+        .from(passwordCredentials)
+        .where(eq(passwordCredentials.userId, userId));
       return row ?? null;
     },
   };

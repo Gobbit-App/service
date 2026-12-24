@@ -59,11 +59,12 @@ export function registerAuthRoutes(
   });
 
   app.openapi(magicLinkRoute, async (c) => {
-    const { email, next, invite } = c.req.valid('json');
+    const { email, next, invite, setPassword } = c.req.valid('json');
     await services.auth.requestMagicLink({
       email,
       next,
       invite,
+      setPassword,
       ip: clientIp(c, env.CLIENT_IP_HEADER),
       requestId: c.get('requestId'),
       host: c.get('host'),
