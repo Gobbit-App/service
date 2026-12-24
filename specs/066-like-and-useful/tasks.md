@@ -26,16 +26,16 @@ description: "Tasks for 066 Like and useful"
 
 **Purpose**: table, contracts, reads and event type that every story uses.
 
-- [ ] T001 [P] Shared module packages/shared/src/reactions/index.ts, exported as `./reactions` in packages/shared/package.json: `REACTION_KINDS`, `reactionKindSchema`, `reactionStateSchema`, `reactionsSchema` and their types, as data-model.md § Shared constants and schemas. Add optional `reactions` to `itemSchema` in packages/shared/src/schemas/item.ts.
-- [ ] T002 [unit] packages/shared/src/reactions/index.test.ts: both kinds accepted and any other refused; a negative or fractional `count` refused; an extra key (such as a user id) refused; an item without `reactions` still parses. Depends on T001.
-- [ ] T003 Drizzle table `item_reactions` in packages/db/src/schema/item-reactions.ts, exported from packages/db/src/schema/index.ts. Columns, primary key and index exactly as data-model.md `item_reactions.item_id`, data-model.md `item_reactions.user_id`, data-model.md `item_reactions.kind` (enum built from `REACTION_KINDS`, as `card-reports.ts` does) and data-model.md `item_reactions.created_at`. Depends on T001.
-- [ ] T004 `pnpm db:generate` → packages/db/migrations/00NN_item_reactions.sql (next free number) plus hand-written packages/db/migrations/down/00NN_item_reactions.down.sql (drop table, then enum).
-- [ ] T005 [int] packages/db/test/item-reactions.int.test.ts: round-trip up/down/up; a duplicate (item, user, kind) refused; both kinds for one member accepted; an unknown kind refused; deleting the item, and deleting the user, each remove the rows (FR-002, FR-005, FR-013, FR-014).
-- [ ] T006 Add `item_reactions` with fate `export` and `erase` and its reason to apps/api/src/privacy/personal-data.ts (D667). The existing `personal-data.test.ts` passes (it fails from T003 until this is done). Depends on T003.
-- [ ] T007 Repository apps/api/src/repositories/reactions.repo.ts, following favorites.repo.ts:
+- [X] T001 [P] Shared module packages/shared/src/reactions/index.ts, exported as `./reactions` in packages/shared/package.json: `REACTION_KINDS`, `reactionKindSchema`, `reactionStateSchema`, `reactionsSchema` and their types, as data-model.md § Shared constants and schemas. Add optional `reactions` to `itemSchema` in packages/shared/src/schemas/item.ts.
+- [X] T002 [unit] packages/shared/src/reactions/index.test.ts: both kinds accepted and any other refused; a negative or fractional `count` refused; an extra key (such as a user id) refused; an item without `reactions` still parses. Depends on T001.
+- [X] T003 Drizzle table `item_reactions` in packages/db/src/schema/item-reactions.ts, exported from packages/db/src/schema/index.ts. Columns, primary key and index exactly as data-model.md `item_reactions.item_id`, data-model.md `item_reactions.user_id`, data-model.md `item_reactions.kind` (enum built from `REACTION_KINDS`, as `card-reports.ts` does) and data-model.md `item_reactions.created_at`. Depends on T001.
+- [X] T004 `pnpm db:generate` → packages/db/migrations/00NN_item_reactions.sql (next free number) plus hand-written packages/db/migrations/down/00NN_item_reactions.down.sql (drop table, then enum).
+- [X] T005 [int] packages/db/test/item-reactions.int.test.ts: round-trip up/down/up; a duplicate (item, user, kind) refused; both kinds for one member accepted; an unknown kind refused; deleting the item, and deleting the user, each remove the rows (FR-002, FR-005, FR-013, FR-014).
+- [X] T006 Add `item_reactions` with fate `export` and `erase` and its reason to apps/api/src/privacy/personal-data.ts (D667). The existing `personal-data.test.ts` passes (it fails from T003 until this is done). Depends on T003.
+- [X] T007 Repository apps/api/src/repositories/reactions.repo.ts, following favorites.repo.ts:
   - `add(itemId, userId, kind)` and `remove(itemId, userId, kind)`, each returning whether a row changed (`ON CONFLICT DO NOTHING`);
   - `statesFor(userId, itemIds)`: one grouped query returning count and own flag per item and kind.
-- [ ] T008 [P] Decision event type `reaction.set` in apps/api/src/services/reactions.events.ts, following reports.events.ts: outcomes, reasons and fields exactly as plan § Accountability.
+- [X] T008 [P] Decision event type `reaction.set` in apps/api/src/services/reactions.events.ts, following reports.events.ts: outcomes, reasons and fields exactly as plan § Accountability.
 
 **Checkpoint**: table, contracts and repository exist.
 

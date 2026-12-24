@@ -46,7 +46,8 @@
     "./limits": "./src/limits.ts",
     "./password": "./src/password.ts",
     "./deck-domain": "./src/deck-domain.ts",
-    "./reports": "./src/reports/index.ts"
+    "./reports": "./src/reports/index.ts",
+    "./reactions": "./src/reactions/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
