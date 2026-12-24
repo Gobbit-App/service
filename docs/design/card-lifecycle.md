@@ -164,3 +164,27 @@ hits are `dropped`, not `refused`.
   also needs gitignored overrides in `e2e/.stack/`). On the same stack `@smoke` had 83 passes and one
   timeout, `decks.spec.ts` "DELETE /decks/:id hides the deck"; this feature changes no code on that
   path, and the likely cause (containers can't reach Cloudinary) is not proven.
+
+## Reactions (066, `specs/066-like-and-useful`, ADR-099)
+
+Members of shared and communal decks, in any role, give a published and revealed card a **Like** or a **Useful**, take it back, and see both totals. Never personal decks, visitors or public surfaces; no name is shown to anyone.
+
+- `item_reactions` holds one row per member, card and kind; totals are counted on read, never stored.
+- The optional `reactions` on the item DTO is the eligibility rule: `PUT` / `DELETE /items/{id}/reactions/{kind}` answer the same 404 as reading when it is missing, and the web draws the row only when it is there.
+- Both routes are idempotent and answer that kind's `{ count, mine }`. Only a real change records `reaction.set` (`accepted` · `added`, `removed`; `refused` · `not_found`). There is no rate limit (D664).
+- Rows survive archive, soft delete and leaving the deck, and cascade with a hard-deleted card or an erased account.
+
+### Alert thresholds
+
+No operator control, as there is no limit to tune; recorded here until they become alerts.
+
+```text
+reaction.set
+# Alert: more than 300 events by one actorId in 1 h
+# Alert: refused over 20% of outcomes in 1 h, with at least 50 events
+```
+
+## Deviations from the 066 plan
+
+- The reaction buttons' tooltip is anchored to the row, not the button: the offline text is wider than a button and the card clipped it (seen with Hebrew words).
+- The reaction words follow the reader language like all card copy (FR-010), but `useReaderLanguage` is pinned to `en` app-wide until the Hebrew switch (D595), so Hebrew decks show "Like" and "Useful" until then. The Hebrew words are covered by unit tests; the e2e spec does not assert them, and the Hebrew screenshots came from a temporary local build.

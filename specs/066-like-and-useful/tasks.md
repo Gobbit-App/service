@@ -102,7 +102,7 @@ description: "Tasks for 066 Like and useful"
   - no `reactions` in `GET /public/{slug}/items`, one public item, or public search, and no total or button in the public HTML pages, their preview tags, or the private-card share page (FR-009, SC-003);
   - totals unchanged after a member leaves or is removed, and their own flags are back when they rejoin (FR-014).
 - [X] T022 [P] [US2] [unit] Extend apps/api/src/services/public-dtos.test.ts: `toPublicItem` has no `reactions` key (FR-009).
-- [ ] T023 [US2] [e2e:full] e2e/tests/full/reactions.spec.ts. Cover:
+- [X] T023 [US2] [e2e:full] e2e/tests/full/reactions.spec.ts. Cover:
   - A reacts to a card with both kinds; B sees both totals, not pressed, in the list, Browse, full view, search and card page (FR-006);
   - B reacts from a search result and it shows there at once; A takes one back and reloads;
   - offline: the button does not act and gives its reason, and totals still show;
@@ -128,7 +128,7 @@ description: "Tasks for 066 Like and useful"
 
 ## Phase 5: Close-out
 
-- [ ] T027 [P] Docs: a "Reactions" section with the alert thresholds of plan § Accountability in docs/design/card-lifecycle.md; the row and the two `Button` props in docs/design/icons-and-actions.md; `item_reactions` in docs/design/privacy.md where tables are listed; ADR-099 (D659–D661, D663) in docs/adr.md with one index row in docs/architecture.md (under 250 lines); one ground-rule line in CLAUDE.md.
+- [X] T027 [P] Docs: a "Reactions" section with the alert thresholds of plan § Accountability in docs/design/card-lifecycle.md; the row and the two `Button` props in docs/design/icons-and-actions.md; `item_reactions` in docs/design/privacy.md where tables are listed; ADR-099 (D659–D661, D663) in docs/adr.md with one index row in docs/architecture.md (under 250 lines); one ground-rule line in CLAUDE.md.
 - [ ] T028 [P] SC-004: time a list of 20 cards with 200 reactions each before and after, on the local stack, and record both numbers in specs/066-like-and-useful/implementation-notes.md. Fail the task at 50 ms or more added.
 - [ ] T029 Run quickstart.md, `pnpm typecheck`, `pnpm lint`, `pnpm test:unit`, `pnpm test:int`, the new `@full` spec, and `pnpm build:web && pnpm budget`. Copy deviations to docs/design/card-lifecycle.md. Update PLAN.md Phase 14 and the Tracking section of community-go-list.md.
 

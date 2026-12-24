@@ -112,6 +112,7 @@ only on `POST /ingest`.
 | Custom deck domains | An admin gives a deck its own hostname (Cloudflare for SaaS): the host is resolved first and never trusted, sessions and sign-in links are bound to `domain_id`, every route is classified in `route-scope.ts`, one zone and token per environment (062) | [custom-domains](design/custom-domains.md) · ADR-095 |
 | Card cover | Optional image on text, reminder, event, table and calc cards: own `items.cover` column (not payload), D160-style reference check, counted by the media sweep, bar below the title in lists, Browse and share previews; never on public pages or ingestion (044) | [card-media](design/card-media.md) · ADR-078 |
 | Reports | Members and public-page visitors report a card; owners and maintainers close reports in review; `card_reports`, never public (064) | [card-lifecycle](design/card-lifecycle.md) · ADR-097 |
+| Reactions | Members of shared and communal decks give a card Like or Useful; totals only, counted from `item_reactions`, never public (066) | [card-lifecycle](design/card-lifecycle.md) · ADR-099 |
 
 ## Testing
 
