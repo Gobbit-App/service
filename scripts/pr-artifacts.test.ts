@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -189,6 +189,33 @@ describe('main', () => {
     );
     expect(publish.args[publish.args.indexOf('--commit') + 1]).toBe('');
     expect(publish.cwd?.endsWith(path.join('specs', '063-demo', '.artifacts'))).toBe(true);
+  });
+
+  it('splits screenshots over several walkthroughs, 50 attachments at most', async () => {
+    const root = await fixture();
+    const shotsDir = path.join(root, 'specs', '063-demo', '.artifacts', 'screenshots');
+    await mkdir(shotsDir, { recursive: true });
+    const shots = Array.from({ length: 20 }, (_, screen) =>
+      ['a', 'b', 'c', 'd'].map((v) => `screen${String(screen).padStart(2, '0')}--${v}.png`),
+    ).flat();
+    await Promise.all(shots.map((f) => writeFile(path.join(shotsDir, f), '')));
+    const { deps, calls } = fakeDeps(root);
+    expect(await main([], deps)).toBe(0);
+
+    const parts = publishes(calls).filter((c) => c.args.includes('--attach'));
+    expect(parts.map((c) => c.args[c.args.indexOf('--name') + 1])).toEqual([
+      'UI walkthrough',
+      'UI walkthrough 2',
+    ]);
+    const all: string[] = [];
+    for (const { args, cwd } of parts) {
+      const attached = args.filter((_, i) => args[i - 1] === '--attach');
+      expect(attached.length).toBeLessThanOrEqual(50);
+      const text = await readFile(path.join(cwd!, args[args.indexOf('--body-file') + 1]), 'utf8');
+      expect(text.match(/\.\/screenshots\/[^)]+/g)).toEqual(attached);
+      all.push(...attached);
+    }
+    expect(all).toEqual(shots.map((f) => `./screenshots/${f}`));
   });
 
   it('returns 2 for an unknown feature folder', async () => {

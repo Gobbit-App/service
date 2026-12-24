@@ -80,7 +80,8 @@ task progress, the queue, halts and open implementation PRs.
 
 `pnpm pr:artifacts` publishes to the PR's Artifacts tab: Spec overview (also published by the spec flow's
 `publish` step), Feature status (once a task is checked or implementation notes exist) and UI walkthrough
-(screenshots). Implementation PRs run it after each push. Screenshots go in
+(screenshots, split into `UI walkthrough 2`, … past 50 files). Implementation PRs run it after each push. If
+the polling machine cannot publish, it saves `.artifacts/` under its state folder (`artifacts/`). Screenshots go in
 `specs/NNN-name/.artifacts/screenshots/<screen>--<variant>.png` with an optional `<screen>.md` note; `.artifacts/`
 is gitignored and screenshots use throwaway test data only (the repo is public). One-time setup:
 `gh extension install github/gh-pr-artifact`; each reviewer enables Feature preview → Pull Request Artifacts.
