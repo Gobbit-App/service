@@ -38,7 +38,8 @@ Traefik. CI runs `@smoke` against a Compose stack built from the commit (every P
 `ghcr.io/gobbit-app/service/{api,web}` with `GIT_SHA`, a `deploy` job calls the Dokploy webhook,
 which deploys `infra/docker-compose.yml` from `main` (ADR-073), and smoke waits for `/health` and `/version.json` to report the commit.
 → [design/deployment.md](design/deployment.md), [`infra/README.md`](../infra/README.md)
-(ADR-033, 034, 038, 039).
+(ADR-033, 034, 038, 039). That is staging; production is a manual deploy of the same images to its own
+server (ADR-099).
 
 ## Data model
 
@@ -222,3 +223,4 @@ Full text in [adr.md](adr.md). Decisions in specs continue the `D` series; durab
 | [092](adr.md#adr-092-app-metrics-one-registry-per-process-on-an-internal-port-decisions-counted-in-decisionlogger-mail-recorded-in-mail_sends-d561-d565) | App metrics: one registry per process on an internal port, decisions counted in `decisionLogger`, mail recorded in `mail_sends` |
 | [097](adr.md#adr-097-card-reports-own-table-routed-to-curators-in-the-review-area-closed-per-card-d631-d632-d634-d638-d639) | Card reports: own table, routed to curators in the review area, closed per card |
 | [098](adr.md#adr-098-passwords-beside-the-mail-link-written-only-with-a-mailed-link-argon2id-one-refusal-d646d649-d651d653) | Passwords are written only with a mailed link; Argon2id, one refusal |
+| [099](adr.md#adr-099-two-deployed-environments-staging-on-dokploy-production-on-plain-compose-over-ssh) | Staging on Dokploy from every merge; production on plain Compose, deployed by hand from the same images |

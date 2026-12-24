@@ -233,12 +233,18 @@ jobs:
   deploy:
     needs: image
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Records the commit under Staging; production only ships commits recorded here (ADR-099).
+    environment:
+      name: Staging
+      url: https://gobbit.niranhome.win
     steps:
       # Tell Dokploy to pull the new images and restart the Compose project. Skipped until the
       # DOKPLOY_DEPLOY_WEBHOOK secret (the compose service's deploy webhook URL) is set.
       # The compose service needs Autodeploy enabled, or Dokploy answers 400 ("Automatic
       # deployments are disabled for this compose").
-      - name: Redeploy on Dokploy
+      - id: redeploy
+        name: Redeploy on Dokploy
         env:
           DOKPLOY_DEPLOY_WEBHOOK: ${{ secrets.DOKPLOY_DEPLOY_WEBHOOK }}
           # Untrusted text (commit message) — passed via env and jq --arg, never inlined into the shell.
@@ -286,3 +292,16 @@ jobs:
             -H 'Content-Type: application/json' \
             -d "$payload"
           echo
+          echo 'triggered=true' >> "$GITHUB_OUTPUT"
+
+      # The webhook only queues the deploy; the record must mean staging really runs this commit.
+      - name: Wait until staging reports this commit
+        if: steps.redeploy.outputs.triggered == 'true'
+        run: |
+          for _ in $(seq 60); do
+            live=$(curl -fsS -m 10 https://gobbit.niranhome.win/version.json | jq -r .commit) || live=unreachable
+            [ "$live" = "$GITHUB_SHA" ] && exit 0
+            sleep 10
+          done
+          echo "::error::staging still reports $live after 10 minutes"
+          exit 1

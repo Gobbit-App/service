@@ -1,10 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const compose = readFileSync(
-  new URL('../../../../infra/docker-compose.yml', import.meta.url),
-  'utf8',
-);
+const read = (file: string) =>
+  readFileSync(new URL(`../../../../infra/${file}`, import.meta.url), 'utf8');
+const compose = read('docker-compose.yml');
 
 // Line-based: a service is a 2-space key under `services:`, its own keys sit at 4 spaces.
 function serviceBlock(name: string): string {
@@ -18,5 +17,9 @@ function serviceBlock(name: string): string {
 describe('compose guard (D569)', () => {
   it.each(['api', 'worker'])('%s publishes no ports', (name) => {
     expect(serviceBlock(name)).not.toMatch(/^ {4}ports:/m);
+  });
+
+  it('the production overlay publishes no ports at all (ADR-099)', () => {
+    expect(read('docker-compose.production.yml')).not.toMatch(/^\s*ports:/m);
   });
 });

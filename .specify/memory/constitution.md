@@ -102,8 +102,9 @@ map) and `docs/design/` (per-area detail).
   approval first. A plan that needs one lists it (name, purpose, default, optional or required) under
   "Needs approval" and stops there; implementation starts only after the maintainer approves, and
   the PR links the approval.
-- `main` is always deployable: CI builds the images, Dokploy deploys the image CI built, and smoke
-  waits for `/health` to report the commit [ADR-033, ADR-038].
+- `main` is always deployable: CI builds the images, Dokploy deploys them to staging, and smoke waits
+  for `/health` to report the commit [ADR-033, ADR-038]. Production is a manual deploy of an image CI
+  already built [ADR-099].
 
 ### VIII. Accountable by default (NON-NEGOTIABLE)
 
@@ -173,8 +174,8 @@ controls. The rules live in `docs/design/ui-system.md` [ADR-079].
 
 - Stack: Hono + Zod OpenAPI (API), pg-boss worker (separate process) [ADR-042], PostgreSQL 17 with
   pg_trgm and pgvector, Drizzle, React + Vite + TanStack Router/Query (web), Playwright, Vitest.
-- Deployment: Docker Compose on Dokploy behind Traefik; shared Postgres outside the Compose project
-  [ADR-039].
+- Deployment: staging is Docker Compose on Dokploy behind Traefik, with a shared Postgres outside the
+  Compose project [ADR-039]; production is plain Docker Compose with its own Postgres [ADR-099].
 - The repository is public (MPL-2.0). Everything committed, specs included, is written for outside
   readers [ADR-023, ADR-049].
 
@@ -206,4 +207,4 @@ controls. The rules live in `docs/design/ui-system.md` [ADR-079].
 - Amendments are PRs that edit this file and, if needed, the matching ADR. Versioning: MAJOR when a
   principle is removed or redefined, MINOR when one is added or materially expanded, PATCH for wording.
 
-**Version**: 1.8.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-22
+**Version**: 1.9.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-24

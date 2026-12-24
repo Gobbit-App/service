@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Deploys one commit of main on the production server (ADR-099). Installed as
+# /usr/local/sbin/gobbit-deploy and run as root by the CI deploy key's forced command:
+#   gobbit-deploy <40-character commit>   (stdin: a GHCR token, used for this pull only)
+set -euo pipefail
+
+GOBBIT_HOME=${GOBBIT_HOME:-/opt/gobbit}
+sha=${1:-}
+[[ $sha =~ ^[0-9a-f]{40}$ ]] || { echo 'usage: gobbit-deploy <40-character commit>' >&2; exit 2; }
+
+exec 9>"$GOBBIT_HOME/deploy.lock"
+flock -n 9 || { echo 'another deploy is running' >&2; exit 1; }
+
+cd "$GOBBIT_HOME/repo"
+git fetch --quiet origin main
+# The key may only ship what was merged: a compose file from elsewhere could mount the host.
+git merge-base --is-ancestor "$sha" origin/main || { echo "$sha is not on main" >&2; exit 1; }
+git checkout --quiet --force --detach "$sha"
+
+DOCKER_CONFIG=$(mktemp -d)
+export DOCKER_CONFIG
+trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+docker login ghcr.io --username gobbit-deploy --password-stdin >/dev/null
+
+export API_IMAGE_TAG=$sha WEB_IMAGE_TAG=$sha
+compose() {
+  docker compose --env-file "$GOBBIT_HOME/.env" \
+    -f infra/docker-compose.yml -f infra/docker-compose.production.yml "$@"
+}
+compose pull --quiet
+compose up -d --remove-orphans --wait --wait-timeout 240 || {
+  compose ps -a >&2
+  echo "deploy of $sha failed; on the server: docker logs gobbit-api-1" >&2
+  exit 1
+}
+docker image prune -af --filter until=168h >/dev/null
+echo "deployed $sha"
