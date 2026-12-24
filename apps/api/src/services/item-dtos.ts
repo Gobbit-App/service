@@ -1,8 +1,10 @@
 import type { ItemRow } from '@gobbit/db';
 import { can } from '@gobbit/shared';
+import type { Reactions } from '@gobbit/shared/reactions';
 import type { Item, MemberRole, ReminderState } from '@gobbit/shared';
 import { surveyOpen, surveyResultsVisible } from '@gobbit/shared/survey-rules';
 import type { SurveyPayload, SurveyState } from '@gobbit/shared/surveys';
+import type { ReactionsRepo } from '../repositories/reactions.repo';
 import type { SurveysRepo } from '../repositories/surveys.repo';
 import type { EventState } from '@gobbit/shared/events-cards';
 import { isLinkBearing } from '@gobbit/shared/links';
@@ -78,12 +80,13 @@ export function createSurveyStates(deps: {
 
 /**
  * Rows → DTOs with the categories `role` can see, the user's favorite flag and the link's active
- * check flag (D165); shared by items, review and search.
+ * check flag (D165) and reactions on eligible cards (D661); shared by items, review and search.
  */
 export function createItemDtoMapper(deps: {
   items: Pick<ItemsRepo, 'categoryIdsFor'>;
   favorites: Pick<FavoritesRepo, 'favoritedAmong'>;
   linkChecks: Pick<LinkChecksRepo, 'flagsFor'>;
+  reactions: Pick<ReactionsRepo, 'statesFor'>;
   /** D421: one batched deck-kind lookup per call. */
   decks: Pick<DecksRepo, 'kindsByIds'>;
   summaries: Pick<MemberSummaries, 'summaries' | 'cardCreator'>;
@@ -127,6 +130,25 @@ export function createItemDtoMapper(deps: {
       summaries.summaries(rows.flatMap((r) => r.createdBy ?? [])),
     ]);
 
+    const now = new Date();
+    const eligibleIds = rows
+      .filter((r) => {
+        const kind = kinds.get(r.deckId);
+        return (
+          kind !== undefined &&
+          kind !== 'personal' &&
+          r.status === 'published' &&
+          !r.deletedAt &&
+          (!r.revealAt || r.revealAt <= now)
+        );
+      })
+      .map((r) => r.id);
+    const reactions =
+      eligibleIds.length > 0
+        ? await deps.reactions.statesFor(user.id, eligibleIds)
+        : new Map<string, Reactions>();
+    const eligible = new Set(eligibleIds);
+
     return rows.map((row) => {
       const flag = flags.get(row.id);
       return toItemDto(
@@ -139,6 +161,12 @@ export function createItemDtoMapper(deps: {
         // unknown deck: treat as shared so the placeholder shows rather than hiding a creator
         summaries.cardCreator(row.createdBy, kinds.get(row.deckId) ?? 'shared', people),
         surveys.get(row.id) ?? null,
+        eligible.has(row.id)
+          ? (reactions.get(row.id) ?? {
+              like: { count: 0, mine: false },
+              useful: { count: 0, mine: false },
+            })
+          : null,
       );
     });
   };

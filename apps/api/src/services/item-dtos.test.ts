@@ -52,6 +52,7 @@ function setup() {
         [DECK_P, 'personal'],
       ]),
   );
+  const statesFor = vi.fn(async (_userId: string, _itemIds: string[]) => new Map());
   const summaries = createMemberSummaries({ users: { summariesByIds } as never });
   const map = createItemDtoMapper({
     items: { categoryIdsFor: async () => new Map() },
@@ -59,9 +60,15 @@ function setup() {
     linkChecks: { flagsFor: async () => new Map() },
     decks: { kindsByIds },
     summaries,
+    reactions: { statesFor },
   });
   const user = { id: 'viewer' } as never;
-  return { map: (rows: ItemRow[]) => map(user, rows, 'owner'), summariesByIds, kindsByIds };
+  return {
+    map: (rows: ItemRow[]) => map(user, rows, 'owner'),
+    summariesByIds,
+    kindsByIds,
+    statesFor,
+  };
 }
 
 describe('item DTO creator', () => {
@@ -88,5 +95,44 @@ describe('item DTO creator', () => {
     await s.map([row('i1', DECK_A, U1), row('i2', DECK_B, U1), row('i3', DECK_A, null)]);
     expect(s.summariesByIds).toHaveBeenCalledTimes(1);
     expect(s.kindsByIds).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('item DTO reactions', () => {
+  const zeros = { like: { count: 0, mine: false }, useful: { count: 0, mine: false } };
+  const PAST = new Date(Date.now() - 60_000);
+  const FUTURE = new Date(Date.now() + 3_600_000);
+  const ineligible: [string, ItemRow][] = [
+    ['in a personal deck', row('x', DECK_P, U1)],
+    ['in an unknown deck', row('x', 'unknown-deck', U1)],
+    ['proposed', { ...row('x', DECK_A, U1), status: 'proposed' }],
+    ['archived', { ...row('x', DECK_A, U1), status: 'archived' }],
+    ['deleted', { ...row('x', DECK_A, U1), deletedAt: PAST }],
+    ['not yet revealed', { ...row('x', DECK_A, U1), revealAt: FUTURE }],
+  ];
+
+  it('is present with zeros on an eligible card, revealed or with no reveal time', async () => {
+    const dtos = await setup().map([
+      row('i1', DECK_A, U1),
+      { ...row('i2', DECK_A, U1), revealAt: PAST },
+    ]);
+    for (const d of dtos) expect(d.reactions).toEqual(zeros);
+  });
+
+  it.each(ineligible)('is absent on a card that is %s', async (_name, card) => {
+    const s = setup();
+    const [dto] = await s.map([card]);
+    expect(dto).not.toHaveProperty('reactions');
+    expect(s.statesFor).not.toHaveBeenCalled();
+  });
+
+  it('asks once for a page, with the viewer and only the eligible ids', async () => {
+    const s = setup();
+    await s.map([
+      row('i1', DECK_A, U1),
+      row('i2', DECK_B, U1),
+      ...ineligible.map(([, card], n) => ({ ...card, id: `no${n}` })),
+    ]);
+    expect(s.statesFor.mock.calls).toEqual([['viewer', ['i1', 'i2']]]);
   });
 });

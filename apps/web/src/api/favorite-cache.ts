@@ -146,3 +146,13 @@ export function replaceInPages(data: PagesData | undefined, item: Item): PagesDa
   });
   return changed ? { ...data, pages } : data;
 }
+
+/** Applies `patch` to a listed card; the list is unchanged when it isn't listed. */
+export function patchItemInPages(
+  data: PagesData | undefined,
+  itemId: string,
+  patch: (item: Item) => Item,
+): PagesData | undefined {
+  const item = data?.pages.flatMap((page) => page.data).find((other) => other.id === itemId);
+  return item ? replaceInPages(data, patch(item)) : data;
+}

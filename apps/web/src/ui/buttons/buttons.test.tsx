@@ -78,6 +78,25 @@ describe('Button (D211)', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('exposes pressed, fills the icon and keeps its name (D665)', () => {
+    const { rerender } = render(<Button icon="star" label="Like" pressed={false} />);
+    const button = screen.getByRole('button', { name: 'Like' });
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(button.querySelector('svg')).toHaveAttribute('fill', 'none');
+    rerender(<Button icon="star" label="Like" pressed />);
+    expect(screen.getByRole('button', { name: 'Like' })).toHaveAttribute('aria-pressed', 'true');
+    expect(button.querySelector('svg')).toHaveAttribute('fill', 'currentColor');
+  });
+
+  it('shows a count after the label only above zero (D665)', () => {
+    const { rerender } = render(<Button icon="star" label="Like" count={3} />);
+    const button = screen.getByRole('button', { name: 'Like 3' });
+    expect(button).not.toHaveAttribute('aria-pressed');
+    rerender(<Button icon="star" label="Like" count={0} />);
+    expect(button).toHaveAccessibleName('Like');
+    expect(button).not.toHaveTextContent('0');
+  });
+
   it('uses the danger style', () => {
     render(<Button icon="trash" label="Revoke" variant="danger" />);
     expect(screen.getByRole('button')).toHaveClass('button--danger');

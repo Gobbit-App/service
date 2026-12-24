@@ -44,6 +44,7 @@ const example = () => ({
     },
   ],
   favorites: [{ deck: 'Home', title: 'Bins' }],
+  reactions: [{ deck: 'Home', title: 'Bins', kind: 'like' }],
   surveyAnswers: [{ deck: 'Home', survey: 'Lunch', answer: 'Pizza', at }],
   sharesSent: [{ channel: 'paste', deck: 'Home', at, status: 'done' }],
   eventMutes: [{ deck: 'Home', card: 'Party', at }],

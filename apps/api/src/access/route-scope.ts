@@ -140,6 +140,8 @@ export const ROUTE_CLASSES: Record<string, RouteClass> = {
   'DELETE /items/:id/mute': 'deck',
   'POST /items/:id/favorite': 'deck',
   'DELETE /items/:id/favorite': 'deck',
+  'PUT /items/:id/reactions/:kind': 'deck',
+  'DELETE /items/:id/reactions/:kind': 'deck',
   'GET /items/:id/report': 'deck',
   'PUT /items/:id/report': 'deck',
   'DELETE /items/:id/report': 'deck',

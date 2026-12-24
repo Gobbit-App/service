@@ -8,6 +8,7 @@ import {
   googleIdentities,
   ingestJobs,
   ingestTokens,
+  itemReactions,
   items,
   passwordCredentials,
   pushSubscriptions,
@@ -89,7 +90,7 @@ describe('account export (060)', () => {
       card: { type: 'link', title: 'A link', payload: { url: 'https://example.com/a' } },
     });
     await mine({ card: { type: 'text', title: 'My proposal', payload: {} }, status: 'proposed' });
-    await mine({
+    const secretCard = await mine({
       card: { type: 'text', title: 'HIDDEN-CAT', payload: {} },
       categoryIds: [hidden.id],
     });
@@ -144,6 +145,27 @@ describe('account export (060)', () => {
     await addFavorite(ctx.t.db, a, text);
     await addFavorite(ctx.t.db, a, theirs);
     secrets.push('B-BODY-SECRET', 'HIDDEN-CAT', 'DELETED-CARD', 'UNREVEALED-REMINDER');
+
+    // 066: a card in a deck a is not (or no longer) a member of
+    const left = await createDeck(ctx.t.db, b, { name: 'Left deck' });
+    const unreadable = await createItem(ctx.t.db, left, {
+      card: { type: 'text', title: 'LEFT-DECK-CARD', payload: {} },
+      createdBy: b.id,
+    });
+    secrets.push('LEFT-DECK-CARD');
+    // inserted newest first, so the order can only come from created_at
+    await ctx.t.db.insert(itemReactions).values(
+      [
+        { itemId: text.id, userId: a.id, kind: 'useful' as const },
+        { itemId: theirs.id, userId: a.id, kind: 'like' as const },
+        { itemId: theirs.id, userId: b.id, kind: 'useful' as const },
+        ...[secretCard.id, gone.id, reminder.id, unreadable.id].map((itemId) => ({
+          itemId,
+          userId: a.id,
+          kind: 'like' as const,
+        })),
+      ].map((r, i) => ({ ...r, createdAt: new Date(Date.now() - (i + 1) * 1000) })),
+    );
 
     const event = await createItem(ctx.t.db, shared, {
       card: {
@@ -302,6 +324,13 @@ describe('account export (060)', () => {
       setAt: '2026-01-02T03:04:05.000Z',
       changedAt: '2026-02-03T04:05:06.000Z',
     });
+  });
+
+  it('lists the reactions on readable cards, oldest first (066, FR-015)', () => {
+    expect(doc.reactions).toEqual([
+      { deck: 'Family', title: 'B-FAV-TITLE', kind: 'like' },
+      { deck: 'Family', title: 'Shared note', kind: 'useful' },
+    ]);
   });
 
   it('holds only the reports the person made, outside the decks (064, FR-025)', () => {

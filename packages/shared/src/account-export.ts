@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { deckKinds, itemStatuses, itemTypes, memberRoles } from './enums';
+import { reactionKindSchema } from './reactions';
 import { reportsMadeEntrySchema } from './reports';
 
 const at = z.string();
@@ -49,6 +50,7 @@ export const accountExportSchema = z.object({
   }),
   decks: z.array(deck),
   favorites: z.array(z.object({ deck: z.string(), title: z.string() })),
+  reactions: z.array(z.object({ deck: z.string(), title: z.string(), kind: reactionKindSchema })),
   surveyAnswers: z.array(
     z.object({ deck: z.string(), survey: z.string(), answer: z.string(), at }),
   ),
