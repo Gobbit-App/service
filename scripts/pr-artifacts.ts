@@ -32,6 +32,9 @@ const VIDEO_RE = /\.(mp4|mov)$/i;
 // `gh pr-artifact publish` takes at most this many `--attach` per command.
 const MAX_ATTACH = 50;
 const TASK_RE = /^- \[([ xX])\] T\d+/;
+/** READY.md headings the overview opens with; the readiness prompt in workflow.yml asks for them. */
+export const DECISIONS_HEADING = 'Decisions to check';
+export const DEVIATIONS_HEADING = 'Deviations';
 const SPEC_LINKS = [
   'spec.md',
   'plan.md',
@@ -109,11 +112,30 @@ function isDone(line: string): boolean {
   return !/^- \[ \]/.test(line);
 }
 
-export function storyLines(spec: string): string[] {
-  return spec.split('\n').flatMap((line) => {
-    const m = /^### User Story \d+\s+[-—]\s+(.+?)\s*\(Priority:\s*(P\d+)\)/.exec(line);
-    return m ? [`- **${m[2]}** ${m[1]}`] : [];
+/** Each user story's title and opening paragraphs, without its priority reason, tests and scenarios. */
+function stories(spec: string): string | undefined {
+  const lines = spec.split('\n');
+  const found = headings(lines).flatMap((h, i, all) => {
+    const m = /^User Story \d+\s+[-—]\s+(.+?)\s*\(Priority:\s*(P\d+)\)/.exec(h.text);
+    if (!m) return [];
+    const text = lines.slice(h.line + 1, all[i + 1]?.line).join('\n');
+    const intro = text.split(/^(?:\*\*(?:Why this priority|Independent Test|Acceptance)|---)/m)[0];
+    return [`### ${m[1]} (${m[2]})\n\n${intro.trim()}`.trim()];
   });
+  return found.join('\n\n') || undefined;
+}
+
+function decisionTitles(research: string): string | undefined {
+  const found = [...research.matchAll(/^## (D\d+)\s*[:—–-]\s*(.+)$/gm)];
+  return found.map((m) => `- ${m[1]}: ${m[2]}`).join('\n') || undefined;
+}
+
+function fold(summary: string, text: string | undefined): string | undefined {
+  return text ? `<details><summary>${summary}</summary>\n\n${text}\n\n</details>` : undefined;
+}
+
+function join(...parts: (string | undefined)[]): string | undefined {
+  return parts.filter(Boolean).join('\n\n') || undefined;
 }
 
 function prLink(pr: PrInfo): string {
@@ -149,6 +171,7 @@ export interface OverviewInput {
   blobBase: string;
 }
 
+/** Written for a product manager: decisions and deviations, then why, what and how, delivery last. */
 export function buildSpecOverview({
   specDir,
   files,
@@ -159,6 +182,8 @@ export function buildSpecOverview({
   const spec = files['spec.md'] ?? '';
   const plan = files['plan.md'] ?? '';
   const tasks = files['tasks.md'] ?? '';
+  const ready = files['READY.md'] ?? '';
+  const notes = files['implementation-notes.md'] ?? '';
   const title = /^#\s+(?:Feature Specification:\s*)?(.+)$/m.exec(spec)?.[1].trim() ?? specDir;
   const name = path.basename(specDir);
 
@@ -174,17 +199,42 @@ export function buildSpecOverview({
     (f) => `- [${f}](${blobBase}/${f})`,
   );
 
+  const toCheck = body(ready, new RegExp(`^${DECISIONS_HEADING}$`));
+  const clarified = body(spec, /^Clarifications$/);
+  const deviations = new RegExp(`^${DEVIATIONS_HEADING}$`);
+  const technical = decisionTitles(files['research.md'] ?? '');
+
   const parts = [
     `# ${title}`,
     facts.filter((f) => f).join(' · '),
-    e2e ? `**E2E tier**: ${e2e}` : undefined,
-    sec('This PR', prLink(pr)),
-    related.length > 1 ? sec('All PRs for this spec', prTable(related, pr)) : undefined,
+    sec(
+      'Decisions',
+      toCheck ? join(toCheck, fold('All product decisions, with reasons', clarified)) : clarified,
+    ),
+    // Older specs recorded no deviations section, which does not mean there were none.
+    sec(
+      'Deviations',
+      join(body(ready, deviations), fold('Made during implementation', body(notes, deviations))),
+    ),
+    sec('Open questions', body(spec, /^Open Questions/)),
+    sec('Why', body(spec, /^Background$/)),
+    sec('What it includes', join(stories(spec), fold('Edge cases', body(spec, /^Edge Cases/)))),
+    sec('How we know it works', body(spec, /^Success Criteria/)),
+    sec(
+      'How it works',
+      join(
+        body(plan, /^Summary$/),
+        technical &&
+          `**Technical decisions** ([reasons](${blobBase}/research.md)):\n\n${technical}`,
+        fold('Assumptions', body(spec, /^Assumptions/)),
+      ),
+    ),
+    sec('Left out of the plan', body(plan, /^Pruned/)),
     sec('PR split', body(plan, /^PR split/) ?? body(tasks, /^PR slicing/)),
-    sec('Summary', body(plan, /^Summary$/) ?? body(spec, /^Background$/)),
-    sec('User stories', storyLines(spec).join('\n') || undefined),
-    sec('Success criteria', body(spec, /^Success Criteria/)),
-    sec('Pruned', body(plan, /^Pruned/)),
+    related.length > 1
+      ? sec('All PRs for this spec', prTable(related, pr))
+      : sec('This PR', prLink(pr)),
+    e2e ? `**E2E tier**: ${e2e}` : undefined,
     sec('Read the full spec', links.join('\n')),
   ];
   return parts.filter((p): p is string => Boolean(p)).join('\n\n');

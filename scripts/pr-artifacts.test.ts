@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
+  DECISIONS_HEADING,
+  DEVIATIONS_HEADING,
   type Deps,
   type PrInfo,
   type SpecFiles,
@@ -48,6 +50,8 @@ const SPEC = [
   '# Feature Specification: Demo',
   '## User Scenarios & Testing *(mandatory)*',
   '### User Story 1 - A reader suggests (Priority: P1)',
+  'A reader opens a card.',
+  '**Why this priority**: core.',
   '## Success Criteria *(mandatory)*',
   '### Measurable Outcomes',
   '- **SC-001**: works',
@@ -61,11 +65,61 @@ describe('buildSpecOverview', () => {
     const md = overviewOf('specs/001-demo', { 'spec.md': SPEC, 'plan.md': PLAN_SPLIT });
     expect(md).toMatch(/^# Demo\n/);
     expect(md).toContain('## PR split\n\n1. **One**');
-    expect(md).toContain('## Summary\n\nShort.');
+    expect(md).toContain('## How it works\n\nShort.');
     expect(md).toContain('**E2E tier**: full.');
-    expect(md).toContain('- **P1** A reader suggests');
-    expect(md).toContain('## Success criteria\n\n### Measurable Outcomes');
+    expect(md).toContain('### A reader suggests (P1)\n\nA reader opens a card.');
+    expect(md).not.toContain('Why this priority');
+    expect(md).toContain('## How we know it works\n\n### Measurable Outcomes');
     expect(md).toContain(`[plan.md](${BLOB}/plan.md)`);
+  });
+
+  const CLARIFIED = `${SPEC}\n## Background\nBecause.\n## Clarifications\n- Q: a? → A: b`;
+  const READY = '# R\n## Decisions to check\n1. Members only\n## Deviations\nNone.';
+
+  it('opens with decisions and deviations, then why, what and how, and ends with delivery', () => {
+    const md = overviewOf('specs/001-demo', {
+      'spec.md': CLARIFIED,
+      'plan.md': PLAN_SPLIT,
+      'READY.md': READY,
+      'research.md': '## D1: One table\n- **Decision**: x\n## D2 — No limit',
+    });
+    expect(md.match(/^## .+/gm)).toEqual([
+      '## Decisions',
+      '## Deviations',
+      '## Why',
+      '## What it includes',
+      '## How we know it works',
+      '## How it works',
+      '## PR split',
+      '## This PR',
+      '## Read the full spec',
+    ]);
+    expect(md).toContain('## Decisions\n\n1. Members only\n\n<details>');
+    expect(md).toContain('## Deviations\n\nNone.');
+    expect(md).toContain('- D1: One table\n- D2: No limit');
+  });
+
+  it('shows the clarifications as the decisions, and no deviations, when READY.md lacks both', () => {
+    const md = overviewOf('specs/001-demo', { 'spec.md': CLARIFIED, 'READY.md': 'STATUS: READY' });
+    expect(md).toContain('## Decisions\n\n- Q: a? → A: b');
+    expect(md).not.toContain('## Deviations');
+  });
+
+  it('adds the deviations made during implementation', () => {
+    const md = overviewOf('specs/001-demo', {
+      'spec.md': SPEC,
+      'implementation-notes.md': '# Notes\n## Deviations\n- T001: x',
+    });
+    expect(md).toMatch(/## Deviations\n\n<details>.*Made during implementation.*\n\n- T001: x/);
+  });
+
+  it('uses the headings the readiness prompt asks for', async () => {
+    const workflow = await readFile(
+      new URL('../.specify/workflows/spec-to-implement/workflow.yml', import.meta.url),
+      'utf8',
+    );
+    expect(workflow).toContain(`"## ${DECISIONS_HEADING}"`);
+    expect(workflow).toContain(`"## ${DEVIATIONS_HEADING}"`);
   });
 
   it('takes the PR split from the tasks.md slicing section', () => {
