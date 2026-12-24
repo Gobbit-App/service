@@ -15,3 +15,14 @@ Unattended run. Each assumption takes the most conservative option.
 ## Deviations
 
 - FR-010, T023: the reaction words follow the reader language like all card copy, but `useReaderLanguage` is pinned to `en` app-wide until the Hebrew switch (D595). Hebrew decks show "Like" and "Useful" until then. The Hebrew words are covered by unit tests; the e2e spec does not assert them.
+
+## SC-004 timing (T028)
+
+`GET /decks/{id}/items?limit=20` as a reader, shared deck, 20 cards with 200 reactions each (100 Like, 100 Useful, from 200 members). Before is `dc4af5d` run from a temporary worktree, after is this branch; both apps ran in one process against the same Testcontainers Postgres, requests interleaved, 50 warm-up pairs then 500 timed pairs, two runs.
+
+| Run | Before median / p95 | After median / p95 | Added median |
+| --- | ------------------- | ------------------ | ------------ |
+| 1   | 16.4 / 24.7 ms      | 19.0 / 29.8 ms     | 2.6 ms       |
+| 2   | 16.2 / 24.6 ms      | 18.8 / 26.6 ms     | 2.6 ms       |
+
+Pass (limit: under 50 ms). The response grew from 12,258 to 13,918 bytes. These are in-process API times: network and browser rendering are not included, and the local Compose stack was not used (a throwaway test, since deleted).
