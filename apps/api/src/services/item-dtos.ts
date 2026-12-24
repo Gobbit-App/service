@@ -147,7 +147,6 @@ export function createItemDtoMapper(deps: {
       eligibleIds.length > 0
         ? await deps.reactions.statesFor(user.id, eligibleIds)
         : new Map<string, Reactions>();
-    const eligible = new Set(eligibleIds);
 
     return rows.map((row) => {
       const flag = flags.get(row.id);
@@ -161,12 +160,7 @@ export function createItemDtoMapper(deps: {
         // unknown deck: treat as shared so the placeholder shows rather than hiding a creator
         summaries.cardCreator(row.createdBy, kinds.get(row.deckId) ?? 'shared', people),
         surveys.get(row.id) ?? null,
-        eligible.has(row.id)
-          ? (reactions.get(row.id) ?? {
-              like: { count: 0, mine: false },
-              useful: { count: 0, mine: false },
-            })
-          : null,
+        reactions.get(row.id) ?? null,
       );
     });
   };

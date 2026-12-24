@@ -50,7 +50,7 @@ export function createReactionsService({ repo, getItem, decisions }: ReactionsSe
       }
 
       const states = await repo.statesFor(user.id, [itemId]);
-      return states.get(itemId)?.[kind] ?? { count: 0, mine: false };
+      return states.get(itemId)![kind];
     },
   };
 }

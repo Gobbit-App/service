@@ -52,7 +52,11 @@ function setup() {
         [DECK_P, 'personal'],
       ]),
   );
-  const statesFor = vi.fn(async (_userId: string, _itemIds: string[]) => new Map());
+  const none = { count: 0, mine: false };
+  const statesFor = vi.fn(
+    async (_userId: string, ids: string[]) =>
+      new Map(ids.map((id) => [id, { like: none, useful: none }])),
+  );
   const summaries = createMemberSummaries({ users: { summariesByIds } as never });
   const map = createItemDtoMapper({
     items: { categoryIdsFor: async () => new Map() },

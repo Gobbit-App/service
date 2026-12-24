@@ -29,9 +29,14 @@ export function createReactionsRepo(db: Db) {
       return rows.length > 0;
     },
 
-    /** Items with no reactions are absent; a present item has both kinds, zeros included. */
+    /** Every id asked for has an entry with both kinds, zeros included. */
     async statesFor(userId: string, itemIds: string[]): Promise<Map<string, Reactions>> {
-      const states = new Map<string, Reactions>();
+      const states = new Map<string, Reactions>(
+        itemIds.map((id) => [
+          id,
+          { like: { count: 0, mine: false }, useful: { count: 0, mine: false } },
+        ]),
+      );
 
       if (itemIds.length === 0) {
         return states;
@@ -49,12 +54,7 @@ export function createReactionsRepo(db: Db) {
         .groupBy(itemReactions.itemId, itemReactions.kind);
 
       for (const row of rows) {
-        const state = states.get(row.itemId) ?? {
-          like: { count: 0, mine: false },
-          useful: { count: 0, mine: false },
-        };
-        state[row.kind] = { count: row.count, mine: row.mine };
-        states.set(row.itemId, state);
+        states.get(row.itemId)![row.kind] = { count: row.count, mine: row.mine };
       }
 
       return states;

@@ -87,6 +87,19 @@ describe('useSetReaction', () => {
     expect(qc.getQueryData<SearchResponse>(searchKey)!.data[1].item).toEqual(other);
   });
 
+  it('marks every copy stale when a save fails', async () => {
+    PUT.mockRejectedValue(new Error('offline'));
+    const { qc, hook } = seed();
+    const like = hook('like');
+
+    act(() => like.current.mutate(true));
+
+    await waitFor(() => expect(like.current.isError).toBe(true));
+    for (const key of [allKey, categoryKey, queryKeys.item('i1'), searchKey]) {
+      expect(qc.getQueryState(key)?.isInvalidated).toBe(true);
+    }
+  });
+
   it('patches a removal with DELETE', async () => {
     DELETE.mockReturnValue(deferred().promise);
     const mine = { ...before, useful: { count: 5, mine: true } };

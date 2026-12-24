@@ -16,7 +16,10 @@ function setup(o: { changed?: boolean; states?: Reactions; read?: () => Promise<
   const repo = {
     add: vi.fn(async () => o.changed ?? true),
     remove: vi.fn(async () => o.changed ?? true),
-    statesFor: vi.fn(async () => new Map(o.states ? [[ITEM, o.states]] : [])),
+    statesFor: vi.fn(async () => {
+      const none = { count: 0, mine: false };
+      return new Map([[ITEM, o.states ?? { like: none, useful: none }]]);
+    }),
   };
   const getItem = vi.fn(
     o.read ??

@@ -60,6 +60,10 @@ export function useSetReaction(itemId: string, kind: ReactionKind) {
     onError: (_error, _mine, context) => {
       const previous = context?.previous;
       if (previous) patchReaction(qc, itemId, kind, () => previous);
+      // After two failed presses the rollback is itself a guess, so let the server's state win.
+      for (const queryKey of [queryKeys.itemLists, queryKeys.item(itemId), [SEARCH_KEY]]) {
+        void qc.invalidateQueries({ queryKey });
+      }
     },
   });
 }
