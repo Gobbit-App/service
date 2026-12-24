@@ -64,6 +64,7 @@ export function buildMediaServices(deps: {
   env: Pick<
     Env,
     | 'CLOUDINARY_URL'
+    | 'CLOUDINARY_ROOT_FOLDER'
     | 'LINK_ARTICLE_IMAGE_MIN_PX'
     | 'LINK_LOOKUP_TIMEOUT_MS'
     | 'MEDIA_MAX_BYTES_PDF'
@@ -84,7 +85,7 @@ export function buildMediaServices(deps: {
     wiring.mediaStore !== undefined
       ? wiring.mediaStore
       : cloudinary
-        ? createCloudinaryMediaStore(cloudinary)
+        ? createCloudinaryMediaStore(cloudinary, env.CLOUDINARY_ROOT_FOLDER)
         : null;
 
   return {

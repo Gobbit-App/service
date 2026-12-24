@@ -15,7 +15,7 @@ const now = new Date('2026-03-01T10:00:00.400Z');
 const deckId = '0b6f3a52-5d0e-4c55-9f43-2f1d8f6a7b10';
 
 describe('signEditorUpload (D133, D389)', () => {
-  const signed = signEditorUpload(creds, deckId, now, {
+  const signed = signEditorUpload(creds, 'gobbit/prod', deckId, now, {
     kind: 'image',
     maxBytes: MEDIA_IMAGE_MAX_BYTES,
   });
@@ -25,7 +25,7 @@ describe('signEditorUpload (D133, D389)', () => {
       uploadUrl: 'https://api.cloudinary.com/v1_1/test-cloud/image/upload',
       apiKey: 'test-key',
       timestamp: 1_772_359_200,
-      folder: `gobbit/items/${deckId}`,
+      folder: `gobbit/prod/items/${deckId}`,
       tags: `editor,deck:${deckId}`,
       allowedFormats: 'jpg,png,webp,heic,heif',
       maxBytes: MEDIA_IMAGE_MAX_BYTES,
@@ -59,7 +59,7 @@ describe('signEditorUpload (D133, D389)', () => {
 
   it('signs no eager renditions for photos and PDFs', () => {
     expect(signed.eager).toBeUndefined();
-    const pdf = signEditorUpload(creds, deckId, now, { kind: 'pdf', maxBytes: 10 });
+    const pdf = signEditorUpload(creds, 'gobbit/prod', deckId, now, { kind: 'pdf', maxBytes: 10 });
     expect(pdf).toMatchObject({
       kind: 'pdf',
       uploadUrl: 'https://api.cloudinary.com/v1_1/test-cloud/image/upload',
@@ -72,7 +72,7 @@ describe('signEditorUpload (D133, D389)', () => {
   it.each(['audio', 'video'] as const)(
     'signs %s as a video resource with its formats and eager renditions',
     (kind) => {
-      const out = signEditorUpload(creds, deckId, now, { kind, maxBytes: 99 });
+      const out = signEditorUpload(creds, 'gobbit/prod', deckId, now, { kind, maxBytes: 99 });
       expect(out.uploadUrl).toBe('https://api.cloudinary.com/v1_1/test-cloud/video/upload');
       expect(out.allowedFormats).toBe(MEDIA_FORMATS[kind].join(','));
       expect(out.eager).toBe(mediaEagerParam(kind));

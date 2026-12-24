@@ -17,7 +17,7 @@ Anything shared into Gobbit (Android share sheet, iPhone Shortcut, paste box, op
 ```
 session or ing_ token (ingest-auth, only on this route) → JSON, or multipart with ≤ 3 `files`
   → ingest.service.submit: deck (bound token > deckId > me), item.create, daily caps (per channel + combined → 429),
-    images → Cloudinary gobbit/ingest/<deckId> (tags ingest, job:<id>)
+    images → Cloudinary <root>/ingest/<deckId> (tags ingest, job:<id>)
   → insert ingest_jobs (queued) → commit → enqueue `ingest {jobId}` (singleton per job) → 202 { id, status }
 ```
 

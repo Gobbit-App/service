@@ -418,6 +418,28 @@ describe('env', () => {
     });
   });
 
+  describe('Cloudinary root folder', () => {
+    const base = { DATABASE_URL: 'postgres://localhost/db' };
+
+    it('defaults to gobbit, also when set empty', () => {
+      expect(parseEnv(base).CLOUDINARY_ROOT_FOLDER).toBe('gobbit');
+      expect(parseEnv({ ...base, CLOUDINARY_ROOT_FOLDER: '' }).CLOUDINARY_ROOT_FOLDER).toBe(
+        'gobbit',
+      );
+    });
+
+    it('accepts nested folders and refuses stray slashes or other characters', () => {
+      expect(
+        parseEnv({ ...base, CLOUDINARY_ROOT_FOLDER: 'gobbit/prod' }).CLOUDINARY_ROOT_FOLDER,
+      ).toBe('gobbit/prod');
+      for (const bad of ['/gobbit', 'gobbit/', 'gobbit//prod', '../prod', 'gobbit prod']) {
+        expect(() => parseEnv({ ...base, CLOUDINARY_ROOT_FOLDER: bad })).toThrow(
+          /CLOUDINARY_ROOT_FOLDER/,
+        );
+      }
+    });
+  });
+
   describe('metrics settings (059)', () => {
     const prod = {
       DATABASE_URL: validUrl,

@@ -12,9 +12,9 @@ import type { CloudinaryCredentials } from '../lib/cloudinary-url';
 /** Tag on every editor upload; with `deck:<id>` it lets Phase 7 find a deck's images (D129). */
 export const EDITOR_UPLOAD_TAG = 'editor';
 
-/** Folder that holds a deck's editor uploads (ingest uses `gobbit/ingest/<deckId>`). */
-export function editorUploadFolder(deckId: string): string {
-  return `gobbit/items/${deckId}`;
+/** Folder that holds a deck's editor uploads (ingest uses `<root>/ingest/<deckId>`). */
+export function editorUploadFolder(root: string, deckId: string): string {
+  return `${root}/items/${deckId}`;
 }
 
 export function deckTag(deckId: string): string {
@@ -22,8 +22,8 @@ export function deckTag(deckId: string): string {
 }
 
 /** 046 D423: a member's profile photos live apart from every deck. */
-export function profileUploadFolder(userId: string): string {
-  return `gobbit/profiles/${userId}`;
+export function profileUploadFolder(root: string, userId: string): string {
+  return `${root}/profiles/${userId}`;
 }
 
 /**
@@ -34,13 +34,14 @@ export function profileUploadFolder(userId: string): string {
  */
 export function signEditorUpload(
   creds: CloudinaryCredentials,
+  root: string,
   deckId: string,
   now: Date,
   opts: { kind: MediaKind; maxBytes: number },
 ): MediaSignResponse {
   return signUploadIn(
     creds,
-    { folder: editorUploadFolder(deckId), tags: [EDITOR_UPLOAD_TAG, deckTag(deckId)] },
+    { folder: editorUploadFolder(root, deckId), tags: [EDITOR_UPLOAD_TAG, deckTag(deckId)] },
     now,
     opts,
   );
@@ -49,13 +50,14 @@ export function signEditorUpload(
 /** 046 D423: the same signed permission for a member's profile photo. */
 export function signProfileUpload(
   creds: CloudinaryCredentials,
+  root: string,
   userId: string,
   now: Date,
   opts: { kind: MediaKind; maxBytes: number },
 ): MediaSignResponse {
   return signUploadIn(
     creds,
-    { folder: profileUploadFolder(userId), tags: ['profile', `user:${userId}`] },
+    { folder: profileUploadFolder(root, userId), tags: ['profile', `user:${userId}`] },
     now,
     opts,
   );
