@@ -207,7 +207,6 @@ export function buildSpecOverview({
   const parts = [
     `# ${title}`,
     facts.filter((f) => f).join(' · '),
-    sec('Open questions', body(spec, /^Open Questions/)),
     sec(
       'Decisions',
       toCheck ? join(toCheck, fold('All product decisions, with reasons', clarified)) : clarified,
@@ -217,6 +216,7 @@ export function buildSpecOverview({
       'Deviations',
       join(body(ready, deviations), fold('Made during implementation', body(notes, deviations))),
     ),
+    sec('Open questions', body(spec, /^Open Questions/)),
     sec('Why', body(spec, /^Background$/)),
     sec('What it includes', join(stories(spec), fold('Edge cases', body(spec, /^Edge Cases/)))),
     sec('How we know it works', body(spec, /^Success Criteria/)),
