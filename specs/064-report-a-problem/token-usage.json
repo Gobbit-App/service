@@ -272,23 +272,53 @@
         "total": 6563346
       },
       "costUSD": 1.9819
+    },
+    {
+      "id": "9eda989c-3267-4f86-9d32-51d510b6ecdb#1",
+      "step": "specify",
+      "startedAt": "2026-12-23T17:39:27.815Z",
+      "endedAt": "2026-12-23T17:43:51.036Z",
+      "sessionId": "9eda989c-3267-4f86-9d32-51d510b6ecdb",
+      "machine": "K4VH9MVNCF",
+      "account": {
+        "email": "yoav@cloudinary.tech",
+        "organization": "Cloudinary CTO"
+      },
+      "models": {
+        "claude-opus-5-6": {
+          "input": 19,
+          "output": 15926,
+          "cacheWrite5m": 1067,
+          "cacheWrite1h": 208190,
+          "cacheRead": 617376,
+          "costUSD": 2.7955
+        }
+      },
+      "tokens": {
+        "input": 19,
+        "output": 15926,
+        "cacheWrite": 209257,
+        "cacheRead": 617376,
+        "total": 842578
+      },
+      "costUSD": 2.7955
     }
   ],
   "totals": {
-    "entries": 9,
-    "sessions": 2,
+    "entries": 10,
+    "sessions": 3,
     "tokens": {
-      "input": 1028,
-      "output": 448944,
-      "cacheWrite": 3660126,
-      "cacheRead": 48091319,
-      "total": 52201417
+      "input": 1047,
+      "output": 464870,
+      "cacheWrite": 3869383,
+      "cacheRead": 48708695,
+      "total": 53043995
     },
-    "costUSD": 28.3567,
+    "costUSD": 31.1522,
     "byStep": {
       "specify": {
-        "tokens": 2717942,
-        "costUSD": 1.8476
+        "tokens": 3560520,
+        "costUSD": 4.6431
       },
       "plan": {
         "tokens": 4730483,
@@ -331,12 +361,20 @@
         "cacheWrite1h": 269717,
         "cacheRead": 33013054,
         "costUSD": 17.6643
+      },
+      "claude-opus-5-6": {
+        "input": 19,
+        "output": 15926,
+        "cacheWrite5m": 1067,
+        "cacheWrite1h": 208190,
+        "cacheRead": 617376,
+        "costUSD": 2.7955
       }
     },
     "byMachine": {
       "K4VH9MVNCF": {
-        "tokens": 15856572,
-        "costUSD": 10.6924
+        "tokens": 16699150,
+        "costUSD": 13.4879
       },
       "yoav-mini": {
         "tokens": 36344845,

@@ -302,24 +302,22 @@ Rules:
 
 ## Phase 14 — Feedback and discussion on communal decks
 
-Nov 11: stub, not planned. Decisions are TBD and get D numbers when the feature goes through `/speckit-specify`. Members and visitors of a communal deck can react to cards and report problems. Later, each card can carry a forum-style discussion thread. Depends on Phase 8 (communal decks, public pages), Phase 11 (abuse controls, GDPR export and delete) and the accountability rules (constitution VIII). The two parts are separate features: feedback first, threads after their own detailed plan.
+Nov 11: stub, not planned. Decisions are TBD and get D numbers when the feature goes through `/speckit-specify`. Members of shared and communal decks can react to cards; members, and visitors of a public communal deck, can report problems. Later, each card can carry a forum-style discussion thread. Depends on Phase 8 (communal decks, public pages), Phase 11 (abuse controls, GDPR export and delete) and the accountability rules (constitution VIII). The two parts are separate features: feedback first, threads after their own detailed plan.
 
 Scope (draft):
 - **Positive-only feedback.** Each card has two buttons, "like" and "useful". There is no dislike or downvote, and counts never go below zero.
 - **Report a problem.** Any card can be reported (wrong, outdated, broken link, inappropriate). Reports go to the people who curate the deck and never show publicly.
 - **Discussion threads (later).** A forum-style thread under a card. This part needs its own detailed plan before work starts.
 
-Open decisions (TBD):
-- **Which decks:** communal only, or shared decks as well? Personal decks never.
-- **Who can react:** signed-in members only, or anonymous visitors on public pages too (one per device, per-IP limits through `anon-rate-limiter`)?
-- **Visibility of counts:** who sees like/useful counts (everyone, members, curators only), and whether they affect search ranking or ordering.
-- **Undo and identity:** whether a reaction can be undone, and whether curators can see who reacted or only totals.
-- **Report flow:** fixed reasons or free text; who receives reports (publishers, maintainers, owners); whether a report shows up in the review queue or in its own inbox; what closes one (fixed, dismissed, card archived); whether the reporter hears back.
-- **Accountability:** decision events for accepted and refused reactions and reports, and for every report resolution; alert thresholds (e.g. a burst of reports on one card).
-- **Threads:** who can post and read, whether threads follow category visibility, nesting depth, edit and delete windows, moderation (hide, lock, ban), notifications, rich-text subset (`@gobbit/shared/rich-text`), threads on public pages, and how GDPR delete treats posts.
-- **Relationship to the activity log:** whether reactions and reports go into `item_events` or their own tables.
+Settled for like and useful in `066-like-and-useful` (D659–D667): shared and communal decks, members only, totals visible to every member who can see the card and to no visitor, no effect on search or order, undo by pressing again, totals only (nobody sees who reacted), rows in their own table.
 
-- [ ] **1. Like and useful** — TBD with the feature spec.
+Open decisions (TBD):
+- **Report flow:** fixed reasons or free text; who receives reports (publishers, maintainers, owners); whether a report shows up in the review queue or in its own inbox; what closes one (fixed, dismissed, card archived); whether the reporter hears back.
+- **Accountability:** decision events for accepted and refused reports, and for every report resolution; alert thresholds (e.g. a burst of reports on one card).
+- **Threads:** who can post and read, whether threads follow category visibility, nesting depth, edit and delete windows, moderation (hide, lock, ban), notifications, rich-text subset (`@gobbit/shared/rich-text`), threads on public pages, and how GDPR delete treats posts.
+- **Relationship to the activity log:** whether reports go into `item_events` or their own tables.
+
+- [ ] **1. Like and useful** → [`066-like-and-useful`](specs/066-like-and-useful/spec.md).
 - [ ] **2. Report a problem** → [`064-report-a-problem`](specs/064-report-a-problem/spec.md).
 - [ ] **3. Discussion threads** — TBD; needs a detailed plan first.
 
