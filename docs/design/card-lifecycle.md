@@ -186,5 +186,6 @@ reaction.set
 
 ## Deviations from the 066 plan
 
+- D666: after a failed press the cached lists, card and search results are marked stale and refetched, unless another press on the same card is still saving. The rollback alone can restore an earlier guess when one button failed on two surfaces.
 - The reaction buttons' tooltip is anchored to the row, not the button: the offline text is wider than a button and the card clipped it (seen with Hebrew words).
 - The reaction words follow the reader language like all card copy (FR-010), but `useReaderLanguage` is pinned to `en` app-wide until the Hebrew switch (D595), so Hebrew decks show "Like" and "Useful" until then. The Hebrew words are covered by unit tests; the e2e spec does not assert them, and the Hebrew screenshots came from a temporary local build.

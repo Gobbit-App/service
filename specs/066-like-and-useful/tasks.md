@@ -106,7 +106,7 @@ description: "Tasks for 066 Like and useful"
   - A reacts to a card with both kinds; B sees both totals, not pressed, in the list, Browse, full view, search and card page (FR-006);
   - B reacts from a search result and it shows there at once; A takes one back and reloads;
   - offline: the button does not act and gives its reason, and totals still show;
-  - a Hebrew deck shows the Hebrew words;
+  - a Hebrew deck shows the Hebrew words (not asserted: reader copy is pinned to English until D595, see implementation-notes.md § Deviations);
   - the public page of the card, signed out, has neither button nor total.
   - Depends on T020.
 

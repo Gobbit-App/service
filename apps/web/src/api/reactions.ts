@@ -31,7 +31,9 @@ function patchReaction(
 /** D666: adds (`true`) or removes the caller's reaction of one kind, optimistically. */
 export function useSetReaction(itemId: string, kind: ReactionKind) {
   const qc = useQueryClient();
+  const mutationKey = ['reaction', itemId];
   return useMutation({
+    mutationKey,
     // Presses of one button on two surfaces are sent in order.
     scope: { id: `reaction:${itemId}:${kind}` },
     mutationFn: (mine: boolean): Promise<ReactionState> => {
@@ -61,6 +63,8 @@ export function useSetReaction(itemId: string, kind: ReactionKind) {
       const previous = context?.previous;
       if (previous) patchReaction(qc, itemId, kind, () => previous);
       // After two failed presses the rollback is itself a guess, so let the server's state win.
+      // Not while another press on this card is saving: a refetch could land over its answer.
+      if (qc.isMutating({ mutationKey }) > 1) return;
       for (const queryKey of [queryKeys.itemLists, queryKeys.item(itemId), [SEARCH_KEY]]) {
         void qc.invalidateQueries({ queryKey });
       }

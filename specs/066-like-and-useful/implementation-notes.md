@@ -14,6 +14,7 @@ Unattended run. Each assumption takes the most conservative option.
 
 ## Deviations
 
+- D666: after a failed press the cached lists, card and search results are marked stale and refetched, unless another press on the same card is still saving. The rollback alone can restore an earlier guess when one button failed on two surfaces.
 - FR-010, T023: the reaction words follow the reader language like all card copy, but `useReaderLanguage` is pinned to `en` app-wide until the Hebrew switch (D595). Hebrew decks show "Like" and "Useful" until then. The Hebrew words are covered by unit tests; the e2e spec does not assert them.
 
 ## SC-004 timing (T028)

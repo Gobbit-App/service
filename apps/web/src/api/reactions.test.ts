@@ -100,6 +100,25 @@ describe('useSetReaction', () => {
     }
   });
 
+  it('does not refetch while another press on the card is saving', async () => {
+    const useful = deferred();
+    const like = deferred();
+    PUT.mockImplementation((_path, options: ReturnType<typeof params>) =>
+      options.params.path.kind === 'like' ? like.promise : useful.promise,
+    );
+    const { qc, hook } = seed();
+    const likeHook = hook('like');
+    const usefulHook = hook('useful');
+
+    act(() => usefulHook.current.mutate(true));
+    act(() => likeHook.current.mutate(true));
+    await waitFor(() => expect(PUT).toHaveBeenCalledTimes(2));
+    act(() => like.reject(new Error('offline')));
+
+    await waitFor(() => expect(likeHook.current.isError).toBe(true));
+    expect(qc.getQueryState(allKey)?.isInvalidated).toBe(false);
+  });
+
   it('patches a removal with DELETE', async () => {
     DELETE.mockReturnValue(deferred().promise);
     const mine = { ...before, useful: { count: 5, mine: true } };
