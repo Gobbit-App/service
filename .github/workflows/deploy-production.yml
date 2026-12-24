@@ -1,11 +1,11 @@
 name: Deploy production
 
-# ADR-099: manual only. Ships images CI already built from main; staging gets every merge by itself.
+# ADR-099: manual only. Ships the images staging ran; staging gets every merge by itself.
 on:
   workflow_dispatch:
     inputs:
       commit:
-        description: Full commit SHA on main (empty = the newest one with images)
+        description: Full commit SHA that ran on staging (empty = what staging runs now)
         required: false
 
 concurrency:
@@ -17,46 +17,45 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: Production
+    # No automatic record: it would name the head of main, not the commit being deployed.
+    environment:
+      name: Production
+      deployment: false
     permissions:
       contents: read
       packages: read
+      deployments: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      # Docs-only commits have no images, so the head of main is not always deployable.
       - id: pick
-        name: Pick the commit
+        name: Pick the commit staging ran
         env:
           COMMIT: ${{ inputs.commit }}
-          IMAGE_REPO: ghcr.io/${{ github.repository }}
         run: |
           set -euo pipefail
+          sha=${COMMIT:-$(curl -fsS -m 20 https://gobbit.niranhome.win/version.json | jq -r .commit)}
+          [[ $sha =~ ^[0-9a-f]{40}$ ]] || { echo '::error::not a full 40-character commit'; exit 1; }
           if [ -n "$COMMIT" ]; then
-            [[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || { echo '::error::commit must be a full 40-character SHA'; exit 1; }
-            git merge-base --is-ancestor "$COMMIT" HEAD || { echo '::error::commit is not on main'; exit 1; }
-            candidates=$COMMIT
-          else
-            candidates=$(git rev-list --first-parent -n 50 HEAD)
+            ok=
+            for id in $(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=Staging&sha=$sha" --jq '.[].id'); do
+              ok+=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '.[] | select(.state == "success") | .id')
+            done
+            [ -n "$ok" ] || { echo "::error::$sha never ran on staging"; exit 1; }
           fi
-          for sha in $candidates; do
-            if docker manifest inspect "${IMAGE_REPO,,}/api:$sha" >/dev/null 2>&1 &&
-              docker manifest inspect "${IMAGE_REPO,,}/web:$sha" >/dev/null 2>&1; then
-              echo "sha=$sha" >> "$GITHUB_OUTPUT"
-              echo "### Production: $(git log -1 --format='%h %s' "$sha")" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-          done
-          echo '::error::no api and web images found for that commit'
-          exit 1
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "### Production: [\`${sha:0:7}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$sha)" >> "$GITHUB_STEP_SUMMARY"
+
+      - id: record
+        name: Record the deployment
+        env:
+          SHA: ${{ steps.pick.outputs.sha }}
+        run: |
+          set -euo pipefail
+          id=$(jq -n --arg ref "$SHA" \
+            '{ref: $ref, environment: "Production", auto_merge: false, required_contexts: []}' |
+            gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)
+          echo "id=$id" >> "$GITHUB_OUTPUT"
 
       - name: Deploy over SSH
         env:
@@ -76,6 +75,8 @@ jobs:
 
       # Skipped until the Production environment has API_BASE_URL (set once the domain resolves).
       - if: vars.API_BASE_URL != ''
+        uses: actions/checkout@v7
+      - if: vars.API_BASE_URL != ''
         uses: pnpm/action-setup@v6
       - if: vars.API_BASE_URL != ''
         uses: actions/setup-node@v7
@@ -89,3 +90,13 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm post-deploy-check "${API_BASE_URL%/api}" --sha "$SHA"
+
+      - name: Record the outcome
+        if: always() && steps.record.outputs.id != ''
+        env:
+          ID: ${{ steps.record.outputs.id }}
+          STATE: ${{ job.status == 'success' && 'success' || 'failure' }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/deployments/$ID/statuses" -f state="$STATE" \
+            -f environment_url=https://thegobbit.app \
+            -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

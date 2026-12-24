@@ -904,7 +904,7 @@ Revises D167/D168 (015's locked-host rules).
 
 **Decision**: every merge to `main` still deploys to staging (the Dokploy instance, ADR-073). Production is a separate server that changes only when someone runs the **Deploy production** workflow.
 
-- **Same images**: production runs the images CI built for a commit on `main`, by full SHA. No rebuild, never `latest`. Rolling back is deploying an older commit; it does not undo migrations.
+- **Same images**: production runs the images staging ran, by full SHA: what staging serves now by default, or an earlier commit with a successful `Staging` deployment record. No rebuild, never `latest`. GitHub deployment records name the commit in each environment. Rolling back is deploying an older commit; it does not undo migrations.
 - **Plain Compose**: `infra/docker-compose.yml` plus `infra/docker-compose.production.yml` (Postgres and `cloudflared`). No Dokploy and no Traefik there: the tunnel reaches `web:80` directly, and no service publishes a host port.
 - **Deploy key**: the workflow's SSH key can only run `infra/production-deploy.sh` with a commit, and the script refuses one that is not on `main`. The Compose files come from the server's own clone at that commit.
 - **Private images**: the run's short-lived `GITHUB_TOKEN` is passed on stdin for the pull; no registry credential stays on the server.

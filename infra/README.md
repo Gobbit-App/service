@@ -45,7 +45,9 @@ visitor ─HTTPS─▶ Cloudflare ─tunnel─▶ cloudflared ──▶ web:80 (
 Actions → Deploy production ─SSH (forced command)─▶ gobbit-deploy <commit> ──▶ docker compose pull, up --wait
 ```
 
-**Deploy or roll back:** Actions → **Deploy production** → **Run workflow** on `main`. Leave the commit empty for the newest one with images, or give a full SHA. Running it again for the same commit applies changes made to `/opt/gobbit/.env`. Going back to an older commit does not undo migrations.
+**Deploy or roll back:** Actions → **Deploy production** → **Run workflow** on `main`. Leave the commit empty to ship what staging runs now, or give the full SHA of a commit that ran on staging (any other is refused). Running it again for the same commit applies changes made to `/opt/gobbit/.env`. Going back to an older commit does not undo migrations.
+
+**Which version is where:** the repo's [Deployments page](https://github.com/Gobbit-App/service/deployments) lists the commit and history of `Staging` and `Production`; `/version.json` on each site is what it serves right now. CI records a staging deploy only after staging reports the commit.
 
 **Server setup** (once, as root; Ubuntu with `docker.io`, `docker-compose-v2` and `git`):
 
