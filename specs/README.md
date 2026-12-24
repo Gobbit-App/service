@@ -79,7 +79,9 @@ task progress, the queue, halts and open implementation PRs.
 ## PR artifacts
 
 `pnpm pr:artifacts` publishes to the PR's Artifacts tab: Spec overview (also published by the spec flow's
-`publish` step), Feature status (once a task is checked or implementation notes exist) and UI walkthrough
+`publish` step; written for a product manager: decisions and deviations first, then why, what and how, delivery
+last; it opens with `## Decisions to check` and `## Deviations` from `READY.md`, plus `## Deviations` from
+`implementation-notes.md`), Feature status (once a task is checked or implementation notes exist) and UI walkthrough
 (screenshots, split into `UI walkthrough 2`, … past 50 files). Implementation PRs run it after each push. If
 the polling machine cannot publish, it saves `.artifacts/` under its state folder (`artifacts/`). Screenshots go in
 `specs/NNN-name/.artifacts/screenshots/<screen>--<variant>.png` with an optional `<screen>.md` note; `.artifacts/`
