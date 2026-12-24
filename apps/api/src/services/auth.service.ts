@@ -15,7 +15,9 @@ import type { GoogleClient } from '../google/client';
 import { checkIdToken, codeChallenge, newCodeVerifier, newNonce, newState } from '../google/claims';
 import type { GoogleSignInRepo } from '../repositories/google-sign-in.repo';
 import type { Mailer } from '../mail/mailer';
-import { signInEmail } from '../mail/templates';
+import { setPasswordEmail, signInEmail } from '../mail/templates';
+import { hashPassword } from '../auth/password-hash';
+import type { PasswordCredentialsRepo } from '../repositories/password-credentials.repo';
 import type { SessionsRepo } from '../repositories/sessions.repo';
 import type { MagicLinksRepo } from '../repositories/magic-links.repo';
 import type { MembershipsRepo } from '../repositories/memberships.repo';
@@ -30,7 +32,13 @@ import { resolveRole } from '../access/authorize';
 import { generateToken, hashesEqual, hashToken } from '../lib/tokens';
 import { rateKeys } from '../lib/rate-window';
 import { safeNextPath } from '../lib/next-path';
-import { cookieSessionRequired, notFound, rateLimited } from '../errors/http-errors';
+import {
+  cookieSessionRequired,
+  gone,
+  notFound,
+  passwordLinkMainOnly,
+  rateLimited,
+} from '../errors/http-errors';
 import { findPgError } from '../errors/pg-error-map';
 import {
   AccountClosed,
@@ -45,6 +53,7 @@ import type { LogHash } from '../lib/log-hash';
 import { decisionLogger, type DecisionLogger } from '../lib/decision-event';
 import {
   AUTH_DECISION_LEVELS,
+  PASSWORD_SET_REASONS,
   type AuthDecisions,
   type CallbackFailureReason,
   type HandoffRefusal,
@@ -70,6 +79,13 @@ export class MagicLinkFailure extends Error {
   ) {
     super(`Magic link ${reason}`);
     this.name = 'MagicLinkFailure';
+  }
+}
+
+/** 065: a password request whose link is not one for it (D647, D648). */
+class PasswordLinkRefusal extends Error {
+  constructor(public readonly reason: 'invalid' | 'wrong_kind' | 'address_mismatch') {
+    super(`Password link ${reason}`);
   }
 }
 
@@ -126,6 +142,7 @@ export interface CallbackRepos {
   decks: DecksRepo;
   users: UsersRepo;
   google: GoogleSignInRepo;
+  credentials: Pick<PasswordCredentialsRepo, 'findForUpdate' | 'upsert'>;
   usersService: UsersService;
   /** 055: the transaction handle the deck-invite repo and address lock need (D505). */
   tx: DbTx;
@@ -212,8 +229,13 @@ export function createAuthService(deps: {
     return { token, session };
   }
 
-  const openSession = (userId: string, kind: SessionKind, userAgent: string | null) =>
-    openSessionWith(sessions, userId, kind, userAgent);
+  /** `repo` lets a caller open the session inside its own transaction. */
+  const openSession = (
+    userId: string,
+    kind: SessionKind,
+    userAgent: string | null,
+    repo: SessionsRepo = sessions,
+  ) => openSessionWith(repo, userId, kind, userAgent);
 
   /** D531: an invite is its inviter's delegated authority; gone once they can't invite. */
   const inviterGone = async (r: CallbackRepos, inviterId: string | null, deck: DeckRow) =>
@@ -485,7 +507,16 @@ export function createAuthService(deps: {
     userAgent: string | null;
     requestId: string;
     host?: ResolvedHost;
-  }): Promise<{ token: string; next: string | null; user: CurrentUser; created: boolean }> {
+    /** 065: set this password together with the use of the link. */
+    password?: { email: string; hash: string };
+  }): Promise<{
+    token: string;
+    next: string | null;
+    user: CurrentUser;
+    created: boolean;
+    passwordSet?: { replaced: boolean; sessionsRevoked: number };
+  }> {
+    const { password } = input;
     const tokenHash = hashToken(input.token);
     const hostDeck = input.host?.kind === 'deck' ? input.host : null;
     let handoffDomain: string | null = null;
@@ -500,7 +531,19 @@ export function createAuthService(deps: {
       waitlistMarked = undefined;
       // D505: the address lock comes before the link is touched, so a concurrent conversion
       // (which re-points unused links) never waits on a row we hold while we wait on the lock.
-      const peek = await r.magicLinks.findByTokenHash(tokenHash);
+      let peek = await r.magicLinks.findByTokenHash(tokenHash);
+      // 065 D647: the two kinds of link never stand in for each other, and neither is used up.
+      if (password) {
+        if (!peek) throw new PasswordLinkRefusal('invalid');
+        if (!peek.setsPassword) throw new PasswordLinkRefusal('wrong_kind');
+        if (peek.email !== password.email) throw new PasswordLinkRefusal('address_mismatch');
+        // D653: two password links of one address must not wait on each other's rows; re-read,
+        // so the loser is classified by what the winner left.
+        await lockAddress(r.tx, peek.email);
+        peek = await r.magicLinks.findByTokenHash(tokenHash);
+      } else if (peek?.setsPassword) {
+        throw new MagicLinkFailure('invalid');
+      }
       handoffDomain = peek?.purpose === 'handoff' ? peek.domainId : null;
       // D600: a link works only on the host it was made for; checked before use, so it stays usable there.
       if (peek && (peek.domainId ?? null) !== (hostDeck?.domainId ?? null)) {
@@ -580,6 +623,15 @@ export function createAuthService(deps: {
       }
 
       await ensureOnboarding(r.usersService, user);
+      // D653: in this order. Expiring first waits for a hand-off in use, so revoking sees its session.
+      let passwordSet: { replaced: boolean; sessionsRevoked: number } | undefined;
+      if (password) {
+        const replaced = !!(await r.credentials.findForUpdate(user.id));
+        await r.credentials.upsert(user.id, password.hash);
+        await r.magicLinks.expireUnusedForPasswordSet(row.email, now());
+        const sessionsRevoked = await r.sessions.revokeAllForUser(user.id, now());
+        passwordSet = { replaced, sessionsRevoked };
+      }
       const { token } = await openSessionWith(
         r.sessions,
         user.id,
@@ -587,7 +639,7 @@ export function createAuthService(deps: {
         input.userAgent,
         hostDeck?.domainId ?? null,
       );
-      return { token, next, user, created };
+      return { token, next, user, created, passwordSet };
     }).catch((err) => {
       if (handoffDomain && err instanceof MagicLinkFailure) {
         decisions.record('auth.handoff', {
@@ -992,6 +1044,7 @@ export function createAuthService(deps: {
       invite?: string;
       requestId: string;
       host?: ResolvedHost;
+      setPassword?: true;
     }): Promise<void> {
       const email = normalizeEmail(input.email);
       const hostDeck = input.host?.kind === 'deck' ? input.host : null;
@@ -999,7 +1052,16 @@ export function createAuthService(deps: {
         requestId: input.requestId,
         emailHash: logHash('email', email),
         ipHash: logHash('ip', input.ip),
+        ...(input.setPassword && { intent: 'password' as const }),
       };
+      if (input.setPassword && hostDeck) {
+        decisions.record('auth.magic_link', {
+          outcome: 'refused',
+          reason: 'wrong_host',
+          ...subject,
+        });
+        throw passwordLinkMainOnly();
+      }
       const limits = [
         ['per_email', rateKeys.magicLinkEmail(hashToken(email)), RATE_MAGIC_LINK_PER_EMAIL],
         ['per_ip', rateKeys.magicLinkIp(input.ip), env.MAGIC_LINK_PER_IP_PER_HOUR],
@@ -1018,6 +1080,7 @@ export function createAuthService(deps: {
           reason: 'account_closed',
           requestId: input.requestId,
           emailHash: subject.emailHash,
+          intent: subject.intent,
         });
         return;
       }
@@ -1072,20 +1135,26 @@ export function createAuthService(deps: {
         ),
         inviteLinkId: waiting?.id,
         waitlistEntryId: waiting ? undefined : entryWaiting?.id,
+        setsPassword: input.setPassword,
       });
 
+      const language = hostDeck?.language ?? found?.language ?? 'en';
+      const ttlMinutes = env.MAGIC_LINK_TTL_MINUTES;
       // D600: on a deck host the link is built from the stored origin, never from the request Host.
       const link = `${hostDeck ? `${hostDeck.origin}/api` : env.API_URL}/auth/callback?token=${encodeURIComponent(token)}`;
       await mailer.send({
         kind: 'sign_in',
         requestId: input.requestId,
         to: email,
-        ...signInEmail({
-          link,
-          email,
-          ttlMinutes: env.MAGIC_LINK_TTL_MINUTES,
-          language: hostDeck?.language ?? found?.language ?? 'en',
-        }),
+        ...(input.setPassword
+          ? setPasswordEmail({
+              appUrl: env.APP_URL ?? env.API_URL,
+              token,
+              email,
+              ttlMinutes,
+              language,
+            })
+          : signInEmail({ link, email, ttlMinutes, language })),
       });
       decisions.record('auth.magic_link', {
         outcome: 'sent',
@@ -1095,6 +1164,57 @@ export function createAuthService(deps: {
         ...(!waiting && !entryWaiting && deckInviteWaiting && { via: 'deck_invite' }),
         ...subject,
       });
+    },
+
+    /**
+     * 065 D646: the only way a password is written. Limit, then hash outside the transaction, then
+     * the link is used exactly as a sign-in link is. Every refusal of a link is the same 410.
+     */
+    async setPassword(input: {
+      token: string;
+      email: string;
+      password: string;
+      ip: string;
+      userAgent: string | null;
+      requestId: string;
+    }): Promise<{ token: string; next: string | null; created: boolean }> {
+      const subject = { requestId: input.requestId, ipHash: logHash('ip', input.ip) };
+      const limit = await deps.rateLimits.check(
+        rateKeys.passwordSetIp(input.ip),
+        env.CALLBACK_PER_IP_PER_HOUR,
+      );
+      if (!limit.allowed) {
+        decisions.record('auth.password_set', { outcome: 'failed', reason: 'per_ip', ...subject });
+        throw rateLimited(limit.retryAfterSeconds);
+      }
+      const hash = await hashPassword(input.password);
+      try {
+        const result = await consume({
+          token: input.token,
+          userAgent: input.userAgent,
+          requestId: input.requestId,
+          password: { email: normalizeEmail(input.email), hash },
+        });
+        decisions.record('auth.password_set', {
+          outcome: 'set',
+          userId: result.user.id,
+          created: result.created,
+          ...result.passwordSet,
+          ...subject,
+        });
+        return { token: result.token, next: result.next, created: result.created };
+      } catch (err) {
+        if (!(err instanceof MagicLinkFailure || err instanceof PasswordLinkRefusal)) throw err;
+        decisions.record('auth.password_set', {
+          outcome: 'failed',
+          // A link replaced by a resend is, to this event, an expired one.
+          reason:
+            PASSWORD_SET_REASONS.find((r) => r === err.reason) ??
+            (err.reason === 'replaced' ? 'expired' : 'invalid'),
+          ...subject,
+        });
+        throw gone('This link no longer works');
+      }
     },
 
     /**

@@ -39,6 +39,7 @@ const ENGLISH = [
   '/admin/decks',
   '/admin/domains',
   '/account/reopen',
+  '/set-password',
   '/settings_/delete',
   '/sign-in',
   '/auth/error',

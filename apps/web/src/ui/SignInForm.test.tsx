@@ -143,3 +143,91 @@ describe('SignInForm on a deck host (062 FR-012)', () => {
     expect(screen.getByLabelText(SIGN_IN_COPY.he.email)).toBeInTheDocument();
   });
 });
+
+describe('SignInForm with a password (065, D656)', () => {
+  const password = { forgetDevice: async () => {}, onSignedIn: () => {} };
+  afterEach(() => setDeckHost(null));
+
+  it('shows the mail form first; "Use a password" swaps in the password form and back', async () => {
+    render(<SignInForm onSubmit={async () => {}} password={password} googleHref="/g" />);
+    const user = userEvent.setup();
+
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Password')).toBeNull();
+
+    await user.click(await screen.findByRole('button', { name: 'Use a password' }));
+    expect(await screen.findByLabelText('Password')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Send sign-in link' })).toBeNull();
+    expect(await screen.findByRole('link', { name: 'Continue with Google' })).toBeInTheDocument();
+
+    await user.click(await screen.findByRole('button', { name: 'Email me a link instead' }));
+    expect(await screen.findByRole('button', { name: 'Send sign-in link' })).toBeInTheDocument();
+  });
+
+  it('is absent on a deck host', async () => {
+    setDeckHost({
+      deckId: 'd',
+      slug: 's',
+      name: 'N',
+      language: 'en',
+      mainUrl: 'https://m.example',
+    });
+    render(<SignInForm onSubmit={async () => {}} password={password} />);
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Use a password' })).toBeNull();
+  });
+});
+
+describe('SignInForm "Set or reset password" (065 T027)', () => {
+  const password = { forgetDevice: async () => {}, onSignedIn: () => {} };
+
+  async function toSetPassword(onSubmit: () => Promise<void>, invite?: string) {
+    render(<SignInForm onSubmit={onSubmit} password={password} {...(invite ? { invite } : {})} />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Use a password' }));
+    await user.click(await screen.findByRole('button', { name: 'Set or reset password' }));
+    return user;
+  }
+
+  it.each([undefined, 'tok'])(
+    'mails a password link with its own sent message (invite %s)',
+    async (invite) => {
+      const onSubmit = vi.fn(async () => {});
+      const user = await toSetPassword(onSubmit, invite);
+
+      await user.type(await screen.findByLabelText('Email'), 'ada@example.com');
+      await user.click(await screen.findByRole('button', { name: 'Send password link' }));
+
+      expect(onSubmit).toHaveBeenCalledWith('ada@example.com', invite, true);
+      const status = await screen.findByRole('status');
+      expect(status).toHaveTextContent('a link to set a password is on its way');
+      expect(status).toHaveTextContent('a link to join the waitlist');
+    },
+  );
+
+  it('has one secondary button in either form, with Google on', async () => {
+    const { container } = render(
+      <SignInForm
+        onSubmit={async () => {}}
+        googleHref="/api/auth/google/start"
+        password={{ forgetDevice: async () => {}, onSignedIn: () => {} }}
+      />,
+    );
+    const secondary = () => container.querySelectorAll('.button--ghost');
+    expect(secondary()).toHaveLength(1);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Use a password' }));
+    expect(secondary()).toHaveLength(1);
+  });
+
+  it('goes back to the password form', async () => {
+    const user = await toSetPassword(async () => {});
+    await user.click(await screen.findByRole('button', { name: 'Use a password' }));
+    expect(await screen.findByLabelText('Password')).toBeInTheDocument();
+  });
+
+  it('points a refused sign-in to the mail link and to a new password (US1 3)', () => {
+    expect(SIGN_IN_COPY.en.refused).toMatch(/link/);
+    expect(SIGN_IN_COPY.en.refused).toMatch(/new password/);
+    expect(SIGN_IN_COPY.he.refused).toContain('סיסמה חדשה');
+  });
+});

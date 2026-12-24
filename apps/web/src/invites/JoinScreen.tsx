@@ -29,7 +29,14 @@ function fill(template: string, parts: Record<string, ReactNode>): ReactNode[] {
 }
 
 /** D470/D471: what an invite link offers; signed out, Join reveals the sign-in form. */
-export function JoinScreen({ token }: { token: string }): ReactElement {
+export function JoinScreen({
+  token,
+  forgetDevice,
+}: {
+  token: string;
+  /** 065: given by the route; offers password sign-in on the invite. */
+  forgetDevice?: () => Promise<void>;
+}): ReactElement {
   const navigate = useNavigateHref();
   const qc = useQueryClient();
   const preview = useQuery({
@@ -61,8 +68,25 @@ export function JoinScreen({ token }: { token: string }): ReactElement {
     },
   });
 
-  const requestLink = async (email: string, invite?: string) => {
-    await unwrap(api.POST('/auth/magic-link', { body: { email, ...(invite ? { invite } : {}) } }));
+  const password = forgetDevice && {
+    forgetDevice,
+    // Same address, so nothing remounts: ask again who is signed in.
+    onSignedIn: () => {
+      setAskEmail(false);
+      void me.refetch();
+    },
+  };
+
+  const requestLink = async (email: string, invite?: string, setPassword?: boolean) => {
+    await unwrap(
+      api.POST('/auth/magic-link', {
+        body: {
+          email,
+          ...(invite ? { invite } : {}),
+          ...(setPassword ? { setPassword: true as const } : {}),
+        },
+      }),
+    );
   };
 
   const language: Language =
@@ -118,6 +142,7 @@ export function JoinScreen({ token }: { token: string }): ReactElement {
             onSubmit={requestLink}
             invite={token}
             copy={SIGN_IN_COPY[language]}
+            {...(password ? { password } : {})}
             {...(google
               ? { googleHref: `/api/auth/google/start?${new URLSearchParams({ invite: token })}` }
               : {})}

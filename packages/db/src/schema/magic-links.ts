@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, index, uniqueIndex, check } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text, boolean, index, uniqueIndex, check } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { magicLinkPurposeEnum, tstz } from './common';
 import { deckDomains } from './deck-domains';
@@ -21,6 +21,7 @@ export const magicLinks = pgTable(
     waitlistEntryId: uuid().references(() => waitlistEntries.id, { onDelete: 'cascade' }),
     domainId: uuid().references(() => deckDomains.id, { onDelete: 'cascade' }),
     next: text(),
+    setsPassword: boolean().notNull().default(false),
     expiresAt: tstz().notNull(),
     usedAt: tstz(),
     requestedIp: text(),
@@ -45,6 +46,10 @@ export const magicLinks = pgTable(
     check(
       'magic_links_waitlist_sign_in',
       sql`${t.waitlistEntryId} is null or ${t.purpose} = 'sign_in'`,
+    ),
+    check(
+      'magic_links_sets_password_sign_in',
+      sql`not ${t.setsPassword} or (${t.purpose} = 'sign_in' and ${t.domainId} is null)`,
     ),
   ],
 );

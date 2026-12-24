@@ -90,6 +90,7 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
         push,
         tokens,
         google,
+        password,
       ] = await Promise.all([
         repo.cards(user.id, deckRows),
         repo.favoritesOnOthers(user.id, deckRows),
@@ -103,6 +104,7 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
         repo.pushSubscriptions(user.id),
         repo.ingestTokens(user.id),
         repo.googleIdentity(user.id),
+        repo.passwordCredential(user.id),
       ]);
       const cardCategories = await repo.cardCategories(user.id, deckRows);
       const personal = deckRows.find((d) => d.kind === 'personal');
@@ -217,6 +219,9 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
             lastUsedAt: t.lastUsedAt ? iso(t.lastUsedAt) : null,
           })),
           googleSignIn: google ? { linked: true, linkedAt: iso(google.linkedAt) } : null,
+          password: password
+            ? { setAt: iso(password.setAt), changedAt: iso(password.changedAt) }
+            : null,
         },
       });
 

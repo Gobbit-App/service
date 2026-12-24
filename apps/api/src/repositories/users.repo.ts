@@ -98,6 +98,33 @@ export function createUsersRepo(db: DbExecutor) {
       return row ?? null;
     },
 
+    /** 065: password sign-in; unlike the other reads it sees closed accounts, to record them. */
+    async findForSignIn(
+      by: 'email' | 'username',
+      lowered: string,
+    ): Promise<{ id: string; closed: boolean } | null> {
+      const [row] = await db
+        .select({ id: users.id, deletedAt: users.deletedAt })
+        .from(users)
+        .where(
+          by === 'email' ? eq(users.email, lowered) : sql`lower(${users.username}) = ${lowered}`,
+        )
+        // An address is unique among live users only.
+        .orderBy(sql`${users.deletedAt} desc nulls first`)
+        .limit(1);
+      return row ? { id: row.id, closed: !!row.deletedAt } : null;
+    },
+
+    /** 065: true while the account is open; holds off a concurrent close until the tx ends. */
+    async lockLive(id: string): Promise<boolean> {
+      const rows = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.id, id), isNull(users.deletedAt)))
+        .for('share');
+      return rows.length > 0;
+    },
+
     async findById(id: string): Promise<CurrentUser | null> {
       const [row] = await db
         .select(currentUserColumns)

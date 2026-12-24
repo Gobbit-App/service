@@ -29,6 +29,7 @@
     "@hono/node-server": "^2.1.1",
     "@hono/zod-openapi": "^1.6.3",
     "@mozilla/readability": "^0.6.0",
+    "@node-rs/argon2": "^2.2.2",
     "@resvg/resvg-js": "^2.6.2",
     "@sindresorhus/slugify": "^3.0.1",
     "cloudinary": "^2.11.0",

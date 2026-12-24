@@ -48,6 +48,7 @@ const EXPECTED: Record<string, string[]> = {
     'deck_invite_id:uuid:YES',
     'waitlist_entry_id:uuid:YES',
     'domain_id:uuid:YES',
+    'sets_password:boolean:NO',
   ],
   rate_limit_counters: ['key:text:NO', `window_start:${TSTZ}:NO`, 'count:integer:NO'],
 };

@@ -78,6 +78,16 @@ export function magicLinkInvalid(reason: string): HttpError {
   );
 }
 
+/** 065 D651: the one answer for every refused password sign-in. */
+export function signInRefused(): HttpError {
+  return new HttpError(
+    401,
+    '/problems/sign-in-refused',
+    'Sign-in refused',
+    'The sign-in details are not right',
+  );
+}
+
 /** D30: token exchange is only offered to cookie-authenticated requests. */
 export function cookieSessionRequired(): HttpError {
   return new HttpError(
@@ -201,6 +211,13 @@ export function rateLimited(retryAfterSeconds: number): HttpError {
     undefined,
     { headers: { 'Retry-After': String(retryAfterSeconds) } },
   );
+}
+
+/** 065 D654: a password link is asked for on the main address only. */
+export function passwordLinkMainOnly(): HttpError {
+  return new HttpError(400, '/problems/validation', 'Validation failed', undefined, [
+    { path: 'setPassword', message: 'Not available on this address' },
+  ]);
 }
 
 /** D77: the feature's provider is not configured or failed. */

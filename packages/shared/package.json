@@ -44,6 +44,7 @@
     "./account-export": "./src/account-export.ts",
     "./account-deletion": "./src/account-deletion.ts",
     "./limits": "./src/limits.ts",
+    "./password": "./src/password.ts",
     "./deck-domain": "./src/deck-domain.ts",
     "./reports": "./src/reports/index.ts"
   },

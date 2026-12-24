@@ -92,8 +92,10 @@ implement() {
   if [ -n "$pr" ]; then
     echo "PR: $pr"
     # Before the worktree goes: its gitignored .artifacts/ holds the screenshots.
-    (cd "$wt" && pnpm pr:artifacts --feature "specs/$name") >>"$log" 2>&1 ||
+    if ! (cd "$wt" && pnpm pr:artifacts --feature "specs/$name") >>"$log" 2>&1; then
       echo "pr-artifacts: not published, see $log" >&2
+      keep_artifacts "$name" "$wt" || return 1
+    fi
     git worktree remove --force "$wt"
     return
   fi
@@ -116,6 +118,18 @@ implement() {
   if [ -n "$spec_pr" ]; then
     gh pr comment "$spec_pr" --body "Automatic implementation of \`specs/$name\` stopped on branch \`$branch\`: ${halted:-the run ended without a PR}. Delete the branch to let it be picked up again." >/dev/null
   fi
+}
+
+# A failed publish must not take the screenshots with the worktree. Fails if they could not be saved.
+keep_artifacts() {
+  local from="$2/specs/$1/.artifacts" to
+  to="$state/artifacts/$1-$(date +%Y%m%d-%H%M%S)"
+  [ -d "$from" ] || return 0
+  mkdir -p "$state/artifacts" && cp -R "$from" "$to" || {
+    echo "could not save $from, worktree kept" >&2
+    return 1
+  }
+  echo "artifacts saved in $to (copy to specs/$1/.artifacts, then pnpm pr:artifacts)" >&2
 }
 
 prompt() {

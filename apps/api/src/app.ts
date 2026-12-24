@@ -27,6 +27,7 @@ import { registerHealthRoutes } from './routes/health';
 import { registerConfigRoutes } from './routes/config';
 import { registerAuthRoutes } from './routes/auth';
 import { registerAuthReopenRoutes } from './routes/auth-reopen';
+import { registerAuthPasswordRoutes } from './routes/auth-password';
 import { registerGoogleAuthRoutes } from './routes/auth-google';
 import { registerMeRoutes } from './routes/me';
 import { registerMeExportRoutes } from './routes/me-export';
@@ -210,6 +211,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerConfigRoutes(app, env);
   registerAuthRoutes(app, services, env);
   registerAuthReopenRoutes(app, services, env);
+  registerAuthPasswordRoutes(app, services, env);
   registerGoogleAuthRoutes(app, services, env);
   registerMeRoutes(app, services);
   registerMeExportRoutes(app, services);
