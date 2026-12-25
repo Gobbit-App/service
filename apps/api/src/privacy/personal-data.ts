@@ -31,6 +31,7 @@ export const personalData: Record<string, PersonalDataEntry> = {
     why: "their roles; invited_by on others' rows set null",
   },
   favorites: { fate: ['export', 'erase'], why: 'their choices' },
+  item_reactions: { fate: ['export', 'erase'], why: 'their choices' },
   event_mutes: { fate: ['export', 'erase'], why: 'their choices' },
   analytics_consent_events: { fate: ['export', 'erase'], why: 'consent history' },
   notification_deliveries: { fate: ['erase'], why: 'delivery bookkeeping, no content' },

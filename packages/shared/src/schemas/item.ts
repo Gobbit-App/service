@@ -13,6 +13,7 @@ import { reminderPayloadSchema, reminderStateSchema } from '../reminders/schema'
 import { cardCreatorSchema } from './profile';
 import { eventPayloadSchema, eventStateSchema } from '../events-cards/schema';
 import { surveyPayloadSchema, surveyStateSchema } from '../surveys/schema';
+import { reactionsSchema } from '../reactions';
 import { pageSchema, limitSchema } from './pagination';
 import { CARD_BODY_MAX, CARD_TITLE_MAX, PAYLOAD_MAX_BYTES } from '../limits';
 import {
@@ -233,6 +234,8 @@ export const itemSchema = z.object({
   event: eventStateSchema.optional(),
   /** 056: present only on survey cards, member paths only. */
   survey: surveyStateSchema.optional(),
+  /** D661: present only on eligible cards. */
+  reactions: reactionsSchema.optional(),
 });
 
 export type Item = z.infer<typeof itemSchema>;

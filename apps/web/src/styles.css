@@ -529,6 +529,7 @@ h2 {
 .sign-in__alternatives .button__label,
 .settings-password .button__label,
 .report-card__close .button__label,
+.card__reactions .button__label,
 .consent-prompt .button--icon .button__label {
   position: static;
   width: auto;
@@ -1241,6 +1242,49 @@ h2 {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* 066 (D665): Like and Useful, above the action bar. */
+.card__reactions {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: var(--space-2);
+  margin-top: var(--gap);
+}
+
+.card__reactions .button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Too narrow for the words (measured in CardReactions): icon and count, the name stays. */
+.card__reactions--compact .button__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The count reads as part of the label: a word space apart, not the icon gap. */
+.card__reactions:not(.card__reactions--compact) .button__count {
+  margin-inline-start: calc(-1 * var(--space-1));
+}
+
+.card__reactions [aria-pressed='true'] {
+  color: var(--color-accent);
+}
+
+/* The offline tip is wider than its button: anchor it to the row's start so the card never
+   clips it. */
+.card__reactions [data-tip] {
+  position: static;
+}
+
+.card__reactions [data-tip]::after {
+  inset-inline: 0 auto;
+  transform: none;
 }
 
 .card-muted {

@@ -17,6 +17,7 @@ describe('0038_google_sign_in: round trip (058)', () => {
 
   it('rolls back and re-applies', async () => {
     await runMigrations(t.pool);
+    expect(await rollbackLatest(t.pool)).toBe('0044_item_reactions');
     expect(await rollbackLatest(t.pool)).toBe('0043_password_sign_in');
     expect(await rollbackLatest(t.pool)).toBe('0042_card_reports');
     expect(await rollbackLatest(t.pool)).toBe('0041_custom_deck_domains');

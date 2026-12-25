@@ -57,3 +57,12 @@ Every action in the web app is an icon control from one hand-drawn set. A card's
 - **Deck settings uses the `list` icon**, so it can be told apart from account Settings (the gear).
 - **Entity-chip remove controls draw 28 px inside a 44 px hit area.**
 - **`WEB_SPECS` now includes `shares` and `editor-inputs`.** Those two `@full` specs had run in the API project by mistake.
+
+## Reaction row (066)
+
+`cards/CardReactions` is a second group inside the card, above the action bar ("Reactions"): ghost `Button`s Like (`thumb-up`) and Useful (`lightbulb`). They keep their words on phones and the row never wraps: when both labelled buttons don't fit (measured), both words are visually hidden and icon and total stay. `Button` has two optional props for it:
+
+- `pressed` becomes `aria-pressed` and draws a fillable icon filled.
+- `count` follows the label, and is part of the name, when above zero.
+
+The row's tooltips are anchored to the row's start, so the card does not clip them.

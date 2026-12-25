@@ -50,6 +50,7 @@ function setup(over: Record<string, unknown> = {}, allowed = true) {
     cardCategories: async () => [{ itemId: 'i1', name: 'General' }],
     personalDeckCategories: async () => [],
     favoritesOnOthers: async () => [{ deckId: 'd1', title: 'Bins', secret: 'x' }],
+    reactions: async () => [{ deckId: 'd1', title: 'Bins', kind: 'like', secret: 'x' }],
     eventMutes: async () => [],
     surveyAnswers: async () => [],
     sharesSent: async () => [],
@@ -109,6 +110,11 @@ describe('createExportService.build', () => {
   it('carries only the title for favorites on other people cards', async () => {
     const doc = await built(setup().svc);
     expect(doc.favorites).toEqual([{ deck: 'Home', title: 'Bins' }]);
+  });
+
+  it('carries only deck, title and kind for reactions', async () => {
+    const doc = await built(setup().svc);
+    expect(doc.reactions).toEqual([{ deck: 'Home', title: 'Bins', kind: 'like' }]);
   });
 
   it('keeps invites free of any address', async () => {

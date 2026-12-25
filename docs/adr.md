@@ -911,3 +911,14 @@ Revises D167/D168 (015's locked-host rules).
 - **Separate data**: each environment has its own database and secrets.
 
 **Rationale**: one app on a small server does not need a second control plane, and production must not depend on the machine staging runs on. Updates ADR-038, ADR-039 and ADR-073, which now describe staging. Steps: `infra/README.md` § Production.
+
+## ADR-100: Like and Useful: members only, one table with derived totals, the DTO field as the eligibility rule (D659–D661, D663)
+
+**Decision**: a reaction is a light thank-you from a member, shown only as totals.
+
+- **Who and where** (D659): any member, in any role, on a published and revealed card of a shared or communal deck. Never personal decks, visitors or public surfaces.
+- **Own table** (D660): `item_reactions`, primary key (item, user, kind); totals are counted for the page of cards read, never stored.
+- **One eligibility rule** (D661): the item DTO carries `reactions` only for a card that takes them; the write route and the web both rely on that.
+- **Totals only** (D663): no answer names anyone. Rows stay when a member leaves or closes their account, and cascade at erasure.
+
+**Rationale**: members only needs no per-device identity or abuse defence; the key makes double counting impossible and counted rows cannot drift; names would add social pressure to a thank-you. Details: `docs/design/card-lifecycle.md`, `specs/066-like-and-useful/research.md`.

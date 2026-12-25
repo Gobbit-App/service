@@ -2202,6 +2202,12 @@ export interface paths {
                                 deck: string;
                                 title: string;
                             }[];
+                            reactions: {
+                                deck: string;
+                                title: string;
+                                /** @enum {string} */
+                                kind: "like" | "useful";
+                            }[];
                             surveyAnswers: {
                                 deck: string;
                                 survey: string;
@@ -6020,6 +6026,16 @@ export interface paths {
                                         other: string | null;
                                     } | null;
                                 };
+                                reactions?: {
+                                    like: {
+                                        count: number;
+                                        mine: boolean;
+                                    };
+                                    useful: {
+                                        count: number;
+                                        mine: boolean;
+                                    };
+                                };
                             }[];
                             nextCursor: string | null;
                         };
@@ -6692,6 +6708,16 @@ export interface paths {
                                     other: string | null;
                                 } | null;
                             };
+                            reactions?: {
+                                like: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                                useful: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                            };
                         };
                     };
                 };
@@ -6986,6 +7012,16 @@ export interface paths {
                                     choices: number[];
                                     other: string | null;
                                 } | null;
+                            };
+                            reactions?: {
+                                like: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                                useful: {
+                                    count: number;
+                                    mine: boolean;
+                                };
                             };
                         };
                     };
@@ -7323,6 +7359,16 @@ export interface paths {
                                     other: string | null;
                                 } | null;
                             };
+                            reactions?: {
+                                like: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                                useful: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                            };
                         };
                     };
                 };
@@ -7616,6 +7662,16 @@ export interface paths {
                                     other: string | null;
                                 } | null;
                             };
+                            reactions?: {
+                                like: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                                useful: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                            };
                         };
                     };
                 };
@@ -7858,6 +7914,16 @@ export interface paths {
                                     choices: number[];
                                     other: string | null;
                                 } | null;
+                            };
+                            reactions?: {
+                                like: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                                useful: {
+                                    count: number;
+                                    mine: boolean;
+                                };
                             };
                         };
                     };
@@ -8108,6 +8174,16 @@ export interface paths {
                                     choices: number[];
                                     other: string | null;
                                 } | null;
+                            };
+                            reactions?: {
+                                like: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                                useful: {
+                                    count: number;
+                                    mine: boolean;
+                                };
                             };
                         };
                     };
@@ -8406,6 +8482,16 @@ export interface paths {
                                     other: string | null;
                                 } | null;
                             };
+                            reactions?: {
+                                like: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                                useful: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                            };
                         };
                     };
                 };
@@ -8675,6 +8761,16 @@ export interface paths {
                                     choices: number[];
                                     other: string | null;
                                 } | null;
+                            };
+                            reactions?: {
+                                like: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                                useful: {
+                                    count: number;
+                                    mine: boolean;
+                                };
                             };
                         };
                     };
@@ -8952,6 +9048,16 @@ export interface paths {
                                     choices: number[];
                                     other: string | null;
                                 } | null;
+                            };
+                            reactions?: {
+                                like: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                                useful: {
+                                    count: number;
+                                    mine: boolean;
+                                };
                             };
                         };
                     };
@@ -10418,6 +10524,234 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/items/{id}/reactions/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    kind: "like" | "useful";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The state of that kind on the card */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            count: number;
+                            mine: boolean;
+                        };
+                    };
+                };
+                /** @description Unknown kind or malformed id */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Item not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    kind: "like" | "useful";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The state of that kind on the card */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            count: number;
+                            mine: boolean;
+                        };
+                    };
+                };
+                /** @description Unknown kind or malformed id */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Item not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/decks/{id}/search": {
         parameters: {
             query?: never;
@@ -10545,6 +10879,16 @@ export interface paths {
                                             choices: number[];
                                             other: string | null;
                                         } | null;
+                                    };
+                                    reactions?: {
+                                        like: {
+                                            count: number;
+                                            mine: boolean;
+                                        };
+                                        useful: {
+                                            count: number;
+                                            mine: boolean;
+                                        };
                                     };
                                 };
                                 /** @enum {string} */
@@ -12697,6 +13041,16 @@ export interface paths {
                                             other: string | null;
                                         } | null;
                                     };
+                                    reactions?: {
+                                        like: {
+                                            count: number;
+                                            mine: boolean;
+                                        };
+                                        useful: {
+                                            count: number;
+                                            mine: boolean;
+                                        };
+                                    };
                                 };
                                 job: {
                                     /** Format: uuid */
@@ -12832,6 +13186,16 @@ export interface paths {
                                             choices: number[];
                                             other: string | null;
                                         } | null;
+                                    };
+                                    reactions?: {
+                                        like: {
+                                            count: number;
+                                            mine: boolean;
+                                        };
+                                        useful: {
+                                            count: number;
+                                            mine: boolean;
+                                        };
                                     };
                                 } | null;
                             }[];
@@ -13212,6 +13576,16 @@ export interface paths {
                                     choices: number[];
                                     other: string | null;
                                 } | null;
+                            };
+                            reactions?: {
+                                like: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                                useful: {
+                                    count: number;
+                                    mine: boolean;
+                                };
                             };
                         };
                     };

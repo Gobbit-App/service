@@ -317,7 +317,7 @@ Open decisions (TBD):
 - **Threads:** who can post and read, whether threads follow category visibility, nesting depth, edit and delete windows, moderation (hide, lock, ban), notifications, rich-text subset (`@gobbit/shared/rich-text`), threads on public pages, and how GDPR delete treats posts.
 - **Relationship to the activity log:** whether reports go into `item_events` or their own tables.
 
-- [ ] **1. Like and useful** → [`066-like-and-useful`](specs/066-like-and-useful/spec.md).
+- [ ] **1. Like and useful** → [`066-like-and-useful`](specs/066-like-and-useful/spec.md). Implemented on `066-like-and-useful-impl`; not merged, tick on merge.
 - [ ] **2. Report a problem** → [`064-report-a-problem`](specs/064-report-a-problem/spec.md).
 - [ ] **3. Discussion threads** — TBD; needs a detailed plan first.
 

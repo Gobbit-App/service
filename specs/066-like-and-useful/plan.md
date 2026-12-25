@@ -72,11 +72,11 @@ Full reasoning in [research.md](research.md).
 
 | ID | Decision | ADR? |
 |----|----------|------|
-| D659 | Members only, on shared and communal decks, any role; never on public surfaces | ADR-099 |
-| D660 | Own table `item_reactions`, one row per member, card and kind; totals derived, never stored | ADR-099 |
-| D661 | Optional `reactions` on the item DTO is the one eligibility rule | ADR-099 |
+| D659 | Members only, on shared and communal decks, any role; never on public surfaces | ADR-100 |
+| D660 | Own table `item_reactions`, one row per member, card and kind; totals derived, never stored | ADR-100 |
+| D661 | Optional `reactions` on the item DTO is the one eligibility rule | ADR-100 |
 | D662 | `PUT` / `DELETE /items/{id}/reactions/{kind}`, idempotent, answering that kind's new state | no |
-| D663 | Totals only: no names to anyone in the app; reactions outlive membership and go with the account | ADR-099 |
+| D663 | Totals only: no names to anyone in the app; reactions outlive membership and go with the account | ADR-100 |
 | D664 | No limit; a decision event per real change, watched for volume | no |
 | D665 | A row of two labelled toggles inside `Card`, above the action bar; `Button` gains `pressed` and `count` | no |
 | D666 | Optimistic patch per kind, including search results; presses ignored while saving; blocked with a reason offline | no |
@@ -170,4 +170,4 @@ Nothing: no env var, dependency or external service.
 
 ## Settle before starting
 
-- [ ] Take the next free migration number, and re-check D659–D667 and ADR-099 against main.
+- [ ] Take the next free migration number, and re-check D659–D667 and ADR-100 against main.

@@ -8,6 +8,7 @@ import { CardBar, ReaderActions } from './CardBar';
 import { CoverBar } from './CoverBar';
 import { CardBody } from './CardBody';
 import { CardClamp } from './CardClamp';
+import { CardReactions } from './CardReactions';
 import { CreatorAvatar } from './CreatorAvatar';
 import { CardSourceLink } from './CardSourceLink';
 import type { ImageLoading } from './ImageCard';
@@ -135,6 +136,7 @@ export function Card({
           <CreatorAvatar creator={item.creator} />
         </footer>
       )}
+      {!preview && <CardReactions item={item} />}
       {!preview &&
         (actions ?? (
           <CardBar>

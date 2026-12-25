@@ -100,6 +100,14 @@ describe('account erasure (060)', () => {
     expect(res.status).toBe(204);
   }
 
+  // 066: the Like total as another member reads it on the card
+  async function likes(itemId: string, reader: UserRow) {
+    await ctx.sessionFor(reader);
+    const res = await ctx.app.request(`/items/${itemId}`, { headers: ctx.as(reader.email) });
+    expect(res.status).toBe(200);
+    return ((await res.json()) as { reactions: { like: { count: number } } }).reactions.like.count;
+  }
+
   const n = () => ++seq;
   const deckIds = (rows: { id: string }[]) => rows.map((r) => r.id).sort();
 
@@ -167,6 +175,16 @@ describe('account erasure (060)', () => {
         },
       ]);
 
+      // 066: a Like from the person and one from the host
+      for (const who of [person, host]) {
+        await ctx.sessionFor(who);
+        const res = await ctx.app.request(`/items/${hostedItem.id}/reactions/like`, {
+          method: 'PUT',
+          headers: ctx.as(who.email),
+        });
+        expect(res.status).toBe(200);
+      }
+
       // rows that carry the address or id without a cascade
       await ctx.app.request('/auth/magic-link', {
         method: 'POST',
@@ -221,6 +239,8 @@ describe('account erasure (060)', () => {
       expect(await runJob()).toEqual({ erased: 0, failed: 0 });
       expect(await q('SELECT 1 FROM users WHERE id = $1', [person.id])).toHaveLength(1);
       expect(mediaDecks).toEqual([]);
+      // 066 FR-014: still counted while the account is closed
+      expect(await likes(hostedItem.id, host)).toBe(2);
     });
 
     it('erases the person and the decks taken offline at close, and nothing else', async () => {
@@ -267,6 +287,10 @@ describe('account erasure (060)', () => {
       expect(
         await q('SELECT 1 FROM items WHERE deck_id = ANY($1) AND created_by IS NOT NULL', [kept]),
       ).toEqual([]);
+    });
+
+    it('takes their reactions out of the totals (066, FR-014)', async () => {
+      expect(await likes(hostedItem.id, host)).toBe(1);
     });
 
     it('keeps the reports, unlinked from the person (064, FR-025)', async () => {

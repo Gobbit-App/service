@@ -7,6 +7,7 @@ import { createDecksRepo } from '../repositories/decks.repo';
 import { createCategoriesRepo } from '../repositories/categories.repo';
 import { createItemsRepo } from '../repositories/items.repo';
 import { createFavoritesRepo } from '../repositories/favorites.repo';
+import { createReactionsRepo } from '../repositories/reactions.repo';
 import { createUsersRepo } from '../repositories/users.repo';
 import { createMembershipsRepo } from '../repositories/memberships.repo';
 import { inviterStillOwner } from '../access/inviter';
@@ -64,6 +65,8 @@ import { createAdminDecksService } from './admin-decks.service';
 import { DECK_DECISION_LEVELS, type DeckDecisions } from './decks.events';
 import { createCategoriesService } from './categories.service';
 import type { CategoryDecisions } from './categories.events';
+import { createReactionsService } from './reactions.service';
+import type { ReactionDecisions } from './reactions.events';
 import { createReportsRepo } from '../repositories/reports.repo';
 import { createReportsService, type ReportsService } from './reports.service';
 import { REPORT_DECISION_LEVELS, type ReportDecisions } from './reports.events';
@@ -181,6 +184,7 @@ export function buildServices({
   const categories = createCategoriesRepo(db);
   const items = createItemsRepo(db);
   const favorites = createFavoritesRepo(db);
+  const reactions = createReactionsRepo(db);
   const memberships = createMembershipsRepo(db);
   const sessions = createSessionsRepo(db);
   const magicLinks = createMagicLinksRepo(db);
@@ -287,6 +291,7 @@ export function buildServices({
     items,
     favorites,
     linkChecks,
+    reactions,
     decks,
     summaries: memberSummaries,
     reminderStates: reminders.states,
@@ -373,6 +378,7 @@ export function buildServices({
     categories,
     items,
     favorites,
+    reactions,
     summaries: memberSummaries,
     memberships,
     embedQueue: resolveEmbedQueue(search),
@@ -628,6 +634,11 @@ export function buildServices({
       purgeDeck,
     }),
     reports: reportsService,
+    reactions: createReactionsService({
+      repo: reactions,
+      getItem: (actor, id) => itemsService.get(actor, id),
+      decisions: decisionLogger<ReactionDecisions>('reactions', { parent: logger }),
+    }),
     favorites: createFavoritesService({ decks, items, favorites, memberships }),
     export: createExportService({
       repo: createAccountExportRepo(db),

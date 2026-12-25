@@ -1,6 +1,6 @@
 # Research: Like and useful
 
-Decisions D659–D667. Durable ones become ADR-099.
+Decisions D659–D667. Durable ones become ADR-100.
 
 ## D659: Members only, shared and communal decks
 
