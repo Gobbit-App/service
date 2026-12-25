@@ -1,6 +1,7 @@
 import type { DeckOriginOf } from '../domains/deck-origin';
 import { htmlLang, ogLocale, type InvitePreview } from '@gobbit/shared';
 import { ROLE_COPY } from '@gobbit/shared/authz';
+import { stagingSuffix } from '@gobbit/shared/environment';
 import { frameOf } from '@gobbit/shared/i18n';
 import { SHARE_COPY } from './share-copy';
 import {
@@ -271,7 +272,9 @@ export function createShareService(deps: ShareServiceDeps) {
       const frame = frameOf(lang);
       return renderSharePage(
         {
-          title: waiting ? copy.joinTitle({ deck: preview.deckName! }) : copy.goneTitle,
+          title:
+            (waiting ? copy.joinTitle({ deck: preview.deckName! }) : copy.goneTitle) +
+            stagingSuffix(new URL(origin).hostname),
           description: waiting
             ? copy.invitedAs({
                 inviter: preview.inviterName!,
