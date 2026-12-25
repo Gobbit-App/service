@@ -93,7 +93,7 @@ test('"Links to check" is empty when nothing is flagged @full', async ({ page, w
   await expect(page.getByText('No links to check')).toBeVisible();
 });
 
-test('a reader sees the note but no actions and no "Links to check" @full', async ({
+test('a reader sees the note but no link actions and no "Links to check" @full', async ({
   page,
   webDeck,
 }) => {
@@ -103,7 +103,9 @@ test('a reader sees the note but no actions and no "Links to check" @full', asyn
   await page.goto(webUrl(`/i/${card.id}`));
   await expect(page.getByText('Link may be dead')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Check again' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'More actions' })).toHaveCount(0);
+  // 064: reporting is the one action a reader has in the menu.
+  await page.getByRole('button', { name: 'More actions' }).click();
+  await expect(page.getByRole('menuitem')).toHaveText(['Report a problem']);
 
   await page.goto(webUrl(`/d/${webDeck.slug}`));
   await expect(page.getByText('Link may be dead')).toBeVisible();
