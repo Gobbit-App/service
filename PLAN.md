@@ -320,6 +320,7 @@ Open decisions (TBD):
 - [ ] **1. Like and useful** → [`066-like-and-useful`](specs/066-like-and-useful/spec.md). Implemented on `066-like-and-useful-impl`; not merged, tick on merge.
 - [ ] **2. Report a problem** → [`064-report-a-problem`](specs/064-report-a-problem/spec.md).
 - [ ] **3. Discussion threads** — TBD; needs a detailed plan first.
+- [ ] **4. Saved cards** — one page with a member's favorite, liked and useful cards from all their decks; after item 1 → [`067-saved-cards`](specs/067-saved-cards/spec.md).
 
 ## Phase 15 — Feature toggles and cohort releases
 
