@@ -50,4 +50,4 @@ Logged first, then planned in `PLAN.md` § Usability pass. Each item names the f
 
 ### Adding media
 
-- [ ] Low priority: drag and drop supported files (mainly desktop) instead of using the file chooser, both onto the main interface (starts a new card from the file) and into the editor of a media card; covers and the profile photo already accept a dropped image (`use-drop-image.ts`) → later feature
+- [ ] drag and drop supported files (mainly desktop) instead of using the file chooser, both onto the main interface (starts a new card from the file) and into the editor of a media card; covers and the profile photo already accept a dropped image (`use-drop-image.ts`) → later feature
