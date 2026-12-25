@@ -10,6 +10,12 @@ here in the same PR. Mark entries that stop a deploy from starting without actio
 
 ## Unreleased
 
+### 2026-12-24 — Production environment (ADR-099)
+
+- New manual workflow **Deploy production** and overlay `infra/docker-compose.production.yml`. Staging (Dokploy) is unchanged; no action required there.
+- Production server only (`/opt/gobbit/.env`): new required `POSTGRES_PASSWORD` (hex, it goes into a URL) and `CLOUDFLARE_TUNNEL_TOKEN` (needed once `COMPOSE_PROFILES=tunnel` is set).
+- GitHub `Production` environment: new secrets `DEPLOY_HOST`, `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS`; its `API_BASE_URL` variable turns on the post-deploy check.
+
 ### 2026-12-12 — Custom deck domains (062)
 
 - New optional `CLOUDFLARE_API_TOKEN` (secret) and `CLOUDFLARE_ZONE_ID` (custom deck domains are off unless both are set; one zone and one token per environment, never shared or copied; token scope "SSL and Certificates: Edit" on that zone only). New optional `CLOUDFLARE_API_URL` (default `https://api.cloudflare.com/client/v4`; only changed for the e2e stand-in). Not a deploy blocker; no action required.

@@ -165,7 +165,7 @@ hits are `dropped`, not `refused`.
   timeout, `decks.spec.ts` "DELETE /decks/:id hides the deck"; this feature changes no code on that
   path, and the likely cause (containers can't reach Cloudinary) is not proven.
 
-## Reactions (066, `specs/066-like-and-useful`, ADR-099)
+## Reactions (066, `specs/066-like-and-useful`, ADR-100)
 
 Members of shared and communal decks, in any role, give a published and revealed card a **Like** or a **Useful**, take it back, and see both totals. Never personal decks, visitors or public surfaces; no name is shown to anyone.
 

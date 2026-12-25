@@ -7,7 +7,7 @@ description: "Tasks for 066 Like and useful"
 
 **Input**: Design documents from `specs/066-like-and-useful/` ([plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md))
 
-**Prerequisites**: re-check the next free migration number, D659–D667 and ADR-099 against main (plan § Settle before starting).
+**Prerequisites**: re-check the next free migration number, D659–D667 and ADR-100 against main (plan § Settle before starting).
 
 **Tests**: REQUIRED (constitution V). Every row of the plan's traceability table maps to a test task below.
 
@@ -128,7 +128,7 @@ description: "Tasks for 066 Like and useful"
 
 ## Phase 5: Close-out
 
-- [X] T027 [P] Docs: a "Reactions" section with the alert thresholds of plan § Accountability in docs/design/card-lifecycle.md; the row and the two `Button` props in docs/design/icons-and-actions.md; `item_reactions` in docs/design/privacy.md where tables are listed; ADR-099 (D659–D661, D663) in docs/adr.md with one index row in docs/architecture.md (under 250 lines); one ground-rule line in CLAUDE.md.
+- [X] T027 [P] Docs: a "Reactions" section with the alert thresholds of plan § Accountability in docs/design/card-lifecycle.md; the row and the two `Button` props in docs/design/icons-and-actions.md; `item_reactions` in docs/design/privacy.md where tables are listed; ADR-100 (D659–D661, D663) in docs/adr.md with one index row in docs/architecture.md (under 250 lines); one ground-rule line in CLAUDE.md.
 - [X] T028 [P] SC-004: time a list of 20 cards with 200 reactions each before and after, on the local stack, and record both numbers in specs/066-like-and-useful/implementation-notes.md. Fail the task at 50 ms or more added.
 - [X] T029 Run quickstart.md, `pnpm typecheck`, `pnpm lint`, `pnpm test:unit`, `pnpm test:int`, the new `@full` spec, and `pnpm build:web && pnpm budget`. Copy deviations to docs/design/card-lifecycle.md. Update PLAN.md Phase 14 and the Tracking section of community-go-list.md.
 

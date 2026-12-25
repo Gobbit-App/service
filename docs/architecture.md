@@ -38,7 +38,8 @@ Traefik. CI runs `@smoke` against a Compose stack built from the commit (every P
 `ghcr.io/gobbit-app/service/{api,web}` with `GIT_SHA`, a `deploy` job calls the Dokploy webhook,
 which deploys `infra/docker-compose.yml` from `main` (ADR-073), and smoke waits for `/health` and `/version.json` to report the commit.
 → [design/deployment.md](design/deployment.md), [`infra/README.md`](../infra/README.md)
-(ADR-033, 034, 038, 039).
+(ADR-033, 034, 038, 039). That is staging; production is a manual deploy of the same images to its own
+server (ADR-099).
 
 ## Data model
 
@@ -112,7 +113,7 @@ only on `POST /ingest`.
 | Custom deck domains | An admin gives a deck its own hostname (Cloudflare for SaaS): the host is resolved first and never trusted, sessions and sign-in links are bound to `domain_id`, every route is classified in `route-scope.ts`, one zone and token per environment (062) | [custom-domains](design/custom-domains.md) · ADR-095 |
 | Card cover | Optional image on text, reminder, event, table and calc cards: own `items.cover` column (not payload), D160-style reference check, counted by the media sweep, bar below the title in lists, Browse and share previews; never on public pages or ingestion (044) | [card-media](design/card-media.md) · ADR-078 |
 | Reports | Members and public-page visitors report a card; owners and maintainers close reports in review; `card_reports`, never public (064) | [card-lifecycle](design/card-lifecycle.md) · ADR-097 |
-| Reactions | Members of shared and communal decks give a card Like or Useful; totals only, counted from `item_reactions`, never public (066) | [card-lifecycle](design/card-lifecycle.md) · ADR-099 |
+| Reactions | Members of shared and communal decks give a card Like or Useful; totals only, counted from `item_reactions`, never public (066) | [card-lifecycle](design/card-lifecycle.md) · ADR-100 |
 
 ## Testing
 
@@ -223,3 +224,5 @@ Full text in [adr.md](adr.md). Decisions in specs continue the `D` series; durab
 | [092](adr.md#adr-092-app-metrics-one-registry-per-process-on-an-internal-port-decisions-counted-in-decisionlogger-mail-recorded-in-mail_sends-d561-d565) | App metrics: one registry per process on an internal port, decisions counted in `decisionLogger`, mail recorded in `mail_sends` |
 | [097](adr.md#adr-097-card-reports-own-table-routed-to-curators-in-the-review-area-closed-per-card-d631-d632-d634-d638-d639) | Card reports: own table, routed to curators in the review area, closed per card |
 | [098](adr.md#adr-098-passwords-beside-the-mail-link-written-only-with-a-mailed-link-argon2id-one-refusal-d646d649-d651d653) | Passwords are written only with a mailed link; Argon2id, one refusal |
+| [099](adr.md#adr-099-two-deployed-environments-staging-on-dokploy-production-on-plain-compose-over-ssh) | Staging on Dokploy from every merge; production on plain Compose, deployed by hand from the same images |
+| [100](adr.md#adr-100-like-and-useful-members-only-one-table-with-derived-totals-the-dto-field-as-the-eligibility-rule-d659d661-d663) | Like and Useful: members only, totals only, one table with derived totals (066) |
