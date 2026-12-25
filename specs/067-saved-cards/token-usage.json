@@ -37,7 +37,7 @@
       "step": "specify",
       "continued": true,
       "startedAt": "2026-12-25T21:57:41.443Z",
-      "endedAt": "2026-12-25T22:14:43.298Z",
+      "endedAt": "2026-12-25T22:21:58.837Z",
       "sessionId": "a196220f-23f1-410f-85b6-bc86dda897b6",
       "machine": "K4VH9MVNCF",
       "account": {
@@ -46,55 +46,123 @@
       },
       "models": {
         "claude-opus-5-6": {
-          "input": 11,
-          "output": 2074,
-          "cacheWrite5m": 0,
-          "cacheWrite1h": 53568,
-          "cacheRead": 312282,
-          "costUSD": 0.7437
+          "input": 31,
+          "output": 22963,
+          "cacheWrite5m": 1182,
+          "cacheWrite1h": 425808,
+          "cacheRead": 1149752,
+          "costUSD": 5.4146
         }
       },
       "tokens": {
-        "input": 11,
-        "output": 2074,
-        "cacheWrite": 53568,
-        "cacheRead": 312282,
-        "total": 367935
+        "input": 31,
+        "output": 22963,
+        "cacheWrite": 426990,
+        "cacheRead": 1149752,
+        "total": 1599736
       },
-      "costUSD": 0.7437
+      "costUSD": 5.4146
+    },
+    {
+      "id": "a196220f-23f1-410f-85b6-bc86dda897b6#1",
+      "step": "plan",
+      "startedAt": "2026-12-25T22:22:03.621Z",
+      "endedAt": "2026-12-25T22:23:55.945Z",
+      "sessionId": "a196220f-23f1-410f-85b6-bc86dda897b6",
+      "machine": "K4VH9MVNCF",
+      "account": {
+        "email": "yoav@cloudinary.tech",
+        "organization": "Cloudinary CTO"
+      },
+      "models": {
+        "claude-opus-5-6": {
+          "input": 6,
+          "output": 11080,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 59678,
+          "cacheRead": 149405,
+          "costUSD": 0.9485
+        }
+      },
+      "tokens": {
+        "input": 6,
+        "output": 11080,
+        "cacheWrite": 59678,
+        "cacheRead": 149405,
+        "total": 220169
+      },
+      "costUSD": 0.9485
+    },
+    {
+      "id": "a196220f-23f1-410f-85b6-bc86dda897b6#4",
+      "step": "analyze",
+      "startedAt": "2026-12-25T22:25:36.880Z",
+      "endedAt": "2026-12-25T22:27:51.400Z",
+      "sessionId": "a196220f-23f1-410f-85b6-bc86dda897b6",
+      "machine": "K4VH9MVNCF",
+      "account": {
+        "email": "yoav@cloudinary.tech",
+        "organization": "Cloudinary CTO"
+      },
+      "models": {
+        "claude-opus-5-6": {
+          "input": 13,
+          "output": 9817,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 104483,
+          "cacheRead": 504337,
+          "costUSD": 1.5425
+        }
+      },
+      "tokens": {
+        "input": 13,
+        "output": 9817,
+        "cacheWrite": 104483,
+        "cacheRead": 504337,
+        "total": 618650
+      },
+      "costUSD": 1.5425
     }
   ],
   "totals": {
-    "entries": 2,
+    "entries": 4,
     "sessions": 2,
     "tokens": {
-      "input": 42,
-      "output": 14646,
-      "cacheWrite": 131283,
-      "cacheRead": 1456904,
-      "total": 1602875
+      "input": 81,
+      "output": 56432,
+      "cacheWrite": 668866,
+      "cacheRead": 2948116,
+      "total": 3673495
     },
-    "costUSD": 2.4049,
+    "costUSD": 9.5668,
     "byStep": {
       "specify": {
-        "tokens": 1602875,
-        "costUSD": 2.4049
+        "tokens": 2834676,
+        "costUSD": 7.0758
+      },
+      "plan": {
+        "tokens": 220169,
+        "costUSD": 0.9485
+      },
+      "analyze": {
+        "tokens": 618650,
+        "costUSD": 1.5425
       }
     },
     "byModel": {
       "claude-opus-5-6": {
-        "input": 42,
-        "output": 14646,
-        "cacheWrite5m": 723,
-        "cacheWrite1h": 130560,
-        "cacheRead": 1456904,
-        "costUSD": 2.4049
+        "input": 81,
+        "output": 56432,
+        "cacheWrite5m": 1905,
+        "cacheWrite1h": 666961,
+        "cacheRead": 2948116,
+        "costUSD": 9.5668
       }
     },
     "byMachine": {
       "K4VH9MVNCF": {
-        "tokens": 1602875,
-        "costUSD": 2.4049
+        "tokens": 3673495,
+        "costUSD": 9.5668
       }
     }
   }

@@ -28,7 +28,7 @@ So the three labels already exist as card + person + label. This feature adds a 
 - Q: What is the view called? → A: "Saved". It is the word people know from Instagram and similar apps, and it covers all three labels. "Bookmarks" and "Favorites" each name only one of them, "Collections" suggests groups the member creates (kept free for custom labels), and "Library" says little. (assumed)
 - Q: Is "bookmarked" a new label? → A: No. It is the existing Favorite (the star), under its current name. A second private bookmark beside the star would do the same job twice. (assumed)
 - Q: What does "cannot be changed or removed" mean for Liked and Useful? → A: The labels themselves are fixed: nobody can rename, delete or add one. A member can still take back their own mark on a card, as 066 allows. The same holds for Favorites. (assumed)
-- Q: What about a deck that lives on its own custom domain (062)? → A: On the main domain its saved cards are listed with title, type and deck, as the Notifications page already does, and opening one goes to the deck's domain through the existing hand-off. On the deck's domain, Saved lists only that deck's cards, because a session there reaches only that deck. (assumed)
+- Q: What about a deck that lives on its own custom domain (062)? → A: On the main domain its saved cards are listed with title, type and deck, as the deck list already shows such decks, and opening one goes to the deck's domain through the existing hand-off. On the deck's domain, Saved lists only that deck's cards, because a session there reaches only that deck. (assumed)
 - Q: What does an entry show? → A: A short row (title, card type, deck, the member's labels) that opens the card, not the whole card. Marks are changed on the card itself. (assumed)
 - Q: In what order? → A: Most recently marked first. (assumed)
 - Q: Where is it opened from? → A: The menu in the bottom bar, on every page that has the bar, so it doesn't depend on the current deck. The bar itself has no room on phones. (assumed)
@@ -94,7 +94,9 @@ Saved shows only what the member can read now, and only what is still marked.
 - **Card edited after it was marked**: it keeps its place; the row shows the current title.
 - **Marks made before this feature**: listed, with their original dates.
 - **Card or access lost while the list is open**: opening the row shows the usual "not found".
+- **Access lost since the list was last loaded**: the device may show the earlier list until the fresh one arrives, or while offline, as deck pages do. The fresh list never holds the card.
 - **Offline**: the list shows as last loaded. If it was never loaded, the page says it needs a connection.
+- **The list, or its next part, fails to load**: the page says so and offers to try again. Rows already shown stay.
 - **Mixed languages**: the page is in English, like other pages outside a deck. Deck names and titles in Hebrew read correctly inside it.
 - **"Saved" elsewhere**: the offline notice today says "showing saved cards", meaning cards stored on the device. With a page called Saved that is ambiguous.
 
@@ -142,7 +144,7 @@ Saved shows only what the member can read now, and only what is still marked.
 
 - **SC-001**: From any page with the bottom bar, a member reaches a card they marked recently in at most three taps, without choosing a deck.
 - **SC-002**: The first screen of Saved appears in under 1 second for a member with 10 decks and 1,000 marked cards.
-- **SC-003**: In every access case under User Story 3, no title, deck name or count of an unreadable card appears.
+- **SC-003**: In every access case under User Story 3, once the list is up to date, no title, deck name or count of an unreadable card appears.
 - **SC-004**: Every card a member has marked and can read is listed exactly once under All, and under exactly the filters it is marked with.
 - **SC-005**: The page can be used by keyboard and screen reader, and on a 360 px wide phone without sideways scrolling.
 
