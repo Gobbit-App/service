@@ -1,4 +1,5 @@
 import { WAITLIST_NOTE_MAX } from '@gobbit/shared';
+import { stagingSuffix } from '@gobbit/shared/environment';
 import { LANDING_OG_IMAGE_PATH, OG_HEIGHT, OG_WIDTH } from '../share/og-template';
 import type { AnalyticsHead } from './analytics';
 import { consentOpenButton } from './consent-banner';
@@ -36,7 +37,7 @@ const errorId = (name: LandingField) => `${name}-error`;
 
 function head(view: LandingView, copy: LandingCopy): PageHead {
   return {
-    title: copy.title,
+    title: copy.title.replace('Gobbit', `Gobbit${stagingSuffix(new URL(view.origin).hostname)}`),
     description: copy.description,
     canonical: landingUrl(view.origin),
     image: `${view.origin}${LANDING_OG_IMAGE_PATH}`,

@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./enums": "./src/enums.ts",
+    "./environment": "./src/environment.ts",
     "./authz": "./src/authz/index.ts",
     "./auth": "./src/auth/index.ts",
     "./decks": "./src/decks.ts",
