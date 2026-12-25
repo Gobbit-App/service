@@ -27,3 +27,5 @@ Unattended run. Each assumption takes the most conservative option.
 | 2   | 16.2 / 24.6 ms      | 18.8 / 26.6 ms     | 2.6 ms       |
 
 Pass (limit: under 50 ms). The response grew from 12,258 to 13,918 bytes. These are in-process API times: network and browser rendering are not included, and the local Compose stack was not used (a throwaway test, since deleted).
+
+- **Reaction row on a narrow card**: the row first wrapped, so long totals stacked the buttons. It now stays on one line and drops both words instead (`docs/bugs/log/2026-12-25-reaction-buttons-wrap.md`).

@@ -91,6 +91,8 @@ describe('Button (D211)', () => {
   it('shows a count after the label only above zero (D665)', () => {
     const { rerender } = render(<Button icon="star" label="Like" count={3} />);
     const button = screen.getByRole('button', { name: 'Like 3' });
+    // Apart from the label, so a tight row can hide the word and keep the number.
+    expect(button.querySelector('.button__label')).toHaveTextContent(/^Like$/);
     expect(button).not.toHaveAttribute('aria-pressed');
     rerender(<Button icon="star" label="Like" count={0} />);
     expect(button).toHaveAccessibleName('Like');

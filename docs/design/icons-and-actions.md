@@ -60,7 +60,7 @@ Every action in the web app is an icon control from one hand-drawn set. A card's
 
 ## Reaction row (066)
 
-`cards/CardReactions` is a second group inside the card, above the action bar ("Reactions"): ghost `Button`s Like (`thumb-up`) and Useful (`lightbulb`), which keep their labels on phones. `Button` has two optional props for it:
+`cards/CardReactions` is a second group inside the card, above the action bar ("Reactions"): ghost `Button`s Like (`thumb-up`) and Useful (`lightbulb`). They keep their words on phones and the row never wraps: when both labelled buttons don't fit (measured), both words are visually hidden and icon and total stay. `Button` has two optional props for it:
 
 - `pressed` becomes `aria-pressed` and draws a fillable icon filled.
 - `count` follows the label, and is part of the name, when above zero.

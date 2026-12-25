@@ -55,7 +55,13 @@ export function Button({
       onClick={guardClick(disabledReason, onClick, onBlockedClick)}
     >
       <Icon name={icon} filled={pressed} />
-      <span className="button__label">{count > 0 ? `${label} ${count}` : label}</span>
+      <span className="button__label">{label}</span>
+      {count > 0 && (
+        <>
+          {' '}
+          <span className="button__count">{count}</span>
+        </>
+      )}
     </button>
   );
 }

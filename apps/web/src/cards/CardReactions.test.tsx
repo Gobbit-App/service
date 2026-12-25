@@ -63,6 +63,18 @@ describe('CardReactions (066)', () => {
     expect(group).toContainElement(useful);
   });
 
+  it.each([
+    ['fit', 300, false],
+    ['do not fit', 150, true],
+  ])('hides both words only when the buttons %s', async (_case, rowWidth, compact) => {
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100);
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(rowWidth);
+    renderCard();
+    const group = await screen.findByRole('group', { name: 'Reactions' });
+    expect(group.classList.contains('card__reactions--compact')).toBe(compact);
+    expect(screen.getByRole('button', { name: 'Like 3' })).toBeInTheDocument();
+  });
+
   it('adds a reaction that is not mine and removes one that is', async () => {
     renderCard();
     await userEvent.click(await screen.findByRole('button', { name: 'Useful' }));

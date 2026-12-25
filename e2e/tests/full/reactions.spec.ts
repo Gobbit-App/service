@@ -94,6 +94,30 @@ test.describe('reactions', () => {
     await expectReactions(mine, ['Like', false], ['Useful 2', true]);
   });
 
+  test('a row too narrow for the words stays on one line without them @full', async ({
+    page,
+    api,
+  }) => {
+    expect((await api.put(`items/${id}/reactions/like`)).status()).toBe(200);
+    await page.goto(webUrl(`/i/${id}`));
+    const card = page.getByRole('article', { name: TITLE });
+    const like = button(card, 'Like 1');
+    const word = like.locator('.button__label');
+    const top = async (target: Locator) => (await target.boundingBox())?.y;
+    const width = async () => (await word.boundingBox())?.width ?? 0;
+    expect(await width()).toBeGreaterThan(1);
+
+    // Two members can't make totals long enough to crowd a phone, so the row is narrowed.
+    const row = card.getByRole('group', { name: 'Reactions' });
+    await row.evaluate((el) => (el.style.width = '130px'));
+    await expect.poll(width).toBeLessThanOrEqual(1);
+    await expect(like.locator('.button__count')).toBeVisible();
+    expect(await top(button(card, 'Useful'))).toBe(await top(like));
+
+    await row.evaluate((el) => (el.style.width = ''));
+    await expect.poll(width).toBeGreaterThan(1);
+  });
+
   test('offline the buttons keep their totals, say why and do not act @full', async ({
     page,
     context,

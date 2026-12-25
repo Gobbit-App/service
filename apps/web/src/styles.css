@@ -1247,11 +1247,29 @@ h2 {
 /* 066 (D665): Like and Useful, above the action bar. */
 .card__reactions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   position: relative;
   gap: var(--space-2);
   margin-top: var(--gap);
+}
+
+.card__reactions .button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Too narrow for the words (measured in CardReactions): icon and count, the name stays. */
+.card__reactions--compact .button__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The count reads as part of the label: a word space apart, not the icon gap. */
+.card__reactions:not(.card__reactions--compact) .button__count {
+  margin-inline-start: calc(-1 * var(--space-1));
 }
 
 .card__reactions [aria-pressed='true'] {
