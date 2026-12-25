@@ -1,0 +1,108 @@
+# Alert rules, Prometheus format. severity: page = phone + email, warn = email.
+# Counters here appear at their first increment, so increase() misses that first step; the rules
+# that must catch a single event compare the total with its own value a few minutes earlier.
+groups:
+  - name: gobbit-production
+    interval: 1m
+    rules:
+      - alert: SiteDown
+        expr: >-
+          max(probe_success{job="gobbit-production"}) == 0
+          or absent(probe_success{job="gobbit-production"})
+        for: 3m
+        labels: { severity: page }
+        annotations:
+          summary: The site does not answer from outside, or the outside check stopped reporting.
+      - alert: ServerErrors
+        expr: >-
+          (sum(gobbit_http_requests_total{status_class="5xx",route!="/health"})
+          - (sum(gobbit_http_requests_total{status_class="5xx",route!="/health"} offset 5m) or vector(0))) >= 5
+          and
+          (sum(gobbit_http_requests_total{status_class="5xx",route!="/health"})
+          - (sum(gobbit_http_requests_total{status_class="5xx",route!="/health"} offset 5m) or vector(0)))
+          / (sum(gobbit_http_requests_total{route!="/health"})
+          - (sum(gobbit_http_requests_total{route!="/health"} offset 5m) or vector(0))) > 0.05
+        labels: { severity: page }
+        annotations:
+          summary: At least 5 requests, and more than 5% of all, failed in the last 5 minutes.
+      - alert: MailRefused
+        expr: >-
+          sum(gobbit_decisions_total{event="mail.send",outcome="quota"})
+          - (sum(gobbit_decisions_total{event="mail.send",outcome="quota"} offset 10m) or vector(0)) > 0
+        labels: { severity: page }
+        annotations:
+          summary: The mail provider refused a mail because a quota is used up.
+      - alert: LimitNear
+        expr: >-
+          max by (resource) (gobbit_usage_used{resource=~"mail_day|mail_month|cloudinary_credits"})
+          / max by (resource) (gobbit_usage_limit{resource=~"mail_day|mail_month|cloudinary_credits"}) > 0.7
+        labels: { severity: warn }
+        annotations:
+          summary: '{{ $labels.resource }} is above 70% of its limit.'
+      - alert: LimitAlmostReached
+        expr: >-
+          max by (resource) (gobbit_usage_used{resource=~"mail_day|mail_month|cloudinary_credits"})
+          / max by (resource) (gobbit_usage_limit{resource=~"mail_day|mail_month|cloudinary_credits"}) > 0.9
+        labels: { severity: page }
+        annotations:
+          summary: '{{ $labels.resource }} is above 90% of its limit.'
+      - alert: DiskFilling
+        expr: 1 - max(node_filesystem_avail_bytes{mountpoint="/"}) / max(node_filesystem_size_bytes{mountpoint="/"}) > 0.7
+        for: 10m
+        labels: { severity: warn }
+        annotations:
+          summary: The server disk is above 70%.
+      - alert: DiskAlmostFull
+        expr: 1 - max(node_filesystem_avail_bytes{mountpoint="/"}) / max(node_filesystem_size_bytes{mountpoint="/"}) > 0.85
+        for: 10m
+        labels: { severity: page }
+        annotations:
+          summary: The server disk is above 85%.
+      - alert: MemoryHigh
+        expr: 1 - max(node_memory_MemAvailable_bytes) / max(node_memory_MemTotal_bytes) > 0.8
+        for: 15m
+        labels: { severity: warn }
+        annotations:
+          summary: The server has used more than 80% of its memory for 15 minutes.
+      - alert: JobsWaiting
+        expr: max by (queue) (gobbit_queue_oldest_age_seconds{queue=~"ingest|embed-item"}) > 300
+        for: 2m
+        labels: { severity: warn }
+        annotations:
+          summary: 'The oldest {{ $labels.queue }} job has waited more than 5 minutes.'
+      - alert: RemindersStuck
+        expr: >-
+          sum(increase(gobbit_job_runs_total{queue="reminder-sweep",result="ok"}[10m])) == 0
+          or (absent(gobbit_job_runs_total{queue="reminder-sweep",result="ok"})
+          and on () up{job="gobbit-worker"} == 1)
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: No reminder run has succeeded for about 15 minutes, so reminders are late.
+      - alert: UsageReadingStale
+        expr: >-
+          time() - max(max_over_time(gobbit_usage_poll_last_success_timestamp_seconds[1d])) > 2 * 3600
+          or (absent(max_over_time(gobbit_usage_poll_last_success_timestamp_seconds[1d]))
+          and on () up{job="gobbit-worker"} == 1)
+        for: 1h
+        labels: { severity: warn }
+        annotations:
+          summary: Usage has not been read for 3 hours, so the limit alerts are blind.
+      - alert: UsageReadingLost
+        expr: >-
+          time() - max(max_over_time(gobbit_usage_poll_last_success_timestamp_seconds[1d])) > 5 * 3600
+          or (absent(max_over_time(gobbit_usage_poll_last_success_timestamp_seconds[1d]))
+          and on () up{job="gobbit-worker"} == 1)
+        for: 1h
+        labels: { severity: page }
+        annotations:
+          summary: Usage has not been read for 6 hours, so the limit alerts are blind.
+      - alert: MetricsMissing
+        expr: >-
+          absent(up{job="gobbit-api"} == 1)
+          or absent(up{job="gobbit-worker"} == 1)
+          or absent(node_memory_MemTotal_bytes)
+        for: 10m
+        labels: { severity: warn }
+        annotations:
+          summary: Numbers stopped arriving from the server, so the other alerts are blind.

@@ -1,0 +1,107 @@
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - name: quiet when healthy, including across a restart at minute 60
+    interval: 1m
+    input_series:
+      - { series: 'probe_success{job="gobbit-production",probe="a"}', values: '1x700' }
+      - { series: 'probe_success{job="gobbit-production",probe="b"}', values: '0x700' }
+      - {
+          series: 'gobbit_http_requests_total{route="/decks",status_class="2xx"}',
+          values: '0+20x59 0+20x640',
+        }
+      - {
+          series: 'gobbit_http_requests_total{route="/decks",status_class="5xx"}',
+          values: '_x10 1x49 _x640',
+        }
+      - { series: 'gobbit_usage_used{resource="mail_day"}', values: '60x700' }
+      - { series: 'gobbit_usage_limit{resource="mail_day"}', values: '100x700' }
+      - { series: 'node_filesystem_avail_bytes{mountpoint="/"}', values: '50x700' }
+      - { series: 'node_filesystem_size_bytes{mountpoint="/"}', values: '100x700' }
+      - { series: 'node_memory_MemAvailable_bytes', values: '50x700' }
+      - { series: 'node_memory_MemTotal_bytes', values: '100x700' }
+      - { series: 'gobbit_queue_oldest_age_seconds{queue="ingest"}', values: '10x700' }
+      - {
+          series: 'gobbit_job_runs_total{queue="reminder-sweep",result="ok"}',
+          values: '1+1x59 _ 1+1x639',
+        }
+      - {
+          series: 'gobbit_usage_poll_last_success_timestamp_seconds',
+          values: '0x59 _x30 5400+60x610',
+        }
+      - { series: 'up{job="gobbit-api"}', values: '1x59 0x2 1x638' }
+      - { series: 'up{job="gobbit-worker"}', values: '1x59 0x2 1x638' }
+    promql_expr_test:
+      - {
+          expr: 'count_over_time(ALERTS{alertstate="firing"}[11h])',
+          eval_time: 660m,
+          exp_samples: [],
+        }
+  - name: outages and limits
+    interval: 1m
+    input_series:
+      - { series: 'probe_success{job="gobbit-production",probe="a"}', values: '1x5 0x40' }
+      - { series: 'probe_success{job="gobbit-production",probe="b"}', values: '1x10 0x40' }
+      - {
+          series: 'gobbit_http_requests_total{route="/decks",status_class="2xx"}',
+          values: '0+5x50',
+        }
+      - {
+          series: 'gobbit_http_requests_total{route="/decks",status_class="5xx"}',
+          values: '_x5 6x45',
+        }
+      - { series: 'gobbit_decisions_total{event="mail.send",outcome="quota"}', values: '_x5 1x45' }
+      - { series: 'gobbit_usage_used{resource="mail_day"}', values: '75x50' }
+      - { series: 'gobbit_usage_limit{resource="mail_day"}', values: '100x50' }
+      - { series: 'gobbit_usage_used{resource="cloudinary_credits"}', values: '24x50' }
+      - { series: 'gobbit_usage_limit{resource="cloudinary_credits"}', values: '25x50' }
+      - { series: 'node_filesystem_avail_bytes{mountpoint="/"}', values: '25x20 10x30' }
+      - { series: 'node_filesystem_size_bytes{mountpoint="/"}', values: '100x50' }
+      - { series: 'node_memory_MemAvailable_bytes', values: '10x50' }
+      - { series: 'node_memory_MemTotal_bytes', values: '100x50' }
+      - { series: 'gobbit_queue_oldest_age_seconds{queue="embed-item"}', values: '400x50' }
+      - {
+          series: 'gobbit_job_runs_total{queue="reminder-sweep",result="ok"}',
+          values: '1+1x10 11x40',
+        }
+      - { series: 'up{job="gobbit-worker"}', values: '1x50' }
+    promql_expr_test:
+      - expr: count by (alertname, resource, queue) (ALERTS{alertstate="firing"})
+        eval_time: 7m
+        exp_samples:
+          - { labels: '{alertname="JobsWaiting", queue="embed-item"}', value: 1 }
+          - { labels: '{alertname="LimitAlmostReached", resource="cloudinary_credits"}', value: 1 }
+          - { labels: '{alertname="LimitNear", resource="cloudinary_credits"}', value: 1 }
+          - { labels: '{alertname="LimitNear", resource="mail_day"}', value: 1 }
+          - { labels: '{alertname="MailRefused"}', value: 1 }
+          - { labels: '{alertname="ServerErrors"}', value: 1 }
+      - expr: count by (alertname) (ALERTS{alertstate="firing",alertname!~"Limit.*|JobsWaiting"})
+        eval_time: 40m
+        exp_samples:
+          - { labels: '{alertname="DiskAlmostFull"}', value: 1 }
+          - { labels: '{alertname="DiskFilling"}', value: 1 }
+          - { labels: '{alertname="MemoryHigh"}', value: 1 }
+          - { labels: '{alertname="MetricsMissing"}', value: 1 }
+          - { labels: '{alertname="RemindersStuck"}', value: 1 }
+          - { labels: '{alertname="SiteDown"}', value: 1 }
+  - name: a reminder run that never succeeds after a restart, and usage readings that stop
+    interval: 1m
+    input_series:
+      - { series: 'up{job="gobbit-worker"}', values: '1x1700' }
+      - { series: 'gobbit_usage_poll_last_success_timestamp_seconds', values: '0x30 _x1670' }
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing",alertname=~"Reminders.*|Usage.*"})
+        eval_time: 190m
+        exp_samples:
+          - { labels: '{alertname="RemindersStuck"}', value: 1 }
+          - { labels: '{alertname="UsageReadingStale"}', value: 1 }
+      - expr: count by (alertname) (ALERTS{alertstate="firing",alertname=~"Usage.*"})
+        eval_time: 370m
+        exp_samples:
+          - { labels: '{alertname="UsageReadingLost"}', value: 1 }
+          - { labels: '{alertname="UsageReadingStale"}', value: 1 }
+      - expr: count by (alertname) (ALERTS{alertstate="firing",alertname=~"Usage.*"})
+        eval_time: 1690m
+        exp_samples:
+          - { labels: '{alertname="UsageReadingLost"}', value: 1 }
+          - { labels: '{alertname="UsageReadingStale"}', value: 1 }
