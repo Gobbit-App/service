@@ -20,6 +20,7 @@
   /* Accent as a fill (primary buttons, the + action, current state): always fresh mint. */
   --color-accent-fill: light-dark(#22e3a2, #22e3a2);
   --color-accent-text: light-dark(#161b21, #0e1b2e);
+  --color-accent-edge: light-dark(#17c88c, #22e3a2);
   --color-accent-soft: light-dark(#c8eee0, #183c40);
   --color-highlight: light-dark(#97ecca, #1e5a4c);
   --color-danger: light-dark(#a8261d, #ff9384);
@@ -56,11 +57,14 @@
   --avatar-9-fg: light-dark(#161b21, #f4eee2);
   --avatar-10-bg: light-dark(#eab8da, #642b51);
   --avatar-10-fg: light-dark(#161b21, #f4eee2);
-  --accent-line: rgb(34 227 162 / 55%);
-  --accent-hair: rgb(34 227 162 / 30%);
+  /* The accent's channels, for translucent lines and glows. */
+  --accent-rgb: 34 227 162;
+  --accent-ink-rgb: 7 102 74;
+  --accent-line: rgb(var(--accent-rgb) / 55%);
+  --accent-hair: rgb(var(--accent-rgb) / 30%);
   --card-shadow:
     inset 0 1px 0 light-dark(rgb(255 255 255 / 80%), rgb(234 223 205 / 6%)),
-    0 18px 40px -26px light-dark(rgb(22 27 33 / 35%), rgb(34 227 162 / 22%));
+    0 18px 40px -26px light-dark(rgb(22 27 33 / 35%), rgb(var(--accent-rgb) / 22%));
 
   /* D383: brushed glass. Panels and overlays (bars, menus, sheets, toasts) are translucent, blur
      what's behind them, carry a fine horizontal grain and a lit top edge. Cards are quieter panes. */
@@ -74,11 +78,11 @@
 
   /* D383: glows, for major panels only (sheets, menus, the browse card, the primary action). */
   --glow-panel:
-    0 0 0 1px light-dark(rgb(7 102 74 / 6%), rgb(34 227 162 / 7%)),
-    0 28px 64px -28px light-dark(rgb(22 27 33 / 32%), rgb(34 227 162 / 20%));
+    0 0 0 1px light-dark(rgb(var(--accent-ink-rgb) / 6%), rgb(var(--accent-rgb) / 7%)),
+    0 28px 64px -28px light-dark(rgb(22 27 33 / 32%), rgb(var(--accent-rgb) / 20%));
   --glow-accent:
-    0 0 0 1px rgb(34 227 162 / 40%),
-    0 10px 30px -8px light-dark(rgb(7 102 74 / 45%), rgb(34 227 162 / 45%));
+    0 0 0 1px rgb(var(--accent-rgb) / 40%),
+    0 10px 30px -8px light-dark(rgb(var(--accent-ink-rgb) / 45%), rgb(var(--accent-rgb) / 45%));
 
   --font-body:
     'Schibsted Grotesk Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans',
@@ -132,6 +136,18 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+}
+
+/* Staging wears mango in place of mint, so it isn't mistaken for production (set in main.tsx). */
+:root[data-env='staging'] {
+  --color-accent: light-dark(#8a4700, #ffb02e);
+  --color-accent-fill: light-dark(#ffb02e, #ffb02e);
+  --color-accent-edge: light-dark(#e09000, #ffb02e);
+  --color-accent-soft: light-dark(#ffe4b8, #43311a);
+  --color-highlight: light-dark(#ffd27a, #6b4a14);
+  --card-accent-soft: light-dark(#ffecc9, #3b2d17);
+  --accent-rgb: 255 176 46;
+  --accent-ink-rgb: 138 71 0;
 }
 
 @media (min-width: 600px) {
@@ -189,7 +205,7 @@ body::before {
   background:
     radial-gradient(
       90vmax 55vmax at 100% -12%,
-      light-dark(rgb(34 227 162 / 22%), rgb(34 227 162 / 11%)),
+      light-dark(rgb(var(--accent-rgb) / 22%), rgb(var(--accent-rgb) / 11%)),
       transparent 62%
     ),
     radial-gradient(
@@ -458,7 +474,7 @@ h2 {
   justify-content: center;
   min-height: var(--tap);
   padding: 0 22px;
-  border: 1px solid light-dark(#17c88c, var(--color-accent-fill));
+  border: 1px solid var(--color-accent-edge);
   border-radius: var(--radius-pill);
   background: var(--color-accent-fill);
   color: var(--color-accent-text);

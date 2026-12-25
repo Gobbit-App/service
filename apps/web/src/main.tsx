@@ -96,6 +96,7 @@ function start(): void {
 }
 
 document.title += stagingSuffix(window.location.hostname);
+if (stagingSuffix(window.location.hostname)) document.documentElement.dataset.env = 'staging';
 
 // D605: the router rewrites URLs from the first render on a deck host, so config comes first.
 // A plain fetch, so the API client stays out of the initial chunk.

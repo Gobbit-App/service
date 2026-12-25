@@ -11,8 +11,12 @@ const browseCss = read('./browse/browse.css');
  * D383: each colour token of the first `:root { … }` block is `light-dark(#light, #dark)`; returns
  * the side of every such token for one theme.
  */
-function tokens(css: string, side: 'light' | 'dark'): Record<string, string> {
-  const block = /:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+function tokens(
+  css: string,
+  side: 'light' | 'dark',
+  selector = /:root\s*\{([^}]*)\}/,
+): Record<string, string> {
+  const block = selector.exec(css)?.[1] ?? '';
   return Object.fromEntries(
     [...block.matchAll(/(--[\w-]+):\s*light-dark\((#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\);/gi)].map(
       (m) => [m[1], side === 'light' ? m[2] : m[3]],
@@ -35,10 +39,13 @@ function contrast(a: string, b: string): number {
 
 const light = tokens(styles, 'light');
 const dark = tokens(styles, 'dark');
+const staging = /:root\[data-env='staging'\]\s*\{([^}]*)\}/;
 
 describe.each([
   ['light', light],
   ['dark', dark],
+  ['staging light', { ...light, ...tokens(styles, 'light', staging) }],
+  ['staging dark', { ...dark, ...tokens(styles, 'dark', staging) }],
 ])('%s theme contrast (D214)', (_name, theme) => {
   const color = (name: string) => {
     const value = theme[name];
