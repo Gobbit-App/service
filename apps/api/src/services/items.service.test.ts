@@ -138,6 +138,7 @@ describe('createItemsService', () => {
       categories,
       items,
       favorites,
+      reactions: { statesFor: async () => new Map() },
       summaries: {
         summaries: vi.fn().mockResolvedValue(new Map()),
         cardCreator: vi.fn().mockReturnValue(null),

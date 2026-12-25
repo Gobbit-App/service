@@ -21,6 +21,7 @@ field outside the allow-list cannot leak. Field list: `specs/060-export-and-dele
   exported. `password_credentials` is `export`, `erase` in the registry: it stays with a closed account through the undo
   window (undo brings it back; sign-in refuses a closed account) and goes by FK cascade at erasure. The future privacy
   notice (E7a) names this stored protected form of the password.
+- `reactions` (066) lists the person's Likes and Useful marks (deck, card title, kind) on cards they can still read, their own cards included.
 - `reportsMade` (064) lists the person's own card reports: card id, deck slug, reason, note, state, created and closed
   times. Visitor reports are linked to nobody. Erasure nulls the reporter and closer of a report; curators then see
   "Former member".
@@ -84,7 +85,7 @@ and rotate, backups rotate. The rotation periods belong in the privacy notice (E
 reason). `personal-data.int.test.ts` fails on a table missing from it, a registry entry with no table, or an FK whose
 ON DELETE rule differs from the claim. A new table that holds personal data must be added there. The SC-004 scan in
 `account-erasure.int.test.ts` searches every text, jsonb and text[] column for the address, names, username and user id
-after erasure.
+after erasure. `item_reactions` (066) is `export`, `erase`: rows stay while an account is closed and cascade at erasure.
 
 ## Runbook
 

@@ -12,6 +12,7 @@ import {
   ingestJobs,
   ingestTokens,
   itemCategories,
+  itemReactions,
   items,
   memberships,
   pushSubscriptions,
@@ -177,6 +178,19 @@ export function createAccountExportRepo(db: DbExecutor) {
           ),
         )
         .orderBy(asc(favorites.createdAt));
+    },
+
+    /** The person's reactions (066), on their own cards too: deck, title and kind only. */
+    async reactions(userId: string, decksIn: DeckRole[]) {
+      if (decksIn.length === 0) return [];
+      return db
+        .select({ deckId: items.deckId, title: items.title, kind: itemReactions.kind })
+        .from(itemReactions)
+        .innerJoin(items, eq(items.id, itemReactions.itemId))
+        .where(
+          and(eq(itemReactions.userId, userId), isNull(items.deletedAt), visibleItems(decksIn)),
+        )
+        .orderBy(asc(itemReactions.createdAt));
     },
 
     async eventMutes(userId: string, decksIn: DeckRole[]) {

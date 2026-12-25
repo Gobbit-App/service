@@ -80,6 +80,7 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
       const [
         cards,
         favoritesOnOthers,
+        reactions,
         mutes,
         surveys,
         shares,
@@ -94,6 +95,7 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
       ] = await Promise.all([
         repo.cards(user.id, deckRows),
         repo.favoritesOnOthers(user.id, deckRows),
+        repo.reactions(user.id, deckRows),
         repo.eventMutes(user.id, deckRows),
         repo.surveyAnswers(user.id, deckRows),
         repo.sharesSent(user.id),
@@ -177,6 +179,11 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
         favorites: favoritesOnOthers.map((f) => ({
           deck: deckName.get(f.deckId) ?? '',
           title: f.title,
+        })),
+        reactions: reactions.map((r) => ({
+          deck: deckName.get(r.deckId) ?? '',
+          title: r.title,
+          kind: r.kind,
         })),
         surveyAnswers: surveys.map((s) => {
           const answers = (s.payload as { answers?: string[] }).answers ?? [];

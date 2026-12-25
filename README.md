@@ -368,6 +368,9 @@ CI (`ci.yml`) runs on GitHub-hosted `ubuntu-latest`, so pull requests from forks
 | **Favorites** |
 | `POST` | `/items/{id}/favorite` | Add to favorites |
 | `DELETE` | `/items/{id}/favorite` | Remove from favorites |
+| **Reactions** |
+| `PUT` | `/items/{id}/reactions/{kind}` | Add your Like or Useful (`like`, `useful`; members of shared and communal decks) |
+| `DELETE` | `/items/{id}/reactions/{kind}` | Take it back |
 
 ### Sharing into Gobbit (Phase 5)
 

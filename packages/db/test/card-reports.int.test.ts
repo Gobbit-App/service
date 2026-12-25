@@ -3,7 +3,7 @@ import { runMigrations, rollbackLatest, getLatestMigrationTag } from '../src/mig
 import { withTestDb } from './db-fixture';
 
 const TAG = '0042_card_reports';
-const LATEST = '0043_password_sign_in';
+const LATEST = '0044_item_reactions';
 
 describe('0042_card_reports (064)', () => {
   const t = withTestDb({ template: false });
@@ -129,6 +129,7 @@ describe('0042_card_reports (064)', () => {
 
     // round trip
     expect(await rollbackLatest(t.pool)).toBe(LATEST);
+    expect(await rollbackLatest(t.pool)).toBe('0043_password_sign_in');
     expect(await rollbackLatest(t.pool)).toBe(TAG);
     const gone = await q(
       `SELECT to_regclass('card_reports') AS a, to_regtype('card_report_reason') AS b,
