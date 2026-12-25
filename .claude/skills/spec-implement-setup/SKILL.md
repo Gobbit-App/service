@@ -8,7 +8,7 @@ disable-model-invocation: false
 
 # Spec implement setup
 
-`scripts/spec-implement-poll.sh` runs on a timer. Each run takes the oldest spec whose `READY.md` on `origin/main` says `STATUS: READY` and has no `<spec>-impl` branch. It claims that branch with a create-only push, so across machines each spec is taken once. It then runs `claude -p` in a worktree (implement → converge → ponytail review → draft PR) and exits. Success means an open PR on that branch. A run that halts comments on the spec PR and keeps the branch; deleting the branch lets a machine pick the spec up again. A run that pushed nothing and gave no reason (login, usage limit, network) releases the claim and exits non-zero, so the next run retries. Read the script before setting up.
+`scripts/spec-implement-poll.sh` runs on a timer. Each run takes the oldest spec whose `READY.md` on `origin/main` says `STATUS: READY` and has no `<spec>-impl` branch. It claims that branch with a create-only push, so across machines each spec is taken once. It then runs `claude -p` in a worktree (implement → converge → ponytail review → draft PR), runs `/sync-main` if the PR conflicts with `main`, and exits. Success means an open PR on that branch. A run that halts comments on the spec PR and keeps the branch; deleting the branch lets a machine pick the spec up again. A run that pushed nothing and gave no reason (login, usage limit, network) releases the claim and exits non-zero, so the next run retries. Read the script before setting up.
 
 You are running on the machine being set up. Everything here changes this machine outside the repo. Show the plan (clone path, timer, interval) and ask once before the first change.
 
@@ -21,7 +21,7 @@ You are running on the machine being set up. Everything here changes this machin
 ## Setup
 
 1. **Check prerequisites.** Report each line as ok or missing, and fix only with the user's go-ahead:
-   - `git` with `user.name`/`user.email`; Node ≥ 22; `pnpm`.
+   - `git` ≥ 2.38 (`merge-tree --write-tree`) with `user.name`/`user.email`; Node ≥ 22; `pnpm`.
    - `gh auth status`, and `gh api repos/Gobbit-App/service -q .permissions.push` is `true`. If not signed in, ask the user to run `! gh auth login`. Also `gh extension install github/gh-pr-artifact` (needed by `pnpm pr:artifacts`).
    - Docker usable without sudo: `docker info`.
    - `claude` on PATH and signed in: `claude -p "reply OK"`. On a machine without a browser, ask the user to run `! claude setup-token`, then store the token as `CLAUDE_CODE_OAUTH_TOKEN=…` in `~/.config/gobbit-spec-implement.env` (mode 600). Never print the token or put it in a command line.
