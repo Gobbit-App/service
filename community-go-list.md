@@ -103,6 +103,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | L | L4 | spec | Sign-in without magic links, part 2: passwords | yes |
 | F | — | spec | Staleness watcher and gap detection | no |
 | F | — | spec | Like and useful | yes |
+| F | — | spec | Saved: favorite, liked and useful cards across decks (067) | no |
 | F | — | spec | Copy a card into your own deck | no |
 | H | H13 | spec | Finish your profile | no |
 | H | H14 | spec | Back office for platform admin tools | no |
@@ -228,6 +229,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-25 | J3–J9, H10 | progress | 062 merged in four PRs. Not ticked: the demos have not run on a deployed instance, and reminder mail links still use the main origin (T072, T076). | #240, #243, #244, #247 |
 | 2026-12-25 | E2b | progress | 061 (part 2): the reader frame, app shell, and browse, cards and lists are merged; 48 tasks are open. 054 (part 1) still waits for T063–T065. | #229, #230, #234 |
 | 2026-12-25 | H7, H8 | progress | Unchanged since 2026-12-05: H7 needs 055 PR 3 (cohorts), H8 needs its `@full` journey, the label check and the live offline run. | #212, #216 |
+| 2026-12-25 | F | addition | Saved specified in `067-saved-cards`: one page across decks over the existing favorites and the reactions of 066, fixed labels, no custom labels yet. Replaces the undesigned "favorites across all your decks" note | [spec](specs/067-saved-cards/spec.md) |
 
 ## Goal and definition of done
 
@@ -361,7 +363,8 @@ Items marked "spec" go through `/speckit-specify`; the rest are small fixes, con
   - **Not copyable:** reminders and surveys; cards in personal decks; proposed, archived or deleted cards; anything on public pages (no button for visitors). Offline the action is disabled.
   - **Per type:** an image card or cover gets its own copy of the image and an `assets` row in the target deck (D160; the original's sweep never touches it); a link copy takes a fresh preview snapshot through the existing job; text, table, calc and event are copied as they are. Open for the spec: whether an event copy sends its own notifications, which go stale if the original's time changes.
   - **Left out:** no guard against copying the same card twice; no copy limit (it costs no more than creating cards with images); source deck owners see no record of who copied. Accountability: a decision event for each copy made or refused (copying off, no access, type not copyable) and an activity entry in the target deck.
-  - **Later, separate:** favorites seen across all your decks (a different feature, not designed).
+  - **Later, separate:** favorites seen across all your decks: now **Saved**, below.
+- **Saved** → [`067-saved-cards`](specs/067-saved-cards/spec.md). One page with the cards a member favorited, liked or found useful, from all their decks. Needs Like and useful first. Custom labels only if members ask.
 - **Suggest a card** without an invite (G12; members suggesting is H5): a public form that creates a proposal, behind the anonymous rate limiter, or a low-friction contributor role. Needs Phase 11.3 first.
 
 ## Track H — People and access
