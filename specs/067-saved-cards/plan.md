@@ -78,9 +78,9 @@ Full reasoning in [research.md](research.md). None needs an ADR.
 | D669 | Access is checked in the query, before paging, with the deck read's helpers; no decks means an early empty page |
 | D670 | Order by latest mark, or by that label's date under a filter; cursor paging; no total |
 | D671 | One route, `GET /me/saved`, whose rows carry the few deck fields they need |
-| D672 | A card opened from Saved gets a checked `back` value limited to `/saved` |
+| D672 | A card opened from Saved gets a checked `back` value limited to `/saved`, used by the back control and after archive or delete |
 | D673 | Custom domain decks open through the existing hand-off, from a real link |
-| D674 | One persisted query per filter, refetched when shown and invalidated when a mark change settles |
+| D674 | One persisted query per filter, refetched when shown and invalidated when a mark change or a card's archive, restore, delete or undelete settles |
 | D675 | Page after Notifications, chips after the waitlist screen, menu entry with the star after Settings |
 | D676 | Offline notices say "stored on this device" |
 
@@ -107,7 +107,7 @@ apps/api/src/routes/saved.ts                  # new: GET /me/saved
 apps/api/src/app.ts, services/index.ts, access/route-scope.ts
 packages/api-client/                          # regenerated
 apps/web/src/api/saved.ts, query-keys.ts      # new query; key
-apps/web/src/api/favorites.ts, reactions.ts   # invalidate Saved when a change settles
+apps/web/src/api/favorites.ts, reactions.ts, item-lifecycle.ts   # invalidate Saved when a change settles
 apps/web/src/saved/SavedScreen.tsx, saved-search.ts, saved.css # new
 apps/web/src/routes/saved.tsx                 # new; routeTree.gen.ts regenerated
 apps/web/src/routes/i.$itemId.tsx, app/back-target.ts   # checked `back`
@@ -127,7 +127,7 @@ e2e/tests/full/custom-domain-handoff.spec.ts, custom-domain-install.spec.ts
 | FR-001, FR-002, SC-004 all decks, each card once, all own labels | repo grouping | `saved.int.test.ts`, int |
 | FR-003 order for All and per filter, ties | repo | `saved.int.test.ts`, int |
 | FR-004 every card reachable across pages, also with equal dates | cursor | `saved.int.test.ts`, int; `SavedScreen.test.tsx`, unit |
-| FR-005 back to Saved with the filter; other values refused | `CardSearch.back`, back target | `saved-search.test.ts`, `back-target.test.ts`, unit; `saved.spec.ts`, e2e full |
+| FR-005 back to Saved with the filter, also after archive or delete; other values refused | `CardSearch.back`, back target | `saved-search.test.ts`, `back-target.test.ts`, unit; `saved.spec.ts`, e2e full |
 | FR-006 menu entry, EN and HE | deck menu | `deck-menu-actions.test.ts`, unit |
 | FR-007 filters, order, default, address | route search, screen | `SavedScreen.test.tsx`, unit; `saved.spec.ts`, e2e full |
 | FR-008, FR-009 fixed labels, no new way to mark | no write route | `route-scope.test.ts`, unit (`GET /me/saved` is the only new route) |
@@ -135,7 +135,7 @@ e2e/tests/full/custom-domain-handoff.spec.ts, custom-domain-install.spec.ts
 | FR-011, FR-012, SC-003 only readable cards, no trace | service + repo | `saved.int.test.ts`, int (left deck, hidden category, archived, deleted, proposed, unrevealed, no decks) |
 | FR-013 the caller's only; 401 signed out; nothing public | repo filter, session; public code is not touched | `saved.int.test.ts`, int; `route-scope.test.ts`, unit (the route is not a public one) |
 | FR-014 custom domain reach, opening, fallback | service scope, hand-off link | `saved.int.test.ts`, int; `SavedScreen.test.tsx`, unit; `custom-domain-handoff.spec.ts`, e2e full |
-| FR-015 fresh after a mark change | query options, both mutation hooks | `SavedScreen.test.tsx`, `favorites.test.ts`, `reactions.test.ts`, unit; `saved.spec.ts`, e2e full |
+| FR-015 fresh after a mark change, archive, delete or Undo | query options, mark hooks, shared lifecycle refresh | `SavedScreen.test.tsx`, `favorites.test.ts`, `reactions.test.ts`, `item-lifecycle.test.ts`, unit; `saved.spec.ts`, e2e full |
 | FR-016 offline: last loaded, or needs a connection | persisted cache, screen | `SavedScreen.test.tsx`, unit; `saved.spec.ts`, e2e full |
 | FR-017 offline wording | shared copy | `StatusViews.test.tsx`, unit; `custom-domain-install.spec.ts`, e2e full |
 | SC-001, SC-005 taps, keyboard, 360 px | screen | `saved.spec.ts`, e2e full |

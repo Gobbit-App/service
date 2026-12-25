@@ -28,8 +28,8 @@ Decision numbers continue the `D` series (reserved in [`specs/README.md`](../REA
 
 ## D672: Coming back from a card
 
-- **Decision**: A row on the same domain opens `/i/{id}` with a `back` search value. The card page accepts only `/saved`, alone or with one of the three labels, and uses it for its back control. After archiving or deleting the card, the member still goes to the deck.
-- **Rationale**: D200 says back means one level up, never history. The editor already makes this exception with a checked return path (D320), and the same approach survives a reload. An allow-list of four values can't be turned into an open redirect.
+- **Decision**: A row on the same domain opens `/i/{id}` with a `back` search value. The card page accepts only `/saved`, alone or with one of the three labels, and uses it for its back control and for where the member goes after archiving or deleting the card. Without the value, both lead to the deck as today (D146).
+- **Rationale**: D200 says back means one level up, never history. The editor already makes this exception with a checked return path (D320), and the same approach survives a reload. An allow-list of four values can't be turned into an open redirect. Archive and delete follow the same value, so someone going through their list keeps their place; the Undo toast lives in the root layout, so it shows on Saved too.
 - **Alternatives**: `history.back()` (wrong after a reload or a shared link). Router state (lost on reload). Opening the general return-path rule to `/saved` (widens a check used by sign-in).
 
 ## D673: Decks on a custom domain
@@ -40,8 +40,8 @@ Decision numbers continue the `D` series (reserved in [`specs/README.md`](../REA
 
 ## D674: Freshness and offline
 
-- **Decision**: Each filter is its own query, kept in the persisted cache like other `/me` reads, with pages of `SavedList.pageSize` cards. It is refetched each time the page opens, whatever its age, and also invalidated when a favorite or reaction change settles. Offline, a filter shows what it last loaded; one never loaded says it needs a connection.
-- **Rationale**: Refetching on show covers a mark made on a deck's own domain, which has a separate cache. Invalidating after the change settles covers going to Saved before the change is written. A refetch asks again for every part already loaded, one after the other, so the parts are large; and a return to the browser tab follows the app's usual stale time instead of always asking.
+- **Decision**: Each filter is its own query, kept in the persisted cache like other `/me` reads, with pages of `SavedList.pageSize` cards. It is refetched each time the page opens, whatever its age, and also invalidated when a favorite or reaction change, or an archive, restore, delete or undelete, settles. Offline, a filter shows what it last loaded; one never loaded says it needs a connection.
+- **Rationale**: Refetching on show covers a mark made on a deck's own domain, which has a separate cache. Invalidating after the change settles covers going to Saved before the change is written. Archive and delete always do that: the page changes while the request is still running, so the first refetch can still hold the card. Undo changes the list while the member is looking at it. A refetch asks again for every part already loaded, one after the other, so the parts are large; and a return to the browser tab follows the app's usual stale time instead of always asking.
 - **Accepted**: the last loaded list shows for a moment before the fresh one replaces it, and stays while offline, like every deck page. It may still hold a card the member has just lost.
 - **Alternatives**: A stale time of zero (refetches everything loaded on every tab switch). Patch the lists by hand (order, labels and three filters to keep right). Work out a filter offline from All (only right when All is fully loaded).
 

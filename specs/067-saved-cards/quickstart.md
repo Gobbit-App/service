@@ -9,7 +9,7 @@ Checks that the feature works end to end. Contract: [saved-api.md](contracts/sav
 ## Scenarios
 
 1. **One list (US1)**: as A, favorite a card in deck 1, like and mark useful one in deck 2, favorite one in the personal deck. Open the ⋯ menu → Saved. Three rows, latest mark first, each with title, type, deck and labels; the deck 2 card once, with two labels.
-2. **Open and return**: open a row, use the back control: Saved again. Reload on the card and go back: the same.
+2. **Open and return**: open a row, use the back control: Saved again. Reload on the card and go back: the same. As someone who may archive, archive a card opened from Saved: Saved again, without the card; press Undo: it returns. Delete one: the same. Archive a card opened from its deck: the deck, as before.
 3. **Filters (US2)**: pick Useful: one card, address ends in `?label=useful`, still showing both its labels. Reload: still Useful. Open a card and go back: still Useful. Type `?label=nope`: All.
 4. **Empty**: as B, with no marks: the page says which marks fill it. Each filter names its own label.
 5. **Take back (US3)**: as A, unlike the deck 2 card and return: it stays under All and Useful and is gone from Liked.

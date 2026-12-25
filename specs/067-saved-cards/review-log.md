@@ -87,3 +87,13 @@ Checked, no finding: the way back from a card (four allowed values), the card ad
 | A2 | Low | READY.md listed two assumptions that were not under Clarifications | Added there, marked `(assumed)` |
 
 Found 2, fixed 2, skipped 0.
+
+## Maintainer review (2026-12-26)
+
+| ID | Finding | Fix |
+|----|---------|-----|
+| M1 | Archiving or deleting a card opened from Saved led to its deck | It returns to Saved with the same filter (FR-005, D672, T012, T022) |
+
+Following from M1: the page changes before the request finishes, so the shared lifecycle refresh now covers Saved as well (D674, T019, T020).
+
+Accepted as written: a card on its own domain has no way back to Saved, and an open list does not update live when another device changes a mark.

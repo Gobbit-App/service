@@ -6,7 +6,7 @@ There are no blocking open questions, no unresolved CRITICAL or HIGH findings an
 
 ## Decisions to check
 
-The spec settled these without asking. Changing one after implementation costs the most.
+The spec settled these without asking. The maintainer approved them on 2026-12-26.
 
 1. **The page is called "Saved".** People know the word from Instagram and similar apps, and it covers all three labels. "Bookmarks" would name only one of them, and "Collections" is kept free for custom labels later. The offline notice that says "showing saved cards" is reworded so the two don't get confused.
 2. **"Bookmarked" is the existing Favorite (the star), not a new label.** A second private bookmark beside the star would do the same job twice. Members see Favorites, Liked and Useful, and everything they marked before this feature is already in the list.
@@ -17,7 +17,7 @@ The spec settled these without asking. Changing one after implementation costs t
 
 ## Deviations
 
-1. **Going back from a card returns to Saved.** Until now, the back control always went one level up, to the card's deck. A card opened from Saved is the one exception, so people can go through their list without losing their place.
+1. **Going back from a card returns to Saved.** Until now, the back control always went one level up, to the card's deck. A card opened from Saved is the one exception, so people can go through their list without losing their place. Archiving or deleting such a card also returns to Saved, with Undo offered; everywhere else it still leads to the deck (maintainer's decision, 2026-12-26).
 
 No review findings were skipped.
 
@@ -57,6 +57,7 @@ None.
 | security-audit | 2 | 2 LOW | 2 | 0 |
 | readiness (final analyze) | 2 | 3 (1 MEDIUM, 2 LOW) | 3 | 0 |
 | re-read after publishing | 1 | 2 LOW | 2 | 0 |
+| maintainer review | 1 | 1 | 1 | 0 |
 
 `checklists/saved.md` holds 26 unticked questions for the reviewer.
 

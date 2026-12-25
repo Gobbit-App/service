@@ -35,6 +35,10 @@ So the three labels already exist as card + person + label. This feature adds a 
 - Q: Can a card the member has just lost still show? → A: Yes, briefly. Access is checked each time the list is loaded, and the device keeps the last loaded list until the fresh one arrives, or while offline. Deck pages work the same way. (assumed)
 - Q: What language is the page in? → A: English, like other pages outside a deck. The menu entry follows the deck it is shown in. (assumed)
 
+### Session 2026-12-26
+
+- Q: Where does the member land after archiving or deleting a card they opened from Saved? → A: Back in Saved with the same filter, where Undo is offered. A card opened any other way still leads to its deck.
+
 ## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Find a marked card without knowing its deck (Priority: P1)
@@ -86,6 +90,7 @@ Saved shows only what the member can read now, and only what is still marked.
 2. **Given** a saved card, **When** it is archived or deleted, **Then** it leaves Saved; restoring it brings it back with the same labels.
 3. **Given** a card with one label, **When** the member takes that mark back on the card, **Then** it is gone from Saved the next time they see the list.
 4. **Given** a card with two labels, **When** one is taken back, **Then** it leaves that label's filter and stays under the other and under All.
+5. **Given** a card opened from Saved, **When** the member archives or deletes it there, **Then** they return to Saved with the same filter and the card is gone from the list; Undo brings it back.
 
 ### Edge Cases
 
@@ -112,7 +117,7 @@ Saved shows only what the member can read now, and only what is still marked.
 - **FR-002**: Each card MUST appear once per list, with its title, card type, deck name and all of the member's own labels on it.
 - **FR-003**: All MUST be ordered by the member's latest mark on the card, newest first; a label's filter by when that label was given.
 - **FR-004**: Every matching card MUST be reachable, however many there are, without loading them all at once.
-- **FR-005**: A row MUST open the card, and going back MUST return to Saved with the same filter. Cards that open on another domain (FR-014) are exempt from the return.
+- **FR-005**: A row MUST open the card, and going back MUST return to Saved with the same filter. Archiving or deleting the card there MUST also return to Saved, with Undo offered. Cards that open on another domain (FR-014) are exempt from the return.
 - **FR-006**: Saved MUST be reachable from the menu of the bottom bar on every page that has the bar. The menu entry follows the language of the deck it is shown in.
 
 **Labels**
@@ -131,7 +136,7 @@ Saved shows only what the member can read now, and only what is still marked.
 
 **Behaviour**
 
-- **FR-015**: After a mark is added or taken back on this device, Saved MUST reflect it the next time it is shown with a connection.
+- **FR-015**: After a mark is added or taken back, or a card is archived, deleted or brought back, on this device, Saved MUST reflect it the next time it is shown with a connection.
 - **FR-016**: Offline, Saved MUST show the list as last loaded.
 - **FR-017**: The app's offline notices MUST NOT call cards stored on the device "saved cards".
 

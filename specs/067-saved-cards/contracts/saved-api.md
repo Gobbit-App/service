@@ -26,6 +26,6 @@ The caller's saved cards. Route class `scoped-ok`: it answers on the main domain
 |---------|---------|
 | `/saved` | All |
 | `/saved?label=<SavedLabel>` | That filter |
-| `/i/{id}?back=<CardSearch.back>` | A card whose back control returns to Saved |
+| `/i/{id}?back=<CardSearch.back>` | A card whose back control, archive and delete return to Saved |
 
 Both hosts serve `/saved` as an app page. Signed out, it goes through the normal sign-in like any member page. No web server rule changes.
