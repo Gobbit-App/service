@@ -74,4 +74,4 @@ These need the real account or server, and are checked during setup:
 
 ## Next step
 
-Approve or change the five settings. Then this becomes READY, is merged with `main` and opens as a draft PR.
+Approve or change the five settings. Then this becomes READY and can be implemented.
