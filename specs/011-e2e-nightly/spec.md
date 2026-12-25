@@ -10,6 +10,8 @@
 
 Depends on [`010-e2e-journeys`](../010-e2e-journeys/spec.md): the Compose stack, the fixtures (`signIn`, `persona`, `photoHost`), the fakes container and the `@smoke`/`@full` tags. The tier rule is constitution V (v1.1.0) and ADR-053.
 
+**Built so far (2026-12-26)**: `e2e-full.yml` (not a separate `nightly.yml`) runs `@full` nightly on `main` against the self-contained 047 stack, and keeps one `nightly-e2e` issue open while it fails. Still open: `@smoke` in the nightly run, real third parties, failing spec names in the issue, the F1–F14 catalogue, and more browsers.
+
 ## Why
 
 Smoke covers the few journeys that block core use, and it has to stay under 5 minutes. Everything else that needs a browser or a running stack is not run at all today, or only ad hoc:
