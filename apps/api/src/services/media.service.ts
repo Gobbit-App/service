@@ -29,6 +29,7 @@ import {
   signEditorUpload,
   signProfileUpload,
 } from '../media/sign-upload';
+import { DEFAULT_MEDIA_ROOT } from '../media/root-folder';
 import type { AssetsRepo } from '../repositories/assets.repo';
 import type { SafeImageFetch } from '../fetch/safe-fetch';
 import type { CurrentUser } from '../types';
@@ -92,6 +93,7 @@ export function createMediaService(deps: {
 }) {
   const { decks, memberships, rateLimits, cloudinary, assets, store, now } = deps;
   const log = deps.log ?? childLogger('media');
+  const root = store?.rootFolder ?? DEFAULT_MEDIA_ROOT;
   const maxBytes = deps.maxBytes ?? MEDIA_MAX_BYTES_DEFAULTS;
   const decisions =
     deps.decisions ??
@@ -259,7 +261,7 @@ export function createMediaService(deps: {
       const kind = input.kind ?? 'image';
       const deck = await uploadableDeck(input.user, input.deckId);
       return sign({ ...baseCtx(input), deckId: deck.id }, input.user, kind, (c, n, o) =>
-        signEditorUpload(c, deck.id, n, o),
+        signEditorUpload(c, root, deck.id, n, o),
       );
     },
 
@@ -269,7 +271,7 @@ export function createMediaService(deps: {
       requestId?: string;
     }): Promise<MediaSignResponse> {
       return sign({ ...baseCtx(input), scope: 'profile' }, input.user, 'image', (c, n, o) =>
-        signProfileUpload(c, input.user.id, n, o),
+        signProfileUpload(c, root, input.user.id, n, o),
       );
     },
 
@@ -290,7 +292,7 @@ export function createMediaService(deps: {
         { ...baseCtx(input), deckId: deck.id },
         input.user,
         input.body,
-        editorUploadFolder(deck.id),
+        editorUploadFolder(root, deck.id),
         { deckId: deck.id },
       );
     },
@@ -305,7 +307,7 @@ export function createMediaService(deps: {
         { ...baseCtx(input), scope: 'profile' },
         input.user,
         input.body,
-        profileUploadFolder(input.user.id),
+        profileUploadFolder(root, input.user.id),
         { deckId: null, scope: 'profile', ownerUserId: input.user.id },
       );
     },

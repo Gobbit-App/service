@@ -34,7 +34,10 @@ export function lazyRenderer(
 
 export function buildShareService(
   db: Db,
-  env: Pick<Env, 'APP_URL' | 'API_URL' | 'CLOUDINARY_URL' | 'ANALYTICS_SITE_ID'>,
+  env: Pick<
+    Env,
+    'APP_URL' | 'API_URL' | 'CLOUDINARY_URL' | 'CLOUDINARY_ROOT_FOLDER' | 'ANALYTICS_SITE_ID'
+  >,
   wiring: ShareWiring = {},
 ) {
   const deckOrigin = createDeckOrigin(env, createDeckDomainsRepo(db));
@@ -42,7 +45,7 @@ export function buildShareService(
     wiring.ogStore !== undefined
       ? wiring.ogStore
       : env.CLOUDINARY_URL
-        ? createCloudinaryOgStore(env.CLOUDINARY_URL)
+        ? createCloudinaryOgStore(env.CLOUDINARY_URL, env.CLOUDINARY_ROOT_FOLDER)
         : null;
   const { ogRenderer } = wiring;
 

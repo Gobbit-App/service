@@ -4,12 +4,12 @@ import { createDb, createPool } from '@gobbit/db';
 import { parseEnv } from '../src/env';
 import { parseCloudinaryUrl } from '../src/lib/cloudinary-url';
 import { createCloudinaryMediaStore } from '../src/media/media-store';
-import { parseReconcileArgs, RECONCILE_TAGS, unrecorded } from '../src/media/reconcile';
+import { ownUploads, parseReconcileArgs, RECONCILE_TAGS, unrecorded } from '../src/media/reconcile';
 import { createAssetsRepo } from '../src/repositories/assets.repo';
 
 /**
- * `pnpm media:reconcile [--delete]`: lists editor and ingest uploads that have no asset row
- * (made before 012 recorded them). Dry run by default; only `--delete` removes anything.
+ * `pnpm media:reconcile [--delete]`: lists editor and ingest uploads under
+ * `CLOUDINARY_ROOT_FOLDER` that have no asset row (made before 012 recorded them). Dry run by default; only `--delete` removes anything.
  */
 const PAGE = 500;
 
@@ -46,7 +46,10 @@ async function main(): Promise<void> {
     const found = new Map<AssetResourceType, string[]>();
     for (const resourceType of assetResourceTypes) {
       for (const tag of RECONCILE_TAGS) {
-        const listed = await listTagged(auth, tag, resourceType);
+        const listed = ownUploads(
+          await listTagged(auth, tag, resourceType),
+          env.CLOUDINARY_ROOT_FOLDER,
+        );
         const recorded = new Set<string>();
         for (let i = 0; i < listed.length; i += PAGE) {
           for (const id of await assets.recordedAmong(listed.slice(i, i + PAGE))) recorded.add(id);
@@ -65,7 +68,7 @@ async function main(): Promise<void> {
       console.log(total.length ? 'dry run: pass --delete to remove them' : 'nothing to do');
       return;
     }
-    const store = createCloudinaryMediaStore(creds);
+    const store = createCloudinaryMediaStore(creds, env.CLOUDINARY_ROOT_FOLDER);
     let failed = 0;
     for (const [resourceType, ids] of found) {
       for (let i = 0; i < ids.length; i += 100) {

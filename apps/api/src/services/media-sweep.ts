@@ -165,7 +165,7 @@ export function createOrphanSweeper(deps: {
 
     async deleteForDeck(deckId: string): Promise<void> {
       if (!store) return;
-      for (const prefix of deckPrefixes(deckId)) {
+      for (const prefix of deckPrefixes(store.rootFolder, deckId)) {
         try {
           await store.deleteByPrefix(prefix);
         } catch (err) {

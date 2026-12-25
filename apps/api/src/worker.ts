@@ -69,6 +69,7 @@ import { createDecksService } from './services/decks.service';
 import { DECK_DECISION_LEVELS, type DeckDecisions } from './services/decks.events';
 import { createAccountDeletionsRepo } from './repositories/account-deletions.repo';
 import { profileUploadFolder } from './media/sign-upload';
+import { rootsToClean } from './media/root-folder';
 import { createWaitlistRepo } from './repositories/waitlist.repo';
 import { createIngestJobsRepo } from './repositories/ingest-jobs.repo';
 import { createCloudinaryIngestUploads } from './media/ingest-uploads';
@@ -135,7 +136,7 @@ async function main() {
   });
 
   const ingestUploads = env.CLOUDINARY_URL
-    ? createCloudinaryIngestUploads(env.CLOUDINARY_URL)
+    ? createCloudinaryIngestUploads(env.CLOUDINARY_URL, env.CLOUDINARY_ROOT_FOLDER)
     : null;
   const pruneIngest = createPruneIngestJobs({
     jobs: createIngestJobsRepo(db),
@@ -182,7 +183,7 @@ async function main() {
 
   // D571: closed accounts past their undo window are erased daily; media goes only with Cloudinary.
   const eraseMedia = env.CLOUDINARY_URL
-    ? createCloudinaryMediaStore(parseCloudinaryUrl(env.CLOUDINARY_URL))
+    ? createCloudinaryMediaStore(parseCloudinaryUrl(env.CLOUDINARY_URL), env.CLOUDINARY_ROOT_FOLDER)
     : null;
   const eraseDeletions = createAccountDeletionsRepo(db);
   const eraseAccounts = createEraseAccounts({
@@ -226,7 +227,10 @@ async function main() {
         }).deleteForDeck(deckId);
       },
       deleteAvatar: async (userId) => {
-        await eraseMedia?.deleteByPrefix(profileUploadFolder(userId));
+        if (!eraseMedia) return;
+        for (const root of rootsToClean(eraseMedia.rootFolder)) {
+          await eraseMedia.deleteByPrefix(profileUploadFolder(root, userId));
+        }
       },
       usernameHoldDays: env.USERNAME_HOLD_DAYS,
       now: () => new Date(),
@@ -343,7 +347,10 @@ async function main() {
   );
 
   if (env.CLOUDINARY_URL) {
-    const mediaStore = createCloudinaryMediaStore(parseCloudinaryUrl(env.CLOUDINARY_URL));
+    const mediaStore = createCloudinaryMediaStore(
+      parseCloudinaryUrl(env.CLOUDINARY_URL),
+      env.CLOUDINARY_ROOT_FOLDER,
+    );
     // D158: the database decides what is an orphan; Cloudinary is only asked to delete by id.
     const mediaSweep = createMediaSweepJob({
       sweeper: createOrphanSweeper({

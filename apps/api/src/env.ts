@@ -49,6 +49,7 @@ import {
   CLOUDINARY_CREDITS_LIMIT_DEFAULT,
 } from '@gobbit/shared/usage-limits';
 import { cloudNameFrom } from './lib/cloudinary-url';
+import { DEFAULT_MEDIA_ROOT, MEDIA_ROOT_PATTERN } from './media/root-folder';
 
 const stripTrailingSlash = (url: string): string => url.replace(/\/+$/, '');
 
@@ -129,6 +130,11 @@ const baseSchema = z.object({
   GIT_SHA: z.string().optional(),
   /** Cloudinary credentials URL (key, secret, cloud name) — image delivery and OG cache (D55, D60). */
   CLOUDINARY_URL: z.string().optional(),
+  /** Parent folder of every upload; environments sharing one Cloudinary account each need their own. */
+  CLOUDINARY_ROOT_FOLDER: z
+    .string()
+    .regex(MEDIA_ROOT_PATTERN, 'must be folder names separated by "/"')
+    .default(DEFAULT_MEDIA_ROOT),
   /** Optional; one key for embeddings and Ask, preferred over the direct keys below. Never logged. */
   OPENROUTER_API_KEY: z.string().optional(),
   /** 059: metrics listener port; none when unset. */
