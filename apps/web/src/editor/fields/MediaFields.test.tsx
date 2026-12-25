@@ -1,3 +1,4 @@
+import { CARD_TITLE_MAX } from '@gobbit/shared/card-limits';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { useState, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,6 +27,7 @@ const MB = 1024 * 1024;
 let calls: UploadCall[];
 let latest: MediaPayload;
 let uploading: boolean[];
+const setTitleIfEmpty = vi.fn<(title: string) => void>();
 
 /** Never-settling upload the test resolves, rejects or aborts by hand. */
 const fakeUpload = vi.fn<typeof signAndUpload>(
@@ -87,6 +89,7 @@ function Harness({ initial }: { initial: MediaPayload }): ReactElement {
       deck={deck}
       disabled={false}
       onUploadingChange={(busy) => uploading.push(busy)}
+      setTitleIfEmpty={setTitleIfEmpty}
       uploadDeps={{ signer, upload: fakeUpload, confirm }}
     />
   );
@@ -115,11 +118,28 @@ beforeEach(() => {
   calls = [];
   uploading = [];
   fakeUpload.mockClear();
+  setTitleIfEmpty.mockClear();
   URL.createObjectURL = vi.fn(() => 'blob:local');
   URL.revokeObjectURL = vi.fn();
 });
 
 afterEach(() => vi.restoreAllMocks());
+
+describe('MediaFields — title from the file name', () => {
+  it('suggests the first accepted file name as soon as it is added', () => {
+    renderFields();
+    pick('Choose photos', file('notes.txt', 'text/plain'), file('Summer trip.v2.jpg'));
+    expect(setTitleIfEmpty).toHaveBeenCalledExactlyOnceWith('Summer trip.v2');
+  });
+
+  it('does the same for a PDF, cut to the title limit, and ignores a refused file', () => {
+    renderFields();
+    pick('Choose file', file('big.pdf', 'application/pdf', 11 * MB));
+    expect(setTitleIfEmpty).not.toHaveBeenCalled();
+    pick('Choose file', file(`${'a'.repeat(300)}.pdf`, 'application/pdf'));
+    expect(setTitleIfEmpty).toHaveBeenCalledExactlyOnceWith('a'.repeat(CARD_TITLE_MAX));
+  });
+});
 
 describe('MediaFields — photos (D398)', () => {
   it('offers a camera input, a multi-photo library input and a file input', () => {

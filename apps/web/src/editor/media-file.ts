@@ -3,6 +3,7 @@ import {
   MEDIA_MAX_BYTES_DEFAULTS,
   type MediaMaxBytes,
 } from '@gobbit/shared/media-constants';
+import { CARD_TITLE_MAX } from '@gobbit/shared/card-limits';
 import type { MediaKind } from '@gobbit/shared';
 import { checkImageFile } from './image-file';
 
@@ -42,6 +43,12 @@ export function kindOfFile(file: Pick<File, 'name' | 'type'>): MediaKind | null 
     if ((MEDIA_FORMATS[kind] as readonly string[]).includes(ext)) return kind;
   }
   return null;
+}
+
+/** The card title a file suggests: its name without the extension, cut to the title limit. */
+export function titleFromFileName(name: string): string {
+  const stem = name.replace(/\.[^.]*$/, '').trim();
+  return Array.from(stem).slice(0, CARD_TITLE_MAX).join('');
 }
 
 function megabytes(bytes: number): string {
