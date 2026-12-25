@@ -6,7 +6,7 @@ import { useCloudName } from '../../cards/use-cloud-name';
 import type { MediaImagesPayload, MediaPayload } from '../../cards/payload-guards';
 import { Button } from '../../ui/buttons/Button';
 import { IconButton } from '../../ui/buttons/IconButton';
-import { checkMediaFile, kindOfFile, FILE_ACCEPT } from '../media-file';
+import { checkMediaFile, kindOfFile, titleFromFileName, FILE_ACCEPT } from '../media-file';
 import {
   describePhoto,
   movePhoto,
@@ -39,6 +39,7 @@ export type GalleryFieldsProps = {
   onBusyChange: (busy: boolean) => void;
   /** With an empty gallery, a PDF, audio or video file can be chosen instead (045). */
   onPickFile?: (file: File) => void;
+  setTitleIfEmpty?: (title: string) => void;
   uploadDeps?: Pick<UseImageUploadOptions, 'signer' | 'upload' | 'confirm'>;
 };
 
@@ -64,6 +65,7 @@ export function GalleryFields({
   online,
   onBusyChange,
   onPickFile,
+  setTitleIfEmpty,
   uploadDeps,
 }: GalleryFieldsProps): ReactElement {
   const cloudName = useCloudName();
@@ -111,7 +113,10 @@ export function GalleryFields({
         ? `A card holds at most ${MEDIA_GALLERY_MAX} photos; ${left === 1 ? '1 photo was' : `${left} photos were`} not added.`
         : null;
     setNotice(refused ?? over);
-    if (added.length > 0) uploads.add(added);
+    const [first] = added;
+    if (!first) return;
+    setTitleIfEmpty?.(titleFromFileName(first.name));
+    uploads.add(added);
   };
 
   usePasteImage(pick, !pickDisabled && room > 0);

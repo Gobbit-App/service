@@ -218,6 +218,21 @@ describe('CardEditor: image cards (D133, FR-015)', () => {
     expect(screen.getByText('Add a photo')).toBeInTheDocument();
     expect(screen.queryByText('Alt text is required')).not.toBeInTheDocument();
   });
+
+  it.each([
+    ['takes the file name when the title is empty', '', 'Summer trip'],
+    ['keeps a title the user already typed', 'Bread', 'Bread'],
+  ])('%s', async (_name, typed, expected) => {
+    URL.createObjectURL = vi.fn(() => 'blob:local');
+    URL.revokeObjectURL = vi.fn();
+    respond.mockReturnValue(new Promise(() => {}));
+    await renderImage('test-cloud', 'media');
+    type('Title', typed);
+    fireEvent.change(await screen.findByLabelText('Choose photos'), {
+      target: { files: [new File(['x'], 'Summer trip.jpg', { type: 'image/jpeg' })] },
+    });
+    expect(screen.getByLabelText('Title')).toHaveValue(expected);
+  });
 });
 
 describe('CardEditor: cover (D412)', () => {

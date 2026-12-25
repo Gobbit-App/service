@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import type { MediaPayload } from '../../cards/payload-guards';
 import { useOnline } from '../../api/offline';
-import { checkMediaFile, kindOfFile } from '../media-file';
+import { checkMediaFile, kindOfFile, titleFromFileName } from '../media-file';
 import { emptyMedia, fileOf } from '../media-payload';
 import { useImageUpload, type UseImageUploadOptions } from '../use-image-upload';
 import { useMediaLimits } from '../use-media-limits';
@@ -26,6 +26,7 @@ export function MediaFields({
   deck,
   disabled,
   onUploadingChange,
+  setTitleIfEmpty,
   uploadDeps,
 }: MediaFieldsProps): ReactElement {
   const online = useOnline();
@@ -54,6 +55,7 @@ export function MediaFields({
     const kind = kindOfFile(picked);
     setFileError(refused ?? (kind === 'image' ? 'Choose a PDF, audio or video file.' : null));
     if (refused || !kind || kind === 'image') return;
+    setTitleIfEmpty?.(titleFromFileName(picked.name));
     upload.start(picked, kind);
   };
 
@@ -101,6 +103,7 @@ export function MediaFields({
         online={online}
         onBusyChange={onGalleryBusy}
         onPickFile={pickFile}
+        setTitleIfEmpty={setTitleIfEmpty}
         uploadDeps={uploadDeps}
       />
       {notice}
