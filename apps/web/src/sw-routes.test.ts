@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { NavigationRoute } from 'workbox-routing';
 import {
   isCloudinaryImageRequest,
   isDeckHostConfig,
@@ -12,6 +13,35 @@ const at = (href: string, destination: RequestDestination) => ({
 });
 
 describe('NAVIGATION_DENYLIST', () => {
+  // Through Workbox itself: it matches the path plus the query string.
+  const route = new NavigationRoute(() => Promise.resolve(new Response()), {
+    denylist: NAVIGATION_DENYLIST,
+  });
+  const shellAnswers = (path: string) => {
+    const url = new URL(path, 'https://gobbit.test');
+    const options = { url, request: { mode: 'navigate' }, sameOrigin: true };
+    return !!route.match(options as Parameters<typeof route.match>[0]);
+  };
+
+  it.each([
+    '/welcome',
+    '/welcome/joined',
+    '/i/1/report',
+    '/version.json',
+    '/sitemap.xml',
+    '/robots.txt',
+    '/licenses.txt',
+  ])('leaves %s to the server, with or without a query', (path) => {
+    expect(shellAnswers(path)).toBe(false);
+    expect(shellAnswers(`${path}?from=app&utm_source=x`)).toBe(false);
+  });
+
+  it('still answers app routes, and paths that only start like a server page', () => {
+    for (const path of ['/', '/sign-in?next=/welcome', '/d/me', '/i/1', '/welcome-back']) {
+      expect(shellAnswers(path)).toBe(true);
+    }
+  });
+
   it('never serves the SPA shell for Google sign-in routes', () => {
     for (const p of ['/api/auth/google/start', '/api/auth/google/callback']) {
       expect(NAVIGATION_DENYLIST.some((re) => re.test(p))).toBe(true);
