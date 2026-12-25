@@ -14,19 +14,20 @@ export function isCloudinaryImageRequest({
 }
 
 // D177/D226: server-rendered or non-SPA paths the navigation fallback must never answer.
+// Workbox tests the path plus the query string, so an exact path ends in `(\?|$)`, never `$`.
 export const NAVIGATION_DENYLIST: RegExp[] = [
   /^\/api\//,
   /^\/s\//,
   /^\/p\//,
   // 064: the deck host's report form.
-  /^\/i\/[^/]+\/report$/,
-  /^\/welcome(\/joined)?$/,
+  /^\/i\/[^/]+\/report(\?|$)/,
+  /^\/welcome(\/joined)?(\?|$)/,
   /^\/stats\//,
-  /^\/version\.json$/,
-  /^\/sitemap\.xml$/,
-  /^\/robots\.txt$/,
+  /^\/version\.json(\?|$)/,
+  /^\/sitemap\.xml(\?|$)/,
+  /^\/robots\.txt(\?|$)/,
   // D354: the open-source notices linked from About are a static file.
-  /^\/licenses\.txt$/,
+  /^\/licenses\.txt(\?|$)/,
 ];
 
 /**
