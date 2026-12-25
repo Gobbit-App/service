@@ -172,3 +172,12 @@ describe('site header (D321)', () => {
     );
   });
 });
+
+describe('landingPage on staging', () => {
+  it('marks the <title> only, never the body', () => {
+    const html = landingPage({ state: 'default', origin: 'https://gobbit.niranhome.win' });
+    expect(html).toContain('<title>Gobbit (staging) — ');
+    expect(html.slice(html.indexOf('<body'))).not.toContain('(staging)');
+    expect(page({ state: 'default' })).not.toContain('(staging)');
+  });
+});

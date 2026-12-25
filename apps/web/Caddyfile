@@ -123,6 +123,13 @@
 		handle {
 			root * /srv
 
+			# The staging host installs under its own name (built beside the manifest by the Dockerfile).
+			@stagingManifest {
+				host gobbit.niranhome.win
+				path /manifest.webmanifest
+			}
+			rewrite @stagingManifest /manifest.staging.webmanifest
+
 			# Hashed build output never changes; everything else (HTML, sw.js, the manifest,
 			# version.json and SPA routes) must be revalidated so a deploy is picked up.
 			@hashed path /assets/*

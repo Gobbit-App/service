@@ -23,7 +23,8 @@ ARG GIT_SHA=dev
 ENV GIT_SHA=${GIT_SHA}
 
 RUN pnpm --filter @gobbit/web build \
-  && node -e "require('node:fs').writeFileSync('apps/web/dist/version.json', JSON.stringify({ commit: process.env.GIT_SHA }) + '\n')"
+  && node -e "require('node:fs').writeFileSync('apps/web/dist/version.json', JSON.stringify({ commit: process.env.GIT_SHA }) + '\n')" \
+  && node -e "const fs=require('node:fs'),d='apps/web/dist/';const m=JSON.parse(fs.readFileSync(d+'manifest.webmanifest'));m.name+=' (staging)';m.short_name+=' (staging)';fs.writeFileSync(d+'manifest.staging.webmanifest',JSON.stringify(m))"
 
 FROM caddy:2-alpine
 

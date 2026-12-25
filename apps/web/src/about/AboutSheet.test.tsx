@@ -30,7 +30,7 @@ function setup({ config = CONFIG as AppConfig | null, build = BUILD } = {}) {
   if (config) queryClient.setQueryData(queryKeys.config, config);
   const onClose = vi.fn();
   renderWithClient(<AboutSheet onClose={onClose} build={build} />, { queryClient });
-  return { onClose, dialog: screen.getByRole('dialog', { name: 'Gobbit' }) };
+  return { onClose, dialog: screen.getByRole('dialog', { name: /^Gobbit/ }) };
 }
 
 const fact = (dialog: HTMLElement, term: string) =>
@@ -55,6 +55,13 @@ describe('AboutSheet (D354)', () => {
       BUILD.builtAt,
     );
     expect(within(dialog).getByText('© 2026 The Gobbits')).toBeInTheDocument();
+  });
+
+  it('names the staging site after its environment', () => {
+    vi.stubGlobal('location', new URL('https://gobbit.niranhome.win/'));
+    const { dialog } = setup();
+    expect(within(dialog).getByRole('heading', { level: 2 })).toHaveTextContent('Gobbit (staging)');
+    vi.unstubAllGlobals();
   });
 
   it('hides the server row while the server runs the same commit', () => {

@@ -1,3 +1,4 @@
+import { stagingSuffix } from '@gobbit/shared/environment';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
@@ -93,6 +94,8 @@ function start(): void {
     </StrictMode>,
   );
 }
+
+document.title += stagingSuffix(window.location.hostname);
 
 // D605: the router rewrites URLs from the first render on a deck host, so config comes first.
 // A plain fetch, so the API client stays out of the initial chunk.

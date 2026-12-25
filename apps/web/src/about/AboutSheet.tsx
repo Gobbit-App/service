@@ -1,3 +1,4 @@
+import { stagingSuffix } from '@gobbit/shared/environment';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useRef, type ReactElement } from 'react';
 import { configQuery } from '../api/queries';
@@ -67,7 +68,7 @@ export function AboutSheet({
         <img className="about__logo" src={HEADER_LOGO_SRC} alt="" width="56" height="56" />
         <div>
           <h2 id={titleId} className="sheet__title about__title">
-            Gobbit
+            Gobbit{stagingSuffix(window.location.hostname)}
           </h2>
           <p className="about__tagline">Your deck of useful cards</p>
         </div>
