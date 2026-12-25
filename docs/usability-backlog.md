@@ -51,3 +51,7 @@ Logged first, then planned in `PLAN.md` § Usability pass. Each item names the f
 ### Adding media
 
 - [ ] drag and drop supported files (mainly desktop) instead of using the file chooser, both onto the main interface (starts a new card from the file) and into the editor of a media card; covers and the profile photo already accept a dropped image (`use-drop-image.ts`) → later feature
+
+### Playing media
+
+- [ ] Audio and video keep playing while the member moves around the app, including opening another card or another deck; a mini player carries on the playback, attached to the top on mobile and to the side on desktop. Reverses 045 FR-016 (playback stops when the card leaves Browse's current position or the member leaves the deck); one at a time still holds → later feature
