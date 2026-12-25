@@ -54,6 +54,7 @@ import type { EventCardsService } from './event-cards.service';
 import type { CoverRefusal, MediaReferenceCheck } from './media-reference';
 import { MEDIA_DECISION_LEVELS } from './media.events';
 import { supportsCover, type CardCover } from '@gobbit/shared/card-cover';
+import type { ReactionsRepo } from '../repositories/reactions.repo';
 import { createItemDtoMapper, createSurveyStates } from './item-dtos';
 import type { MemberSummaries } from './member-summaries';
 import type { LinkChecksService } from './link-checks.service';
@@ -102,6 +103,7 @@ export function createItemsService(deps: {
   categories: CategoriesRepo;
   items: ItemsRepo;
   favorites: FavoritesRepo;
+  reactions: Pick<ReactionsRepo, 'statesFor'>;
   summaries: MemberSummaries;
   memberships: MembershipLookup;
   /** D72: after each committed write, queue a re-embed when the text changed. */
@@ -252,6 +254,7 @@ export function createItemsService(deps: {
     items,
     favorites,
     linkChecks: links.checks,
+    reactions: deps.reactions,
     decks,
     summaries,
     reminderStates: reminders.states,

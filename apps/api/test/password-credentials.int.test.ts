@@ -124,8 +124,9 @@ describe('0043_password_sign_in: round trip (065)', () => {
 
   it('rolls back and re-applies', async () => {
     await runMigrations(t.pool);
-    expect(await getLatestMigrationTag(t.pool)).toBe(TAG);
+    expect(await getLatestMigrationTag(t.pool)).toBe('0044_item_reactions');
     expect(await present()).toEqual(UP);
+    expect(await rollbackLatest(t.pool)).toBe('0044_item_reactions');
     expect(await rollbackLatest(t.pool)).toBe(TAG);
     expect(await present()).toEqual([]);
     await runMigrations(t.pool);

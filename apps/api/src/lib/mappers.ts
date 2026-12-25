@@ -1,3 +1,4 @@
+import type { Reactions } from '@gobbit/shared/reactions';
 import {
   RESERVED_DECK_SLUG,
   type CardCreator,
@@ -67,6 +68,7 @@ export function toItemDto(
   event: EventState | null = null,
   creator: CardCreator | null = null,
   survey: SurveyState | null = null,
+  reactions: Reactions | null = null,
 ): Item {
   return {
     id: r.id,
@@ -96,5 +98,7 @@ export function toItemDto(
     ...(event ? { event } : {}),
     // 056: server-owned survey state, only on survey cards, member paths only
     ...(survey ? { survey } : {}),
+    // D661: only on cards that can be reacted to, member paths only
+    ...(reactions ? { reactions } : {}),
   };
 }

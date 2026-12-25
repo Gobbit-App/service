@@ -75,6 +75,11 @@ describe('toPublicItem (D174)', () => {
     }
   });
 
+  it('drops reactions even when the input item carries them (FR-009)', () => {
+    const reacted = { ...row, reactions: { like: { count: 2, mine: true } } };
+    expect(toPublicItem(reacted, [])).not.toHaveProperty('reactions');
+  });
+
   it('lists only public categories', () => {
     const dto = toPublicItem(row, [
       { slug: 'emergency', name: 'Emergency', visibility: 'public' },

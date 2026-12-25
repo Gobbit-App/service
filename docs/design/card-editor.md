@@ -149,6 +149,10 @@ Create and edit every card type (text, link, table, calc; image is read-only unt
 - **A refused save focuses once per response** (handled-response ref), closing the preview first.
 - **Sheet motion shipped with the sheet** (PR1); the restore-draft card is the only US7 restyle.
 
+## Media title default
+
+On a media card, adding a file while the title is empty sets it to the file name without its extension (the first accepted file, cut to the title limit), before the upload finishes. It reuses `setTitleIfEmpty`.
+
 ## Cover image field (044, D412, ADR-078)
 
 `CoverField` (`editor/fields/CoverField.tsx`) adds a cover image to text, reminder, event, table and calc cards; it is stored as a top-level `Draft.cover` (kept across drafts, cleared on save and sign-out).

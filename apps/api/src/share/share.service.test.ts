@@ -420,3 +420,12 @@ describe('share service — invite page language (054 D495)', () => {
     expect(html).toContain('Open in Gobbit');
   });
 });
+
+describe('invitePage on staging', () => {
+  it('suffixes the Gobbit <title>', () => {
+    const { service } = setup(null, { origin: 'https://gobbit.niranhome.win' });
+    const html = service.invitePage({ state: 'used' }, 'tok');
+    expect(html).toContain('<title>A Gobbit invite (staging)</title>');
+    expect(html.slice(html.indexOf('<body'))).not.toContain('(staging)');
+  });
+});

@@ -213,6 +213,8 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-23 | L4 | addition | A NUL in the sign-in identifier is refused with 400; the data export says when the password was set and changed; E7a's privacy notice must name the stored protected form | [`065` notes](specs/065-password-sign-in/implementation-notes.md), `docs/design/privacy.md` |
 | 2026-12-23 | F | start | Like and useful specified in `066-like-and-useful`: members only, shared and communal decks, totals without names. G12 moved to the end of the build order (not needed for the first release). | [spec](specs/066-like-and-useful/spec.md) |
 | 2026-12-24 | I4 | deviation | Production runs plain Docker Compose with deploys from GitHub Actions over SSH; the Dokploy instance stays as staging instead of being decommissioned (changes I4, I10 and I11). Not deployed yet, so nothing is ticked | ADR-099, `infra/README.md` § Production |
+| 2026-12-24 | F | progress | `066-like-and-useful` implemented, in draft PR [#269](https://github.com/Gobbit-App/service/pull/269); not merged, so it stays unticked (Phase 14.1). | [`066` notes](specs/066-like-and-useful/implementation-notes.md), `docs/design/card-lifecycle.md` |
+| 2026-12-24 | F | deviation | Hebrew decks show "Like" and "Useful" in English until the reader-wide Hebrew switch (D595). | [`066` notes](specs/066-like-and-useful/implementation-notes.md) |
 | 2026-12-25 | F | addition | Saved specified in `067-saved-cards`: one page across decks over the existing favorites and the reactions of 066, fixed labels, no custom labels yet. Replaces the undesigned "favorites across all your decks" note | [spec](specs/067-saved-cards/spec.md) |
 
 ## Goal and definition of done

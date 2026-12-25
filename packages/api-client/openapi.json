@@ -6177,6 +6177,32 @@
                         ]
                       }
                     },
+                    "reactions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "deck": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "like",
+                              "useful"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "deck",
+                          "title",
+                          "kind"
+                        ]
+                      }
+                    },
                     "surveyAnswers": {
                       "type": "array",
                       "items": {
@@ -6472,6 +6498,7 @@
                     "profile",
                     "decks",
                     "favorites",
+                    "reactions",
                     "surveyAnswers",
                     "sharesSent",
                     "eventMutes",
@@ -18349,6 +18376,50 @@
                               "results",
                               "mine"
                             ]
+                          },
+                          "reactions": {
+                            "type": "object",
+                            "properties": {
+                              "like": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "mine": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "count",
+                                  "mine"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "useful": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "mine": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "count",
+                                  "mine"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "like",
+                              "useful"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -21247,6 +21318,50 @@
                         "results",
                         "mine"
                       ]
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "like": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "useful": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "like",
+                        "useful"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -22349,6 +22464,50 @@
                         "results",
                         "mine"
                       ]
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "like": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "useful": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "like",
+                        "useful"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -23305,6 +23464,50 @@
                         "results",
                         "mine"
                       ]
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "like": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "useful": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "like",
+                        "useful"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -24727,6 +24930,50 @@
                         "results",
                         "mine"
                       ]
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "like": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "useful": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "like",
+                        "useful"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -25635,6 +25882,50 @@
                         "results",
                         "mine"
                       ]
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "like": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "useful": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "like",
+                        "useful"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -26565,6 +26856,50 @@
                         "results",
                         "mine"
                       ]
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "like": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "useful": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "like",
+                        "useful"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -27667,6 +28002,50 @@
                         "results",
                         "mine"
                       ]
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "like": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "useful": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "like",
+                        "useful"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -28672,6 +29051,50 @@
                         "results",
                         "mine"
                       ]
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "like": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "useful": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "like",
+                        "useful"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -29706,6 +30129,50 @@
                         "results",
                         "mine"
                       ]
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "like": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "useful": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "like",
+                        "useful"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -34192,6 +34659,714 @@
         }
       }
     },
+    "/items/{id}/reactions/{kind}": {
+      "put": {
+        "tags": [
+          "reactions"
+        ],
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
+            "BearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "like",
+                "useful"
+              ]
+            },
+            "required": true,
+            "name": "kind",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The state of that kind on the card",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "count",
+                    "mine"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown kind or malformed id",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    },
+                    "permission": {
+                      "type": "string",
+                      "enum": [
+                        "deck.read",
+                        "deck.update",
+                        "deck.delete",
+                        "category.read",
+                        "category.read_private",
+                        "category.create",
+                        "category.update",
+                        "item.read",
+                        "item.create",
+                        "item.update",
+                        "item.archive",
+                        "item.delete",
+                        "item.publish",
+                        "item.favorite",
+                        "member.list",
+                        "member.invite",
+                        "member.remove",
+                        "event.list",
+                        "survey.manage"
+                      ]
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "maintainer",
+                        "editor",
+                        "reader"
+                      ]
+                    },
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug"
+                      ]
+                    },
+                    "mainUrl": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    },
+                    "permission": {
+                      "type": "string",
+                      "enum": [
+                        "deck.read",
+                        "deck.update",
+                        "deck.delete",
+                        "category.read",
+                        "category.read_private",
+                        "category.create",
+                        "category.update",
+                        "item.read",
+                        "item.create",
+                        "item.update",
+                        "item.archive",
+                        "item.delete",
+                        "item.publish",
+                        "item.favorite",
+                        "member.list",
+                        "member.invite",
+                        "member.remove",
+                        "event.list",
+                        "survey.manage"
+                      ]
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "maintainer",
+                        "editor",
+                        "reader"
+                      ]
+                    },
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug"
+                      ]
+                    },
+                    "mainUrl": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Item not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    },
+                    "permission": {
+                      "type": "string",
+                      "enum": [
+                        "deck.read",
+                        "deck.update",
+                        "deck.delete",
+                        "category.read",
+                        "category.read_private",
+                        "category.create",
+                        "category.update",
+                        "item.read",
+                        "item.create",
+                        "item.update",
+                        "item.archive",
+                        "item.delete",
+                        "item.publish",
+                        "item.favorite",
+                        "member.list",
+                        "member.invite",
+                        "member.remove",
+                        "event.list",
+                        "survey.manage"
+                      ]
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "maintainer",
+                        "editor",
+                        "reader"
+                      ]
+                    },
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug"
+                      ]
+                    },
+                    "mainUrl": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "reactions"
+        ],
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
+            "BearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "like",
+                "useful"
+              ]
+            },
+            "required": true,
+            "name": "kind",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The state of that kind on the card",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "count",
+                    "mine"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown kind or malformed id",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    },
+                    "permission": {
+                      "type": "string",
+                      "enum": [
+                        "deck.read",
+                        "deck.update",
+                        "deck.delete",
+                        "category.read",
+                        "category.read_private",
+                        "category.create",
+                        "category.update",
+                        "item.read",
+                        "item.create",
+                        "item.update",
+                        "item.archive",
+                        "item.delete",
+                        "item.publish",
+                        "item.favorite",
+                        "member.list",
+                        "member.invite",
+                        "member.remove",
+                        "event.list",
+                        "survey.manage"
+                      ]
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "maintainer",
+                        "editor",
+                        "reader"
+                      ]
+                    },
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug"
+                      ]
+                    },
+                    "mainUrl": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    },
+                    "permission": {
+                      "type": "string",
+                      "enum": [
+                        "deck.read",
+                        "deck.update",
+                        "deck.delete",
+                        "category.read",
+                        "category.read_private",
+                        "category.create",
+                        "category.update",
+                        "item.read",
+                        "item.create",
+                        "item.update",
+                        "item.archive",
+                        "item.delete",
+                        "item.publish",
+                        "item.favorite",
+                        "member.list",
+                        "member.invite",
+                        "member.remove",
+                        "event.list",
+                        "survey.manage"
+                      ]
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "maintainer",
+                        "editor",
+                        "reader"
+                      ]
+                    },
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug"
+                      ]
+                    },
+                    "mainUrl": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Item not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    },
+                    "permission": {
+                      "type": "string",
+                      "enum": [
+                        "deck.read",
+                        "deck.update",
+                        "deck.delete",
+                        "category.read",
+                        "category.read_private",
+                        "category.create",
+                        "category.update",
+                        "item.read",
+                        "item.create",
+                        "item.update",
+                        "item.archive",
+                        "item.delete",
+                        "item.publish",
+                        "item.favorite",
+                        "member.list",
+                        "member.invite",
+                        "member.remove",
+                        "event.list",
+                        "survey.manage"
+                      ]
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "maintainer",
+                        "editor",
+                        "reader"
+                      ]
+                    },
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug"
+                      ]
+                    },
+                    "mainUrl": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/decks/{id}/search": {
       "get": {
         "tags": [
@@ -34712,6 +35887,50 @@
                                   "results",
                                   "mine"
                                 ]
+                              },
+                              "reactions": {
+                                "type": "object",
+                                "properties": {
+                                  "like": {
+                                    "type": "object",
+                                    "properties": {
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "mine": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "count",
+                                      "mine"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "useful": {
+                                    "type": "object",
+                                    "properties": {
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "mine": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "count",
+                                      "mine"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "like",
+                                  "useful"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -41773,6 +42992,50 @@
                                   "results",
                                   "mine"
                                 ]
+                              },
+                              "reactions": {
+                                "type": "object",
+                                "properties": {
+                                  "like": {
+                                    "type": "object",
+                                    "properties": {
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "mine": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "count",
+                                      "mine"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "useful": {
+                                    "type": "object",
+                                    "properties": {
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "mine": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "count",
+                                      "mine"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "like",
+                                  "useful"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -42453,6 +43716,50 @@
                                   "results",
                                   "mine"
                                 ]
+                              },
+                              "reactions": {
+                                "type": "object",
+                                "properties": {
+                                  "like": {
+                                    "type": "object",
+                                    "properties": {
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "mine": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "count",
+                                      "mine"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "useful": {
+                                    "type": "object",
+                                    "properties": {
+                                      "count": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "mine": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "count",
+                                      "mine"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "like",
+                                  "useful"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -43746,6 +45053,50 @@
                         "results",
                         "mine"
                       ]
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "like": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "useful": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "mine": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "mine"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "like",
+                        "useful"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [

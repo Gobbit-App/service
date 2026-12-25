@@ -37,7 +37,7 @@
       "step": "specify",
       "continued": true,
       "startedAt": "2026-12-25T21:57:41.443Z",
-      "endedAt": "2026-12-25T22:14:37.131Z",
+      "endedAt": "2026-12-25T22:14:43.298Z",
       "sessionId": "a196220f-23f1-410f-85b6-bc86dda897b6",
       "machine": "K4VH9MVNCF",
       "account": {
@@ -46,55 +46,55 @@
       },
       "models": {
         "claude-opus-5-6": {
-          "input": 8,
-          "output": 1816,
+          "input": 11,
+          "output": 2074,
           "cacheWrite5m": 0,
-          "cacheWrite1h": 46763,
-          "cacheRead": 182506,
-          "costUSD": 0.6043
+          "cacheWrite1h": 53568,
+          "cacheRead": 312282,
+          "costUSD": 0.7437
         }
       },
       "tokens": {
-        "input": 8,
-        "output": 1816,
-        "cacheWrite": 46763,
-        "cacheRead": 182506,
-        "total": 231093
+        "input": 11,
+        "output": 2074,
+        "cacheWrite": 53568,
+        "cacheRead": 312282,
+        "total": 367935
       },
-      "costUSD": 0.6043
+      "costUSD": 0.7437
     }
   ],
   "totals": {
     "entries": 2,
     "sessions": 2,
     "tokens": {
-      "input": 39,
-      "output": 14388,
-      "cacheWrite": 124478,
-      "cacheRead": 1327128,
-      "total": 1466033
+      "input": 42,
+      "output": 14646,
+      "cacheWrite": 131283,
+      "cacheRead": 1456904,
+      "total": 1602875
     },
-    "costUSD": 2.2655,
+    "costUSD": 2.4049,
     "byStep": {
       "specify": {
-        "tokens": 1466033,
-        "costUSD": 2.2655
+        "tokens": 1602875,
+        "costUSD": 2.4049
       }
     },
     "byModel": {
       "claude-opus-5-6": {
-        "input": 39,
-        "output": 14388,
+        "input": 42,
+        "output": 14646,
         "cacheWrite5m": 723,
-        "cacheWrite1h": 123755,
-        "cacheRead": 1327128,
-        "costUSD": 2.2655
+        "cacheWrite1h": 130560,
+        "cacheRead": 1456904,
+        "costUSD": 2.4049
       }
     },
     "byMachine": {
       "K4VH9MVNCF": {
-        "tokens": 1466033,
-        "costUSD": 2.2655
+        "tokens": 1602875,
+        "costUSD": 2.4049
       }
     }
   }

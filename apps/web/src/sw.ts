@@ -75,7 +75,13 @@ self.addEventListener('message', (event) => {
 
 cleanupOutdatedCaches();
 // A directoryIndex no file has: Workbox would answer `/` with the shell before the navigation route below, hiding a deck host's public page.
-precacheAndRoute(self.__WB_MANIFEST, { directoryIndex: '__none__' });
+// Not the manifest: staging serves its own under the same URL, and the build's revision can't see that.
+precacheAndRoute(
+  self.__WB_MANIFEST.filter(
+    (entry) => typeof entry === 'string' || entry.url !== 'manifest.webmanifest',
+  ),
+  { directoryIndex: '__none__' },
+);
 
 // D608: the worker learns it is on a deck host from /api/config, remembered for offline starts.
 const HOST_CACHE = 'gobbit-host';
