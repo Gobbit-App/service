@@ -45,3 +45,9 @@ Logged first, then planned in `PLAN.md` § Usability pass. Each item names the f
 ### Card editor
 
 - [x] Table/calc: start new cards from a sample with a Clear button → fix/editor-sample-payloads
+
+## 2026-12-25
+
+### Adding media
+
+- [ ] drag and drop supported files (mainly desktop) instead of using the file chooser, both onto the main interface (starts a new card from the file) and into the editor of a media card; covers and the profile photo already accept a dropped image (`use-drop-image.ts`) → later feature
