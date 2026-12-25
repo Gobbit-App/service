@@ -103,6 +103,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | L | L4 | spec | Sign-in without magic links, part 2: passwords | no |
 | F | — | spec | Staleness watcher and gap detection | no |
 | F | — | spec | Like and useful | no |
+| F | — | spec | Saved: favorite, liked and useful cards across decks (067) | no |
 | F | — | spec | Copy a card into your own deck | no |
 | H | H13 | spec | Finish your profile | no |
 | H | H14 | spec | Back office for platform admin tools | no |
@@ -212,6 +213,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-23 | L4 | addition | A NUL in the sign-in identifier is refused with 400; the data export says when the password was set and changed; E7a's privacy notice must name the stored protected form | [`065` notes](specs/065-password-sign-in/implementation-notes.md), `docs/design/privacy.md` |
 | 2026-12-23 | F | start | Like and useful specified in `066-like-and-useful`: members only, shared and communal decks, totals without names. G12 moved to the end of the build order (not needed for the first release). | [spec](specs/066-like-and-useful/spec.md) |
 | 2026-12-24 | I4 | deviation | Production runs plain Docker Compose with deploys from GitHub Actions over SSH; the Dokploy instance stays as staging instead of being decommissioned (changes I4, I10 and I11). Not deployed yet, so nothing is ticked | ADR-099, `infra/README.md` § Production |
+| 2026-12-25 | F | addition | Saved specified in `067-saved-cards`: one page across decks over the existing favorites and the reactions of 066, fixed labels, no custom labels yet. Replaces the undesigned "favorites across all your decks" note | [spec](specs/067-saved-cards/spec.md) |
 
 ## Goal and definition of done
 
@@ -345,7 +347,8 @@ Items marked "spec" go through `/speckit-specify`; the rest are small fixes, con
   - **Not copyable:** reminders and surveys; cards in personal decks; proposed, archived or deleted cards; anything on public pages (no button for visitors). Offline the action is disabled.
   - **Per type:** an image card or cover gets its own copy of the image and an `assets` row in the target deck (D160; the original's sweep never touches it); a link copy takes a fresh preview snapshot through the existing job; text, table, calc and event are copied as they are. Open for the spec: whether an event copy sends its own notifications, which go stale if the original's time changes.
   - **Left out:** no guard against copying the same card twice; no copy limit (it costs no more than creating cards with images); source deck owners see no record of who copied. Accountability: a decision event for each copy made or refused (copying off, no access, type not copyable) and an activity entry in the target deck.
-  - **Later, separate:** favorites seen across all your decks (a different feature, not designed).
+  - **Later, separate:** favorites seen across all your decks: now **Saved**, below.
+- **Saved** → [`067-saved-cards`](specs/067-saved-cards/spec.md). One page with the cards a member favorited, liked or found useful, from all their decks. Needs Like and useful first. Custom labels only if members ask.
 - **Suggest a card** without an invite (G12; members suggesting is H5): a public form that creates a proposal, behind the anonymous rate limiter, or a low-friction contributor role. Needs Phase 11.3 first.
 
 ## Track H — People and access
