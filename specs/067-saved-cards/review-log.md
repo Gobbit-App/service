@@ -78,3 +78,12 @@ Checked, no finding: the way back from a card (four allowed values), the card ad
 | Critical / High | 0 | 0 | 0 |
 | Medium | 1 | 1 | 0 |
 | Low | 2 | 2 | 0 |
+
+## Re-read after publishing
+
+| ID | Severity | Finding | Fix |
+|----|----------|---------|-----|
+| A1 | Low | S2 changed SC-003 but left FR-011 and FR-012 absolute, against FR-016 | Both now speak of the list as loaded |
+| A2 | Low | READY.md listed two assumptions that were not under Clarifications | Added there, marked `(assumed)` |
+
+Found 2, fixed 2, skipped 0.

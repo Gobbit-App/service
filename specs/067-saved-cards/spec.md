@@ -32,6 +32,8 @@ So the three labels already exist as card + person + label. This feature adds a 
 - Q: What does an entry show? → A: A short row (title, card type, deck, the member's labels) that opens the card, not the whole card. Marks are changed on the card itself. (assumed)
 - Q: In what order? → A: Most recently marked first. (assumed)
 - Q: Where is it opened from? → A: The menu in the bottom bar, on every page that has the bar, so it doesn't depend on the current deck. The bar itself has no room on phones. (assumed)
+- Q: Can a card the member has just lost still show? → A: Yes, briefly. Access is checked each time the list is loaded, and the device keeps the last loaded list until the fresh one arrives, or while offline. Deck pages work the same way. (assumed)
+- Q: What language is the page in? → A: English, like other pages outside a deck. The menu entry follows the deck it is shown in. (assumed)
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -122,8 +124,8 @@ Saved shows only what the member can read now, and only what is still marked.
 
 **Access and privacy**
 
-- **FR-011**: Saved MUST list only published, revealed cards that the member can read at that moment, under the same rules as reading them in their deck.
-- **FR-012**: Cards left out for lack of access MUST NOT be revealed in any form, including a count.
+- **FR-011**: Saved MUST list only published, revealed cards that the member can read at the moment the list is loaded, under the same rules as reading them in their deck.
+- **FR-012**: A loaded list MUST NOT reveal cards left out for lack of access in any form, including a count. A list loaded earlier may stay on the device until the next load (FR-016).
 - **FR-013**: A member's Saved list MUST be readable only by that member, and MUST NOT be part of any public page, link preview or public answer.
 - **FR-014**: On the main domain, a card of a deck with an active custom domain MUST be listed and MUST open on that domain through the existing hand-off. On a custom domain, Saved MUST list only that deck's cards.
 

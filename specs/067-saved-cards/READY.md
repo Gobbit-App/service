@@ -56,6 +56,7 @@ None.
 | ponytail-review | 2 | 3 (2 should fix, 1 nice to have) | 3 | 0 |
 | security-audit | 2 | 2 LOW | 2 | 0 |
 | readiness (final analyze) | 2 | 3 (1 MEDIUM, 2 LOW) | 3 | 0 |
+| re-read after publishing | 1 | 2 LOW | 2 | 0 |
 
 `checklists/saved.md` holds 26 unticked questions for the reviewer.
 
