@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { v2 as cloudinary } from 'cloudinary';
 import { assetResourceTypes, type AssetResourceType, type AssetSource } from '@gobbit/shared';
 import type { CloudinaryCredentials } from '../lib/cloudinary-url';
+import { DEFAULT_MEDIA_ROOT, rootsToClean } from './root-folder';
 
 /** What Cloudinary reports about one stored image. */
 export interface StoredImage {
@@ -29,15 +30,17 @@ export interface StoredResource {
 export type DeleteOutcome = 'deleted' | 'not_found' | 'failed';
 
 /** Folder for server-side uploads by source (data-model § Storage conventions). */
-export function serverUploadFolder(source: AssetSource, deckId: string): string {
-  if (source === 'ingest') return `gobbit/ingest/${deckId}`;
-  if (source === 'link_snapshot') return `gobbit/links/${deckId}`;
-  return `gobbit/items/${deckId}`;
+export function serverUploadFolder(root: string, source: AssetSource, deckId: string): string {
+  if (source === 'ingest') return `${root}/ingest/${deckId}`;
+  if (source === 'link_snapshot') return `${root}/links/${deckId}`;
+  return `${root}/items/${deckId}`;
 }
 
 /** Every storage prefix a deck owns; deleting the deck deletes all of them (D158). */
-export function deckPrefixes(deckId: string): string[] {
-  return [`gobbit/items/${deckId}/`, `gobbit/ingest/${deckId}/`, `gobbit/links/${deckId}/`];
+export function deckPrefixes(root: string, deckId: string): string[] {
+  return rootsToClean(root).flatMap((r) =>
+    ['items', 'ingest', 'links'].map((area) => `${r}/${area}/${deckId}/`),
+  );
 }
 
 /**
@@ -64,6 +67,8 @@ function sameText(a: string, b: string): boolean {
  * found in the database and deleted by id (D158).
  */
 export interface MediaStore {
+  /** This environment's own root folder (`CLOUDINARY_ROOT_FOLDER`). */
+  readonly rootFolder: string;
   uploadBuffer(input: {
     bytes: Uint8Array;
     mime: string;
@@ -86,10 +91,15 @@ export interface MediaStore {
 /** Most `delete_resources_by_prefix` rounds per prefix (1000 ids each). */
 const PREFIX_DELETE_ROUNDS = 20;
 
-export function createCloudinaryMediaStore(creds: CloudinaryCredentials): MediaStore {
+export function createCloudinaryMediaStore(
+  creds: CloudinaryCredentials,
+  rootFolder: string,
+): MediaStore {
   const auth = { cloud_name: creds.cloudName, api_key: creds.apiKey, api_secret: creds.apiSecret };
 
   return {
+    rootFolder,
+
     async uploadBuffer({ bytes, mime, folder, tags }) {
       const dataUri = `data:${mime};base64,${Buffer.from(bytes).toString('base64')}`;
       const res = await cloudinary.uploader.upload(dataUri, {
@@ -179,6 +189,7 @@ export function createCloudinaryMediaStore(creds: CloudinaryCredentials): MediaS
 
 /** In-memory store for tests. Signatures use `secret`, so tests can sign with the same helper. */
 export class MemoryMediaStore implements MediaStore {
+  readonly rootFolder: string = DEFAULT_MEDIA_ROOT;
   readonly images = new Map<string, StoredImage & { tags: string[] }>();
   readonly deleteCalls: string[][] = [];
   /** The resource type of each `deleteMany` call, in order (D388). */

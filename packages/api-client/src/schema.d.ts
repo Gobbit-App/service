@@ -1768,7 +1768,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Signed image upload parameters for `gobbit/profiles/<userId>`; the API secret is never included */
+                /** @description Signed image upload parameters for `<root folder>/profiles/<userId>`; the API secret is never included */
                 200: {
                     headers: {
                         [name: string]: unknown;

@@ -14,7 +14,9 @@ Image cards from the editor (upload a photo, or take one on a phone) and "Fetch 
 - `media.service.reportUploadFailure` checks `item.create`, rate-limits at 30/user/hour (`rateKeys.mediaUploadFailureUser`) and logs a `warn` line with msg `browser upload to cloudinary failed`. Nothing is stored; the route answers 204.
 - At boot the API runs `media/cloudinary-check.ts`, which calls Cloudinary's Admin API `ping` with `CLOUDINARY_URL`. It logs `cloudinary credentials ok` or an `error` line `cloudinary credentials rejected; image uploads will fail`, and never blocks startup.
 
-**Storage conventions**: folder `gobbit/items/<deckId>` (ingest uses `gobbit/ingest/<deckId>`), tags `editor` and `deck:<deckId>`, formats jpg/png/webp/heic/heif. All of them are covered by the signature, so the browser can't change them. 8 MB (`MEDIA_IMAGE_MAX_BYTES`, the same as ingest) is checked in the browser before the upload; Cloudinary's account upload limit is the server-side backstop (no signed preset, see Deviations).
+**Root folder**: `<root>` is `CLOUDINARY_ROOT_FOLDER` (default `gobbit`; `gobbit/prod` and `gobbit/staging` when deployed), so environments sharing one Cloudinary account keep their files apart. It applies to new uploads only: stored ids are full public ids, so older files stay where they are, and deck and account deletion also clean the default root.
+
+**Storage conventions**: folder `<root>/items/<deckId>` (ingest uses `<root>/ingest/<deckId>`, generated share images `<root>/og/`), tags `editor` and `deck:<deckId>`, formats jpg/png/webp/heic/heif. All of them are covered by the signature, so the browser can't change them. 8 MB (`MEDIA_IMAGE_MAX_BYTES`, the same as ingest) is checked in the browser before the upload; Cloudinary's account upload limit is the server-side backstop (no signed preset, see Deviations).
 
 **Editor image fields**: `editor/fields/ImageFields.tsx` replaces `ReadOnlyImage`; image is in `CREATABLE_TYPES`. "Take photo" (`capture="environment"`) and "Choose photo" are labelled file inputs; `image-file.ts` checks the type (MIME, or the extension when the browser reports none, e.g. HEIC) and size. `use-image-upload.ts` runs sign → upload with states idle / signing / uploading (percent) / failed (with retry), cancel through `AbortController`, and maps 429/503/403/404 to messages. `cachedSigner` reuses a signature until it expires; a stale signature is re-signed once. `validate.ts` requires a finished upload ("Add a photo") but no alt text: the field is "Description (optional)" and a blank one is left out of the payload (D206, 023). Without a cloud name (`GET /config`) the type picker disables Image with "Image cards aren't available: image storage isn't set up here." and `?type=image` falls back to text. Offline, picking is disabled.
 
@@ -34,16 +36,16 @@ Image cards from the editor (upload a photo, or take one on a phone) and "Fetch 
 
 **Server-side uploads (D159)**: `createAssetUploader().uploadFromUrl({ deckId, url, source, uploadedBy? })` downloads through `createSafeImageFetch` (same SSRF guard, redirects and timeouts as `safe-fetch`; JPEG/PNG/WebP/HEIC by MIME and magic bytes; 8 MB cap), uploads the bytes and records the asset. It never throws: it answers `{ asset }` or `{ asset: null, reason }` (`blocked`, `timeout`, `not_image`, `too_large`, `http_error`, `upload_failed`, `unavailable`). Ingest records its uploads the same way.
 
-**Orphan sweep (D158)**: queue `media-sweep`, daily at 06:00 (`MEDIA_SWEEP_CRON`), scheduled only when `CLOUDINARY_URL` is set. One run takes up to 500 assets older than 7 days (`MEDIA_ORPHAN_GRACE_DAYS`) that no item references (any status; deleted-in-window cards keep theirs), deletes them in Cloudinary in chunks of 100, then deletes the rows that came back `deleted` or `not_found`. `failed` ids keep their row for the next run. It never lists Cloudinary. Deleting a deck deletes the `gobbit/items/`, `gobbit/ingest/` and `gobbit/links/` prefixes for that deck after commit (logged, never fails the delete).
+**Orphan sweep (D158)**: queue `media-sweep`, daily at 06:00 (`MEDIA_SWEEP_CRON`), scheduled only when `CLOUDINARY_URL` is set. One run takes up to 500 assets older than 7 days (`MEDIA_ORPHAN_GRACE_DAYS`) that no item references (any status; deleted-in-window cards keep theirs), deletes them in Cloudinary in chunks of 100, then deletes the rows that came back `deleted` or `not_found`. `failed` ids keep their row for the next run. It never lists Cloudinary. Deleting a deck deletes the `<root>/items/`, `<root>/ingest/` and `<root>/links/` prefixes for that deck after commit (logged, never fails the delete).
 
-**Ops**: `pnpm media:reconcile` lists Cloudinary by the `editor` and `ingest` tags and reports images without a row (dry run; `--delete` removes them). `pnpm job:run <queue>` enqueues one job (e.g. `media-sweep`) for a local check.
+**Ops**: `pnpm media:reconcile` lists Cloudinary by the `editor` and `ingest` tags and reports images under its own root without a row (dry run; `--delete` removes them). `pnpm job:run <queue>` enqueues one job (e.g. `media-sweep`) for a local check.
 
 | Source | Folder | Tags | Recorded by |
 | --- | --- | --- | --- |
-| `editor` | `gobbit/items/<deckId>` | `editor`, `deck:<deckId>` | `POST /decks/{id}/media/assets` |
-| `remote` | `gobbit/items/<deckId>` | `remote`, `deck:<deckId>` | `uploadFromUrl` |
-| `ingest` | `gobbit/ingest/<deckId>` | `ingest`, `job:<jobId>` | `ingest.service` |
-| `link_snapshot` | `gobbit/links/<deckId>` | `link_snapshot`, `deck:<deckId>` | `uploadFromUrl` (014) |
+| `editor` | `<root>/items/<deckId>` | `editor`, `deck:<deckId>` | `POST /decks/{id}/media/assets` |
+| `remote` | `<root>/items/<deckId>` | `remote`, `deck:<deckId>` | `uploadFromUrl` |
+| `ingest` | `<root>/ingest/<deckId>` | `ingest`, `job:<jobId>` | `ingest.service` |
+| `link_snapshot` | `<root>/links/<deckId>` | `link_snapshot`, `deck:<deckId>` | `uploadFromUrl` (014) |
 
 ### Deviations from the 012 plan
 
@@ -112,4 +114,4 @@ Text, reminder, event, table and calc cards take an optional cover image (`link`
 
 ## Profile photos (046, D423)
 
-A member's profile photo is an `assets` row with `scope = 'profile'`, `owner_user_id` set and no deck. It is signed and recorded through `POST /me/avatar/sign` and `/me/avatar/assets` (same limits and rate keys as deck uploads), in folder `gobbit/profiles/<userId>` with tags `profile`, `user:<userId>`. `PATCH /me/profile` accepts only a profile asset owned by the caller and not rejected. The `media-sweep` predicate also counts `users.avatar->>'publicId'` (partial index `users_avatar_public_id_idx`), so a replaced or removed photo is deleted after the 7-day grace. Detail: [profile.md](profile.md).
+A member's profile photo is an `assets` row with `scope = 'profile'`, `owner_user_id` set and no deck. It is signed and recorded through `POST /me/avatar/sign` and `/me/avatar/assets` (same limits and rate keys as deck uploads), in folder `<root>/profiles/<userId>` with tags `profile`, `user:<userId>`. `PATCH /me/profile` accepts only a profile asset owned by the caller and not rejected. The `media-sweep` predicate also counts `users.avatar->>'publicId'` (partial index `users_avatar_public_id_idx`), so a replaced or removed photo is deleted after the 7-day grace. Detail: [profile.md](profile.md).

@@ -10,6 +10,11 @@ here in the same PR. Mark entries that stop a deploy from starting without actio
 
 ## Unreleased
 
+### 2026-12-25 — Cloudinary root folder per environment
+
+- New optional `CLOUDINARY_ROOT_FOLDER` (default `gobbit`; the production overlay sets `gobbit/prod`): the parent folder of every new upload, for environments that share one Cloudinary account. Not a deploy blocker. **Staging**: set it to `gobbit/staging` in Dokploy. Do not move existing files in Cloudinary: their ids are stored in the database and would stop resolving.
+- `pnpm media:reconcile` now only lists and deletes files under its own root folder. Generated share images move from `og/` to `<root>/og/` as they are re-rendered.
+
 ### 2026-12-24 — Production environment (ADR-099)
 
 - New manual workflow **Deploy production** and overlay `infra/docker-compose.production.yml`. Staging (Dokploy) is unchanged; no action required there.

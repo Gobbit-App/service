@@ -176,7 +176,7 @@ describe('media.service signUpload', () => {
   });
 
   describe('confirmUpload (D157)', () => {
-    const publicId = `${editorUploadFolder(deckId)}/abc123`;
+    const publicId = `${editorUploadFolder('gobbit', deckId)}/abc123`;
     const body = (over: Partial<MediaAssetConfirmRequest> = {}): MediaAssetConfirmRequest => ({
       publicId,
       version: 1700000000,
@@ -262,7 +262,7 @@ describe('media.service signUpload', () => {
   });
 
   describe('media kinds (045, D389, D390, D393)', () => {
-    const publicId = `${editorUploadFolder(deckId)}/file1`;
+    const publicId = `${editorUploadFolder('gobbit', deckId)}/file1`;
     const file = (over: Partial<MediaAssetConfirmRequest>): MediaAssetConfirmRequest => ({
       publicId,
       version: 1700000000,

@@ -59,7 +59,7 @@ All additive and reversible, no backfill (a null profile means "email-derived na
 
 ## Photo (D423)
 
-- **Signed flow**: `POST /me/avatar/sign` and `POST /me/avatar/assets` reuse the media service's signing and confirm (same limits and rate keys, no deck). Folder `gobbit/profiles/<userId>`, tags `profile`, `user:<userId>`; the asset is recorded with `scope = 'profile'` and `owner_user_id`.
+- **Signed flow**: `POST /me/avatar/sign` and `POST /me/avatar/assets` reuse the media service's signing and confirm (same limits and rate keys, no deck). Folder `<root>/profiles/<userId>`, tags `profile`, `user:<userId>`; the asset is recorded with `scope = 'profile'` and `owner_user_id`.
 - **Reference**: `PATCH /me/profile { avatar: { publicId } | null }` accepts only a profile asset owned by the caller and not rejected (the D160 rule for profiles); dimensions come from the asset. Anything else is a 422 `avatar.publicId`.
 - **Crop**: `AvatarCropper` (lazy chunk) shows the image under a circle mask with drag and a zoom range input, draws the visible square to a 512 px canvas (JPEG 0.9) and uploads that; the camera is `capture="user"`. A photo that can't be decoded keeps the previous one.
 - **Sweep**: the `media-sweep` unreferenced predicate also counts `users.avatar->>'publicId'`, so a replaced or removed photo is deleted after the normal 7-day grace. See [card-media.md](card-media.md).

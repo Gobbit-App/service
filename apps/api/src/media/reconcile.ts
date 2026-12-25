@@ -16,3 +16,11 @@ export function parseReconcileArgs(argv: string[]): ReconcileArgs {
 export function unrecorded(listed: string[], recorded: Set<string>): string[] {
   return [...new Set(listed)].filter((id) => !recorded.has(id));
 }
+
+/**
+ * Only this environment's own uploads: tags are account-wide, so another environment's files are
+ * listed too and would look unrecorded here.
+ */
+export function ownUploads(listed: string[], root: string): string[] {
+  return listed.filter((id) => id.startsWith(`${root}/items/`) || id.startsWith(`${root}/ingest/`));
+}

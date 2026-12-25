@@ -171,7 +171,7 @@ export function registerMeRoutes(app: OpenAPIHono<AppEnv>, services: Services): 
       200: {
         content: { 'application/json': { schema: mediaSignResponseSchema } },
         description:
-          'Signed image upload parameters for `gobbit/profiles/<userId>`; the API secret is never included',
+          'Signed image upload parameters for `<root folder>/profiles/<userId>`; the API secret is never included',
       },
       ...problems('unauthorized', 'rate-limited', 'unavailable'),
     },

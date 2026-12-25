@@ -129,21 +129,21 @@ describe('ogPublicId', () => {
   it('returns correct format', () => {
     const itemId = 'item-123';
     const hash = 'abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890';
-    const publicId = ogPublicId(itemId, hash);
-    expect(publicId).toBe('og/item-123-abcdef123456');
+    const publicId = ogPublicId('gobbit', itemId, hash);
+    expect(publicId).toBe('gobbit/og/item-123-abcdef123456');
   });
 
   it('takes first 12 chars of hash', () => {
     const itemId = 'test-item';
     const hash = '0123456789abcdef' + 'x'.repeat(48);
-    const publicId = ogPublicId(itemId, hash);
-    expect(publicId).toBe('og/test-item-0123456789ab');
+    const publicId = ogPublicId('gobbit', itemId, hash);
+    expect(publicId).toBe('gobbit/og/test-item-0123456789ab');
   });
 
   it('handles different item IDs', () => {
     const hash = 'a'.repeat(64);
-    const publicId1 = ogPublicId('item-1', hash);
-    const publicId2 = ogPublicId('item-2', hash);
+    const publicId1 = ogPublicId('gobbit', 'item-1', hash);
+    const publicId2 = ogPublicId('gobbit', 'item-2', hash);
     expect(publicId1).not.toBe(publicId2);
   });
 });

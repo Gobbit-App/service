@@ -59,7 +59,7 @@ export function createAssetUploader(deps: {
         const stored = await store.uploadBuffer({
           bytes: fetched.bytes,
           mime: fetched.contentType,
-          folder: serverUploadFolder(input.source, input.deckId),
+          folder: serverUploadFolder(store.rootFolder, input.source, input.deckId),
           tags: [input.source, deckTag(input.deckId)],
         });
         const recorded = await assets.upsert({

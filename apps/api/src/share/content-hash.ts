@@ -36,6 +36,6 @@ export function ogContentHash(
 }
 
 /** Compute OG public ID from item ID and content hash. */
-export function ogPublicId(itemId: string, hash: string): string {
-  return `og/${itemId}-${hash.slice(0, 12)}`;
+export function ogPublicId(root: string, itemId: string, hash: string): string {
+  return `${root}/og/${itemId}-${hash.slice(0, 12)}`;
 }

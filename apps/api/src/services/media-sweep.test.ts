@@ -103,6 +103,24 @@ describe('createOrphanSweeper (D158)', () => {
     expect(assets.orphans).not.toHaveBeenCalled();
   });
 
+  it('deleteForDeck cleans its own root and the default one, never another environment', async () => {
+    const rooted = Object.assign(new MemoryMediaStore(), { rootFolder: 'gobbit/staging' });
+    const assets = { orphans: vi.fn(), deleteByIds: vi.fn() };
+    await createOrphanSweeper({
+      assets,
+      store: rooted,
+      log: captureLogger().logger,
+    }).deleteForDeck('d1');
+    expect(rooted.prefixDeletes).toEqual([
+      'gobbit/staging/items/d1/',
+      'gobbit/staging/ingest/d1/',
+      'gobbit/staging/links/d1/',
+      'gobbit/items/d1/',
+      'gobbit/ingest/d1/',
+      'gobbit/links/d1/',
+    ]);
+  });
+
   it('deleteForDeck removes every prefix of the deck and survives a failing one', async () => {
     const failingStore = new MemoryMediaStore();
     const original = failingStore.deleteByPrefix.bind(failingStore);

@@ -15,7 +15,7 @@ died or turned into something else says so.
   1. Loads the row and stops unless it's a live link.
   2. Fills an empty preview with `fetchLinkPreview` (`fetch/link-preview.ts`), the same `safe-fetch` →
      `extract-page` → `toLinkPreview` path the editor's lookup uses, without its per-user rate limit.
-  3. Copies `preview.image` with `media.uploadFromUrl` into `gobbit/links/<deckId>` (asset source
+  3. Copies `preview.image` with `media.uploadFromUrl` into `<root>/links/<deckId>` (asset source
      `link_snapshot`, tags `link_snapshot`, `deck:<deckId>`).
   4. Writes `preview.publicId`/`width`/`height` with `items.repo.updatePayloadIf(id, updatedAt, …)`.
   5. If the card changed in the meantime, it re-enqueues once and then gives up. The asset that was

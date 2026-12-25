@@ -53,6 +53,7 @@ export function buildIngestServices(deps: {
     | 'OPENAI_API_KEY'
     | 'ANTHROPIC_API_KEY'
     | 'CLOUDINARY_URL'
+    | 'CLOUDINARY_ROOT_FOLDER'
     | 'INGEST_DAILY_CAP'
     | 'INGEST_IMPORT_DAILY_CAP'
     | 'INGEST_MAX_BYTES_PDF'
@@ -84,7 +85,7 @@ export function buildIngestServices(deps: {
     wiring.uploads !== undefined
       ? wiring.uploads
       : env.CLOUDINARY_URL
-        ? createCloudinaryIngestUploads(env.CLOUDINARY_URL)
+        ? createCloudinaryIngestUploads(env.CLOUDINARY_URL, env.CLOUDINARY_ROOT_FOLDER)
         : null;
 
   const queue = wiring.queue ?? noopIngestQueue;

@@ -177,7 +177,7 @@ export function createShareService(deps: ShareServiceDeps) {
         : store.deliveryUrl(id);
     if (existing?.contentHash === hash) return deliver(existing.publicId);
 
-    const publicId = ogPublicId(itemId, hash);
+    const publicId = ogPublicId(store.rootFolder, itemId, hash);
     try {
       await withTimeout(
         (async () => {

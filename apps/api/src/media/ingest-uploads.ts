@@ -7,6 +7,7 @@ import {
   type MediaKind,
 } from '@gobbit/shared';
 import { cloudinaryDeliveryUrl, parseCloudinaryUrl } from '../lib/cloudinary-url';
+import { DEFAULT_MEDIA_ROOT } from './root-folder';
 
 /** One file from a POST /ingest multipart body or an email attachment (D101, D395). */
 export interface IngestUploadFile {
@@ -38,8 +39,8 @@ export function ingestJobTag(jobId: string): string {
 }
 
 /** Folder that holds a deck's ingest uploads. */
-export function ingestFolder(deckId: string): string {
-  return `gobbit/ingest/${deckId}`;
+export function ingestFolder(root: string, deckId: string): string {
+  return `${root}/ingest/${deckId}`;
 }
 
 /** D101: the derived JPEG the model sees (long edge capped, auto quality). */
@@ -56,7 +57,10 @@ export interface IngestUploadStore {
 }
 
 /** Cloudinary-backed store; credentials come from CLOUDINARY_URL and never leave the server. */
-export function createCloudinaryIngestUploads(cloudinaryUrl: string): IngestUploadStore {
+export function createCloudinaryIngestUploads(
+  cloudinaryUrl: string,
+  rootFolder: string,
+): IngestUploadStore {
   const { cloudName, apiKey, apiSecret } = parseCloudinaryUrl(cloudinaryUrl);
   cloudinary.config({
     cloud_name: cloudName,
@@ -72,7 +76,7 @@ export function createCloudinaryIngestUploads(cloudinaryUrl: string): IngestUplo
       const eager = mediaEagerParam(kind);
       const dataUri = `data:${file.mime};base64,${Buffer.from(file.bytes).toString('base64')}`;
       const res = (await cloudinary.uploader.upload(dataUri, {
-        folder: ingestFolder(deckId),
+        folder: ingestFolder(rootFolder, deckId),
         resource_type: resourceType,
         tags: ['ingest', ingestJobTag(jobId)],
         // D392: audio and video renditions are generated at upload, as for the editor.
@@ -122,7 +126,7 @@ export class MemoryIngestUploads implements IngestUploadStore {
 
   async upload(jobId: string, deckId: string, file: IngestUploadFile): Promise<StoredUpload> {
     this.seq += 1;
-    const publicId = `${ingestFolder(deckId)}/upload-${this.seq}`;
+    const publicId = `${ingestFolder(DEFAULT_MEDIA_ROOT, deckId)}/upload-${this.seq}`;
     this.uploads.set(publicId, { jobId, file });
     const kind = file.kind ?? 'image';
     const bytes = file.bytes.byteLength;

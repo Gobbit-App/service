@@ -11,7 +11,7 @@ const file = { bytes: new Uint8Array([1, 2, 3]), mime: 'image/png' };
 describe('ingest upload naming', () => {
   it('tags by job and folders by deck', () => {
     expect(ingestJobTag('j1')).toBe('job:j1');
-    expect(ingestFolder('d1')).toBe('gobbit/ingest/d1');
+    expect(ingestFolder('gobbit/prod', 'd1')).toBe('gobbit/prod/ingest/d1');
   });
 
   it('derives a bounded JPEG for the model (D101)', () => {

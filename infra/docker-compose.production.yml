@@ -7,6 +7,7 @@ x-production-env: &production-env
   DATABASE_URL: postgres://gobbit:${POSTGRES_PASSWORD:?}@db:5432/gobbit
   API_URL: https://thegobbit.app/api
   APP_URL: https://thegobbit.app
+  CLOUDINARY_ROOT_FOLDER: ${CLOUDINARY_ROOT_FOLDER:-gobbit/prod}
   MAIL_FROM: Gobbit <hello@thegobbit.app>
 
 services:
