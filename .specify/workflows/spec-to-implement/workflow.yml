@@ -178,7 +178,7 @@ steps:
       process.exit(s==="STATUS: READY"?0:1)'
 
   # Reached only when ready-gate passed, i.e. no human decision is pending.
-  - id: publish
+  - id: commit
     type: shell
     run: |
       set -e
@@ -188,6 +188,27 @@ steps:
       pnpm exec prettier --write --ignore-unknown --log-level warn "$d"
       git add -A
       git diff --cached --quiet || git commit -m "docs(specs): $n — spec"
+
+  # main moves while the stages run; shared docs and ADR/D numbers collide.
+  - id: sync-main
+    type: prompt
+    timeout: 3600  # default 300 s would kill it
+    integration: claude
+    prompt: >
+      Unattended run: do not ask questions. Run /sync-main on the current branch.
+      Commit the result but do not push; the next step does.
+
+  - id: publish
+    type: shell
+    run: |
+      set -e
+      d=$(node -p 'require("./.specify/feature.json").feature_directory')
+      n=$(basename "$d")
+      # The token-ledger hook may have written it after the commit step.
+      git add "$d/token-usage.json" 2>/dev/null || true
+      git diff --cached --quiet || git commit -q -m "docs(specs): $n token usage"
+      git fetch -q origin main
+      git merge-tree --write-tree origin/main HEAD >/dev/null || echo "WARNING: the branch still conflicts with main; run /sync-main"
       # shortcut: some unit tests fail under non-English locales (pre-push hook), fix those tests then drop LC_ALL
       LC_ALL=en_US.UTF-8 git push -u origin HEAD
       gh pr view >/dev/null 2>&1 || gh pr create --draft --title "docs(specs): $n — spec" --body "## What and why

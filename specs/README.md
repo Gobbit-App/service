@@ -60,7 +60,8 @@ analyze-and-fix → ponytail review → optional security review), with one head
 `(assumed)` under Clarifications, and anything only a person can decide goes under
 `## Open Questions (BLOCKING)` in `spec.md`. Each review stage logs to `review-log.md`, and
 `READY.md` starts with `STATUS: READY` or `STATUS: BLOCKED`. A BLOCKED run stops there with
-nothing committed. A READY run commits everything, pushes and opens a draft PR, so the run
+nothing committed. A READY run commits everything, merges `main` in with `/sync-main` (conflicts resolved,
+colliding ADR and D numbers moved), pushes and opens a draft PR, so the run
 needs a clean tree and `gh` signed in as an account that can push here (export `GH_TOKEN` if you
 have several). Review the PR and `READY.md` before running `/speckit-implement`. `specify workflow resume <run-id>`
 continues a run that failed.
@@ -69,7 +70,8 @@ Merging a READY spec PR can start the implementation by itself. A machine set up
 `/spec-implement-setup` (Ubuntu or macOS) runs `scripts/spec-implement-poll.sh` every 15 minutes. Each
 run takes the oldest spec whose `READY.md` on `main` says `STATUS: READY`. It claims the branch
 `NNN-name-impl` with a create-only push, so with several machines each spec is taken once, then runs
-implement → converge → ponytail review in a headless `claude -p` and opens a draft PR. That PR sets
+implement → converge → ponytail review in a headless `claude -p` and opens a draft PR. If `main` moved
+meanwhile and the PR conflicts, a second `claude -p` runs `/sync-main` and the result is pushed. That PR sets
 `READY.md` to `STATUS: IMPLEMENTED`. A run that halts comments the reason on the spec PR and keeps the
 branch; delete the branch to have the spec picked up again.
 

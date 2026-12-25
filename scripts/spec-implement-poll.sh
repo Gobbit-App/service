@@ -80,6 +80,9 @@ implement() {
     claude -p --permission-mode auto "$(prompt "$name" "$branch")"
   ) >"$log" 2>&1 || echo "run exited non-zero" >>"$log"
 
+  pr=$(gh pr list --head "$branch" --state open --json url -q '.[0].url' || true)
+  if [ -n "$pr" ]; then sync_main "$branch" "$wt" "$log"; fi
+
   # The token-ledger hook writes on session end, after the model's last push.
   git -C "$wt" add "specs/$name/token-usage.json" 2>/dev/null || true
   if ! git -C "$wt" diff --cached --quiet; then
@@ -88,7 +91,6 @@ implement() {
     LC_ALL=en_US.UTF-8 git -C "$wt" push -q origin "HEAD:$branch" >>"$log" 2>&1 || true
   fi
 
-  pr=$(gh pr list --head "$branch" --state open --json url -q '.[0].url' || true)
   if [ -n "$pr" ]; then
     echo "PR: $pr"
     # Before the worktree goes: its gitignored .artifacts/ holds the screenshots.
@@ -118,6 +120,25 @@ implement() {
   if [ -n "$spec_pr" ]; then
     gh pr comment "$spec_pr" --body "Automatic implementation of \`specs/$name\` stopped on branch \`$branch\`: ${halted:-the run ended without a PR}. Delete the branch to let it be picked up again." >/dev/null
   fi
+}
+
+# main moves during a run that takes hours. A failure here leaves the PR as it was.
+sync_main() {
+  local branch=$1 wt=$2 log=$3
+  merges_cleanly "$wt" && return 0
+  echo "$branch conflicts with main, resolving"
+  (cd "$wt" && claude -p --permission-mode auto "/sync-main Unattended run: never stop to ask. Commit, do not push.") >>"$log" 2>&1 || true
+  if merges_cleanly "$wt" && LC_ALL=en_US.UTF-8 git -C "$wt" push -q origin "HEAD:$branch" >>"$log" 2>&1; then
+    echo "conflicts with main resolved"
+  else
+    # A session that died mid-merge: the token-usage commit below must not conclude it.
+    git -C "$wt" merge --abort 2>/dev/null || true
+    echo "conflicts with main not resolved, run /sync-main on $branch; see $log" >&2
+  fi
+}
+
+merges_cleanly() {
+  git -C "$1" fetch -q origin main && git -C "$1" merge-tree --write-tree origin/main HEAD >/dev/null
 }
 
 # A failed publish must not take the screenshots with the worktree. Fails if they could not be saved.

@@ -34,7 +34,7 @@ After `check-spec` passes and you are on `main`, create the feature branch with 
 
 - Never stop to ask. The stage prompts say how to settle open points: record them as `(assumed)` under Clarifications, or as `## Open Questions (BLOCKING)` in spec.md. When a skill would ask you a question (for example checklist or specify clarifications), answer it yourself from the constitution, the codebase and earlier specs, and log the answer the way the stage asks.
 - Follow `CLAUDE.md` as you would in any planning session (D-number reservations, E2E tier, prune the plan, nothing private in the public specs).
-- Commit, push and open a PR only through the `publish` step. It runs only when `ready-gate` passes, so a BLOCKED run stays local.
+- Commit, push and open a PR only through the `commit`, `sync-main` and `publish` steps. They run only when `ready-gate` passes, so a BLOCKED run stays local.
 
 ## Finish
 
@@ -43,6 +43,7 @@ Report:
 - the feature directory and branch;
 - the first line of `READY.md` (`STATUS: READY` or `STATUS: BLOCKED`);
 - if READY: the draft PR URL from `publish`; the next step is to review it, then `/speckit-implement`;
+- what `sync-main` resolved or renumbered, and any conflict warning from `publish`;
 - if BLOCKED: the blocking open questions and what needs a decision. Nothing was committed;
 - any findings that were skipped, and why.
 
