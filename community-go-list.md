@@ -49,7 +49,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | E | E2a | small fix | Right to left reads right (small fixes found in D7) | no |
 | E | E4 | small fix | Show "last verified" on cards and public pages | no |
 | I | I1 | decision | Record the infrastructure target as an ADR | no |
-| I | I2 | setup | Register the product domain | no |
+| I | I2 | setup | Register the product domain | yes |
 | I | I3 | check | Size the VM from production numbers | no |
 | I | I4 | infra | VM and Dokploy remote server, staging host | no |
 | I | I5 | infra | Nightly backups with a rehearsed restore | no |
@@ -57,7 +57,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | I | I7 | setup | Host-bound settings for the new host | no |
 | I | I8 | check | Check launch estimates against free tiers | no |
 | I | I9 | infra | Cut-over to the VM | no |
-| I | I10 | infra | Fallback deploy by hand | no |
+| I | I10 | infra | Fallback deploy by hand | yes |
 | K | K2 | infra | Collector (Alloy) and Postgres monitoring | no |
 | K | K3 | infra | Dashboard and alerts | no |
 | K | K4 | process | Weekly monitoring checklist | no |
@@ -73,21 +73,21 @@ Every work item in this file, in the order it is built (from the Order section b
 | E | E3a | small fix | Feedback link on cards and in the menu | no |
 | H | H4 | process | Invite the testers; later the cohort by hand | no |
 | **Stage 4 — Waitlist cohort** | | | | |
-| I | I11 | infra | Decommission the home-lab deployment | no |
+| I | I11 | infra | Decommission the home-lab deployment | dropped |
 | I | I12 | docs | Infrastructure docs | no |
 | E | E2b | spec | Hebrew chrome, part 1: the surfaces new people meet first (054) | no |
 | H | H7 | plan | One registration flow, invites ride along (055) | no |
 | H | H8 | spec | Onboarding: invited people learn they are full users (057) | no |
-| L | L4 | spec | Sign-in without magic links, part 1: Google | no |
-| K | K1 | spec | App metrics endpoint and usage poll (spec) | no |
+| L | L4 | spec | Sign-in without magic links, part 1: Google | yes |
+| K | K1 | spec | App metrics endpoint and usage poll (spec) | yes |
 | **Stage 5 — Public** | | | | |
 | E | E1 | check | Phase 8 demos 1–6 against production | no |
 | E | E6 | check | Abuse controls on public routes | no |
 | D | D6 | check | Check the public pages on a phone | no |
-| E | E7b | tasks | Self-serve export and delete (060) | no |
+| E | E7b | tasks | Self-serve export and delete (060) | yes |
 | E | E2b | spec | Hebrew chrome, part 2: the rest of the reader (061) | no |
-| J | J1 | spec | Custom domain: spec and plan (062) | no |
-| J | J2 | decision | Choose and register the community domain | no |
+| J | J1 | spec | Custom domain: spec and plan (062) | yes |
+| J | J2 | decision | Choose and register the community domain | yes |
 | J | J3 | spec | Assign a domain to the deck (062) | no |
 | J | J4 | spec | Strangers on the custom domain (062) | no |
 | H | H10 | spec | Custom host and members: reaching the personal deck (062) | no |
@@ -99,10 +99,10 @@ Every work item in this file, in the order it is built (from the Order section b
 | J | J10 | process | Launch order: share custom-domain links only | no |
 | **After launch — improve and expand** | | | | |
 | H | H5 | spec | Suggesting on communal decks (063) | no |
-| E | E3b | spec | Report a problem, stored and routed | no |
-| L | L4 | spec | Sign-in without magic links, part 2: passwords | no |
+| E | E3b | spec | Report a problem, stored and routed | yes |
+| L | L4 | spec | Sign-in without magic links, part 2: passwords | yes |
 | F | — | spec | Staleness watcher and gap detection | no |
-| F | — | spec | Like and useful | no |
+| F | — | spec | Like and useful | yes |
 | F | — | spec | Saved: favorite, liked and useful cards across decks (067) | no |
 | F | — | spec | Copy a card into your own deck | no |
 | H | H13 | spec | Finish your profile | no |
@@ -215,6 +215,20 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-24 | I4 | deviation | Production runs plain Docker Compose with deploys from GitHub Actions over SSH; the Dokploy instance stays as staging instead of being decommissioned (changes I4, I10 and I11). Not deployed yet, so nothing is ticked | ADR-099, `infra/README.md` § Production |
 | 2026-12-24 | F | progress | `066-like-and-useful` implemented, in draft PR [#269](https://github.com/Gobbit-App/service/pull/269); not merged, so it stays unticked (Phase 14.1). | [`066` notes](specs/066-like-and-useful/implementation-notes.md), `docs/design/card-lifecycle.md` |
 | 2026-12-24 | F | deviation | Hebrew decks show "Like" and "Useful" in English until the reader-wide Hebrew switch (D595). | [`066` notes](specs/066-like-and-useful/implementation-notes.md) |
+| 2026-12-25 | I2 | done | The product domain is on Cloudflare and serves production through the tunnel. | `infra/README.md` § Production |
+| 2026-12-25 | I4 | progress | Production is live on its own VM: Postgres, `cloudflared`, API, worker and web are healthy, only SSH is open, and `pnpm post-deploy-check` passes against the product domain. That check stands in for "e2e smoke against staging", since e2e runs on its own stack (047). Not ticked: the tunnel's catch-all rule for custom domains (log, 2026-12-12) is not confirmed. | #267, ADR-099 |
+| 2026-12-25 | I10 | deviation | Every production deploy already runs over SSH without Dokploy, started by hand from GitHub Actions; the first one passed `pnpm post-deploy-check`. A deploy without GitHub Actions has not been tried. | #267, ADR-099 |
+| 2026-12-25 | I11 | deviation | Dropped: the home-lab deployment stays as staging and gets every merge. | ADR-099 |
+| 2026-12-25 | I1, I7, I9, B5 | progress | Not ticked. I1: ADR-099 does not name the provider or its prices. I7: the app URLs are set and Cloudinary has a root folder per environment (#271); Resend, email-in, the Shortcut and analytics are open. I9: production started with an empty database, so nothing was moved and there are no redirects from the old host. B5: the key is set and semantic search is on; no card has been embedded there yet. | #267, #271 |
+| 2026-12-25 | K1 | done | 059 merged; `pnpm post-deploy-check` passes on production, including that metrics are not public. | #222 |
+| 2026-12-25 | L4 | done | Both parts merged. Google stays off in production until E7a names it and the OAuth client exists (058 T061); the password-manager run on a phone is open (065 T036). | #220, #264 |
+| 2026-12-25 | E7b | done | 060 merged, all tasks done. The Phase 11.4 demo on the deployed instance is still to run. | #225 |
+| 2026-12-25 | E3b | done | 064 merged, all tasks done. The Hebrew copy has not had a native review. | #260 |
+| 2026-12-25 | F | done | Like and useful (066) merged, all tasks done. | #269 |
+| 2026-12-25 | J1, J2 | done | J1: spec and plan merged, routing checked by the tunnel spike, 100 custom hostnames on the free plan. J2: the community domain is registered; the deck goes on `www` and the apex forwards to it. | #228 |
+| 2026-12-25 | J3–J9, H10 | progress | 062 merged in four PRs. Not ticked: the demos have not run on a deployed instance, and reminder mail links still use the main origin (T072, T076). | #240, #243, #244, #247 |
+| 2026-12-25 | E2b | progress | 061 (part 2): the reader frame, app shell, and browse, cards and lists are merged; 48 tasks are open. 054 (part 1) still waits for T063–T065. | #229, #230, #234 |
+| 2026-12-25 | H7, H8 | progress | Unchanged since 2026-12-05: H7 needs 055 PR 3 (cohorts), H8 needs its `@full` journey, the label check and the live offline run. | #212, #216 |
 | 2026-12-25 | F | addition | Saved specified in `067-saved-cards`: one page across decks over the existing favorites and the reactions of 066, fixed labels, no custom labels yet. Replaces the undesigned "favorites across all your decks" note | [spec](specs/067-saved-cards/spec.md) |
 
 ## Goal and definition of done
@@ -328,12 +342,12 @@ Left out on purpose: table, calc, reminder and event cards on import (events hav
 - [ ] **E2a. Right to left reads right** (G9; small fixes, no spec). Hebrew titles, bodies (lists, quotes, tables, links), category names, the search box and results align right to left in the reader, the editor and the public pages, and mixed Hebrew, English and Greek lines keep their order. Found and checked in D7.
 - [ ] **E2b. Hebrew chrome** (G9; spec: a small translation layer; part 1 → [`054-hebrew-chrome`](specs/054-hebrew-chrome/spec.md), part 2 → [`061-hebrew-reader`](specs/061-hebrew-reader/spec.md)). Hebrew labels and a `lang="he" dir="rtl"` frame, first on the surfaces new people meet (public pages, invite page, sign-in, H8a first run), then the rest of the reader. Takes in Track F's "member app in Hebrew".
 - [ ] **E3a. Feedback link** (G10; small fix). A "report a problem" link on every card and in the app menu that opens a prefilled mail or chat to the curators with the card link. Enough for alpha and the cohort.
-- [ ] **E3b. Report a problem** → [`064-report-a-problem`](specs/064-report-a-problem/spec.md) (G10, Phase 14.2; spec). Reports stored and routed to curators, never public; anonymous reports behind the rate limiter.
+- [x] **E3b. Report a problem** (064, #260) → [`064-report-a-problem`](specs/064-report-a-problem/spec.md) (G10, Phase 14.2; spec). Reports stored and routed to curators, never public; anonymous reports behind the rate limiter.
 - [ ] **E4. "Last verified"** (G11; small fix). `verifiedAt` shown on cards and public pages, so readers can judge how fresh a phone number or price is.
 - [ ] **E5. Backups that restore** (Phase 11.1; delivered by I5). Hundreds of hand-reviewed cards.
 - [ ] **E6. Abuse controls on public routes** (Phase 11.3). Run the demo against the `anon-rate-limiter` and the Cloudflare rule; a failure becomes a small fix.
 - [ ] **E7a. Privacy notice and requests by contact** (Phase 11.4; no spec). A privacy notice linked from the landing page, sign-in, the app menu and public pages, naming a contact for export, correction and deletion; requests handled by hand within the legal deadline, with a runbook in `infra/README.md`. Enough for alpha and the cohort. Once 065 ships, the notice names the stored protected form of the password.
-- [ ] **E7b. Self-serve export and delete** → [`060-export-and-delete`](specs/060-export-and-delete/spec.md) (Phase 11.4 demo; plan). Before the deck goes public.
+- [x] **E7b. Self-serve export and delete** (060, #225) → [`060-export-and-delete`](specs/060-export-and-delete/spec.md) (Phase 11.4 demo; plan). Before the deck goes public.
 - [ ] **E8. Monitoring thresholds on decision events** (Phase 11.2; delivered by Track K).
 - [ ] **E9. Take-down path** (process). A named contact and a same-day way to unpublish a card; archive already unpublishes, and with L1 a Cloudflare purge clears the cached page.
 
@@ -343,7 +357,7 @@ Items marked "spec" go through `/speckit-specify`; the rest are small fixes, con
 
 - **Staleness watcher** (Phase 10.1) and **gap detection** from failed searches (Phase 10.4).
 - **Member app in Hebrew**: moved into E2b.
-- **Like and useful** (Phase 14.1) → [`specs/066-like-and-useful`](specs/066-like-and-useful/spec.md). Threads (14.3) and MCP (Phase 13) can wait.
+- **Like and useful** (Phase 14.1; 066, #269, done) → [`specs/066-like-and-useful`](specs/066-like-and-useful/spec.md). Threads (14.3) and MCP (Phase 13) can wait.
 - **Copy a card into your own deck.** A member reading a published card in a shared or communal deck copies it into a personal deck they own, then lands on the copy to edit it there. The copy is independent: later changes to the original never reach it. It shows where it came from: "Copied from <deck>" links to the original while the person can still open it, else "Copied from a card you can no longer open"; only the source deck and card ids are stored (cleared when the source is removed), no copied deck name. The copy goes into the deck's default category, its creator is the copier, it is part of their export (060) and its new columns are classified in `personal-data.ts`.
   - **Who may copy:** owners switch copying for the whole deck (on by default); a per-card switch overrides it, set by anyone who can edit the card (an ordinary edit, in the activity log) and by a `copyable` field in the import file. Turning copying off only hides the copy action; readers can still read, select and share the card, so the copy never calls a card protected.
   - **Not copyable:** reminders and surveys; cards in personal decks; proposed, archived or deleted cards; anything on public pages (no button for visitors). Offline the action is disabled.
@@ -503,7 +517,7 @@ Not used: Cloudflare Web Analytics (no custom events, does not follow our consen
 ### Steps
 
 - [ ] **I1. Record the target** above as the next ADR, superseding the relevant parts of ADR-038, ADR-039 and ADR-073. Verify: ADR merged with the provider and prices checked on the provider's page.
-- [ ] **I2. Product domain.** Register it, put the zone on Cloudflare, decide the app hostname. Verify: DNS resolves; nothing points at it yet.
+- [x] **I2. Product domain.** Register it, put the zone on Cloudflare, decide the app hostname. Verify: DNS resolves; nothing points at it yet.
 - [ ] **I3. Sizing.** Read database size, memory per container and connection count in production, to pick the VM size and pool sizes. Verify: numbers written in `infra/README.md`.
 - [ ] **I4. VM and remote server.** Create the VM and its firewall; add it to Dokploy as a remote server; add Postgres and `cloudflared` to the Compose project with a staging hostname. If the host is `arm64`, add it to the CI image build. Check that `dokploy-network` exists on the remote server **(verify)**; if the remote server does not work out, switch to the SSH deploy job instead. Verify: e2e smoke green against staging.
 - [ ] **I5. Backups.** Nightly `pg_dump` to R2 with retention, either through Dokploy's scheduled database backups (if they run on a remote server, **(verify)**) or a cron container; a Healthchecks ping on each run; a pull copy on the NAS. Rehearse the restore on a scratch VM and write the date in `infra/README.md`. Verify: Phase 11.1 and 11.6 demos (this rehearsal is also the escape hatch).
@@ -511,8 +525,8 @@ Not used: Cloudflare Web Analytics (no custom events, does not follow our consen
 - [ ] **I7. Host-bound settings.** `API_URL`, `APP_URL`, `CORS_ORIGINS`, `PUBLIC_HOST`, `MAIL_FROM` and the Resend sending domain (SPF, DKIM), `INGEST_EMAIL_DOMAIN` and the inbound webhook, the iPhone Shortcut URL, Healthchecks names, Umami website host. Keep a copy of the env file outside Dokploy. Add a `CHANGELOG.md` entry marked **Action required**.
 - [ ] **I8. Limits check.** Compare launch estimates with the free tiers kept: Resend sends, Cloudinary credits, Healthchecks checks, R2 storage, embedding spend. From then on the Track K headroom row tracks them.
 - [ ] **I9. Cut-over.** Announce a short write freeze; dump and restore into the VM's database (extensions first, pg-boss schema included); switch the tunnel and DNS; Cloudflare Redirect Rules answer 301 from the old hostname to the new one for `/p/*`, `/s/*` and the app. Members sign in again and re-install the PWA; push subscriptions are re-created on first open; unsynced drafts on the old origin are lost, so say so beforehand. Verify: post-deploy smoke on the new host; a shared link from before the move lands on the same card.
-- [ ] **I10. Fallback deploy.** Deploy once by hand over SSH without Dokploy, from the env file copy. Verify: smoke green after the manual deploy.
-- [ ] **I11. Decommission.** After two quiet weeks: remove the old Dokploy Compose project, the `gobbit` database on the shared instance and the old tunnel. Dokploy itself stays. Keep the Redirect Rules for a year.
+- [x] **I10. Fallback deploy.** (#267; changed, see the log, 2026-12-25) Deploy once by hand over SSH without Dokploy, from the env file copy. Verify: smoke green after the manual deploy.
+- [ ] **I11. Decommission.** (dropped, see the log, 2026-12-25) After two quiet weeks: remove the old Dokploy Compose project, the `gobbit` database on the shared instance and the old tunnel. Dokploy itself stays. Keep the Redirect Rules for a year.
 - [ ] **I12. Docs.** `infra/README.md` (layout, remote server, backups, monitoring, restore, manual deploy, how to grow), `docs/design/deployment.md`, `README.md`, one line and one ADR row in `docs/architecture.md`.
 
 E2E tier: smoke — hosts, images and the deploy path change; no new journeys.
@@ -525,8 +539,8 @@ Started → [`062-custom-deck-domains`](specs/062-custom-deck-domains/spec.md) (
 
 Depends on Track I (the hostnames route to the new origin, and the main domain must be final), Phase 8 public pages, and Phase 11 abuse controls.
 
-- [ ] **J1. Spec and plan** → [`062-custom-deck-domains`](specs/062-custom-deck-domains/spec.md) through spec-kit from the Phase 12 rules; re-check the routing design against the Track I target, since the plan assumes Cloudflare for SaaS in front of the tunnel and a Traefik catch-all router. Confirm the free custom-hostname allowance of Cloudflare for SaaS **(verify)**.
-- [ ] **J2. Domain for the deck.** Choose and register the community domain. Phase 12 allows subdomains only, so decide what the apex does (for example a redirect to `www`).
+- [x] **J1. Spec and plan** (062, #228) → [`062-custom-deck-domains`](specs/062-custom-deck-domains/spec.md) through spec-kit from the Phase 12 rules; re-check the routing design against the Track I target, since the plan assumes Cloudflare for SaaS in front of the tunnel and a Traefik catch-all router. Confirm the free custom-hostname allowance of Cloudflare for SaaS **(verify)**.
+- [x] **J2. Domain for the deck.** Choose and register the community domain. Phase 12 allows subdomains only, so decide what the apex does (for example a redirect to `www`).
 - [ ] **J3. Assign a domain** — Phase 12 demo 1: the platform operator adds the hostname in `/admin/domains` and the CNAME activates it; a personal deck is refused.
 - [ ] **J4. Stranger on the domain** — demo 2: only this deck's public content is reachable on the host; unverified hosts answer 421.
 - [ ] **J5. Member on the domain** — demo 3: sign-in link and session on the custom host, acting on this deck only.
@@ -583,7 +597,7 @@ One dashboard, top to bottom, so a single look answers "is anything biting, and 
 
 ### Steps
 
-- [ ] **K1. Spec** the app side through spec-kit (one small feature): a `/metrics` endpoint on `api` and `worker` that only the Compose network can reach (its own port, never routed by Caddy); `prom-client` (new dependency) for counters and histograms; a `usage-poll` worker job (hourly cron) that reads the vendor usage APIs and database counts into gauges; the limit env vars. Each vendor call is its own decision event, so a failing poll is itself visible. E2E tier: none, since nothing user-facing changes.
+- [x] **K1. Spec** (059, #222) the app side through spec-kit (one small feature): a `/metrics` endpoint on `api` and `worker` that only the Compose network can reach (its own port, never routed by Caddy); `prom-client` (new dependency) for counters and histograms; a `usage-poll` worker job (hourly cron) that reads the vendor usage APIs and database counts into gauges; the limit env vars. Each vendor call is its own decision event, so a failing poll is itself visible. E2E tier: none, since nothing user-facing changes.
 - [ ] **K2. Collector.** Add Alloy and the Postgres monitoring role to the VM's Compose project, with `pg_stat_statements` on. Verify: metrics and logs from all five containers arrive in Grafana Cloud.
 - [ ] **K3. Dashboard and alerts** as above, kept as JSON in `infra/monitoring/` so they can be reviewed and restored. Contact points: email for warn, phone push (the same channel as Healthchecks) for page. Verify: each alert fired once on purpose (for example, a lowered limit env var).
 - [ ] **K4. Weekly look.** A short checklist in `infra/README.md`: headroom row, days left, slowest queries, growth. Verify: done once before stage 3.
@@ -603,7 +617,7 @@ Small changes to do now, before load arrives. L1–L3 are small fixes (no spec-k
   - **Scheduled queues** (9 sweeps and prunes, `reminder-sweep` included): `pollingIntervalSeconds: 30`. A cron fires at most once a minute, so 30 s adds at most 30 s of delay. Reminders stay well inside the 3-minute warning.
   - **Queues people wait on** (`ingest`, `embed-item`, `link-snapshot`): keep 2 s. At 60 s, a share would take up to a minute to show in the review queue.
   - Result: about 1.8 polls a second when idle instead of 6. E2E tier: none.
-- [ ] **L4. Sign-in without magic links** (decided Nov 16; a spec-kit feature, next free number). Registration with username and password (the address confirmed before the account works), or with Google. Sign-in with either.
+- [x] **L4. Sign-in without magic links** (058, #220; 065, #264) (decided Nov 16; a spec-kit feature, next free number). Registration with username and password (the address confirmed before the account works), or with Google. Sign-in with either.
   - **Recommendation: ship Google first.** It stores no passwords and sends no mail (Google vouches for the address). Add passwords second.
   - **Mail does not go away:** password sign-up confirmation, password reset, invites and the waitlist all still send mail. Sessions last 90 days (`SESSION_TTL_DAYS`), so sign-in links are not where mail volume comes from. Launch cohorts are: waitlist confirm, invite and first sign-in are about 3 mails a person, so the 100-a-day cap admits about 33 new people a day. K shows which kind dominates. If the cap bites before L4 ships, the Resend paid plan is the quick lever.
   - **Passwords bring:** a hashing library (Argon2id, new dependency); reset by mail, which is a magic link that lands on "set password", so that part of the code stays; rate limits and lockout; sessions revoked on password change; a decision event for every refusal (constitution VIII).
