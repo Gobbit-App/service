@@ -47,7 +47,7 @@ A member opens Saved from the menu and sees the cards they favorited, liked or f
 
 1. **Given** a member who marked cards in several decks and categories, **When** they open Saved, **Then** all those cards are in one list, most recently marked first, each with its title, card type, deck name and the member's own labels on it.
 2. **Given** a card the member has favorited and liked, **When** they open Saved, **Then** it is listed once, showing both labels.
-3. **Given** a listed card, **When** the member opens it and goes back, **Then** they return to Saved with the same filter.
+3. **Given** a listed card that opens on the same domain, **When** the member opens it and goes back, **Then** they return to Saved with the same filter.
 4. **Given** a member who has marked nothing, **When** they open Saved, **Then** the page says so and explains how to mark a card.
 5. **Given** another member of the same deck, **When** they open their own Saved, **Then** nothing in it reveals what anyone else has marked.
 
@@ -108,7 +108,7 @@ Saved shows only what the member can read now, and only what is still marked.
 - **FR-002**: Each card MUST appear once per list, with its title, card type, deck name and all of the member's own labels on it.
 - **FR-003**: All MUST be ordered by the member's latest mark on the card, newest first; a label's filter by when that label was given.
 - **FR-004**: Every matching card MUST be reachable, however many there are, without loading them all at once.
-- **FR-005**: A row MUST open the card, and going back MUST return to Saved with the same filter.
+- **FR-005**: A row MUST open the card, and going back MUST return to Saved with the same filter. Cards that open on another domain (FR-014) are exempt from the return.
 - **FR-006**: Saved MUST be reachable from the menu of the bottom bar on every page that has the bar. The menu entry follows the language of the deck it is shown in.
 
 **Labels**
