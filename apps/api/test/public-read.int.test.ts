@@ -266,5 +266,13 @@ describe('public read API (D174, D175)', () => {
       const member = await ctx.app.request('/decks', { headers: { ...ctx.as(), ...limited } });
       expect(member.status).toBe(200);
     });
+
+    it("never counts or refuses /host, which Caddy asks on every page load, members' too", async () => {
+      const limited = { [IP_HEADER]: '10.9.0.3' };
+      for (let i = 0; i <= LOW_LIMIT; i++) {
+        expect((await get('/host', limited)).status).toBe(200);
+      }
+      expect((await get('/public/our-street', limited)).status).toBe(200);
+    });
   });
 });

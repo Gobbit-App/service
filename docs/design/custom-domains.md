@@ -184,7 +184,7 @@ terminates TLS); the API's `/host` refuses unknown hosts with 421.
 | ------- | ------------------- |
 | `Host` | only `Host`, normalised, exact main match, else 421 (D597) |
 | `/health` | any host, no deck data |
-| `/host`, `/api/host` | `anon`, per-IP anonymous rate limit, reveals only the host kind |
+| `/host`, `/api/host` | `anon`, reveals only the host kind; no rate limit, because Caddy asks it on every page load, members' too |
 | Form POSTs | exact deck origin, `same-site` refused (D614) |
 | Session cookie | `__Host-gobbit_session` only (D598) |
 | `/auth/callback` | link bound to the host, relative `Location` (D600) |
@@ -245,6 +245,8 @@ keep working; a deck-bound one cannot be minted afterwards.
 
 From `specs/062-custom-deck-domains/implementation-notes.md`:
 
+- `/host` lost its per-IP limit (2026-12-26): it counted members' page loads in the anonymous read
+  budget and answered 429 for the app itself after 600 an hour from one address.
 - `cloudflare.ts` answers `not_found` for an HTTP 404 (other failures stay `provider_error`), so a gone
   hostname can be told from a flaky provider; the plan had one `provider_error`.
 - The sweep reads one `list()` page, so a zone past 20 hostnames leaves orphans for a later run.
