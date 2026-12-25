@@ -208,7 +208,7 @@ Other arguments go to Playwright. Exit codes: 0 passed, 1 tests failed, 2 Docker
 
 ### On every PR (CI)
 
-The `e2e` job in `ci.yml` runs `pnpm test:e2e --grep @smoke --retries=1` with an empty environment; the `full` job in `e2e-full.yml` (PR label `e2e:full`) runs `tests/full`. On `main` the image and deploy jobs wait for `e2e`. On failure the run uploads `e2e-isolated-report` (`e2e-full-isolated-report` for the full job): the Playwright report, traces and the stack logs.
+The `e2e` job in `ci.yml` runs `pnpm test:e2e --grep @smoke --retries=1` with an empty environment; the `full` job in `e2e-full.yml` (nightly on `main`, or PR label `e2e:full`) runs `tests/full`; a failing night opens or updates one `nightly-e2e` issue and a passing night closes it. On `main` the image and deploy jobs wait for `e2e`. On failure the run uploads `e2e-isolated-report` (`e2e-full-isolated-report` for the full job): the Playwright report, traces and the stack logs.
 
 ### After a deploy
 
@@ -556,7 +556,7 @@ uvx --from specify-cli==1.5.1 specify init --here --force --non-interactive --in
 | Integration | Vitest + Testcontainers | `*.int.test.ts` in `test/` | Docker (PostgreSQL) |
 | Search eval | Vitest + Testcontainers | `*.search.test.ts` in `apps/api/test` | Docker (PostgreSQL) |
 | E2E / Smoke | Playwright `@smoke` | `e2e/tests/smoke/` — critical journeys | Throwaway Compose stack built from the PR (CI `e2e` job); after a deploy, `pnpm post-deploy-check` |
-| E2E / Full | Playwright `@full` | `e2e/tests/full/` — everything else | Throwaway Compose stack when the PR carries the `e2e:full` label (`e2e-full.yml`); nightly once 011 lands |
+| E2E / Full | Playwright `@full` | `e2e/tests/full/` — everything else | Throwaway Compose stack, nightly on `main` and when a PR carries the `e2e:full` label (`e2e-full.yml`) |
 
 Run with `pnpm test`, `pnpm test:unit`, `pnpm test:int`, `pnpm test:search`, or `pnpm test:e2e`.
 
@@ -566,7 +566,7 @@ Run with `pnpm test`, `pnpm test:unit`, `pnpm test:int`, `pnpm test:search`, or 
 - **full**: secondary paths, role variants, extra negatives, async or costly third-party work, cross-browser or offline variants;
 - **none**: pure logic with no new UI or flow (unit/integration only).
 
-A bug that reached production gets its regression test at the tier that would have caught it. Plans: [`specs/010-e2e-journeys`](./specs/010-e2e-journeys/plan.md) (smoke as real-usage journeys on every PR) and [`specs/011-e2e-nightly`](./specs/011-e2e-nightly/plan.md) (nightly full suite).
+A bug that reached production gets its regression test at the tier that would have caught it. Plans: [`specs/010-e2e-journeys`](./specs/010-e2e-journeys/plan.md) (smoke as real-usage journeys on every PR) and [`specs/011-e2e-nightly`](./specs/011-e2e-nightly/plan.md) (what the nightly run still lacks).
 
 ### Formatting & Linting
 
