@@ -204,6 +204,9 @@ steps:
       set -e
       d=$(node -p 'require("./.specify/feature.json").feature_directory')
       n=$(basename "$d")
+      # The token-ledger hook may have written it after the commit step.
+      git add "$d/token-usage.json" 2>/dev/null || true
+      git diff --cached --quiet || git commit -q -m "docs(specs): $n token usage"
       git fetch -q origin main
       git merge-tree --write-tree origin/main HEAD >/dev/null || echo "WARNING: the branch still conflicts with main; run /sync-main"
       # shortcut: some unit tests fail under non-English locales (pre-push hook), fix those tests then drop LC_ALL

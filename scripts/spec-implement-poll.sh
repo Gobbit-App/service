@@ -131,6 +131,8 @@ sync_main() {
   if merges_cleanly "$wt" && LC_ALL=en_US.UTF-8 git -C "$wt" push -q origin "HEAD:$branch" >>"$log" 2>&1; then
     echo "conflicts with main resolved"
   else
+    # A session that died mid-merge: the token-usage commit below must not conclude it.
+    git -C "$wt" merge --abort 2>/dev/null || true
     echo "conflicts with main not resolved, run /sync-main on $branch; see $log" >&2
   fi
 }

@@ -20,7 +20,7 @@ Bring the current branch up to date with `main` so its PR merges cleanly. Merge,
    - **`token-usage.json`**: keep the branch's for its own spec, `main`'s for any other.
 4. Check the numbers even when nothing conflicted: two branches can take the same number in different files. Compare the ADR numbers, `D` numbers and migration numbers this branch adds (`git diff origin/main`) with those on `origin/main`, in `docs/adr.md` as well as the reservations in `specs/README.md`. `main` keeps its number; the branch moves to the next free one, everywhere it is cited (spec folder, `docs/`, `CLAUDE.md`, code comments, tests). Change only this branch's references, not `main`'s to the same number.
 5. If what `main` brought changes something this feature's spec, plan or tasks rely on, update them. If that needs a product decision, record it under `## Decisions to check` in the feature's `READY.md` instead of asking.
-6. Verify: `git diff --check` finds no conflict markers, and, if code changed on either side, `pnpm install --frozen-lockfile`, `pnpm typecheck` and `pnpm test:unit` pass. Run `pnpm exec prettier --check` on the files you resolved.
+6. Verify: `git diff --check` finds no conflict markers, and, if code changed on either side, `pnpm install --frozen-lockfile`, `pnpm typecheck` and `LC_ALL=en_US.UTF-8 pnpm test:unit` pass. Run `pnpm exec prettier --check` on the files you resolved.
 7. Commit as `chore: merge main into <branch>` (a separate `docs:` commit when only step 4 or 5 changed something). If the branch has an open PR whose title or body cites a number you changed, fix it with `gh pr edit`.
 
 If a conflict cannot be resolved without guessing at intent, run `git merge --abort` and say which file and why. Never commit a half-resolved merge.

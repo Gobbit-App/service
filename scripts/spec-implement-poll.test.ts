@@ -15,8 +15,11 @@ set -e
 echo "$*" >>"$FAKE_CALLS"
 case "$*" in
 */sync-main*)
-  [ "$FAKE_SYNC" = resolves ] || exit 0
   git merge -q origin/main >/dev/null 2>&1 || true
+  if [ "$FAKE_SYNC" = dies ]; then
+    echo '{}' >specs/001-x/token-usage.json
+    exit 1
+  fi
   printf 'main\\nbranch\\n' >log.md
   git add log.md
   git commit -q -m 'chore: merge main'
@@ -32,7 +35,7 @@ case "$*" in
 esac
 `;
 
-async function pollOnce(sync: 'resolves' | 'fails' | 'unneeded', onCleanup: typeof onTestFinished) {
+async function pollOnce(sync: 'resolves' | 'dies' | 'unneeded', onCleanup: typeof onTestFinished) {
   const tmp = await mkdtemp(path.join(tmpdir(), 'impl-poll-'));
   onCleanup(() => rm(tmp, { recursive: true, force: true }));
   const at = (...parts: string[]) => path.join(tmp, ...parts);
@@ -87,11 +90,11 @@ describe.concurrent('spec-implement-poll.sh', { timeout: 30_000 }, () => {
     expect(run.behindMain).toBe('0');
   });
 
-  it('keeps the PR and says so when the conflict is not resolved', async ({
+  it('keeps the PR as it was when the sync session dies mid-merge', async ({
     expect,
     onTestFinished,
   }) => {
-    const run = await pollOnce('fails', onTestFinished);
+    const run = await pollOnce('dies', onTestFinished);
     expect(run.out).toContain('PR: https://example.com/pr/1');
     expect(run.out).toContain('conflicts with main not resolved');
     expect(run.pushedLog).toBe('branch\n');
