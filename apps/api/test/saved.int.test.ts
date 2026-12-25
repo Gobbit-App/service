@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { favorites, itemReactions, type DeckRow, type UserRow } from '@gobbit/db';
-import { addMember, createAccountUser, createDeck, createItem } from '@gobbit/db/test';
+import { eq } from 'drizzle-orm';
+import { deckDomains, favorites, itemReactions, type DeckRow, type UserRow } from '@gobbit/db';
+import { addMember, createAccountUser, createDeck, createItem, openSession } from '@gobbit/db/test';
 import { savedPageSchema, type SavedCard, type SavedLabel } from '@gobbit/shared/saved';
 import { json, setupApiTest } from './helpers';
 
-/** 067 T007: GET /me/saved. */
+/** 067 T007, T008: GET /me/saved. */
 describe('saved cards (067)', () => {
   const ctx = setupApiTest();
 
@@ -174,6 +175,71 @@ describe('saved cards (067)', () => {
     expect(await saved(noDecks)).toEqual(empty);
 
     expect(await saved(owner)).toEqual(empty);
+  });
+
+  /** A member with a mark on a custom domain deck and newer marks elsewhere. */
+  const withDomain = async (host: string) => {
+    const me = await member();
+    const personal = await createDeck(ctx.t.db, me, { isDefault: true });
+    const deck = await createDeck(ctx.t.db, me, { kind: 'shared' });
+    const other = await createDeck(ctx.t.db, me, { kind: 'shared' });
+    const [domain] = await ctx.t.db
+      .insert(deckDomains)
+      .values({ deckId: deck.id, hostname: host, status: 'active', providerId: host })
+      .returning();
+    const onDomain = await card(deck, me);
+    const elsewhere = await card(other, me);
+    const own = await card(personal, me);
+    await mark(me, onDomain.id, 'like', at(1));
+    await mark(me, elsewhere.id, 'like', at(2));
+    await mark(me, own.id, 'favorite', at(3));
+    return { me, deck, domain: domain!, onDomain, elsewhere, own };
+  };
+
+  it("lists a custom domain deck's card on the main domain, with its domain", async () => {
+    const host = 'listed.deck.test';
+    const { me, onDomain, elsewhere, own } = await withDomain(host);
+
+    const { data } = await saved(me);
+    expect(ids(data)).toEqual([own.id, elsewhere.id, onDomain.id]);
+    expect(data.map((r) => r.deck.domain)).toEqual([
+      null,
+      null,
+      { hostname: host, status: 'active', url: `http://${host}` },
+    ]);
+  });
+
+  it("lists only that deck's cards to a session on the deck's domain", async () => {
+    const host = 'scoped.deck.test';
+    const { me, domain, onDomain } = await withDomain(host);
+    const { token } = await openSession(ctx.t.db, me, { kind: 'cookie', domainId: domain.id });
+
+    // The limit shows the deck is narrowed before the page is cut.
+    for (const query of ['', '?limit=1']) {
+      const res = await ctx.app.request(`/me/saved${query}`, {
+        headers: { host, Cookie: `__Host-gobbit_session=${token}` },
+      });
+      expect(res.status).toBe(200);
+      const page = savedPageSchema.parse(await json(res));
+      expect(ids(page.data)).toEqual([onDomain.id]);
+      expect(page.nextCursor).toBeNull();
+    }
+  });
+
+  it('carries what the deck list carries after the domain has failed', async () => {
+    const host = 'failed.deck.test';
+    const { me, deck, domain, onDomain } = await withDomain(host);
+    await ctx.t.db
+      .update(deckDomains)
+      .set({ status: 'failed' })
+      .where(eq(deckDomains.id, domain.id));
+
+    const row = (await saved(me)).data.find((r) => r.itemId === onDomain.id)!;
+    const list = await json(await request('/decks', me));
+    const listed = list.data.find((d: { id: string }) => d.id === deck.id);
+    const { id, slug, name, language } = listed;
+    expect(row.deck).toEqual({ id, slug, name, language, domain: listed.domain });
+    expect(row.deck.domain).toEqual({ hostname: host, status: 'failed' });
   });
 
   it('answers 401 signed out', async () => {
