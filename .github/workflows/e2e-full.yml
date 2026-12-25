@@ -1,20 +1,23 @@
 name: E2E full
 
-# On demand until specs/011-e2e-nightly adds the nightly run: add the `e2e:full` label to a PR to
-# run e2e/tests/full against a Compose stack built from its head; later pushes re-run it while the
-# label stays. Labels need triage rights, so outside contributors can't trigger it.
+# Runs nightly on main, and on demand: add the `e2e:full` label to a PR to run e2e/tests/full
+# against a Compose stack built from its head; later pushes re-run it while the label stays.
+# Labels need triage rights, so outside contributors can't trigger it.
 on:
+  schedule:
+    - cron: '17 2 * * *' # off the hour, when GitHub delays or drops scheduled runs
   pull_request:
     types: [labeled, synchronize, reopened]
   workflow_dispatch:
 
 concurrency:
-  group: e2e-full-${{ github.event.pull_request.number || github.ref }}
+  group: e2e-full-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   full:
     if: >-
+      github.event_name == 'schedule' ||
       github.event_name == 'workflow_dispatch' ||
       (github.event.action == 'labeled' && github.event.label.name == 'e2e:full') ||
       (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'e2e:full'))
@@ -65,3 +68,28 @@ jobs:
             e2e/playwright-report
             e2e/test-results
             e2e/junit.xml
+
+  # One open `nightly-e2e` issue tracks a failure streak; a green night closes it.
+  report:
+    needs: full
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.full.result }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          issue=$(gh issue list --label nightly-e2e --state open --limit 1 --json number --jq '.[].number')
+          if [ "$RESULT" = success ]; then
+            if [ -n "$issue" ]; then gh issue close "$issue" --comment "Passed: $RUN"; fi
+          elif [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "Still failing ($RESULT): $RUN"
+          else
+            gh label create nightly-e2e --description 'The nightly full e2e run is failing' --force
+            gh issue create --label nightly-e2e --title 'Nightly full e2e run is failing' --body "First failing night ($RESULT) on ${GITHUB_SHA::7}: $RUN"
+          fi

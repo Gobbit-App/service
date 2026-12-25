@@ -168,6 +168,27 @@ Status: `pending` -> `active` -> `failed` (`services/domains.service.ts`, `nextS
   `/index.html` is the only offline fallback, so public HTML is never kept as the shell. The main host
   keeps its strategy and `/p/` denylist.
 
+## Keeping a native app possible
+
+Not planned yet. A later iOS/Android app fronts the main domain and also opens communities that have
+their own domain. Direction (2026-12-26): the app holds one main-domain session and reads those decks
+through the main API; it never calls a deck host. Until then, every change keeps these true:
+
+1. **Main-domain credentials never go to a deck host**, and nothing there creates a main-domain
+   session (D598, D601). The community controls that DNS.
+2. **The `deck_on_domain` refusal stays in `authorize()` only.** It is a product choice (FR-015), not a
+   security boundary: the app will need it relaxed. No feature may rely on a main-domain session never
+   reaching a deck that has a domain.
+3. **Deck-host paths map one to one to the main app**: `/x` is `/d/<slug>/x`. Shared links are
+   permanent and become the app's deep links.
+4. **Member features go through the typed API** (`@gobbit/api-client`), never a web-only path.
+
+Known work for then: relax rule 2's check for the app's sessions, and add native device tokens with an
+exception to the per-domain push filter (D609, `notifications.repo.ts` `recipients`), without notifying
+someone twice who also installed the deck's site. For a deck host's links to open the app, the host has
+to be listed in the app build. That is fine for a few partners. With many, stop listing them and have
+deck-host pages offer an "open in the app" link on the main domain, the only host the app then needs.
+
 ## Caddy and Traefik
 
 `apps/web/Caddyfile`: for HTML navigations (everything not under `/assets`, `/icons`, `/og`,
