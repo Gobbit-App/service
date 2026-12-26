@@ -69,7 +69,7 @@ description: "Tasks for 067 Saved cards"
 
 ### Tests for User Story 2 (write first)
 
-- [ ] T015 [US2] [int] apps/api/test/saved.int.test.ts: each label lists exactly its cards, ordered by that label's date even when another mark is newer; rows still carry all labels; paging under a filter reaches every card once. Depends on T008.
+- [X] T015 [US2] [int] apps/api/test/saved.int.test.ts: each label lists exactly its cards, ordered by that label's date even when another mark is newer; rows still carry all labels; paging under a filter reaches every card once. Depends on T008.
 - [ ] T016 [US2] [unit] apps/web/src/saved/SavedScreen.test.tsx: four filters in order in a labelled group, All pressed by default; picking one changes the address without a new history entry; an unknown label shows All (data-model.md `SavedSearch.label`); empty text names the picked label and how a card gets it; a row's `back` carries the filter; no control to add, rename or remove a label. Depends on T011.
 
 ### Implementation for User Story 2

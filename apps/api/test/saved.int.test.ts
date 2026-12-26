@@ -130,6 +130,36 @@ describe('saved cards (067)', () => {
     for (const row of filtered.flat()) expect(row.labels).toEqual(['favorite', 'like']);
   });
 
+  it('filters each label by its own date, over pages, with every label on the row', async () => {
+    const me = await member();
+    const deck = await createDeck(ctx.t.db, me, { kind: 'shared' });
+    const all: SavedLabel[] = ['favorite', 'like', 'useful'];
+    // Each row is the minute of the favorite, like and useful mark; 0 is no mark.
+    const minutes = [
+      [1, 12, 13],
+      [2, 11, 0],
+      [3, 0, 4],
+      [0, 5, 14],
+      [6, 7, 8],
+      [15, 0, 0],
+    ];
+    const cards: string[] = [];
+    for (const row of minutes) {
+      const { id } = await card(deck, me);
+      cards.push(id);
+      for (const [i, n] of row.entries()) if (n) await mark(me, id, all[i]!, at(n));
+    }
+
+    for (const [i, label] of all.entries()) {
+      const expected = minutes
+        .map((row, c) => ({ id: cards[c]!, n: row[i]!, labels: all.filter((_, l) => row[l]) }))
+        .filter((r) => r.n)
+        .sort((a, b) => b.n - a.n);
+      const got = (await pages(me, { label, limit: '2' })).flat();
+      expect(got.map((r) => [r.itemId, r.labels])).toEqual(expected.map((r) => [r.id, r.labels]));
+    }
+  });
+
   it('keeps an edited card in place, with the new title', async () => {
     const me = await member();
     const deck = await createDeck(ctx.t.db, me, { kind: 'shared' });
