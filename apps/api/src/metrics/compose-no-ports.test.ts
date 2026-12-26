@@ -19,7 +19,11 @@ describe('compose guard (D569)', () => {
     expect(serviceBlock(name)).not.toMatch(/^ {4}ports:/m);
   });
 
-  it('the production overlay publishes no ports at all (ADR-099)', () => {
-    expect(read('docker-compose.production.yml')).not.toMatch(/^\s*ports:/m);
+  it('the production overlay publishes only the database, on loopback (ADR-099)', () => {
+    const overlay = read('docker-compose.production.yml');
+    expect(overlay.match(/^\s*ports:.*$/gm)).toEqual(['    ports:']);
+    const [, ports] = overlay.split(/^ {4}ports:\n/m);
+    const entries = ports!.split(/^ {4}\S/m)[0]!.match(/^\s*- .*$/gm);
+    expect(entries).toEqual(["      - '127.0.0.1:5432:5432'"]);
   });
 });

@@ -3,7 +3,7 @@
 | File | Used by | What it is |
 | --- | --- | --- |
 | `docker-compose.yml` | Dokploy (deployed, cloned from `main`) | `api` + `worker` + `web` (GHCR images; `worker` is the API image with the `worker` entrypoint), no database (the API uses the shared Postgres, D67) and no Umami (the shared one, D341), no host ports, rotated container logs, all non-secret deployed values as defaults; only `web` has Traefik labels and joins `dokploy-network` |
-| `docker-compose.production.yml` | `production-deploy.sh` (production server) | Overlay with production addresses, Postgres and `cloudflared` (profile `tunnel`); images by commit, no host ports |
+| `docker-compose.production.yml` | `production-deploy.sh` (production server) | Overlay with production addresses, Postgres and `cloudflared` (profile `tunnel`); images by commit; the only host port is Postgres on `127.0.0.1`, for backups |
 | `production-deploy.sh` | `deploy-production.yml` over SSH | Deploys one commit of `main` on the production server |
 | `docker-compose.local.yml` | `pnpm compose:{up,down}` | Adds the local `db` (pgvector/pg17), builds both images from source, publishes ports on `127.0.0.1` (web on 8080), plain-HTTP defaults, API in `development` mode; a local `umami` only with `--profile analytics` (port 3001, alias `gobbit-umami`) |
 | `docker-compose.e2e.yml` | `pnpm test:e2e` only (layered after the two above) | Throwaway e2e stack: `REGISTRATION_MODE=open`, `MAIL_PROVIDER=smtp` to a pinned Mailpit (healthchecked; the mailbox port is published on loopback), the real `umami` on the stack's Postgres with a dummy `ANALYTICS_SITE_ID`, dummy Cloudinary credentials, no host ports except web and the mailbox. No AI, push or email-in keys. Values come from the runner's generated `e2e/.stack/compose.env` (ports, URLs, commit) |
@@ -73,7 +73,16 @@ The installed script is a copy: after a change to `production-deploy.sh`, run th
 
 **Tunnel:** the public hostname points at `http://web:80`. `cloudflared` uses HTTP/2 over TCP, so the firewall needs no inbound rule for it; only SSH is open.
 
-**Backups:** none yet. Needed before real users.
+**Backups:** none running yet; needed before real users. Postgres listens on the server's `127.0.0.1:5432` only, so a backup tool on another machine (Databasus) signs in over SSH and dumps through the tunnel. Its SSH user can do nothing else. Create it once, as root:
+
+```bash
+adduser --disabled-password --gecos '' --shell /usr/sbin/nologin dbbackup
+install -d -m 700 -o dbbackup -g dbbackup /home/dbbackup/.ssh
+echo 'restrict,port-forwarding,permitopen="127.0.0.1:5432" <backup public key>' > /home/dbbackup/.ssh/authorized_keys
+chown dbbackup:dbbackup /home/dbbackup/.ssh/authorized_keys && chmod 600 /home/dbbackup/.ssh/authorized_keys
+```
+
+The tool signs in to Postgres with a read-only role, never `gobbit`. Keep a copy of every dump outside the home lab, and rehearse the restore into an empty `pgvector/pgvector:pg17` before relying on it.
 
 ## Waitlist
 
