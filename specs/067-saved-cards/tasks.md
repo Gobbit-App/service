@@ -97,10 +97,10 @@ description: "Tasks for 067 Saved cards"
 
 ## Phase 5: Close-out
 
-- [ ] T021 [P] Offline sentence in apps/web/src/ui/ui-copy.ts, English and Hebrew (D676), with ui/StatusViews.test.tsx and the assertion in e2e/tests/full/custom-domain-install.spec.ts. Search for any other notice that says "saved cards". Screenshots of the offline notice: phone 412 px and desktop 1280 px, light and dark, plus 360 px, one in Hebrew.
+- [X] T021 [P] Offline sentence in apps/web/src/ui/ui-copy.ts, English and Hebrew (D676), with ui/StatusViews.test.tsx and the assertion in e2e/tests/full/custom-domain-install.spec.ts. Search for any other notice that says "saved cards". Screenshots of the offline notice: phone 412 px and desktop 1280 px, light and dark, plus 360 px, one in Hebrew.
 - [ ] T022 [e2e:full] e2e/tests/full/saved.spec.ts: a fresh member of two decks favorites, likes and marks useful; opens Saved from the menu in at most three taps to a card; picks a filter, reloads, opens a card and goes back to the same filter; takes a mark back and sees the list follow; archives a card opened from a filter, lands on that filter without the card, and gets it back with Undo; deletes one and lands there too; moves through filters and rows by keyboard; no sideways scroll at 360 px; offline shows the last list and the needs-a-connection text. Models: reactions.spec.ts, mobile-fit.spec.ts. Depends on T014, T017, T020, T021.
 - [ ] T023 [P] [e2e:full] e2e/tests/full/custom-domain-handoff.spec.ts: a saved card of a deck on its own domain opens there from Saved on the main domain, and Saved on that domain lists only that deck's cards. Depends on T014.
-- [ ] T024 [P] Docs: a "Saved" section in docs/design/card-lifecycle.md, the menu entry and the `back` exception to D200 and D146 in docs/design/web-pwa.md, and one ground-rule line in CLAUDE.md.
+- [X] T024 [P] Docs: a "Saved" section in docs/design/card-lifecycle.md, the menu entry and the `back` exception to D200 and D146 in docs/design/web-pwa.md, and one ground-rule line in CLAUDE.md.
 - [ ] T025 Measure SC-002 as in quickstart.md § Measure and record it in implementation-notes.md. If the first row takes over 1 s, or the API over 200 ms, stop and flag it with the query plan. Depends on T020.
 - [ ] T026 Run quickstart.md, `pnpm typecheck`, `pnpm lint`, `pnpm test:unit`, `pnpm test:int`, the `@full` specs touched here, and `pnpm build:web && pnpm budget`. Copy deviations to docs/design/card-lifecycle.md. Update PLAN.md Phase 14 and the Tracking section of community-go-list.md. Depends on all.
 

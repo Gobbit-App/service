@@ -165,6 +165,17 @@ hits are `dropped`, not `refused`.
   timeout, `decks.spec.ts` "DELETE /decks/:id hides the deck"; this feature changes no code on that
   path, and the likely cause (containers can't reach Cloudinary) is not proven.
 
+## Saved (067, `specs/067-saved-cards`)
+
+`/saved` lists the cards the caller has favorited, liked or marked useful across their decks: title, type, deck and their own labels, filtered by All, Favorites, Liked or Useful (`?label=`). It is a read of `favorites` and `item_reactions`; nothing is stored and it adds no way to mark a card (D668).
+
+- `GET /me/saved` (`saved.service`, `saved.repo`): one row per card, latest mark first, or by that label's date under a filter; cursor pages, no total (D670, D671).
+- Only published, revealed, undeleted cards in a category the caller can see, checked in the query before paging with the deck read's helpers (D669). Cards left out leave no trace.
+- A session on a custom domain lists only that deck. On the main domain, a card of a deck with its own domain is a real link that opens there through the hand-off (D673).
+- Each filter is a persisted query, so it shows offline as last loaded; it refetches when shown and is invalidated when a mark change or a card's archive, restore, delete or undelete settles (D674).
+- No decision is made about anyone, so there is no decision event.
+- E2E tier: full.
+
 ## Reactions (066, `specs/066-like-and-useful`, ADR-100)
 
 Members of shared and communal decks, in any role, give a published and revealed card a **Like** or a **Useful**, take it back, and see both totals. Never personal decks, visitors or public surfaces; no name is shown to anyone.
