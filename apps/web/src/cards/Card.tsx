@@ -1,5 +1,6 @@
 import { useMemo, type ReactElement, type ReactNode } from 'react';
 import type { Category, Item } from '@gobbit/shared';
+import { checkMonthText } from '@gobbit/shared/last-checked';
 import { cardAge } from '../lib/card-age';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { chipHref } from '../ui/chip-order';
@@ -104,6 +105,11 @@ export function Card({
       </header>
       {clamp ? <CardClamp title={item.title}>{content}</CardClamp> : content}
       {source && <CardSourceLink item={item} />}
+      {meta && item.lastCheckedAt && (
+        <p className="card__checked">
+          {copy.lastChecked(checkMonthText(item.lastCheckedAt, frame))}
+        </p>
+      )}
       {(meta ? chips.length > 0 || age || item.creator : item.creator) && (
         <footer className="card__meta">
           {meta && chips.length > 0 && (

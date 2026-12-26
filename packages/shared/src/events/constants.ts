@@ -32,6 +32,7 @@ export const itemEventFields = [
   'sourceUrl',
   'entities',
   'verifiedAt',
+  'lastCheckedAt',
   'type',
   'status',
   /** D369: an event's sub-fields (the payload change is named by its part). */

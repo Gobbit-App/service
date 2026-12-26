@@ -8927,6 +8927,287 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/items/{id}/still-correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Marked as still correct (publishers), at most once a UTC day. 409 on a proposal or archived card, 422 for an event, reminder or survey (D690) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            deckId: string;
+                            /** @enum {string} */
+                            type: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey";
+                            /** @enum {string} */
+                            status: "proposed" | "published" | "archived";
+                            title: string;
+                            body: string;
+                            payload: {
+                                [key: string]: unknown;
+                            };
+                            entities: {
+                                phones?: string[];
+                                addresses?: string[];
+                                hours?: string[];
+                                prices?: string[];
+                                dates?: string[];
+                                people?: string[];
+                                urls?: string[];
+                            };
+                            sourceUrl: string | null;
+                            /** @enum {string} */
+                            sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
+                            verifiedAt: string | null;
+                            lastCheckedAt: string | null;
+                            createdBy: string | null;
+                            creator: {
+                                /** Format: uuid */
+                                id: string | null;
+                                name: string | null;
+                                username: string | null;
+                                initials: string;
+                                photo: {
+                                    publicId: string;
+                                    width?: number;
+                                    height?: number;
+                                } | null;
+                            } | null;
+                            createdAt: string;
+                            updatedAt: string;
+                            categoryIds: string[];
+                            isFavorite: boolean;
+                            deletedAt?: string;
+                            linkHealth: {
+                                /** @enum {string} */
+                                status: "dead" | "changed";
+                                checkedAt: string;
+                            } | null;
+                            cover: {
+                                publicId: string;
+                                width?: number;
+                                height?: number;
+                            } | null;
+                            reminder?: {
+                                deadline: string;
+                                revealAt: string;
+                                timeZone: string;
+                                /** @enum {string} */
+                                state: "pending" | "done" | "dismissed";
+                                dismissedBy: string | null;
+                                dismissedAt: string | null;
+                                resolution: string | null;
+                                hidden: boolean;
+                                canDismiss: boolean;
+                                canChangeDismissers: boolean;
+                            };
+                            event?: {
+                                startsAt: string;
+                                endsAt: string;
+                                allDay: boolean;
+                                timeZone: string;
+                                notices: {
+                                    amount: number;
+                                    /** @enum {string} */
+                                    unit: "minutes" | "hours" | "days";
+                                    fireAt: string;
+                                    /** @enum {string} */
+                                    state: "pending" | "planned" | "skipped";
+                                }[];
+                                muted: boolean;
+                                inAudience: boolean;
+                                canEditNotify: boolean;
+                            };
+                            survey?: {
+                                open: boolean;
+                                resultsVisible: boolean;
+                                total: number | null;
+                                results: {
+                                    counts: number[];
+                                    other: number;
+                                } | null;
+                                mine: {
+                                    choices: number[];
+                                    other: string | null;
+                                } | null;
+                            };
+                            reactions?: {
+                                like: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                                useful: {
+                                    count: number;
+                                    mine: boolean;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            errors?: {
+                                path: string;
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            permission?: "deck.read" | "deck.update" | "deck.delete" | "category.read" | "category.read_private" | "category.create" | "category.update" | "item.read" | "item.create" | "item.update" | "item.archive" | "item.delete" | "item.publish" | "item.favorite" | "member.list" | "member.invite" | "member.remove" | "event.list" | "survey.manage";
+                            /** @enum {string} */
+                            role?: "owner" | "maintainer" | "editor" | "reader";
+                            deck?: {
+                                slug: string;
+                            };
+                            mainUrl?: string;
+                            reason?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/items/{id}/survey-response": {
         parameters: {
             query?: never;

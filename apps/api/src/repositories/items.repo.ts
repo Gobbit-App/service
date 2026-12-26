@@ -481,6 +481,7 @@ export function createItemsRepo(db: DbExecutor) {
         status: ItemStatus;
         title: string;
         verifiedAt: Date | null;
+        lastCheckedAt: Date;
       }>,
       categoryIds?: string[],
       /** D187: logged in the same transaction. */
@@ -538,6 +539,12 @@ export function createItemsRepo(db: DbExecutor) {
         .where(and(eq(items.id, id), eq(items.status, 'proposed'), isNull(items.deletedAt)))
         .for('update');
       return rows.length > 0;
+    },
+
+    /** Row-locks a card for the rest of the transaction and reads it as it is now. */
+    async lock(id: string): Promise<ItemRow | null> {
+      const [row] = await db.select(itemColumns).from(items).where(eq(items.id, id)).for('update');
+      return row ?? null;
     },
 
     /** Live items in the deck with `status` (the review pill counts proposals, D107). */

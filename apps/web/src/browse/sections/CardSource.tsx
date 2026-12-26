@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import type { Item } from '@gobbit/shared';
+import { checkMonthText } from '@gobbit/shared/last-checked';
 import { useFrameLanguage } from '../../i18n/reader-frame';
 import { cardAge } from '../../lib/card-age';
 import { relativeTime } from '../../lib/relative-time';
@@ -39,6 +40,11 @@ export function CardSource({ item, now = new Date() }: { item: Item; now?: Date 
       <TimeLine label={copy.added} iso={item.createdAt} now={now} />
       {edited && <TimeLine label={copy.edited} iso={item.updatedAt} now={now} />}
       {item.verifiedAt && <TimeLine label={copy.published} iso={item.verifiedAt} now={now} />}
+      {item.lastCheckedAt && (
+        <p className="browse-section__line">
+          {copy.lastChecked(checkMonthText(item.lastCheckedAt, frame))}
+        </p>
+      )}
     </SectionFrame>
   );
 }

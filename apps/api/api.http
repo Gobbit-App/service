@@ -109,6 +109,10 @@ Content-Type: application/json
   "body": "Updated body"
 }
 
+### Still correct (D690; publishers; once a UTC day; 409 proposal/archived, 422 event/reminder/survey)
+POST {{baseUrl}}/items/{{created.response.body.id}}/still-correct
+Authorization: Bearer {{token}}
+
 ### Archive the created item (D131; 409 invalid-transition on a proposal)
 POST {{baseUrl}}/items/{{created.response.body.id}}/archive
 Authorization: Bearer {{token}}

@@ -1,9 +1,11 @@
 import type { Deck, Item } from '@gobbit/shared';
 import { can } from '@gobbit/shared/authz';
+import { isCheckable, isCheckDue } from '@gobbit/shared/last-checked';
 import { lazy, Suspense, useState, type ReactElement } from 'react';
 import type { LifecycleAction } from '../api/item-lifecycle';
 import { linkCheckActions } from '../api/link-checks';
 import { useOnline } from '../api/offline';
+import { useStillCorrect } from '../api/still-correct';
 import { availableActions, useCardLifecycle } from '../items/use-card-lifecycle';
 import { useLinkCheckRun } from '../items/use-link-check-run';
 import { IconButton } from '../ui/buttons/IconButton';
@@ -63,7 +65,7 @@ export function itemHistoryHref(deckSlug: string, itemId: string): string {
 
 /**
  * D213: every action for one card, inside the card. The bar shows Edit, Favorite, Share and at
- * most one state action (Restore, Undelete or Check again); the rest go in "More actions".
+ * most one state action (Restore, Undelete, Check again or a due "Still correct"); the rest go in "More actions".
  * A deleted card only offers Undelete. Offline, server actions stay visible but explain why
  * they do nothing.
  */
@@ -84,6 +86,7 @@ export function CardActionBar({
   const online = useOnline();
   const lifecycle = useCardLifecycle({ item, deckSlug, onDone });
   const linkCheck = useLinkCheckRun(item, deckSlug);
+  const stillCorrect = useStillCorrect(deckSlug);
   const lifecycleActions = availableActions(item, role);
   const linkActions = linkCheckActions(item, role);
   const frame = useFrameLanguage();
@@ -114,6 +117,14 @@ export function CardActionBar({
   // One state action earns a bar slot: Restore for archived cards, else Check again.
   const barAction = lifecycleActions.find((action) => action === 'restore');
   const checkInBar = !barAction && linkActions.includes('check');
+  const canStillCorrect =
+    can(role, 'item.publish') && item.status === 'published' && isCheckable(item.type);
+  // The DTO's publish date is `verifiedAt`.
+  const stillInBar =
+    canStillCorrect &&
+    !barAction &&
+    !checkInBar &&
+    isCheckDue({ ...item, publishedAt: item.verifiedAt }, new Date());
   const menu: MenuAction[] = [];
   if (mute) {
     menu.push({
@@ -148,6 +159,15 @@ export function CardActionBar({
       icon: 'flag',
       disabledReason: offline,
       onSelect: () => setReporting(true),
+    });
+  }
+  if (canStillCorrect && !stillInBar) {
+    menu.push({
+      key: 'still-correct',
+      label: items.stillCorrect,
+      icon: 'check',
+      disabledReason: offline,
+      onSelect: () => stillCorrect.mutate(item),
     });
   }
   for (const action of linkActions) {
@@ -222,6 +242,15 @@ export function CardActionBar({
           disabledReason={offline}
           disabled={linkCheck.isPending}
           onClick={() => linkCheck.run('check')}
+        />
+      )}
+      {stillInBar && (
+        <IconButton
+          icon="check"
+          label={items.stillCorrect}
+          disabledReason={offline}
+          disabled={stillCorrect.isPending}
+          onClick={() => stillCorrect.mutate(item)}
         />
       )}
       {menu.length > 0 && <MoreMenu actions={menu} />}

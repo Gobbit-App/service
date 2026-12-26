@@ -1,8 +1,10 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeCategory, makeItem } from '../test/fixtures';
 import { renderWithClient } from '../test/render';
 
+let language: 'en' | 'he' = 'en';
+vi.mock('../i18n/reader-frame', () => ({ useFrameLanguage: () => language }));
 vi.mock('../api/client', () => import('../test/api-mock').then((m) => m.clientModule));
 const { respond: unwrap, mockConfig } = await import('../test/api-mock');
 const { Card, itemCategories } = await import('./Card');
@@ -155,5 +157,32 @@ describe('Card', () => {
     await Promise.resolve();
     expect(plain.container.querySelector('.card__cover')).toBeNull();
     mockConfig.cloudinaryCloudName = null;
+  });
+});
+
+describe('Card last checked line (069)', () => {
+  // Already April east of UTC.
+  const lastCheckedAt = '2026-03-31T23:30:00.000Z';
+  const show = (item = makeItem(), meta = true) => {
+    unwrap.mockReturnValue(new Promise(() => undefined));
+    return renderWithClient(<Card item={item} deckSlug="family" categories={[]} meta={meta} />);
+  };
+  afterEach(() => {
+    language = 'en';
+  });
+
+  it('shows the month in UTC, in the reader language', () => {
+    show(makeItem({ lastCheckedAt }));
+    expect(screen.getByText('Last checked March 2026')).toBeInTheDocument();
+    language = 'he';
+    show(makeItem({ lastCheckedAt }));
+    expect(screen.getByText('נבדק לאחרונה: מרץ 2026')).toBeInTheDocument();
+  });
+
+  it('shows nothing when empty, missing from a cached card, or without meta (Browse)', () => {
+    show(makeItem());
+    show(makeItem({ lastCheckedAt: undefined }));
+    show(makeItem({ lastCheckedAt }), false);
+    expect(screen.queryByText(/Last checked/)).not.toBeInTheDocument();
   });
 });

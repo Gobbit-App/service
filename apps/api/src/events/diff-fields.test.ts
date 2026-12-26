@@ -9,6 +9,7 @@ const base: ItemFields = {
   cover: null,
   entities: {},
   verifiedAt: new Date('2026-01-01T00:00:00.000Z'),
+  lastCheckedAt: null,
   type: 'text',
   status: 'published',
   categoryIds: ['c1', 'c2'],
@@ -44,6 +45,13 @@ describe('diffFields (D187)', () => {
       [],
     );
     expect(diffFields(base, { ...base, verifiedAt: null })).toEqual(['verifiedAt']);
+  });
+
+  it('compares lastCheckedAt by instant (D691)', () => {
+    const lastCheckedAt = new Date('2026-03-01T00:00:00.000Z');
+    const checked = { ...base, lastCheckedAt };
+    expect(diffFields(checked, { ...base, lastCheckedAt: new Date(lastCheckedAt) })).toEqual([]);
+    expect(diffFields(base, checked)).toEqual(['lastCheckedAt']);
   });
 
   describe('event cards (D369)', () => {

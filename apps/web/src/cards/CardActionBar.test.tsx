@@ -53,7 +53,7 @@ describe('CardActionBar (D213)', () => {
     renderWithClient(<CardActionBar item={published} deckSlug="family" role="owner" />);
     expect(barNames()).toEqual(['Edit', 'Add to favorites', 'Share', 'More actions']);
     openMenu();
-    expect(menuNames()).toEqual(['History', 'Archive', 'Delete']);
+    expect(menuNames()).toEqual(['History', 'Still correct', 'Archive', 'Delete']);
     expect(screen.getByRole('menuitem', { name: 'History' })).toHaveAttribute(
       'href',
       '/d/family/log?item=i1',
@@ -375,5 +375,77 @@ describe('CardActionBar (D213)', () => {
       if (role === 'owner') openMenu();
       expect(screen.queryByRole('menuitem', { name: 'Show results now' })).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('CardActionBar "Still correct" (069)', () => {
+  const old = '2020-01-01T00:00:00.000Z';
+  const due = makeItem({ id: 'i1', verifiedAt: old });
+  const show = (item = due, role: 'owner' | 'editor' | 'reader' = 'owner') =>
+    renderWithClient(<CardActionBar item={item} deckSlug="family" role={role} />);
+  const offered = () => {
+    if (screen.queryByRole('button', { name: 'Still correct' })) return 'bar';
+    if (!screen.queryByRole('button', { name: 'More actions' })) return 'none';
+    openMenu();
+    return screen.queryByRole('menuitem', { name: 'Still correct' }) ? 'menu' : 'none';
+  };
+
+  it.each([
+    ['the publish date', due],
+    ['the last check', { ...due, verifiedAt: new Date().toISOString(), lastCheckedAt: old }],
+    ['a cached card without the field', { ...due, lastCheckedAt: undefined }],
+  ])('is on the bar when due by %s', (_name, item) => {
+    show(item as typeof due);
+    expect(offered()).toBe('bar');
+  });
+
+  it('is in "More actions" when not due', () => {
+    show({ ...due, lastCheckedAt: new Date().toISOString() });
+    expect(offered()).toBe('menu');
+  });
+
+  it('is in "More actions" when a flagged link already has the bar place', () => {
+    show({
+      ...due,
+      type: 'link',
+      payload: { url: 'https://e.com' },
+      linkHealth: { status: 'dead', checkedAt: old },
+    } as typeof due);
+    expect(screen.getByRole('button', { name: 'Check again' })).toBeInTheDocument();
+    expect(offered()).toBe('menu');
+  });
+
+  it.each([
+    ['a role without item.publish', due, 'editor'],
+    ['a reader', due, 'reader'],
+    ['an event', { ...due, type: 'event' }, 'owner'],
+    ['a reminder', { ...due, type: 'reminder' }, 'owner'],
+    ['a survey', { ...due, type: 'survey' }, 'owner'],
+    ['a proposal', { ...due, status: 'proposed' }, 'owner'],
+    ['an archived card', { ...due, status: 'archived' }, 'owner'],
+    ['a deleted card', { ...due, deletedAt: old }, 'owner'],
+  ] as const)('is absent for %s', (_name, item, role) => {
+    show(item as typeof due, role);
+    expect(offered()).toBe('none');
+  });
+
+  it('marks the card', async () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Still correct' }));
+    await waitFor(() =>
+      expect(POST).toHaveBeenCalledWith('/items/{id}/still-correct', {
+        params: { path: { id: 'i1' } },
+      }),
+    );
+  });
+
+  it('explains and ignores a press when offline', () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    show();
+    const button = screen.getByRole('button', { name: 'Still correct' });
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAttribute('data-tip', `Still correct — ${OFFLINE_REASON}`);
+    fireEvent.click(button);
+    expect(POST).not.toHaveBeenCalled();
   });
 });

@@ -459,6 +459,31 @@ export function registerItemsRoutes(app: OpenAPIHono<AppEnv>, services: Services
     return c.json(item, 200);
   });
 
+  const stillCorrectRoute = createRoute({
+    method: 'post',
+    path: '/items/{id}/still-correct',
+    tags: ['items'],
+    security: AUTH_SECURITY,
+    request: {
+      params: z.object({ id: z.string().min(1) }),
+    },
+    responses: {
+      ...problems('unauthorized', 'forbidden', 'not-found', 'conflict', 'unprocessable'),
+      200: {
+        content: { 'application/json': { schema: itemSchema } },
+        description:
+          'Marked as still correct (publishers), at most once a UTC day. 409 on a proposal or archived card, 422 for an event, reminder or survey (D690)',
+      },
+    },
+  });
+
+  app.openapi(stillCorrectRoute, async (c) => {
+    const actor = getActor(c);
+    const { id } = c.req.valid('param');
+    const item = await services.items.markStillCorrect(actor, id);
+    return c.json(item, 200);
+  });
+
   const surveyResponseRoute = createRoute({
     method: 'post',
     path: '/items/{id}/survey-response',

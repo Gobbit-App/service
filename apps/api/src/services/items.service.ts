@@ -1,4 +1,5 @@
 import type { ItemRow } from '@gobbit/db';
+import { isCheckable } from '@gobbit/shared/last-checked';
 import { isLinkBearing, lockedHostOf } from '@gobbit/shared/links';
 import type { CategoriesRepo } from '../repositories/categories.repo';
 import type { FavoritesRepo } from '../repositories/favorites.repo';
@@ -66,9 +67,12 @@ import { assertPublishable, checkPayload as checkSurvey, SurveyRefusal } from '.
 import { logSurveyRefusal, type SurveyDecisions, type SurveyWriteReason } from './surveys.events';
 import type { createSurveysRepo } from '../repositories/surveys.repo';
 import { diffFields, itemFields } from '../events/diff-fields';
+import type { ReviewTransaction } from '../review/publish-proposal';
 import { eventFrom, type ItemEventInput } from '../events/item-event';
 
 const DAY_MS = 86_400_000;
+
+const utcDay = (moment: Date) => moment.toISOString().slice(0, 10);
 
 /** D187: a PATCH that moves the status logs it as this kind (a move to `proposed` is an update). */
 const STATUS_MOVE_KINDS: Record<ItemStatus, ItemEventKind | null> = {
@@ -102,6 +106,8 @@ export function createItemsService(deps: {
   decks: DecksRepo;
   categories: CategoriesRepo;
   items: ItemsRepo;
+  /** D690: the mark locks, decides and writes in one transaction. */
+  transaction: ReviewTransaction;
   favorites: FavoritesRepo;
   reactions: Pick<ReactionsRepo, 'statesFor'>;
   summaries: MemberSummaries;
@@ -136,6 +142,7 @@ export function createItemsService(deps: {
     decks,
     categories,
     items,
+    transaction,
     favorites,
     summaries,
     memberships,
@@ -976,6 +983,35 @@ export function createItemsService(deps: {
         { manual: true },
       );
       return toDto(user, item, role);
+    },
+
+    /**
+     * D690: "Still correct". State and the once-a-UTC-day rule are decided on the locked row;
+     * only the date changes, so nothing is re-embedded, snapshotted or notified.
+     */
+    async markStillCorrect(actor: Actor, itemId: string): Promise<Item> {
+      const { user } = actor;
+      const { item, role } = await loadItem(user, itemId, 'item.publish');
+      if (!isCheckable(item.type)) {
+        throw unprocessable("This card type doesn't have a last checked date");
+      }
+
+      const { row, written } = await transaction(async ({ items: tx }) => {
+        const locked = await tx.lock(item.id);
+        if (!locked || locked.deletedAt) throw notFound(ITEM_NOT_FOUND);
+        if (locked.status !== 'published') {
+          throw conflict('Only a published card can be marked', INVALID_TRANSITION_PROBLEM);
+        }
+        const at = now();
+        if (locked.lastCheckedAt && utcDay(locked.lastCheckedAt) === utcDay(at)) {
+          return { row: locked, written: false };
+        }
+        const events = [eventFrom(actor, 'updated', ['lastCheckedAt'])];
+        const row = await tx.update(locked.id, { lastCheckedAt: at }, undefined, events);
+        return { row, written: true };
+      });
+      if (written) purgeDeck(row.deckId);
+      return toDto(user, row, role);
     },
 
     /** D364: mute (or unmute) an event's notifications for the caller; 404 when unreadable. */

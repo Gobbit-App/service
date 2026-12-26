@@ -1241,6 +1241,13 @@ h2 {
   font-size: 0.8125rem;
 }
 
+/* 069: its own line, because the footer row is full at phone width. */
+.card__checked {
+  margin-block: var(--gap) 0;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
 /* D428: the fixed avatar ends the row; chips wrap inside their own box first. */
 .card__meta .avatar {
   flex: none;
