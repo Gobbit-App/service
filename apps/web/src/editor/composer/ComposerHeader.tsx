@@ -15,7 +15,8 @@ export function ComposerHeader({
   below,
 }: {
   heading: string;
-  deckName: string;
+  /** The deck under the heading; the chooser shows it as a chip in `actions` instead. */
+  deckName?: string;
   closeHref: string;
   busy?: boolean;
   actions?: ReactNode;
@@ -27,9 +28,11 @@ export function ComposerHeader({
         <IconLink href={closeHref} icon="close" label="Close" className="composer-bar__close" />
         <div className="composer-bar__titles">
           <h1 className="composer-bar__title">{heading}</h1>
-          <p className="composer-bar__deck" dir="auto">
-            {deckName}
-          </p>
+          {deckName !== undefined && (
+            <p className="composer-bar__deck" dir="auto">
+              {deckName}
+            </p>
+          )}
         </div>
         {actions}
       </div>

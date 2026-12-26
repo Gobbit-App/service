@@ -1,15 +1,10 @@
 import type { DeckKind, MemberRole } from '@gobbit/shared';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { Icon } from '../../ui/icons/Icon';
+import { TypeArt } from '../../ui/icons/TypeArt';
 import { CREATABLE_TYPES, type CreatableType } from '../creatable-types';
 import { rovingIndex } from './roving-index';
-import {
-  IMAGES_UNAVAILABLE,
-  SURVEY_ADMINS_ONLY,
-  TYPE_HINTS,
-  TYPE_ICONS,
-  TYPE_LABELS,
-} from './type-tiles';
+import { IMAGES_UNAVAILABLE, SURVEY_ADMINS_ONLY, TYPE_HINTS, TYPE_LABELS } from './type-tiles';
 import './type-tiles.css';
 
 export type TypeTilesProps = {
@@ -89,7 +84,10 @@ export function TypeTiles({
               if (!unavailable) onPick(type);
             }}
           >
-            <Icon name={TYPE_ICONS[type]} className="type-tile__icon" />
+            <span className="type-tile__art">
+              <TypeArt type={type} />
+            </span>
+            {value === type && <Icon name="check" className="type-tile__check" />}
             <span id={nameId} className="type-tile__name">
               {TYPE_LABELS[type]}
             </span>

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import type { DeckKind, MemberRole } from '@gobbit/shared';
 import type { CreatableType } from '../creatable-types';
+import { Icon } from '../../ui/icons/Icon';
 import { ComposerHeader } from './ComposerHeader';
 import { TypeTiles } from './TypeTiles';
 import './composer.css';
@@ -26,7 +27,16 @@ export function TypeChooser({
 }): ReactElement {
   return (
     <div className="composer">
-      <ComposerHeader heading="New card" deckName={deckName} closeHref={closeHref} />
+      <ComposerHeader
+        heading="New card"
+        closeHref={closeHref}
+        actions={
+          <span className="chip chip--small composer-bar__chip">
+            <Icon name="layers" />
+            <bdi>{deckName}</bdi>
+          </span>
+        }
+      />
       <main className="composer__canvas type-chooser">
         <p className="type-chooser__lead">What kind of card?</p>
         <TypeTiles

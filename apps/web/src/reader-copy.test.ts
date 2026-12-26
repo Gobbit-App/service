@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 const root = `${import.meta.dirname}/`;
 const BASELINE: Record<string, number> = {
   app: 0,
-  ui: 78,
+  ui: 3,
   lib: 1,
   api: 8,
   browse: 6,
@@ -67,7 +67,8 @@ function offenders(file: string): string[] {
   return found;
 }
 
-const isSource = (f: string) => !/\.(test\.tsx?|d\.ts)$/.test(f) && !/-copy\.ts$/.test(f);
+// icon-paths.ts is SVG path data, not words.
+const isSource = (f: string) => !/(\.test\.tsx?|\.d\.ts|-copy\.ts|icon-paths\.ts)$/.test(f);
 
 function count(folder: string): number {
   const files =

@@ -9,6 +9,7 @@ Every action in the web app is an icon control from one hand-drawn set. A card's
 - No icon library, sprite or Unicode glyph. `icon-paths.test.ts` checks the grid of every path, and `no-glyphs.test.ts` fails on the old glyphs in any component.
 - Directional icons (`back`, `forward`) carry `icon--directional` and mirror under `[dir='rtl']`. No other icon flips.
 - A new icon is a path string added to the same file. It follows the same grid and stroke.
+- One exception, decorative only: `ui/icons/TypeArt.tsx` holds the duotone 28 px drawings of the card-type tiles. Controls still use `Icon`.
 
 **Primitives (D211)** in `ui/buttons/`:
 - `IconButton` and `IconLink` are the 44 × 44 `.icon-button` chiclet: a 20 px icon, `aria-label` = label, and `data-tip` (tooltip text). `pressed` becomes `aria-pressed`, and `tone="danger"` is the destructive tone.

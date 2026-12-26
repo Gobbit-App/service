@@ -67,6 +67,10 @@ These are the only ways to render:
 
 A new primitive belongs in `ui/` and needs an entry in this page.
 
+### Type art (`ui/icons/TypeArt`)
+
+The duotone drawings on the card-type tiles. Decorative and used only there; controls still use `Icon`.
+
 ### Avatar (`ui/Avatar`, D422, D428)
 
 A member's round picture: a photo (through `CloudImage`, `alt=""`), else initials on the member's palette colour (`--avatar-N-bg/fg`, from `avatarColorIndex(id)`; a null id is neutral), else the `user` glyph. Used in the card footer (24 px) and for the profile and members (40 px).
