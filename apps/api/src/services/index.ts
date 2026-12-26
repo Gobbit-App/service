@@ -23,6 +23,8 @@ import { createWaitlistRepo } from '../repositories/waitlist.repo';
 import { createRemindersRepo } from '../repositories/reminders.repo';
 import { createRemindersService } from './reminders.service';
 import { createPendingService } from './pending.service';
+import { createSavedRepo } from '../repositories/saved.repo';
+import { createSavedService } from './saved.service';
 import { REMINDER_DECISION_LEVELS, type ReminderDecisions } from './reminders.events';
 import { createEventCardsRepo } from '../repositories/event-cards.repo';
 import { createEventCardsService } from './event-cards.service';
@@ -544,6 +546,11 @@ export function buildServices({
     rateLimits,
     logHash,
     waitlist,
+    saved: createSavedService({
+      decks,
+      saved: createSavedRepo(db),
+      origin: env.APP_URL ?? env.API_URL,
+    }),
     // 037 (D298): what is waiting on the member (the bell and /notifications).
     pending: createPendingService({
       reports: reportsRepo,

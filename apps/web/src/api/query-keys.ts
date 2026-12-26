@@ -41,6 +41,8 @@ export const queryKeys = {
   notificationPreferences: ['me', 'notification-preferences'] as const,
   /** 037 (D298): what is waiting on the member across their decks (bell + /notifications). */
   pending: ['me', 'pending'] as const,
+  /** 067 (D674): prefix of every Saved filter; persisted like other `me` reads. */
+  saved: ['me', 'saved'] as const,
   decks: ['decks'] as const,
   deck: (idOrSlug: string) => ['decks', idOrSlug] as const,
   categories: (idOrSlug: string) => ['decks', idOrSlug, 'categories'] as const,

@@ -18,6 +18,13 @@ const searchKey = queryKeys.search('family', 'wifi');
 const path = '/items/{id}/reactions/{kind}';
 const params = (kind: ReactionKind) => ({ params: { path: { id: 'i1', kind } } });
 
+const savedKeys = [
+  [...queryKeys.saved, 'all'],
+  [...queryKeys.saved, 'useful'],
+];
+const savedInvalidated = (qc: QueryClient) =>
+  savedKeys.map((key) => qc.getQueryState(key)?.isInvalidated);
+
 const before: Reactions = {
   like: { count: 2, mine: false },
   useful: { count: 5, mine: false },
@@ -47,6 +54,7 @@ function seed(item: Item = makeItem({ id: 'i1', reactions: before })) {
     data: [item, other].map((hit) => ({ item: hit, why: 'text', score: 1 })),
     semantic: false,
   });
+  for (const key of savedKeys) qc.setQueryData(key, { pages: [], pageParams: [] });
   const wrapper = ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client: qc }, children);
   const hook = (kind: ReactionKind) =>
@@ -117,7 +125,29 @@ describe('useSetReaction', () => {
 
     await waitFor(() => expect(likeHook.current.isError).toBe(true));
     expect(qc.getQueryState(allKey)?.isInvalidated).toBe(false);
+    // 067: Saved is never patched, so the guard does not apply to it.
+    expect(savedInvalidated(qc)).toEqual([true, true]);
   });
+
+  it.each(['success', 'failure'])(
+    'invalidates every Saved list once the change settles: %s',
+    async (outcome) => {
+      const request = deferred();
+      PUT.mockReturnValue(request.promise);
+      const { qc, hook } = seed();
+      const like = hook('like');
+
+      act(() => like.current.mutate(true));
+      await waitFor(() => expect(PUT).toHaveBeenCalled());
+      expect(savedInvalidated(qc)).toEqual([false, false]);
+
+      act(() => {
+        if (outcome === 'success') request.resolve({ count: 3, mine: true });
+        else request.reject(new Error('offline'));
+      });
+      await waitFor(() => expect(savedInvalidated(qc)).toEqual([true, true]));
+    },
+  );
 
   it('patches a removal with DELETE', async () => {
     DELETE.mockReturnValue(deferred().promise);

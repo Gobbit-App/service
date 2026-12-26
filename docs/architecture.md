@@ -114,6 +114,7 @@ only on `POST /ingest`.
 | Card cover | Optional image on text, reminder, event, table and calc cards: own `items.cover` column (not payload), D160-style reference check, counted by the media sweep, bar below the title in lists, Browse and share previews; never on public pages or ingestion (044) | [card-media](design/card-media.md) · ADR-078 |
 | Reports | Members and public-page visitors report a card; owners and maintainers close reports in review; `card_reports`, never public (064) | [card-lifecycle](design/card-lifecycle.md) · ADR-097 |
 | Reactions | Members of shared and communal decks give a card Like or Useful; totals only, counted from `item_reactions`, never public (066) | [card-lifecycle](design/card-lifecycle.md) · ADR-100 |
+| Saved | One page of the member's own favorites, likes and useful marks across decks, read from the marks that exist; nothing stored (067) | [card-lifecycle](design/card-lifecycle.md) |
 
 ## Testing
 
