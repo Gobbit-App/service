@@ -193,3 +193,43 @@ describe('log filter', () => {
     expect(sent.replace(cleaned, '')).not.toContain('LEAK');
   }, 120_000);
 });
+
+describe('alert rules', () => {
+  // The version in .github/workflows/ci.yml.
+  const prometheus = 'prom/prometheus:v3.17.0';
+  const dir = fileURLToPath(new URL('.', import.meta.url));
+
+  beforeAll(() => {
+    if (spawnSync('docker', ['image', 'inspect', prometheus]).status !== 0) {
+      execFileSync('docker', ['pull', '--quiet', prometheus]);
+    }
+  }, 600_000);
+
+  it.each([
+    ['check', 'rules', 'alerts.yml'],
+    ['test', 'rules', 'alerts.test.yml'],
+  ])(
+    'promtool %s %s %s passes',
+    (...args) => {
+      const res = spawnSync(
+        'docker',
+        [
+          ...['run', '--rm', '-v', `${dir}:/rules:ro`, '-w', '/rules'],
+          ...['--entrypoint', 'promtool', prometheus, ...args],
+        ],
+        { encoding: 'utf8', timeout: 60_000 },
+      );
+      expect(res.status, res.stdout + res.stderr).toBe(0);
+    },
+    90_000,
+  );
+
+  it('every rule is expected to fire in alerts.test.yml', () => {
+    const read = (file: string) => readFileSync(join(dir, file), 'utf8');
+    const rules = [...read('alerts.yml').matchAll(/^\s*- alert: (\S+)/gm)].map((m) => m[1]!);
+    const tests = read('alerts.test.yml');
+    expect(rules.length).toBeGreaterThan(0);
+    // Only an expected sample counts: an `expr` may name an alert that must stay quiet.
+    expect(rules.filter((name) => !tests.includes(`labels: '{alertname="${name}"`))).toEqual([]);
+  });
+});

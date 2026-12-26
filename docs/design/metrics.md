@@ -58,7 +58,7 @@ Labels come only from fixed sets. Anything outside a set is `other` and raises `
 | `gobbit_usage_used` | gauge | `resource` | see resources below |
 | `gobbit_usage_limit` | gauge | `resource` | absent when the limit is unknown |
 | `gobbit_usage_success_timestamp_seconds` | gauge | `resource` | last good reading; alert on age |
-| `gobbit_usage_poll_last_run_timestamp_seconds` / `..._last_success_timestamp_seconds` | gauge | none | FR-013 |
+| `gobbit_usage_poll_last_run_timestamp_seconds` / `gobbit_usage_poll_last_success_timestamp_seconds` | gauge | none | FR-013 |
 | `gobbit_usage_poll_calls_total` | counter | `resource`, `outcome` | `ok`, `failed`, `timeout`, `not_configured` |
 | `gobbit_growth_total` | gauge | `kind` | `users`, `decks`, `cards`, `waitlist` |
 | `gobbit_mail_sent` | gauge | `kind`, `window` | sent mails by kind; `window` is `day` or `month` (UTC); the same totals feed `mail_day` and `mail_month` below |
