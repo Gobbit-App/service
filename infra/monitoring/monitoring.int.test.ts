@@ -56,6 +56,16 @@ describe('production monitoring', () => {
     expect(res.status, res.stderr).toBe(0);
   }, 90_000);
 
+  it('the collector scrapes the api and the worker under the job names the alerts use', () => {
+    const targets = readFileSync(configPath, 'utf8').matchAll(
+      /"__address__" = "([^"]+)", "job" = "([^"]+)"/g,
+    );
+    expect(Array.from(targets, (m) => [m[1], m[2]])).toEqual([
+      ['api:9464', 'gobbit-api'],
+      ['worker:9464', 'gobbit-worker'],
+    ]);
+  });
+
   it.each(['api', 'worker'])('%s logs to the journal, with no options', (service) => {
     expect(compose.services[service]!.logging).toEqual({ driver: 'journald' });
   });

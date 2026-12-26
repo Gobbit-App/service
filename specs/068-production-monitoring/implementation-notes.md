@@ -8,6 +8,10 @@ Unattended run.
 - `config.alloy` scrapes port 9464; a server that overrides `METRICS_PORT` would lose the app numbers. Left as the contract has it (`MetricsMissing` would report it).
 - T021 and T022 are the maintainer's, after the merge; they stay unticked.
 
+## Checked at converge
+
+- `reason` leaves the server unchanged. Every value that reaches it today is a fixed code from a typed union (`link-snapshot` declares `string` but only assigns codes); no error message or address. A new log call must keep it that way.
+
 ## Deviations
 
 - Docker splits a log line over 16 KB; the pieces are not JSON, so the filter drops them and such a line never reaches Grafana (the request is still counted in the metrics). Joining them would mean changing the tested filter; noted in the runbook.

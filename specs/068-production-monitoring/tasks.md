@@ -108,3 +108,7 @@ Polish:  T016, T018 and T019 together
 
 - **MVP**: Phases 1 and 2. It already carries all rules; US2 adds the runbook and US3 the page.
 - One PR for the whole feature: small, and the parts are only useful together.
+
+## Phase 6: Convergence
+
+- [X] T023 [int] infra/monitoring/monitoring.int.test.ts: assert the shipped config.alloy scrapes `api:9464` as `gobbit-api` and `worker:9464` as `gobbit-worker` per plan: traceability FR-001 (partial)
