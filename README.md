@@ -158,7 +158,7 @@ A collaborative, categorizable knowledge repository supporting multiple item typ
 | `pnpm test:search` | Search recall eval over the fixture deck (requires Docker; hybrid part needs the committed embedding cache) |
 | `pnpm test:search:update` | Same, filling missing vectors in `search-embeddings.json` with the real API (needs `OPENROUTER_API_KEY` or `OPENAI_API_KEY`; commit the file) |
 | `pnpm media:reconcile` | List Cloudinary images tagged `editor`/`ingest` under `CLOUDINARY_ROOT_FOLDER` that have no `assets` row (dry run; `-- --delete` removes them). Needs `CLOUDINARY_URL` and `DATABASE_URL` |
-| `pnpm job:run <queue>` | Enqueue one job on a named pg-boss queue (e.g. `media-sweep`, `link-check-sweep`, `erase-accounts`, `domain-check-pending`, `domain-check-active`) for the running worker |
+| `pnpm job:run <queue>` | Enqueue one job on a named pg-boss queue (e.g. `media-sweep`, `link-check-sweep`, `erase-accounts`, `domain-check-pending`, `domain-check-active`) for the running worker, which picks up a scheduled queue's job within 30 s |
 | `pnpm links:snapshot-backfill` | Enqueue `link-snapshot` for existing link cards whose preview image isn't stored yet (run once after deploying 014; needs `DATABASE_URL`, the worker needs `CLOUDINARY_URL`) |
 | `pnpm links:image-backfill [--dry-run] [--host-spacing 60]` | Enqueue `link-snapshot` for existing link cards with text but no picture, spaced per host (run once after deploying 041; needs `DATABASE_URL` and, unless `--dry-run`, `CLOUDINARY_URL`) |
 | `pnpm search:load` | Create/fill a `search-demo` deck with the fixture cards through the API (`--deck`, `--base-url`/`BASE_URL`, `--token`/`SMOKE_SESSION_TOKEN`) |

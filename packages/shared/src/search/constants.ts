@@ -46,8 +46,8 @@ export const ASK_TIMEOUT_MS = 20_000;
 /** Embedding jobs (D72, D73). */
 export const EMBED_BATCH_MAX = 100;
 export const EMBED_TIMEOUT_MS = 10_000;
-export const EMBED_SWEEP_BATCH = 50;
-export const EMBED_SWEEP_CRON = '* * * * *';
+export const EMBED_SWEEP_BATCH = 500;
+export const EMBED_SWEEP_CRON = '*/10 * * * *';
 
 /** Query log retention (D80). */
 export const SEARCH_QUERY_RETENTION_DAYS = 180;

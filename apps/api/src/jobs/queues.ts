@@ -32,6 +32,12 @@ export const QUEUES = {
   domainSweep: 'domain-sweep',
 } as const;
 
+/**
+ * L3: `boss.work` options of every scheduled queue. A cron fires at most once a minute, so nobody
+ * waits on these; `embed-item`, `ingest` and `link-snapshot` keep the pg-boss default of 2 s.
+ */
+export const SCHEDULED_WORK_OPTIONS = { pollingIntervalSeconds: 30 } as const;
+
 export interface EmbedItemJob {
   itemId: string;
 }
