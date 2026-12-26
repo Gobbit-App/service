@@ -65,6 +65,8 @@ describe('TypeTiles (D301)', () => {
     const link = screen.getByRole('radio', { name: 'Link' });
     expect(link).toHaveAttribute('aria-checked', 'true');
     expect(link).toHaveAttribute('tabindex', '0');
+    expect(link.querySelector('.type-tile__check')).not.toBeNull();
+    expect(document.querySelectorAll('.type-tile__check')).toHaveLength(1);
     expect(screen.getByRole('radio', { name: 'Text' })).toHaveAttribute('tabindex', '-1');
   });
 
