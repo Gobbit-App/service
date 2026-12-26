@@ -1,0 +1,26 @@
+/* 067: what the Saved rows need beyond the Notifications list they copy */
+
+.saved-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.saved-list .notifications-entry__meta {
+  overflow-wrap: anywhere;
+}
+
+.saved-entry__labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.saved-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: var(--gap) 0;
+  color: var(--color-danger);
+}
