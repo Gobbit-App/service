@@ -2,11 +2,11 @@ STATUS: READY
 
 # 068 Production monitoring — readiness
 
-The maintainer approved the five new settings and decisions 1 to 6 below on 2026-12-26. There are no unresolved CRITICAL or HIGH findings and no uncovered constrained fields.
+The maintainer approved the five new settings and all the decisions below on 2026-12-26. There are no unresolved CRITICAL or HIGH findings and no uncovered constrained fields.
 
 ## Decisions to check
 
-The first six were approved by the maintainer on 2026-12-26. The seventh was added after that; its limit of 50 is new.
+All were approved by the maintainer on 2026-12-26, including the refusal limit of 50 an hour.
 
 1. **A hosted service holds the numbers.** Production's numbers and shortened error lines go to Grafana Cloud's free plan, stored in the EU for 14 days. It must be named in the future privacy notice. Members notice nothing.
 2. **Very little of each log line leaves the server.** Only warnings and errors from the app itself, and only a fixed list of harmless fields. The full line stays on the server, so finding out exactly what happened still means looking there.
@@ -71,8 +71,8 @@ These need the real account or server, and are checked during setup:
 | security-audit | 2 | 6 (1 MEDIUM, 5 LOW) | 6 | 0 |
 | readiness (final analyze) | 1 | 4 (2 MEDIUM, 2 LOW) | 4 | 0 |
 
-`checklists/monitoring.md`: 13 of 25 items are ticked. The other 12 were checked against the files and hold; they wait for the maintainer's tick.
+`checklists/monitoring.md`: all 25 items are ticked, on the maintainer's approval of the spec (2026-12-26).
 
 ## Next step
 
-Tick the rest of `checklists/monitoring.md`, then implement.
+Merge the PR, then implement.

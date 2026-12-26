@@ -19,37 +19,37 @@
 ## Requirement Clarity
 
 - [x] CHK006 Is "failed request" defined so that refused requests are not counted? [Clarity, Spec §FR-005, §FR-009]
-- [ ] CHK007 Is "a fixed share of the server's memory" given a number? [Clarity, Spec §FR-003, research D686]
+- [x] CHK007 Is "a fixed share of the server's memory" given a number? [Clarity, Spec §FR-003, research D686]
 - [x] CHK008 Is "used" for disk and memory unambiguous? [Clarity, Spec §FR-009, contracts/alerts.yml]
 - [x] CHK009 Is it clear what the two severities mean for the person receiving them? [Clarity, Spec §FR-009, research D683]
 
 ## Requirement Consistency
 
 - [x] CHK010 Do the limits agree between the spec table, the rules and the quickstart? [Consistency, Spec §FR-009, contracts/alerts.yml]
-- [ ] CHK011 Does "no alert on a deploy" agree with alerts that react to a single event? [Consistency, Spec §FR-009, §FR-012]
-- [ ] CHK012 Does the independence of the outside ping check agree with D342 and Track K5? [Consistency, Spec §Clarifications]
-- [ ] CHK013 Is the share of the free allowance stated the same way for numbers, lines and outside checks? [Consistency, Spec §SC-006, research D677]
+- [x] CHK011 Does "no alert on a deploy" agree with alerts that react to a single event? [Consistency, Spec §FR-009, §FR-012]
+- [x] CHK012 Does the independence of the outside ping check agree with D342 and Track K5? [Consistency, Spec §Clarifications]
+- [x] CHK013 Is the share of the free allowance stated the same way for numbers, lines and outside checks? [Consistency, Spec §SC-006, research D677]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK014 Can "reached the maintainer" be judged for each alert? [Measurability, Spec §SC-001]
-- [ ] CHK015 Can "no personal data" be judged with a stated search? [Measurability, Spec §SC-003, quickstart D]
-- [ ] CHK016 Is "readable on a phone" stated well enough to judge? [Measurability, Spec §FR-013]
+- [x] CHK014 Can "reached the maintainer" be judged for each alert? [Measurability, Spec §SC-001]
+- [x] CHK015 Can "no personal data" be judged with a stated search? [Measurability, Spec §SC-003, quickstart D]
+- [x] CHK016 Is "readable on a phone" stated well enough to judge? [Measurability, Spec §FR-013]
 
 ## Scenario Coverage
 
-- [ ] CHK017 Are requirements defined for missing, wrong and later removed credentials? [Coverage, Spec §Edge Cases, §FR-017]
+- [x] CHK017 Are requirements defined for missing, wrong and later removed credentials? [Coverage, Spec §Edge Cases, §FR-017]
 - [x] CHK018 Are requirements defined for an alert whose own data stops arriving? [Coverage, Spec §Edge Cases, §FR-009]
-- [ ] CHK019 Is it defined how a limit is changed and how a change is undone? [Coverage, Spec §FR-014, §FR-017]
+- [x] CHK019 Is it defined how a limit is changed and how a change is undone? [Coverage, Spec §FR-014, §FR-017]
 - [x] CHK020 Is the case of a server without the needed journal addressed before the first deploy? [Coverage, plan §Rollout]
 
 ## Non-Functional Requirements
 
 - [x] CHK021 Are the collector's rights on the server limited by a closed list? [Security, Spec §FR-004, contracts/deploy.md]
 - [x] CHK022 Are the place of storage, how long data is kept and the processor record stated? [Privacy, Spec §FR-008, §Clarifications]
-- [ ] CHK023 Is the handling of both credentials stated, including where they may never appear? [Security, research D685, contracts/deploy.md]
+- [x] CHK023 Is the handling of both credentials stated, including where they may never appear? [Security, research D685, contracts/deploy.md]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK024 Is each unconfirmed point about the hosted service listed with a fallback? [Assumption, research D681, plan §Risks]
-- [ ] CHK025 Is the approval of the five settings recorded in both the spec and the plan? [Dependency, Spec §Resolved Questions, plan §Approved settings]
+- [x] CHK024 Is each unconfirmed point about the hosted service listed with a fallback? [Assumption, research D681, plan §Risks]
+- [x] CHK025 Is the approval of the five settings recorded in both the spec and the plan? [Dependency, Spec §Resolved Questions, plan §Approved settings]
