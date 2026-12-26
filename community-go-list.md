@@ -232,13 +232,14 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-25 | H7, H8 | progress | Unchanged since 2026-12-05: H7 needs 055 PR 3 (cohorts), H8 needs its `@full` journey, the label check and the live offline run. | #212, #216 |
 | 2026-12-25 | F | addition | Saved specified in `067-saved-cards`: one page across decks over the existing favorites and the reactions of 066, fixed labels, no custom labels yet. Replaces the undesigned "favorites across all your decks" note | [spec](specs/067-saved-cards/spec.md) |
 | 2026-12-26 | F | progress | 067 Saved implemented on `067-saved-cards-impl`; not merged. | [`specs/067-saved-cards`](specs/067-saved-cards/spec.md) |
-| 2026-12-26 | F | done | Saved (067) merged, all tasks done; on staging, not yet deployed to production. | #285 |
+| 2026-12-26 | F | done | Saved (067) merged, all tasks done; deployed to production the same day. | #285 |
 | 2026-12-26 | I5, E5 | progress | Databasus in the home lab dumps the production database through an SSH user that can reach only Postgres; the first backup succeeded. Not ticked: no successful restore is recorded yet (the first try used Postgres 17.11, which refuses a dump of 17.12), and retention, the second copy and the failure alert are not confirmed. | #283, `infra/README.md` § Production |
 | 2026-12-26 | I5 | deviation | The backup runs from the home lab, not on the VM. Before the deck is public the schedule has to move off it. | #283, `infra/README.md` § Production |
 | 2026-12-26 | I7 | progress | Mail works: Resend sends from the product domain and a magic-link sign-in succeeded. Open: Healthchecks checks for production, push keys (`VAPID_*`), email-in, the Shortcut, analytics (I6), and a copy of the server's env file kept elsewhere. | `infra/README.md` § Production |
 | 2026-12-26 | K2, K3 | start | Specified as `068-production-monitoring`; blocked until the maintainer approves its five optional settings. | #284 |
 | 2026-12-26 | I13 | addition | New item: a contact address on the product domain through Cloudflare Email Routing, before E7a. | Track I |
 | 2026-12-26 | I13 | done | Email Routing is on and the maintainer's test passed; Resend's records on the `send` subdomain are unchanged. | Track I |
+| 2026-12-26 | I7 | progress | Push is on in production, both processes have a Healthchecks check, a copy of the server's env file is kept elsewhere, and Cloudflare now respects the origin's cache headers (`/sw.js` is `no-cache` again). Still open: email-in, the Shortcut, analytics (I6). | `infra/README.md` |
 
 ## Goal and definition of done
 
