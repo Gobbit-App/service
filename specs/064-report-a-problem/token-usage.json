@@ -302,23 +302,54 @@
         "total": 842578
       },
       "costUSD": 2.7955
+    },
+    {
+      "id": "08502ec4-6edc-43aa-b1df-d0adb38ee5ed#0",
+      "step": "specify",
+      "continued": true,
+      "startedAt": "2026-12-26T15:41:50.790Z",
+      "endedAt": "2026-12-26T15:46:31.514Z",
+      "sessionId": "08502ec4-6edc-43aa-b1df-d0adb38ee5ed",
+      "machine": "K4VH9MVNCF",
+      "account": {
+        "email": "yoav@cloudinary.tech",
+        "organization": "Cloudinary CTO"
+      },
+      "models": {
+        "claude-opus-5-6": {
+          "input": 23,
+          "output": 7556,
+          "cacheWrite5m": 1488,
+          "cacheWrite1h": 255437,
+          "cacheRead": 643467,
+          "costUSD": 3.0744
+        }
+      },
+      "tokens": {
+        "input": 23,
+        "output": 7556,
+        "cacheWrite": 256925,
+        "cacheRead": 643467,
+        "total": 907971
+      },
+      "costUSD": 3.0744
     }
   ],
   "totals": {
-    "entries": 10,
-    "sessions": 3,
+    "entries": 11,
+    "sessions": 4,
     "tokens": {
-      "input": 1047,
-      "output": 464870,
-      "cacheWrite": 3869383,
-      "cacheRead": 48708695,
-      "total": 53043995
+      "input": 1070,
+      "output": 472426,
+      "cacheWrite": 4126308,
+      "cacheRead": 49352162,
+      "total": 53951966
     },
-    "costUSD": 31.1522,
+    "costUSD": 34.2266,
     "byStep": {
       "specify": {
-        "tokens": 3560520,
-        "costUSD": 4.6431
+        "tokens": 4468491,
+        "costUSD": 7.7175
       },
       "plan": {
         "tokens": 4730483,
@@ -363,18 +394,18 @@
         "costUSD": 17.6643
       },
       "claude-opus-5-6": {
-        "input": 19,
-        "output": 15926,
-        "cacheWrite5m": 1067,
-        "cacheWrite1h": 208190,
-        "cacheRead": 617376,
-        "costUSD": 2.7955
+        "input": 42,
+        "output": 23482,
+        "cacheWrite5m": 2555,
+        "cacheWrite1h": 463627,
+        "cacheRead": 1260843,
+        "costUSD": 5.8699
       }
     },
     "byMachine": {
       "K4VH9MVNCF": {
-        "tokens": 16699150,
-        "costUSD": 13.4879
+        "tokens": 17607121,
+        "costUSD": 16.5623
       },
       "yoav-mini": {
         "tokens": 36344845,

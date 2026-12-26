@@ -242,6 +242,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-26 | I7 | progress | Push is on in production, both processes have a Healthchecks check, a copy of the server's env file is kept elsewhere, and Cloudflare now respects the origin's cache headers (`/sw.js` is `no-cache` again). Still open: email-in, the Shortcut, analytics (I6). | `infra/README.md` |
 | 2026-12-26 | E9 | start | Take-down contact chosen: `takedown@thegobbit.app`. Open: the address in Cloudflare Email Routing with a test mail, and the same-day process note. | Track E |
 | 2026-12-26 | E7a | start | Privacy notice being written, with `admin@thegobbit.app` as the contact. | Track E |
+| 2026-12-26 | E4 | start | Specified as `069-last-checked`. Deviation: a separate "last checked" date with "Still correct", an import month and a "Cards to check" list, instead of showing the publish date (`verifiedAt`) to readers. | [`specs/069-last-checked`](specs/069-last-checked/spec.md) |
 
 ## Goal and definition of done
 
