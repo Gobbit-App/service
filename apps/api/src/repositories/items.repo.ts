@@ -27,6 +27,8 @@ import {
   type DbTx,
   type ItemRow,
 } from '@gobbit/db';
+import { itemTypes } from '@gobbit/shared/enums';
+import { isCheckable } from '@gobbit/shared/last-checked';
 import { LINK_BEARING_TYPES } from '@gobbit/shared/links';
 import type {
   CursorData,
@@ -297,6 +299,37 @@ export function createItemsRepo(db: DbExecutor) {
         .orderBy(desc(linkChecks.flaggedAt), desc(items.id))
         .limit(q.limit);
       return rows.map((r) => ({ ...r, flaggedAt: r.flaggedAt! }));
+    },
+
+    /** 069: published cards last checked (else published) before `cutoff`, longest ago first. */
+    async listToCheck(
+      q: ItemListFilters & {
+        cutoff: Date;
+        after?: { since: string; id: string };
+        limit: number;
+      },
+    ): Promise<ItemRow[]> {
+      const since = sql`coalesce(${items.lastCheckedAt}, ${items.verifiedAt})`;
+      const conditions = [
+        ...filterConditions(q),
+        inArray(items.type, itemTypes.filter(isCheckable)),
+        eq(items.status, 'published'),
+        isNull(items.deletedAt),
+        sql`${since} < ${q.cutoff.toISOString()}::timestamptz`,
+      ];
+
+      if (q.after) {
+        conditions.push(
+          sql`(${since}, ${items.id}) > (${q.after.since}::timestamptz, ${q.after.id}::uuid)`,
+        );
+      }
+
+      return await db
+        .select(itemColumns)
+        .from(items)
+        .where(and(...conditions))
+        .orderBy(since, items.id)
+        .limit(q.limit);
     },
 
     /**

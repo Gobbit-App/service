@@ -4,8 +4,9 @@ import { plain } from './parse-markdown';
 import { normalise } from './to-draft';
 
 const FENCE = /^\s{0,3}(```|~~~)/;
+/** `as of` is the only name that may hold a space (D693). */
+const FIELD = /^([Aa][Ss] [Oo][Ff]|[A-Za-z][A-Za-z-]*):[ \t]+(.*)$/;
 /** Exactly one or two `#` (ATX); `###` and deeper stay body text. */
-const FIELD = /^([A-Za-z][A-Za-z-]*):[ \t]+(.*)$/;
 const HEADING = /^ {0,3}(#{1,2})[ \t]+(.*?)[ \t]*#*[ \t]*$/;
 
 /** D443: `#` sets the category, each `##` opens a card whose body is the raw text up to the next heading. */
@@ -23,6 +24,7 @@ export function parseSections(text: string): ImportParseResult {
     type: 'text' | 'link' | 'media';
     cover: string | null;
     image: string | null;
+    asOf: string | null;
     sourceUrl: string | null;
     error: string | null;
   } | null = null;
@@ -37,6 +39,7 @@ export function parseSections(text: string): ImportParseResult {
     if (value === '') return fail('empty value');
     if (key === 'cover') c.cover = value;
     else if (key === 'image') c.image = value;
+    else if (key === 'as-of') c.asOf = value;
     else if (key === 'source') {
       const ok = /^https?:\/\//i.test(value) && URL.canParse(value);
       if (ok) c.sourceUrl = value;
@@ -67,6 +70,7 @@ export function parseSections(text: string): ImportParseResult {
       categories: card.categories,
       cover: card.cover,
       image: card.image,
+      asOf: card.asOf,
     });
     const missing = card.type === 'link' && !card.sourceUrl ? 'type: link needs a source' : null;
     const media =
@@ -103,13 +107,14 @@ export function parseSections(text: string): ImportParseResult {
           type: 'text',
           cover: null,
           image: null,
+          asOf: null,
           sourceUrl: null,
           error: null,
         };
       }
     } else if (card) {
       const f = card.fields ? FIELD.exec(raw) : null;
-      if (f) field(card, (f[1] ?? '').toLowerCase(), (f[2] ?? '').trim(), line);
+      if (f) field(card, (f[1] ?? '').toLowerCase().replace(' ', '-'), (f[2] ?? '').trim(), line);
       else {
         card.fields = false;
         card.body.push(raw);

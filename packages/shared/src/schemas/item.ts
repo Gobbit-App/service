@@ -250,7 +250,8 @@ export const itemListQuerySchema = z.object({
   /** P3: `favorite=true` narrows the list to the caller's favorites. */
   favorite: z.enum(['true']).optional(),
   /** D165: `flag=link` lists flagged link cards (needs `item.update`; published only). */
-  flag: z.enum(['link']).optional(),
+  /** 069: `flag=to-check` lists cards due for a check (needs `item.publish`; published only). */
+  flag: z.enum(['link', 'to-check']).optional(),
   cursor: z.string().min(1).optional(),
   limit: limitSchema,
 });

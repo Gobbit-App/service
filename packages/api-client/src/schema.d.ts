@@ -5909,7 +5909,7 @@ export interface paths {
                     status?: "proposed" | "published" | "archived" | "deleted" | "upcoming";
                     type?: "text" | "link" | "media" | "table" | "calc" | "reminder" | "event" | "survey" | "image";
                     favorite?: "true";
-                    flag?: "link";
+                    flag?: "link" | "to-check";
                     cursor?: string;
                     limit?: number;
                 };
@@ -15293,6 +15293,7 @@ export interface paths {
                                 pages?: number;
                                 fileName?: string;
                             };
+                            asOf?: string;
                             unmatched?: string[];
                         }[];
                     };

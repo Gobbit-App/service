@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { INGEST_CLIENT_LABEL_MAX } from '../ingest/constants';
 import { discardImportRequestSchema, importRequestSchema } from './import';
 
@@ -21,6 +21,26 @@ describe('importRequestSchema', () => {
   });
   it('rejects an unknown row key', () => {
     expect(parse({ ...row, nope: 1 }).success).toBe(false);
+  });
+});
+
+describe('importRequestSchema asOf (D693)', () => {
+  afterEach(() => vi.useRealTimers());
+  const at = (iso: string) => vi.useFakeTimers({ now: new Date(iso) });
+
+  it.each(['2000-01', '2026-03'])('takes %s', (asOf) => {
+    at('2026-03-15T00:00:00Z');
+    expect(parse({ ...row, asOf }).success).toBe(true);
+  });
+  it.each(['1999-12', '2026-04', '2026-13', '2026-3', '2026-03-01', ''])('refuses "%s"', (asOf) => {
+    at('2026-03-15T00:00:00Z');
+    expect(parse({ ...row, asOf }).success).toBe(false);
+  });
+  it('takes a new month once the clock passes into it, without reloading', () => {
+    at('2026-03-31T23:59:59Z');
+    expect(parse({ ...row, asOf: '2026-04' }).success).toBe(false);
+    at('2026-04-01T00:00:00Z');
+    expect(parse({ ...row, asOf: '2026-04' }).success).toBe(true);
   });
 });
 

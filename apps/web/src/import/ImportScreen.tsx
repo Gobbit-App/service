@@ -119,6 +119,7 @@ export function ImportScreen({ deckSlug }: { deckSlug: string }): ReactElement {
             ignored={ignored}
             categories={categoryList}
             strict={source?.strict}
+            language={deck.data.language}
             busy={importNotes.isPending}
             onChange={setRows}
             onImport={() => runImport(rows)}

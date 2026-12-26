@@ -21,6 +21,7 @@ const row = (overrides: Partial<ImportRow> = {}): ImportRow => ({
   categories: [],
   cover: null,
   image: null,
+  asOf: null,
   error: null,
   ...overrides,
 });
@@ -117,5 +118,15 @@ describe('media rows are CLI-only (FR-014, D450)', () => {
   it('keeps the mark when the row is edited', () => {
     const [media] = previewRows([row({ cover: 'a.jpg' })]);
     expect(editRow(media!, { title: 'New' })).toMatchObject({ error: CLI, included: false });
+  });
+});
+
+describe('rows with a month (D693)', () => {
+  it('stays marked and unticked after its title is edited', () => {
+    const [bad] = previewRows(parseNotes('title,as-of\nClinic,2999-01', 'csv').rows);
+    expect(editRow(bad!, { title: 'Dentist' })).toMatchObject({
+      error: expect.stringMatching(/^as-of: use a month/) as string,
+      included: false,
+    });
   });
 });

@@ -401,4 +401,181 @@ describe('last checked date (069)', () => {
       expect(body.lastCheckedAt).toBe(date);
     });
   });
+
+  describe('the list of cards to check (flag=to-check)', () => {
+    let list: DeckRow;
+    let shelf: CategoryRow;
+    let closed: CategoryRow;
+    /** ids due at the start, oldest first */
+    let due: string[];
+    let surveyId: string;
+
+    const old = new Date('2024-01-10T08:00:00.123Z');
+    const tie = new Date('2024-03-05T09:30:00.456Z');
+
+    const add = async (
+      { lastCheckedAt, ...over }: Parameters<typeof createItem>[2] & { lastCheckedAt?: Date },
+      title = 'Plumber',
+    ) => {
+      const item = await createItem(ctx.t.db, list, {
+        card: { type: 'text', title, payload: {} },
+        categoryIds: [shelf.id],
+        createdBy: ctx.world.owner.id,
+        verifiedAt: old,
+        ...over,
+      });
+      if (lastCheckedAt) {
+        await ctx.t.db.update(items).set({ lastCheckedAt }).where(eq(items.id, item.id));
+      }
+      return item.id;
+    };
+
+    const get = (query = '', email?: string) =>
+      send('GET', `/decks/${list.slug}/items?flag=to-check${query}`, undefined, email);
+
+    const ids = async (query = '', email?: string): Promise<string[]> => {
+      const res = await get(query, email);
+      const body = await json(res);
+      expect(res.status, JSON.stringify(body)).toBe(200);
+      return body.data.map((i: { id: string }) => i.id);
+    };
+
+    beforeAll(async () => {
+      const db = ctx.t.db;
+      list = await createDeck(db, ctx.world.owner, {
+        slug: 'to-check',
+        name: 'To check',
+        kind: 'communal',
+      });
+      shelf = await createCategory(db, list, { slug: 'shelf', visibility: 'public' });
+      closed = await createCategory(db, list, { slug: 'closed', visibility: 'private' });
+      for (const role of ['maintainer', 'editor', 'reader'] as const) {
+        await addMember(db, list, users[role], role);
+      }
+
+      const oldest = await add({ verifiedAt: new Date('2023-02-01T00:00:00.000Z') });
+      // checked before it was published again: the check date still counts
+      const checked = await add({
+        verifiedAt: new Date(),
+        lastCheckedAt: new Date('2023-06-01T00:00:00.000Z'),
+      });
+      const published = await add({ categoryIds: [closed.id] });
+      // equal dates, from either column, order by id
+      const tied = [
+        await add({ verifiedAt: tie }),
+        await add({ verifiedAt: tie }),
+        await add({ verifiedAt: old, lastCheckedAt: tie }),
+        await add({ verifiedAt: tie }),
+      ].sort();
+      const nextMs = await add({ verifiedAt: new Date(tie.getTime() + 1) });
+      due = [oldest, checked, published, ...tied, nextMs];
+
+      // none of these
+      await add({ verifiedAt: new Date() });
+      await add({ lastCheckedAt: new Date() });
+      await add({ verifiedAt: null });
+      await add({ status: 'proposed' });
+      await add({ status: 'archived' });
+      const gone = await add({});
+      await db.update(items).set({ deletedAt: new Date() }).where(eq(items.id, gone));
+      for (const [type, payload] of [
+        [
+          'event',
+          {
+            allDay: false,
+            start: '2030-06-01T18:00:00+03:00',
+            timeZone: 'Asia/Jerusalem',
+            notify: { before: [], audience: { mode: 'me', userIds: [] } },
+          },
+        ],
+        [
+          'reminder',
+          {
+            deadline: '2024-06-01T18:00:00.000Z',
+            showBefore: { amount: 1, unit: 'hours' },
+            dismiss: { mode: 'writers', userIds: [] },
+            timeZone: 'UTC',
+          },
+        ],
+        ['survey', { answers: ['A', 'B'], deadline: '2030-06-01T18:00:00.000Z' }],
+      ] satisfies [string, object][]) {
+        const id = await add({
+          card: { type, title: type, payload } as NonNullable<
+            Parameters<typeof createItem>[2]
+          >['card'],
+        });
+        if (type === 'survey') surveyId = id;
+      }
+      await card({ verifiedAt: old });
+    });
+
+    it.each(['owner', 'maintainer'] as const)(
+      'gives the %s exactly the due cards, oldest first, without a total',
+      async (role) => {
+        const email = role === 'owner' ? ctx.world.owner.email : users.maintainer.email;
+        const res = await get('', email);
+        const body = await json(res);
+        expect(res.status, JSON.stringify(body)).toBe(200);
+        expect(body.data.map((i: { id: string }) => i.id)).toEqual(due);
+        expect(body.nextCursor).toBeNull();
+        expect(Object.keys(body).sort()).toEqual(['data', 'nextCursor']);
+      },
+    );
+
+    it('combines with the other filters; an excluded type gives an empty page', async () => {
+      expect(await ids('&category=closed')).toEqual([due[2]]);
+      expect(await ids('&type=text')).toEqual(due);
+      expect(await ids('&type=link')).toEqual([]);
+      for (const type of ['event', 'reminder', 'survey']) {
+        expect(await ids(`&type=${type}`)).toEqual([]);
+      }
+      expect(surveyId).toBeDefined();
+      expect(await ids('&favorite=true')).toEqual([]);
+      expect((await send('POST', `/items/${due[3]}/favorite`)).ok).toBe(true);
+      expect(await ids('&favorite=true')).toEqual([due[3]]);
+      expect(await ids('&status=published')).toEqual(due);
+    });
+
+    it.each(['proposed', 'archived', 'deleted', 'upcoming'])(
+      'refuses status=%s with 400',
+      async (status) => {
+        expect((await get(`&status=${status}`)).status).toBe(400);
+      },
+    );
+
+    it('refuses a malformed cursor, a member without item.publish and a stranger', async () => {
+      expect((await get('&cursor=nonsense')).status).toBe(400);
+      for (const role of ['editor', 'reader'] as const) {
+        expect((await get('', users[role].email)).status).toBe(403);
+      }
+      expect((await get('', ctx.world.other.email)).status).toBe(404);
+      const anon = await ctx.app.request(`/decks/${list.slug}/items?flag=to-check`, {
+        headers: ctx.anon(),
+      });
+      expect(anon.status).toBe(401);
+    });
+
+    // last: it marks cards
+    it('pages reach every card once while read cards are edited and marked', async () => {
+      const seen: string[] = [];
+      let cursor: string | null = null;
+      do {
+        const res = await get(`&limit=2${cursor ? `&cursor=${cursor}` : ''}`);
+        const body = await json(res);
+        expect(res.status).toBe(200);
+        seen.push(...body.data.map((i: { id: string }) => i.id));
+        cursor = body.nextCursor;
+        expect((await mark(body.data[0].id)).status).toBe(200);
+      } while (cursor);
+      expect(seen).toEqual(due);
+
+      // a mark takes a card out, an edit keeps it in
+      const left = await ids();
+      expect(left).toEqual([due[1], due[3], due[5], due[7]]);
+      expect((await send('PATCH', `/items/${left[0]}`, { title: 'Renamed' })).status).toBe(200);
+      expect(await ids()).toEqual(left);
+      expect((await mark(left[0]!)).status).toBe(200);
+      expect(await ids()).toEqual(left.slice(1));
+    });
+  });
 });

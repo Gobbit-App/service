@@ -104,3 +104,10 @@ describe('toImportDraft strict and newCategory (T030/T035)', () => {
     expect(d.categoryIds).toEqual(['c9']);
   });
 });
+
+describe('toImportDraft as-of (D693)', () => {
+  it('passes the month unchanged and leaves it out when there is none', () => {
+    expect(toImportDraft(mk([], { asOf: '2024-05' }), []).asOf).toBe('2024-05');
+    expect(toImportDraft(mk([], { asOf: null }), [])).not.toHaveProperty('asOf');
+  });
+});

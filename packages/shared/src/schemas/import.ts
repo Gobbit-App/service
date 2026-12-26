@@ -4,6 +4,7 @@ import { coverInputSchema, itemBodySchema, itemTitleSchema } from './item';
 import { mediaPayloadSchema } from './payloads';
 import { supportsCover } from '../card-cover';
 import { BULK_PUBLISH_MAX, IMPORT_LABEL_MAX, IMPORT_ROWS_PER_REQUEST } from '../ingest/constants';
+import { parseCheckMonth } from '../last-checked';
 import { NAME_MAX } from '../limits';
 import { importCardTypes, importFormats } from '../import/constants';
 
@@ -18,6 +19,7 @@ export const importRowSchema = z.object({
   categories: z.array(z.string()),
   cover: z.string().nullable(),
   image: z.string().nullable(),
+  asOf: z.string().nullable(),
   /** Why the row can't be imported; invalid rows are never sent. */
   error: z.string().nullable(),
 });
@@ -43,6 +45,13 @@ export const importDraftSchema = z
     cover: coverInputSchema.optional(),
     /** Media rows only (D444); facts besides `publicId`/`alt` are replaced from the asset. */
     payload: mediaPayloadSchema.optional(),
+    /** D693: the month the card was last checked. */
+    asOf: z
+      .string()
+      .refine((month) => parseCheckMonth(month, new Date()) !== null, {
+        message: 'asOf must be a month like 2024-05, from 2000-01 to this month',
+      })
+      .optional(),
     /** D446: category names the parser could not match; refused when strict, else at most one is suggested. */
     unmatched: z.array(z.string().trim().min(1).max(NAME_MAX)).max(20).optional(),
   })

@@ -188,3 +188,34 @@ describe('parseSections (D443)', () => {
     });
   });
 });
+
+describe('parseSections as-of (D693)', () => {
+  const ERROR = 'as-of: use a month like 2024-05, from 2000-01 to this month';
+  const one = (...fields: string[]) => parseSections(['## Plumber', ...fields].join('\n')).rows[0]!;
+
+  it.each(['as-of', 'as of', 'As-Of', 'AS OF'])('reads "%s" as the month', (name) => {
+    expect(one(`${name}: 2024-05`)).toMatchObject({ asOf: '2024-05', body: '', error: null });
+  });
+
+  it('has no month without the field', () => {
+    expect(one('body').asOf).toBeNull();
+  });
+
+  it.each(['2024-5', 'May 2024', '2024-05-17', '1999-12', '2999-01'])('refuses %s', (month) => {
+    expect(one(`as-of: ${month}`)).toMatchObject({ asOf: month, error: ERROR });
+  });
+
+  it('refuses an empty or repeated field', () => {
+    expect(one('as-of: ').error).toBe('Line 2: as-of: empty value');
+    expect(one('as-of: 2024-05', 'as of: 2024-06').error).toBe('Line 3: as-of: repeated');
+  });
+
+  it('keeps the line in the body, and other spaced names among the fields, as text', () => {
+    expect(one('text', 'as of: 2024-05')).toMatchObject({
+      asOf: null,
+      body: 'text\nas of: 2024-05',
+    });
+    expect(one('open from: 8')).toMatchObject({ body: 'open from: 8', error: null });
+    expect(one('as of : 2024-05')).toMatchObject({ asOf: null, body: 'as of : 2024-05' });
+  });
+});

@@ -1,5 +1,5 @@
 import type { ItemRow } from '@gobbit/db';
-import { isCheckable } from '@gobbit/shared/last-checked';
+import { isCheckable, checkCutoff } from '@gobbit/shared/last-checked';
 import { isLinkBearing, lockedHostOf } from '@gobbit/shared/links';
 import type { CategoriesRepo } from '../repositories/categories.repo';
 import type { FavoritesRepo } from '../repositories/favorites.repo';
@@ -464,6 +464,8 @@ export function createItemsService(deps: {
     async list(actor: Actor, idOrSlug: string, query: ItemListQuery): Promise<ItemPage> {
       if (query.type === 'image') recordAlias(actor, null, 'list');
       const q = { ...query, type: query.type && canonicalType(query.type) };
+      // first: the status branches below would answer before its 400
+      if (q.flag === 'to-check') return service.listToCheck(actor, idOrSlug, q);
       if (q.status === 'deleted') return service.listDeleted(actor, idOrSlug, q);
       if (q.status === 'upcoming') return service.listUpcoming(actor, idOrSlug, q);
       if (q.flag === 'link') return service.listLinkFlagged(actor, idOrSlug, q);
@@ -584,6 +586,39 @@ export function createItemsService(deps: {
 
       const page = paginate(rows, q.limit, (last) => ({
         createdAt: (last as (typeof rows)[number]).flaggedAt,
+        id: last.id,
+      }));
+      return { data: await toDtos(user, page.rows, role), nextCursor: page.nextCursor };
+    },
+
+    /** 069: cards due for a check, longest unchecked first (`item.publish`). */
+    async listToCheck(actor: Actor, idOrSlug: string, q: ItemListQuery): Promise<ItemPage> {
+      if (q.status !== 'published') {
+        throw badRequest('flag=to-check lists published cards only', [
+          { path: 'status', message: 'must be published' },
+        ]);
+      }
+
+      const { user } = actor;
+      const deck = await resolveDeck(decks, idOrSlug, user);
+      const role = await authorize(user, deck, 'item.read', memberships);
+      assertPermission(role, 'item.publish');
+
+      // The shared cursor format carries the sort timestamp in `createdAt`.
+      const cursor = q.cursor ? decodeCursor(q.cursor) : undefined;
+      const rows = await items.listToCheck({
+        role,
+        deckId: deck.id,
+        type: q.type && canonicalType(q.type),
+        categoryId: await categoryIdForSlug(deck.id, q.category, role),
+        favoriteOf: q.favorite === 'true' ? user.id : undefined,
+        cutoff: checkCutoff(now()),
+        after: cursor ? { since: cursor.createdAt, id: cursor.id } : undefined,
+        limit: q.limit + 1,
+      });
+
+      const page = paginate(rows, q.limit, (last) => ({
+        createdAt: last.lastCheckedAt ?? last.verifiedAt!,
         id: last.id,
       }));
       return { data: await toDtos(user, page.rows, role), nextCursor: page.nextCursor };

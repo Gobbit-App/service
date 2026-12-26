@@ -1,5 +1,7 @@
 import { useState, type ReactElement } from 'react';
+import type { Language } from '@gobbit/shared/i18n';
 import { matchCategory, type ImportCategory } from '@gobbit/shared/import';
+import { checkMonthText, parseCheckMonth } from '@gobbit/shared/last-checked';
 import { bodyExcerpt, categoryStatus, type PreviewRow, type RowEdit } from './preview-rows';
 import { Button } from '../ui/buttons/Button';
 
@@ -14,17 +16,21 @@ export function ImportPreviewRow({
   row,
   categories,
   strict = false,
+  language = 'en',
   onToggle,
   onEdit,
 }: {
   row: PreviewRow;
   categories: readonly ImportCategory[];
   strict?: boolean;
+  /** The deck's, for the month. */
+  language?: Language;
   onToggle: () => void;
   onEdit: (edit: RowEdit) => void;
 }): ReactElement {
   const [editing, setEditing] = useState(false);
   const at = `line ${row.line}`;
+  const checked = row.asOf ? parseCheckMonth(row.asOf, new Date()) : null;
   const unmatched = row.categories.filter((name) => !matchCategory(name, categories)).length;
 
   return (
@@ -95,6 +101,11 @@ export function ImportPreviewRow({
               {!strict && unmatched > 1 && (
                 <span className="import-row__cat">only one new category per card</span>
               )}
+            </p>
+          )}
+          {checked && (
+            <p className="import-row__category">
+              Last checked <bdi>{checkMonthText(checked, language)}</bdi>
             </p>
           )}
           <Button icon="edit" label="Edit" variant="ghost" onClick={() => setEditing(true)} />

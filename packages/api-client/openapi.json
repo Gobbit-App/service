@@ -17877,7 +17877,8 @@
             "schema": {
               "type": "string",
               "enum": [
-                "link"
+                "link",
+                "to-check"
               ]
             },
             "required": false,
@@ -50944,6 +50945,9 @@
                               "additionalProperties": false
                             }
                           ]
+                        },
+                        "asOf": {
+                          "type": "string"
                         },
                         "unmatched": {
                           "type": "array",

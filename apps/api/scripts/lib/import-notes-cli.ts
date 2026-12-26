@@ -45,6 +45,7 @@ export interface ImportNotesOptions {
 export const IMPORT_NOTES_USAGE =
   'Usage: pnpm import:notes <file> --deck <slug> [--format lines|markdown|csv] [--label <text>] [--dry-run] [--no-strict]\n' +
   'A row may name a cover or (type: media) an image/file by a path relative to the notes file; each is uploaded before the import, --dry-run only checks the files exist and are accepted.\n' +
+  'A card may say when it was last checked: a field as-of: 2024-05 in a sections file, or a CSV column as-of.\n' +
   'Strict by default: a row naming a category the deck does not have is refused, not imported; --no-strict suggests one new category per row instead.\n' +
   '--dry-run reports cards per category and problems (exit 1 if any) and writes nothing; --deck and a token are then optional (without them deck checks are skipped).';
 

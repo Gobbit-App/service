@@ -4,8 +4,10 @@ import { categoriesOf, findUrl, noteRow, titleForUrl, withError } from './note-r
 
 type CsvRecord = Record<string, string | undefined>;
 
-const cell = (record: CsvRecord, column: 'title' | 'body' | 'category' | 'url'): string =>
-  (record[column] ?? '').replace(/\r\n?/g, '\n').trim();
+const cell = (
+  record: CsvRecord,
+  column: 'title' | 'body' | 'category' | 'url' | 'as-of' | 'as of',
+): string => (record[column] ?? '').replace(/\r\n?/g, '\n').trim();
 
 /** One CSV record → a row: a `url` makes a link card; without a title the body is split. */
 function recordRow(record: CsvRecord, line: number): ImportRow | null {
@@ -13,6 +15,7 @@ function recordRow(record: CsvRecord, line: number): ImportRow | null {
   const body = cell(record, 'body');
   const category = cell(record, 'category') || null;
   const rawUrl = cell(record, 'url');
+  const asOf = cell(record, 'as-of') || cell(record, 'as of') || null;
   if (!title && !body && !rawUrl) return null;
 
   const url = rawUrl ? findUrl(rawUrl) : null;
@@ -26,6 +29,7 @@ function recordRow(record: CsvRecord, line: number): ImportRow | null {
       categories: categoriesOf(category),
       cover: null,
       image: null,
+      asOf,
       error: 'The url is not an http(s) address',
     };
   }
@@ -37,9 +41,13 @@ function recordRow(record: CsvRecord, line: number): ImportRow | null {
       body,
       sourceUrl: url,
       categories: categoriesOf(category),
+      asOf,
     });
   }
-  if (!title) return noteRow(body, { line, category });
+  if (!title) {
+    const row = noteRow(body, { line, category });
+    return row && withError({ ...row, asOf });
+  }
   return withError({
     line,
     type: 'text',
@@ -47,12 +55,13 @@ function recordRow(record: CsvRecord, line: number): ImportRow | null {
     body,
     sourceUrl: findUrl(body),
     categories: categoriesOf(category),
+    asOf,
   });
 }
 
 /**
- * D189 CSV: a header row with `title`, `body`, `category`, `url` (any case, extra columns
- * ignored); quoted commas and line breaks are handled by papaparse. Lines are spreadsheet row
+ * D189 CSV: a header row with `title`, `body`, `category`, `url`, `as-of` (any case, extra
+ * columns ignored); quoted commas and line breaks are handled by papaparse. Lines are spreadsheet row
  * numbers (the header is row 1).
  */
 export function parseCsv(text: string): ImportParseResult {

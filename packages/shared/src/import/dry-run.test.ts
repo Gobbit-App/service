@@ -126,3 +126,14 @@ describe('report media checks (T060)', () => {
     expect(calls).toEqual(['ok.png', 'gone.png', 'x.xyz']);
   });
 });
+
+describe('report as-of (D693)', () => {
+  it('lists a bad month as a problem', () => {
+    const lines = ['# Health', '## Clinic', 'as-of: 2999-01'];
+    const r = report(parse(lines), cats);
+    expect(r.cards).toBe(0);
+    expect(r.problems).toEqual([
+      { line: 2, message: 'as-of: use a month like 2024-05, from 2000-01 to this month' },
+    ]);
+  });
+});

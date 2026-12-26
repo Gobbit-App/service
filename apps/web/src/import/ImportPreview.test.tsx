@@ -18,6 +18,7 @@ const note = (line: number, overrides: Partial<ImportRow> = {}): ImportRow => ({
   categories: [],
   cover: null,
   image: null,
+  asOf: null,
   error: null,
   ...overrides,
 });
@@ -178,5 +179,17 @@ describe('ImportPreview media rows (FR-014)', () => {
     expect(screen.getByRole('checkbox', { name: 'Import line 2' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Import 1 card' })).toBeEnabled();
     expect(importableRows(latest.rows).map((r) => r.line)).toEqual([1]);
+  });
+});
+
+describe('ImportPreview month (D693)', () => {
+  it('shows a good month and only the reason for a bad one', () => {
+    renderPreview([
+      note(1, { asOf: '2024-05' }),
+      note(2, { asOf: '2999-01', error: 'as-of: use a month' }),
+    ]);
+    expect(screen.getByText('May 2024')).toBeInTheDocument();
+    expect(screen.getAllByText(/Last checked/)).toHaveLength(1);
+    expect(screen.getByText('as-of: use a month')).toBeInTheDocument();
   });
 });

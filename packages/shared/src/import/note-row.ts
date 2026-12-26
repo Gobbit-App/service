@@ -1,3 +1,4 @@
+import { parseCheckMonth } from '../last-checked';
 import { IMPORT_TITLE_SPLIT_MAX } from '../ingest/constants';
 import { CARD_BODY_MAX, CARD_TITLE_MAX, NAME_MAX } from '../limits';
 import { codePointLength } from '../utils/utf8-bytes';
@@ -93,14 +94,22 @@ export function rowError(row: Omit<ImportRow, 'error'>): string | null {
   }
   if (row.type === 'link' && !row.sourceUrl) return 'A link needs a URL';
   if (row.type === 'media' && !row.image) return 'A media card needs an image';
+  if (row.asOf && !parseCheckMonth(row.asOf, new Date())) {
+    return 'as-of: use a month like 2024-05, from 2000-01 to this month';
+  }
   return null;
 }
 
-type RowInput = Omit<ImportRow, 'error' | 'cover' | 'image'> &
-  Partial<Pick<ImportRow, 'cover' | 'image'>>;
+type RowInput = Omit<ImportRow, 'error' | 'cover' | 'image' | 'asOf'> &
+  Partial<Pick<ImportRow, 'cover' | 'image' | 'asOf'>>;
 
 export function withError(input: RowInput): ImportRow {
-  const row = { ...input, cover: input.cover ?? null, image: input.image ?? null };
+  const row = {
+    ...input,
+    cover: input.cover ?? null,
+    image: input.image ?? null,
+    asOf: input.asOf ?? null,
+  };
   return { ...row, error: rowError(row) };
 }
 
