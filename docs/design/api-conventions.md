@@ -165,7 +165,7 @@ Constitution VIII and ADR-060 require a record for every decision the service ma
   - **rate**: share of all outcomes, or an average such as a duration, compared with its baseline.
 
   The table gives default alert thresholds. Tests assert each event through an injected logger or a pino destination stream.
-- **Reading until a monitoring backend exists**: `docker logs <api> | jq -c 'select(.event=="waitlist.join") | {outcome, reason}' | sort | uniq -c`.
+- **Watching** (068): production sends counts and allow-listed `warn` and `error` lines to Grafana Cloud, with a first set of alerts in `infra/monitoring/alerts.yml` ([runbook](../../infra/README.md#production-monitoring-068-adr-101)). For `info` lines and full records, and on staging: `docker logs <api> | jq -c 'select(.event=="waitlist.join") | {outcome, reason}' | sort | uniq -c`.
 
 ## Pagination
 

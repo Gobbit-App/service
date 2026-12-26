@@ -81,10 +81,10 @@ description: "Tasks for 068 Production monitoring"
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T016 [P] docs/adr.md: ADR-101 (D677–D679: hosted service, separate step, journald and allow-list) plus one row in docs/architecture.md, which stays under 250 lines.
-- [ ] T017 docs/design/metrics.md (after T011, same file; who reads the metrics, where the rules live, what is still for K3), docs/design/deployment.md (the collector, the step, journald), docs/design/api-conventions.md § Decision events (the line "until a monitoring backend exists") and docs/design/privacy.md (Grafana Cloud as a processor in the EU, what it receives, 14 days; the notice of E7a must name it) (FR-008).
-- [ ] T018 [P] README.md environment table and CHANGELOG.md: the five optional settings, and **Action required** before the next production deploy: the journald check.
-- [ ] T019 [P] community-go-list.md (K2, K3, K5 and E8 rows, items and tracking log, with what is left for later) and PLAN.md Phase 11 item 2.
+- [X] T016 [P] docs/adr.md: ADR-101 (D677–D679: hosted service, separate step, journald and allow-list) plus one row in docs/architecture.md, which stays under 250 lines.
+- [X] T017 docs/design/metrics.md (after T011, same file; who reads the metrics, where the rules live, what is still for K3), docs/design/deployment.md (the collector, the step, journald), docs/design/api-conventions.md § Decision events (the line "until a monitoring backend exists") and docs/design/privacy.md (Grafana Cloud as a processor in the EU, what it receives, 14 days; the notice of E7a must name it) (FR-008).
+- [X] T018 [P] README.md environment table and CHANGELOG.md: the five optional settings, and **Action required** before the next production deploy: the journald check.
+- [X] T019 [P] community-go-list.md (K2, K3, K5 and E8 rows, items and tracking log, with what is left for later) and PLAN.md Phase 11 item 2.
 - [ ] T020 `pnpm typecheck && pnpm lint && pnpm format`, `pnpm test:unit` and the infra integration test pass; `/speckit-converge` and `/ponytail:ponytail-review` are clean; deviations go to implementation-notes.md and docs/design/deployment.md.
 - [ ] T021 **By hand**, before the merge is deployed: quickstart B1 in specs/068-production-monitoring/quickstart.md.
 - [ ] T022 **By hand**, after the deploy: quickstart B2–B6, C and D in specs/068-production-monitoring/quickstart.md (FR-010, FR-011, SC-001–SC-006); record the results in community-go-list.md.

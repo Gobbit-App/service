@@ -34,3 +34,20 @@ phone ─HTTPS─▶ Cloudflare ─tunnel─▶ cloudflared ─▶ Traefik ─�
 - **Manual deploy**: `ci.yml` also runs on `workflow_dispatch`. On `main` it builds and deploys exactly like a push (tests still gate it, and `smoke.yml` follows through `workflow_run`); on other branches it only runs the tests.
 - **Docs-only gate**: `ci.yml` starts with a `changes` job (`dorny/paths-filter`, `predicate-quantifier: every`); `test` runs only if some changed file is outside `*.md`, `docs/**`, the plan files (`specs/**`, `plans/**`, `.specify/**`, `.claude/**`), `.github/ISSUE_TEMPLATE/**`, `LICENSE` and `apps/api/api.http`, and `image`/`deploy` follow `test`. The gate is job-level, not trigger-level `paths-ignore`, so a required check reports "skipped" (passing) instead of staying pending. Pushes to `main` diff against the head of the last successful non-PR CI run on `main` (`gh run list`), not `github.event.before`, because `cancel-in-progress` can cancel a code run and a following docs-only push must still deploy it. Manual dispatches, a missing previous run, or a skipped filter all run everything. `smoke.yml` first checks that the triggering run's `deploy` job succeeded, so it doesn't wait for a commit that was never deployed.
 - **Metrics (059, D561)**: `api` and `worker` serve Prometheus metrics on an internal `METRICS_PORT` (`expose` only, never published); an hourly `usage-poll` reads vendor usage. See [metrics](metrics.md).
+
+## Production monitoring (068, ADR-101)
+
+Production only; setup and runbook are in [`infra/README.md`](../../infra/README.md#production-monitoring-068-adr-101).
+
+- **Collector**: the `alloy` service in `infra/docker-compose.production.yml` (profile `monitoring`) sends app and server numbers and filtered log lines to Grafana Cloud. It is read-only, has no capabilities, published port or Docker socket, and is capped at 256 MB. Server numbers need no host mount (D680).
+- **Deploy step**: `production-deploy.sh` starts it after the app, only when `GRAFANA_CLOUD_TOKEN` is set, with a 120 s timeout; a failure prints a warning and the deploy succeeds (D678).
+- **journald**: `api` and `worker` log to the server's journal, token or not, so the server needs journald before the deploy; `docker logs` still works. The collector reads the journal read-only and rebuilds each line from an allow-list; the other services keep `json-file` and send nothing (D679).
+
+### Deviations
+
+- Logs come from `api` and `worker` only, not all services as the go-list said: database, web server and tunnel lines carry personal data and sign-in links.
+- A smaller first set than the go-list's K3 (the rest is listed in [metrics](metrics.md)).
+- No warning for missing backups yet; it ships with the backups.
+- The planned label-overflow warning is left out: it points at a coding slip, not at a problem people feel.
+- `reminder-sweep` has no last-success metric, so the dashboard derives "minutes since the last good run" from the job counter over one day (accurate to about 3 minutes).
+- The dashboard's 14-day limit covers the default and quick ranges; a custom range can be longer, and retention limits what it shows.

@@ -10,6 +10,12 @@ here in the same PR. Mark entries that stop a deploy from starting without actio
 
 ## Unreleased
 
+### 2026-12-26 — Production monitoring (068, ADR-101)
+
+- New optional `GRAFANA_METRICS_URL`, `GRAFANA_METRICS_USER`, `GRAFANA_LOGS_URL`, `GRAFANA_LOGS_USER` and `GRAFANA_CLOUD_TOKEN` (secret; also the on switch), all empty by default, production server only (`/opt/gobbit/.env`). Staging is unchanged.
+- **Action required** before the next production deploy, with or without these settings: `api` and `worker` now log to the system journal and do not start without it. Run the journald check in [`infra/README.md` § Production monitoring](infra/README.md#production-monitoring-068-adr-101).
+- Reinstall the deploy script on the production server before turning monitoring on; setup steps are in the same section.
+
 ### 2026-12-25 — Cloudinary root folder per environment
 
 - New optional `CLOUDINARY_ROOT_FOLDER` (default `gobbit`; the production overlay sets `gobbit/prod`): the parent folder of every new upload, for environments that share one Cloudinary account. Not a deploy blocker. **Staging**: set it to `gobbit/staging` in Dokploy. Do not move existing files in Cloudinary: their ids are stored in the database and would stop resolving.
