@@ -49,7 +49,8 @@
     "./deck-domain": "./src/deck-domain.ts",
     "./reports": "./src/reports/index.ts",
     "./reactions": "./src/reactions/index.ts",
-    "./saved": "./src/saved/index.ts"
+    "./saved": "./src/saved/index.ts",
+    "./last-checked": "./src/last-checked/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

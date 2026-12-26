@@ -36,6 +36,7 @@ describe('reaction schemas', () => {
       sourceUrl: null,
       sourceKind: 'manual',
       verifiedAt: null,
+      lastCheckedAt: null,
       createdBy: null,
       creator: null,
       createdAt: '2026-10-01T08:00:00.000Z',

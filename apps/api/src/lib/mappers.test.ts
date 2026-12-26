@@ -165,6 +165,7 @@ describe('mappers', () => {
         embeddedHash: null,
         embeddedAt: null,
         revealAt: null,
+        lastCheckedAt: null,
       };
 
       const dto = toItemDto(row, ['c1'], true);

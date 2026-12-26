@@ -10,7 +10,7 @@ describe('0044_item_reactions (066)', () => {
 
   it('applies, enforces constraints, cascades, and rolls back', async () => {
     await runMigrations(t.pool);
-    expect(await getLatestMigrationTag(t.pool)).toBe(TAG);
+    expect(await getLatestMigrationTag(t.pool)).toBe('0045_item_last_checked');
 
     const mkAccount = async (): Promise<string> =>
       (await q(`INSERT INTO accounts (name) VALUES ('T') RETURNING id`)).rows[0].id;
@@ -64,13 +64,14 @@ describe('0044_item_reactions (066)', () => {
     expect(await count()).toBe(1);
 
     // round trip
+    expect(await rollbackLatest(t.pool)).toBe('0045_item_last_checked');
     expect(await rollbackLatest(t.pool)).toBe(TAG);
     const gone = await q(
       `SELECT to_regclass('item_reactions') AS a, to_regtype('reaction_kind') AS b`,
     );
     expect(gone.rows[0]).toEqual({ a: null, b: null });
     await runMigrations(t.pool);
-    expect(await getLatestMigrationTag(t.pool)).toBe(TAG);
+    expect(await getLatestMigrationTag(t.pool)).toBe('0045_item_last_checked');
     expect(await count()).toBe(0);
   });
 });

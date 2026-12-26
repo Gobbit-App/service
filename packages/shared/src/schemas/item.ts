@@ -217,6 +217,7 @@ export const itemSchema = z.object({
   sourceUrl: z.string().nullable(),
   sourceKind: z.enum(sourceKinds),
   verifiedAt: z.string().nullable(),
+  lastCheckedAt: isoDateTimeSchema.nullable(),
   createdBy: z.string().nullable(),
   /** D421: who made it; null in personal decks, placeholder when unknown. */
   creator: cardCreatorSchema.nullable(),

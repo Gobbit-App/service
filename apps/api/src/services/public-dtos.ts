@@ -74,6 +74,7 @@ export function toPublicItem(
     entities: row.entities,
     sourceUrl: row.sourceUrl ?? null,
     verifiedAt: row.verifiedAt?.toISOString() ?? null,
+    lastCheckedAt: row.lastCheckedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     categories: categories

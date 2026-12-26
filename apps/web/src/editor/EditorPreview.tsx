@@ -16,6 +16,7 @@ export function previewItem(draft: Draft, base: Item | null, deckId: string): It
       status: 'published',
       sourceKind: 'manual',
       verifiedAt: null,
+      lastCheckedAt: null,
       createdBy: '',
       createdAt: now,
       updatedAt: now,

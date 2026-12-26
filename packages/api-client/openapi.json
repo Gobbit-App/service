@@ -18050,6 +18050,12 @@
                               "null"
                             ]
                           },
+                          "lastCheckedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "createdBy": {
                             "type": [
                               "string",
@@ -18434,6 +18440,7 @@
                           "sourceUrl",
                           "sourceKind",
                           "verifiedAt",
+                          "lastCheckedAt",
                           "createdBy",
                           "creator",
                           "createdAt",
@@ -20992,6 +20999,12 @@
                         "null"
                       ]
                     },
+                    "lastCheckedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdBy": {
                       "type": [
                         "string",
@@ -21376,6 +21389,7 @@
                     "sourceUrl",
                     "sourceKind",
                     "verifiedAt",
+                    "lastCheckedAt",
                     "createdBy",
                     "creator",
                     "createdAt",
@@ -22138,6 +22152,12 @@
                         "null"
                       ]
                     },
+                    "lastCheckedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdBy": {
                       "type": [
                         "string",
@@ -22522,6 +22542,7 @@
                     "sourceUrl",
                     "sourceKind",
                     "verifiedAt",
+                    "lastCheckedAt",
                     "createdBy",
                     "creator",
                     "createdAt",
@@ -23138,6 +23159,12 @@
                         "null"
                       ]
                     },
+                    "lastCheckedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdBy": {
                       "type": [
                         "string",
@@ -23522,6 +23549,7 @@
                     "sourceUrl",
                     "sourceKind",
                     "verifiedAt",
+                    "lastCheckedAt",
                     "createdBy",
                     "creator",
                     "createdAt",
@@ -24604,6 +24632,12 @@
                         "null"
                       ]
                     },
+                    "lastCheckedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdBy": {
                       "type": [
                         "string",
@@ -24988,6 +25022,7 @@
                     "sourceUrl",
                     "sourceKind",
                     "verifiedAt",
+                    "lastCheckedAt",
                     "createdBy",
                     "creator",
                     "createdAt",
@@ -25556,6 +25591,12 @@
                         "null"
                       ]
                     },
+                    "lastCheckedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdBy": {
                       "type": [
                         "string",
@@ -25940,6 +25981,7 @@
                     "sourceUrl",
                     "sourceKind",
                     "verifiedAt",
+                    "lastCheckedAt",
                     "createdBy",
                     "creator",
                     "createdAt",
@@ -26530,6 +26572,12 @@
                         "null"
                       ]
                     },
+                    "lastCheckedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdBy": {
                       "type": [
                         "string",
@@ -26914,6 +26962,7 @@
                     "sourceUrl",
                     "sourceKind",
                     "verifiedAt",
+                    "lastCheckedAt",
                     "createdBy",
                     "creator",
                     "createdAt",
@@ -27676,6 +27725,12 @@
                         "null"
                       ]
                     },
+                    "lastCheckedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdBy": {
                       "type": [
                         "string",
@@ -28060,6 +28115,7 @@
                     "sourceUrl",
                     "sourceKind",
                     "verifiedAt",
+                    "lastCheckedAt",
                     "createdBy",
                     "creator",
                     "createdAt",
@@ -28725,6 +28781,12 @@
                         "null"
                       ]
                     },
+                    "lastCheckedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdBy": {
                       "type": [
                         "string",
@@ -29109,6 +29171,7 @@
                     "sourceUrl",
                     "sourceKind",
                     "verifiedAt",
+                    "lastCheckedAt",
                     "createdBy",
                     "creator",
                     "createdAt",
@@ -29803,6 +29866,12 @@
                         "null"
                       ]
                     },
+                    "lastCheckedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdBy": {
                       "type": [
                         "string",
@@ -30187,6 +30256,7 @@
                     "sourceUrl",
                     "sourceKind",
                     "verifiedAt",
+                    "lastCheckedAt",
                     "createdBy",
                     "creator",
                     "createdAt",
@@ -35932,6 +36002,12 @@
                                   "null"
                                 ]
                               },
+                              "lastCheckedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
                               "createdBy": {
                                 "type": [
                                   "string",
@@ -36316,6 +36392,7 @@
                               "sourceUrl",
                               "sourceKind",
                               "verifiedAt",
+                              "lastCheckedAt",
                               "createdBy",
                               "creator",
                               "createdAt",
@@ -43037,6 +43114,12 @@
                                   "null"
                                 ]
                               },
+                              "lastCheckedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
                               "createdBy": {
                                 "type": [
                                   "string",
@@ -43421,6 +43504,7 @@
                               "sourceUrl",
                               "sourceKind",
                               "verifiedAt",
+                              "lastCheckedAt",
                               "createdBy",
                               "creator",
                               "createdAt",
@@ -43761,6 +43845,12 @@
                                   "null"
                                 ]
                               },
+                              "lastCheckedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
                               "createdBy": {
                                 "type": [
                                   "string",
@@ -44145,6 +44235,7 @@
                               "sourceUrl",
                               "sourceKind",
                               "verifiedAt",
+                              "lastCheckedAt",
                               "createdBy",
                               "creator",
                               "createdAt",
@@ -45098,6 +45189,12 @@
                         "null"
                       ]
                     },
+                    "lastCheckedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdBy": {
                       "type": [
                         "string",
@@ -45482,6 +45579,7 @@
                     "sourceUrl",
                     "sourceKind",
                     "verifiedAt",
+                    "lastCheckedAt",
                     "createdBy",
                     "creator",
                     "createdAt",
@@ -53739,6 +53837,12 @@
                               "null"
                             ]
                           },
+                          "lastCheckedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "createdAt": {
                             "type": "string"
                           },
@@ -53817,6 +53921,7 @@
                           "entities",
                           "sourceUrl",
                           "verifiedAt",
+                          "lastCheckedAt",
                           "createdAt",
                           "updatedAt",
                           "categories"
@@ -54276,6 +54381,12 @@
                         "null"
                       ]
                     },
+                    "lastCheckedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -54354,6 +54465,7 @@
                     "entities",
                     "sourceUrl",
                     "verifiedAt",
+                    "lastCheckedAt",
                     "createdAt",
                     "updatedAt",
                     "categories"
@@ -54821,6 +54933,12 @@
                                   "null"
                                 ]
                               },
+                              "lastCheckedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
                               "createdAt": {
                                 "type": "string"
                               },
@@ -54899,6 +55017,7 @@
                               "entities",
                               "sourceUrl",
                               "verifiedAt",
+                              "lastCheckedAt",
                               "createdAt",
                               "updatedAt",
                               "categories"

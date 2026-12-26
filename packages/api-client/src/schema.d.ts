@@ -5955,6 +5955,7 @@ export interface paths {
                                 /** @enum {string} */
                                 sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
                                 verifiedAt: string | null;
+                                lastCheckedAt: string | null;
                                 createdBy: string | null;
                                 creator: {
                                     /** Format: uuid */
@@ -6637,6 +6638,7 @@ export interface paths {
                             /** @enum {string} */
                             sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
                             verifiedAt: string | null;
+                            lastCheckedAt: string | null;
                             createdBy: string | null;
                             creator: {
                                 /** Format: uuid */
@@ -6942,6 +6944,7 @@ export interface paths {
                             /** @enum {string} */
                             sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
                             verifiedAt: string | null;
+                            lastCheckedAt: string | null;
                             createdBy: string | null;
                             creator: {
                                 /** Format: uuid */
@@ -7288,6 +7291,7 @@ export interface paths {
                             /** @enum {string} */
                             sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
                             verifiedAt: string | null;
+                            lastCheckedAt: string | null;
                             createdBy: string | null;
                             creator: {
                                 /** Format: uuid */
@@ -7591,6 +7595,7 @@ export interface paths {
                             /** @enum {string} */
                             sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
                             verifiedAt: string | null;
+                            lastCheckedAt: string | null;
                             createdBy: string | null;
                             creator: {
                                 /** Format: uuid */
@@ -7844,6 +7849,7 @@ export interface paths {
                             /** @enum {string} */
                             sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
                             verifiedAt: string | null;
+                            lastCheckedAt: string | null;
                             createdBy: string | null;
                             creator: {
                                 /** Format: uuid */
@@ -8104,6 +8110,7 @@ export interface paths {
                             /** @enum {string} */
                             sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
                             verifiedAt: string | null;
+                            lastCheckedAt: string | null;
                             createdBy: string | null;
                             creator: {
                                 /** Format: uuid */
@@ -8411,6 +8418,7 @@ export interface paths {
                             /** @enum {string} */
                             sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
                             verifiedAt: string | null;
+                            lastCheckedAt: string | null;
                             createdBy: string | null;
                             creator: {
                                 /** Format: uuid */
@@ -8691,6 +8699,7 @@ export interface paths {
                             /** @enum {string} */
                             sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
                             verifiedAt: string | null;
+                            lastCheckedAt: string | null;
                             createdBy: string | null;
                             creator: {
                                 /** Format: uuid */
@@ -8978,6 +8987,7 @@ export interface paths {
                             /** @enum {string} */
                             sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
                             verifiedAt: string | null;
+                            lastCheckedAt: string | null;
                             createdBy: string | null;
                             creator: {
                                 /** Format: uuid */
@@ -10925,6 +10935,7 @@ export interface paths {
                                     /** @enum {string} */
                                     sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
                                     verifiedAt: string | null;
+                                    lastCheckedAt: string | null;
                                     createdBy: string | null;
                                     creator: {
                                         /** Format: uuid */
@@ -13086,6 +13097,7 @@ export interface paths {
                                     /** @enum {string} */
                                     sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
                                     verifiedAt: string | null;
+                                    lastCheckedAt: string | null;
                                     createdBy: string | null;
                                     creator: {
                                         /** Format: uuid */
@@ -13232,6 +13244,7 @@ export interface paths {
                                     /** @enum {string} */
                                     sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
                                     verifiedAt: string | null;
+                                    lastCheckedAt: string | null;
                                     createdBy: string | null;
                                     creator: {
                                         /** Format: uuid */
@@ -13622,6 +13635,7 @@ export interface paths {
                             /** @enum {string} */
                             sourceKind: "manual" | "link" | "share" | "email" | "telegram" | "import" | "mcp";
                             verifiedAt: string | null;
+                            lastCheckedAt: string | null;
                             createdBy: string | null;
                             creator: {
                                 /** Format: uuid */
@@ -16246,6 +16260,7 @@ export interface paths {
                                 };
                                 sourceUrl: string | null;
                                 verifiedAt: string | null;
+                                lastCheckedAt: string | null;
                                 createdAt: string;
                                 updatedAt: string;
                                 categories: {
@@ -16404,6 +16419,7 @@ export interface paths {
                             };
                             sourceUrl: string | null;
                             verifiedAt: string | null;
+                            lastCheckedAt: string | null;
                             createdAt: string;
                             updatedAt: string;
                             categories: {
@@ -16567,6 +16583,7 @@ export interface paths {
                                     };
                                     sourceUrl: string | null;
                                     verifiedAt: string | null;
+                                    lastCheckedAt: string | null;
                                     createdAt: string;
                                     updatedAt: string;
                                     categories: {

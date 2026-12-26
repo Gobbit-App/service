@@ -83,6 +83,7 @@ export function toItemDto(
     cover: r.cover ?? null,
     sourceKind: r.sourceKind,
     verifiedAt: r.verifiedAt?.toISOString() ?? null,
+    lastCheckedAt: r.lastCheckedAt?.toISOString() ?? null,
     createdBy: r.createdBy ?? null,
     creator,
     createdAt: r.createdAt.toISOString(),

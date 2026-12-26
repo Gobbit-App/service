@@ -40,6 +40,7 @@ export const publicItemSchema = z.object({
   entities: entitiesSchema,
   sourceUrl: z.string().nullable(),
   verifiedAt: z.string().nullable(),
+  lastCheckedAt: isoDateTimeSchema.nullable(),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
   categories: z.array(publicCategoryRefSchema),
