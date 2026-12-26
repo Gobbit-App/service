@@ -68,7 +68,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | H | H12 | spec | Invite by link (052) | yes |
 | H | H8a | spec | First run for invited users (053) | yes |
 | E | E5 | infra | Backups that restore (via I5) | no |
-| I | I13 | setup | Contact address on the product domain (Cloudflare Email Routing) | no |
+| I | I13 | setup | Contact address on the product domain (Cloudflare Email Routing) | yes |
 | E | E7a | content | Privacy notice and requests by contact | no |
 | E | E9 | process | Take-down path | no |
 | E | E3a | small fix | Feedback link on cards and in the menu | no |
@@ -238,6 +238,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-26 | I7 | progress | Mail works: Resend sends from the product domain and a magic-link sign-in succeeded. Open: Healthchecks checks for production, push keys (`VAPID_*`), email-in, the Shortcut, analytics (I6), and a copy of the server's env file kept elsewhere. | `infra/README.md` § Production |
 | 2026-12-26 | K2, K3 | start | Specified as `068-production-monitoring`; blocked until the maintainer approves its five optional settings. | #284 |
 | 2026-12-26 | I13 | addition | New item: a contact address on the product domain through Cloudflare Email Routing, before E7a. | Track I |
+| 2026-12-26 | I13 | done | Email Routing is on and the maintainer's test passed; Resend's records on the `send` subdomain are unchanged. | Track I |
 
 ## Goal and definition of done
 
@@ -536,7 +537,7 @@ Not used: Cloudflare Web Analytics (no custom events, does not follow our consen
 - [x] **I10. Fallback deploy.** (#267; changed, see the log, 2026-12-25) Deploy once by hand over SSH without Dokploy, from the env file copy. Verify: smoke green after the manual deploy.
 - [ ] **I11. Decommission.** (dropped, see the log, 2026-12-25) After two quiet weeks: remove the old Dokploy Compose project, the `gobbit` database on the shared instance and the old tunnel. Dokploy itself stays. Keep the Redirect Rules for a year.
 - [ ] **I12. Docs.** `infra/README.md` (layout, remote server, backups, monitoring, restore, manual deploy, how to grow), `docs/design/deployment.md`, `README.md`, one line and one ADR row in `docs/architecture.md`.
-- [ ] **I13. Contact address.** Cloudflare Email Routing (free) on the product domain: `admin@thegobbit.app` forwards to the maintainer's mailbox. It only receives; Resend keeps sending. Its MX records take the root domain, so email-in (I7) needs a subdomain. E7a and E9 can name this address. Verify: a mail from an outside address arrives, and a sign-in mail from Resend still does.
+- [x] **I13. Contact address.** Cloudflare Email Routing (free) on the product domain: `admin@thegobbit.app` forwards to the maintainer's mailbox. It only receives; Resend keeps sending. Its MX records take the root domain, so email-in (I7) needs a subdomain. E7a and E9 can name this address. Verify: a mail from an outside address arrives, and a sign-in mail from Resend still does.
 
 E2E tier: smoke — hosts, images and the deploy path change; no new journeys.
 
