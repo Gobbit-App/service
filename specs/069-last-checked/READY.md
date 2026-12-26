@@ -36,7 +36,7 @@ None.
 9. The date comes only from an import or from "Still correct". Both need the right to publish.
 10. Publishing a card does not count as checking it.
 11. A second press on the same day changes nothing and is not logged again.
-12. In the one-card-at-a-time Browse view the date is in the full view only.
+12. Members see the date on the card in lists, on the card's page and in its full view. The one-card-at-a-time Browse view shows it only in the full view.
 13. Months follow UTC. In the first or last hours of a month a person far from it can see the neighbouring month.
 
 ## Constrained-Field Coverage (final analyze)
