@@ -1,5 +1,6 @@
 import type { IngestJobRow, ItemRow } from '@gobbit/db';
 import { supportsCover, type CardCover } from '@gobbit/shared/card-cover';
+import { isCheckable } from '@gobbit/shared/last-checked';
 import type { BulkPublishSkipReason, DedupVerdict, Entities } from '@gobbit/shared';
 
 /** Characters of shared text shown as the source line when no URL was shared. */
@@ -47,6 +48,7 @@ export interface MergePatch {
   verifiedAt: Date;
   payload?: Record<string, unknown>;
   cover?: CardCover;
+  lastCheckedAt?: Date;
 }
 
 /**
@@ -57,7 +59,7 @@ export interface MergePatch {
 export function mergeProposalPatch(
   proposal: Pick<
     ItemRow,
-    'type' | 'title' | 'body' | 'payload' | 'entities' | 'sourceUrl' | 'cover'
+    'type' | 'title' | 'body' | 'payload' | 'entities' | 'sourceUrl' | 'cover' | 'lastCheckedAt'
   >,
   target: Pick<ItemRow, 'type' | 'sourceUrl'>,
   now: Date,
@@ -72,5 +74,9 @@ export function mergeProposalPatch(
     ...(proposal.type === target.type ? { payload: proposal.payload } : {}),
     // 044: a publisher-set cover carries over; none on the proposal keeps the target's.
     ...(proposal.cover && supportsCover(target.type) ? { cover: proposal.cover } : {}),
+    // 069: an event updated by a text proposal gets no date, nobody could renew it.
+    ...(proposal.lastCheckedAt && isCheckable(target.type)
+      ? { lastCheckedAt: proposal.lastCheckedAt }
+      : {}),
   };
 }

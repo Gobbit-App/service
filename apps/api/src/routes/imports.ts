@@ -4,6 +4,7 @@ import type { AppEnv } from '../types';
 import type { Services } from '../services';
 import { getUser } from '../lib/current-user';
 import { AUTH_SECURITY, problems } from '../lib/openapi';
+import { problemFromZodError, problemResponse } from '../errors/http-errors';
 
 const idParams = z.object({ id: z.string().min(1) });
 
@@ -27,9 +28,30 @@ export function registerImportsRoutes(app: OpenAPIHono<AppEnv>, services: Servic
     },
   });
 
-  app.openapi(importRoute, async (c) => {
-    const { id } = c.req.valid('param');
-    const ctx = { requestId: c.get('requestId') };
-    return c.json(await services.imports.importRows(getUser(c), id, c.req.valid('json'), ctx), 200);
-  });
+  app.openapi(
+    importRoute,
+    async (c) => {
+      const { id } = c.req.valid('param');
+      const ctx = { requestId: c.get('requestId') };
+      return c.json(
+        await services.imports.importRows(getUser(c), id, c.req.valid('json'), ctx),
+        200,
+      );
+    },
+    // D451: a bad row is counted also when the request schema is what refuses it.
+    async (result, c) => {
+      // The casts: the hook type only knows the route's 200 answer.
+      if (result.success) return undefined as never;
+      const bad = new Set(
+        result.error.issues.flatMap(({ path }) =>
+          path[0] === 'rows' && typeof path[1] === 'number' ? [path[1]] : [],
+        ),
+      );
+      if (bad.size > 0) {
+        const ctx = { requestId: c.get('requestId') };
+        await services.imports.recordInvalidRows(getUser(c), c.req.param('id')!, bad.size, ctx);
+      }
+      return problemResponse(c, problemFromZodError(result.error)) as never;
+    },
+  );
 }

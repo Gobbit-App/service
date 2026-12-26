@@ -79,7 +79,7 @@ describe('categorySwitchActions', () => {
       'family',
       categories,
       { kind: 'category', slug: 'links-cat' },
-      { showArchived: true, showLinks: false },
+      { showArchived: true, showLinks: false, showToCheck: false },
     );
     expect(actions.map((a) => [a.label, a.href, a.checked])).toEqual([
       ['All', '/d/family', false],
@@ -94,6 +94,7 @@ describe('categorySwitchActions', () => {
     const actions = categorySwitchActions('family', categories, null, {
       showArchived: false,
       showLinks: false,
+      showToCheck: false,
     });
     expect(actions.some((a) => a.checked)).toBe(false);
   });

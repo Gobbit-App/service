@@ -5,6 +5,7 @@ import {
   type QueryKey,
 } from '@tanstack/react-query';
 import type { Item } from '@gobbit/shared';
+import { isCheckDue } from '@gobbit/shared/last-checked';
 import { trackContent } from '../analytics/analytics';
 import { api, unwrap } from './client';
 import { insertIntoPages, removeFromPages, replaceInPages, type PagesData } from './favorite-cache';
@@ -65,6 +66,9 @@ export function belongsTo(filter: ItemFilter, item: Item): boolean | null {
     case 'links':
       // Ordered by when the flag was raised, which the card doesn't carry: refetch settles it.
       return !deleted && item.status === 'published' && item.linkHealth !== null ? null : false;
+    case 'to-check':
+      // Sorted by check date ascending, so the refetch places a card that is still due.
+      return isCheckDue({ ...item, publishedAt: item.verifiedAt }, new Date()) ? null : false;
     case 'upcoming':
       // Any status while hidden; sorted by reveal time ascending, so the refetch places it.
       return !deleted && item.reminder?.hidden === true ? null : false;
@@ -90,8 +94,8 @@ export function nextListData(
 ): PagesData | undefined {
   const shows = belongsTo(filter, next);
   if (shows === false) return removeFromPages(data, next.id);
-  // Upcoming sorts ascending (the insert helper ranks descending): replace in place only.
-  if (filter.kind === 'upcoming') return replaceInPages(data, next);
+  // These sort ascending (the insert helper ranks descending): replace in place only.
+  if (filter.kind === 'upcoming' || filter.kind === 'to-check') return replaceInPages(data, next);
   if (shows === true || listedIn(data, next.id)) {
     return insertIntoPages(data, next, rankFor(filter));
   }

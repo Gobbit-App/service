@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 const root = `${import.meta.dirname}/`;
 const BASELINE: Record<string, number> = {
   app: 0,
-  ui: 3,
+  ui: 2,
   lib: 1,
   api: 8,
   browse: 6,
@@ -36,6 +36,7 @@ const READER_ROUTES = new Set([
   'd.$slug.c.$category',
   'd.$slug.favorites',
   'd.$slug.upcoming',
+  'd.$slug.to-check',
   'd.$slug.archived',
   'd.$slug.search',
   'i.$itemId',

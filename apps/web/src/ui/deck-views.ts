@@ -1,5 +1,6 @@
 import type { Category } from '@gobbit/shared';
 import { orderChips, type ChipView } from './chip-order';
+import { VIEW_LABELS } from './deck-views-copy';
 
 /** Which role-gated views a deck shows besides All, Favorites and its categories. */
 export interface DeckViewOptions {
@@ -7,12 +8,14 @@ export interface DeckViewOptions {
   showArchived: boolean;
   /** D165: `item.update` roles see "Links to check". */
   showLinks: boolean;
+  /** 069: `item.publish` roles see "Cards to check". */
+  showToCheck: boolean;
 }
 
-/** A deck's list views in display order: All, Favorites, categories, then Archived and Links. */
+/** A deck's list views in display order: All, Favorites, categories, then Archived, Links and To check. */
 export function deckViews(
   categories: readonly Category[],
-  { showArchived, showLinks }: DeckViewOptions,
+  { showArchived, showLinks, showToCheck }: DeckViewOptions,
 ): ChipView[] {
   const views: ChipView[] = [
     { kind: 'all' },
@@ -21,18 +24,12 @@ export function deckViews(
   ];
   if (showArchived) views.push({ kind: 'archived' });
   if (showLinks) views.push({ kind: 'links' });
+  if (showToCheck) views.push({ kind: 'to-check' });
   return views;
 }
 
-const FIXED_LABELS = {
-  all: 'All',
-  favorites: 'Favorites',
-  archived: 'Archived',
-  links: 'Links to check',
-} as const;
-
 /** The name a view goes by; a category not (yet) loaded falls back to its slug. */
 export function viewLabel(view: ChipView, categories: readonly Category[]): string {
-  if (view.kind !== 'category') return FIXED_LABELS[view.kind];
+  if (view.kind !== 'category') return VIEW_LABELS[view.kind];
   return categories.find((c) => c.slug === view.slug)?.name ?? view.slug;
 }

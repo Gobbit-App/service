@@ -91,6 +91,8 @@ export interface DirectProposal {
   targetItemId?: string;
   /** D406: a resolved cover, written on the proposal. */
   cover?: CardCover;
+  /** D693: written on the proposal, for imports. */
+  lastCheckedAt?: Date;
   /** The app's name for the review source line, e.g. "Claude". */
   clientLabel?: string;
 }
@@ -448,6 +450,7 @@ export function createIngestService(deps: {
             job: { id, deckId: deck.id, userId: p.user.id, channel: p.channel },
             item: card,
             ...(p.cover ? { cover: p.cover } : {}),
+            ...(p.lastCheckedAt ? { lastCheckedAt: p.lastCheckedAt } : {}),
             summary: {
               model: DIRECT_PROPOSAL_MODEL,
               escalated: false,

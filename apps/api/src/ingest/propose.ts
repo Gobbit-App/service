@@ -39,6 +39,8 @@ export interface ProposeInput {
   targetItemId?: string | null;
   /** D406: a resolved cover (dimensions from the asset), for imports. */
   cover?: CardCover;
+  /** D693: the month an import says the card was last checked. */
+  lastCheckedAt?: Date;
   /** D349: the shared page's image candidates, handed to the snapshot job. */
   imageCandidates?: string[];
   signal?: AbortSignal;
@@ -85,6 +87,7 @@ export async function proposeItem(deps: ProposeDeps, input: ProposeInput): Promi
       sourceUrl: item.sourceUrl ?? null,
       sourceKind: sourceKindFor(job.channel),
       verifiedAt: null,
+      ...(input.lastCheckedAt ? { lastCheckedAt: input.lastCheckedAt } : {}),
       createdBy: job.userId,
     },
     categoryIds,

@@ -19,6 +19,7 @@ import {
 import type { SafeFetch } from '../src/fetch/safe-fetch';
 import type { IngestQueue } from '../src/jobs/ingest-queue';
 import { MemoryIngestUploads } from '../src/media/ingest-uploads';
+import { captureLogger, expectDecision } from './capture-logger';
 import { json, setupApiTest } from './helpers';
 
 const DAY_MS = 86_400_000;
@@ -50,7 +51,9 @@ const linkCheckFetch: SafeFetch = async (url) => ({
 
 /** 069: the last checked date. */
 describe('last checked date (069)', () => {
+  const capture = captureLogger();
   const ctx = setupApiTest({
+    logger: capture.logger,
     ingest: {
       enabled: true,
       uploads: new MemoryIngestUploads(),
@@ -576,6 +579,130 @@ describe('last checked date (069)', () => {
       expect(await ids()).toEqual(left);
       expect((await mark(left[0]!)).status).toBe(200);
       expect(await ids()).toEqual(left.slice(1));
+    });
+  });
+
+  describe('an import carries the month', () => {
+    const MONTH = '2024-05';
+    const FIRST = '2024-05-01T00:00:00.000Z';
+
+    const load = (rows: unknown[], email?: string) =>
+      send('POST', `/decks/${deck.slug}/imports`, { label: 'notes.md', rows }, email);
+
+    const noteRow = (title: string, asOf?: string) => ({
+      type: 'text',
+      title,
+      body: `${title} body`,
+      categoryIds: [open.id],
+      ...(asOf ? { asOf } : {}),
+    });
+
+    const byTitle = async (title: string) =>
+      (await ctx.t.db.select().from(items).where(eq(items.title, title)))[0]!;
+
+    const counts = async () => [
+      (await ctx.t.db.select().from(items)).length,
+      (await ctx.t.db.select().from(ingestJobs)).length,
+    ];
+
+    it('stores the first day, keeps it at publish one by one and in bulk, and lists it', async () => {
+      const res = await load([
+        noteRow('Electrician Avi', MONTH),
+        noteRow('Vet on Sunday nights', MONTH),
+      ]);
+      expect(await json(res)).toMatchObject({ imported: 2, refused: 0 });
+      const one = await byTitle('Electrician Avi');
+      const two = await byTitle('Vet on Sunday nights');
+      for (const item of [one, two]) {
+        expect(item.status).toBe('proposed');
+        expect(item.lastCheckedAt?.toISOString()).toBe(FIRST);
+      }
+
+      expect((await send('POST', `/items/${one.id}/publish`, {})).status).toBe(200);
+      const bulk = await send('POST', `/decks/${deck.slug}/review/publish`, { ids: [two.id] });
+      expect((await json(bulk)).published).toEqual([two.id]);
+      for (const { id } of [one, two]) {
+        const after = await row(id);
+        expect(after.status).toBe('published');
+        expect(after.lastCheckedAt?.toISOString()).toBe(FIRST);
+      }
+
+      const list = await json(await send('GET', `/decks/${deck.slug}/items?flag=to-check`));
+      expect(list.data.map((i: { id: string }) => i.id)).toEqual(
+        expect.arrayContaining([one.id, two.id]),
+      );
+    });
+
+    it('refuses a bad month: 400 naming the row, nothing written, counted', async () => {
+      const before = await counts();
+      capture.lines.length = 0;
+      const res = await load([noteRow('Fine', MONTH), noteRow('Broken', '2024-13')]);
+      expect(res.status).toBe(400);
+      expect(JSON.stringify(await json(res))).toContain('rows.1.asOf');
+      expect(await counts()).toEqual(before);
+      await capture.flush();
+      expect(
+        expectDecision(capture.lines, 'imports.rows_refused', {
+          outcome: 'refused',
+          reason: 'invalid_row',
+        }),
+      ).toMatchObject({ count: 1, deckId: deck.id });
+    });
+
+    it.each(['editor', 'reader'] as const)('the %s cannot set a date', async (role) => {
+      const before = await counts();
+      capture.lines.length = 0;
+      expect((await load([noteRow('Mine', MONTH)], users[role].email)).status).toBe(403);
+      expect((await load([noteRow('Mine', 'soon')], users[role].email)).status).toBe(400);
+      expect(await counts()).toEqual(before);
+      await capture.flush();
+      expect(capture.lines.filter((l) => l.event === 'imports.rows_refused')).toEqual([]);
+    });
+
+    /** Imports one row and applies it to `targetId` as the review's "apply update" does. */
+    const apply = async (targetId: string, title: string, asOf?: string) => {
+      expect((await json(await load([noteRow(title, asOf)]))).imported).toBe(1);
+      const proposal = await byTitle(title);
+      await ctx.t.db
+        .update(ingestJobs)
+        .set({ dedup: { action: 'update', itemId: targetId, similarity: null, via: 'explicit' } })
+        .where(eq(ingestJobs.resultItemId, proposal.id));
+      const seen = new Set((await log(targetId)).map((e) => e.id));
+      const res = await send('POST', `/items/${proposal.id}/publish`, { mode: 'update' });
+      expect(res.status, await res.clone().text()).toBe(200);
+      const merged = (await log(targetId)).find((e) => e.kind === 'merged' && !seen.has(e.id))!;
+      return { date: (await row(targetId)).lastCheckedAt?.toISOString() ?? null, merged };
+    };
+
+    it('applying a proposal takes its date, also an older one, and else keeps the card’s', async () => {
+      const target = await card();
+      const newer = (await json(await mark(target.id))).lastCheckedAt;
+
+      const kept = await apply(target.id, 'Plumber Dan, new number');
+      expect(kept.date).toBe(newer);
+      expect(kept.merged.changes).not.toContain('lastCheckedAt');
+
+      const older = await apply(target.id, 'Locksmith hours changed', MONTH);
+      expect(older.date).toBe(FIRST);
+      expect(older.merged.changes).toContain('lastCheckedAt');
+    });
+
+    it('a dated text proposal gives an event no date', async () => {
+      const event = await card({
+        card: {
+          type: 'event',
+          title: 'Street party',
+          payload: {
+            allDay: false,
+            start: '2030-06-01T18:00:00+03:00',
+            timeZone: 'Asia/Jerusalem',
+            notify: { before: [], audience: { mode: 'me', userIds: [] } },
+          },
+        } as NonNullable<Parameters<typeof createItem>[2]>['card'],
+      });
+      const res = await apply(event.id, 'Party moved to the park', MONTH);
+      expect(res.date).toBeNull();
+      expect(res.merged.changes).not.toContain('lastCheckedAt');
     });
   });
 });

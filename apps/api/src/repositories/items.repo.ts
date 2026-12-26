@@ -148,6 +148,7 @@ export function createItemsRepo(db: DbExecutor) {
         cover?: CardCover | null;
         sourceKind: SourceKind;
         verifiedAt: Date | null;
+        lastCheckedAt?: Date;
         createdBy: string;
       },
       categoryIds: string[],

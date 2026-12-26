@@ -106,6 +106,7 @@ function ViewSwitcher({ deck, list }: { deck: DeckDetail; list: DeckHeaderList }
   const actions = categorySwitchActions(deck.slug, list.categories, list.view, {
     showArchived: can(deck.role, 'item.archive'),
     showLinks: can(deck.role, 'item.update'),
+    showToCheck: can(deck.role, 'item.publish'),
   });
   return (
     <MoreMenu

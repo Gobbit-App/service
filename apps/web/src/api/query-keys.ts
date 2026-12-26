@@ -25,6 +25,8 @@ export type ItemFilter =
   | { kind: 'archived' }
   /** D165: flagged link cards ("Links to check", `item.update` roles). */
   | { kind: 'links' }
+  /** 069: cards not checked for six months, oldest first ("Cards to check", `item.publish`). */
+  | { kind: 'to-check' }
   /** D132: Recently deleted (item.delete roles); never shown as a chip. */
   | { kind: 'deleted' }
   /** 037 (D292): reminders not revealed yet, soonest reveal first (from the deck ⋯ menu). */
@@ -116,6 +118,9 @@ export function itemListQuery(
       break;
     case 'links':
       query.flag = 'link';
+      break;
+    case 'to-check':
+      query.flag = 'to-check';
       break;
     case 'all':
       break;
