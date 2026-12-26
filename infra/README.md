@@ -73,7 +73,7 @@ The installed script is a copy: after a change to `production-deploy.sh`, run th
 
 **Tunnel:** the public hostname points at `http://web:80`. `cloudflared` uses HTTP/2 over TCP, so the firewall needs no inbound rule for it; only SSH is open.
 
-**Backups:** Databasus in the home lab takes the dumps; the first one succeeded on 2026-12-26. No successful restore is recorded yet; one is needed before real users. Postgres listens on the server's `127.0.0.1:5432` only, so Databasus signs in over SSH and dumps through the tunnel. Its SSH user can do nothing else. Create it once, as root:
+**Backups:** Databasus in the home lab takes the dumps; the first one succeeded on 2026-12-26. A restore into an empty Postgres 17.12 succeeded the same day, with the same row counts as production. Postgres listens on the server's `127.0.0.1:5432` only, so Databasus signs in over SSH and dumps through the tunnel. Its SSH user can do nothing else. Create it once, as root:
 
 ```bash
 adduser --disabled-password --gecos '' --shell /usr/sbin/nologin dbbackup
