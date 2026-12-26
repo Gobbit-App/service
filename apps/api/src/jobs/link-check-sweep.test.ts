@@ -7,7 +7,7 @@ describe('scheduleLinkCheckSweep (D164)', () => {
     let handler: (() => Promise<void>) | undefined;
     const boss = {
       schedule: vi.fn(async () => undefined),
-      work: vi.fn(async (_name: string, fn: () => Promise<void>) => {
+      work: vi.fn(async (_name: string, _options: object, fn: () => Promise<void>) => {
         handler = fn;
         return 'worker';
       }),
@@ -17,7 +17,11 @@ describe('scheduleLinkCheckSweep (D164)', () => {
     await scheduleLinkCheckSweep(boss, checker);
 
     expect(boss.schedule).toHaveBeenCalledWith('link-check-sweep', LINK_CHECK_CRON);
-    expect(boss.work).toHaveBeenCalledWith('link-check-sweep', expect.any(Function));
+    expect(boss.work).toHaveBeenCalledWith(
+      'link-check-sweep',
+      { pollingIntervalSeconds: 30 },
+      expect.any(Function),
+    );
     await handler?.();
     expect(checker.sweep).toHaveBeenCalledTimes(1);
   });

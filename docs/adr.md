@@ -356,7 +356,7 @@ Filtering inside each arm means a hidden category can never rank or leak. Fusing
 
 ## ADR-042: pg-boss worker as a separate process (D72, D73)
 
-**Decision**: A worker process computes the embeddings. It runs from the same image with the `worker` entrypoint and uses pg-boss queues in the app database. Writes enqueue after commit, and a one-minute sweep re-queues anything stale. Both provider keys are optional:
+**Decision**: A worker process computes the embeddings. It runs from the same image with the `worker` entrypoint and uses pg-boss queues in the app database. Writes enqueue after commit, and a sweep every 10 minutes re-queues anything stale. Both provider keys are optional:
 - Without an embedding key (`OPENROUTER_API_KEY`/`OPENAI_API_KEY`), search is text-only.
 - Without an Ask key (`OPENROUTER_API_KEY`/`ANTHROPIC_API_KEY`), Ask is off.
 

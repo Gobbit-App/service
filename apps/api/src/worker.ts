@@ -78,7 +78,13 @@ import { createMediaSweepJob } from './jobs/media-sweep';
 import { createOrphanSweeper } from './services/media-sweep';
 import { createAssetsRepo } from './repositories/assets.repo';
 import { parseCloudinaryUrl } from './lib/cloudinary-url';
-import { QUEUES, type EmbedItemJob, type IngestJobData, type LinkSnapshotJob } from './jobs/queues';
+import {
+  QUEUES,
+  SCHEDULED_WORK_OPTIONS,
+  type EmbedItemJob,
+  type IngestJobData,
+  type LinkSnapshotJob,
+} from './jobs/queues';
 import { createEmbeddingsRepo } from './repositories/embeddings.repo';
 import { createLlmCallsRepo } from './repositories/llm-calls.repo';
 import { createSearchQueriesRepo } from './repositories/search-queries.repo';
@@ -130,7 +136,7 @@ async function main() {
 
   const prune = createPruneSearchQueries({ searchQueries: createSearchQueriesRepo(db) });
   await boss.schedule(QUEUES.pruneSearchQueries, SEARCH_QUERY_PRUNE_CRON);
-  await boss.work(QUEUES.pruneSearchQueries, async () => {
+  await boss.work(QUEUES.pruneSearchQueries, SCHEDULED_WORK_OPTIONS, async () => {
     const removed = await prune();
     log.info({ removed }, 'pruned search_queries rows');
   });
@@ -143,7 +149,7 @@ async function main() {
     uploads: ingestUploads,
   });
   await boss.schedule(QUEUES.pruneIngestJobs, INGEST_PRUNE_CRON);
-  await boss.work(QUEUES.pruneIngestJobs, async () => {
+  await boss.work(QUEUES.pruneIngestJobs, SCHEDULED_WORK_OPTIONS, async () => {
     const { pruned, uploadsDeleted } = await pruneIngest();
     log.info({ pruned, uploadsDeleted }, 'pruned ingest jobs');
   });
@@ -170,14 +176,14 @@ async function main() {
     reports: createReportsRepo(db),
   });
   await boss.schedule(QUEUES.pruneDeletedItems, DELETED_ITEM_PRUNE_CRON);
-  await boss.work(QUEUES.pruneDeletedItems, async () => {
+  await boss.work(QUEUES.pruneDeletedItems, SCHEDULED_WORK_OPTIONS, async () => {
     await pruneDeletedItems();
   });
 
   // D220: expired pending and old removed waitlist entries are deleted weekly
   const pruneWaitlist = createPruneWaitlist({ waitlist: createWaitlistRepo(db) });
   await boss.schedule(QUEUES.pruneWaitlist, WAITLIST_PRUNE_CRON);
-  await boss.work(QUEUES.pruneWaitlist, async ([job]: Job[]) => {
+  await boss.work(QUEUES.pruneWaitlist, SCHEDULED_WORK_OPTIONS, async ([job]: Job[]) => {
     await pruneWaitlist(job?.id ?? 'unknown');
   });
 
@@ -248,7 +254,7 @@ async function main() {
     },
   });
   await boss.schedule(QUEUES.eraseAccounts, ACCOUNT_ERASE_CRON);
-  await boss.work(QUEUES.eraseAccounts, async ([job]: Job[]) => {
+  await boss.work(QUEUES.eraseAccounts, SCHEDULED_WORK_OPTIONS, async ([job]: Job[]) => {
     await eraseAccounts(job?.id ?? 'unknown');
   });
 
@@ -263,7 +269,7 @@ async function main() {
     }),
   });
   await boss.schedule(QUEUES.eventRollSweep, EVENT_ROLL_SWEEP_CRON);
-  await boss.work(QUEUES.eventRollSweep, async ([job]: Job[]) => {
+  await boss.work(QUEUES.eventRollSweep, SCHEDULED_WORK_OPTIONS, async ([job]: Job[]) => {
     await eventRollSweep(job?.id);
   });
 
@@ -362,7 +368,7 @@ async function main() {
       }),
     });
     await boss.schedule(QUEUES.mediaSweep, MEDIA_SWEEP_CRON);
-    await boss.work(QUEUES.mediaSweep, async ([job]: Job[]) => {
+    await boss.work(QUEUES.mediaSweep, SCHEDULED_WORK_OPTIONS, async ([job]: Job[]) => {
       await mediaSweep(job?.id);
     });
 
@@ -482,7 +488,7 @@ async function main() {
     });
 
     await boss.schedule(QUEUES.ingestSweep, INGEST_SWEEP_CRON);
-    await boss.work(QUEUES.ingestSweep, async () => {
+    await boss.work(QUEUES.ingestSweep, SCHEDULED_WORK_OPTIONS, async () => {
       const { requeued, failed } = await ingestSweep();
       if (requeued + failed > 0) {
         log.info({ requeued, failed }, 'ingest sweep handled stale jobs');
@@ -520,7 +526,7 @@ async function main() {
     const sweep = createEmbedSweep({ sender: boss, embeddings, model: embedder.model });
 
     await boss.schedule(QUEUES.embedSweep, EMBED_SWEEP_CRON);
-    await boss.work(QUEUES.embedSweep, async () => {
+    await boss.work(QUEUES.embedSweep, SCHEDULED_WORK_OPTIONS, async () => {
       const queued = await sweep();
       if (queued > 0) log.info({ queued }, 'embed sweep queued stale items');
     });
