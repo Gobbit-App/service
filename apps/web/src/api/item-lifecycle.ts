@@ -68,7 +68,7 @@ export function belongsTo(filter: ItemFilter, item: Item): boolean | null {
       return !deleted && item.status === 'published' && item.linkHealth !== null ? null : false;
     case 'to-check':
       // Sorted by check date ascending, so the refetch places a card that is still due.
-      return isCheckDue({ ...item, publishedAt: item.verifiedAt }, new Date()) ? null : false;
+      return isCheckDue(item, new Date()) ? null : false;
     case 'upcoming':
       // Any status while hidden; sorted by reveal time ascending, so the refetch places it.
       return !deleted && item.reminder?.hidden === true ? null : false;

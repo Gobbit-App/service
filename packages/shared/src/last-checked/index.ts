@@ -23,11 +23,11 @@ export function isCheckDue(
     status: ItemStatus;
     deletedAt?: Date | string | null;
     lastCheckedAt?: Date | string | null;
-    publishedAt?: Date | string | null;
+    verifiedAt?: Date | string | null;
   },
   now: Date,
 ): boolean {
-  const since = card.lastCheckedAt ?? card.publishedAt;
+  const since = card.lastCheckedAt ?? card.verifiedAt;
   if (!since || card.deletedAt || card.status !== 'published' || !isCheckable(card.type)) {
     return false;
   }

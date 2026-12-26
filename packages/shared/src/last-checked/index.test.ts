@@ -15,7 +15,7 @@ const now = at('2026-09-15T12:00:00.000Z');
 const card = {
   type: 'text' as const,
   status: 'published' as const,
-  publishedAt: '2025-01-01T00:00:00.000Z',
+  verifiedAt: '2025-01-01T00:00:00.000Z',
   lastCheckedAt: null as string | null,
 };
 
@@ -36,22 +36,22 @@ describe('isCheckDue', () => {
   const before = new Date(edge.getTime() - 1);
 
   it('is strictly before the cut-off', () => {
-    expect(isCheckDue({ ...card, publishedAt: edge.toISOString() }, now)).toBe(false);
-    expect(isCheckDue({ ...card, publishedAt: before.toISOString() }, now)).toBe(true);
+    expect(isCheckDue({ ...card, verifiedAt: edge.toISOString() }, now)).toBe(false);
+    expect(isCheckDue({ ...card, verifiedAt: before.toISOString() }, now)).toBe(true);
   });
 
   it('takes the check date over the publish date', () => {
     expect(isCheckDue({ ...card, lastCheckedAt: now.toISOString() }, now)).toBe(false);
     expect(
       isCheckDue(
-        { ...card, publishedAt: now.toISOString(), lastCheckedAt: before.toISOString() },
+        { ...card, verifiedAt: now.toISOString(), lastCheckedAt: before.toISOString() },
         now,
       ),
     ).toBe(true);
   });
 
   it('is not due with neither date, unpublished or deleted', () => {
-    expect(isCheckDue({ ...card, publishedAt: null }, now)).toBe(false);
+    expect(isCheckDue({ ...card, verifiedAt: null }, now)).toBe(false);
     expect(isCheckDue({ ...card, status: 'archived' }, now)).toBe(false);
     expect(isCheckDue({ ...card, deletedAt: now.toISOString() }, now)).toBe(false);
   });

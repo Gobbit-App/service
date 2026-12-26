@@ -119,12 +119,7 @@ export function CardActionBar({
   const checkInBar = !barAction && linkActions.includes('check');
   const canStillCorrect =
     can(role, 'item.publish') && item.status === 'published' && isCheckable(item.type);
-  // The DTO's publish date is `verifiedAt`.
-  const stillInBar =
-    canStillCorrect &&
-    !barAction &&
-    !checkInBar &&
-    isCheckDue({ ...item, publishedAt: item.verifiedAt }, new Date());
+  const stillInBar = canStillCorrect && !barAction && !checkInBar && isCheckDue(item, new Date());
   const menu: MenuAction[] = [];
   if (mute) {
     menu.push({

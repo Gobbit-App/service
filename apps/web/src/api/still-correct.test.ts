@@ -46,6 +46,8 @@ describe('useStillCorrect', () => {
     });
     expect(queryClient.getQueryData(queryKeys.item('i1'))).toEqual(marked);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.itemLists });
+    // /saved holds its own cache
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.saved });
     expect(currentToast()?.message).toBe('Marked as still correct');
   });
 
