@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseCardSearch, parseSavedSearch, SAVED_LABEL_NAMES } from './saved-search';
+import { parseCardSearch, parseSavedSearch, LABEL_COPY } from './saved-search';
 
 const notALabel = ['pinned', 'Favorite', '', 'toString', 3, ['like'], null, undefined];
 
 describe('parseSavedSearch', () => {
   it('lists the labels in display order', () => {
-    expect(Object.keys(SAVED_LABEL_NAMES)).toEqual(['favorite', 'like', 'useful']);
+    expect(Object.keys(LABEL_COPY)).toEqual(['favorite', 'like', 'useful']);
   });
 
   it.each(['favorite', 'like', 'useful'])('accepts %s', (label) => {

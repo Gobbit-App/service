@@ -1,21 +1,21 @@
 import type { SavedLabel } from '@gobbit/shared/saved';
 
 /** In display order; the record makes a missing label fail typecheck. */
-export const SAVED_LABEL_NAMES: Record<SavedLabel, string> = {
-  favorite: 'Favorite',
-  like: 'Liked',
-  useful: 'Useful',
+export const LABEL_COPY: Record<SavedLabel, { row: string; filter: string; button: string }> = {
+  favorite: { row: 'Favorite', filter: 'Favorites', button: 'Favorite' },
+  like: { row: 'Liked', filter: 'Liked', button: 'Like' },
+  useful: { row: 'Useful', filter: 'Useful', button: 'Useful' },
 };
 
-const LABELS = Object.keys(SAVED_LABEL_NAMES) as SavedLabel[];
+export const LABEL_ORDER = Object.keys(LABEL_COPY) as SavedLabel[];
 
 export type CardBack = '/saved' | `/saved?label=${SavedLabel}`;
 
-const CARD_BACKS: CardBack[] = ['/saved', ...LABELS.map((l) => `/saved?label=${l}` as const)];
+const CARD_BACKS: CardBack[] = ['/saved', ...LABEL_ORDER.map((l) => `/saved?label=${l}` as const)];
 
 // Both return the key even when absent: the router keeps the raw value for a key left out.
 export function parseSavedSearch(search: Record<string, unknown>): { label?: SavedLabel } {
-  return { label: LABELS.find((l) => l === search['label']) };
+  return { label: LABEL_ORDER.find((l) => l === search['label']) };
 }
 
 export function parseCardSearch(search: Record<string, unknown>): { back?: CardBack } {

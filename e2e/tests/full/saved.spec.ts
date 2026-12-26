@@ -109,6 +109,14 @@ test.describe('saved', () => {
     await page.goBack();
     await expectFilter(page, 'like', 'Liked');
 
+    // A reload on the card keeps the way back.
+    await row(page, 'Plum cake').click();
+    await expect(page.getByRole('heading', { name: 'Plum cake' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Plum cake' })).toBeVisible();
+    await page.getByRole('link', { name: 'Back', exact: true }).click();
+    await expectFilter(page, 'like', 'Liked');
+
     // Take the Like back: it leaves Liked and stays under Useful.
     await row(page, 'Plum cake').click();
     await mark(page, 'Like 1', 'DELETE');
@@ -200,15 +208,26 @@ test.describe('saved', () => {
     await marked(me.api, me, deck.slug, 'Cellar card', ['favorite']);
     const page = await me.page();
     await page.goto(webUrl('/saved'));
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    // Reload once so the page is controlled by the worker, which serves the reload offline.
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
     await expect(row(page, 'Cellar card')).toBeVisible();
     await filter(page, 'Favorites').click();
     await expect(row(page, 'Cellar card')).toBeVisible();
+    await page.waitForTimeout(1500); // the query cache is written to IndexedDB at most once a second
 
     await me.context.setOffline(true);
     try {
       await filter(page, 'All').click();
       await expect(row(page, 'Cellar card')).toBeVisible();
       await expect(toast(page, 'Showing the last known list')).toBeVisible();
+      await page.reload();
+      await expect(row(page, 'Cellar card')).toBeVisible();
+      await expect(toast(page, 'Showing the last known list')).toBeVisible();
+      await expect(
+        page.getByText("You're offline — showing cards stored on this device."),
+      ).toBeVisible();
       await filter(page, 'Liked').click();
       await expect(
         page.getByText("You're offline. Saved needs a connection the first time."),

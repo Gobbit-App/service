@@ -12,6 +12,12 @@ None.
 
 ## Notes
 
+- Saved asks for no next page while any fetch is running or paused (`ItemList` only waits for its own next page), so a next-page request can't cancel the refetch on open.
+- The filter chips are 44 px (`--tap`), against 36 px in the waitlist sibling.
+- `GET /me/saved` refuses unknown query parameters with a 400 (the query schema is strict, per T001).
+- One `test:int` run had one failure in `google-sign-in.invites.int.test.ts` (code this branch doesn't touch); the file and a second full run passed.
+- The `full` tier can fail a custom-domain sign-in under parallel workers: `adminApi` signs in as one shared address per worker (not changed here).
+
 - The reader language is pinned to English on `main` (D595), so the bottom-bar menu shows "Saved" even in a Hebrew deck today. The Hebrew label is in the copy table and unit tested; it appears when the pin is lifted.
 - Access tests (T018): there is no "leave deck" action (a member cannot remove themselves), so removal by the owner covers both; deck deletion has no restore, so only disappearance is tested.
 - A change that settles while Saved is still on its very first load can leave that one answer stale (TanStack Query restarts an in-flight fetch only when it has data); the next opening refetches.

@@ -9,7 +9,7 @@ import { TYPE_LABELS } from '../editor/composer/type-tiles';
 import { Button } from '../ui/buttons/Button';
 import { isPlainClick, NavLink, useNavigateHref } from '../ui/NavLink';
 import { EmptyState, ErrorState, LoadingState } from '../ui/StatusViews';
-import { SAVED_LABEL_NAMES, type CardBack } from './saved-search';
+import { LABEL_ORDER, LABEL_COPY, type CardBack } from './saved-search';
 import '../notifications/notifications.css';
 import './saved.css';
 
@@ -27,7 +27,7 @@ function Row({ card, back }: { card: SavedCard; back: CardBack }): ReactElement 
       <span className="saved-entry__labels">
         {card.labels.map((label) => (
           <span key={label} className="chip chip--small">
-            {SAVED_LABEL_NAMES[label]}
+            {LABEL_COPY[label].row}
           </span>
         ))}
       </span>
@@ -57,12 +57,6 @@ function Row({ card, back }: { card: SavedCard; back: CardBack }): ReactElement 
   );
 }
 
-const FILTERS: Record<SavedLabel, { name: string; mark: string }> = {
-  favorite: { name: 'Favorites', mark: 'Favorite' },
-  like: { name: 'Liked', mark: 'Like' },
-  useful: { name: 'Useful', mark: 'Useful' },
-};
-
 const savedHref = (label?: SavedLabel): CardBack => (label ? `/saved?label=${label}` : '/saved');
 
 /** 067: every card the member has marked, across their decks, the latest mark first. */
@@ -71,7 +65,7 @@ export function SavedScreen({ label }: { label?: SavedLabel }): ReactElement {
   return (
     <>
       <div className="saved-filters" role="group" aria-label="Filter">
-        {[undefined, ...(Object.keys(FILTERS) as SavedLabel[])].map((filter) => (
+        {[undefined, ...LABEL_ORDER].map((filter) => (
           <button
             key={filter ?? 'all'}
             type="button"
@@ -79,7 +73,7 @@ export function SavedScreen({ label }: { label?: SavedLabel }): ReactElement {
             aria-pressed={filter === label}
             onClick={() => navigate(savedHref(filter), { replace: true })}
           >
-            {filter ? FILTERS[filter].name : 'All'}
+            {filter ? LABEL_COPY[filter].filter : 'All'}
           </button>
         ))}
       </div>
@@ -146,9 +140,10 @@ function SavedList({ label }: { label?: SavedLabel }): ReactElement {
       )}
       {cards.length === 0 ? (
         <EmptyState
-          title={label ? `Nothing under ${FILTERS[label].name} yet` : 'Nothing saved yet'}
+          title={label ? `Nothing under ${LABEL_COPY[label].filter} yet` : 'Nothing saved yet'}
         >
-          Tap {label ? FILTERS[label].mark : 'Favorite, Like or Useful'} on a card to find it here.
+          Tap {label ? LABEL_COPY[label].button : 'Favorite, Like or Useful'} on a card to find it
+          here.
         </EmptyState>
       ) : (
         <ul className="notifications-list saved-list">

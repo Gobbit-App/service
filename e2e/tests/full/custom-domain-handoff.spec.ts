@@ -99,4 +99,12 @@ test('@full - a saved card opens on its deck host from Saved, which lists only t
   await page.goto(hostUrl(hostname, '/saved'));
   await expect(page.getByRole('link', { name: /Hosted card/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Elsewhere card/ })).toHaveCount(0);
+
+  // FR-005: a row opened on the deck host comes back to Saved there.
+  await page.getByRole('link', { name: /Hosted card/ }).click();
+  await page.waitForURL((url) => url.hostname === hostname && url.pathname === `/i/${id}`);
+  await expect(page.getByRole('heading', { name: 'Hosted card' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await page.waitForURL((url) => url.hostname === hostname && url.pathname === '/saved');
+  await expect(page.getByRole('link', { name: /Hosted card/ })).toBeVisible();
 });

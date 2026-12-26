@@ -125,3 +125,8 @@ then T012 search checks and back target | T013 page → T014 menu
 1. Foundational, then US1: a usable page with All (MVP).
 2. US2 filters, US3 proof and freshness.
 3. Close-out: offline wording, e2e, docs, measurement. One PR.
+
+## Phase 6: Convergence
+
+- [X] T027 [e2e:full] In e2e/tests/full/saved.spec.ts exercise reload on a card opened from a filter then back, and reload of Saved while offline; in custom-domain-handoff.spec.ts open a row on the deck host and go back to Saved per FR-005, FR-016, quickstart scenarios 2 and 9 (partial)
+- [X] T028 Fold the filter names in apps/web/src/saved/SavedScreen.tsx into the one label list in saved-search.ts per T012 (partial)
