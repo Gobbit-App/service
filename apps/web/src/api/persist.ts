@@ -1,6 +1,6 @@
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { defaultShouldDehydrateQuery, type Query, type QueryClient } from '@tanstack/react-query';
-import type { Persister } from '@tanstack/react-query-persist-client';
+import type { PersistedClient, Persister } from '@tanstack/react-query-persist-client';
 import { del, get, set } from 'idb-keyval';
 import {
   ADMIN_KEY,
@@ -23,7 +23,18 @@ export function createIdbPersister(): Persister {
       setItem: (key, value: string) => set(key, value),
       removeItem: (key) => del(key),
     },
+    deserialize: asUnfetched,
   });
+}
+
+/** Zeroes the saved fetch counts, else restoring under a mounted query reads as `isFetchedAfterMount`. */
+function asUnfetched(saved: string): PersistedClient {
+  const client = JSON.parse(saved) as PersistedClient;
+  for (const { state } of client.clientState.queries) {
+    state.dataUpdateCount = 0;
+    state.errorUpdateCount = 0;
+  }
+  return client;
 }
 
 /**

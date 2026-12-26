@@ -230,6 +230,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-25 | E2b | progress | 061 (part 2): the reader frame, app shell, and browse, cards and lists are merged; 48 tasks are open. 054 (part 1) still waits for T063–T065. | #229, #230, #234 |
 | 2026-12-25 | H7, H8 | progress | Unchanged since 2026-12-05: H7 needs 055 PR 3 (cohorts), H8 needs its `@full` journey, the label check and the live offline run. | #212, #216 |
 | 2026-12-25 | F | addition | Saved specified in `067-saved-cards`: one page across decks over the existing favorites and the reactions of 066, fixed labels, no custom labels yet. Replaces the undesigned "favorites across all your decks" note | [spec](specs/067-saved-cards/spec.md) |
+| 2026-12-26 | F | progress | 067 Saved implemented on `067-saved-cards-impl`; not merged. | [`specs/067-saved-cards`](specs/067-saved-cards/spec.md) |
 
 ## Goal and definition of done
 

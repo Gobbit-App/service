@@ -1,3 +1,4 @@
+import type { CardBack } from '../saved/saved-search';
 import { deckHref } from '../ui/chip-order';
 
 /** The deck list; `/` alone redirects to the last deck. */
@@ -10,7 +11,7 @@ export type BackScreen =
   | { kind: 'deck' }
   | { kind: 'deck-page'; deckSlug: string }
   | { kind: 'new-card'; deckSlug: string }
-  | { kind: 'card'; deckSlug: string }
+  | { kind: 'card'; deckSlug: string; back?: CardBack }
   | { kind: 'edit'; itemId: string; deckSlug: string; from?: 'review'; back?: string };
 
 /**
@@ -32,8 +33,10 @@ export function backTarget(screen: BackScreen): string | null {
       return DECK_LIST_HREF;
     case 'deck-page':
     case 'new-card':
-    case 'card':
       return deckHref(screen.deckSlug);
+    case 'card':
+      // D672: a card opened from Saved goes back there.
+      return screen.back ?? deckHref(screen.deckSlug);
     case 'edit':
       // D320: the editor returns to the page that opened it (Browse, a list…), else its card.
       if (screen.from === 'review') return deckHref(screen.deckSlug, 'review');

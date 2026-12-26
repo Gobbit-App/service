@@ -1162,6 +1162,11 @@ h2 {
   overflow: hidden;
 }
 
+/* The Like/Useful row's height and margin come out of the content's share. */
+.card:has(> .card__reactions) .card__clip {
+  --card-clip: max(16rem, 60svh - 15rem - var(--tap) - var(--gap));
+}
+
 .card__clip--open {
   max-height: none;
 }

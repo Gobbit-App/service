@@ -1,0 +1,68 @@
+/* 067: what the Saved rows need beyond the Notifications list they copy */
+
+.saved-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.saved-list .notifications-entry__meta {
+  overflow-wrap: anywhere;
+}
+
+.saved-entry__labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.saved-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: var(--gap) 0;
+  color: var(--color-danger);
+}
+
+.saved-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--gap);
+}
+
+.saved-filters .chip {
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  cursor: pointer;
+}
+
+.saved-entry__labels .icon,
+.saved-filter .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* The tooltip goes below: above, it would run under the app header. */
+.saved-filters [data-tip]::after {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+
+/* The first one starts at the screen's edge. */
+.saved-filters [data-tip]:first-child::after,
+.saved-entry__labels [data-tip]:first-child::after {
+  right: auto;
+  left: auto;
+  inset-inline-start: 0;
+  transform: none;
+}
+
+@media (max-width: 479.98px) {
+  .saved-filter__label {
+    display: none;
+  }
+}

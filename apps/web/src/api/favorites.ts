@@ -76,10 +76,12 @@ export function useToggleFavorite() {
     onError: (_error, change, snapshot) => {
       if (snapshot) rollbackFavorite(qc, change.itemId, snapshot);
     },
-    onSettled: () =>
-      qc.invalidateQueries({
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.saved });
+      return qc.invalidateQueries({
         queryKey: queryKeys.itemLists,
         predicate: (query) => isFavoritesListKey(query.queryKey),
-      }),
+      });
+    },
   });
 }

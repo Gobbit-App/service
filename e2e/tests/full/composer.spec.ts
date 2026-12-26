@@ -95,12 +95,13 @@ test('a card type is picked from the chooser by keyboard alone (D301) @full', as
 }) => {
   await page.goto(webUrl(`/d/${webDeck.slug}/new`));
   const group = page.getByRole('radiogroup', { name: 'Card type' });
-  await expect(group.getByRole('radio')).toHaveCount(7);
+  await expect(group.getByRole('radio')).toHaveCount(8);
   await expect(group.getByRole('radio', { name: 'Text' })).toBeFocused();
   // Arrows move focus only (wrapping); Enter picks.
   await page.keyboard.press('ArrowLeft');
   await expect(group.getByRole('radio', { name: 'Calc' })).toBeFocused();
   await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
