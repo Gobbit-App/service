@@ -4,7 +4,7 @@
 #   / without a session cookie -> API /welcome (landing page, D226; URL stays /); on a deck host (API /host, D606)
 #   /, /c/*, /i/*, /search without a cookie -> API public pages
 #   a deck host's /i/{id}/report -> API, cookie or not (064)
-#   /welcome, /welcome/joined -> API unchanged (landing page and its form, D228)
+#   /welcome, /welcome/joined -> API unchanged (landing page and its form, D228); /privacy too (privacy notice)
 #   /stats/script.js, /stats/api/send -> Umami, prefix stripped (landing analytics, D232); other /stats/* -> 404
 #   files   -> served from /srv                  else  -> index.html (SPA fallback)
 # D54: response headers (connect-src allows Cloudinary: the service worker fetch()es images to cache them,
@@ -63,7 +63,7 @@
 		respond 404
 	}
 
-	@welcome path /welcome /welcome/joined
+	@welcome path /welcome /welcome/joined /privacy
 	handle @welcome {
 		request_header -X-Gobbit-Via
 		reverse_proxy {$API_UPSTREAM:api:3000}

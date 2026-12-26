@@ -119,4 +119,13 @@ test.describe('landing navigation @full', () => {
       await expect(page.getByRole('button', { name: /sign-in link/i })).toBeVisible();
     });
   });
+
+  test('"Privacy notice" on the landing page opens the notice', async ({ browser }) => {
+    await stranger(browser, async (page) => {
+      await page.goto(webUrl('/welcome'));
+      await page.getByRole('link', { name: 'Privacy notice' }).click();
+      await expect(page).toHaveURL(/\/privacy$/);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy notice');
+    });
+  });
 });

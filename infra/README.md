@@ -25,7 +25,7 @@ phone ─HTTPS─▶ Cloudflare ─tunnel─▶ cloudflared (Dokploy compose ser
                                          ▼
                                       Traefik ── Host(gobbit.niranhome.win) ──▶ web:80 (Caddy, apps/web/Caddyfile)
                                                                                   │ default network
-           /api/* (strip), /s/*, /p/*, /welcome, / w/o session, sitemap, robots ──┤──▶ api:3000 ──▶ shared Postgres (DATABASE_URL)
+ /api/* (strip), /s/*, /p/*, /welcome, /privacy, / w/o session, sitemap, robots ──┤──▶ api:3000 ──▶ shared Postgres (DATABASE_URL)
                                                      everything else ─────────────┘    static files, SPA fallback
                                                                                        worker ──▶ shared Postgres (pg-boss jobs: embeddings, ingestion)
                                                                                          └─▶ shared URLs on the internet (SSRF-guarded), Cloudinary, LLM providers
@@ -86,6 +86,40 @@ The tool signs in to Postgres with a read-only role, never `gobbit`. Keep a copy
 
 **Restore rehearsal:** `docker pull pgvector/pgvector:pg17` first, then `pg_restore --no-owner --no-acl --exit-on-error` into an empty database in it, and compare row counts with production. The restoring Postgres must not be an older minor than production's: a 17.12 database dumped by an older `pg_dump` carries a `pg_attver` column option that 17.11 refuses.
 
+## Privacy and take-down requests
+
+`/privacy` says database backups are kept for 30 days. That period is set in Databasus, so change it and `BACKUP_RETENTION_DAYS` in `apps/api/src/public/privacy.ts` together.
+
+The privacy notice (`/privacy`) gives two addresses: `admin@thegobbit.app` for personal data and `takedown@thegobbit.app` for content. Both are Cloudflare Email Routing addresses that forward to the operator. If one changes, change it in `apps/api/src/public/privacy.ts` too.
+
+**Personal data: answer within one month.** First make sure the person controls the address they ask about: the request comes from it, or they reply to a mail sent to it. Never say whether another address has an account.
+
+| Request | What to do |
+| --- | --- |
+| A copy | They download it: Settings → Your data |
+| A correction | They edit it: Settings, or the card itself |
+| Deletion, with an account | They delete it: Settings → Your data → Delete my account. It closes at once and is erased after 7 days ([`docs/design/privacy.md`](../docs/design/privacy.md)) |
+| Deletion, no account | Delete what is kept under the address (below) |
+
+An address without an account can still have sign-in links, a waitlist request or deck invites. On the production server, `docker exec -it gobbit-db-1 psql -U gobbit gobbit`, then with the address in lower case:
+
+```sql
+BEGIN;
+SELECT id FROM users WHERE email = '<address>';  -- a row here means there is an account: ROLLBACK
+DELETE FROM magic_links WHERE email = '<address>';
+DELETE FROM deck_invites WHERE email = '<address>';
+DELETE FROM waitlist_entries WHERE email = '<address>';
+COMMIT;
+```
+
+**Take-down: same day.**
+
+1. Open the reported card or deck and decide. If in doubt, take it offline first and decide after.
+2. Archive the card, which needs the owner, maintainer or editor role in that deck, or have an owner turn off the deck's public switch. Without a role in the deck, ask an owner to do it. Use the app, not SQL: it also clears the page from the server's cache. Browsers and Cloudflare can keep a copy for up to 5 minutes.
+3. Open the public URL signed out and check that it is gone.
+4. If the content must not be kept at all, delete the card. It is erased for good after 30 days. Until then, and until the media sweep that follows, anyone who has an image's direct Cloudinary link can still open it; for a photo that cannot wait, also delete the image in the Cloudinary console.
+5. Answer the sender, and tell the deck's owner what was removed and why.
+
 ## Waitlist
 
 Decision events are JSON lines on the `api` / `worker` stdout (constitution VIII, ADR-060, `docs/design/waitlist.md`). People appear only as `emailHash` / `ipHash` (HMAC with `LOG_HASH_KEY`). Until a monitoring backend exists (PLAN.md Phase 11), read them with `jq`:
@@ -121,7 +155,7 @@ ORDER BY created_at;
 
 ### Landing page
 
-`apps/web/Caddyfile` sends `/` to the API's landing page (rewritten to `/welcome`, header `X-Gobbit-Via: root`) only when the request carries no `gobbit_session` cookie; `/welcome` and `/welcome/joined` always go to the API with any client `X-Gobbit-Via` removed. If the rule breaks, members land on the waitlist page or strangers on an empty app shell; the `via` counts show it:
+`apps/web/Caddyfile` sends `/` to the API's landing page (rewritten to `/welcome`, header `X-Gobbit-Via: root`) only when the request carries no `gobbit_session` cookie; `/welcome`, `/welcome/joined` and `/privacy` always go to the API with any client `X-Gobbit-Via` removed. If the rule breaks, members land on the waitlist page or strangers on an empty app shell; the `via` counts show it:
 
 | Event | Query | Alert when (default) |
 | --- | --- | --- |

@@ -40,6 +40,7 @@ describe('landingPage states (D226, D228)', () => {
     for (const use of LANDING_COPY_EN.uses) expect(html).toContain(use.title);
     expect(html).toContain('<form class="join" method="post" action="/welcome">');
     expect(html).toContain(LANDING_COPY_EN.privacy);
+    expect(html).toContain('<a href="/privacy">Privacy notice</a>');
     // 035 FR-012 / D281: opt-in, linked to the account, the Analytics button; not DNT.
     expect(LANDING_COPY_EN.privacy).toMatch(
       /With your permission.*linked to your account.*Analytics/s,
