@@ -13,3 +13,22 @@
 - The reader language is pinned to English on `main` (D595), so the bottom-bar menu shows "Saved" even in a Hebrew deck today. The Hebrew label is in the copy table and unit tested; it appears when the pin is lifted.
 - Access tests (T018): there is no "leave deck" action (a member cannot remove themselves), so removal by the owner covers both; deck deletion has no restore, so only disappearance is tested.
 - A change that settles while Saved is still on its very first load can leave that one answer stale (TanStack Query restarts an in-flight fetch only when it has data); the next opening refetches.
+
+## Measure (SC-002, T025)
+
+Throwaway e2e stack (production images, localhost, no network latency). One member, 10 decks (personal + 9 shared), 1,000 marked cards (1,000 favorites, 500 liked, 330 useful) out of 3,000 published. Goals met: first row under 1 s, API under 200 ms.
+
+| Measure | Median | Max |
+|---------|--------|-----|
+| `GET /me/saved?limit=50`, All, warm (10 runs) | 24 ms | 25 ms |
+| `GET /me/saved?limit=50&label=useful`, warm (10 runs) | 25 ms | 29 ms |
+| Open `/saved` to first row, fresh browser context (no persisted cache, 10 runs, Pixel 7 emulation) | 379 ms | 501 ms |
+| Reload in the same context, assets and persisted query cache warm (10 runs) | 215 ms | 233 ms |
+
+First row is its insertion into the DOM, timed from navigation start by a `MutationObserver`, not paint.
+
+`EXPLAIN (ANALYZE, BUFFERS)` of the statement the API ran (from the server log):
+
+- All: execution 7.6 ms, planning 6.5 ms. Filter Useful: execution 5.1 ms, planning 3.8 ms.
+- Plan: seq scans of `favorites` and `item_reactions` for the caller, `HashAggregate` per card, hash join to the visible-category set (a `HashAggregate` over all of `item_categories`), `items_pkey` lookup per marked card, top-N heapsort of 51.
+- The seq scans reflect this dataset (one member owns every mark, small tables); the `favorites` primary key (user_id, item_id) and `item_reactions_user_idx` are available when other members' marks are present. The `item_categories` aggregate reads the whole table here; the plan at larger sizes was not measured. Nothing was tuned.
