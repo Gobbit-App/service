@@ -19,7 +19,7 @@ import { consentOpenButton } from './consent-banner';
 import { eventSummary } from './event-summary';
 import { layout, SITE_NAME, type PageHead } from './layout';
 import { PAGE_COPY } from './page-copy';
-import { openInAppPath, publicPath, publicUrl, type PageTarget } from './public-url';
+import { openInAppPath, PRIVACY_PATH, publicPath, publicUrl, type PageTarget } from './public-url';
 import { renderItem, type ImageUrlFor, type MediaUrlFor } from './render-item';
 
 /** D177: cards per deck or category page. */
@@ -96,9 +96,9 @@ function publicViewNote(ctx: PageContext): Html | string {
   return ctx.publicViewNote ? h`<p class="note">${copyOf(ctx).page.publicViewNote}</p>` : '';
 }
 
-/** The page footer; D264's "Analytics" button when analytics is on. */
+/** The page footer (a deck host's white-label footer already has the privacy link); D264's "Analytics" button when analytics is on. */
 function openInApp(ctx: PageContext, target: PageTarget): Html {
-  return h`<footer><a href="${openInAppPath(target)}">${sentence(ctx, copyOf(ctx).page.openInApp, { site: SITE_NAME })}</a>${ctx.analytics ? h` ${consentOpenButton()}` : ''}</footer>`;
+  return h`<footer><a href="${openInAppPath(target)}">${sentence(ctx, copyOf(ctx).page.openInApp, { site: SITE_NAME })}</a>${ctx.deckHost ? '' : h` · <a href="${PRIVACY_PATH}">${copyOf(ctx).page.privacy}</a>`}${ctx.analytics ? h` ${consentOpenButton()}` : ''}</footer>`;
 }
 
 /** D182: a plain GET form, so search works without JavaScript. */

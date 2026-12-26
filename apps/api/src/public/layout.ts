@@ -2,6 +2,7 @@ import type { Language } from '@gobbit/shared/i18n';
 import { analyticsTag, type AnalyticsHead } from './analytics';
 import { CONSENT_CSS, consentBanner } from './consent-banner';
 import { h, raw, type Html } from './html';
+import { privacyUrl, TAKE_DOWN_ID } from './public-url';
 import { PUBLIC_PAGE_CSS } from './styles';
 
 /** D177: everything the `<head>` of a public page needs. */
@@ -34,9 +35,6 @@ export type PageHead = {
 export const SITE_NAME = 'Gobbit';
 /** D321: the chimney-less logo tile, for small header sizes (the favicon file). */
 export const BRAND_ICON_PATH = '/favicon.svg';
-
-/** FR-019: no dedicated privacy or take-down page exists yet (E7a/E9), so both link the main site's landing. */
-const MAIN_SITE_PATH = '/welcome';
 
 const FOOTER_COPY: Record<Language, { powered: string; privacy: string; takedown: string }> = {
   en: { powered: 'Powered by Gobbit', privacy: 'Privacy', takedown: 'Take-down requests' },
@@ -98,5 +96,5 @@ ${head.mainUrl ? whiteLabelFooter(head.mainUrl, head.language) : ''}
 
 function whiteLabelFooter(mainUrl: string, language: Language = 'en'): Html {
   const c = FOOTER_COPY[language];
-  return h`<footer class="powered"><a href="${mainUrl}/">${c.powered}</a> · <a href="${mainUrl}${MAIN_SITE_PATH}">${c.privacy}</a> · <a href="${mainUrl}${MAIN_SITE_PATH}">${c.takedown}</a></footer>`;
+  return h`<footer class="powered"><a href="${mainUrl}/">${c.powered}</a> · <a href="${privacyUrl(mainUrl)}">${c.privacy}</a> · <a href="${privacyUrl(mainUrl)}#${TAKE_DOWN_ID}">${c.takedown}</a></footer>`;
 }

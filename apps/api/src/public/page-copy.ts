@@ -6,6 +6,7 @@ const EN = {
   page: {
     publicViewNote: "You're viewing the public page. Members see more in the app.",
     openInApp: (p: { site: string }) => `Open in ${p.site}`,
+    privacy: 'Privacy',
     searchLabel: (p: { deck: string }) => `Search ${p.deck}`,
     searchPlaceholder: 'Search',
     searchButton: 'Search',
@@ -75,6 +76,7 @@ const HE: typeof EN = {
   page: {
     publicViewNote: 'זה הדף הציבורי. חברים רואים יותר באפליקציה.',
     openInApp: (p) => `פתיחה ב-${p.site}`,
+    privacy: 'פרטיות',
     searchLabel: (p) => `חיפוש ב${p.deck}`,
     searchPlaceholder: 'חיפוש',
     searchButton: 'חיפוש',

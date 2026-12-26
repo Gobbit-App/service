@@ -7,6 +7,8 @@ export const ISSUES_URL = `${SOURCE_URL}/issues`;
 export const SECURITY_URL = `${SOURCE_URL}/security/policy`;
 /** Written by `rollup-plugin-license` at build time (vite.config.ts). */
 export const NOTICES_PATH = '/licenses.txt';
+/** The API-rendered privacy notice, on the main site only. */
+export const PRIVACY_PATH = '/privacy';
 
 /** `GIT_SHA` outside a CI-built image (vite.config.ts, the API's `/config`). */
 const LOCAL_COMMIT = 'dev';

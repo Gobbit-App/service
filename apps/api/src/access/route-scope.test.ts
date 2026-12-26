@@ -102,6 +102,7 @@ describe('route classes (D599, SC-002)', () => {
     expect(routeClassOf('GET', '/nope')).toBeUndefined();
     expect(isMainOnlyPath('/welcome')).toBe(true);
     expect(isMainOnlyPath('/welcome/')).toBe(true);
+    expect(isMainOnlyPath('/privacy')).toBe(true);
     expect(isMainOnlyPath('/webhooks/resend/inbound')).toBe(true);
     expect(isMainOnlyPath('/webhooks/other')).toBe(true);
     expect(isMainOnlyPath('/auth/google/callback')).toBe(true);

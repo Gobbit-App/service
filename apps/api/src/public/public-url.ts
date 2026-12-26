@@ -3,6 +3,14 @@ export const LANDING_PATH = '/welcome';
 /** 030: the "check your email" page after a join (its own path so 031 can count it). */
 export const LANDING_JOINED_PATH = '/welcome/joined';
 
+/** E7a: the privacy notice; its take-down section is linked from deck hosts. */
+export const PRIVACY_PATH = '/privacy';
+export const TAKE_DOWN_ID = 'take-down';
+
+export function privacyUrl(origin: string): string {
+  return `${origin}${PRIVACY_PATH}`;
+}
+
 /** D229: the landing page's canonical URL is the root, whatever path or state served it. */
 export function landingUrl(origin: string): string {
   return `${origin}/`;

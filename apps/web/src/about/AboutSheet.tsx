@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useRef, type ReactElement } from 'react';
 import { configQuery } from '../api/queries';
 import { HEADER_LOGO_SRC } from '../app/AppHeader';
+import { mainUrl } from '../app/host';
 import { usePendingUpdate } from '../app/sw-update-store';
 import { Button } from '../ui/buttons/Button';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
@@ -12,6 +13,7 @@ import {
   ISSUES_URL,
   LICENSE_URL,
   NOTICES_PATH,
+  PRIVACY_PATH,
   releasedLabel,
   SECURITY_URL,
   serverVersion,
@@ -138,6 +140,13 @@ export function AboutSheet({
           , built on open-source packages whose notices ship with the app.
         </p>
         <div className="about__links">
+          <ButtonLink
+            href={mainUrl(PRIVACY_PATH)}
+            icon="external"
+            label="Privacy notice"
+            variant="ghost"
+            external
+          />
           <ButtonLink
             href={SOURCE_URL}
             icon="external"

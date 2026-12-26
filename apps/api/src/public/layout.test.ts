@@ -21,8 +21,10 @@ describe('layout white-label footer (D610, FR-019)', () => {
   it('links the main site, privacy and take-down on a deck host, in English', () => {
     const html = layout({ ...head, mainUrl: 'https://gobbit.example.test' }, main);
     expect(html).toContain('<a href="https://gobbit.example.test/">Powered by Gobbit</a>');
-    expect(html).toContain('href="https://gobbit.example.test/welcome">Privacy</a>');
-    expect(html).toContain('Take-down requests</a>');
+    expect(html).toContain('href="https://gobbit.example.test/privacy">Privacy</a>');
+    expect(html).toContain(
+      'href="https://gobbit.example.test/privacy#take-down">Take-down requests</a>',
+    );
   });
 
   it('is Hebrew for a Hebrew deck', () => {

@@ -93,6 +93,7 @@ export const ROUTE_CLASSES: Record<string, RouteClass> = {
   'GET /welcome': 'main-only',
   'GET /welcome/joined': 'main-only',
   'POST /welcome': 'main-only',
+  'GET /privacy': 'main-only',
   'POST /webhooks/resend/inbound': 'main-only',
 
   'GET /decks/:id': 'deck',

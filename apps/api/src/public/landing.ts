@@ -9,7 +9,7 @@ import { heroHeading } from './landing-definition';
 import type { LandingField, LandingFormErrors, LandingFormValues } from './landing-form';
 import { LANDING_CSS } from './landing-styles';
 import { layout, type PageHead } from './layout';
-import { LANDING_PATH, landingUrl } from './public-url';
+import { LANDING_PATH, landingUrl, PRIVACY_PATH } from './public-url';
 
 /** D226–D230: the page's states, chosen by the route (data-model § Page states). */
 export type LandingState =
@@ -132,6 +132,6 @@ ${view.state === 'signed-in' ? '' : h`<p>${copy.hero.invite}</p>`}
 ${stateMessage(view, copy)}
 <ul class="uses">${uses}</ul>
 ${FORM_STATES.has(view.state) ? joinForm(view, copy) : ''}
-<footer><p>${copy.privacy}${view.analytics ? h` ${consentOpenButton()}` : ''}</p><p>${copy.footer}</p></footer>`;
+<footer><p>${copy.privacy} <a href="${PRIVACY_PATH}">${copy.privacyLink}</a>${view.analytics ? h` ${consentOpenButton()}` : ''}</p><p>${copy.footer}</p></footer>`;
   return layout(head(view, copy), main, { css: LANDING_CSS, headerLink: headerLink(view, copy) });
 }

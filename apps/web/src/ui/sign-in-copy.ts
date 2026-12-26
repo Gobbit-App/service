@@ -27,6 +27,7 @@ export interface SignInCopy {
   sendPassword: string;
   /** Like `sentBody`, for a password link. */
   passwordSentBody: string;
+  privacy: string;
 }
 
 export const SIGN_IN_COPY: Record<Language, SignInCopy> = {
@@ -56,6 +57,7 @@ export const SIGN_IN_COPY: Record<Language, SignInCopy> = {
     sendPassword: 'Send password link',
     passwordSentBody:
       "If {email} has a Gobbit account, a link to set a password is on its way. If it doesn't, we've sent a link to join the waitlist.",
+    privacy: 'Privacy notice',
   },
   he: {
     email: 'אימייל',
@@ -82,5 +84,6 @@ export const SIGN_IN_COPY: Record<Language, SignInCopy> = {
     sendPassword: 'שליחת קישור לסיסמה',
     passwordSentBody:
       'אם יש חשבון Gobbit עבור {email}, קישור להגדרת סיסמה בדרך אליכם. אם אין, שלחנו קישור להצטרפות לרשימת ההמתנה.',
+    privacy: 'הודעת פרטיות',
   },
 };

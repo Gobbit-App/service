@@ -65,8 +65,9 @@ import { PUBLIC_READ_PER_HOUR, PUBLIC_SEARCH_PER_HOUR } from '@gobbit/shared';
 import { REPORT_VISITOR_PER_IP_PER_HOUR } from '@gobbit/shared/reports';
 import { registerWaitlistRoutes } from './routes/waitlist';
 import { registerLandingRoutes } from './routes/landing';
+import { registerPrivacyRoutes } from './routes/privacy';
 import { LANDING_DECISION_LEVELS, type LandingDecisions } from './services/landing.events';
-import { LANDING_JOINED_PATH, LANDING_PATH } from './public/public-url';
+import { LANDING_JOINED_PATH, LANDING_PATH, PRIVACY_PATH } from './public/public-url';
 import { registerAdminWaitlistRoutes } from './routes/admin-waitlist';
 import { registerAdminDeckRoutes } from './routes/admin-decks';
 import { registerAdminDomainRoutes } from './routes/admin-domains';
@@ -204,6 +205,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
     c.req.method === 'POST' ? next() : landingReadLimit(c, next);
   app.use(LANDING_PATH, landingReads);
   app.use(LANDING_JOINED_PATH, landingReads);
+  app.use(PRIVACY_PATH, landingReadLimit);
 
   registerHealthRoutes(app, { pool: deps.pool, commit: env.GIT_SHA });
   // D606: Caddy's forward_auth target; the host gate has already answered 421/503 by here.
@@ -255,6 +257,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
       levels: LANDING_DECISION_LEVELS,
     }),
   });
+  registerPrivacyRoutes(app, env);
   registerAdminWaitlistRoutes(app, services);
   registerAdminDeckRoutes(app, services);
   registerAdminDomainRoutes(app, services);

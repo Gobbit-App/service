@@ -94,7 +94,7 @@ export default defineConfig({
       '^/s/.*': { target: API_TARGET, changeOrigin: false },
       // D177/D226: public pages, the landing page, sitemap and robots.txt are API-rendered
       // (Caddy does the same; dev does not emulate Caddy's cookieless `/` rule).
-      '^/(p/.*|welcome(/joined)?|sitemap\\.xml|robots\\.txt)$': {
+      '^/(p/.*|privacy|welcome(/joined)?|sitemap\\.xml|robots\\.txt)$': {
         target: API_TARGET,
         changeOrigin: false,
       },

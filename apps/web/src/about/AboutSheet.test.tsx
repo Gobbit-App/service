@@ -96,6 +96,7 @@ describe('AboutSheet (D354)', () => {
     );
     expect(hrefs).toEqual({
       'Mozilla Public License 2.0': 'https://github.com/Gobbit-App/service/blob/main/LICENSE',
+      'Privacy notice': '/privacy',
       'Source code': 'https://github.com/Gobbit-App/service',
       'Open-source notices': '/licenses.txt',
       'Report a problem': 'https://github.com/Gobbit-App/service/issues',
