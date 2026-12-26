@@ -12,11 +12,6 @@
   .type-chooser .type-tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-
-  /* Two tiles on the last row: the last one takes the hole. */
-  .type-chooser .type-tile:last-child:nth-child(3n + 2) {
-    grid-column: span 2;
-  }
 }
 
 .type-tile {
@@ -38,16 +33,6 @@
   text-align: start;
   cursor: pointer;
   box-shadow: var(--card-shadow);
-}
-
-/* An odd last tile takes the whole row, laid out sideways. */
-.type-tile:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    'art name check'
-    'art hint check';
-  column-gap: var(--space-3);
 }
 
 .type-tile:focus-visible {
@@ -80,10 +65,6 @@
   transition:
     background-color var(--motion-fast) var(--ease-out),
     color var(--motion-fast) var(--ease-out);
-}
-
-.type-tile:last-child:nth-child(odd) .type-tile__art {
-  margin-bottom: 0;
 }
 
 .type-tile:focus-visible .type-tile__art,
