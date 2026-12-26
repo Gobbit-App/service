@@ -1,5 +1,5 @@
 # Production overlay (ADR-099): layered on docker-compose.yml by production-deploy.sh on the
-# production server. Adds the database and the tunnel; no service publishes a host port.
+# production server. Adds the database and the tunnel; the only host port is the database, on loopback.
 # Non-secret values are literals here; secrets live in /opt/gobbit/.env on the server.
 name: gobbit
 
@@ -17,6 +17,9 @@ services:
       POSTGRES_USER: gobbit
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       POSTGRES_DB: gobbit
+    ports:
+      # Loopback only: the backup job reaches it through an SSH tunnel. Never drop the 127.0.0.1.
+      - '127.0.0.1:5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
