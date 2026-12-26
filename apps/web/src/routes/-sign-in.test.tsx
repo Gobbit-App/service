@@ -52,6 +52,10 @@ describe('sign-in route on a deck host (062)', () => {
     await renderSignIn({});
     const lead = await screen.findByText('המשפחה שלנו');
     expect(lead.parentElement).toHaveTextContent('כניסה אל המשפחה שלנו');
+    expect(screen.getByRole('link', { name: 'הודעת פרטיות' })).toHaveAttribute(
+      'href',
+      'https://m.example/privacy',
+    );
   });
 });
 

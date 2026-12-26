@@ -19,8 +19,8 @@ field outside the allow-list cannot leak. Field list: `specs/060-export-and-dele
   they sent carry deck, role, state and dates, no address. Devices, tokens and Google identities are descriptions.
 - `devices.password` (065) is `{ setAt, changedAt }` or null: the member learns a password exists; the stored hash is never
   exported. `password_credentials` is `export`, `erase` in the registry: it stays with a closed account through the undo
-  window (undo brings it back; sign-in refuses a closed account) and goes by FK cascade at erasure. The future privacy
-  notice (E7a) names this stored protected form of the password.
+  window (undo brings it back; sign-in refuses a closed account) and goes by FK cascade at erasure. The privacy
+  notice names this stored protected form of the password.
 - `reactions` (066) lists the person's Likes and Useful marks (deck, card title, kind) on cards they can still read, their own cards included.
 - `reportsMade` (064) lists the person's own card reports: card id, deck slug, reason, note, state, created and closed
   times. Visitor reports are linked to nobody. Erasure nulls the reporter and closer of a report; curators then see
@@ -65,7 +65,18 @@ username hold (`released_by` null), and hard-deletes the `accounts` row. FKs the
 null). A failure leaves `erased_at` null and the next run retries (`account.erase · failed`).
 
 Analytics, logs and backups (D581): after erasure no row maps the Umami id to a person; logs hold ids and keyed hashes
-and rotate, backups rotate. The rotation periods belong in the privacy notice (E7a).
+and rotate, backups rotate. The notice says only that
+backups are replaced over time; it names no period, since none is enforced by the code.
+
+## Privacy notice (E7a)
+
+- `GET /privacy` (`routes/privacy.ts`, `public/privacy.ts`): one static English page, the same for visitors and members,
+  no tracker, `main-only` on deck hosts. Linked from the landing page, sign-in, About, public pages and the deck-host
+  footer (its take-down link goes to `#take-down`).
+- Retention periods come from the shared constants and env, and AI, push, Google and analytics appear only when this
+  server has them on. A new vendor, a new kind of personal data or a changed retention updates the notice and its
+  `UPDATED` date in the same PR.
+- Requests that arrive by mail: `infra/README.md` → Privacy and take-down requests.
 
 ## Hand-over and waiting decks (D576–D578)
 

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { api, unwrap } from '../api/client';
 import { configQuery } from '../api/queries';
-import { getDeckHost } from '../app/host';
+import { getDeckHost, mainUrl } from '../app/host';
 import { postSignInTarget, safeNext } from '../api/session-redirect';
 import { frameOf } from '@gobbit/shared/i18n';
 import { useNavigateHref } from '../ui/NavLink';
@@ -67,12 +67,15 @@ function SignIn() {
         {...(host ? { copy: SIGN_IN_COPY[host.language] } : {})}
         {...(googleHref ? { googleHref } : {})}
       />
-      {/* D226: a plain anchor; /welcome is API-rendered, outside the SPA. */}
-      {!host && (
-        <p className="sign-in__join">
-          New here? <a href="/welcome">Join the waitlist</a>
-        </p>
-      )}
+      {/* D226: plain anchors; /welcome and /privacy are API-rendered, outside the SPA. */}
+      <p className="sign-in__join">
+        {!host && (
+          <>
+            New here? <a href="/welcome">Join the waitlist</a> ·{' '}
+          </>
+        )}
+        <a href={mainUrl('/privacy')}>{SIGN_IN_COPY[host?.language ?? 'en'].privacy}</a>
+      </p>
     </main>
   );
 }

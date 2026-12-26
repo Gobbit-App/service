@@ -26,6 +26,7 @@ describe('NAVIGATION_DENYLIST', () => {
   it.each([
     '/welcome',
     '/welcome/joined',
+    '/privacy',
     '/i/1/report',
     '/version.json',
     '/sitemap.xml',

@@ -27,6 +27,7 @@ export const LENIENT_PATHS = [
   // 030: an expired cookie on the landing page shows the anonymous page, not a 401.
   '/welcome',
   '/welcome/joined',
+  '/privacy',
   '/invites/preview',
 ];
 
