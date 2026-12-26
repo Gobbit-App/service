@@ -7,3 +7,7 @@
 - Test tasks written before their code are marked done once the matching implementation turns them green.
 
 ## Deviations
+
+## Notes
+
+- The reader language is pinned to English on `main` (D595), so the bottom-bar menu shows "Saved" even in a Hebrew deck today. The Hebrew label is in the copy table and unit tested; it appears when the pin is lifted.
