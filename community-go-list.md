@@ -248,7 +248,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-26 | K2, K3 | progress | The 068 spec is merged; implementation has not started. | #284 |
 | 2026-12-26 | I5, E5 | progress | Retention confirmed by the maintainer: 30 days, stored off the server; the privacy notice says so. Still open: the second copy, the failure alert, a restore onto a scratch VM, and moving the schedule off the home lab. | #288 |
 | 2026-12-26 | E4 | start | Specified as `069-last-checked`. Deviation: a separate "last checked" date with "Still correct", an import month and a "Cards to check" list, instead of showing the publish date (`verifiedAt`) to readers. | [`specs/069-last-checked`](specs/069-last-checked/spec.md) |
-| 2026-12-26 | L5 | addition | New item: old sign-in links and ended sessions are deleted daily. The waitlist summary now reads `joined` from `registered_at`; since 055 it could not count anyone invited later. Tick on merge. | #PRNUM |
+| 2026-12-26 | L5 | addition | New item: old sign-in links and ended sessions are deleted daily. The waitlist summary now reads `joined` from `registered_at`; since 055 it could not count anyone invited later. Tick on merge. | #295 |
 
 ## Goal and definition of done
 
