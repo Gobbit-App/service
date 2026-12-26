@@ -1,9 +1,10 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { categories, deckDomains, decks, type DeckRow } from '@gobbit/db';
 import { createDeck, openSession } from '@gobbit/db/test';
+import { buildNotifyService } from '../src/push/push-wiring';
 import { MemoryOgStore } from '../src/share/og-store';
-import { FAMILY_ID, fixtureId, setupApiTest } from './helpers';
+import { FAMILY_ID, fixtureId, json, setupApiTest } from './helpers';
 
 const APP_URL = 'http://app.test';
 const HOST = 'origin.deck.test';
@@ -62,6 +63,49 @@ describe('deck origin (062)', () => {
     expect([200, 201]).toContain(res.status);
     return /https?:\/\/\S+\/auth\/callback\?token=[\w-]+/.exec(ctx.mailer.sent.at(-1)!.text)![0];
   };
+
+  /** The mail of a reminder that falls due while the domain has `status`. */
+  const reminderMail = async (status: 'pending' | 'active' | 'failed') => {
+    await setStatus('pending'); // the main host refuses an active domain's deck, so create first
+    const title = `Reminder while ${status}`;
+    const res = await ctx.app.request(`/decks/${deck.slug}/items`, {
+      method: 'POST',
+      headers: ctx.as(),
+      body: JSON.stringify({
+        type: 'reminder',
+        title,
+        payload: {
+          deadline: new Date(Date.now() + 86_400_000).toISOString(),
+          showBefore: { amount: 1, unit: 'hours' },
+          dismiss: { mode: 'me', userIds: [] },
+          timeZone: 'Europe/London',
+        },
+      }),
+    });
+    expect(res.status).toBe(201);
+    const { id } = (await json(res)) as { id: string };
+    await ctx.t.db.execute(
+      sql`update reminders set deadline = date_trunc('milliseconds', now() - interval '5 minutes') where item_id = ${id}`,
+    );
+    await setStatus(status);
+    ctx.mailer.clear();
+    await buildNotifyService({ db: ctx.t.db, env: ctx.env, mailer: ctx.mailer }).tick('job-1');
+    const mail = ctx.mailer.sent.find((m) => m.subject.includes(title));
+    return { id, text: mail?.text };
+  };
+
+  it.each([
+    ['pending', APP_URL],
+    ['failed', APP_URL],
+    ['active', `http://${HOST}`],
+  ] as const)(
+    'a reminder mail for a deck whose domain is %s links the card on %s',
+    async (status, origin) => {
+      const { id, text } = await reminderMail(status);
+      expect(text).toContain(`${origin}/i/${id}`);
+      expect(text).toContain(`${APP_URL}/settings`);
+    },
+  );
 
   it.each(['pending', 'failed'] as const)('a %s domain keeps the main origin', async (status) => {
     await setStatus(status);

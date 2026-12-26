@@ -40,10 +40,10 @@ describe('reminderPushMessage', () => {
 });
 
 describe('reminderEmail', () => {
-  it('links the card and the settings page on the app origin, escaping the html', () => {
-    const mail = reminderEmail(notice, 'https://app.example.test');
+  it('links the card on the deck origin and settings on the app origin, escaping the html', () => {
+    const mail = reminderEmail(notice, 'https://deck.example.test', 'https://app.example.test');
     expect(mail.subject).toBe('Reminder: Pay <rent>');
-    expect(mail.text).toContain('https://app.example.test/i/item-1');
+    expect(mail.text).toContain('https://deck.example.test/i/item-1');
     expect(mail.text).toContain('https://app.example.test/settings');
     expect(mail.html).toContain('Pay &lt;rent&gt;');
     expect(mail.html).not.toContain('<rent>');

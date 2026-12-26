@@ -41,6 +41,7 @@ function setup(opts: {
     claim: vi.fn().mockResolvedValue(opts.claimed),
     context: vi.fn().mockResolvedValue({
       title: 'Pay rent',
+      deckId: 'deck-1',
       deckName: 'Home',
       payload: { timeZone: 'UTC' },
       email: 'member@example.test',
@@ -96,6 +97,10 @@ function setup(opts: {
     send: vi.fn().mockResolvedValue(opts.pushOutcome ?? { kind: 'sent' }),
   };
   const decisions = { record: vi.fn() };
+  const deckOrigin = vi.fn(async (deckId: string) => ({
+    url: `https://${deckId}.example.test`,
+    deckHost: true,
+  }));
   const service = createNotifyService({
     notifications: notifications as unknown as NotificationsRepo,
     pushSubscriptions,
@@ -103,6 +108,7 @@ function setup(opts: {
     push,
     limits: { batch: 10, maxAttempts: 3, retryBaseSeconds: 60, graceMinutes: 30 },
     appUrl: 'https://app.example.test',
+    deckOrigin,
     decisions,
     now: () => NOW,
   });
@@ -120,6 +126,7 @@ describe('notify deliver (D295)', () => {
       expect.objectContaining({
         to: 'member@example.test',
         subject: 'Reminder: Pay rent',
+        text: expect.stringContaining('https://deck-1.example.test/i/item-1'),
         idempotencyKey: 'reminder-d1',
       }),
     );
