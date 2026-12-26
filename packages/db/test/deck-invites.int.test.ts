@@ -100,6 +100,7 @@ describe('migrations: 0033_deck_invites and 0034_link_invite_reason (055)', () =
 
   it('round-trips down and up, backfilling expires_at on pending live memberships only', async () => {
     await runMigrations(ctx.pool);
+    expect(await rollbackLatest(ctx.pool)).toBe('0045_waitlist_summary_registered');
     expect(await rollbackLatest(ctx.pool)).toBe('0044_item_reactions');
     expect(await rollbackLatest(ctx.pool)).toBe('0043_password_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0042_card_reports');
@@ -143,7 +144,7 @@ describe('migrations: 0033_deck_invites and 0034_link_invite_reason (055)', () =
     await ins(ids[2]!, 'NULL', 'now()'); // pending, deleted
 
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0044_item_reactions');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0045_waitlist_summary_registered');
     const rows = await ctx.pool.query('SELECT user_id, expires_at FROM memberships');
     const exp = new Map(rows.rows.map((r) => [r.user_id, r.expires_at]));
     expect(exp.get(ids[0]!)).toBeInstanceOf(Date);
@@ -159,6 +160,7 @@ describe('migrations: 0033_deck_invites and 0034_link_invite_reason (055)', () =
        VALUES ($1, 'li@example.test', 'L', 'link_invite')`,
       [acc.rows[0].id],
     );
+    expect(await rollbackLatest(ctx.pool)).toBe('0045_waitlist_summary_registered');
     expect(await rollbackLatest(ctx.pool)).toBe('0044_item_reactions');
     expect(await rollbackLatest(ctx.pool)).toBe('0043_password_sign_in');
     expect(await rollbackLatest(ctx.pool)).toBe('0042_card_reports');
@@ -175,6 +177,6 @@ describe('migrations: 0033_deck_invites and 0034_link_invite_reason (055)', () =
     );
     expect(r.rows).toEqual([{ v: 'deck_invite' }]);
     await runMigrations(ctx.pool);
-    expect(await getLatestMigrationTag(ctx.pool)).toBe('0044_item_reactions');
+    expect(await getLatestMigrationTag(ctx.pool)).toBe('0045_waitlist_summary_registered');
   });
 });

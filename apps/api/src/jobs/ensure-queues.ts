@@ -18,6 +18,7 @@ const QUEUE_POLICIES = {
   [QUEUES.eventRollSweep]: 'singleton',
   [QUEUES.usagePoll]: 'singleton',
   [QUEUES.eraseAccounts]: 'singleton',
+  [QUEUES.pruneSignIns]: 'singleton',
   [QUEUES.domainCheckPending]: 'singleton',
   [QUEUES.domainCheckActive]: 'singleton',
   [QUEUES.domainSweep]: 'singleton',

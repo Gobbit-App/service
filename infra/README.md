@@ -193,6 +193,7 @@ The history of one entry is the `waitlist_events` query in § Waitlist.
 | Mode in effect | `jq 'select(.event=="registration.mode") \| [.level,.mode]'` | any `warn` (production running `open`) |
 | Sign-in requests | `jq -c 'select(.event=="auth.magic_link") \| [.outcome,.reason]' \| sort \| uniq -c` | `refused` > 30 per hour; `waitlisted` share > 3× its 7-day average |
 | Callbacks | `jq -c 'select(.event=="auth.callback") \| [.outcome,.reason]' \| sort \| uniq -c` | `failed` > 25% over 1 hour with ≥ 20 callbacks; `closed` > 10 per day |
+| Sign-in link and session prune | `jq 'select(.event=="auth.prune")'` (worker, daily) | no event for 2 days |
 | Registrations | `jq -c 'select(.event=="users.register") \| [.outcome,.via]' \| sort \| uniq -c` | any `created` with `via` `open_sign_in` while production runs `waitlist` (must be impossible) |
 | Waitlist door refusals | `jq -c 'select(.event=="waitlist.registered" and .outcome=="refused") \| [.reason,.via]' \| sort \| uniq -c` | &gt; 20 per hour |
 | Ride-along deck not attached | `jq -c 'select(.event=="waitlist.admin" and .outcome=="deck_skipped") \| [.reason,.actorId]' \| sort \| uniq -c` | any `admin_address` (an admin tried to seat an admin) |

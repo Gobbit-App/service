@@ -24,6 +24,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | L | L1 | setup | Cache public HTML at Cloudflare | no |
 | L | L2 | small fix | Embedding sweep every 10 minutes | no |
 | L | L3 | small fix | Job polling per queue type | no |
+| L | L5 | small fix | Daily pruning of old sign-in links and sessions | no |
 | **Stage 3 — Alpha** | | | | |
 | A | A1 | spec | Card-per-section Markdown import | yes |
 | A | A2 | spec | Per-card fields in the import file | yes |
@@ -247,6 +248,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-26 | K2, K3 | progress | The 068 spec is merged; implementation has not started. | #284 |
 | 2026-12-26 | I5, E5 | progress | Retention confirmed by the maintainer: 30 days, stored off the server; the privacy notice says so. Still open: the second copy, the failure alert, a restore onto a scratch VM, and moving the schedule off the home lab. | #288 |
 | 2026-12-26 | E4 | start | Specified as `069-last-checked`. Deviation: a separate "last checked" date with "Still correct", an import month and a "Cards to check" list, instead of showing the publish date (`verifiedAt`) to readers. | [`specs/069-last-checked`](specs/069-last-checked/spec.md) |
+| 2026-12-26 | L5 | addition | New item: old sign-in links and ended sessions are deleted daily. The waitlist summary now reads `joined` from `registered_at`; since 055 it could not count anyone invited later. Tick on merge. | #295 |
 
 ## Goal and definition of done
 
@@ -648,6 +650,7 @@ Small changes to do now, before load arrives. L1–L3 are small fixes (no spec-k
   - Before stage 4 (waitlist cohort), where mail volume peaks.
   - E2E tier: smoke for sign-up and sign-in by password; full for Google (faked provider) and reset.
   - Part 2 started → [`065-password-sign-in`](specs/065-password-sign-in/spec.md)
+- [ ] **L5. Prune sign-in links and sessions.** A daily `prune-sign-ins` job deletes sign-in links 3 days after they expire and sessions 1 day after they expire or are revoked (code constants, no env var). Nothing deleted either before, and both hold personal data. E2E tier: none.
 
 ## Order
 
