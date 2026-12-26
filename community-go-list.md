@@ -243,7 +243,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-26 | E9 | start | Take-down contact chosen: `takedown@thegobbit.app`. Open: the address in Cloudflare Email Routing with a test mail, and the same-day process note. | Track E |
 | 2026-12-26 | E7a | start | Privacy notice being written, with `admin@thegobbit.app` as the contact. | Track E |
 | 2026-12-26 | E7a | progress | The notice is written at `/privacy`, linked from the landing page, About, sign-in and the public pages. Open: the maintainer's read of the wording, and the merge. | #288 |
-| 2026-12-26 | E9 | progress | The take-down contact is in the notice and on every public page, and the same-day steps are in the runbook. Open: the address in Cloudflare Email Routing with a test mail, before the merge. | #288, `infra/README.md` |
+| 2026-12-26 | E9 | progress | The take-down contact is in the notice and on every public page, and the same-day steps are in the runbook. The address is routed in Cloudflare Email Routing. Open: the merge. | #288, `infra/README.md` |
 | 2026-12-26 | K2, K3 | progress | The 068 spec is merged; implementation has not started. | #284 |
 
 ## Goal and definition of done
