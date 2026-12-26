@@ -63,7 +63,7 @@ After a message, or on a weekly look, the maintainer opens one page that shows w
 
 ### Edge Cases
 
-- Collection itself stops: an email says that numbers stopped arriving, because every other alert is then blind.
+- Collection itself stops: a phone message says that numbers stopped arriving, because every other alert is then blind.
 - The monitoring service is unreachable, or its credentials are wrong: production runs and deploys as before.
 - Monitoring is not configured on a server: nothing extra runs and nothing fails.
 - A deploy restarts everything: no alert fires.
@@ -104,7 +104,7 @@ After a message, or on a weekly look, the maintainer opens one page that shows w
   | Oldest waiting import or search-index job | older than 5 minutes | |
   | No successful reminder run | | about 15 minutes |
   | Quotas not read | 3 hours | 6 hours |
-  | Numbers stop arriving | 10 minutes | |
+  | Numbers stop arriving | | 10 minutes |
 
 - **FR-010**: Alerts MUST NOT travel through Gobbit's own mail or server.
 - **FR-011**: A message MUST say in plain words what is wrong, say when it is over, and repeat at most every 4 hours while it lasts.

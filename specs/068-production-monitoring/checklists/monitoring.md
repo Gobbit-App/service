@@ -10,9 +10,9 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is every situation that raises an alert listed with its limit, duration and channel? [Completeness, Spec §FR-009]
-- [ ] CHK002 Is every field that may leave the server named, and everything else excluded? [Completeness, Spec §FR-006, data-model.md log_line]
-- [ ] CHK003 Are the sources whose lines never leave named, with the reason? [Completeness, Spec §FR-005, §Clarifications]
+- [x] CHK001 Is every situation that raises an alert listed with its limit, duration and channel? [Completeness, Spec §FR-009]
+- [x] CHK002 Is every field that may leave the server named, and everything else excluded? [Completeness, Spec §FR-006, data-model.md log_line]
+- [x] CHK003 Are the sources whose lines never leave named, with the reason? [Completeness, Spec §FR-005, §Clarifications]
 - [ ] CHK004 Is every step that is done by hand listed as such? [Completeness, research D683, quickstart B]
 - [ ] CHK005 Are the parts of Track K that are left out named? [Completeness, Spec §Clarifications]
 
@@ -21,7 +21,7 @@
 - [ ] CHK006 Is "failed request" defined so that refused requests are not counted? [Clarity, Spec §FR-005, §FR-009]
 - [ ] CHK007 Is "a fixed share of the server's memory" given a number? [Clarity, Spec §FR-003, research D686]
 - [ ] CHK008 Is "used" for disk and memory unambiguous? [Clarity, Spec §FR-009, contracts/alerts.yml]
-- [ ] CHK009 Is it clear what the two severities mean for the person receiving them? [Clarity, Spec §FR-009, research D683]
+- [x] CHK009 Is it clear what the two severities mean for the person receiving them? [Clarity, Spec §FR-009, research D683]
 
 ## Requirement Consistency
 
@@ -39,14 +39,14 @@
 ## Scenario Coverage
 
 - [ ] CHK017 Are requirements defined for missing, wrong and later removed credentials? [Coverage, Spec §Edge Cases, §FR-017]
-- [ ] CHK018 Are requirements defined for an alert whose own data stops arriving? [Coverage, Spec §Edge Cases, §FR-009]
+- [x] CHK018 Are requirements defined for an alert whose own data stops arriving? [Coverage, Spec §Edge Cases, §FR-009]
 - [ ] CHK019 Is it defined how a limit is changed and how a change is undone? [Coverage, Spec §FR-014, §FR-017]
-- [ ] CHK020 Is the case of a server without the needed journal addressed before the first deploy? [Coverage, plan §Rollout]
+- [x] CHK020 Is the case of a server without the needed journal addressed before the first deploy? [Coverage, plan §Rollout]
 
 ## Non-Functional Requirements
 
-- [ ] CHK021 Are the collector's rights on the server limited by a closed list? [Security, Spec §FR-004, contracts/deploy.md]
-- [ ] CHK022 Are the place of storage, how long data is kept and the processor record stated? [Privacy, Spec §FR-008, §Clarifications]
+- [x] CHK021 Are the collector's rights on the server limited by a closed list? [Security, Spec §FR-004, contracts/deploy.md]
+- [x] CHK022 Are the place of storage, how long data is kept and the processor record stated? [Privacy, Spec §FR-008, §Clarifications]
 - [ ] CHK023 Is the handling of both credentials stated, including where they may never appear? [Security, research D685, contracts/deploy.md]
 
 ## Dependencies & Assumptions

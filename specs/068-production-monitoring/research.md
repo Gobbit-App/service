@@ -45,6 +45,7 @@ Decisions D677–D686. D677 becomes ADR-101. Versions were checked in December 2
 
 - **Decision**: every rule carries `severity: page` (phone and email) or `severity: warn` (email). Contact points, the routing and the outside check are created by hand from the runbook.
 - **Why**: they hold a phone channel's token and an address, which must not be in a public repository, and they rarely change.
+- **Missing numbers** (`MetricsMissing`) are `page`, by the maintainer's choice on 2026-12-26: while they are missing, every other rule is blind.
 
 ## D684 Rules that work with counters that start missing
 

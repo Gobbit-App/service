@@ -169,7 +169,7 @@ The feature makes no decision about a person, their content or their experience,
 | The import endpoint or the outside check is missing on the free plan | L / M | seen in setup before anything depends on it; `mimirtool` fallback (D681) |
 | A stopped quota poll makes limits look fine | M / M | two rules on the age of the reading |
 | False messages make people ignore real ones | M / M | restart and low-traffic tests; SC-005 watched for two weeks |
-| Going back to a commit from before this feature removes the collector | L / L | "numbers stopped" email; the next newer deploy starts it again |
+| Going back to a commit from before this feature removes the collector | L / L | "numbers stopped" phone message; the next newer deploy starts it again |
 | Grafana Cloud is down | L / M | Healthchecks.io still alarms |
 
 ## Settle before starting

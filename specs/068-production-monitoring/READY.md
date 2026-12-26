@@ -11,9 +11,9 @@ All six approved by the maintainer on 2026-12-26.
 1. **A hosted service holds the numbers.** Production's numbers and shortened error lines go to Grafana Cloud's free plan, stored in the EU for 14 days. It must be named in the future privacy notice. Members notice nothing.
 2. **Very little of each log line leaves the server.** Only warnings and errors from the app itself, and only a fixed list of harmless fields. The full line stays on the server, so finding out exactly what happened still means looking there.
 3. **The app's own logs move to the server's system log.** This happens with the first deploy after the merge, even if monitoring is never switched on. If the server had no system log the app would not start, so one quick check comes before that deploy.
-4. **Two levels of urgency.** The phone rings when something is broken now. Email comes when a limit is getting close.
+4. **Two levels of urgency.** The phone rings when something is broken now, or when numbers stop arriving and the other alerts are blind. Email comes when a limit is getting close.
 5. **One failed request never rings the phone.** It takes at least five failures and more than 5% of all requests within five minutes. With little traffic, a small problem shows only on the page.
-6. **Monitoring can never stop a deploy.** If it fails to start, the site still goes live, and an email says numbers stopped arriving.
+6. **Monitoring can never stop a deploy.** If it fails to start, the site still goes live, and a phone message says numbers stopped arriving.
 
 ## Deviations
 

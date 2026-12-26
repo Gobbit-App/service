@@ -103,6 +103,6 @@ groups:
           or absent(up{job="gobbit-worker"} == 1)
           or absent(node_memory_MemTotal_bytes)
         for: 10m
-        labels: { severity: warn }
+        labels: { severity: page }
         annotations:
           summary: Numbers stopped arriving from the server, so the other alerts are blind.

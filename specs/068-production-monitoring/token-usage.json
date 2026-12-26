@@ -45,12 +45,12 @@
       },
       "models": {
         "claude-opus-5-6": {
-          "input": 45,
-          "output": 20164,
+          "input": 62,
+          "output": 25829,
           "cacheWrite5m": 755,
-          "cacheWrite1h": 337401,
-          "cacheRead": 2338934,
-          "costUSD": 5.0525
+          "cacheWrite1h": 435724,
+          "cacheRead": 3079029,
+          "costUSD": 6.5475
         },
         "claude-haiku-5-5": {
           "input": 4,
@@ -62,44 +62,44 @@
         }
       },
       "tokens": {
-        "input": 49,
-        "output": 22005,
-        "cacheWrite": 346975,
-        "cacheRead": 2344865,
-        "total": 2713894
+        "input": 66,
+        "output": 27670,
+        "cacheWrite": 445298,
+        "cacheRead": 3084960,
+        "total": 3557994
       },
-      "costUSD": 5.0546
+      "costUSD": 6.5496
     }
   ],
   "totals": {
     "entries": 2,
     "sessions": 1,
     "tokens": {
-      "input": 58,
-      "output": 34901,
-      "cacheWrite": 385309,
-      "cacheRead": 2933421,
-      "total": 3353689
+      "input": 75,
+      "output": 40566,
+      "cacheWrite": 483632,
+      "cacheRead": 3673516,
+      "total": 4197789
     },
-    "costUSD": 6.0547,
+    "costUSD": 7.5497,
     "byStep": {
       "tasks": {
         "tokens": 639795,
         "costUSD": 1.0001
       },
       "analyze": {
-        "tokens": 2713894,
-        "costUSD": 5.0546
+        "tokens": 3557994,
+        "costUSD": 6.5496
       }
     },
     "byModel": {
       "claude-opus-5-6": {
-        "input": 54,
-        "output": 33060,
+        "input": 71,
+        "output": 38725,
         "cacheWrite5m": 755,
-        "cacheWrite1h": 375735,
-        "cacheRead": 2927490,
-        "costUSD": 6.0526
+        "cacheWrite1h": 474058,
+        "cacheRead": 3667585,
+        "costUSD": 7.5476
       },
       "claude-haiku-5-5": {
         "input": 4,
@@ -112,8 +112,8 @@
     },
     "byMachine": {
       "K4VH9MVNCF": {
-        "tokens": 3353689,
-        "costUSD": 6.0547
+        "tokens": 4197789,
+        "costUSD": 7.5497
       }
     }
   }
