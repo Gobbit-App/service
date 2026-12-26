@@ -131,20 +131,14 @@ describe('waitlist invariants (D217, D221, D240)', () => {
     it('counts entries per week, kind, source and effective status', async () => {
       const week1 = new Date('2026-11-03T10:00:00Z'); // Tuesday → week of 2026-11-02
       const week2 = new Date('2026-11-10T10:00:00Z'); // → week of 2026-11-09
-      const joinedUser = await mkUser();
-      const invitedUser = await mkUser();
       const invited = { ...confirmed, status: 'invited', invited_at: new Date() };
-      await t.pool.query(
-        "INSERT INTO sessions (user_id, token_hash, kind, expires_at) VALUES ($1, 'tok-joined', 'cookie', now() + interval '1 day')",
-        [joinedUser],
-      );
 
       await insert({ created_at: week1 });
       await insert({ created_at: week1 });
       await insert({ created_at: week1, ...confirmed });
       await insert({ created_at: week1, kind: 'community', source: 'sign_in' });
-      await insert({ created_at: week2, ...invited, user_id: joinedUser });
-      await insert({ created_at: week2, ...invited, user_id: invitedUser });
+      await insert({ created_at: week2, ...invited, registered_at: new Date() });
+      await insert({ created_at: week2, ...invited });
       await insert({ created_at: week2, status: 'removed', removed_at: new Date() });
 
       const result = await t.pool.query(

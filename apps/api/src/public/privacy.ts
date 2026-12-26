@@ -2,6 +2,7 @@ import {
   ACCOUNT_UNDO_DAYS,
   INGEST_RAW_RETENTION_DAYS,
   ITEM_UNDELETE_DAYS,
+  MAGIC_LINK_RETENTION_DAYS,
   SEARCH_QUERY_RETENTION_DAYS,
   WAITLIST_PENDING_RETENTION_DAYS,
   type AppConfig,
@@ -108,7 +109,7 @@ ${config.analytics ? h`<p>If you allow it, we count which kinds of pages and fea
 <li><strong>The original content of things you share:</strong> ${INGEST_RAW_RETENTION_DAYS} days after the share is handled.</li>
 <li><strong>Closed reports:</strong> ${REPORT_RETENTION_DAYS} days.</li>
 <li><strong>Waitlist sign-ups you never confirm:</strong> ${WAITLIST_PENDING_RETENTION_DAYS} days after the link expires. Confirmed ones stay until you join or ask us to remove them.</li>
-<li><strong>Sign-in:</strong> you are signed out after ${days.SESSION_TTL_DAYS} days without use. Records of sign-in links are removed with your account, or when you ask if you have none.</li>
+<li><strong>Sign-in:</strong> you are signed out after ${days.SESSION_TTL_DAYS} days without use. Records of sign-in links are deleted ${MAGIC_LINK_RETENTION_DAYS} days after the link expires.</li>
 </ul>
 <p>We keep database backups for ${BACKUP_RETENTION_DAYS} days, away from the server that runs Gobbit. Deleted data can remain in them for that long.</p>
 </section>

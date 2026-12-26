@@ -76,6 +76,8 @@ backups are kept 30 days away from the server; that period is set in the backup 
 - Retention periods come from the shared constants and env, and AI, push, Google and analytics appear only when this
   server has them on. A new vendor, a new kind of personal data or a changed retention updates the notice and its
   `UPDATED` date in the same PR.
+- Sign-in links and ended sessions go by the daily `prune-sign-ins` job ([auth](auth.md#sessions-d27d31)); the notice reads
+  `MAGIC_LINK_RETENTION_DAYS`.
 - Requests that arrive by mail: `infra/README.md` → Privacy and take-down requests.
 
 ## Hand-over and waiting decks (D576–D578)

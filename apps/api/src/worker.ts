@@ -10,6 +10,7 @@ import {
   INGEST_SWEEP_CRON,
   MEDIA_SWEEP_CRON,
   SEARCH_QUERY_PRUNE_CRON,
+  SIGN_IN_PRUNE_CRON,
   WAITLIST_PRUNE_CRON,
 } from '@gobbit/shared';
 import { mediaMaxBytes, parseEnv } from './env';
@@ -62,6 +63,7 @@ import { createPruneDeletedItems } from './jobs/prune-deleted-items';
 import { createProfileRepo } from './repositories/profile.repo';
 import { createReportsRepo } from './repositories/reports.repo';
 import { createPruneWaitlist } from './jobs/prune-waitlist';
+import { createPruneSignIns } from './jobs/prune-sign-ins';
 import { createEraseAccounts } from './jobs/erase-accounts';
 import { createAccountEraser } from './services/account.service';
 import { ACCOUNT_DECISION_LEVELS, type AccountDecisions } from './services/account.events';
@@ -88,6 +90,8 @@ import { withJobMetrics, registerQueueGauges } from './metrics/job-metrics';
 import { initMetrics, getMetrics } from './metrics/registry';
 import { startMetricsServer } from './metrics/server';
 import { createUsageRepo } from './repositories/usage.repo';
+import { createMagicLinksRepo } from './repositories/magic-links.repo';
+import { createSessionsRepo } from './repositories/sessions.repo';
 import { createMailSendsRepo } from './repositories/mail-sends.repo';
 import { createUsagePollService } from './services/usage-poll.service';
 import { USAGE_POLL_DECISION_LEVELS, type UsagePollDecisions } from './services/usage-poll.events';
@@ -179,6 +183,16 @@ async function main() {
   await boss.schedule(QUEUES.pruneWaitlist, WAITLIST_PRUNE_CRON);
   await boss.work(QUEUES.pruneWaitlist, async ([job]: Job[]) => {
     await pruneWaitlist(job?.id ?? 'unknown');
+  });
+
+  // Old sign-in links and ended sessions are deleted daily
+  const pruneSignIns = createPruneSignIns({
+    links: createMagicLinksRepo(db),
+    sessions: createSessionsRepo(db),
+  });
+  await boss.schedule(QUEUES.pruneSignIns, SIGN_IN_PRUNE_CRON);
+  await boss.work(QUEUES.pruneSignIns, { pollingIntervalSeconds: 30 }, async ([job]: Job[]) => {
+    await pruneSignIns(job?.id ?? 'unknown');
   });
 
   // D571: closed accounts past their undo window are erased daily; media goes only with Cloudinary.

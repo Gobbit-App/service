@@ -132,6 +132,7 @@ export type AuthDecisions = {
     method?: 'mail' | 'google';
   };
   'registration.mode': { outcome: 'configured' };
+  'auth.prune': { outcome: 'pruned' };
 };
 
 export const AUTH_DECISION_LEVELS: Partial<Record<string, DecisionLevel>> = {

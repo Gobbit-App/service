@@ -151,6 +151,7 @@ A member can also sign in with their address or username and a password; the mai
 - `POST /auth/token-exchange` (cookie-authenticated only) mints a separate `bearer` session and returns `{ token, expiresAt }` once.
 - `POST /auth/logout` revokes the current session (clears the cookie); `POST /auth/logout-all` revokes all of the user's sessions.
 - Lookup is by hash, then `timingSafeEqual` on the stored hash. All expiry logic reads the injected clock `now()` (D42).
+- **Retention**: the daily `prune-sign-ins` job (`SIGN_IN_PRUNE_CRON`, 04:15) deletes sessions `SESSION_RETENTION_DAYS` (1) after they expire or are revoked, and `magic_links` rows `MAGIC_LINK_RETENTION_DAYS` (3) after the later of `expires_at` and `created_at` (D653 sets some expiries to the epoch). It records `auth.prune · pruned` with both counts. A link opened after that is `invalid` instead of `expired` or `used`.
 
 ### CORS and CSRF (D32)
 

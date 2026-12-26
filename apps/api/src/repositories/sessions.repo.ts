@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull } from 'drizzle-orm';
+import { and, eq, gt, isNull, lt, or } from 'drizzle-orm';
 import type { SessionKind } from '@gobbit/shared';
 import {
   deckDomains,
@@ -104,6 +104,15 @@ export function createSessionsRepo(db: DbExecutor) {
         .update(sessions)
         .set({ revokedAt: now })
         .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
+        .returning({ id: sessions.id });
+      return rows.length;
+    },
+
+    /** Deletes sessions that expired or were revoked before `before`; returns how many. */
+    async pruneEnded(before: Date): Promise<number> {
+      const rows = await db
+        .delete(sessions)
+        .where(or(lt(sessions.expiresAt, before), lt(sessions.revokedAt, before)))
         .returning({ id: sessions.id });
       return rows.length;
     },
