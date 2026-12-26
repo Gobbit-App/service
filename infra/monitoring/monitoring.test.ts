@@ -134,6 +134,13 @@ describe('alert rules (data-model.md alert_rule)', () => {
     ]);
   });
 
+  it('gives every rule a row in the runbook (FR-017)', () => {
+    const section = /^### Production monitoring.*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(
+      read('../README.md'),
+    )?.[1];
+    expect(rules.filter((r) => !section?.includes(`\n| \`${r.name}\` |`))).toEqual([]);
+  });
+
   it('reports a metric that is not listed', () => {
     expect(unlistedMetrics('sum (foo_total{a="b"}) or up offset 5m')).toEqual(['foo_total']);
   });
