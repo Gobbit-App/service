@@ -10,6 +10,8 @@ Unattended run.
 
 ## Deviations
 
+- Docker splits a log line over 16 KB; the pieces are not JSON, so the filter drops them and such a line never reaches Grafana (the request is still counted in the metrics). Joining them would mean changing the tested filter; noted in the runbook.
+
 ## Dashboard (T014)
 
 - `reminder-sweep` has no last-success metric, so "minutes since the last good run" is derived from the job counter over one day (accurate to about 3 minutes).

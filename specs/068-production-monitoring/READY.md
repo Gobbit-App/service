@@ -1,4 +1,4 @@
-STATUS: READY
+STATUS: IMPLEMENTED
 
 # 068 Production monitoring — readiness
 

@@ -49,5 +49,6 @@ Production only; setup and runbook are in [`infra/README.md`](../../infra/README
 - A smaller first set than the go-list's K3 (the rest is listed in [metrics](metrics.md)).
 - No warning for missing backups yet; it ships with the backups.
 - The planned label-overflow warning is left out: it points at a coding slip, not at a problem people feel.
+- A log line over 16 KB is split by Docker and never reaches Grafana; its failure is still counted.
 - `reminder-sweep` has no last-success metric, so the dashboard derives "minutes since the last good run" from the job counter over one day (accurate to about 3 minutes).
 - The dashboard's 14-day limit covers the default and quick ranges; a custom range can be longer, and retention limits what it shows.

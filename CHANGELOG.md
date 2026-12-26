@@ -13,7 +13,7 @@ here in the same PR. Mark entries that stop a deploy from starting without actio
 ### 2026-12-26 — Production monitoring (068, ADR-101)
 
 - New optional `GRAFANA_METRICS_URL`, `GRAFANA_METRICS_USER`, `GRAFANA_LOGS_URL`, `GRAFANA_LOGS_USER` and `GRAFANA_CLOUD_TOKEN` (secret; also the on switch), all empty by default, production server only (`/opt/gobbit/.env`). Staging is unchanged.
-- **Action required** before the next production deploy, with or without these settings: `api` and `worker` now log to the system journal and do not start without it. Run the journald check in [`infra/README.md` § Production monitoring](infra/README.md#production-monitoring-068-adr-101).
+- **Action required** before the next production deploy, with or without these settings: `api` and `worker` now log to the system journal and do not start without it; the server also needs Docker Compose 2.24.4 or newer. Run the checks in [`infra/README.md` § Production monitoring](infra/README.md#production-monitoring-068-adr-101).
 - Reinstall the deploy script on the production server before turning monitoring on; setup steps are in the same section.
 
 ### 2026-12-25 — Cloudinary root folder per environment

@@ -277,7 +277,7 @@ Setup (once):
 
 On the production server a collector (Grafana Alloy, `gobbit-alloy-1`) sends app and server numbers, and filtered `warn` and `error` lines of `api` and `worker`, to Grafana Cloud. The alert rules are in [monitoring/alerts.yml](monitoring/alerts.yml). Healthchecks.io stays independent.
 
-**Before the first deploy with this** (`api` and `worker` now log to the system journal, and do not start without it). On the server, as root: `docker run --rm --log-driver journald alpine true` succeeds and `/var/log/journal` exists (if not, `mkdir -p /var/log/journal`). Set `SystemMaxUse=1G` under `[Journal]` in `/etc/systemd/journald.conf`, then `systemctl restart systemd-journald`. `docker logs` keeps working.
+**Before the first deploy with this** (`api` and `worker` now log to the system journal, and do not start without it). On the server, as root: `docker run --rm --log-driver journald alpine true` succeeds and `/var/log/journal` exists (if not, `mkdir -p /var/log/journal`, and after the restart below `journalctl --flush`). `docker compose version` is 2.24.4 or newer (older cannot read the Compose file, and the deploy stops). Set `SystemMaxUse=1G` under `[Journal]` in `/etc/systemd/journald.conf`, then `systemctl restart systemd-journald`. `docker logs` keeps working.
 
 **Setup (once):**
 
@@ -312,7 +312,7 @@ Paste a Grafana service account token (Editor) that expires within a day. A seco
 2. `docker stop gobbit-alloy-1` for 20 minutes: `MetricsMissing` on the phone after about 15. Start it again.
 3. The rest: in a scratch copy of the `infra/monitoring` folder, change each remaining limit so that today's value is over it, and run the copy's `push.sh`. Tick off each message, then push the real one. Never commit the copy.
 
-**Finding a full line** by the `requestId` or `jobId` shown in Grafana, on the server: `journalctl CONTAINER_NAME=gobbit-api-1 CONTAINER_NAME=gobbit-worker-1 | grep <reference>`.
+**Finding a full line** by the `requestId` or `jobId` shown in Grafana, on the server: `journalctl CONTAINER_NAME=gobbit-api-1 CONTAINER_NAME=gobbit-worker-1 | grep <reference>`. Docker splits a line over 16 KB (a large failed database write can be one) into pieces: such a line never reaches Grafana, though its failure is still counted and alerted. Look for it on the server by time.
 
 **Turning off**: empty `GRAFANA_CLOUD_TOKEN` in `/opt/gobbit/.env` and `docker rm -f gobbit-alloy-1` (emptying the token alone leaves a running collector). Silence the rules in Grafana, or `MetricsMissing` rings.
 
