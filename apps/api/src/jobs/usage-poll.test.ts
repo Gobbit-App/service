@@ -8,7 +8,7 @@ describe('scheduleUsagePoll (D566)', () => {
     let handler: ((jobs: { id: string }[]) => Promise<void>) | undefined;
     const boss = {
       schedule: vi.fn(async () => undefined),
-      work: vi.fn(async (_n: string, fn: typeof handler) => {
+      work: vi.fn(async (_n: string, _options: object, fn: typeof handler) => {
         handler = fn;
         return 'worker';
       }),
@@ -18,7 +18,11 @@ describe('scheduleUsagePoll (D566)', () => {
     await scheduleUsagePoll(boss as never, poll);
 
     expect(boss.schedule).toHaveBeenCalledWith('usage-poll', '0 * * * *');
-    expect(boss.work).toHaveBeenCalledWith('usage-poll', expect.any(Function));
+    expect(boss.work).toHaveBeenCalledWith(
+      'usage-poll',
+      { pollingIntervalSeconds: 30 },
+      expect.any(Function),
+    );
     await handler?.([{ id: 'j1' }]);
     expect(poll.run).toHaveBeenCalledTimes(1);
     expect(poll.run).toHaveBeenCalledWith('j1');
