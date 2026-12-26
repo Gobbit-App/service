@@ -133,7 +133,7 @@ describe('Hebrew deck frame and labels (D494)', () => {
       '>Search<',
     ])
       expect(page).not.toContain(english);
-    expect(page.slice(page.lastIndexOf('<footer>'))).toMatch(HEBREW);
+    expect(page.slice(page.lastIndexOf('<footer>'))).toContain('<a href="/privacy">פרטיות</a>');
     expect(page).toMatch(/<button type="submit">[^<]*[א-ת]/);
     const search = searchPage(he, { deck, q: 'zzz', items: [], semantic: false });
     expect(search).not.toContain('Text matches only.');

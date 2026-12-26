@@ -242,6 +242,10 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-26 | I7 | progress | Push is on in production, both processes have a Healthchecks check, a copy of the server's env file is kept elsewhere, and Cloudflare now respects the origin's cache headers (`/sw.js` is `no-cache` again). Still open: email-in, the Shortcut, analytics (I6). | `infra/README.md` |
 | 2026-12-26 | E9 | start | Take-down contact chosen: `takedown@thegobbit.app`. Open: the address in Cloudflare Email Routing with a test mail, and the same-day process note. | Track E |
 | 2026-12-26 | E7a | start | Privacy notice being written, with `admin@thegobbit.app` as the contact. | Track E |
+| 2026-12-26 | E7a | progress | The notice is written at `/privacy`, linked from the landing page, About, sign-in and the public pages. Open: the maintainer's read of the wording, and the merge. | #288 |
+| 2026-12-26 | E9 | progress | The take-down contact is in the notice and on every public page, and the same-day steps are in the runbook. The address is routed in Cloudflare Email Routing. Open: the merge. | #288, `infra/README.md` |
+| 2026-12-26 | K2, K3 | progress | The 068 spec is merged; implementation has not started. | #284 |
+| 2026-12-26 | I5, E5 | progress | Retention confirmed by the maintainer: 30 days, stored off the server; the privacy notice says so. Still open: the second copy, the failure alert, a restore onto a scratch VM, and moving the schedule off the home lab. | #288 |
 | 2026-12-26 | E4 | start | Specified as `069-last-checked`. Deviation: a separate "last checked" date with "Still correct", an import month and a "Cards to check" list, instead of showing the publish date (`verifiedAt`) to readers. | [`specs/069-last-checked`](specs/069-last-checked/spec.md) |
 
 ## Goal and definition of done

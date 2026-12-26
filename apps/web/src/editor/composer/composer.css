@@ -60,6 +60,28 @@
   flex: none;
 }
 
+/* The chooser's current deck: a label, not a control. A long name is cut, never the heading. */
+.composer-bar__titles:has(+ .composer-bar__chip) {
+  flex: 1 0 auto;
+}
+
+.composer-bar__chip {
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.composer-bar__chip .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--color-accent);
+}
+
+.composer-bar__chip bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /*
  * Save is the one primary action: its word stays visible on phones too (scoped, D214). D323: so
  * do the form's own actions (Fetch preview, Add photo, Add row…) — an upload or link icon alone

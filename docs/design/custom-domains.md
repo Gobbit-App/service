@@ -43,7 +43,7 @@ fails on a route without one. A scoped session (below) on an unclassified route 
 | `account` | allowed | 403 `account-action` | `/auth/logout-all`, `/auth/token-exchange`, `/auth/reopen`, `/me/own-deck-note`, `/me/profile`, `/me/username/check`, `/me/avatar/*`, `/me/export`, `/me/deletion`, `/me/notification-preferences`, `/me/ingest-tokens*`, `POST /decks`, `POST /decks/:id/handoff` |
 | `admin` | platform admins | 403 `account-action` | `/admin/waitlist*`, `/admin/decks*`, `/admin/domains*` |
 | `anon` / `auth` | as without a domain | as without a domain, for the host's deck only | `/health`, `/host`, `/manifest.webmanifest`, `/config`, `/openapi.json`, `/sitemap.xml`, `/robots.txt`, `/waitlist`, `/waitlist/confirm`, `/public/:slug*`, `/p/:slug*`, `/`, `/search`, `/c/:category`, `/i/:itemId`, `/i/:itemId/report`, `/s/*`, `/auth/magic-link`, `/auth/callback` |
-| `main-only` | as today | 404 on a deck host, for everyone | `/auth/google/*`, `/welcome`, `/welcome/joined`, `POST /welcome`, `/webhooks/*` (any path under it, registered or not) |
+| `main-only` | as today | 404 on a deck host, for everyone | `/auth/google/*`, `/welcome`, `/welcome/joined`, `POST /welcome`, `/privacy`, `/webhooks/*` (any path under it, registered or not) |
 
 `GET /me` on a scoped session lists only this deck, `isPlatformAdmin` false, no `location`. Narrowing
 of the other `scoped-ok` routes: `GET /decks` lists this deck; `/me/pending` this deck's items; push
@@ -209,7 +209,7 @@ terminates TLS); the API's `/host` refuses unknown hosts with 421.
 | Form POSTs | exact deck origin, `same-site` refused (D614) |
 | Session cookie | `__Host-gobbit_session` only (D598) |
 | `/auth/callback` | link bound to the host, relative `Location` (D600) |
-| `/webhooks/*`, `/welcome`, `/auth/google/*` | 404 (`main-only`) |
+| `/webhooks/*`, `/welcome`, `/privacy`, `/auth/google/*` | 404 (`main-only`) |
 | `/public/*`, `/p/*`, `/s/*`, `/invites/preview` | the host's deck only, else the unknown-deck 404 |
 | `/stats/*` | as on the main host, no deck data in payloads |
 | `/metrics` | never public (internal `METRICS_PORT`, ADR-092) |
@@ -300,9 +300,8 @@ From `specs/062-custom-deck-domains/implementation-notes.md`:
   image, waitlist and auth mails not about a deck, the landing page. Not done: reminder notification mails still use `APP_URL` (`notify.service` is given `appUrl`, with
   no deck id in `DeliveryContext`), so their links name the main domain; `deck-origin.int.test.ts`
   (T072) exists but the task is not ticked, because that case is not covered.
-- FR-019: no privacy notice or take-down page exists on the main site yet, so both footer links on a
-  deck host point at `<mainUrl>/welcome` (`MAIN_SITE_PATH` in `public/layout.ts`). Error and not-found
-  pages carry no footer.
+- FR-019: the footer links on a deck host point at the main site's `/privacy` and `/privacy#take-down`
+  (`public/layout.ts`; `/welcome` until E7a). Error and not-found pages carry no footer.
 - E2E hostnames: `recipes.localhost` cannot be assigned (`tldts` has no suffix for `localhost`, and any
   `*.localhost` sits under a `localhost` main host), so the stack uses the main host
   `gobbit-e2e.localhost` and deck hosts like `r<hex>.recipes.localhost`; no check was weakened. Node
