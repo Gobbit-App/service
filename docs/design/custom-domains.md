@@ -103,8 +103,10 @@ through this call.
 - `domains/deck-origin.ts` `deckOrigin(deckId)` gives the deck's active-host origin
   (`{ url, deckHost: true, domainId }`) or the main origin. A `pending` or `failed` domain counts as
   none. Share URLs and previews, public page links, invite mails and invite links, deck sign-in mails
-  and the sitemap use it (`share/wiring.ts`, `services/index.ts`). `publicPath`/`publicUrl` take that
-  origin object; on a deck host paths have no `/p/<slug>` prefix.
+  and the sitemap use it (`share/wiring.ts`, `services/index.ts`), and so does the card link in a
+  reminder mail (`push/push-wiring.ts`; its settings link stays on the main origin, settings being
+  account-wide). `publicPath`/`publicUrl` take that origin object; on a deck host paths have no
+  `/p/<slug>` prefix.
 - On the main host, `middleware/main-domain-redirect.ts` (GET only) sends `/p/<slug>...` of a deck with
   an active domain to the same page there with a 301 and `Cache-Control: private, max-age=86400`, and
   `/s/<card>` and `/s/invite?t=` with a 302 and `no-store` (a share or invite URL can be a capability).
@@ -295,11 +297,11 @@ From `specs/062-custom-deck-domains/implementation-notes.md`:
 - Invites on a deck with an active domain, made from the main host, answer 404 (`deck_on_domain`).
 - A scoped owner can use `DELETE`/`PATCH /decks/:id` and `PUT /decks/:id/owner` on the domain (D599
   lists no exception).
-- Link origins (T072/T076) are only partly done. Kept on the main origin on purpose: admin and
-  account-reopen mails, the DTO `origin`, the `/s/invite` page's canonical and image, the static OG
-  image, waitlist and auth mails not about a deck, the landing page. Not done: reminder notification mails still use `APP_URL` (`notify.service` is given `appUrl`, with
-  no deck id in `DeliveryContext`), so their links name the main domain; `deck-origin.int.test.ts`
-  (T072) exists but the task is not ticked, because that case is not covered.
+- Link origins (T072/T076). Kept on the main origin on purpose: admin and account-reopen mails, the
+  DTO `origin`, the `/s/invite` page's canonical and image, the static OG image, waitlist and auth
+  mails not about a deck, the landing page, the settings link in reminder mails. Not ticked, because
+  no test covers `og:url` and `og:site_name` on a deck host, or the main-origin fallback of sign-in
+  mails and the sitemap while a domain is pending or failed.
 - FR-019: the footer links on a deck host point at the main site's `/privacy` and `/privacy#take-down`
   (`public/layout.ts`; `/welcome` until E7a). Error and not-found pages carry no footer.
 - E2E hostnames: `recipes.localhost` cannot be assigned (`tldts` has no suffix for `localhost`, and any

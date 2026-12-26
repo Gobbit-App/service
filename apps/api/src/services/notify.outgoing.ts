@@ -1,4 +1,5 @@
 import type { PushMessage } from '@gobbit/shared';
+import type { DeckOriginOf } from '../domains/deck-origin';
 import type { RenderedMail } from '../mail/templates';
 import type { ClaimedDelivery, NotificationsRepo } from '../repositories/notifications.repo';
 import { audienceOf } from './notify.event-plan';
@@ -21,6 +22,7 @@ type Reads = Pick<
 export async function reminderOutgoing(
   reads: Reads,
   d: ClaimedDelivery,
+  deckOrigin: DeckOriginOf,
   appUrl: string,
 ): Promise<Outgoing | null> {
   const ctx = await reads.context(d);
@@ -33,9 +35,10 @@ export async function reminderOutgoing(
     deadline: d.deadline,
     timeZone,
   };
+  const { url: deckUrl } = await deckOrigin(ctx.deckId);
   return {
     push: reminderPushMessage(notice),
-    email: reminderEmail(notice, appUrl),
+    email: reminderEmail(notice, deckUrl, appUrl),
     to: ctx.email,
   };
 }

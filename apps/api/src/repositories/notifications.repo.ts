@@ -58,6 +58,7 @@ export interface ClaimedDelivery {
 /** What a message says and whether it is still worth sending. */
 export interface DeliveryContext {
   title: string;
+  deckId: string;
   deckName: string;
   payload: Record<string, unknown>;
   email: string;
@@ -252,6 +253,7 @@ export function createNotificationsRepo(db: Db) {
           payload: items.payload,
           status: items.status,
           itemDeleted: items.deletedAt,
+          deckId: decks.id,
           deckName: decks.name,
           deckDeleted: decks.deletedAt,
           email: users.email,
@@ -267,6 +269,7 @@ export function createNotificationsRepo(db: Db) {
       if (!row) return null;
       return {
         title: row.title,
+        deckId: row.deckId,
         deckName: row.deckName,
         payload: row.payload,
         email: row.email,

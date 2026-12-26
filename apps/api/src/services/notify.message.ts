@@ -82,12 +82,13 @@ export function reminderPushMessage(n: ReminderNotice): PushMessage {
   };
 }
 
-export function reminderEmail(n: ReminderNotice, appUrl: string): RenderedMail {
+/** 062 FR-014: the card opens on its deck's host; settings are account-wide, so on the main one. */
+export function reminderEmail(n: ReminderNotice, deckUrl: string, appUrl: string): RenderedMail {
   return reminderDueEmail({
     title: n.title,
     deckName: n.deckName,
     due: formatDue(n.deadline, n.timeZone),
-    link: `${appUrl}/i/${n.itemId}`,
+    link: `${deckUrl}/i/${n.itemId}`,
     settingsLink: `${appUrl}/settings`,
   });
 }
