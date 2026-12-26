@@ -66,7 +66,7 @@
       "id": "08502ec4-6edc-43aa-b1df-d0adb38ee5ed#5",
       "step": "analyze",
       "startedAt": "2026-12-26T15:52:37.329Z",
-      "endedAt": "2026-12-26T15:59:19.160Z",
+      "endedAt": "2026-12-26T16:00:22.773Z",
       "sessionId": "08502ec4-6edc-43aa-b1df-d0adb38ee5ed",
       "machine": "K4VH9MVNCF",
       "account": {
@@ -75,35 +75,35 @@
       },
       "models": {
         "claude-opus-5-6": {
-          "input": 34,
-          "output": 25413,
+          "input": 36,
+          "output": 25826,
           "cacheWrite5m": 0,
-          "cacheWrite1h": 486482,
-          "cacheRead": 1739958,
-          "costUSD": 6.3703
+          "cacheWrite1h": 557728,
+          "cacheRead": 1758590,
+          "costUSD": 7.1024
         }
       },
       "tokens": {
-        "input": 34,
-        "output": 25413,
-        "cacheWrite": 486482,
-        "cacheRead": 1739958,
-        "total": 2251887
+        "input": 36,
+        "output": 25826,
+        "cacheWrite": 557728,
+        "cacheRead": 1758590,
+        "total": 2342180
       },
-      "costUSD": 6.3703
+      "costUSD": 7.1024
     }
   ],
   "totals": {
     "entries": 3,
     "sessions": 1,
     "tokens": {
-      "input": 47,
-      "output": 41147,
-      "cacheWrite": 607922,
-      "cacheRead": 2266821,
-      "total": 2915937
+      "input": 49,
+      "output": 41560,
+      "cacheWrite": 679168,
+      "cacheRead": 2285453,
+      "total": 3006230
     },
-    "costUSD": 8.2416,
+    "costUSD": 8.9737,
     "byStep": {
       "plan": {
         "tokens": 533440,
@@ -114,24 +114,24 @@
         "costUSD": 0.3664
       },
       "analyze": {
-        "tokens": 2251887,
-        "costUSD": 6.3703
+        "tokens": 2342180,
+        "costUSD": 7.1024
       }
     },
     "byModel": {
       "claude-opus-5-6": {
-        "input": 47,
-        "output": 41147,
+        "input": 49,
+        "output": 41560,
         "cacheWrite5m": 0,
-        "cacheWrite1h": 607922,
-        "cacheRead": 2266821,
-        "costUSD": 8.2416
+        "cacheWrite1h": 679168,
+        "cacheRead": 2285453,
+        "costUSD": 8.9737
       }
     },
     "byMachine": {
       "K4VH9MVNCF": {
-        "tokens": 2915937,
-        "costUSD": 8.2416
+        "tokens": 3006230,
+        "costUSD": 8.9737
       }
     }
   }
