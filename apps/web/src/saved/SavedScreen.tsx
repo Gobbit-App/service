@@ -7,7 +7,7 @@ import { savedQuery } from '../api/saved';
 import { followHandoff, handoffUrl } from '../app/handoff';
 import { TYPE_LABELS } from '../editor/composer/type-tiles';
 import { Button } from '../ui/buttons/Button';
-import { isPlainClick, NavLink } from '../ui/NavLink';
+import { isPlainClick, NavLink, useNavigateHref } from '../ui/NavLink';
 import { EmptyState, ErrorState, LoadingState } from '../ui/StatusViews';
 import { SAVED_LABEL_NAMES, type CardBack } from './saved-search';
 import '../notifications/notifications.css';
@@ -57,8 +57,39 @@ function Row({ card, back }: { card: SavedCard; back: CardBack }): ReactElement 
   );
 }
 
+const FILTERS: Record<SavedLabel, { name: string; mark: string }> = {
+  favorite: { name: 'Favorites', mark: 'Favorite' },
+  like: { name: 'Liked', mark: 'Like' },
+  useful: { name: 'Useful', mark: 'Useful' },
+};
+
+const savedHref = (label?: SavedLabel): CardBack => (label ? `/saved?label=${label}` : '/saved');
+
 /** 067: every card the member has marked, across their decks, the latest mark first. */
 export function SavedScreen({ label }: { label?: SavedLabel }): ReactElement {
+  const navigate = useNavigateHref();
+  return (
+    <>
+      <div className="saved-filters" role="group" aria-label="Filter">
+        {[undefined, ...(Object.keys(FILTERS) as SavedLabel[])].map((filter) => (
+          <button
+            key={filter ?? 'all'}
+            type="button"
+            className="chip"
+            aria-pressed={filter === label}
+            onClick={() => navigate(savedHref(filter), { replace: true })}
+          >
+            {filter ? FILTERS[filter].name : 'All'}
+          </button>
+        ))}
+      </div>
+      {/* D674: keyed so a filter shown again remounts and refetches. */}
+      <SavedList key={label ?? 'all'} label={label} />
+    </>
+  );
+}
+
+function SavedList({ label }: { label?: SavedLabel }): ReactElement {
   const query = useInfiniteQuery(savedQuery(label));
   const { fetchNextPage, hasNextPage, isFetchNextPageError } = query;
   // A paused refetch counts too: a next page asked now would cancel it for good.
@@ -99,7 +130,7 @@ export function SavedScreen({ label }: { label?: SavedLabel }): ReactElement {
 
   const cards = query.data.pages.flatMap((p) => p.data);
   const stale = !online || (query.isRefetchError && isNetworkError(query.error));
-  const back: CardBack = label ? `/saved?label=${label}` : '/saved';
+  const back = savedHref(label);
   return (
     <>
       {stale && (
@@ -114,8 +145,10 @@ export function SavedScreen({ label }: { label?: SavedLabel }): ReactElement {
         </div>
       )}
       {cards.length === 0 ? (
-        <EmptyState title="Nothing saved yet">
-          Tap Favorite, Like or Useful on a card to find it here.
+        <EmptyState
+          title={label ? `Nothing under ${FILTERS[label].name} yet` : 'Nothing saved yet'}
+        >
+          Tap {label ? FILTERS[label].mark : 'Favorite, Like or Useful'} on a card to find it here.
         </EmptyState>
       ) : (
         <ul className="notifications-list saved-list">

@@ -70,11 +70,11 @@ description: "Tasks for 067 Saved cards"
 ### Tests for User Story 2 (write first)
 
 - [X] T015 [US2] [int] apps/api/test/saved.int.test.ts: each label lists exactly its cards, ordered by that label's date even when another mark is newer; rows still carry all labels; paging under a filter reaches every card once. Depends on T008.
-- [ ] T016 [US2] [unit] apps/web/src/saved/SavedScreen.test.tsx: four filters in order in a labelled group, All pressed by default; picking one changes the address without a new history entry; an unknown label shows All (data-model.md `SavedSearch.label`); empty text names the picked label and how a card gets it; a row's `back` carries the filter; no control to add, rename or remove a label. Depends on T011.
+- [X] T016 [US2] [unit] apps/web/src/saved/SavedScreen.test.tsx: four filters in order in a labelled group, All pressed by default; picking one changes the address without a new history entry; an unknown label shows All (data-model.md `SavedSearch.label`); empty text names the picked label and how a card gets it; a row's `back` carries the filter; no control to add, rename or remove a label. Depends on T011.
 
 ### Implementation for User Story 2
 
-- [ ] T017 [US2] Filters in apps/web/src/saved/SavedScreen.tsx and saved.css, search value in routes/saved.tsx (data-model.md `SavedSearch.label`). Sibling: the chip row of admin/WaitlistScreen.tsx (`button.chip` with `aria-pressed`, wrapping row). Screenshots: phone 412 px and desktop 1280 px, light and dark, plus 360 px, one filter picked, one filter empty. Depends on T013, T016.
+- [X] T017 [US2] Filters in apps/web/src/saved/SavedScreen.tsx and saved.css, search value in routes/saved.tsx (data-model.md `SavedSearch.label`). Sibling: the chip row of admin/WaitlistScreen.tsx (`button.chip` with `aria-pressed`, wrapping row). Screenshots: phone 412 px and desktop 1280 px, light and dark, plus 360 px, one filter picked, one filter empty. Depends on T013, T016.
 
 ---
 

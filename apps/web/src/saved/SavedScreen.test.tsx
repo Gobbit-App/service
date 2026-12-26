@@ -1,5 +1,5 @@
-import { onlineManager } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { onlineManager, QueryClientProvider } from '@tanstack/react-query';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SavedCard, SavedPage } from '@gobbit/shared/saved';
 import { savedQuery } from '../api/saved';
@@ -8,6 +8,7 @@ import { renderWithClient, testQueryClient } from '../test/render';
 vi.mock('../api/client', () => import('../test/api-mock').then((m) => m.clientModule));
 const { respond, requests } = await import('../test/api-mock');
 const { SavedScreen } = await import('./SavedScreen');
+const { parseSavedSearch } = await import('./saved-search');
 
 const ID_1 = '00000000-0000-4000-8000-000000000001';
 const ID_2 = '00000000-0000-4000-8000-000000000002';
@@ -227,5 +228,80 @@ describe('SavedScreen (067 US1)', () => {
     act(() => onlineManager.setOnline(true));
     await waitFor(() => expect(requests).toHaveBeenCalled());
     expect(requests.mock.calls[0]![1]).toMatchObject({ params: { query: { cursor: undefined } } });
+  });
+});
+
+describe('SavedScreen filters (067 US2)', () => {
+  beforeEach(() => {
+    respond.mockReset();
+    requests.mockReset();
+    respond.mockResolvedValue(page([]));
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const filters = () =>
+    within(screen.getByRole('group', { name: 'Filter' })).getAllByRole('button');
+  const pressed = () =>
+    filters()
+      .filter((b) => b.getAttribute('aria-pressed') === 'true')
+      .map((b) => b.textContent);
+
+  it('offers the four filters in order, All pressed, and nothing to change them', () => {
+    renderWithClient(<SavedScreen />);
+    expect(filters().map((b) => b.textContent)).toEqual(['All', 'Favorites', 'Liked', 'Useful']);
+    expect(pressed()).toEqual(['All']);
+    expect(screen.queryByRole('button', { name: /add|rename|remove|edit/i })).toBeNull();
+  });
+
+  it('presses the label of the address, and All for an unknown one', () => {
+    renderWithClient(<SavedScreen {...parseSavedSearch({ label: 'like' })} />);
+    expect(pressed()).toEqual(['Liked']);
+    cleanup();
+    renderWithClient(<SavedScreen {...parseSavedSearch({ label: 'nope' })} />);
+    expect(pressed()).toEqual(['All']);
+  });
+
+  it('changes the address in place when a filter is picked', () => {
+    const { navigate } = renderWithClient(<SavedScreen label="like" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Useful' }));
+    expect(navigate).toHaveBeenLastCalledWith('/saved?label=useful', { replace: true });
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(navigate).toHaveBeenLastCalledWith('/saved', { replace: true });
+  });
+
+  it.each([
+    ['favorite', 'Favorites', 'Favorite'],
+    ['like', 'Liked', 'Like'],
+    ['useful', 'Useful', 'Useful'],
+  ] as const)('says what fills an empty %s list', async (label, filter, mark) => {
+    renderWithClient(<SavedScreen label={label} />);
+    expect(await screen.findByText(`Nothing under ${filter} yet`)).toBeInTheDocument();
+    expect(screen.getByText(`Tap ${mark} on a card to find it here.`)).toBeInTheDocument();
+  });
+
+  it('keeps the filters while loading and after a failure', async () => {
+    respond.mockRejectedValue(new Error('boom'));
+    renderWithClient(<SavedScreen />);
+    expect(filters()).toHaveLength(4);
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(filters()).toHaveLength(4);
+  });
+
+  it('asks again each time a filter is shown, even within the stale time', async () => {
+    const queryClient = testQueryClient();
+    queryClient.setDefaultOptions({ queries: { staleTime: 60_000, retry: false } });
+    const ui = (label?: 'useful') => (
+      <QueryClientProvider client={queryClient}>
+        <SavedScreen label={label} />
+      </QueryClientProvider>
+    );
+    const { rerender } = render(ui());
+    await screen.findByText('Nothing saved yet');
+    rerender(ui('useful'));
+    await screen.findByText('Nothing under Useful yet');
+    rerender(ui());
+    await waitFor(() => expect(requests).toHaveBeenCalledTimes(3));
   });
 });
