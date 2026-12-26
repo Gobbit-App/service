@@ -98,6 +98,14 @@ ON DELETE rule differs from the claim. A new table that holds personal data must
 `account-erasure.int.test.ts` searches every text, jsonb and text[] column for the address, names, username and user id
 after erasure. `item_reactions` (066) is `export`, `erase`: rows stay while an account is closed and cascade at erasure.
 
+## Processors: monitoring (068)
+
+**Grafana Cloud** (Grafana Labs) is a processor, in an **EU region**. From production only, it receives app and server
+numbers (no label names a person, deck or address) and `warn` and `error` lines of `api` and `worker`, cut to an
+allow-list of fields (time, process, level, component, event, outcome, reason, a shortened message, request or job id,
+status, error type and code). Addresses, IP addresses, links, tokens, paths, query text, card content, error messages
+and stack traces are not sent. It keeps them **14 days**. The privacy notice (`/privacy`) names it.
+
 ## Runbook
 
 - **Waiting decks**: `/admin/decks` lists them with `waitingSince`. The daily run logs `deck.owner_waiting · still` with

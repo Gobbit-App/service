@@ -65,7 +65,12 @@ echo 'restrict,command="sudo /usr/local/sbin/gobbit-deploy \"$SSH_ORIGINAL_COMMA
 chown deploy:deploy /home/deploy/.ssh/authorized_keys && chmod 600 /home/deploy/.ssh/authorized_keys
 ```
 
-The installed script is a copy: after a change to `production-deploy.sh`, run the `install` line again.
+The installed script is a copy: after a change to `production-deploy.sh` (monitoring, 068, is one), update the clone and run the `install` line again:
+
+```bash
+git -C /opt/gobbit/repo fetch origin main
+git -C /opt/gobbit/repo show origin/main:infra/production-deploy.sh | install -m 755 /dev/stdin /usr/local/sbin/gobbit-deploy
+```
 
 **`/opt/gobbit/.env`** (root, mode 600) holds the secrets: `POSTGRES_PASSWORD` (`openssl rand -hex 32`; hex because it goes into a URL, and Postgres reads it only on first start), `LOG_HASH_KEY`, `CLOUDINARY_URL`, `RESEND_API_KEY`, and `CLOUDFLARE_TUNNEL_TOKEN` with `COMPOSE_PROFILES=tunnel`. Before Resend is set up, `MAIL_PROVIDER=console` and `ALLOW_CONSOLE_MAIL=true` print mail, sign-in links included, to the API log. `CLOUDINARY_ROOT_FOLDER` is `gobbit/prod` in the overlay, so production's uploads stay apart from staging's in the shared Cloudinary account.
 
@@ -303,6 +308,70 @@ Setup (once):
 2. Under *Integrations*, add a channel that reaches you fast. Email is on by default; add a phone push channel too (the Healthchecks mobile-friendly options: Pushover, ntfy, Telegram or Signal). Enable it for both checks. "Up" (recovery) notifications are on by default; keep them.
 3. Copy each check's ping URL (`https://hc-ping.com/<uuid>`) into the Dokploy environment as `HEALTHCHECK_API_URL` and `HEALTHCHECK_WORKER_URL`. The URL is the credential: anyone with it can ping, so treat it as a secret. Redeploy.
 4. Both checks turn green within a minute. Then test the alarm: `docker stop apps-gobbit-jpcgbr-worker-1` → an alert within ~5 minutes; `docker start` it → a recovery notice. Repeat for the API once.
+
+### Production monitoring (068, ADR-101)
+
+On the production server a collector (Grafana Alloy, `gobbit-alloy-1`) sends app and server numbers, and filtered `warn` and `error` lines of `api` and `worker`, to Grafana Cloud. The alert rules are in [monitoring/alerts.yml](monitoring/alerts.yml). Healthchecks.io stays independent.
+
+**Before the first deploy with this** (`api` and `worker` now log to the system journal, and do not start without it). On the server, as root: `docker run --rm --log-driver journald alpine true` succeeds and `/var/log/journal` exists (if not, `mkdir -p /var/log/journal`, and after the restart below `journalctl --flush`). `docker compose version` is 2.24.4 or newer (older cannot read the Compose file, and the deploy stops). Set `SystemMaxUse=1G` under `[Journal]` in `/etc/systemd/journald.conf`, then `systemctl restart systemd-journald`. `docker logs` keeps working.
+
+**Setup (once):**
+
+1. Create the Grafana Cloud account in an **EU region**, and an access policy token with `metrics:write` and `logs:write` only.
+2. Add to `/opt/gobbit/.env`: `GRAFANA_METRICS_URL`, `GRAFANA_METRICS_USER`, `GRAFANA_LOGS_URL`, `GRAFANA_LOGS_USER` and `GRAFANA_CLOUD_TOKEN` (the on switch). Both URLs start with `https://`. The collector reads port 9464, so don't change `METRICS_PORT`.
+3. Reinstall the deploy script (§ Production), then deploy. A collector that fails prints `warning: monitoring did not start` and does not fail the deploy.
+4. Within 3 minutes numbers from `gobbit-api`, `gobbit-worker` and the server arrive; compare the disk number with `df /`. `journalctl CONTAINER_NAME=gobbit-api-1 -n 1` (and `gobbit-worker-1`) shows a line of the app. Then send a test line for each, as root; both show up in Grafana within a minute with their `service` and reference:
+
+   ```bash
+   for s in api worker; do
+     printf 'CONTAINER_NAME=gobbit-%s-1\nMESSAGE={"level":"warn","component":"test","msg":"monitoring test","requestId":"test-%s"}\n' "$s" "$s" | logger --journald
+   done
+   ```
+
+**Contact points and routing** (by hand, in Grafana): a phone contact point and an email one. `severity=page` goes to both, `severity=warn` to email; first message at once, repeat every 4 hours, recovery messages on.
+
+**Outside check** (by hand): job name `gobbit-production` (the `SiteDown` rule matches it), `https://thegobbit.app/api/health`, every minute, from two places. If the plan has none, use a separate uptime service with its own phone message and remove `SiteDown`.
+
+**Pushing the rules and the page** (after two hours of numbers, since the quota reading is hourly), from a checkout on your own machine:
+
+```bash
+infra/monitoring/push.sh https://<stack>.grafana.net
+```
+
+Paste a Grafana service account token (Editor) that expires within a day. A second run changes nothing. Edits made in the browser to these rules or the page are lost on the next push. The script expects the metrics data source id `grafanacloud-prom`; if the plan lacks the rule import endpoint, load `alerts.yml` with `mimirtool`.
+
+**Changing a limit**: edit `alerts.yml` (and `alerts.test.yml`), run `pnpm test:int`, merge, push. No deploy.
+
+**Firing each alert once**:
+
+1. Point the outside check at a path that answers 404: a phone message within 6 minutes. Restore it: a recovery message.
+2. `docker stop gobbit-alloy-1` for 20 minutes: `MetricsMissing` on the phone after about 15. Start it again.
+3. The rest: in a scratch copy of the `infra/monitoring` folder, change each remaining limit so that today's value is over it, and run the copy's `push.sh`. Tick off each message, then push the real one. Never commit the copy.
+
+**Finding a full line** by the `requestId` or `jobId` shown in Grafana, on the server: `journalctl CONTAINER_NAME=gobbit-api-1 CONTAINER_NAME=gobbit-worker-1 | grep <reference>`. Docker splits a line over 16 KB (a large failed database write can be one) into pieces: such a line never reaches Grafana, though its failure is still counted and alerted. Look for it on the server by time.
+
+**Turning off**: empty `GRAFANA_CLOUD_TOKEN` in `/opt/gobbit/.env` and `docker rm -f gobbit-alloy-1` (emptying the token alone leaves a running collector). Silence the rules in Grafana, or `MetricsMissing` rings.
+
+**Replacing a leaked token**: create a new token on the access policy, revoke the old one, put the new one in `/opt/gobbit/.env` and deploy the same commit again. A leaked push token: delete it in the service account.
+
+**What to do first**, by alert:
+
+| Alert | Do first |
+| --- | --- |
+| `SiteDown` | Open the site. On the server `docker ps -a` and `docker logs gobbit-cloudflared-1`; if the site is fine, look at the outside check itself. |
+| `ServerErrors` | `docker logs --since 15m gobbit-api-1`; if it began with a deploy, deploy the previous commit. |
+| `RefusalsHigh` | Read the lines of the named event: one source (abuse) or many people (a limit too low, or something broken). |
+| `MailRefused` | Sign-in links are not going out. Check the usage page at Resend; wait for the reset or raise the plan. |
+| `LimitNear` | See which resource (mail: Resend; `cloudinary_credits`: Cloudinary) and whether the growth is expected. |
+| `LimitAlmostReached` | The same, today: raise the plan or stop what is using it. |
+| `DiskFilling` | `df -h /`, `docker system df`, `journalctl --disk-usage`: find what grew. |
+| `DiskAlmostFull` | Free space now: `docker image prune -af`, `journalctl --vacuum-size=500M`. Never prune volumes. |
+| `MemoryHigh` | `docker stats --no-stream`; restart the container that grew. |
+| `JobsWaiting` | `docker logs --since 15m gobbit-worker-1` for the named queue; restart the worker if it is stuck. |
+| `RemindersStuck` | `docker logs --since 15m gobbit-worker-1`, then `docker restart gobbit-worker-1`. |
+| `UsageReadingStale` | Look for `usage_poll.run` failures in the worker log: a vendor outage or a bad key. |
+| `UsageReadingLost` | The same, and check mail and Cloudinary usage by hand until it reads again. |
+| `MetricsMissing` | `docker ps -a`: are `api`, `worker` and `alloy` running? Then `docker logs gobbit-alloy-1` (a rejected token shows there). |
 
 ## Backups (Phase 0 step 7)
 

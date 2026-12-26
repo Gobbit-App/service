@@ -83,6 +83,7 @@ ${config.push ? h`<li><strong>Notifications, if you turn them on:</strong> the a
 <li><strong>Cloudflare</strong> carries the traffic between you and the service, and forwards email sent to us.</li>
 <li><strong>Resend</strong> sends our emails, so it handles your address and what the email says.</li>
 <li><strong>Cloudinary</strong> stores and delivers images, video, audio and PDFs, so it sees your IP address when your browser loads them.</li>
+<li><strong>Grafana Cloud</strong> (Grafana Labs) holds our monitoring data in the European Union for 14 days: server measurements and shortened warning and error records from the app, without email or IP addresses or card content.</li>
 ${aiServices(config)}
 ${config.push ? h`<li><strong>Your browser's push service</strong> (for example Apple, Google or Mozilla) delivers the notifications you turn on.</li>` : ''}
 ${config.auth.google ? h`<li><strong>Google,</strong> only if you choose to sign in with it.</li>` : ''}
