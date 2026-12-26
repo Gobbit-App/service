@@ -22,8 +22,8 @@ Every work item in this file, in the order it is built (from the Order section b
 | H | H1 | decision | Settle the open decisions (incl. whether deck invites skip the waitlist) | no |
 | A | A7 | small fix | Bulk publish keeps going past a card it cannot publish | yes |
 | L | L1 | setup | Cache public HTML at Cloudflare | no |
-| L | L2 | small fix | Embedding sweep every 10 minutes | no |
-| L | L3 | small fix | Job polling per queue type | no |
+| L | L2 | small fix | Embedding sweep every 10 minutes | yes |
+| L | L3 | small fix | Job polling per queue type | yes |
 | L | L5 | small fix | Daily pruning of old sign-in links and sessions | no |
 | **Stage 3 — Alpha** | | | | |
 | A | A1 | spec | Card-per-section Markdown import | yes |
@@ -249,6 +249,8 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-26 | I5, E5 | progress | Retention confirmed by the maintainer: 30 days, stored off the server; the privacy notice says so. Still open: the second copy, the failure alert, a restore onto a scratch VM, and moving the schedule off the home lab. | #288 |
 | 2026-12-26 | E4 | start | Specified as `069-last-checked`. Deviation: a separate "last checked" date with "Still correct", an import month and a "Cards to check" list, instead of showing the publish date (`verifiedAt`) to readers. | [`specs/069-last-checked`](specs/069-last-checked/spec.md) |
 | 2026-12-26 | L5 | addition | New item: old sign-in links and ended sessions are deleted daily. The waitlist summary now reads `joined` from `registered_at`; since 055 it could not count anyone invited later. Tick on merge. | #295 |
+| 2026-12-26 | L2, L3 | progress | Implemented; not merged. The embedding sweep runs every 10 minutes with a batch of 500; the 15 scheduled queues poll every 30 s. Correction: the list said 12 queues and 6 polls a second; the code has 18 queues and about 10.5. | #294 |
+| 2026-12-27 | L2, L3 | done | Merged. | #294 |
 
 ## Goal and definition of done
 
@@ -632,11 +634,11 @@ Small changes to do now, before load arrives. L1–L3 are small fixes (no spec-k
   - Not `/welcome`: Umami is checked against `landing.render` (D231), and edge hits would never be counted.
   - Track J: the rule has to cover the custom hostnames too.
   - Verify: a second anonymous request shows `cf-cache-status: HIT`; a signed-in request is still redirected to the app; public pages set no cookie **(verify)**, since Cloudflare does not cache a response that sets one.
-- [ ] **L2. Embedding sweep every 10 minutes.** `EMBED_SWEEP_CRON` to `*/10 * * * *` and `EMBED_SWEEP_BATCH` from 50 to 500 (`packages/shared/src/search/constants.ts`), so it still drains 3,000 cards an hour after an outage or a model change. Writes already enqueue their own embedding after commit; the sweep only heals misses, so a missed card is text-search-only for at most 10 minutes. E2E tier: none.
-- [ ] **L3. Job polling.** Not a blanket 60 s. pg-boss polls each of the 12 queues every 2 s by default, about 6 small queries a second when idle. That is cheap on an always-on database, but it is noise in the query stats.
-  - **Scheduled queues** (9 sweeps and prunes, `reminder-sweep` included): `pollingIntervalSeconds: 30`. A cron fires at most once a minute, so 30 s adds at most 30 s of delay. Reminders stay well inside the 3-minute warning.
+- [x] **L2. Embedding sweep every 10 minutes** (#294)**.** `EMBED_SWEEP_CRON` to `*/10 * * * *` and `EMBED_SWEEP_BATCH` from 50 to 500 (`packages/shared/src/search/constants.ts`), so it still drains 3,000 cards an hour after an outage or a model change. Writes already enqueue their own embedding after commit; the sweep only heals misses, so a missed card is text-search-only for at most 10 minutes. E2E tier: none.
+- [x] **L3. Job polling** (#294)**.** Not a blanket 60 s. pg-boss polls each of the 19 queues every 2 s by default; the three people wait on have two pollers each (`WORKER_CONCURRENCY`), so about 11 small queries a second when idle with everything configured. That is cheap on an always-on database, but it is noise in the query stats.
+  - **Scheduled queues** (16 sweeps, checks and prunes, `reminder-sweep` included): `pollingIntervalSeconds: 30`. A cron fires at most once a minute, so 30 s adds at most 30 s of delay. Reminders stay well inside the 3-minute warning.
   - **Queues people wait on** (`ingest`, `embed-item`, `link-snapshot`): keep 2 s. At 60 s, a share would take up to a minute to show in the review queue.
-  - Result: about 1.8 polls a second when idle instead of 6. E2E tier: none.
+  - Result: about 3.5 polls a second when idle instead of about 11. E2E tier: none.
 - [x] **L4. Sign-in without magic links** (058, #220; 065, #264) (decided Nov 16; a spec-kit feature, next free number). Registration with username and password (the address confirmed before the account works), or with Google. Sign-in with either.
   - **Recommendation: ship Google first.** It stores no passwords and sends no mail (Google vouches for the address). Add passwords second.
   - **Mail does not go away:** password sign-up confirmation, password reset, invites and the waitlist all still send mail. Sessions last 90 days (`SESSION_TTL_DAYS`), so sign-in links are not where mail volume comes from. Launch cohorts are: waitlist confirm, invite and first sign-in are about 3 mails a person, so the 100-a-day cap admits about 33 new people a day. K shows which kind dominates. If the cap bites before L4 ships, the Resend paid plan is the quick lever.
