@@ -8,11 +8,15 @@ import {
 import { DOMAIN_STATUSES } from '../metrics/catalogue.js';
 import type { DeckDomainsRepo } from '../repositories/deck-domains.repo';
 import type { DomainsService } from '../services/domains.service';
-import { QUEUES } from './queues';
+import { QUEUES, SCHEDULED_WORK_OPTIONS } from './queues';
 
 export interface DomainCheckScheduler {
   schedule(name: string, cron: string): Promise<void>;
-  work(name: string, handler: (jobs: Job[]) => Promise<void>): Promise<unknown>;
+  work(
+    name: string,
+    options: { pollingIntervalSeconds: number },
+    handler: (jobs: Job[]) => Promise<void>,
+  ): Promise<unknown>;
 }
 
 /** D603: pending every 10 minutes, active hourly, orphan sweep daily; a failed run waits for the next tick. */
@@ -22,15 +26,15 @@ export async function scheduleDomainChecks(
 ): Promise<void> {
   const id = (jobs: Job[]) => ({ jobId: jobs[0]?.id ?? 'unknown' });
   await boss.schedule(QUEUES.domainCheckPending, DOMAIN_CHECK_PENDING_CRON);
-  await boss.work(QUEUES.domainCheckPending, async (jobs: Job[]) => {
+  await boss.work(QUEUES.domainCheckPending, SCHEDULED_WORK_OPTIONS, async (jobs: Job[]) => {
     await domains.checkDue('pending', id(jobs));
   });
   await boss.schedule(QUEUES.domainCheckActive, DOMAIN_CHECK_ACTIVE_CRON);
-  await boss.work(QUEUES.domainCheckActive, async (jobs: Job[]) => {
+  await boss.work(QUEUES.domainCheckActive, SCHEDULED_WORK_OPTIONS, async (jobs: Job[]) => {
     await domains.checkDue('active', id(jobs));
   });
   await boss.schedule(QUEUES.domainSweep, DOMAIN_SWEEP_CRON);
-  await boss.work(QUEUES.domainSweep, async (jobs: Job[]) => {
+  await boss.work(QUEUES.domainSweep, SCHEDULED_WORK_OPTIONS, async (jobs: Job[]) => {
     await domains.sweep(id(jobs));
   });
 }

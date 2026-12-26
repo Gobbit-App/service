@@ -1,11 +1,15 @@
 import { REMINDER_SWEEP_CRON } from '@gobbit/shared';
 import type { Job } from 'pg-boss';
-import { QUEUES } from './queues';
+import { QUEUES, SCHEDULED_WORK_OPTIONS } from './queues';
 
 /** The pg-boss surface the schedule needs. */
 export interface ReminderSweepScheduler {
   schedule(name: string, cron: string): Promise<void>;
-  work(name: string, handler: (jobs: Job[]) => Promise<void>): Promise<unknown>;
+  work(
+    name: string,
+    options: { pollingIntervalSeconds: number },
+    handler: (jobs: Job[]) => Promise<void>,
+  ): Promise<unknown>;
 }
 
 /**
@@ -17,7 +21,7 @@ export async function scheduleReminderSweep(
   notify: { tick(jobId: string): Promise<unknown> },
 ): Promise<void> {
   await boss.schedule(QUEUES.reminderSweep, REMINDER_SWEEP_CRON);
-  await boss.work(QUEUES.reminderSweep, async ([job]: Job[]) => {
+  await boss.work(QUEUES.reminderSweep, SCHEDULED_WORK_OPTIONS, async ([job]: Job[]) => {
     await notify.tick(job?.id ?? 'unknown');
   });
 }

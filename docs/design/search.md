@@ -51,7 +51,7 @@ route (Zod: q 1..200, limit ≤ 20) → searchService.search
 - The worker is a separate process from the same API image (`pnpm --filter @gobbit/api worker`; the `worker` service in Compose). It runs pg-boss 12 in the app database, schema `pgboss`.
 - Queues:
   - `embed-item`: one item per job, a singleton per item id, 3 retries with backoff.
-  - `embed-sweep`: every minute, queues up to 50 stale items.
+  - `embed-sweep`: every 10 minutes, queues up to 500 stale items.
   - `prune-search-queries`: weekly.
 - After a create or update commits, the items service calls `embedQueue.enqueueIfStale()`. Enqueue failures are logged, never surfaced. The sweep catches anything missed: the worker was down, the model changed, or the item was written before Phase 4.
 - `embed-item` loads the item's `search_text` and skips the item if the stored hash still matches. Otherwise it calls the embedder (`EMBEDDING_MODEL`, default `text-embedding-3-small`, 10 s timeout) and writes the vector, model and hash. Every call is logged in `llm_calls`.
