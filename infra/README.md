@@ -73,7 +73,7 @@ The installed script is a copy: after a change to `production-deploy.sh`, run th
 
 **Tunnel:** the public hostname points at `http://web:80`. `cloudflared` uses HTTP/2 over TCP, so the firewall needs no inbound rule for it; only SSH is open.
 
-**Backups:** none running yet; needed before real users. Postgres listens on the server's `127.0.0.1:5432` only, so a backup tool on another machine (Databasus) signs in over SSH and dumps through the tunnel. Its SSH user can do nothing else. Create it once, as root:
+**Backups:** Databasus in the home lab takes the dumps; the first one succeeded on 2026-12-26. A restore into an empty Postgres 17.12 succeeded the same day, with the same row counts as production. Postgres listens on the server's `127.0.0.1:5432` only, so Databasus signs in over SSH and dumps through the tunnel. Its SSH user can do nothing else. Create it once, as root:
 
 ```bash
 adduser --disabled-password --gecos '' --shell /usr/sbin/nologin dbbackup
@@ -82,7 +82,9 @@ echo 'restrict,port-forwarding,permitopen="127.0.0.1:5432" <backup public key>' 
 chown dbbackup:dbbackup /home/dbbackup/.ssh/authorized_keys && chmod 600 /home/dbbackup/.ssh/authorized_keys
 ```
 
-The tool signs in to Postgres with a read-only role, never `gobbit`. Keep a copy of every dump outside the home lab, and rehearse the restore into an empty `pgvector/pgvector:pg17` before relying on it.
+The tool signs in to Postgres with a read-only role, never `gobbit`. Keep a copy of every dump outside the home lab, and keep Databasus's `secret.key` in a password manager: encrypted dumps cannot be read without it.
+
+**Restore rehearsal:** `docker pull pgvector/pgvector:pg17` first, then `pg_restore --no-owner --no-acl --exit-on-error` into an empty database in it, and compare row counts with production. The restoring Postgres must not be an older minor than production's: a 17.12 database dumped by an older `pg_dump` carries a `pg_attver` column option that 17.11 refuses.
 
 ## Waitlist
 

@@ -68,6 +68,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | H | H12 | spec | Invite by link (052) | yes |
 | H | H8a | spec | First run for invited users (053) | yes |
 | E | E5 | infra | Backups that restore (via I5) | no |
+| I | I13 | setup | Contact address on the product domain (Cloudflare Email Routing) | yes |
 | E | E7a | content | Privacy notice and requests by contact | no |
 | E | E9 | process | Take-down path | no |
 | E | E3a | small fix | Feedback link on cards and in the menu | no |
@@ -103,7 +104,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | L | L4 | spec | Sign-in without magic links, part 2: passwords | yes |
 | F | — | spec | Staleness watcher and gap detection | no |
 | F | — | spec | Like and useful | yes |
-| F | — | spec | Saved: favorite, liked and useful cards across decks (067) | no |
+| F | — | spec | Saved: favorite, liked and useful cards across decks (067) | yes |
 | F | — | spec | Copy a card into your own deck | no |
 | H | H13 | spec | Finish your profile | no |
 | H | H14 | spec | Back office for platform admin tools | no |
@@ -231,6 +232,16 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-25 | H7, H8 | progress | Unchanged since 2026-12-05: H7 needs 055 PR 3 (cohorts), H8 needs its `@full` journey, the label check and the live offline run. | #212, #216 |
 | 2026-12-25 | F | addition | Saved specified in `067-saved-cards`: one page across decks over the existing favorites and the reactions of 066, fixed labels, no custom labels yet. Replaces the undesigned "favorites across all your decks" note | [spec](specs/067-saved-cards/spec.md) |
 | 2026-12-26 | F | progress | 067 Saved implemented on `067-saved-cards-impl`; not merged. | [`specs/067-saved-cards`](specs/067-saved-cards/spec.md) |
+| 2026-12-26 | F | done | Saved (067) merged, all tasks done; deployed to production the same day. | #285 |
+| 2026-12-26 | I5, E5 | progress | Databasus in the home lab dumps the production database through an SSH user that can reach only Postgres; the first backup succeeded. The restore worked too, into an empty Postgres 17.12 with matching row counts (a first try on 17.11 refused the 17.12 dump). Not ticked: retention, the second copy and the failure alert are not confirmed, and the restore was not onto a scratch VM. | #283, `infra/README.md` § Production |
+| 2026-12-26 | I5 | deviation | The backup runs from the home lab, not on the VM. Before the deck is public the schedule has to move off it. | #283, `infra/README.md` § Production |
+| 2026-12-26 | I7 | progress | Mail works: Resend sends from the product domain and a magic-link sign-in succeeded. Open: Healthchecks checks for production, push keys (`VAPID_*`), email-in, the Shortcut, analytics (I6), and a copy of the server's env file kept elsewhere. | `infra/README.md` § Production |
+| 2026-12-26 | K2, K3 | start | Specified as `068-production-monitoring`; the maintainer approved its five optional settings, so it is ready to implement once #284 merges. | #284 |
+| 2026-12-26 | I13 | addition | New item: a contact address on the product domain through Cloudflare Email Routing, before E7a. | Track I |
+| 2026-12-26 | I13 | done | Email Routing is on and the maintainer's test passed; Resend's records on the `send` subdomain are unchanged. | Track I |
+| 2026-12-26 | I7 | progress | Push is on in production, both processes have a Healthchecks check, a copy of the server's env file is kept elsewhere, and Cloudflare now respects the origin's cache headers (`/sw.js` is `no-cache` again). Still open: email-in, the Shortcut, analytics (I6). | `infra/README.md` |
+| 2026-12-26 | E9 | start | Take-down contact chosen: `takedown@thegobbit.app`. Open: the address in Cloudflare Email Routing with a test mail, and the same-day process note. | Track E |
+| 2026-12-26 | E7a | start | Privacy notice being written, with `admin@thegobbit.app` as the contact. | Track E |
 
 ## Goal and definition of done
 
@@ -365,7 +376,7 @@ Items marked "spec" go through `/speckit-specify`; the rest are small fixes, con
   - **Per type:** an image card or cover gets its own copy of the image and an `assets` row in the target deck (D160; the original's sweep never touches it); a link copy takes a fresh preview snapshot through the existing job; text, table, calc and event are copied as they are. Open for the spec: whether an event copy sends its own notifications, which go stale if the original's time changes.
   - **Left out:** no guard against copying the same card twice; no copy limit (it costs no more than creating cards with images); source deck owners see no record of who copied. Accountability: a decision event for each copy made or refused (copying off, no access, type not copyable) and an activity entry in the target deck.
   - **Later, separate:** favorites seen across all your decks: now **Saved**, below.
-- **Saved** → [`067-saved-cards`](specs/067-saved-cards/spec.md). One page with the cards a member favorited, liked or found useful, from all their decks. Needs Like and useful first. Custom labels only if members ask.
+- **Saved** (done, #285) → [`067-saved-cards`](specs/067-saved-cards/spec.md). One page with the cards a member favorited, liked or found useful, from all their decks. Needs Like and useful first. Custom labels only if members ask.
 - **Suggest a card** without an invite (G12; members suggesting is H5): a public form that creates a proposal, behind the anonymous rate limiter, or a low-friction contributor role. Needs Phase 11.3 first.
 
 ## Track H — People and access
@@ -513,7 +524,7 @@ Users never see the VM: the hostname, TLS and the tunnel stay at Cloudflare, so 
 | Custom domain (Track J) | Cloudflare for SaaS, 100 custom hostnames free | Enough for this deck and many after it. |
 | SSH to the VM | Hetzner firewall | Key-only SSH, limited to the home address if it is static. Cloudflare Access for SSH (free up to 50 users) is possible but needs `cloudflared` on the Dokploy side too; not now. |
 
-Not used: Cloudflare Web Analytics (no custom events, does not follow our consent model), Email Routing (Resend inbound already does email-in), Workers and Hyperdrive (no Worker in this design).
+Not used: Cloudflare Web Analytics (no custom events, does not follow our consent model), Email Routing for email-in (Resend inbound does it; the contact address does use it, I13), Workers and Hyperdrive (no Worker in this design).
 
 ### Steps
 
@@ -529,6 +540,7 @@ Not used: Cloudflare Web Analytics (no custom events, does not follow our consen
 - [x] **I10. Fallback deploy.** (#267; changed, see the log, 2026-12-25) Deploy once by hand over SSH without Dokploy, from the env file copy. Verify: smoke green after the manual deploy.
 - [ ] **I11. Decommission.** (dropped, see the log, 2026-12-25) After two quiet weeks: remove the old Dokploy Compose project, the `gobbit` database on the shared instance and the old tunnel. Dokploy itself stays. Keep the Redirect Rules for a year.
 - [ ] **I12. Docs.** `infra/README.md` (layout, remote server, backups, monitoring, restore, manual deploy, how to grow), `docs/design/deployment.md`, `README.md`, one line and one ADR row in `docs/architecture.md`.
+- [x] **I13. Contact address.** Cloudflare Email Routing (free) on the product domain: `admin@thegobbit.app` forwards to the maintainer's mailbox. It only receives; Resend keeps sending. Its MX records take the root domain, so email-in (I7) needs a subdomain. E7a and E9 can name this address. Verify: a mail from an outside address arrives, and a sign-in mail from Resend still does.
 
 E2E tier: smoke — hosts, images and the deploy path change; no new journeys.
 
