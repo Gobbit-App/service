@@ -30,7 +30,7 @@ export function createEmbedQueue(deps: {
           ...EMBED_ITEM_SEND_OPTIONS,
         });
       } catch (err) {
-        // The sweeper picks the item up within a minute; a write must not fail on the queue.
+        // The sweeper picks the item up within 10 minutes; a write must not fail on the queue.
         log(
           `[embed-queue] enqueue failed for ${itemId}: ${err instanceof Error ? err.message : err}`,
         );

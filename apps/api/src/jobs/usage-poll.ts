@@ -1,12 +1,16 @@
 import type { Job } from 'pg-boss';
-import { QUEUES } from './queues';
+import { QUEUES, SCHEDULED_WORK_OPTIONS } from './queues';
 
 export const USAGE_POLL_CRON = '0 * * * *';
 
 /** The pg-boss surface the schedule needs. */
 export interface UsagePollScheduler {
   schedule(name: string, cron: string): Promise<void>;
-  work(name: string, handler: (jobs: Job[]) => Promise<void>): Promise<unknown>;
+  work(
+    name: string,
+    options: { pollingIntervalSeconds: number },
+    handler: (jobs: Job[]) => Promise<void>,
+  ): Promise<unknown>;
 }
 
 /**
@@ -18,7 +22,7 @@ export async function scheduleUsagePoll(
   poll: { run(jobId: string): Promise<unknown> },
 ): Promise<void> {
   await boss.schedule(QUEUES.usagePoll, USAGE_POLL_CRON);
-  await boss.work(QUEUES.usagePoll, async ([job]: Job[]) => {
+  await boss.work(QUEUES.usagePoll, SCHEDULED_WORK_OPTIONS, async ([job]: Job[]) => {
     await poll.run(job?.id ?? 'unknown');
   });
 }
