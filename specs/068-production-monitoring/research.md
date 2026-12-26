@@ -34,7 +34,7 @@ Decisions D677–D686. D677 becomes ADR-101. Versions were checked in December 2
 - **Decision**: `infra/monitoring/alerts.yml` in Prometheus format, tested with `promtool test rules`, pushed with Grafana's Prometheus import endpoint, which turns them into Grafana rules.
 - **Why**: it is the only format with a test tool that needs no server. Tried on Grafana 13.4: pushing twice changes nothing, and a rule removed from the file is removed there.
 - **Alternatives**: Terraform (a new tool and state to keep for one file); Grafana's own export format (no tests, long); clicking (not reviewable).
-- **Not confirmed**: that the free plan offers the endpoint, and the metrics data source's id (`grafanacloud-prom`). Both are checked in the first setup step. If the endpoint is missing, the same file can be loaded into the hosted Prometheus ruler with `mimirtool`.
+- **Not confirmed**: that the free plan offers the endpoint, and the metrics data source's id (`grafanacloud-prom`). Both are checked in the first setup step. If the endpoint is missing, the same file can be loaded into the hosted Prometheus ruler with `mimirtool`. If the plan has no outside check, use a separate uptime service with its own phone message and leave out `SiteDown`.
 
 ## D682 The page is one JSON file with a fixed id
 
@@ -45,7 +45,8 @@ Decisions D677–D686. D677 becomes ADR-101. Versions were checked in December 2
 
 - **Decision**: every rule carries `severity: page` (phone and email) or `severity: warn` (email). Contact points, the routing and the outside check are created by hand from the runbook.
 - **Why**: they hold a phone channel's token and an address, which must not be in a public repository, and they rarely change.
-- **Missing numbers** (`MetricsMissing`) are `page`, by the maintainer's choice on 2026-12-26: while they are missing, every other rule is blind.
+- **Missing numbers** (`MetricsMissing`) are `page`, by the maintainer's choice on 2026-12-26: while they are missing, every other rule is blind. It rings after 10 minutes when one process is down, and after 15 when nothing arrives, because Prometheus trusts the last number for 5 minutes (tested).
+- **Refusals** (`RefusalsHigh`) are `warn`, one alert for each event over 50 in an hour, by the maintainer's request on 2026-12-26. A refusal means the protection worked, so it does not ring the phone. One address can cause at most 20 to 30 checked sign-in attempts an hour, so 50 of one kind is beyond one person's mistakes. The limit is a guess until there is traffic to compare with. Not caught: page scanning that ends in plain "not found" answers, which is constant on the internet and only shown on the page, and what Cloudflare blocks before it reaches the server.
 
 ## D684 Rules that work with counters that start missing
 

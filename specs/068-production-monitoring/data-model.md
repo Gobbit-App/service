@@ -27,7 +27,7 @@ Defined in [contracts/alerts.yml](contracts/alerts.yml).
 |---|---|
 | `alert_rule.name` | unique; stable, because the runbook refers to it |
 | `alert_rule.severity` | `page` or `warn` |
-| `alert_rule.summary` | one plain sentence; may contain only the labels `resource` and `queue` |
+| `alert_rule.summary` | one plain sentence; may contain only the labels `resource`, `queue` and `event` |
 | `alert_rule.expr` | uses only metrics listed in `docs/design/metrics.md`, or `up`, `probe_success` and `node_*` |
 
 ## dashboard
@@ -39,4 +39,4 @@ Fixed id `gobbit-production`, 14-day range at most, one column on a phone.
 | Status | site up from outside; api, worker and server reporting; firing alerts; failed requests in % |
 | Headroom | mail day, mail month, image credits, disk, memory: each in % of its limit, with the email and phone thresholds marked |
 | Work | oldest waiting job by queue; minutes since the last good reminder run; hours since quotas were read |
-| Errors | requests by status class; latest log lines |
+| Errors | requests by status class; refusals in the last hour by event; latest log lines |

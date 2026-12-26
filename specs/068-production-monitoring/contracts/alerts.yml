@@ -20,11 +20,24 @@ groups:
           and
           (sum(gobbit_http_requests_total{status_class="5xx",route!="/health"})
           - (sum(gobbit_http_requests_total{status_class="5xx",route!="/health"} offset 5m) or vector(0)))
-          / (sum(gobbit_http_requests_total{route!="/health"})
-          - (sum(gobbit_http_requests_total{route!="/health"} offset 5m) or vector(0))) > 0.05
+          / (sum(gobbit_http_requests_total{status_class!="4xx",route!="/health"})
+          - (sum(gobbit_http_requests_total{status_class!="4xx",route!="/health"} offset 5m) or vector(0))) > 0.05
         labels: { severity: page }
         annotations:
-          summary: At least 5 requests, and more than 5% of all, failed in the last 5 minutes.
+          summary: At least 5 requests, and more than 5% of those not refused, failed in the last 5 minutes.
+      # The second half catches a burst whose counter did not exist an hour ago.
+      - alert: RefusalsHigh
+        expr: >-
+          sum by (event) (
+          increase(gobbit_decisions_total{outcome="refused"}[1h])
+          or increase(gobbit_decisions_total{event=~"auth[.].*",outcome="failed"}[1h])) > 50
+          or (sum by (event) (
+          gobbit_decisions_total{outcome="refused"}
+          or gobbit_decisions_total{event=~"auth[.].*",outcome="failed"}) > 50
+          unless on (event) gobbit_decisions_total{outcome=~"refused|failed"} offset 1h)
+        labels: { severity: warn }
+        annotations:
+          summary: 'More than 50 refusals of {{ $labels.event }} in an hour: possible misuse or an attack.'
       - alert: MailRefused
         expr: >-
           sum(gobbit_decisions_total{event="mail.send",outcome="quota"})

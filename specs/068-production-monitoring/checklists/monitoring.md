@@ -13,19 +13,19 @@
 - [x] CHK001 Is every situation that raises an alert listed with its limit, duration and channel? [Completeness, Spec §FR-009]
 - [x] CHK002 Is every field that may leave the server named, and everything else excluded? [Completeness, Spec §FR-006, data-model.md log_line]
 - [x] CHK003 Are the sources whose lines never leave named, with the reason? [Completeness, Spec §FR-005, §Clarifications]
-- [ ] CHK004 Is every step that is done by hand listed as such? [Completeness, research D683, quickstart B]
-- [ ] CHK005 Are the parts of Track K that are left out named? [Completeness, Spec §Clarifications]
+- [x] CHK004 Is every step that is done by hand listed as such? [Completeness, research D683, quickstart B]
+- [x] CHK005 Are the parts of Track K that are left out named? [Completeness, Spec §Clarifications]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "failed request" defined so that refused requests are not counted? [Clarity, Spec §FR-005, §FR-009]
+- [x] CHK006 Is "failed request" defined so that refused requests are not counted? [Clarity, Spec §FR-005, §FR-009]
 - [ ] CHK007 Is "a fixed share of the server's memory" given a number? [Clarity, Spec §FR-003, research D686]
-- [ ] CHK008 Is "used" for disk and memory unambiguous? [Clarity, Spec §FR-009, contracts/alerts.yml]
+- [x] CHK008 Is "used" for disk and memory unambiguous? [Clarity, Spec §FR-009, contracts/alerts.yml]
 - [x] CHK009 Is it clear what the two severities mean for the person receiving them? [Clarity, Spec §FR-009, research D683]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Do the limits agree between the spec table, the rules and the quickstart? [Consistency, Spec §FR-009, contracts/alerts.yml]
+- [x] CHK010 Do the limits agree between the spec table, the rules and the quickstart? [Consistency, Spec §FR-009, contracts/alerts.yml]
 - [ ] CHK011 Does "no alert on a deploy" agree with alerts that react to a single event? [Consistency, Spec §FR-009, §FR-012]
 - [ ] CHK012 Does the independence of the outside ping check agree with D342 and Track K5? [Consistency, Spec §Clarifications]
 - [ ] CHK013 Is the share of the free allowance stated the same way for numbers, lines and outside checks? [Consistency, Spec §SC-006, research D677]

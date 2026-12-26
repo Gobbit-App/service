@@ -6,7 +6,7 @@
 
 ## Summary
 
-One Grafana Alloy container on the production server sends the metrics that 059 already exposes, the server's own numbers and a strict allow-list of log fields to Grafana Cloud. Thirteen tested alert rules and one dashboard live in `infra/monitoring/` and are pushed with one script. No app code, no database change.
+One Grafana Alloy container on the production server sends the metrics that 059 already exposes, the server's own numbers and a strict allow-list of log fields to Grafana Cloud. Fourteen tested alert rules and one dashboard live in `infra/monitoring/` and are pushed with one script. No app code, no database change.
 
 ## Starting point
 
@@ -92,7 +92,7 @@ Constitution VII. All optional, empty by default, only in `/opt/gobbit/.env` on 
 specs/068-production-monitoring/
 ├── spec.md, plan.md, research.md, data-model.md, quickstart.md, tasks.md
 ├── contracts/
-│   ├── alerts.yml         # the 13 rules, ready to copy
+│   ├── alerts.yml         # the 14 rules, ready to copy
 │   ├── alerts.test.yml    # promtool tests, passing
 │   ├── config.alloy       # the collector configuration, validated
 │   ├── log-filter.md      # input lines and expected output
@@ -149,6 +149,7 @@ The feature makes no decision about a person, their content or their experience,
 | Decision | Event / audit row | Outcomes · reasons | Fields | Level | Watched | Alert threshold (default) | Test |
 |---|---|---|---|---|---|---|---|
 | Mail refused by the provider's quota | `mail.send` (059) | quota | counter labels only | warn | single event | any → page | `alerts.test.yml`, int |
+| Refusals: rate limits, sign-in, sign-in links, waitlist and every other refused decision | every event with outcome `refused`, and `auth.*` with `failed` | refused, failed | `event` label only | as today | count in an hour, by event | more than 50 → warn | `alerts.test.yml`, int |
 | Reading vendor usage | `usage_poll.run` (059) | ok, failed | gauge, no person | info | age of last success | 3 h warn, 6 h page | `alerts.test.yml`, int |
 
 **Operator controls**: alert limits are values in `alerts.yml`, changed by editing the file and running the push script, with no deploy. They shape the maintainer's messages, not a member's experience, so they are not env vars. The limits that members feel keep their env vars (059).
@@ -166,9 +167,9 @@ The feature makes no decision about a person, their content or their experience,
 |---|---|---|
 | The server has no journald, so `api` and `worker` do not start | L / H | checked before the deploy (B1); rollback = deploy the previous commit |
 | A field leaks through the filter | L / H | allow-list, planted-value test, one-week check (D) |
-| The import endpoint or the outside check is missing on the free plan | L / M | seen in setup before anything depends on it; `mimirtool` fallback (D681) |
+| The import endpoint or the outside check is missing on the free plan | L / M | seen in setup before anything depends on it; `mimirtool`, or a separate uptime service (D681) |
 | A stopped quota poll makes limits look fine | M / M | two rules on the age of the reading |
-| False messages make people ignore real ones | M / M | restart and low-traffic tests; SC-005 watched for two weeks |
+| False messages make people ignore real ones | M / M | restart and low-traffic tests; the refusal limit is email only and reviewed after two weeks; SC-005 watched for two weeks |
 | Going back to a commit from before this feature removes the collector | L / L | "numbers stopped" phone message; the next newer deploy starts it again |
 | Grafana Cloud is down | L / M | Healthchecks.io still alarms |
 

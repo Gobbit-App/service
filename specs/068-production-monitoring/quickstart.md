@@ -42,7 +42,7 @@ Expected: all pass. The log filter test shows that no planted personal value get
 ## C. Fire every alert once (SC-001)
 
 1. Outside check: change its path to one that answers 404. A phone message arrives within 6 minutes. Change it back: a recovery message arrives.
-2. `docker stop gobbit-alloy-1` for 12 minutes: a phone message arrives. Start it again.
+2. `docker stop gobbit-alloy-1` for 20 minutes: a phone message arrives after about 15. Start it again.
 3. The rest: in a scratch copy of `alerts.yml`, change each remaining limit so that today's value is over it, and push the copy. Tick each message off, then push the real file. Never commit the copy.
 
 ## D. Other checks
@@ -50,3 +50,4 @@ Expected: all pass. The log filter test shows that no planted personal value get
 - **SC-004**: deploy with a wrong token. The deploy succeeds and the site is up; a phone message says numbers stopped arriving. Restore the token and deploy.
 - **SC-003**: after a week, search the received lines for `@`, `http`, `token` and a known test query. Expect nothing. The check counts only if lines arrived; if one part sent none, repeat the test lines of B4.
 - **SC-006**: read the usage page of the account after a week.
+- **Refusals**: after two weeks, compare the busiest hour of each kind on the page with the limit of 50, and change the limit if normal use comes near it.

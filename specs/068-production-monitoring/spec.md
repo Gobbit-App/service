@@ -23,10 +23,11 @@ Something in production stops working while the maintainer is not looking. Withi
 **Acceptance Scenarios**:
 
 1. **Given** the site works, **When** it stops answering from the internet, **Then** the maintainer's phone gets a message within 6 minutes, and another when it answers again.
-2. **Given** members are using the site, **When** at least 5 requests and more than 5% of all requests fail within 5 minutes, **Then** the maintainer's phone gets a message.
+2. **Given** members are using the site, **When** at least 5 requests and more than 5% of all requests not refused fail within 5 minutes, **Then** the maintainer's phone gets a message.
 3. **Given** a mail quota is used up, **When** the provider refuses one mail, **Then** the maintainer's phone gets a message, even if it is the first refusal since the last restart.
 4. **Given** reminders are due, **When** no reminder run has succeeded for about 15 minutes, **Then** the maintainer's phone gets a message.
-5. **Given** a problem lasts for hours, **When** nothing changes, **Then** the maintainer is not messaged every minute.
+5. **Given** someone guesses passwords or floods the public pages, **When** one kind of refusal passes 50 within an hour, **Then** an email says which kind.
+6. **Given** a problem lasts for hours, **When** nothing changes, **Then** the maintainer is not messaged every minute.
 
 ---
 
@@ -68,6 +69,7 @@ After a message, or on a weekly look, the maintainer opens one page that shows w
 - Monitoring is not configured on a server: nothing extra runs and nothing fails.
 - A deploy restarts everything: no alert fires.
 - Very little traffic: one failed request among three does not page.
+- A flood of refused requests: it raises its own email and does not hide real failures.
 - A log line contains an address, a sign-in link, a query value or a crash text: none of it leaves the server.
 - The whole server, or the monitoring service, is down: the existing outside ping check still raises its own alarm (D342).
 
@@ -91,12 +93,13 @@ After a message, or on a weekly look, the maintainer opens one page that shows w
 
 **Alerting**
 
-- **FR-009**: These situations MUST raise an alert, at the severity shown. A failed request is one the server could not answer (5xx), not one it refused (4xx):
+- **FR-009**: These situations MUST raise an alert, at the severity shown. A failed request is one the server could not answer (5xx), not one it refused (4xx). Refused requests are left out of both sides of the share and are watched on their own, because many of them can mean misuse or an attack:
 
   | Situation | Email | Phone and email |
   |---|---|---|
   | Site does not answer from outside for 3 minutes | | yes |
-  | At least 5 failed requests and more than 5% of all within 5 minutes | | yes |
+  | At least 5 failed requests and more than 5% of all not refused within 5 minutes | | yes |
+  | One kind of refusal (over a rate limit, or a refused or failed sign-in, for example) within an hour | more than 50 | |
   | A mail refused because a quota is used up | | yes |
   | Mail (day or month) or image quota used | above 70% | above 90% |
   | Server disk used for 10 minutes | above 70% | above 85% |
@@ -104,7 +107,7 @@ After a message, or on a weekly look, the maintainer opens one page that shows w
   | Oldest waiting import or search-index job | older than 5 minutes | |
   | No successful reminder run | | about 15 minutes |
   | Quotas not read | 3 hours | 6 hours |
-  | Numbers stop arriving | | 10 minutes |
+  | Numbers stop arriving | | about 15 minutes |
 
 - **FR-010**: Alerts MUST NOT travel through Gobbit's own mail or server.
 - **FR-011**: A message MUST say in plain words what is wrong, say when it is over, and repeat at most every 4 hours while it lasts.
@@ -112,7 +115,7 @@ After a message, or on a weekly look, the maintainer opens one page that shows w
 
 **Seeing**
 
-- **FR-013**: One page MUST show: up or down, failed requests, use of each limit, server disk and memory, waiting jobs and reminder runs, and recent error lines. It MUST be readable on a phone.
+- **FR-013**: One page MUST show: up or down, failed requests, use of each limit, server disk and memory, waiting jobs and reminder runs, refusals by kind, and recent error lines. It MUST be readable on a phone.
 
 **Keeping it right**
 
@@ -141,13 +144,14 @@ After a message, or on a weekly look, the maintainer opens one page that shows w
 
 ### Session 2026-12-26
 
-- Q: What part of Track K is in? / A: Collecting, the first alerts and one page. Database internals (slow queries, connections), web-analytics and edge numbers, forecasts, 90-day growth and unusual-activity baselines come later. (assumed)
+- Q: What part of Track K is in? / A: Collecting, the first alerts and one page. Database internals (slow queries, connections), web-analytics and edge numbers, model spend, response times, container restart loops, database backups, the monitoring service's own use, forecasts, 90-day growth, warnings compared with the usual rate, and the weekly-look checklist (K4) come later. (assumed)
 - Q: Staging too? / A: No, production only. (assumed)
 - Q: Which logs are sent? / A: Only the app's two processes. Database, web server and tunnel lines carry values, IP addresses or links with tokens, so they stay on the server. (assumed)
 - Q: How does the phone get the message? / A: Through the phone channel the outside ping check already uses, if the monitoring service supports it, otherwise Telegram or Pushover. The maintainer connects it by hand. (assumed)
 - Q: Does this replace the outside ping check? / A: No. It stays as an independent alarm. (assumed)
 - Q: Are backups watched? / A: Not yet. The backup alert ships with the backups (I5). (assumed)
 - Q: What about very low traffic? / A: The failed-request alert also needs at least 5 failures, so one failure never pages. (assumed)
+- Q: Are refused requests watched? / A: Yes, apart from failures, by email (maintainer, 2026-12-26). The limit of 50 an hour for each kind is a starting value, reviewed after two weeks of real traffic. (assumed)
 - Q: How long is data kept? / A: 14 days, the free allowance. (assumed)
 - Q: Are limits changed by a setting on the server? / A: No. They are values in the rules file, applied with the same command and without a deploy. (assumed)
 

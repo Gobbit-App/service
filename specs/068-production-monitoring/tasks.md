@@ -44,7 +44,7 @@ description: "Tasks for 068 Production monitoring"
 
 **Independent Test**: quickstart C1, C2, and lowering one limit from C3.
 
-- [ ] T008 [P] [US1] Copy contracts/alerts.yml to infra/monitoring/alerts.yml and contracts/alerts.test.yml to infra/monitoring/alerts.test.yml, unchanged. They follow data-model.md `alert_rule.name`, data-model.md `alert_rule.severity`, data-model.md `alert_rule.summary` and data-model.md `alert_rule.expr` (FR-009, FR-012). The file holds all thirteen rules, so it also delivers the rules of US2.
+- [ ] T008 [P] [US1] Copy contracts/alerts.yml to infra/monitoring/alerts.yml and contracts/alerts.test.yml to infra/monitoring/alerts.test.yml, unchanged. They follow data-model.md `alert_rule.name`, data-model.md `alert_rule.severity`, data-model.md `alert_rule.summary` and data-model.md `alert_rule.expr` (FR-009, FR-012). The file holds all fourteen rules, so it also delivers the rules of US2.
 - [ ] T009 [P] [US1] infra/monitoring/push.sh as contracts/deploy.md § Push script, for the rules and the page (FR-014). The page's file arrives with T014; until then the test uses a stand-in.
 - [ ] T010 [US1] [int] infra/monitoring/monitoring.int.test.ts: `promtool check rules` and `promtool test rules` pass in the pinned `prom/prometheus` image; every rule name appears in alerts.test.yml (FR-009, FR-012, FR-015). Depends on T007, T008.
 - [ ] T011 [US1] [unit] infra/monitoring/monitoring.test.ts: every rule obeys data-model.md `alert_rule.name`, data-model.md `alert_rule.severity`, data-model.md `alert_rule.summary` and data-model.md `alert_rule.expr`; with a fake `curl`, push.sh sends the documented requests, never has the token in its arguments or output, refuses `http://`, follows no redirect, and exits 1 on an error answer (FR-014). docs/design/metrics.md shortens one name to `..._last_success_timestamp_seconds`; write `gobbit_usage_poll_last_success_timestamp_seconds` in full there, or the check on `alert_rule.expr` fails. Depends on T005, T008, T009.
@@ -59,7 +59,7 @@ description: "Tasks for 068 Production monitoring"
 
 **Independent Test**: lower each limit in a scratch copy (quickstart C3).
 
-- [ ] T012 [US2] infra/README.md § Monitoring: the runbook (FR-008, FR-010, FR-011, FR-017): setup with the journald check first, contact points and routing, the outside check, pushing, changing a limit, firing each alert once, turning off (remove the container by hand), replacing a leaked token, finding a full line by its reference, and for each of the thirteen rules what to do first. Also § Production: reinstall the deploy script. Take the steps from quickstart.md; it stays short and points here.
+- [ ] T012 [US2] infra/README.md § Monitoring: the runbook (FR-008, FR-010, FR-011, FR-017): setup with the journald check first, contact points and routing, the outside check, pushing, changing a limit, firing each alert once, turning off (remove the container by hand), replacing a leaked token, finding a full line by its reference, and for each of the fourteen rules what to do first. Also § Production: reinstall the deploy script. Take the steps from quickstart.md; it stays short and points here.
 - [ ] T013 [US2] [unit] infra/monitoring/monitoring.test.ts: every rule name in alerts.yml has an entry in infra/README.md (FR-017). Depends on T011, T012.
 
 **Checkpoint**: each message has a next step.
@@ -84,7 +84,7 @@ description: "Tasks for 068 Production monitoring"
 - [ ] T016 [P] docs/adr.md: ADR-101 (D677–D679: hosted service, separate step, journald and allow-list) plus one row in docs/architecture.md, which stays under 250 lines.
 - [ ] T017 docs/design/metrics.md (after T011, same file; who reads the metrics, where the rules live, what is still for K3), docs/design/deployment.md (the collector, the step, journald), docs/design/api-conventions.md § Decision events (the line "until a monitoring backend exists") and docs/design/privacy.md (Grafana Cloud as a processor in the EU, what it receives, 14 days; the notice of E7a must name it) (FR-008).
 - [ ] T018 [P] README.md environment table and CHANGELOG.md: the five optional settings, and **Action required** before the next production deploy: the journald check.
-- [ ] T019 [P] community-go-list.md (K2, K3 and K5 rows, items and tracking log, with what is left for later) and PLAN.md Phase 11 item 2.
+- [ ] T019 [P] community-go-list.md (K2, K3, K5 and E8 rows, items and tracking log, with what is left for later) and PLAN.md Phase 11 item 2.
 - [ ] T020 `pnpm typecheck && pnpm lint && pnpm format`, `pnpm test:unit` and the infra integration test pass; `/speckit-converge` and `/ponytail:ponytail-review` are clean; deviations go to implementation-notes.md and docs/design/deployment.md.
 - [ ] T021 **By hand**, before the merge is deployed: quickstart B1 in specs/068-production-monitoring/quickstart.md.
 - [ ] T022 **By hand**, after the deploy: quickstart B2–B6, C and D in specs/068-production-monitoring/quickstart.md (FR-010, FR-011, SC-001–SC-006); record the results in community-go-list.md.

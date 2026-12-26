@@ -2,23 +2,24 @@ STATUS: READY
 
 # 068 Production monitoring — readiness
 
-The maintainer approved the five new settings and the decisions below on 2026-12-26. There are no unresolved CRITICAL or HIGH findings and no uncovered constrained fields.
+The maintainer approved the five new settings and decisions 1 to 6 below on 2026-12-26. There are no unresolved CRITICAL or HIGH findings and no uncovered constrained fields.
 
 ## Decisions to check
 
-All six approved by the maintainer on 2026-12-26.
+The first six were approved by the maintainer on 2026-12-26. The seventh was added after that; its limit of 50 is new.
 
 1. **A hosted service holds the numbers.** Production's numbers and shortened error lines go to Grafana Cloud's free plan, stored in the EU for 14 days. It must be named in the future privacy notice. Members notice nothing.
 2. **Very little of each log line leaves the server.** Only warnings and errors from the app itself, and only a fixed list of harmless fields. The full line stays on the server, so finding out exactly what happened still means looking there.
 3. **The app's own logs move to the server's system log.** This happens with the first deploy after the merge, even if monitoring is never switched on. If the server had no system log the app would not start, so one quick check comes before that deploy.
 4. **Two levels of urgency.** The phone rings when something is broken now, or when numbers stop arriving and the other alerts are blind. Email comes when a limit is getting close.
-5. **One failed request never rings the phone.** It takes at least five failures and more than 5% of all requests within five minutes. With little traffic, a small problem shows only on the page.
+5. **One failed request never rings the phone.** It takes at least five failures and more than 5% of all requests within five minutes. Refused requests do not count. With little traffic, a small problem shows only on the page.
 6. **Monitoring can never stop a deploy.** If it fails to start, the site still goes live, and a phone message says numbers stopped arriving.
+7. **Refused requests get their own email** (added at the maintainer's request). More than 50 refusals of one kind in an hour, such as wrong passwords or too many requests, can mean misuse or an attack. The limit is a starting guess, reviewed after two weeks. The email says what kind, not who.
 
 ## Deviations
 
 1. **Logs come from two parts of the system, not all five.** The go-list said all of them. The database, web server and tunnel write personal data and sign-in links into their logs, so those stay on the server.
-2. **A smaller first set than the go-list's K3.** Database details, web analytics and edge numbers, forecasts, 90-day growth and unusual-activity warnings come later.
+2. **A smaller first set than the go-list's K3.** Database details, web analytics and edge numbers, model spend, response times, container restart loops, the monitoring service's own use, forecasts, 90-day growth, warnings compared with the usual rate, and the weekly-look checklist come later.
 3. **No warning for missing backups yet.** It ships with the backups themselves.
 4. **One planned warning is left out.** It would have pointed at a coding slip in the numbers, not at a problem people feel.
 
@@ -70,8 +71,8 @@ These need the real account or server, and are checked during setup:
 | security-audit | 2 | 6 (1 MEDIUM, 5 LOW) | 6 | 0 |
 | readiness (final analyze) | 1 | 4 (2 MEDIUM, 2 LOW) | 4 | 0 |
 
-`checklists/monitoring.md` holds 25 unticked questions for the reviewer.
+`checklists/monitoring.md`: 13 of 25 items are ticked. The other 12 were checked against the files and hold; they wait for the maintainer's tick.
 
 ## Next step
 
-Review `checklists/monitoring.md`, then implement.
+Tick the rest of `checklists/monitoring.md`, then implement.

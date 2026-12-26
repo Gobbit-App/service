@@ -105,3 +105,68 @@ tests:
         exp_samples:
           - { labels: '{alertname="UsageReadingLost"}', value: 1 }
           - { labels: '{alertname="UsageReadingStale"}', value: 1 }
+  - name: refusals are watched apart from failures
+    interval: 1m
+    input_series:
+      # Password guessing, 2 a minute.
+      - {
+          series: 'gobbit_decisions_total{event="auth.password_sign_in",outcome="refused"}',
+          values: '0+2x120',
+        }
+      # A burst within one minute, from a counter that did not exist before.
+      - {
+          series: 'gobbit_decisions_total{event="rate_limit.refused",outcome="refused"}',
+          values: '_x60 200x60',
+        }
+      # Sign-in links that do not work.
+      - {
+          series: 'gobbit_decisions_total{event="auth.callback",outcome="failed"}',
+          values: '0+2x120',
+        }
+      # Ordinary mistakes, and a failure that is not about a person.
+      - {
+          series: 'gobbit_decisions_total{event="waitlist.join",outcome="refused"}',
+          values: '100+0.5x120',
+        }
+      - {
+          series: 'gobbit_decisions_total{event="usage_poll.run",outcome="failed"}',
+          values: '0+2x120',
+        }
+      # A flood of refused requests neither raises nor hides ServerErrors.
+      - {
+          series: 'gobbit_http_requests_total{route="unmatched",status_class="4xx"}',
+          values: '0+500x120',
+        }
+      - {
+          series: 'gobbit_http_requests_total{route="/decks",status_class="2xx"}',
+          values: '0+5x120',
+        }
+      - {
+          series: 'gobbit_http_requests_total{route="/decks",status_class="5xx"}',
+          values: '_x90 6x30',
+        }
+    promql_expr_test:
+      - expr: count by (alertname, event) (ALERTS{alertstate="firing",alertname=~"ServerErrors|RefusalsHigh"})
+        eval_time: 62m
+        exp_samples:
+          - { labels: '{alertname="RefusalsHigh", event="auth.callback"}', value: 1 }
+          - { labels: '{alertname="RefusalsHigh", event="auth.password_sign_in"}', value: 1 }
+          - { labels: '{alertname="RefusalsHigh", event="rate_limit.refused"}', value: 1 }
+      - expr: count by (alertname) (ALERTS{alertstate="firing",alertname="ServerErrors"})
+        eval_time: 92m
+        exp_samples:
+          - { labels: '{alertname="ServerErrors"}', value: 1 }
+  - name: the collector stops after minute 20
+    interval: 1m
+    input_series:
+      - { series: 'up{job="gobbit-api"}', values: '1x20 _x40' }
+      - { series: 'up{job="gobbit-worker"}', values: '1x20 _x40' }
+      - { series: 'node_memory_MemTotal_bytes', values: '100x20 _x40' }
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing",alertname="MetricsMissing"})
+        eval_time: 34m
+        exp_samples: []
+      - expr: count by (alertname) (ALERTS{alertstate="firing",alertname="MetricsMissing"})
+        eval_time: 35m
+        exp_samples:
+          - { labels: '{alertname="MetricsMissing"}', value: 1 }
