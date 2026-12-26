@@ -24,6 +24,7 @@ describe('privacyPage (E7a)', () => {
     expect(html).toContain('Argon2id');
     expect(html).toContain('41 days');
     expect(html).toContain('43 days');
+    expect(html).toContain('database backups for 30 days');
     expect(html).toContain('<link rel="canonical" href="https://app.test/privacy">');
   });
 

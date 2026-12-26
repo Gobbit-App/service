@@ -17,6 +17,8 @@ export const PRIVACY_EMAIL = 'admin@thegobbit.app';
 export const TAKE_DOWN_EMAIL = 'takedown@thegobbit.app';
 /** Changes with the text, not with a deploy. */
 const UPDATED = '26 December 2026';
+/** Set in the backup tool, not by our code: change both together (infra/README.md, Production). */
+const BACKUP_RETENTION_DAYS = 30;
 
 export type PrivacyView = {
   /** APP_URL origin (no trailing slash). */
@@ -108,7 +110,7 @@ ${config.analytics ? h`<p>If you allow it, we count which kinds of pages and fea
 <li><strong>Waitlist sign-ups you never confirm:</strong> ${WAITLIST_PENDING_RETENTION_DAYS} days after the link expires. Confirmed ones stay until you join or ask us to remove them.</li>
 <li><strong>Sign-in:</strong> you are signed out after ${days.SESSION_TTL_DAYS} days without use. Records of sign-in links are removed with your account, or when you ask if you have none.</li>
 </ul>
-<p>Deleted data can remain in our backups until those are replaced.</p>
+<p>We keep database backups for ${BACKUP_RETENTION_DAYS} days, away from the server that runs Gobbit. Deleted data can remain in them for that long.</p>
 </section>
 
 <section id="your-rights">

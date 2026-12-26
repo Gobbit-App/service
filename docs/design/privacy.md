@@ -65,8 +65,8 @@ username hold (`released_by` null), and hard-deletes the `accounts` row. FKs the
 null). A failure leaves `erased_at` null and the next run retries (`account.erase · failed`).
 
 Analytics, logs and backups (D581): after erasure no row maps the Umami id to a person; logs hold ids and keyed hashes
-and rotate, backups rotate. The notice says only that
-backups are replaced over time; it names no period, since none is enforced by the code.
+and rotate, backups rotate. The notice says
+backups are kept 30 days away from the server; that period is set in the backup tool, not enforced by the code.
 
 ## Privacy notice (E7a)
 
