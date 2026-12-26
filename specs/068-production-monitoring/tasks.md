@@ -73,7 +73,7 @@ description: "Tasks for 068 Production monitoring"
 **Independent Test**: open the page on a phone.
 
 - [X] T014 [US3] infra/monitoring/dashboard.json: the four rows of data-model.md § dashboard, with its fixed id, range and thresholds; data sources by their ids `grafanacloud-prom` and `grafanacloud-logs` (FR-013).
-- [ ] T015 [US3] [unit] infra/monitoring/monitoring.test.ts: dashboard.json has the fixed id, and every `gobbit_*` metric in it and in alerts.yml is listed in docs/design/metrics.md (FR-013). The check on metric names is the one of T011, extended to the page. Depends on T013, T014.
+- [X] T015 [US3] [unit] infra/monitoring/monitoring.test.ts: dashboard.json has the fixed id, and every `gobbit_*` metric in it and in alerts.yml is listed in docs/design/metrics.md (FR-013). The check on metric names is the one of T011, extended to the page. Depends on T013, T014.
 
 **Checkpoint**: all three stories are ready to push.
 

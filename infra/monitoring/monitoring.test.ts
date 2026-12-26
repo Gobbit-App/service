@@ -155,6 +155,30 @@ describe('alert rules (data-model.md alert_rule)', () => {
   });
 });
 
+describe('dashboard.json (FR-013)', () => {
+  // The reviver sees every value at any depth, so nested panels and targets are covered.
+  const exprs: string[] = [];
+  const sources: unknown[] = [];
+  const page = JSON.parse(read('./dashboard.json'), (key, value) => {
+    if (key === 'expr') exprs.push(value);
+    if (key === 'datasource') sources.push(value?.uid);
+    return value;
+  });
+
+  it('has the fixed id', () => {
+    expect(page).toMatchObject({ id: null, uid: 'gobbit-production' });
+  });
+
+  it('reads only the two Grafana Cloud data sources', () => {
+    expect(new Set(sources)).toEqual(new Set(['grafanacloud-prom', 'grafanacloud-logs']));
+  });
+
+  it('shows only listed metrics', () => {
+    expect(exprs).not.toEqual([]);
+    expect(exprs.flatMap(unlistedMetrics)).toEqual([]);
+  });
+});
+
 describe('push.sh (contracts/deploy.md)', () => {
   const token = 'glsa_secret"\\x';
   const dashboard = { uid: 'gobbit-production', title: 'stand-in' };
