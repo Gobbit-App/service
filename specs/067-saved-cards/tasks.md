@@ -102,7 +102,7 @@ description: "Tasks for 067 Saved cards"
 - [X] T023 [P] [e2e:full] e2e/tests/full/custom-domain-handoff.spec.ts: a saved card of a deck on its own domain opens there from Saved on the main domain, and Saved on that domain lists only that deck's cards. Depends on T014.
 - [X] T024 [P] Docs: a "Saved" section in docs/design/card-lifecycle.md, the menu entry and the `back` exception to D200 and D146 in docs/design/web-pwa.md, and one ground-rule line in CLAUDE.md.
 - [X] T025 Measure SC-002 as in quickstart.md § Measure and record it in implementation-notes.md. If the first row takes over 1 s, or the API over 200 ms, stop and flag it with the query plan. Depends on T020.
-- [ ] T026 Run quickstart.md, `pnpm typecheck`, `pnpm lint`, `pnpm test:unit`, `pnpm test:int`, the `@full` specs touched here, and `pnpm build:web && pnpm budget`. Copy deviations to docs/design/card-lifecycle.md. Update PLAN.md Phase 14 and the Tracking section of community-go-list.md. Depends on all.
+- [X] T026 Run quickstart.md, `pnpm typecheck`, `pnpm lint`, `pnpm test:unit`, `pnpm test:int`, the `@full` specs touched here, and `pnpm build:web && pnpm budget`. Copy deviations to docs/design/card-lifecycle.md. Update PLAN.md Phase 14 and the Tracking section of community-go-list.md. Depends on all.
 
 ---
 
