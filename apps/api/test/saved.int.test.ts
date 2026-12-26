@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { deckDomains, favorites, itemReactions, type DeckRow, type UserRow } from '@gobbit/db';
-import { addMember, createAccountUser, createDeck, createItem, openSession } from '@gobbit/db/test';
+import {
+  addMember,
+  createAccountUser,
+  createCategory,
+  createDeck,
+  createItem,
+  openSession,
+} from '@gobbit/db/test';
 import { savedPageSchema, type SavedCard, type SavedLabel } from '@gobbit/shared/saved';
 import { json, setupApiTest } from './helpers';
 
-/** 067 T007, T008: GET /me/saved. */
+/** 067 T007, T008, T018: GET /me/saved. */
 describe('saved cards (067)', () => {
   const ctx = setupApiTest();
 
@@ -289,5 +296,157 @@ describe('saved cards (067)', () => {
     const res = await request(`/me/saved?${query}`, await member());
     expect(res.status).toBe(400);
     expect(res.headers.get('Content-Type')).toContain('application/problem+json');
+  });
+
+  /** US3: what stays listed as access and marks change, under All and under a label. */
+  describe('follows access and marks', () => {
+    const call = async (who: UserRow, method: string, path: string, body?: unknown) => {
+      const res = await request(path, who, {
+        method,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      expect(res.ok, `${method} ${path} ${res.status}`).toBe(true);
+      return res;
+    };
+
+    /** The rows under All and under Liked, as [id, labels]. */
+    const seen = async (who: UserRow) =>
+      Promise.all(
+        [{}, { label: 'like' }].map(async (q) =>
+          (await saved(who, q as Record<string, string>)).data.map((r) => [r.itemId, r.labels]),
+        ),
+      );
+
+    /** `me` reads a shared deck of `owner`'s, with one card liked and favorited. */
+    const marked = async () => {
+      const me = await member();
+      const owner = await member();
+      const deck = await createDeck(ctx.t.db, owner, { kind: 'shared' });
+      await addMember(ctx.t.db, deck, me, 'reader');
+      const item = await card(deck, owner);
+      await mark(me, item.id, 'favorite', at(1));
+      await mark(me, item.id, 'like', at(2));
+      const row = [item.id, ['favorite', 'like']];
+      const listed = [[row], [row]];
+      expect(await seen(me)).toEqual(listed);
+      return { me, owner, deck, item, listed };
+    };
+    const gone = [[], []];
+
+    // There is no leave route (self-removal is refused): both ways out end the membership.
+    it('drops a card when the member is no longer in the deck, until they are back', async () => {
+      const { me, owner, deck, listed } = await marked();
+      await call(owner, 'DELETE', `/decks/${deck.id}/members/${me.id}`);
+      expect(await seen(me)).toEqual(gone);
+      await addMember(ctx.t.db, deck, me, 'reader');
+      expect(await seen(me)).toEqual(listed);
+    });
+
+    it('drops a card moved to a category the role cannot see, until it moves back', async () => {
+      const { me, owner, deck, item, listed } = await marked();
+      const hidden = await createCategory(ctx.t.db, deck, { visibility: 'private' });
+      const open = await createCategory(ctx.t.db, deck);
+      await call(owner, 'PATCH', `/items/${item.id}`, { categoryIds: [hidden.id] });
+      expect(await seen(me)).toEqual(gone);
+      await call(owner, 'PATCH', `/items/${item.id}`, { categoryIds: [open.id] });
+      expect(await seen(me)).toEqual(listed);
+    });
+
+    it.each([
+      ['archived', 'POST', '/archive', '/restore'],
+      ['deleted', 'DELETE', '', '/undelete'],
+    ])('drops an %s card, until it is back', async (_, method, out, back) => {
+      const { me, owner, item, listed } = await marked();
+      await call(owner, method, `/items/${item.id}${out}`);
+      expect(await seen(me)).toEqual(gone);
+      await call(owner, 'POST', `/items/${item.id}${back}`);
+      expect(await seen(me)).toEqual(listed);
+    });
+
+    it('drops the cards of a deleted deck', async () => {
+      const { me, owner, deck } = await marked();
+      await call(owner, 'DELETE', `/decks/${deck.id}`);
+      expect(await seen(me)).toEqual(gone);
+    });
+
+    it('never lists a proposed card or an unrevealed reminder, even to its creator', async () => {
+      const me = await member();
+      const deck = await createDeck(ctx.t.db, me, { kind: 'shared' });
+      const proposed = await createItem(ctx.t.db, deck, { status: 'proposed', createdBy: me.id });
+      const reminder = async (days: number) => {
+        const res = await call(me, 'POST', `/decks/${deck.id}/items`, {
+          type: 'reminder',
+          title: 'Water the plants',
+          payload: {
+            deadline: new Date(Date.now() + days * 86_400_000).toISOString(),
+            showBefore: { amount: 48, unit: 'hours' },
+            dismiss: { mode: 'writers', userIds: [] },
+            timeZone: 'Europe/London',
+          },
+        });
+        return (await json(res)).id as string;
+      };
+      const hidden = await reminder(10);
+      const shown = await reminder(1);
+      for (const id of [proposed.id, hidden, shown]) await mark(me, id, 'like', at(1));
+
+      const row = [shown, ['like']];
+      expect(await seen(me)).toEqual([[row], [row]]);
+    });
+
+    it("reads each deck with the caller's role in that deck", async () => {
+      const me = await member();
+      const other = await member();
+      const mine = await createDeck(ctx.t.db, me, { kind: 'shared' });
+      const theirs = await createDeck(ctx.t.db, other, { kind: 'shared' });
+      await addMember(ctx.t.db, theirs, me, 'reader');
+      const ids: string[] = [];
+      for (const deck of [mine, theirs]) {
+        const hidden = await createCategory(ctx.t.db, deck, { visibility: 'private' });
+        const item = await createItem(ctx.t.db, deck, { categoryIds: [hidden.id] });
+        await mark(me, item.id, 'like', at(1));
+        ids.push(item.id);
+      }
+
+      const row = [ids[0], ['like']];
+      expect(await seen(me)).toEqual([[row], [row]]);
+    });
+
+    it('leaves no short page and no other sign of a hidden card', async () => {
+      const me = await member();
+      const owner = await member();
+      const deck = await createDeck(ctx.t.db, owner, { kind: 'shared' });
+      await addMember(ctx.t.db, deck, me, 'reader');
+      const secret = await createCategory(ctx.t.db, deck, { visibility: 'private' });
+      const older = await card(deck, owner);
+      const newer = await card(deck, owner);
+      const hidden = await createItem(ctx.t.db, deck, { categoryIds: [secret.id] });
+      await mark(me, older.id, 'like', at(1));
+      await mark(me, newer.id, 'like', at(3));
+
+      const queries = ['1', '2'].flatMap((limit): Record<string, string>[] => [
+        { limit },
+        { limit, label: 'like' },
+      ]);
+      const answers = () => Promise.all(queries.map((q) => pages(me, q)));
+      const without = await answers();
+      const cursors = () => Promise.all(queries.map(async (q) => (await saved(me, q)).nextCursor));
+      const cursorsWithout = await cursors();
+      await mark(me, hidden.id, 'like', at(2));
+
+      expect(await answers()).toEqual(without);
+      expect(await cursors()).toEqual(cursorsWithout);
+      for (const got of without) expect(ids(got.flat())).toEqual([newer.id, older.id]);
+    });
+
+    it('drops a card when its one mark is taken back, and keeps it under the other of two', async () => {
+      const { me, item } = await marked();
+      await call(me, 'DELETE', `/items/${item.id}/reactions/like`);
+      expect(await seen(me)).toEqual([[[item.id, ['favorite']]], []]);
+      expect(ids((await saved(me, { label: 'favorite' })).data)).toEqual([item.id]);
+      await call(me, 'DELETE', `/items/${item.id}/favorite`);
+      expect(await seen(me)).toEqual(gone);
+      expect((await saved(me, { label: 'favorite' })).data).toEqual([]);
+    });
   });
 });

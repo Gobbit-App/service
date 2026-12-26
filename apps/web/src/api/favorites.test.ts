@@ -1,12 +1,20 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import type { Item } from '@gobbit/shared';
+import { createElement, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { makeItem } from '../test/fixtures';
 import type { PagesData } from './favorite-cache';
 import { queryKeys } from './query-keys';
 
-vi.mock('./client', () => ({ api: {}, unwrap: vi.fn() }));
-const { applyFavorite, rollbackFavorite } = await import('./favorites');
+const { POST, DELETE } = vi.hoisted(() => ({ POST: vi.fn(), DELETE: vi.fn() }));
+vi.mock('./client', () => ({ api: { POST, DELETE }, unwrap: (request: unknown) => request }));
+const { applyFavorite, rollbackFavorite, useToggleFavorite } = await import('./favorites');
+
+const savedKeys = [
+  [...queryKeys.saved, 'all'],
+  [...queryKeys.saved, 'favorite'],
+];
 
 const allKey = queryKeys.items('family', { kind: 'all' });
 const favKey = queryKeys.items('family', { kind: 'favorites' });
@@ -54,4 +62,31 @@ describe('applyFavorite', () => {
     expect(qc.getQueryData(favKey)).toEqual(before);
     expect(qc.getQueryData<Item>(queryKeys.item('i1'))!.isFavorite).toBe(true);
   });
+});
+
+describe('useToggleFavorite and Saved (067)', () => {
+  it.each(['success', 'failure'])(
+    'invalidates every Saved list once the change settles: %s',
+    async (outcome) => {
+      let settle!: () => void;
+      POST.mockReturnValue(
+        new Promise<void>((resolve, reject) => {
+          settle = () => (outcome === 'success' ? resolve() : reject(new Error('offline')));
+        }),
+      );
+      const qc = seed();
+      for (const key of savedKeys) qc.setQueryData(key, pages());
+      const invalidated = () => savedKeys.map((key) => qc.getQueryState(key)?.isInvalidated);
+      const wrapper = ({ children }: { children: ReactNode }) =>
+        createElement(QueryClientProvider, { client: qc }, children);
+      const { result } = renderHook(() => useToggleFavorite(), { wrapper });
+
+      act(() => result.current.mutate({ itemId: 'i2', isFavorite: true }));
+      await waitFor(() => expect(POST).toHaveBeenCalled());
+      expect(invalidated()).toEqual([false, false]);
+
+      act(() => settle());
+      await waitFor(() => expect(invalidated()).toEqual([true, true]));
+    },
+  );
 });

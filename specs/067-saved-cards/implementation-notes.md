@@ -11,3 +11,5 @@
 ## Notes
 
 - The reader language is pinned to English on `main` (D595), so the bottom-bar menu shows "Saved" even in a Hebrew deck today. The Hebrew label is in the copy table and unit tested; it appears when the pin is lifted.
+- Access tests (T018): there is no "leave deck" action (a member cannot remove themselves), so removal by the owner covers both; deck deletion has no restore, so only disappearance is tested.
+- A change that settles while Saved is still on its very first load can leave that one answer stale (TanStack Query restarts an in-flight fetch only when it has data); the next opening refetches.

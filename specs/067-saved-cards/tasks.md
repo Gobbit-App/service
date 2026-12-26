@@ -86,12 +86,12 @@ description: "Tasks for 067 Saved cards"
 
 ### Tests for User Story 3 (write first)
 
-- [ ] T018 [US3] [int] apps/api/test/saved.int.test.ts, under All and under a label: a card disappears after leaving the deck, being removed, a move to a category the role can't see, archive, delete and deck deletion, and returns with the same labels when access or the card returns; proposed cards and unrevealed reminders never appear; a caller who is an owner in one deck and a reader in another gets each deck's own rule, never the wider one; a hidden card between two visible ones leaves no short page and no other sign in the answer; a card with one mark taken back is gone, with one of two it stays under the other. Depends on T015.
-- [ ] T019 [P] [US3] [unit] apps/web/src/api/favorites.test.ts, api/reactions.test.ts and api/item-lifecycle.test.ts: every Saved list is invalidated once the change settles, on success and on failure; for the lifecycle, after each of its four actions and not before the request has finished.
+- [X] T018 [US3] [int] apps/api/test/saved.int.test.ts, under All and under a label: a card disappears after leaving the deck, being removed, a move to a category the role can't see, archive, delete and deck deletion, and returns with the same labels when access or the card returns; proposed cards and unrevealed reminders never appear; a caller who is an owner in one deck and a reader in another gets each deck's own rule, never the wider one; a hidden card between two visible ones leaves no short page and no other sign in the answer; a card with one mark taken back is gone, with one of two it stays under the other. Depends on T015.
+- [X] T019 [P] [US3] [unit] apps/web/src/api/favorites.test.ts, api/reactions.test.ts and api/item-lifecycle.test.ts: every Saved list is invalidated once the change settles, on success and on failure; for the lifecycle, after each of its four actions and not before the request has finished.
 
 ### Implementation for User Story 3
 
-- [ ] T020 [US3] Invalidate the `saved` key when `useToggleFavorite` (apps/web/src/api/favorites.ts) and `useSetReaction` (api/reactions.ts) settle, and in `invalidateAfterLifecycle` (api/item-lifecycle.ts), which archive, restore, delete, undelete and the toast's Undo all go through (D674). Depends on T006, T019. The story is done when T018 passes too; a failure there is a fault in T003 or T004 and is fixed there.
+- [X] T020 [US3] Invalidate the `saved` key when `useToggleFavorite` (apps/web/src/api/favorites.ts) and `useSetReaction` (api/reactions.ts) settle, and in `invalidateAfterLifecycle` (api/item-lifecycle.ts), which archive, restore, delete, undelete and the toast's Undo all go through (D674). Depends on T006, T019. The story is done when T018 passes too; a failure there is a fault in T003 or T004 and is fixed there.
 
 ---
 

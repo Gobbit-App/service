@@ -59,6 +59,8 @@ export function useSetReaction(itemId: string, kind: ReactionKind) {
       return { previous };
     },
     onSuccess: (state) => patchReaction(qc, itemId, kind, () => state),
+    // Not returned: a pending refetch would hold up the next press in this scope.
+    onSettled: () => void qc.invalidateQueries({ queryKey: queryKeys.saved }),
     onError: (_error, _mine, context) => {
       const previous = context?.previous;
       if (previous) patchReaction(qc, itemId, kind, () => previous);
