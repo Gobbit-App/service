@@ -185,6 +185,16 @@ describe('Hebrew deck frame and labels (D494)', () => {
     expect(notFoundPage()).toContain('<html lang="en" dir="ltr">');
     expect(rateLimitedPage()).toContain('<html lang="en" dir="ltr">');
   });
+
+  it('a not-found page links to sign-in only when given a path to return to', () => {
+    expect(notFoundPage()).not.toContain('/sign-in');
+    expect(notFoundPage('en', '/c/tips')).toContain(
+      '<a href="/sign-in?next=%2Fc%2Ftips">Open in Gobbit</a>',
+    );
+    expect(notFoundPage('he', '/c/tips')).toContain(
+      '<a href="/sign-in?next=%2Fc%2Ftips">פתיחה ב-<bdi>Gobbit</bdi></a>',
+    );
+  });
 });
 
 describe('head tags (D177, D179)', () => {

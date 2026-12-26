@@ -58,6 +58,10 @@ can use them on the domain.
 `middleware/deck-host-scope.ts` is the path-level 404 on a deck host: another deck's `/public/*`,
 `/p/*`, `/s/<card>` and invite tokens answer like an unknown one.
 
+The 404 page for a card, category or search on a deck host links to `/sign-in?next=<requested path>`,
+so a signed-out member keeps the address. It does so for every such 404, whether or not the thing
+exists; apart from that link the page is the same for all of them.
+
 ## Sessions and cookies (D598)
 
 `sessions.domain_id` is null for the main domain. `authenticate` treats a session whose `domain_id`

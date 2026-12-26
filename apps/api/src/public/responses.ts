@@ -36,11 +36,11 @@ export function redirect(
   return { status, html: '', headers: { Location: location, 'Cache-Control': cacheControl } };
 }
 
-/** One answer for every "not public" reason (D174). */
-export function notFound(language?: Language): PageResponse {
+/** One answer for every "not public" reason (D174); `next` adds the sign-in link. */
+export function notFound(language?: Language, next?: string): PageResponse {
   return {
     status: 404,
-    html: notFoundPage(language),
+    html: notFoundPage(language, next),
     headers: { 'Cache-Control': NOT_FOUND_CACHE_CONTROL, ...NOINDEX },
   };
 }

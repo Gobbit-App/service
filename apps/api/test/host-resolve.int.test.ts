@@ -244,6 +244,38 @@ describe('host gate (062, D597)', () => {
       expect((await at('/c/tips', 'c.deck.test')).status).toBe(404);
     });
 
+    it('a 404 links to a sign-in that returns to the same path, and says no more', async () => {
+      const { deck } = await publicDeck('mine5', 'nf.deck.test');
+      const { item: foreign } = await publicDeck('other5');
+      const secret = await createCategory(ctx.t.db, deck, { slug: 'secret' });
+      const hidden = await createItem(ctx.t.db, deck, {
+        card: text('Members only'),
+        categoryIds: [secret.id],
+      });
+      const page = async (path: string) => {
+        const res = await at(path, 'nf.deck.test');
+        expect(res.status, path).toBe(404);
+        const html = await res.text();
+        const link = `href="/sign-in?next=${encodeURIComponent(path)}"`;
+        expect(html, path).toContain(link);
+        return html.replace(link, '');
+      };
+      const unknown = await page('/i/7b1e2c3d-4f50-4a61-8b72-93a4b5c6d7e8');
+      expect(await page(`/i/${hidden.id}`)).toBe(unknown);
+      expect(await page(`/i/${foreign.id}`)).toBe(unknown);
+      expect(await page(`/i/${foreign.id.toUpperCase()}`)).toBe(unknown);
+      expect(await page('/i/not-a-uuid')).toBe(unknown);
+      expect(await page('/c/secret')).toBe(await page('/c/nope'));
+
+      await ctx.t.db.update(decks).set({ isPublic: false }).where(eq(decks.id, deck.id));
+      expect(await page('/c/tips')).toBe(unknown);
+      expect(await page('/search?q=water')).toBe(unknown);
+
+      const main = await get('/p/other5/i/7b1e2c3d-4f50-4a61-8b72-93a4b5c6d7e8', { host: MAIN });
+      expect(main.status).toBe(404);
+      expect(await main.text()).not.toContain('/sign-in');
+    });
+
     it('does not serve the host paths on the main host', async () => {
       expect((await get('/', { host: MAIN })).status).toBe(404);
       expect((await get('/c/tips', { host: MAIN })).status).toBe(404);
