@@ -56,4 +56,4 @@ Findings: CRITICAL 0 · HIGH 0 · MEDIUM 2 · LOW 2. All fixed.
 | F3 | LOW | US3 was said to need only Phase 1; its test also reads the alert rules. | Order text corrected. |
 | D1 | LOW | An assumption about the mail test mode was not needed: that mode logs below the level that leaves. | Removed. |
 
-Coverage: 17 of 17 functional requirements have a task. 16 of 16 constrained fields are cited. No constitution conflict except the approval under VII, which is the blocking question.
+Coverage: 17 of 17 functional requirements have a task. 16 of 16 constrained fields are cited. No constitution conflict; the settings under VII were approved on 2026-12-26.

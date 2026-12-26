@@ -1,12 +1,12 @@
-STATUS: BLOCKED
+STATUS: READY
 
 # 068 Production monitoring — readiness
 
-One decision is missing: the maintainer's approval of five new settings (below). There are no unresolved CRITICAL or HIGH findings and no uncovered constrained fields.
+The maintainer approved the five new settings and the decisions below on 2026-12-26. There are no unresolved CRITICAL or HIGH findings and no uncovered constrained fields.
 
 ## Decisions to check
 
-The spec settled these without asking. Changing one after implementation costs the most.
+All six approved by the maintainer on 2026-12-26.
 
 1. **A hosted service holds the numbers.** Production's numbers and shortened error lines go to Grafana Cloud's free plan, stored in the EU for 14 days. It must be named in the future privacy notice. Members notice nothing.
 2. **Very little of each log line leaves the server.** Only warnings and errors from the app itself, and only a fixed list of harmless fields. The full line stays on the server, so finding out exactly what happened still means looking there.
@@ -24,9 +24,9 @@ The spec settled these without asking. Changing one after implementation costs t
 
 No review findings were skipped.
 
-## Blocking open questions
+## Resolved questions
 
-1. **Does the maintainer approve five new optional settings on the production server?** Project rules require explicit approval for every new setting. They are empty by default, and empty means no monitoring.
+1. **Five new optional settings on the production server: approved by the maintainer on 2026-12-26.** They are empty by default, and empty means no monitoring.
 
    | Name | Purpose |
    |---|---|
@@ -74,4 +74,4 @@ These need the real account or server, and are checked during setup:
 
 ## Next step
 
-Approve or change the five settings. Then this becomes READY and can be implemented.
+Review `checklists/monitoring.md`, then implement.

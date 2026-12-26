@@ -32,4 +32,4 @@
 ## Notes
 
 - The hosted service and the five settings are named because the go-list fixes the first and constitution VII requires the second to be approved by name.
-- One blocking question is open: approval of the settings.
+- The settings were approved on 2026-12-26; no question is open.

@@ -54,7 +54,7 @@ Decisions D677–D686. D677 becomes ADR-101. Versions were checked in December 2
 
 ## D685 Five optional settings, on the production server only
 
-- **Decision**: `GRAFANA_METRICS_URL`, `GRAFANA_METRICS_USER`, `GRAFANA_LOGS_URL`, `GRAFANA_LOGS_USER`, `GRAFANA_CLOUD_TOKEN`. **Needs the maintainer's approval** (constitution VII).
+- **Decision**: `GRAFANA_METRICS_URL`, `GRAFANA_METRICS_USER`, `GRAFANA_LOGS_URL`, `GRAFANA_LOGS_USER`, `GRAFANA_CLOUD_TOKEN`. Approved by the maintainer on 2026-12-26 (constitution VII).
 - **Why five**: metrics and logs have their own address and account number. Writing the addresses in the repository would publish which account is used.
 - **No setting for the push script**: it takes the address as an argument and its token on standard input, from the maintainer's own machine.
 

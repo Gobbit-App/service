@@ -151,9 +151,9 @@ After a message, or on a weekly look, the maintainer opens one page that shows w
 - Q: How long is data kept? / A: 14 days, the free allowance. (assumed)
 - Q: Are limits changed by a setting on the server? / A: No. They are values in the rules file, applied with the same command and without a deploy. (assumed)
 
-## Open Questions (BLOCKING)
+## Resolved Questions
 
-1. **Approve five new optional settings on the production server** (constitution VII: a new environment variable needs the maintainer's explicit approval). They live only in the server's own settings file; empty means no monitoring.
+1. **Five new optional settings on the production server**: approved by the maintainer on 2026-12-26 (constitution VII). They live only in the server's own settings file; empty means no monitoring.
 
    | Name | Purpose | Default |
    |---|---|---|

@@ -48,18 +48,18 @@ main @ `255416b`; production is live on plain Docker Compose (ADR-099). 059 serv
 | IV. Private by default | Allow-list for log lines, tested with planted values; EU region; write-only token; no published port. Alloy's outbound traffic is not the app's, so `safe-fetch` does not apply |
 | V. Tests at the right tier | Unit and integration; e2e none, reason above; traceability below |
 | VI. Lean, offline-first web | N/A |
-| VII. Simple, optional, deployable | Off without a token; started after the app. **Five new env vars need approval, below** |
+| VII. Simple, optional, deployable | Off without a token; started after the app. Five new env vars, approved, below |
 | VIII. Accountable by default | No new decision about a person; the existing events become watched, see Accountability |
 | IX. Reuse before writing | 059 metrics, 5-line deploy step, Grafana's own endpoint and outside check; table in research.md |
 | X. One UI system | N/A |
 
-Re-checked after design: the approval under VII is the only open gate.
+Re-checked after design: no open gate; the settings under VII are approved.
 
 **Pruned** (considered, not required by the spec): Terraform; a separate metrics and logs token; an Alloy healthcheck; a CI job that pushes rules; a Postgres exporter; a label-overflow alert (metrics.md planned it for K3; it points at a coding slip, not at an outage); per-queue thresholds; a staging collector.
 
-## Needs approval
+## Approved settings
 
-Constitution VII. All optional, empty by default, only in `/opt/gobbit/.env` on the production server. **Not approved yet; implementation must not start before it is.**
+Constitution VII. All optional, empty by default, only in `/opt/gobbit/.env` on the production server. Approved by the maintainer on 2026-12-26.
 
 | Name | Purpose |
 |---|---|
@@ -174,7 +174,7 @@ The feature makes no decision about a person, their content or their experience,
 
 ## Settle before starting
 
-- [ ] The maintainer approves the five settings (**blocking**)
+- [x] The maintainer approves the five settings (2026-12-26)
 - [ ] journald check on the server (quickstart B1), before the deploy, not before the code
 - [ ] Re-check ADR-101 and D677–D686 against main
 

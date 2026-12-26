@@ -7,7 +7,7 @@ description: "Tasks for 068 Production monitoring"
 
 **Input**: Design documents from `specs/068-production-monitoring/` ([plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md))
 
-**Prerequisites**: **the maintainer's approval of the five settings** (plan § Needs approval); then re-check D677–D686 and ADR-101 against main.
+**Prerequisites**: the five settings are approved (2026-12-26, plan § Approved settings); re-check D677–D686 and ADR-101 against main.
 
 **Tests**: REQUIRED (constitution V). Every row of the plan's traceability table maps to a test task or a quickstart step below.
 

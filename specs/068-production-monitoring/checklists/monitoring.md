@@ -52,4 +52,4 @@
 ## Dependencies & Assumptions
 
 - [ ] CHK024 Is each unconfirmed point about the hosted service listed with a fallback? [Assumption, research D681, plan §Risks]
-- [ ] CHK025 Is the pending approval of the five settings visible in both the spec and the plan? [Dependency, Spec §Open Questions, plan §Needs approval]
+- [ ] CHK025 Is the approval of the five settings recorded in both the spec and the plan? [Dependency, Spec §Resolved Questions, plan §Approved settings]
