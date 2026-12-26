@@ -130,16 +130,19 @@ export function Card({
               ))}
             </ul>
           )}
-          {meta && age && (
-            <time
-              className="card__age"
-              dateTime={age.at.toISOString()}
-              title={age.at.toLocaleString()}
-            >
-              {age.kind === 'added' ? copy.added(age.relative) : copy.edited(age.relative)}
-            </time>
-          )}
-          <CreatorAvatar creator={item.creator} />
+          {/* One unit, so the avatar never wraps away from the age. */}
+          <span className="card__byline">
+            {meta && age && (
+              <time
+                className="card__age"
+                dateTime={age.at.toISOString()}
+                title={age.at.toLocaleString()}
+              >
+                {age.kind === 'added' ? copy.added(age.relative) : copy.edited(age.relative)}
+              </time>
+            )}
+            <CreatorAvatar creator={item.creator} />
+          </span>
         </footer>
       )}
       {!preview && <CardReactions item={item} />}

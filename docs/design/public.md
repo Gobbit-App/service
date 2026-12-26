@@ -32,7 +32,7 @@ signing in; members keep using `/decks/...`.
 ## DTO allow-list
 
 `toPublicItem` (`services/public-dtos.ts`) copies only `id, type, title, body, payload, entities,
-sourceUrl, verifiedAt, createdAt, updatedAt` and the card's public categories as `{ slug, name }`.
+sourceUrl, verifiedAt, lastCheckedAt, createdAt, updatedAt` and the card's public categories as `{ slug, name }`.
 No author, favourite, status, deck id, link health or review/ingest fields. A unit test pins the key
 set to `publicItemSchema`.
 
@@ -55,6 +55,8 @@ instance (one instance today). The limiter is injectable through `createApp({ an
   categories + newest 20 cards, "Older" link by cursor), `GET /p/{slug}/c/{category}` and
   `GET /p/{slug}/i/{itemId}`. Caddy and the Vite dev proxy send `/p/*`, `/sitemap.xml` and
   `/robots.txt` to the API; the service worker's navigation fallback skips them.
+- A card page shows one line under the body, "Last checked March 2026" (Hebrew in a Hebrew deck), only
+  when the card has a date (069). The date is the only thing about checking in any public answer.
 - Card pages of public communal decks link to a visitor report form, `GET`/`POST
   /p/{slug}/i/{itemId}/report` (064; see [reports](card-lifecycle.md#reports-064-specs064-report-a-problem-adr-097)).
 - `services/public-pages.service.ts` reads through `public-deck.service` (`summaryFor`, `listFor`,

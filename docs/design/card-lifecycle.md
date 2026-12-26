@@ -200,3 +200,31 @@ reaction.set
 - D666: after a failed press the cached lists, card and search results are marked stale and refetched, unless another press on the same card is still saving. The rollback alone can restore an earlier guess when one button failed on two surfaces.
 - The reaction buttons' tooltip is anchored to the row, not the button: the offline text is wider than a button and the card clipped it (seen with Hebrew words).
 - The reaction words follow the reader language like all card copy (FR-010), but `useReaderLanguage` is pinned to `en` app-wide until the Hebrew switch (D595), so Hebrew decks show "Like" and "Useful" until then. The Hebrew words are covered by unit tests; the e2e spec does not assert them, and the Hebrew screenshots came from a temporary local build.
+
+## Last checked date (069, `specs/069-last-checked`)
+
+A card can say when somebody last confirmed its facts: `items.last_checked_at`, apart from `verified_at` (the publish time). Readers see month and year in the deck's language, in UTC ("Last checked March 2026"), and nothing when there is no date. The rules live in `@gobbit/shared/last-checked`.
+
+- **Written only** by "Still correct" (now), by an import with a month (`as-of`, stored as the first of that month) and by publishing a proposal that has one onto an existing card (also an older date; without a month the date stays). Creating, editing, sharing, publishing, archiving and link checks never set it, and no create or edit request has the field.
+- **Still correct**: `POST /items/{id}/still-correct` (session, `item.publish`), no body, 200 Item. State and the once-a-UTC-day rule are decided on the locked row; a second press the same day writes and logs nothing. 403 without the right (checked before visibility, type and state), 404 for a card the caller can't see, 409 `invalid-transition` for a proposal or archived card, 422 for an event, reminder or survey (they have dates of their own). A write logs `updated` with `lastCheckedAt`, leaves `updatedAt` alone and purges the deck's public pages; nothing is embedded or notified. A press can't be undone.
+- **Due**: a published, checkable card whose date (else its publish date) is more than six calendar months old (`STALE_MONTHS`, a constant, not an env var).
+- **Cards to check**: `GET /decks/{id}/items?flag=to-check` (`item.publish`; 400 with any other `status`), longest unchecked first, cursor on `(coalesce(last_checked_at, verified_at), id)`, no total.
+- **Web**: a due card shows "Still correct" in its bar when Restore or Check again doesn't take the place; otherwise, and on cards not yet due, it is under "More actions". The date shows on the card in lists, on its page and in the full view.
+
+### Deviations from the 069 plan
+
+- A bad month is refused by the strict request schema before the import service runs, so it was not counted as `invalid_row`. A validation hook on the import route counts it (`imports.rows_refused`). The hook also counts other schema-refused rows, which were not counted before. A caller who may not import is not counted.
+- The month reaches the proposal beside the draft (as `cover` does) in `imports.service`, so `ingest/import-rows.ts` is unchanged.
+- An empty or repeated `as-of` field in a sections file uses the parser's existing `empty value` / `repeated` messages.
+- The category-visibility case of the to-check list can't be tested: every role with `item.publish` sees private categories. The query still applies the shared filter.
+- The in-app reader is still pinned to English (D595), so Hebrew card and action text show only in unit tests; the public page is the Hebrew surface that can be seen.
+- `/d/$slug/to-check` is listed in `READER_ROUTES` (its sibling `/links` is English), so the action, messages and empty text follow the deck's language. The view menu name stays English.
+- The fixed view names moved to `ui/deck-views-copy.ts` to keep the English-literal ratchet down (baseline lowered).
+
+Against the go-list and roadmap (`READY.md`):
+
+- The date is separate from the publish date, which the go-list planned to show as "last verified".
+- A list publishers open when they want to, not a morning queue with a source-page comparison.
+- Six months can't be changed without a release, though limits are normally env-tunable.
+- "Set it to today" is stored exactly but shown as this month.
+- Events, reminders and surveys are left out.

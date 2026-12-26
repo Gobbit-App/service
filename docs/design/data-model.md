@@ -74,6 +74,7 @@ erDiagram
     string source_url
     source_kind source_kind
     timestamptz verified_at
+    timestamptz last_checked_at
     uuid created_by FK
     timestamptz created_at
     timestamptz updated_at
@@ -223,6 +224,10 @@ Additive, reversible, no backfill. Detail: [profile.md](profile.md).
 - `users`: nullable `username` (CHECK `users_username_format_chk`, unique index `users_username_lower_uq` on `lower(username)`, trigger `users_username_hold_guard`), `first_name`, `last_name` (≤ 60), `location` (≤ 100) and `avatar` jsonb (partial index `users_avatar_public_id_idx`).
 - `username_holds` (`username_lower` PK, `released_by` FK cascade, `hold_until`) and the append-only `profile_events` (`user_id` set null, `changes text[]` of field names).
 - `assets`: `scope` (`deck` | `profile`), `owner_user_id` (FK set null), `deck_id` nullable, CHECKs `assets_scope_values_chk` and `assets_scope_chk`.
+
+### Last checked date: 0045_item_last_checked (069)
+
+`items.last_checked_at timestamptz(3) NULL`: no default, backfill, index or CHECK (the only writers are the server's clock and the checked import month), and not in the column list of the `items_set_updated_at` trigger. The down file drops it. Detail: [card-lifecycle.md](card-lifecycle.md#last-checked-date-069-specs069-last-checked).
 
 ### Journal & rollback
 

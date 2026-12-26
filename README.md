@@ -325,13 +325,14 @@ CI (`ci.yml`) runs on GitHub-hosted `ubuntu-latest`, so pull requests from forks
 | `POST` | `/decks/{id}/categories` | Create category |
 | `PATCH` | `/decks/{id}/categories/{categoryId}` | Rename a category or change its visibility (owner/maintainer; the slug never changes) |
 | **Items** |
-| `GET` | `/decks/{id}/items` | List items (with cursor pagination); `?status=deleted` lists cards deleted in the last 30 days (owner/maintainer); `?flag=link` lists link cards flagged dead or changed (`item.update`) |
+| `GET` | `/decks/{id}/items` | List items (with cursor pagination); `?status=deleted` lists cards deleted in the last 30 days (owner/maintainer); `?flag=link` lists link cards flagged dead or changed (`item.update`); `?flag=to-check` lists cards not checked for six months (`item.publish`) |
 | `POST` | `/decks/{id}/items` | Create item |
 | `GET` | `/items/{id}` | Get item |
 | `PATCH` | `/items/{id}` | Update item |
 | `DELETE` | `/items/{id}` | Soft-delete item (owner/maintainer; undo within 30 days) |
 | `POST` | `/items/{id}/archive` | Archive item (owner/maintainer/editor; hidden from lists and search) |
 | `POST` | `/items/{id}/restore` | Restore an archived item to published (keeps `verifiedAt`) |
+| `POST` | `/items/{id}/still-correct` | Mark a published card as still correct, at most once a UTC day (owner/maintainer) |
 | `POST` | `/items/{id}/undelete` | Undo a delete within 30 days (410 `/problems/undo-expired` after) |
 | `POST` | `/items/{id}/link-check` | Check a link card now and return it (`item.update`; 10/hour per user; never marks a link dead on its own) |
 | `DELETE` | `/items/{id}/link-check/flag` | Dismiss a link card's dead/changed note until its status changes (`item.update`; 404 without a flag) |
@@ -388,7 +389,7 @@ Shares become **proposed** cards; a publisher approves them under **Review** in 
 
 ### Importing notes (Phase 8)
 
-Owners and maintainers open **Import** in the deck header (`/d/<slug>/import`) to paste notes or pick a `.txt`, `.md` or `.csv` file: one note per line (`Title — text`, or a lone link), Markdown (headings become categories) or CSV with `title`, `body`, `url` and `category` columns. The preview shows every note; untick the ones to leave out and edit the ones over a card limit. Imported notes become **proposed** cards under the file name (or "Pasted notes"), with no AI involved; **Review them** opens the queue filtered to that import, where **Select** → **Select all shown** → **Publish selected** publishes up to 50 at once (possible duplicates stay for a decision). Up to `INGEST_IMPORT_DAILY_CAP` (500) notes a day per person. From a terminal: `GOBBIT_API_URL=https://<host>/api GOBBIT_TOKEN=<session token> pnpm import:notes notes.csv --deck <slug>` (`--dry-run` only prints what it would import).
+Owners and maintainers open **Import** in the deck header (`/d/<slug>/import`) to paste notes or pick a `.txt`, `.md` or `.csv` file: one note per line (`Title — text`, or a lone link), Markdown (headings become categories) or CSV with `title`, `body`, `url` and `category` columns. To say when a note was last checked, add `as-of: 2024-05` under its `##` heading (card-per-section Markdown) or in a CSV `as-of` column; the card then reads "Last checked May 2024". The preview shows every note; untick the ones to leave out and edit the ones over a card limit. Imported notes become **proposed** cards under the file name (or "Pasted notes"), with no AI involved; **Review them** opens the queue filtered to that import, where **Select** → **Select all shown** → **Publish selected** publishes up to 50 at once (possible duplicates stay for a decision). Up to `INGEST_IMPORT_DAILY_CAP` (500) notes a day per person. From a terminal: `GOBBIT_API_URL=https://<host>/api GOBBIT_TOKEN=<session token> pnpm import:notes notes.csv --deck <slug>` (`--dry-run` only prints what it would import).
 
 ### Public decks (Phase 8)
 

@@ -105,7 +105,10 @@ export function ImportPreviewRow({
           )}
           {checked && (
             <p className="import-row__category">
-              Last checked <bdi>{checkMonthText(checked, language)}</bdi>
+              {/* One span: the row is flex, which would space the month away from its words. */}
+              <span>
+                Last checked <bdi>{checkMonthText(checked, language)}</bdi>
+              </span>
             </p>
           )}
           <Button icon="edit" label="Edit" variant="ghost" onClick={() => setEditing(true)} />

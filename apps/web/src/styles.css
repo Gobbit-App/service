@@ -1233,7 +1233,8 @@ h2 {
 
 .card__meta {
   display: flex;
-  flex-wrap: nowrap;
+  /* The byline takes its own line rather than sit under a chip on a narrow phone. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: var(--gap);
@@ -1248,7 +1249,7 @@ h2 {
   font-size: var(--text-xs);
 }
 
-/* D428: the fixed avatar ends the row; chips wrap inside their own box first. */
+/* D428: the fixed avatar ends its row. */
 .card__meta .avatar {
   flex: none;
   margin-inline-start: auto;
@@ -1256,6 +1257,13 @@ h2 {
 
 .card__meta .card__age {
   flex: none;
+}
+
+.card__byline {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  gap: inherit;
 }
 
 .card__meta .card__chips {

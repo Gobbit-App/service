@@ -247,6 +247,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-26 | K2, K3 | progress | The 068 spec is merged; implementation has not started. | #284 |
 | 2026-12-26 | I5, E5 | progress | Retention confirmed by the maintainer: 30 days, stored off the server; the privacy notice says so. Still open: the second copy, the failure alert, a restore onto a scratch VM, and moving the schedule off the home lab. | #288 |
 | 2026-12-26 | E4 | start | Specified as `069-last-checked`. Deviation: a separate "last checked" date with "Still correct", an import month and a "Cards to check" list, instead of showing the publish date (`verifiedAt`) to readers. | [`specs/069-last-checked`](specs/069-last-checked/spec.md) |
+| 2026-12-26 | E4 | progress | 069 Last checked implemented on `069-last-checked-impl`; PR pending, not merged. | [`069` notes](specs/069-last-checked/implementation-notes.md) |
 
 ## Goal and definition of done
 
@@ -360,7 +361,7 @@ Left out on purpose: table, calc, reminder and event cards on import (events hav
 - [ ] **E2b. Hebrew chrome** (G9; spec: a small translation layer; part 1 → [`054-hebrew-chrome`](specs/054-hebrew-chrome/spec.md), part 2 → [`061-hebrew-reader`](specs/061-hebrew-reader/spec.md)). Hebrew labels and a `lang="he" dir="rtl"` frame, first on the surfaces new people meet (public pages, invite page, sign-in, H8a first run), then the rest of the reader. Takes in Track F's "member app in Hebrew".
 - [ ] **E3a. Feedback link** (G10; small fix). A "report a problem" link on every card and in the app menu that opens a prefilled mail or chat to the curators with the card link. Enough for alpha and the cohort.
 - [x] **E3b. Report a problem** (064, #260) → [`064-report-a-problem`](specs/064-report-a-problem/spec.md) (G10, Phase 14.2; spec). Reports stored and routed to curators, never public; anonymous reports behind the rate limiter.
-- [ ] **E4. "Last verified"** (G11; small fix). `verifiedAt` shown on cards and public pages, so readers can judge how fresh a phone number or price is.
+- [ ] **E4. "Last verified"** (G11; small fix → [`069-last-checked`](specs/069-last-checked/spec.md), see the log). `verifiedAt` shown on cards and public pages, so readers can judge how fresh a phone number or price is.
 - [ ] **E5. Backups that restore** (Phase 11.1; delivered by I5). Hundreds of hand-reviewed cards.
 - [ ] **E6. Abuse controls on public routes** (Phase 11.3). Run the demo against the `anon-rate-limiter` and the Cloudflare rule; a failure becomes a small fix.
 - [ ] **E7a. Privacy notice and requests by contact** (Phase 11.4; no spec). A privacy notice linked from the landing page, sign-in, the app menu and public pages, naming a contact for export, correction and deletion; requests handled by hand within the legal deadline, with a runbook in `infra/README.md`. Enough for alpha and the cohort. Once 065 ships, the notice names the stored protected form of the password.

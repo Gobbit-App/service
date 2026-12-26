@@ -238,6 +238,7 @@ Rules:
 - MCP (Phase 13): MCP proposals use the same review queue; the dashboard splits acceptance rate by channel (`mcp` included), and MCP `search` misses count toward gap detection.
 
 - [ ] **1. Staleness watcher** — set a card's `verified_at` to a year ago; next morning it sits in the queue; the source-changed case shows the diff summary.
+  - Partly covered by [`069-last-checked`](specs/069-last-checked/spec.md) (implemented, PR pending): a "last checked" date, "Still correct" and a "Cards to check" list that publishers open. Not covered: the morning queue and the source-changed diff.
 - [ ] **2. Dedup and merge suggestions** — two near-identical cards are proposed for merge; after accepting, the old permalink resolves to the survivor.
 - [ ] **3. Telegram ingestion** — a day of group chat yields three proposed cards with correct categories and source links; noise messages produce nothing.
 - [ ] **4. Gap detection** — five searches for "דרכון" with no hits produce a proposal "Write: passport renewal".

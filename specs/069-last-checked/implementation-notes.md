@@ -14,3 +14,9 @@
 - The in-app reader is still pinned to English (D595), so Hebrew card and action text show only in unit tests; the public page is the Hebrew surface that can be seen.
 - `/d/$slug/to-check` is listed in `READER_ROUTES` (its sibling `/links` is English), so the action, messages and empty text follow the deck's language. The view menu name stays English.
 - The fixed view names moved to `ui/deck-views-copy.ts` to keep the English-literal ratchet down (baseline lowered).
+- Screenshots showed an older layout bug at 360 px (category chips under the card's age). Fixed in this branch: the footer wraps, and age and avatar move together (`docs/bugs/log/2026-12-26-card-footer-chips-under-age.md`). It changes every card's footer on narrow phones.
+- The import preview's "Last checked" is wrapped in one span so the flex row doesn't space the month away.
+
+## E2E run (local, full suite)
+
+291 passed, 4 failed. Both `card-actions` contrast tests and the offline-avatar test passed when run again on their own. `post-deploy-probe` times out on this machine alone too: its child process lacks the harness's `.localhost` lookup hook. This branch changes nothing it probes.
