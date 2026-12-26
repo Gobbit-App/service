@@ -151,19 +151,65 @@
         "total": 20735753
       },
       "costUSD": 4.9351
+    },
+    {
+      "id": "6545579a-4615-4acd-842e-08c0ab1fe223#1",
+      "step": "specify",
+      "startedAt": "2026-12-25T22:56:18.326Z",
+      "endedAt": "2026-12-25T22:59:27.141Z",
+      "sessionId": "6545579a-4615-4acd-842e-08c0ab1fe223",
+      "machine": "K4VH9MVNCF",
+      "account": {
+        "email": "yoav@cloudinary.tech",
+        "organization": "Cloudinary CTO"
+      },
+      "models": {
+        "claude-opus-5-6": {
+          "input": 67,
+          "output": 69668,
+          "cacheWrite5m": 1006,
+          "cacheWrite1h": 478205,
+          "cacheRead": 3670915,
+          "costUSD": 8.3658
+        },
+        "claude-haiku-5-5": {
+          "input": 6,
+          "output": 4900,
+          "cacheWrite5m": 25391,
+          "cacheWrite1h": 0,
+          "cacheRead": 30505,
+          "costUSD": 0.0059
+        },
+        "claude-sonnet-5-5": {
+          "input": 30,
+          "output": 15252,
+          "cacheWrite5m": 67220,
+          "cacheWrite1h": 0,
+          "cacheRead": 721450,
+          "costUSD": 0.3928
+        }
+      },
+      "tokens": {
+        "input": 103,
+        "output": 89820,
+        "cacheWrite": 571822,
+        "cacheRead": 4422870,
+        "total": 5084615
+      },
+      "costUSD": 8.7645
     }
   ],
   "totals": {
-    "entries": 5,
-    "sessions": 2,
+    "entries": 6,
+    "sessions": 3,
     "tokens": {
-      "input": 2511,
-      "output": 781978,
-      "cacheWrite": 4771372,
-      "cacheRead": 97092443,
-      "total": 102648304
+      "input": 2614,
+      "output": 871798,
+      "cacheWrite": 5343194,
+      "cacheRead": 101515313,
+      "total": 107732919
     },
-    "costUSD": 40.5411,
+    "costUSD": 49.3056,
     "byStep": {
       "plan": {
         "tokens": 10087417,
@@ -184,6 +230,10 @@
       "converge": {
         "tokens": 20735753,
         "costUSD": 4.9351
+      },
+      "specify": {
+        "tokens": 5084615,
+        "costUSD": 8.7645
       }
     },
     "byModel": {
@@ -196,18 +246,34 @@
         "costUSD": 18.1355
       },
       "claude-sonnet-5-5": {
-        "input": 2032,
-        "output": 579005,
-        "cacheWrite5m": 3279101,
+        "input": 2062,
+        "output": 594257,
+        "cacheWrite5m": 3346321,
         "cacheWrite1h": 248523,
-        "cacheRead": 74196586,
-        "costUSD": 22.4056
+        "cacheRead": 74918036,
+        "costUSD": 22.7984
+      },
+      "claude-opus-5-6": {
+        "input": 67,
+        "output": 69668,
+        "cacheWrite5m": 1006,
+        "cacheWrite1h": 478205,
+        "cacheRead": 3670915,
+        "costUSD": 8.3658
+      },
+      "claude-haiku-5-5": {
+        "input": 6,
+        "output": 4900,
+        "cacheWrite5m": 25391,
+        "cacheWrite1h": 0,
+        "cacheRead": 30505,
+        "costUSD": 0.0059
       }
     },
     "byMachine": {
       "K4VH9MVNCF": {
-        "tokens": 24343057,
-        "costUSD": 18.1355
+        "tokens": 29427672,
+        "costUSD": 26.9
       },
       "yoav-mini": {
         "tokens": 78305247,
