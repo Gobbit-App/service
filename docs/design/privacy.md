@@ -104,7 +104,7 @@ after erasure. `item_reactions` (066) is `export`, `erase`: rows stay while an a
 numbers (no label names a person, deck or address) and `warn` and `error` lines of `api` and `worker`, cut to an
 allow-list of fields (time, process, level, component, event, outcome, reason, a shortened message, request or job id,
 status, error type and code). Addresses, IP addresses, links, tokens, paths, query text, card content, error messages
-and stack traces are not sent. It keeps them **14 days**. The privacy notice (E7a) must name it.
+and stack traces are not sent. It keeps them **14 days**. The privacy notice (`/privacy`) names it.
 
 ## Runbook
 
