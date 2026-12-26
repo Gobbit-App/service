@@ -166,7 +166,6 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   app.use('/p/*', publicRateLimit({ ...anonLimit, onLimited: rateLimitedHtml }));
   app.use('/s/invite', publicRateLimit({ ...anonLimit, onLimited: rateLimitedHtml }));
   app.use('/invites/preview', publicRateLimit(anonLimit));
-  app.use('/host', publicRateLimit(anonLimit));
   // 062: the deck host's own page paths count in the same budgets as `/p/*` (main-host calls pass).
   const onDeckHost =
     (mw: MiddlewareHandler<AppEnv>): MiddlewareHandler<AppEnv> =>

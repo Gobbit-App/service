@@ -19,6 +19,9 @@ export const ADMIN_EMAIL = `e2e-admin@${EMAIL_DOMAIN}`;
 /** A second platform admin for the custom-domain specs: the magic-link limit is per address (5/h). */
 export const DOMAINS_ADMIN_EMAIL = `e2e-domains-admin@${EMAIL_DOMAIN}`;
 
+/** A third for the waitlist spec, which signs its admin in four times. */
+export const WAITLIST_ADMIN_EMAIL = `e2e-waitlist-admin@${EMAIL_DOMAIN}`;
+
 export const TIMEOUTS = {
   stackUpSeconds: 300,
   healthSeconds: 120,

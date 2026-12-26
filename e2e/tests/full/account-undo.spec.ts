@@ -46,7 +46,8 @@ test('reopening restores the profile, the personal deck, the co-owner seat and a
   const path = await reopenPath(user.email);
   await page.goto(webUrl(path));
   await page.getByRole('button', { name: 'Reopen my account' }).click();
-  await expect(page).toHaveURL(webUrl('/'));
+  // The root goes on to the personal deck.
+  await expect(page).toHaveURL(webUrl('/d/me'));
 
   const me = await page.request.get(`${stack.apiUrl}/me`);
   expect(me.status(), 'signed in again').toBe(200);

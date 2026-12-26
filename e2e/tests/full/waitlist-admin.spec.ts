@@ -3,12 +3,12 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test';
 import { expect, signInByMagicLink, test as base } from '../../fixtures/identity';
 import { webUrl, stack } from '../../lib/stack';
 import { latestMessage, waitForCallbackLink } from '../../lib/mailbox';
-import { ADMIN_EMAIL, EMAIL_DOMAIN } from '../../lib/stack-config';
+import { EMAIL_DOMAIN, WAITLIST_ADMIN_EMAIL } from '../../lib/stack-config';
 
-/** A page signed in as the stack's platform admin (`ADMIN_EMAIL`, same magic-link flow as any user). */
+/** A page signed in as the stack's platform admin (`WAITLIST_ADMIN_EMAIL`, same magic-link flow as any user). */
 const test = base.extend<{ adminPage: Page }>({
   adminPage: async ({ playwright, browser }, use) => {
-    const { api } = await signInByMagicLink(playwright, ADMIN_EMAIL);
+    const { api } = await signInByMagicLink(playwright, WAITLIST_ADMIN_EMAIL);
     // The overlay sets ANALYTICS_SITE_ID, so an unanswered member sees the consent wall.
     const consent = await api.put('me/analytics-consent', {
       data: { value: 'declined', source: 'settings' },
@@ -105,7 +105,7 @@ async function inviteFromRow(page: Page, email: string, deckName?: string): Prom
     (r) => r.request().method() === 'POST' && /\/admin\/waitlist\/.+\/invite$/.test(r.url()),
   );
   await row.getByRole('button', { name: 'Send' }).click();
-  expect((await sent).status(), 'invite').toBe(200);
+  expect((await sent).status(), 'first invite').toBe(201);
 }
 
 /** The invited person opens the mailed link in a fresh browser, answers the consent question and arrives. */
@@ -128,7 +128,7 @@ test('an entry invited with a communal deck lands on it with the welcome, then s
   playwright,
 }) => {
   const email = `waitlist-${randomUUID().slice(0, 8)}@${EMAIL_DOMAIN}`;
-  const admin = await signInByMagicLink(playwright, ADMIN_EMAIL);
+  const admin = await signInByMagicLink(playwright, WAITLIST_ADMIN_EMAIL);
   const name = `Ride-along ${randomUUID().slice(0, 6)}`;
   const slug = `ride-${randomUUID().slice(0, 8)}`;
   const deck = await admin.api.post('decks', { data: { name, slug, kind: 'communal' } });

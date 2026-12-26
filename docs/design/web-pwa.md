@@ -102,7 +102,7 @@ The "house of know-how" mark: two leaning roof cards on an upright card carrying
 
 ## Long cards in lists
 
-- Cards in the item list (`ItemList` passes `clamp` to `Card`) keep a long card to about 60% of the screen. `cards/CardClamp.tsx` wraps the cover and body in `.card__clip`, capped at `max(16rem, 60svh - 15rem)`. The 15rem is roughly the title, meta row and action bar, and the 16rem floor is for landscape phones. It uses `svh`, not `dvh`, so cards don't resize while the mobile toolbar hides. The title, meta and action bar always show.
+- Cards in the item list (`ItemList` passes `clamp` to `Card`) keep a long card to about 60% of the screen. `cards/CardClamp.tsx` wraps the cover and body in `.card__clip`, capped at `max(16rem, 60svh - 15rem)`. The 15rem is roughly the title, meta row and action bar; a card with the Like/Useful row gives up that row's height too. The 16rem floor is for landscape phones. It uses `svh`, not `dvh`, so cards don't resize while the mobile toolbar hides. The title, meta and action bar always show.
 - A card whose content overflows gets a fade and a Show more / Show less toggle (`aria-expanded`, the card title in its accessible name). The toggle is per card and not remembered, so a reload shows every card capped again. Collapsing a card whose top has scrolled off screen brings it back into view. Focus or find-in-page scrolling the clipped part opens the card.
 - Images and video inside a capped card shrink to the cap instead of being cut. Search results, `/i/:id`, Browse and the editor preview are not capped.
 
