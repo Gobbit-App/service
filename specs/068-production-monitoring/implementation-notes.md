@@ -9,3 +9,9 @@ Unattended run.
 - T021 and T022 are the maintainer's, after the merge; they stay unticked.
 
 ## Deviations
+
+## Dashboard (T014)
+
+- `reminder-sweep` has no last-success metric, so "minutes since the last good run" is derived from the job counter over one day (accurate to about 3 minutes).
+- "At most 14 days" covers the default range and the quick ranges; a custom range can be longer, and retention limits what it shows.
+- Not tried against a live Grafana (quick ranges, phone layout).

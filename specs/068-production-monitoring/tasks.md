@@ -59,7 +59,7 @@ description: "Tasks for 068 Production monitoring"
 
 **Independent Test**: lower each limit in a scratch copy (quickstart C3).
 
-- [ ] T012 [US2] infra/README.md § Monitoring: the runbook (FR-008, FR-010, FR-011, FR-017): setup with the journald check first, contact points and routing, the outside check, pushing, changing a limit, firing each alert once, turning off (remove the container by hand), replacing a leaked token, finding a full line by its reference, and for each of the fourteen rules what to do first. Also § Production: reinstall the deploy script. Take the steps from quickstart.md; it stays short and points here.
+- [X] T012 [US2] infra/README.md § Monitoring: the runbook (FR-008, FR-010, FR-011, FR-017): setup with the journald check first, contact points and routing, the outside check, pushing, changing a limit, firing each alert once, turning off (remove the container by hand), replacing a leaked token, finding a full line by its reference, and for each of the fourteen rules what to do first. Also § Production: reinstall the deploy script. Take the steps from quickstart.md; it stays short and points here.
 - [ ] T013 [US2] [unit] infra/monitoring/monitoring.test.ts: every rule name in alerts.yml has an entry in infra/README.md (FR-017). Depends on T011, T012.
 
 **Checkpoint**: each message has a next step.
@@ -72,7 +72,7 @@ description: "Tasks for 068 Production monitoring"
 
 **Independent Test**: open the page on a phone.
 
-- [ ] T014 [US3] infra/monitoring/dashboard.json: the four rows of data-model.md § dashboard, with its fixed id, range and thresholds; data sources by their ids `grafanacloud-prom` and `grafanacloud-logs` (FR-013).
+- [X] T014 [US3] infra/monitoring/dashboard.json: the four rows of data-model.md § dashboard, with its fixed id, range and thresholds; data sources by their ids `grafanacloud-prom` and `grafanacloud-logs` (FR-013).
 - [ ] T015 [US3] [unit] infra/monitoring/monitoring.test.ts: dashboard.json has the fixed id, and every `gobbit_*` metric in it and in alerts.yml is listed in docs/design/metrics.md (FR-013). The check on metric names is the one of T011, extended to the page. Depends on T013, T014.
 
 **Checkpoint**: all three stories are ready to push.
