@@ -103,7 +103,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | L | L4 | spec | Sign-in without magic links, part 2: passwords | yes |
 | F | — | spec | Staleness watcher and gap detection | no |
 | F | — | spec | Like and useful | yes |
-| F | — | spec | Saved: favorite, liked and useful cards across decks (067) | no |
+| F | — | spec | Saved: favorite, liked and useful cards across decks (067) | yes |
 | F | — | spec | Copy a card into your own deck | no |
 | H | H13 | spec | Finish your profile | no |
 | H | H14 | spec | Back office for platform admin tools | no |
@@ -231,6 +231,11 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-25 | H7, H8 | progress | Unchanged since 2026-12-05: H7 needs 055 PR 3 (cohorts), H8 needs its `@full` journey, the label check and the live offline run. | #212, #216 |
 | 2026-12-25 | F | addition | Saved specified in `067-saved-cards`: one page across decks over the existing favorites and the reactions of 066, fixed labels, no custom labels yet. Replaces the undesigned "favorites across all your decks" note | [spec](specs/067-saved-cards/spec.md) |
 | 2026-12-26 | F | progress | 067 Saved implemented on `067-saved-cards-impl`; not merged. | [`specs/067-saved-cards`](specs/067-saved-cards/spec.md) |
+| 2026-12-26 | F | done | Saved (067) merged, all tasks done; on staging, not yet deployed to production. | #285 |
+| 2026-12-26 | I5, E5 | progress | Databasus in the home lab dumps the production database through an SSH user that can reach only Postgres; the first backup succeeded. Not ticked: no successful restore is recorded yet (the first try used Postgres 17.11, which refuses a dump of 17.12), and retention, the second copy and the failure alert are not confirmed. | #283, `infra/README.md` § Production |
+| 2026-12-26 | I5 | deviation | The backup runs from the home lab, not on the VM. Before the deck is public the schedule has to move off it. | #283, `infra/README.md` § Production |
+| 2026-12-26 | I7 | progress | Mail works: Resend sends from the product domain and a magic-link sign-in succeeded. Open: Healthchecks checks for production, push keys (`VAPID_*`), email-in, the Shortcut, analytics (I6), and a copy of the server's env file kept elsewhere. | `infra/README.md` § Production |
+| 2026-12-26 | K2, K3 | start | Specified as `068-production-monitoring`; blocked until the maintainer approves its five optional settings. | #284 |
 
 ## Goal and definition of done
 
@@ -365,7 +370,7 @@ Items marked "spec" go through `/speckit-specify`; the rest are small fixes, con
   - **Per type:** an image card or cover gets its own copy of the image and an `assets` row in the target deck (D160; the original's sweep never touches it); a link copy takes a fresh preview snapshot through the existing job; text, table, calc and event are copied as they are. Open for the spec: whether an event copy sends its own notifications, which go stale if the original's time changes.
   - **Left out:** no guard against copying the same card twice; no copy limit (it costs no more than creating cards with images); source deck owners see no record of who copied. Accountability: a decision event for each copy made or refused (copying off, no access, type not copyable) and an activity entry in the target deck.
   - **Later, separate:** favorites seen across all your decks: now **Saved**, below.
-- **Saved** → [`067-saved-cards`](specs/067-saved-cards/spec.md). One page with the cards a member favorited, liked or found useful, from all their decks. Needs Like and useful first. Custom labels only if members ask.
+- **Saved** (done, #285) → [`067-saved-cards`](specs/067-saved-cards/spec.md). One page with the cards a member favorited, liked or found useful, from all their decks. Needs Like and useful first. Custom labels only if members ask.
 - **Suggest a card** without an invite (G12; members suggesting is H5): a public form that creates a proposal, behind the anonymous rate limiter, or a low-friction contributor role. Needs Phase 11.3 first.
 
 ## Track H — People and access
