@@ -1,10 +1,14 @@
 import type { SavedLabel } from '@gobbit/shared/saved';
+import type { IconName } from '../ui/icons/Icon';
 
 /** In display order; the record makes a missing label fail typecheck. */
-export const LABEL_COPY: Record<SavedLabel, { row: string; filter: string; button: string }> = {
-  favorite: { row: 'Favorite', filter: 'Favorites', button: 'Favorite' },
-  like: { row: 'Liked', filter: 'Liked', button: 'Like' },
-  useful: { row: 'Useful', filter: 'Useful', button: 'Useful' },
+export const LABEL_COPY: Record<
+  SavedLabel,
+  { icon: IconName; row: string; filter: string; button: string }
+> = {
+  favorite: { icon: 'star', row: 'Favorite', filter: 'Favorites', button: 'Favorite' },
+  like: { icon: 'thumb-up', row: 'Liked', filter: 'Liked', button: 'Like' },
+  useful: { icon: 'lightbulb', row: 'Useful', filter: 'Useful', button: 'Useful' },
 };
 
 export const LABEL_ORDER = Object.keys(LABEL_COPY) as SavedLabel[];

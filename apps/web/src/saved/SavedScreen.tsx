@@ -7,6 +7,7 @@ import { savedQuery } from '../api/saved';
 import { followHandoff, handoffUrl } from '../app/handoff';
 import { TYPE_LABELS } from '../editor/composer/type-tiles';
 import { Button } from '../ui/buttons/Button';
+import { Icon } from '../ui/icons/Icon';
 import { isPlainClick, NavLink, useNavigateHref } from '../ui/NavLink';
 import { EmptyState, ErrorState, LoadingState } from '../ui/StatusViews';
 import { LABEL_ORDER, LABEL_COPY, type CardBack } from './saved-search';
@@ -26,8 +27,14 @@ function Row({ card, back }: { card: SavedCard; back: CardBack }): ReactElement 
       </span>
       <span className="saved-entry__labels">
         {card.labels.map((label) => (
-          <span key={label} className="chip chip--small">
-            {LABEL_COPY[label].row}
+          <span
+            key={label}
+            className="chip chip--small"
+            role="img"
+            aria-label={LABEL_COPY[label].row}
+            data-tip={LABEL_COPY[label].row}
+          >
+            <Icon name={LABEL_COPY[label].icon} filled />
           </span>
         ))}
       </span>
@@ -65,17 +72,26 @@ export function SavedScreen({ label }: { label?: SavedLabel }): ReactElement {
   return (
     <>
       <div className="saved-filters" role="group" aria-label="Filter">
-        {[undefined, ...LABEL_ORDER].map((filter) => (
-          <button
-            key={filter ?? 'all'}
-            type="button"
-            className="chip"
-            aria-pressed={filter === label}
-            onClick={() => navigate(savedHref(filter), { replace: true })}
-          >
-            {filter ? LABEL_COPY[filter].filter : 'All'}
-          </button>
-        ))}
+        {[undefined, ...LABEL_ORDER].map((filter) => {
+          const { icon, filter: name } = filter
+            ? LABEL_COPY[filter]
+            : { icon: 'list' as const, filter: 'All' };
+          return (
+            <button
+              key={name}
+              type="button"
+              className="chip saved-filter"
+              // Without it the shown tooltip joins the computed name.
+              aria-label={name}
+              aria-pressed={filter === label}
+              data-tip={name}
+              onClick={() => navigate(savedHref(filter), { replace: true })}
+            >
+              <Icon name={icon} filled={filter === label} />
+              <span className="saved-filter__label">{name}</span>
+            </button>
+          );
+        })}
       </div>
       {/* D674: keyed so a filter shown again remounts and refetches. */}
       <SavedList key={label ?? 'all'} label={label} />

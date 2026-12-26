@@ -73,8 +73,11 @@ describe('SavedScreen (067 US1)', () => {
     respond.mockResolvedValue(page([card()]));
     renderWithClient(<SavedScreen />);
     const link = await screen.findByRole('link');
-    expect(link).toHaveTextContent(/Plumber.*Link · Home.*Favorite.*Useful/);
-    expect(link).not.toHaveTextContent('Liked');
+    expect(link).toHaveTextContent(/Plumber.*Link · Home/);
+    const marks = within(link).getAllByRole('img');
+    expect(marks.map((m) => m.getAttribute('aria-label'))).toEqual(['Favorite', 'Useful']);
+    expect(marks.map((m) => m.dataset['tip'])).toEqual(['Favorite', 'Useful']);
+    expect(marks.map((m) => m.textContent)).toEqual(['', '']);
     expect(screen.getByText('Plumber').tagName).toBe('BDI');
     expect(screen.getByText('Home').tagName).toBe('BDI');
   });
@@ -252,6 +255,7 @@ describe('SavedScreen filters (067 US2)', () => {
     renderWithClient(<SavedScreen />);
     expect(filters().map((b) => b.textContent)).toEqual(['All', 'Favorites', 'Liked', 'Useful']);
     expect(pressed()).toEqual(['All']);
+    expect(filters().map((b) => b.dataset['tip'])).toEqual(['All', 'Favorites', 'Liked', 'Useful']);
     expect(screen.queryByRole('button', { name: /add|rename|remove|edit/i })).toBeNull();
   });
 

@@ -167,7 +167,7 @@ hits are `dropped`, not `refused`.
 
 ## Saved (067, `specs/067-saved-cards`)
 
-`/saved` lists the cards the caller has favorited, liked or marked useful across their decks: title, type, deck and their own labels, filtered by All, Favorites, Liked or Useful (`?label=`). It is a read of `favorites` and `item_reactions`; nothing is stored and it adds no way to mark a card (D668).
+`/saved` lists the cards the caller has favorited, liked or marked useful across their decks: title, type, deck and their own labels, filtered by All, Favorites, Liked or Useful (`?label=`). A row shows its labels as icons only; a filter shows icon and text, icon only below 480 px. Both name themselves in a tooltip on hover or long press. It is a read of `favorites` and `item_reactions`; nothing is stored and it adds no way to mark a card (D668).
 
 - `GET /me/saved` (`saved.service`, `saved.repo`): one row per card, latest mark first, or by that label's date under a filter; cursor pages, no total (D670, D671).
 - Only published, revealed, undeleted cards in a category the caller can see, checked in the query before paging with the deck read's helpers (D669). Cards left out leave no trace.

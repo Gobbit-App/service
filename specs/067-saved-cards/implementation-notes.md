@@ -46,3 +46,8 @@ First row is its insertion into the DOM, timed from navigation start by a `Mutat
 - On `main` as it is, the whole `full` tier (and both tiers in one run) stops passing part way through: `/host` counts page loads in the anonymous per-IP limit (600 an hour), and every test shares one address. PR #281 removes that; this branch neither includes nor depends on it.
 - With #281's change applied locally (not committed), the `full` tier gave 202 passed and 5 failed under 4 workers; the 4 files holding those 5 passed 36/36 with one worker.
 - The `smoke` tier without #281 and with 2 workers gave 83 passed and 2 failed; both files passed 7/7 with one worker.
+
+## PR review changes
+
+- Row labels are icons only (star, thumb, bulb, as on the card), named for screen readers and in the `data-tip` tooltip.
+- Filters show icon and text; below 480 px only the icon, the `Button` breakpoint. Their tooltip shows below, at every width.
