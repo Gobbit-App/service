@@ -81,7 +81,7 @@ tokens or notes. Read it with `SELECT * FROM waitlist_summary ORDER BY week DESC
   sitemap entry. All copy is in `public/landing-copy.ts` (`LANDING_COPY_EN`), so a translation is
   a second object of the same shape.
 - **Caddy cookie rule**: `@landing` (path `/`, no `gobbit_session` cookie) rewrites `/` to
-  `/welcome?{query}` and sets `X-Gobbit-Via: root`; `@welcome` proxies `/welcome[/joined]` and
+  `/welcome?{query}` and sets `X-Gobbit-Via: root`; `@welcome` proxies `/welcome[/joined]` (and `/privacy`) and
   strips any client-sent `X-Gobbit-Via`. With the cookie, `/` stays the SPA. Vite's dev proxy
   sends `/welcome[/joined]` to the API but does not emulate the `/` rule.
 - **Signed-out app home (D227)**: a 401 on `/` (only `utm_*` in the query) sends the SPA to

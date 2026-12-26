@@ -116,9 +116,11 @@ describe('host gate (062, D597)', () => {
       '/auth/google/callback',
       '/webhooks/resend/inbound',
       '/welcome',
+      '/privacy',
     ])('answers 404 for main-only %s on a deck host', async (path) => {
-      await domain(`m${path.length}.deck.test`, 'active');
-      expect((await get(path, { host: `m${path.length}.deck.test` })).status).toBe(404);
+      const host = `m${path.replaceAll('/', '-')}.deck.test`;
+      await domain(host, 'active');
+      expect((await get(path, { host })).status).toBe(404);
     });
   });
 

@@ -86,6 +86,7 @@ export const LANDING_COPY_EN = {
   },
   // FR-013 (033): the analytics notice ships with app tracking.
   privacy: `We use your email only to let you in. No tracking cookies. ${ANALYTICS_PRIVACY_NOTE}`,
+  privacyLink: 'Privacy notice',
   footer: 'Gobbit',
 } as const;
 
