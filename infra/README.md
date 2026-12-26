@@ -25,7 +25,7 @@ phone ─HTTPS─▶ Cloudflare ─tunnel─▶ cloudflared (Dokploy compose ser
                                          ▼
                                       Traefik ── Host(gobbit.niranhome.win) ──▶ web:80 (Caddy, apps/web/Caddyfile)
                                                                                   │ default network
-/api/* (strip), /s/*, /p/*, /welcome, /privacy, / w/o session, sitemap, robots ──┤──▶ api:3000 ──▶ shared Postgres (DATABASE_URL)
+ /api/* (strip), /s/*, /p/*, /welcome, /privacy, / w/o session, sitemap, robots ──┤──▶ api:3000 ──▶ shared Postgres (DATABASE_URL)
                                                      everything else ─────────────┘    static files, SPA fallback
                                                                                        worker ──▶ shared Postgres (pg-boss jobs: embeddings, ingestion)
                                                                                          └─▶ shared URLs on the internet (SSRF-guarded), Cloudinary, LLM providers
@@ -111,9 +111,9 @@ COMMIT;
 **Take-down: same day.**
 
 1. Open the reported card or deck and decide. If in doubt, take it offline first and decide after.
-2. Archive the card, which needs the owner, maintainer or editor role in that deck, or have an owner turn off the deck's public switch. Use the app, not SQL: it also clears the page from the server's cache. Browsers and Cloudflare can keep a copy for up to 5 minutes.
+2. Archive the card, which needs the owner, maintainer or editor role in that deck, or have an owner turn off the deck's public switch. Without a role in the deck, ask an owner to do it. Use the app, not SQL: it also clears the page from the server's cache. Browsers and Cloudflare can keep a copy for up to 5 minutes.
 3. Open the public URL signed out and check that it is gone.
-4. If the content must not be kept at all, delete the card. It is erased for good after 30 days, and its images after that.
+4. If the content must not be kept at all, delete the card. It is erased for good after 30 days. Until then, and until the media sweep that follows, anyone who has an image's direct Cloudinary link can still open it; for a photo that cannot wait, also delete the image in the Cloudinary console.
 5. Answer the sender, and tell the deck's owner what was removed and why.
 
 ## Waitlist

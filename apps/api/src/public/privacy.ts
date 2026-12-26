@@ -51,8 +51,9 @@ export function privacyPage({ origin, config, days }: PrivacyView): string {
 ${config.auth.google ? h`<li><strong>Google sign-in, if you use it:</strong> the id Google gives your account. Google also tells us your email address, which we use to find your Gobbit account.</li>` : ''}
 <li><strong>What you add:</strong> cards, images and files, links you share, survey answers, favorites, reactions and reports.</li>
 <li><strong>Decks and invites:</strong> the decks you belong to, your role, and the email addresses you invite.</li>
-<li><strong>Activity:</strong> who changed which card and when, and what members search for.</li>
+<li><strong>Activity:</strong> who changed which card and when, and what people search for. A visitor's search is kept without a name.</li>
 <li><strong>Sign-in and security:</strong> the browser you signed in with, and the email and IP address behind each request for a sign-in link.</li>
+${config.push ? h`<li><strong>Notifications, if you turn them on:</strong> the address your browser gives us for each device, and the name of the browser.</li>` : ''}
 <li><strong>The waitlist:</strong> your email address, who Gobbit is for, your note, and which link brought you here.</li>
 </ul>
 </section>
@@ -92,7 +93,7 @@ ${config.auth.google ? h`<li><strong>Google,</strong> only if you choose to sign
 <h2>Cookies and your device</h2>
 <p>We use a cookie to keep you signed in${config.auth.google ? ', and a short-lived one while you sign in with Google' : ''}. There are no advertising or tracking cookies.</p>
 <p>The app also keeps things in your browser so it works offline and remembers your choices: the decks you've opened, unfinished drafts, recent searches and settings such as the theme.</p>
-${config.analytics ? h`<p>If you allow it, we count which kinds of pages and features are used, on our own server. Nothing is counted until you say yes.</p>` : ''}
+${config.analytics ? h`<p>If you allow it, we count which kinds of pages and features are used, on our own server. For members, each count carries your member id, not your name or email address. Nothing is counted until you say yes.</p>` : ''}
 </section>
 
 <section>

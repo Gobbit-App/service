@@ -28,12 +28,13 @@ describe('privacyPage (E7a)', () => {
   });
 
   it('leaves out services this server does not use', () => {
-    expect(page()).not.toMatch(/OpenRouter|push service|Google|we count/);
+    expect(page()).not.toMatch(/OpenRouter|push service|for each device|Google|we count/);
   });
 
   it('names each service that is on', () => {
     expect(page({ auth: { google: true } })).toContain('Google sign-in');
     expect(page({ push: { publicKey: 'k' } })).toContain('push service');
+    expect(page({ push: { publicKey: 'k' } })).toContain('for each device');
     const searchOnly = page({ search: { semantic: true, ask: false } });
     expect(searchOnly).toContain('OpenRouter');
     expect(searchOnly).not.toMatch(/when you use Ask|smart sharing/);
