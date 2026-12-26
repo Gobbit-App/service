@@ -19,4 +19,5 @@
 
 ## E2E run (local, full suite)
 
-291 passed, 4 failed. Both `card-actions` contrast tests and the offline-avatar test passed when run again on their own. `post-deploy-probe` times out on this machine alone too: its child process lacks the harness's `.localhost` lookup hook. This branch changes nothing it probes.
+291 passed, 4 failed. Both `card-actions` contrast tests and the offline-avatar test passed when run again on their own. `post-deploy-probe` timed out on this machine alone too, and passes when the harness's `.localhost` lookup hook is preloaded into its child process (`NODE_OPTIONS="--require e2e/lib/localhost-dns.cjs"`), so the cause is local name resolution. `last-checked.spec.ts` passed again after the last changes. The quickstart was not walked by hand: its scenarios are covered by the automated tests, plus a command-line `--dry-run` of a sections file and a CSV.
+- The import preview shows the month in English, like the rest of that screen (an English route). data-model.md says the month follows the deck's language; on this screen it would have mixed "Last checked" with a Hebrew month.

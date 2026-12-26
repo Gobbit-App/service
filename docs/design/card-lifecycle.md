@@ -220,6 +220,8 @@ A card can say when somebody last confirmed its facts: `items.last_checked_at`, 
 - The in-app reader is still pinned to English (D595), so Hebrew card and action text show only in unit tests; the public page is the Hebrew surface that can be seen.
 - `/d/$slug/to-check` is listed in `READER_ROUTES` (its sibling `/links` is English), so the action, messages and empty text follow the deck's language. The view menu name stays English.
 - The fixed view names moved to `ui/deck-views-copy.ts` to keep the English-literal ratchet down (baseline lowered).
+- The card footer wraps at narrow widths (age and avatar move together), fixing chips that ran under the age (`docs/bugs/log/2026-12-26-card-footer-chips-under-age.md`); it changes every card.
+- The import preview shows the month in English, like the rest of that screen, not in the deck's language.
 
 Against the go-list and roadmap (`READY.md`):
 

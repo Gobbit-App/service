@@ -1,6 +1,5 @@
 import type { ReactElement } from 'react';
 import { IMPORT_ROWS_PER_PREVIEW } from '@gobbit/shared/ingest-constants';
-import type { Language } from '@gobbit/shared/i18n';
 import type { ImportCategory } from '@gobbit/shared/import';
 import { ImportPreviewRow } from './ImportPreviewRow';
 import {
@@ -19,7 +18,6 @@ export function ImportPreview({
   ignored = [],
   categories,
   strict = false,
-  language,
   busy,
   onChange,
   onImport,
@@ -30,7 +28,6 @@ export function ImportPreview({
   ignored?: readonly { line: number; text: string }[];
   categories: readonly ImportCategory[];
   strict?: boolean;
-  language?: Language;
   busy: boolean;
   onChange: (rows: PreviewRow[]) => void;
   onImport: () => void;
@@ -70,7 +67,6 @@ export function ImportPreview({
               row={row}
               categories={categories}
               strict={strict}
-              language={language}
               onToggle={() => update(row.key, toggleRow)}
               onEdit={(edit) => update(row.key, (r) => editRow(r, edit))}
             />

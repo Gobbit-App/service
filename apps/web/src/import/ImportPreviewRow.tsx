@@ -1,5 +1,4 @@
 import { useState, type ReactElement } from 'react';
-import type { Language } from '@gobbit/shared/i18n';
 import { matchCategory, type ImportCategory } from '@gobbit/shared/import';
 import { checkMonthText, parseCheckMonth } from '@gobbit/shared/last-checked';
 import { bodyExcerpt, categoryStatus, type PreviewRow, type RowEdit } from './preview-rows';
@@ -16,7 +15,6 @@ export function ImportPreviewRow({
   row,
   categories,
   strict = false,
-  language = 'en',
   onToggle,
   onEdit,
 }: {
@@ -24,7 +22,6 @@ export function ImportPreviewRow({
   categories: readonly ImportCategory[];
   strict?: boolean;
   /** The deck's, for the month. */
-  language?: Language;
   onToggle: () => void;
   onEdit: (edit: RowEdit) => void;
 }): ReactElement {
@@ -107,7 +104,7 @@ export function ImportPreviewRow({
             <p className="import-row__category">
               {/* One span: the row is flex, which would space the month away from its words. */}
               <span>
-                Last checked <bdi>{checkMonthText(checked, language)}</bdi>
+                Last checked <bdi>{checkMonthText(checked, 'en')}</bdi>
               </span>
             </p>
           )}
