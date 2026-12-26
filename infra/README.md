@@ -73,7 +73,7 @@ The installed script is a copy: after a change to `production-deploy.sh`, run th
 
 **Tunnel:** the public hostname points at `http://web:80`. `cloudflared` uses HTTP/2 over TCP, so the firewall needs no inbound rule for it; only SSH is open.
 
-**Backups:** Databasus, on a machine other than this server, keeps dumps for 30 days. `/privacy` states that period, so change both together (`BACKUP_RETENTION_DAYS` in `apps/api/src/public/privacy.ts`). Postgres listens on the server's `127.0.0.1:5432` only, so the tool signs in over SSH and dumps through the tunnel. Its SSH user can do nothing else. Create it once, as root:
+**Backups:** Databasus in the home lab takes the dumps; the first one succeeded on 2026-12-26. A restore into an empty Postgres 17.12 succeeded the same day, with the same row counts as production. Postgres listens on the server's `127.0.0.1:5432` only, so Databasus signs in over SSH and dumps through the tunnel. Its SSH user can do nothing else. Create it once, as root:
 
 ```bash
 adduser --disabled-password --gecos '' --shell /usr/sbin/nologin dbbackup
@@ -85,6 +85,8 @@ chown dbbackup:dbbackup /home/dbbackup/.ssh/authorized_keys && chmod 600 /home/d
 The tool signs in to Postgres with a read-only role, never `gobbit`. Keep a copy of every dump outside the home lab, and rehearse the restore into an empty `pgvector/pgvector:pg17` before relying on it.
 
 ## Privacy and take-down requests
+
+`/privacy` says database backups are kept for 30 days. That period is set in Databasus, so change it and `BACKUP_RETENTION_DAYS` in `apps/api/src/public/privacy.ts` together.
 
 The privacy notice (`/privacy`) gives two addresses: `admin@thegobbit.app` for personal data and `takedown@thegobbit.app` for content. Both are Cloudflare Email Routing addresses that forward to the operator. If one changes, change it in `apps/api/src/public/privacy.ts` too.
 
