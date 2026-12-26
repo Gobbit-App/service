@@ -93,7 +93,7 @@ describe('BottomBar (D274–D279)', () => {
     const items = screen
       .getAllByRole('menuitem')
       .map((el) => el.getAttribute('aria-label') ?? el.textContent);
-    expect(items).toEqual(['Profile', 'Settings', 'Upcoming', 'Activity', 'About']);
+    expect(items).toEqual(['Profile', 'Settings', 'Saved', 'Upcoming', 'Activity', 'About']);
     expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveAccessibleDescription(
       'me@example.com',
     );

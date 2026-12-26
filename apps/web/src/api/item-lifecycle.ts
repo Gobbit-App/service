@@ -133,7 +133,7 @@ export function rollbackLifecycle(
   qc.setQueryData(queryKeys.item(itemId), snapshot.item);
 }
 
-/** Search results (never persisted, D79), the deck's lists and the card are refetched. */
+/** Search results (never persisted, D79), the deck's lists, the card and Saved are refetched. */
 export function invalidateAfterLifecycle(
   qc: QueryClient,
   { item, deckSlug }: Pick<LifecycleChange, 'item' | 'deckSlug'>,
@@ -146,6 +146,7 @@ export function invalidateAfterLifecycle(
     qc.invalidateQueries({ queryKey: queryKeys.pending }),
     // 064: removing a card closes its reports.
     qc.invalidateQueries({ queryKey: queryKeys.review(deckSlug) }),
+    qc.invalidateQueries({ queryKey: queryKeys.saved }),
   ]);
 }
 

@@ -11,7 +11,9 @@ describe('OfflineBanner', () => {
 
   it('renders banner when visible', () => {
     render(<OfflineBanner visible={true} />);
-    expect(screen.getByText("You're offline — showing saved cards.")).toBeInTheDocument();
+    expect(
+      screen.getByText("You're offline — showing cards stored on this device."),
+    ).toBeInTheDocument();
   });
 });
 

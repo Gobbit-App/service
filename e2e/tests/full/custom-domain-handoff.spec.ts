@@ -59,3 +59,52 @@ test('@full - the deck opens on its host signed in; a reused hand-off shows sign
   }
   expect((await reader.api.get('me')).status()).toBe(200);
 });
+
+/** 067 FR-014 (@full): Saved on main opens a domain deck's card there; Saved there lists only that deck. */
+test('@full - a saved card opens on its deck host from Saved, which lists only that deck there', async ({
+  playwright,
+  api,
+  smokeDeck,
+  member,
+}) => {
+  const hostname = `r${randomUUID().slice(0, 8)}.recipes.localhost`;
+  const reader = await member(smokeDeck, 'editor');
+  const otherSlug = `smoke-${randomUUID().slice(0, 8)}`;
+  const other = await reader.api.post('decks', {
+    data: { name: `Smoke ${otherSlug}`, slug: otherSlug, kind: 'shared' },
+  });
+  expect(other.status()).toBe(201);
+  const save = async (by: typeof api, slug: string, title: string): Promise<string> => {
+    const res = await by.post(`decks/${slug}/items`, {
+      data: { type: 'text', title, body: `${title} body` },
+    });
+    expect(res.status()).toBe(201);
+    const { id } = (await res.json()) as { id: string };
+    expect((await reader.api.post(`items/${id}/favorite`)).status()).toBeLessThan(300);
+    return id;
+  };
+  const id = await save(api, smokeDeck.slug, 'Hosted card');
+  await save(reader.api, otherSlug, 'Elsewhere card');
+  const admin = await adminApi(playwright);
+  await assignActiveDomain(admin, smokeDeck.id, hostname);
+  await admin.dispose();
+
+  const page = await reader.page();
+  await page.goto(`${stack.webUrl}/saved`);
+  await expect(page.getByRole('link', { name: /Elsewhere card/ })).toBeVisible();
+  await page.getByRole('link', { name: /Hosted card/ }).click();
+  await page.waitForURL((url) => url.hostname === hostname && url.pathname === `/i/${id}`);
+  await expect(page.getByRole('heading', { name: 'Hosted card' })).toBeVisible();
+
+  await page.goto(hostUrl(hostname, '/saved'));
+  await expect(page.getByRole('link', { name: /Hosted card/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Elsewhere card/ })).toHaveCount(0);
+
+  // FR-005: a row opened on the deck host comes back to Saved there.
+  await page.getByRole('link', { name: /Hosted card/ }).click();
+  await page.waitForURL((url) => url.hostname === hostname && url.pathname === `/i/${id}`);
+  await expect(page.getByRole('heading', { name: 'Hosted card' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await page.waitForURL((url) => url.hostname === hostname && url.pathname === '/saved');
+  await expect(page.getByRole('link', { name: /Hosted card/ })).toBeVisible();
+});

@@ -165,6 +165,40 @@ describe('runLifecycle', () => {
     expect(order).toEqual(['delete done', 'undelete sent']);
   });
 
+  it.each([
+    ['archive', 'success'],
+    ['restore', 'success'],
+    ['delete', 'success'],
+    ['undelete', 'success'],
+    ['archive', 'failure'],
+  ] as const)(
+    'invalidates every Saved list only after %s has finished: %s',
+    async (action, outcome) => {
+      let settle!: () => void;
+      unwrap.mockImplementation(
+        () =>
+          new Promise<void>((resolve, reject) => {
+            settle = () => (outcome === 'success' ? resolve() : reject(new Error('network')));
+          }),
+      );
+      const qc = seed();
+      const savedKeys = [
+        [...queryKeys.saved, 'all'],
+        [...queryKeys.saved, 'like'],
+      ];
+      for (const key of savedKeys) qc.setQueryData(key, pages(card));
+      const invalidated = () => savedKeys.map((key) => qc.getQueryState(key)?.isInvalidated);
+
+      const done = runLifecycle(qc, { item: card, deckSlug: 'family', action }).catch(() => {});
+      await vi.waitFor(() => expect(unwrap).toHaveBeenCalled());
+      expect(invalidated()).toEqual([false, false]);
+
+      settle();
+      await done;
+      expect(invalidated()).toEqual([true, true]);
+    },
+  );
+
   it('delete uses DELETE', async () => {
     const qc = seed();
     unwrap.mockResolvedValue(undefined);

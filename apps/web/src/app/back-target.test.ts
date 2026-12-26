@@ -25,6 +25,13 @@ describe('backTarget', () => {
     expect(backTarget({ kind: 'card', deckSlug: 'family' })).toBe('/d/family');
   });
 
+  it('sends a card opened from Saved back there', () => {
+    const card = { kind: 'card', deckSlug: 'family' } as const;
+    expect(backTarget({ ...card, back: '/saved' })).toBe('/saved');
+    expect(backTarget({ ...card, back: '/saved?label=like' })).toBe('/saved?label=like');
+    expect(backTarget({ ...card, back: undefined })).toBe('/d/family');
+  });
+
   it('uses the deck id for a card before its deck loads', () => {
     expect(backTarget({ kind: 'card', deckSlug: 'dk_123' })).toBe('/d/dk_123');
   });

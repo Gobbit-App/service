@@ -40,6 +40,7 @@ import { registerItemsRoutes } from './routes/items';
 import { registerFavoritesRoutes } from './routes/favorites';
 import { registerReportRoutes } from './routes/reports';
 import { registerReactionsRoutes } from './routes/reactions';
+import { registerSavedRoutes } from './routes/saved';
 import { registerShareRoutes } from './routes/share';
 import type { ShareWiring } from './share/wiring';
 import type { PushSender } from './push/push-sender';
@@ -224,6 +225,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerFavoritesRoutes(app, services);
   registerReportRoutes(app, services);
   registerReactionsRoutes(app, services);
+  registerSavedRoutes(app, services);
   registerShareRoutes(app, services);
   registerSearchRoutes(app, services);
   registerMediaRoutes(app, services);

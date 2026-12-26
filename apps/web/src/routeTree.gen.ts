@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SetPasswordRouteImport } from './routes/set-password'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShareRouteImport } from './routes/share'
@@ -54,6 +55,11 @@ const JoinRoute = JoinRouteImport.update({
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SavedRoute = SavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SetPasswordRoute = SetPasswordRouteImport.update({
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/join': typeof JoinRoute
   '/notifications': typeof NotificationsRoute
+  '/saved': typeof SavedRoute
   '/set-password': typeof SetPasswordRoute
   '/settings': typeof SettingsRoute
   '/share': typeof ShareRoute
@@ -234,6 +241,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/join': typeof JoinRoute
   '/notifications': typeof NotificationsRoute
+  '/saved': typeof SavedRoute
   '/set-password': typeof SetPasswordRoute
   '/settings': typeof SettingsRoute
   '/share': typeof ShareRoute
@@ -267,6 +275,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/join': typeof JoinRoute
   '/notifications': typeof NotificationsRoute
+  '/saved': typeof SavedRoute
   '/set-password': typeof SetPasswordRoute
   '/settings': typeof SettingsRoute
   '/share': typeof ShareRoute
@@ -302,6 +311,7 @@ export interface FileRouteTypes {
     | '/'
     | '/join'
     | '/notifications'
+    | '/saved'
     | '/set-password'
     | '/settings'
     | '/share'
@@ -335,6 +345,7 @@ export interface FileRouteTypes {
     | '/'
     | '/join'
     | '/notifications'
+    | '/saved'
     | '/set-password'
     | '/settings'
     | '/share'
@@ -367,6 +378,7 @@ export interface FileRouteTypes {
     | '/'
     | '/join'
     | '/notifications'
+    | '/saved'
     | '/set-password'
     | '/settings'
     | '/share'
@@ -401,6 +413,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   JoinRoute: typeof JoinRoute
   NotificationsRoute: typeof NotificationsRoute
+  SavedRoute: typeof SavedRoute
   SetPasswordRoute: typeof SetPasswordRoute
   SettingsRoute: typeof SettingsRoute
   ShareRoute: typeof ShareRoute
@@ -438,6 +451,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saved': {
+      id: '/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof SavedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/set-password': {
@@ -679,6 +699,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   JoinRoute: JoinRoute,
   NotificationsRoute: NotificationsRoute,
+  SavedRoute: SavedRoute,
   SetPasswordRoute: SetPasswordRoute,
   SettingsRoute: SettingsRoute,
   ShareRoute: ShareRoute,

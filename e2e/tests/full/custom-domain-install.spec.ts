@@ -73,7 +73,9 @@ test('@full - the deck host manifest is the deck; the worker keeps the public pa
 
     // The installed app starts at `/`: offline it opens the deck's saved Browse (the last deck, as on the main host).
     await page.goto(hostUrl(hostname));
-    await expect(page.getByText("You're offline — showing saved cards.")).toBeVisible();
+    await expect(
+      page.getByText("You're offline — showing cards stored on this device."),
+    ).toBeVisible();
     await expect(page.getByText('Install card').first()).toBeVisible();
     await expect(page.getByText("these cards aren't saved")).toHaveCount(0);
     await context.setOffline(false);

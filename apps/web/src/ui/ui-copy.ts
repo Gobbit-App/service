@@ -1,7 +1,7 @@
 import type { Language } from '@gobbit/shared/i18n';
 
 const en = {
-  offline: "You're offline — showing saved cards.",
+  offline: "You're offline — showing cards stored on this device.",
   somethingWrong: 'Something went wrong',
   tryAgain: 'Try again',
   updateReady: 'New version ready',
@@ -23,7 +23,7 @@ export type UiCopy = typeof en;
 export const UI_COPY: Record<Language, UiCopy> = {
   en,
   he: {
-    offline: 'אתם במצב לא מקוון, מוצגים הכרטיסים השמורים.',
+    offline: 'אתם במצב לא מקוון, מוצגים הכרטיסים המאוחסנים במכשיר הזה.',
     somethingWrong: 'משהו השתבש',
     tryAgain: 'נסו שוב',
     updateReady: 'גרסה חדשה מוכנה',
