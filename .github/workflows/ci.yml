@@ -89,10 +89,13 @@ jobs:
       # Pull the Testcontainers images up front, with retries: a Docker Hub hiccup otherwise
       # surfaces as an opaque "HTTP code 500" in the integration global setup, which aborts the
       # whole Vitest run ("No test files found", 0% coverage). Keep in sync with
-      # packages/db/test/global-setup.ts and the Ryuk version bundled with testcontainers.
+      # packages/db/test/global-setup.ts, infra/monitoring/monitoring.int.test.ts and the Ryuk version
+      # bundled with testcontainers.
       - name: Pull Testcontainers images
         run: |
-          for image in pgvector/pgvector:pg17 testcontainers/ryuk:0.14.0; do
+          for image in pgvector/pgvector:pg17 testcontainers/ryuk:0.14.0 \
+            grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74 \
+            prom/prometheus:v3.17.0; do
             for attempt in 1 2 3 4; do
               docker pull --quiet "$image" && break
               [ "$attempt" = 4 ] && { echo "::error::docker pull $image failed after 4 attempts"; exit 1; }
