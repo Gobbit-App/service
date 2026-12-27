@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull, or } from 'drizzle-orm';
+import { and, eq, gt, isNull, lt, or } from 'drizzle-orm';
 import type { MagicLinkPurpose } from '@gobbit/shared';
 import { magicLinks, type DbExecutor, type MagicLinkRow } from '@gobbit/db';
 
@@ -151,6 +151,15 @@ export function createMagicLinksRepo(db: DbExecutor) {
         .where(eq(magicLinks.tokenHash, tokenHash))
         .limit(1);
       return row ?? null;
+    },
+
+    /** Deletes links both created and expired before `before` (D653 sets some expiries to the epoch). */
+    async pruneExpired(before: Date): Promise<number> {
+      const rows = await db
+        .delete(magicLinks)
+        .where(and(lt(magicLinks.expiresAt, before), lt(magicLinks.createdAt, before)))
+        .returning({ id: magicLinks.id });
+      return rows.length;
     },
   };
 }

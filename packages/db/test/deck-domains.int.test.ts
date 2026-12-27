@@ -37,6 +37,7 @@ describe('0041_custom_deck_domains (062)', () => {
 
   it('applies, enforces constraints, cascades, and rolls back', async () => {
     await runMigrations(t.pool);
+    expect(await rollbackLatest(t.pool)).toBe('0045_waitlist_summary_registered');
     expect(await rollbackLatest(t.pool)).toBe('0044_item_reactions');
     expect(await rollbackLatest(t.pool)).toBe('0043_password_sign_in');
     expect(await rollbackLatest(t.pool)).toBe('0042_card_reports');
@@ -129,6 +130,6 @@ describe('0041_custom_deck_domains (062)', () => {
     const vals = await q(`SELECT unnest(enum_range(null::magic_link_purpose))::text AS v`);
     expect(vals.rows.map((r) => r.v)).toEqual(['sign_in', 'invite']);
     await runMigrations(t.pool);
-    expect(await getLatestMigrationTag(t.pool)).toBe('0044_item_reactions');
+    expect(await getLatestMigrationTag(t.pool)).toBe('0045_waitlist_summary_registered');
   });
 });

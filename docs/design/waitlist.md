@@ -70,8 +70,9 @@ It records `waitlist.prune` with both counts.
 ## Summary view (D221)
 
 `waitlist_summary` (hand-written SQL in migration 0018) counts entries per ISO week, kind, source
-and status; an `invited` entry whose user has ever had a session counts as `joined`. No emails,
-tokens or notes. Read it with `SELECT * FROM waitlist_summary ORDER BY week DESC;`.
+and status; an `invited` entry with `registered_at` set counts as `joined` (migration 0045; it used to
+look for a session, and ended sessions are now pruned). No emails, tokens or notes. Read it with
+`SELECT * FROM waitlist_summary ORDER BY week DESC;`.
 
 ## Landing page (030, D226–D230, D242, ADR-063)
 

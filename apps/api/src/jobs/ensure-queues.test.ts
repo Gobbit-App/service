@@ -15,8 +15,8 @@ describe('ensureQueues', () => {
 
     await ensureQueues(boss as never);
 
-    expect(boss.getQueue).toHaveBeenCalledTimes(18);
-    expect(boss.createQueue).toHaveBeenCalledTimes(18);
+    expect(boss.getQueue).toHaveBeenCalledTimes(19);
+    expect(boss.createQueue).toHaveBeenCalledTimes(19);
     expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.embedItem, { policy: 'stately' });
     expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.embedSweep, { policy: 'singleton' });
     expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.pruneSearchQueries, {
@@ -29,6 +29,7 @@ describe('ensureQueues', () => {
     expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.linkSnapshot, { policy: 'stately' });
     expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.linkCheckSweep, { policy: 'singleton' });
     expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.pruneWaitlist, { policy: 'singleton' });
+    expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.pruneSignIns, { policy: 'singleton' });
     expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.reminderSweep, { policy: 'singleton' });
   });
 
@@ -46,6 +47,7 @@ describe('ensureQueues', () => {
     expect(boss.getQueue).toHaveBeenCalledWith('prune-deleted-items');
     expect(boss.getQueue).toHaveBeenCalledWith('media-sweep');
     expect(boss.getQueue).toHaveBeenCalledWith('prune-waitlist');
+    expect(boss.getQueue).toHaveBeenCalledWith('prune-sign-ins');
   });
 
   it('creates the ingest queue stately (one queued + one active per job)', async () => {
@@ -74,6 +76,7 @@ describe('ensureQueues', () => {
       [QUEUES.eventRollSweep]: { name: QUEUES.eventRollSweep },
       [QUEUES.usagePoll]: { name: QUEUES.usagePoll },
       [QUEUES.eraseAccounts]: { name: QUEUES.eraseAccounts },
+      [QUEUES.pruneSignIns]: { name: QUEUES.pruneSignIns },
       [QUEUES.domainCheckPending]: { name: QUEUES.domainCheckPending },
       [QUEUES.domainCheckActive]: { name: QUEUES.domainCheckActive },
       [QUEUES.domainSweep]: { name: QUEUES.domainSweep },
@@ -81,7 +84,7 @@ describe('ensureQueues', () => {
 
     await ensureQueues(boss as never);
 
-    expect(boss.getQueue).toHaveBeenCalledTimes(18);
+    expect(boss.getQueue).toHaveBeenCalledTimes(19);
     expect(boss.createQueue).not.toHaveBeenCalled();
   });
 
@@ -92,7 +95,7 @@ describe('ensureQueues', () => {
 
     await ensureQueues(boss as never);
 
-    expect(boss.createQueue).toHaveBeenCalledTimes(17);
+    expect(boss.createQueue).toHaveBeenCalledTimes(18);
     expect(boss.createQueue).not.toHaveBeenCalledWith(QUEUES.embedItem, expect.anything());
     expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.embedSweep, { policy: 'singleton' });
     expect(boss.createQueue).toHaveBeenCalledWith(QUEUES.pruneSearchQueries, {
