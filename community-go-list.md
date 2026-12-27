@@ -250,6 +250,8 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-26 | E4 | start | Specified as `069-last-checked`. Deviation: a separate "last checked" date with "Still correct", an import month and a "Cards to check" list, instead of showing the publish date (`verifiedAt`) to readers. | [`specs/069-last-checked`](specs/069-last-checked/spec.md) |
 | 2026-12-26 | L5 | addition | New item: old sign-in links and ended sessions are deleted daily. The waitlist summary now reads `joined` from `registered_at`; since 055 it could not count anyone invited later. Tick on merge. | #295 |
 | 2026-12-26 | L2, L3 | progress | Implemented; not merged. The embedding sweep runs every 10 minutes with a batch of 500; the 15 scheduled queues poll every 30 s. Correction: the list said 12 queues and 6 polls a second; the code has 18 queues and about 10.5. | #294 |
+| 2026-12-26 | K2, K3, K5, E8 | progress | 068 implemented on `068-production-monitoring-impl`; not merged, not set up, nothing verified on the server, so none is ticked. After the merge, by hand: the journald check before the next production deploy, the Grafana Cloud setup, and firing each alert (068 T021, T022). | [`068`](specs/068-production-monitoring/spec.md), ADR-101 |
+| 2026-12-26 | K2, K3, E8 | deviation | Logs are shipped from the app only, filtered to warnings, errors and a fixed set of fields; database, web server and tunnel logs stay on the server. Left for later: Postgres monitoring and `pg_stat_statements` (K2), web analytics and edge numbers, model spend, response times, restart loops, the monitoring service's own usage, forecasts, 90-day growth, warnings against the usual rate (K3, E8 refusals use a fixed limit), the backup warning (ships with I5) and the weekly checklist (K4). | [`068` readiness](specs/068-production-monitoring/READY.md), [notes](specs/068-production-monitoring/implementation-notes.md) |
 | 2026-12-27 | L2, L3 | done | Merged. | #294 |
 
 ## Goal and definition of done
@@ -575,6 +577,8 @@ Depends on Track I (the hostnames route to the new origin, and the main domain m
 ## Track K — Monitoring and alerting
 
 The aim: as usage grows, we see each limit coming and fix it before users feel it. The worst case is something biting with no one knowing what or where. Everything that can run out, slow down or fail shows on **one dashboard**, and every line on it has an alert. This track delivers `PLAN.md` Phase 11.2 (monitoring thresholds), and gives the decision events of constitution VIII somewhere to be watched and alerted. It must be live before the soft launch (stage 3), and is set up together with I4 on the VM.
+
+K2, K3, K5 and E8 → [`068-production-monitoring`](specs/068-production-monitoring/spec.md) (a smaller first set; see the progress log, 2026-12-26).
 
 ### Where it lives
 

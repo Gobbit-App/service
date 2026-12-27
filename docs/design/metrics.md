@@ -9,11 +9,20 @@ internal `METRICS_PORT` (D561). The api middleware counts requests by route patt
 reads queue depth at scrape time (D564), mail is recorded in `mail_sends` (D565), and an hourly
 `usage-poll` job reads Cloudinary, OpenRouter and the database into gauges (D566, D567). The
 anonymous query budget lives in the api process, so the api reports it (D568). Alloy (K2) scrapes
-both ports; the dashboards and alerts are K3.
+both ports.
+
+**Who reads them** (068, ADR-101): on production only, the Alloy collector scrapes both ports once a minute and sends
+the numbers to Grafana Cloud. The alert rules and the dashboard live in `infra/monitoring/` (`alerts.yml`,
+`dashboard.json`, pushed with `push.sh`); setup and runbook are in
+[`infra/README.md`](../../infra/README.md#production-monitoring-068-adr-101).
+
+**Still for later (K3)**: database internals (slow queries, connections), web-analytics and edge numbers, model
+spend, response times, container restart loops, database backups, the monitoring service's own use, forecasts,
+90-day growth, warnings compared with the usual rate, the label-overflow alert and the weekly-look checklist (K4).
 
 Format: Prometheus text exposition, `GET /metrics` on `:$METRICS_PORT` of each process (api, worker).
-No other path answers; no auth (network isolation). A name below is stable: renaming one breaks K3
-dashboards and alerts.
+No other path answers; no auth (network isolation). A name below is stable: renaming one breaks the
+alerts and dashboard in `infra/monitoring/`.
 
 ## Exposure (D561, D569)
 
@@ -22,7 +31,7 @@ to the port. A unit test fails if `docker-compose.yml` has `ports:` under either
 `pnpm post-deploy-check` fails if `/metrics` or `/api/metrics` on the public host answers `# HELP`.
 Local dev leaves `METRICS_PORT` unset, so nothing listens.
 
-Format: Prometheus text exposition, `GET /metrics` on `:$METRICS_PORT` of each process (api, worker). No other path answers; no auth (network isolation). A name here is stable: renaming one breaks K3 dashboards and alerts.
+Format: Prometheus text exposition, `GET /metrics` on `:$METRICS_PORT` of each process (api, worker). No other path answers; no auth (network isolation). A name here is stable: renaming one breaks the alerts and dashboard in `infra/monitoring/`.
 
 Labels come only from fixed sets. Anything outside a set is `other` and raises `gobbit_label_overflow_total{metric}`.
 
@@ -58,7 +67,7 @@ Labels come only from fixed sets. Anything outside a set is `other` and raises `
 | `gobbit_usage_used` | gauge | `resource` | see resources below |
 | `gobbit_usage_limit` | gauge | `resource` | absent when the limit is unknown |
 | `gobbit_usage_success_timestamp_seconds` | gauge | `resource` | last good reading; alert on age |
-| `gobbit_usage_poll_last_run_timestamp_seconds` / `..._last_success_timestamp_seconds` | gauge | none | FR-013 |
+| `gobbit_usage_poll_last_run_timestamp_seconds` / `gobbit_usage_poll_last_success_timestamp_seconds` | gauge | none | FR-013 |
 | `gobbit_usage_poll_calls_total` | counter | `resource`, `outcome` | `ok`, `failed`, `timeout`, `not_configured` |
 | `gobbit_growth_total` | gauge | `kind` | `users`, `decks`, `cards`, `waitlist` |
 | `gobbit_mail_sent` | gauge | `kind`, `window` | sent mails by kind; `window` is `day` or `month` (UTC); the same totals feed `mail_day` and `mail_month` below |
@@ -92,7 +101,7 @@ Queues are the `QUEUES` constants; mail kinds are the `mail_sends.kind` set; mod
 - `OPENROUTER_MANAGEMENT_KEY` enables the credit balance; without it that call is skipped (`not_configured`) and daily model spend still works from `llm_calls`. The key is read in the worker only and never logged or used as a label.
 - `METRICS_PORT` turns the listener on (Compose sets 9464 for `api` and `worker`); K2 needs it to scrape.
 - The mail count starts empty at deploy, so the mail gauges under-report for the first day.
-- Alerts (K3): any `quota` mail outcome pages; the mail day at 70 % warns and 90 % pages; no successful `usage-poll` for 3 h warns and 6 h pages; any rise of `gobbit_label_overflow_total` warns.
+- Alerts (`infra/monitoring/alerts.yml`, 068): any `quota` mail outcome pages; the mail day, mail month and Cloudinary credits above 70 % warn and above 90 % page; no successful `usage-poll` for 3 h warns and 6 h pages. A warning on any rise of `gobbit_label_overflow_total` is still for K3.
 
 ## Deviations from the plan
 

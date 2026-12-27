@@ -105,6 +105,9 @@ A collaborative, categorizable knowledge repository supporting multiple item typ
 | `CLOUDINARY_CREDITS_LIMIT` | `25` | Cloudinary credits per month, used when the Admin API reports none |
 | `MODEL_DAILY_BUDGET_USD` | — | Daily model budget for the "percent used" gauge; unset means no limit gauge |
 | `OPENROUTER_MANAGEMENT_KEY` | — | Worker only; reads the OpenRouter credit balance, the call is skipped without it |
+| `GRAFANA_METRICS_URL` / `GRAFANA_METRICS_USER` | — | Production server only (`/opt/gobbit/.env`): address and account number metrics are sent to (068, [`infra/README.md` § Production monitoring](infra/README.md#production-monitoring-068-adr-101)) |
+| `GRAFANA_LOGS_URL` / `GRAFANA_LOGS_USER` | — | Production server only: address and account number log lines are sent to (068) |
+| `GRAFANA_CLOUD_TOKEN` | — | Production server only, secret: Grafana Cloud token that can only add metrics and logs; also the monitoring on switch (068) |
 | `RESEND_API_KEY` / `MAIL_FROM` | — | Required when `MAIL_PROVIDER=resend`; `smtp` also needs `MAIL_FROM` |
 | `SMTP_URL` | — | Required when `MAIL_PROVIDER=smtp`, e.g. `smtp://mailpit:1025` |
 | `MAGIC_LINK_PER_IP_PER_HOUR` / `CALLBACK_PER_IP_PER_HOUR` | `20` / `30` | Magic-link requests and callbacks per client IP per hour (the e2e stack raises them, D435) |

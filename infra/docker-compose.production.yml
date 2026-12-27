@@ -40,11 +40,16 @@ services:
       db:
         condition: service_healthy
     environment: *production-env
+    # The collector reads the journal; !override drops json-file's options, which journald refuses.
+    logging: !override
+      driver: journald
 
   worker:
     image: ghcr.io/gobbit-app/service/api:${API_IMAGE_TAG:?}
     pull_policy: missing
     environment: *production-env
+    logging: !override
+      driver: journald
 
   web:
     image: ghcr.io/gobbit-app/service/web:${WEB_IMAGE_TAG:?}
@@ -61,5 +66,29 @@ services:
     logging: *logging
     restart: unless-stopped
 
+  alloy:
+    # Not in COMPOSE_PROFILES: production-deploy.sh starts it after the app, so it cannot fail a deploy.
+    profiles: [monitoring]
+    image: grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
+    command: run --disable-reporting --storage.path=/data /etc/alloy/config.alloy
+    environment:
+      GRAFANA_METRICS_URL: ${GRAFANA_METRICS_URL:-}
+      GRAFANA_METRICS_USER: ${GRAFANA_METRICS_USER:-}
+      GRAFANA_LOGS_URL: ${GRAFANA_LOGS_URL:-}
+      GRAFANA_LOGS_USER: ${GRAFANA_LOGS_USER:-}
+      GRAFANA_CLOUD_TOKEN: ${GRAFANA_CLOUD_TOKEN:-}
+    # It can read the whole journal and holds a credential (D686).
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    volumes:
+      - ./monitoring/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/log/journal:/var/log/journal:ro
+      - alloy:/data
+    logging: *logging
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  alloy:

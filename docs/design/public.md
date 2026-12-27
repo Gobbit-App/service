@@ -68,7 +68,8 @@ instance (one instance today). The limiter is injectable through `createApp({ an
 - Card pages use the card's share image (`share.ogImageFor`, the same image `/s/` renders); deck and
   category pages use the site image.
 - Answers: unknown deck, private deck, hidden category, hidden or foreign card and malformed ids all
-  get one identical 404 page (`public, max-age=60`, `X-Robots-Tag: noindex`). A card asked for
+  get one identical 404 page (`public, max-age=60`, `X-Robots-Tag: noindex`); on a deck host it adds a
+  sign-in link that keeps the requested path (`custom-domains.md`). A card asked for
   under another slug is a 301 to its current address. A malformed cursor is a 400 page. The anonymous
   limiter answers an HTML 429 with `Retry-After` on `/p/*` (`onLimited`); the budget is shared with
   `/public/*`.
