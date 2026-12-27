@@ -1,9 +1,11 @@
 import type { Db } from '@gobbit/db';
+import { createDeckOrigin } from '../domains/deck-origin';
 import type { Env } from '../env';
 import { createSafePush } from '../fetch/safe-fetch';
 import { decisionLogger } from '../lib/decision-event';
 import type { Logger } from '../lib/logger';
 import type { Mailer } from '../mail/mailer';
+import { createDeckDomainsRepo } from '../repositories/deck-domains.repo';
 import { createNotificationsRepo } from '../repositories/notifications.repo';
 import { createPushSubscriptionsRepo } from '../repositories/push-subscriptions.repo';
 import { NOTIFY_DECISION_LEVELS, type NotifyDecisions } from '../services/notify.events';
@@ -63,6 +65,7 @@ export function buildNotifyService(deps: {
       graceMinutes: env.EVENT_NOTICE_GRACE_MINUTES,
     },
     appUrl: env.APP_URL ?? env.API_URL,
+    deckOrigin: createDeckOrigin(env, createDeckDomainsRepo(db)),
     decisions: decisionLogger<NotifyDecisions>('notify', {
       parent: deps.logger,
       levels: NOTIFY_DECISION_LEVELS,
