@@ -58,10 +58,13 @@ describe('AboutSheet (D354)', () => {
   });
 
   it('names the staging site after its environment', () => {
-    vi.stubGlobal('location', new URL('https://gobbit.niranhome.win/'));
+    // A real window's `location` cannot be redefined, so point jsdom itself at the host.
+    const { jsdom } = globalThis as unknown as { jsdom: { reconfigure(o: { url: string }): void } };
+    const before = window.location.href;
+    jsdom.reconfigure({ url: 'https://gobbit.niranhome.win/' });
     const { dialog } = setup();
     expect(within(dialog).getByRole('heading', { level: 2 })).toHaveTextContent('Gobbit (staging)');
-    vi.unstubAllGlobals();
+    jsdom.reconfigure({ url: before });
   });
 
   it('hides the server row while the server runs the same commit', () => {
