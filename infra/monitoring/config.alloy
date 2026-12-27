@@ -1,0 +1,134 @@
+// Grafana Alloy on the production server: app and host numbers, plus filtered log lines.
+
+prometheus.scrape "app" {
+	targets = [
+		{"__address__" = "api:9464", "job" = "gobbit-api", "instance" = "production"},
+		{"__address__" = "worker:9464", "job" = "gobbit-worker", "instance" = "production"},
+	]
+	scrape_interval = "60s"
+	forward_to      = [prometheus.remote_write.grafana.receiver]
+}
+
+// No host folder is mounted: "/" is the filesystem that holds Docker's data, i.e. the server disk.
+prometheus.exporter.unix "host" {
+	set_collectors = ["cpu", "loadavg", "meminfo", "filesystem", "stat"]
+
+	filesystem {
+		fs_types_exclude     = "^(proc|sysfs|tmpfs|devtmpfs|devpts|cgroup2?|mqueue|nsfs|securityfs|fuse.*|squashfs)$"
+		mount_points_exclude = "^/(dev|proc|sys|etc)($|/)"
+	}
+}
+
+prometheus.scrape "host" {
+	targets         = prometheus.exporter.unix.host.targets
+	scrape_interval = "60s"
+	forward_to      = [prometheus.remote_write.grafana.receiver]
+}
+
+prometheus.remote_write "grafana" {
+	endpoint {
+		url = sys.env("GRAFANA_METRICS_URL")
+
+		basic_auth {
+			username = sys.env("GRAFANA_METRICS_USER")
+			password = sys.env("GRAFANA_CLOUD_TOKEN")
+		}
+	}
+}
+
+loki.source.journal "app" {
+	path          = "/var/log/journal"
+	relabel_rules = loki.relabel.app.rules
+	forward_to    = [loki.process.safe.receiver]
+}
+
+loki.relabel "app" {
+	forward_to = []
+
+	rule {
+		source_labels = ["__journal_container_name"]
+		regex         = "gobbit-(api|worker)-1"
+		target_label  = "service"
+	}
+}
+
+// Allow-list: a line is rebuilt from the fields named here, so an unknown field never leaves.
+// Never use stage.pack: it re-attaches the original line.
+loki.process "safe" {
+	stage.match {
+		selector = "{service!~\"api|worker\"}"
+		action   = "drop"
+	}
+
+	stage.json {
+		drop_malformed = true
+		expressions    = {
+			level     = "level",
+			component = "component",
+			msg       = "msg",
+			event     = "event",
+			outcome   = "outcome",
+			reason    = "reason",
+			requestId = "requestId",
+			jobId     = "jobId",
+			status    = "status",
+			errType   = "err.type",
+			errCode   = "err.code",
+		}
+	}
+
+	stage.drop {
+		source     = "level"
+		expression = "^(info|debug|trace)$"
+	}
+
+	// Refused requests (4xx) are counted in the metrics; their lines are mostly bots.
+	stage.drop {
+		source     = "component,level"
+		separator  = ";"
+		expression = "^http;warn$"
+	}
+
+	// Text after a colon or line break may quote an error message with user content.
+	stage.template {
+		source   = "msg"
+		template = "{{ regexReplaceAll \"(?s)[:\\n].*\" .Value \"\" | trunc 120 }}"
+	}
+
+	stage.template {
+		source   = "msg"
+		template = "{{ if contains \"@\" .Value }}[removed]{{ else }}{{ .Value }}{{ end }}"
+	}
+
+	// The caller may choose this id (X-Request-Id), so only id characters pass.
+	stage.template {
+		source   = "requestId"
+		template = "{{ regexReplaceAll \"[^A-Za-z0-9-]\" .Value \"\" | trunc 64 }}"
+	}
+
+	stage.template {
+		source   = "line"
+		template = "{{ dict \"component\" .component \"msg\" .msg \"event\" .event \"outcome\" .outcome \"reason\" .reason \"requestId\" .requestId \"jobId\" .jobId \"status\" .status \"errType\" .errType \"errCode\" .errCode | toJson }}"
+	}
+
+	stage.labels {
+		values = {level = ""}
+	}
+
+	stage.output {
+		source = "line"
+	}
+
+	forward_to = [loki.write.grafana.receiver]
+}
+
+loki.write "grafana" {
+	endpoint {
+		url = sys.env("GRAFANA_LOGS_URL")
+
+		basic_auth {
+			username = sys.env("GRAFANA_LOGS_USER")
+			password = sys.env("GRAFANA_CLOUD_TOKEN")
+		}
+	}
+}

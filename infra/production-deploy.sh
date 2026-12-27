@@ -24,7 +24,8 @@ docker login ghcr.io --username gobbit-deploy --password-stdin >/dev/null
 
 export API_IMAGE_TAG=$sha WEB_IMAGE_TAG=$sha
 compose() {
-  docker compose --env-file "$GOBBIT_HOME/.env" \
+  # `timeout` cannot run a shell function, so a time limit goes in here.
+  ${limit:-} docker compose --env-file "$GOBBIT_HOME/.env" \
     -f infra/docker-compose.yml -f infra/docker-compose.production.yml "$@"
 }
 compose pull --quiet
@@ -33,5 +34,10 @@ compose up -d --remove-orphans --wait --wait-timeout 240 || {
   echo "deploy of $sha failed; on the server: docker logs gobbit-api-1" >&2
   exit 1
 }
+# Its own step, so a broken collector can never fail a deploy.
+if grep -Eq "^GRAFANA_CLOUD_TOKEN=[\"']?[^\"'[:space:]]" "$GOBBIT_HOME/.env"; then
+  limit='timeout 120' compose --profile monitoring up -d --no-deps --force-recreate alloy ||
+    echo 'warning: monitoring did not start' >&2
+fi
 docker image prune -af --filter until=168h >/dev/null
 echo "deployed $sha"

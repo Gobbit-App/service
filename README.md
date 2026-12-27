@@ -105,6 +105,9 @@ A collaborative, categorizable knowledge repository supporting multiple item typ
 | `CLOUDINARY_CREDITS_LIMIT` | `25` | Cloudinary credits per month, used when the Admin API reports none |
 | `MODEL_DAILY_BUDGET_USD` | — | Daily model budget for the "percent used" gauge; unset means no limit gauge |
 | `OPENROUTER_MANAGEMENT_KEY` | — | Worker only; reads the OpenRouter credit balance, the call is skipped without it |
+| `GRAFANA_METRICS_URL` / `GRAFANA_METRICS_USER` | — | Production server only (`/opt/gobbit/.env`): address and account number metrics are sent to (068, [`infra/README.md` § Production monitoring](infra/README.md#production-monitoring-068-adr-101)) |
+| `GRAFANA_LOGS_URL` / `GRAFANA_LOGS_USER` | — | Production server only: address and account number log lines are sent to (068) |
+| `GRAFANA_CLOUD_TOKEN` | — | Production server only, secret: Grafana Cloud token that can only add metrics and logs; also the monitoring on switch (068) |
 | `RESEND_API_KEY` / `MAIL_FROM` | — | Required when `MAIL_PROVIDER=resend`; `smtp` also needs `MAIL_FROM` |
 | `SMTP_URL` | — | Required when `MAIL_PROVIDER=smtp`, e.g. `smtp://mailpit:1025` |
 | `MAGIC_LINK_PER_IP_PER_HOUR` / `CALLBACK_PER_IP_PER_HOUR` | `20` / `30` | Magic-link requests and callbacks per client IP per hour (the e2e stack raises them, D435) |
@@ -158,7 +161,7 @@ A collaborative, categorizable knowledge repository supporting multiple item typ
 | `pnpm test:search` | Search recall eval over the fixture deck (requires Docker; hybrid part needs the committed embedding cache) |
 | `pnpm test:search:update` | Same, filling missing vectors in `search-embeddings.json` with the real API (needs `OPENROUTER_API_KEY` or `OPENAI_API_KEY`; commit the file) |
 | `pnpm media:reconcile` | List Cloudinary images tagged `editor`/`ingest` under `CLOUDINARY_ROOT_FOLDER` that have no `assets` row (dry run; `-- --delete` removes them). Needs `CLOUDINARY_URL` and `DATABASE_URL` |
-| `pnpm job:run <queue>` | Enqueue one job on a named pg-boss queue (e.g. `media-sweep`, `link-check-sweep`, `erase-accounts`, `domain-check-pending`, `domain-check-active`) for the running worker |
+| `pnpm job:run <queue>` | Enqueue one job on a named pg-boss queue (e.g. `media-sweep`, `link-check-sweep`, `erase-accounts`, `domain-check-pending`, `domain-check-active`) for the running worker, which picks up a scheduled queue's job within 30 s |
 | `pnpm links:snapshot-backfill` | Enqueue `link-snapshot` for existing link cards whose preview image isn't stored yet (run once after deploying 014; needs `DATABASE_URL`, the worker needs `CLOUDINARY_URL`) |
 | `pnpm links:image-backfill [--dry-run] [--host-spacing 60]` | Enqueue `link-snapshot` for existing link cards with text but no picture, spaced per host (run once after deploying 041; needs `DATABASE_URL` and, unless `--dry-run`, `CLOUDINARY_URL`) |
 | `pnpm search:load` | Create/fill a `search-demo` deck with the fixture cards through the API (`--deck`, `--base-url`/`BASE_URL`, `--token`/`SMOKE_SESSION_TOKEN`) |
