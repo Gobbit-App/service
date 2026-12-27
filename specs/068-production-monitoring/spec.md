@@ -89,7 +89,7 @@ After a message, or on a weekly look, the maintainer opens one page that shows w
 - **FR-005**: Only lines at warning level or above from the app's two own processes may leave the server. Lines for refused requests (4xx) stay on the server; they are counted in the metrics.
 - **FR-006**: A line that leaves MUST contain only named, allowed fields. Addresses, IP addresses, links, tokens, page paths, query text, card content, error messages and stack traces MUST NOT leave.
 - **FR-007**: The full line MUST stay on the server and be findable by the reference in the shortened one.
-- **FR-008**: The data MUST be stored in the EU, and the monitoring service MUST be recorded as a processor for the future privacy notice.
+- **FR-008**: The data MUST be stored in the EU, and the monitoring service MUST be recorded as a processor and named in the privacy notice.
 
 **Alerting**
 
