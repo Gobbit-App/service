@@ -40,7 +40,7 @@ Deviations from the plan or spec, appended per task. Copy them into `docs/design
 - `deckOrigin` (`domains/deck-origin.ts`) is optional on each service so unit tests keep a plain `origin`; `services/index.ts` and `share/wiring.ts` always pass it.
 - Main origin kept on purpose: `/admin/decks` and `/account/reopen` mail links (`account.service`, `worker.ts` erase deps: not deck links), DTO `toDeckDto` origin, `invitePage` canonical/image (`/s/invite` preview has no deck id; the invite link itself names the deck host), the static OG image URL, `waitlist`/`auth` non-deck mails, `landing`.
 - Invite mails on a deck host carry `magic_links.domain_id` so the callback on that host accepts them.
-- Reminder mail link and `notify` wiring: see report (needs `DeliveryContext.deckId` in files owned by another worker).
+- Reminder mails: the card link follows the deck (`DeliveryContext.deckId`, fixed 2026-12-26); the settings link stays on the main origin on purpose (account-wide).
 
 ## T084: how the service worker knows it is on a deck host
 
@@ -66,7 +66,7 @@ No device or hosted instance was available, so the manual walkthrough was **not*
 | 6 account actions → main, wrong-host link | `scoped-session.int.test.ts` (403 account-action), `ContinueOnMain.test.tsx`, `auth-domain.int.test.ts` (`wrong_host`) |
 | 7 install, offline | manifest: `manifest.int.test.ts`, `custom-domain-install.spec.ts`; offline `/` in Chromium via the install spec. **Android Chrome install not done.** |
 | 8 moved → failed → restore | `domain-sessions.int.test.ts`, `custom-domain-lifecycle.spec.ts` |
-| 9 remove → 421, links back to main | `domain-lifecycle.int.test.ts`, `custom-domain-lifecycle.spec.ts`, `deck-origin.int.test.ts` (reminder mails still main-origin, see PR 3) |
+| 9 remove → 421, links back to main | `domain-lifecycle.int.test.ts`, `custom-domain-lifecycle.spec.ts`, `deck-origin.int.test.ts` (reminder mails included) |
 | 10 `Host: evil.example` | `host-resolve.int.test.ts` (421, never echoed) |
 | 11 cross-origin form POST | `csrf.domain.int.test.ts` |
 
