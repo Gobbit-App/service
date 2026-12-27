@@ -389,3 +389,12 @@ Open decisions (TBD):
 - **Accountability:** every operator action is a decision event or audit row with the operator id (constitution VIII).
 
 - [ ] **1. Waitlist in the back office** — TBD with the feature spec: a platform admin works the waitlist in the back office, and the member app's Settings no longer shows a Platform section to anyone.
+
+## Phase 19 — Native mobile apps
+
+Dec 27: direction set, not planned beyond the framework spike. Android and iOS apps are meant to become the main member interface. Public pages, the landing page, invite and share links and custom domains stay on the web. Target framework: React Native, conditional (ADR-102).
+
+Open decisions (TBD): v1 scope, API compatibility for installed apps, mobile sign-in, push tokens, store accounts.
+
+- [ ] **1. Framework spike** — a Hebrew deck and an English deck pass all seven right-to-left checks on an Android phone and on the iOS Simulator. Spec: [`specs/070-native-mobile-framework`](specs/070-native-mobile-framework/spec.md).
+
