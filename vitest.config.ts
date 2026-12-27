@@ -5,8 +5,17 @@ const globalSetupPath = fileURLToPath(
   new URL('./packages/db/test/global-setup.ts', import.meta.url),
 );
 
+// Each `vitest run` appends its own block to the Actions job summary; the title tells them apart.
+const summaryTitle =
+  process.env.npm_lifecycle_event === 'test:search'
+    ? 'Search eval'
+    : 'Unit, web and integration tests';
+
 export default defineConfig({
   test: {
+    ...(process.env.GITHUB_ACTIONS === 'true' && {
+      reporters: ['default', ['github-actions', { jobSummary: { title: summaryTitle } }]],
+    }),
     projects: [
       {
         test: {
@@ -30,7 +39,6 @@ export default defineConfig({
           environment: 'node',
           globalSetup: [globalSetupPath],
           pool: 'forks',
-          fileParallelism: false,
           testTimeout: 30000,
           hookTimeout: 120000,
         },
