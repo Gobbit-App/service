@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { test, expect } from '../../fixtures/identity';
-import { adminApi, assignActiveDomain, fakeCloudflare, hostUrl } from '../../lib/custom-domain';
+import {
+  adminApi,
+  assignActiveDomain,
+  fakeCloudflare,
+  hostUrl,
+  requestSignInLink,
+} from '../../lib/custom-domain';
 
 /** US2, D597/D615 (@full): what a stranger sees on a deck host, an unknown host and a failed host. */
 test('@full - a deck host serves its own public pages only; unknown 421; failed shows not connected', async ({
@@ -80,5 +86,36 @@ test('@full - a deck host serves its own public pages only; unknown 421; failed 
   } finally {
     await context.close();
     await admin.dispose();
+  }
+});
+
+test('@full - a members-only card on a deck host: signing in from the 404 page lands on the card', async ({
+  playwright,
+  browser,
+  api,
+  webDeck,
+  member,
+}) => {
+  const hostname = `r${randomUUID().slice(0, 8)}.recipes.localhost`;
+  expect((await api.patch(`decks/${webDeck.slug}`, { data: { isPublic: true } })).status()).toBe(
+    200,
+  );
+  const reader = await member(webDeck, 'reader');
+  const admin = await adminApi(playwright);
+  await assignActiveDomain(admin, webDeck.id, hostname);
+  await admin.dispose();
+  const card = webDeck.items.find((i) => i.type === 'text')!;
+
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    const missing = await page.goto(hostUrl(hostname, `/i/${card.id}`));
+    expect(missing?.status()).toBe(404);
+    await page.getByRole('link', { name: 'Open in Gobbit' }).click();
+    await requestSignInLink(page, hostname, reader.email);
+    await expect(page).toHaveURL(hostUrl(hostname, `/i/${card.id}`));
+    await expect(page.getByRole('heading', { name: card.title })).toBeVisible();
+  } finally {
+    await context.close();
   }
 });
