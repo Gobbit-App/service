@@ -316,6 +316,13 @@
       "when": 1798139051044,
       "tag": "0044_item_reactions",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798313224764,
+      "tag": "0045_waitlist_summary_registered",
+      "breakpoints": true
     }
   ]
 }
