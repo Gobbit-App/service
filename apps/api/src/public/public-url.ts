@@ -71,7 +71,12 @@ export function appPath(target: PageTarget): string {
   }
 }
 
+/** Sign-in that returns to `next`, a path on the same host. */
+export function signInPath(next: string): string {
+  return `/sign-in?next=${enc(next)}`;
+}
+
 /** D178: "Open in app" signs the visitor in, then lands on the matching app route. */
 export function openInAppPath(target: PageTarget): string {
-  return `/sign-in?next=${enc(appPath(target))}`;
+  return signInPath(appPath(target));
 }

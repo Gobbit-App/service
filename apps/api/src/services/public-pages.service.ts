@@ -107,6 +107,10 @@ export function createPublicPagesService({
     };
   }
 
+  /** On a deck's host the 404 links to a sign-in that returns to the page asked for. */
+  const missing = (req: PageRequest, target: PageTarget, language?: Language) =>
+    notFound(language, req.hostOrigin ? publicPath(target, true) : undefined);
+
   /**
    * Member redirect, cache lookup, render, cache store. `render` returns null for "not public"
    * (unknown category), which answers the 404 page.
@@ -126,7 +130,9 @@ export function createPublicPagesService({
     const noindex = robotsFor(deck) === 'noindex';
     if (audience === 'member-public-view') {
       const html = await render(contextOf(audience));
-      return html === null ? notFound(language) : htmlPage(html, PRIVATE_CACHE_CONTROL, noindex);
+      return html === null
+        ? missing(req, target, language)
+        : htmlPage(html, PRIVATE_CACHE_CONTROL, noindex);
     }
 
     const cached = cache.get(deck.id, cacheKey);
@@ -134,7 +140,7 @@ export function createPublicPagesService({
     if (cached) return cached;
 
     const html = await render(contextOf(audience));
-    if (html === null) return notFound(language);
+    if (html === null) return missing(req, target, language);
     const page = htmlPage(html, PAGE_CACHE_CONTROL, noindex);
     cache.set(deck.id, cacheKey, { status: 200, html: page.html, headers: page.headers });
     return page;
@@ -185,7 +191,7 @@ export function createPublicPagesService({
       req: PageRequest,
     ): Promise<PageResponse> {
       const deck = await publicDeckBySlug(slug);
-      if (!deck) return notFound();
+      if (!deck) return missing(req, { kind: 'category', slug, category: categorySlug });
       if (!validCursor(req.cursor)) return badRequest(deck.language as Language);
 
       const target: PageTarget = { kind: 'category', slug: deck.slug, category: categorySlug };
@@ -211,12 +217,14 @@ export function createPublicPagesService({
     /** `GET /p/{slug}/i/{itemId}`: the card id decides; another slug → 301 to the current one. */
     async itemPage(slug: string, itemId: string, req: PageRequest): Promise<PageResponse> {
       const found = await publicDecks.itemById(itemId);
-      if (!found) return notFound();
+      if (!found) return missing(req, { kind: 'item', slug, itemId });
       const { deck, item } = found;
 
       const target: PageTarget = { kind: 'item', slug: deck.slug, itemId: item.id };
       if (deck.slug !== slug) {
-        return req.hostOrigin ? notFound() : redirect(301, publicPath(target), PAGE_CACHE_CONTROL);
+        return req.hostOrigin
+          ? missing(req, { ...target, itemId })
+          : redirect(301, publicPath(target), PAGE_CACHE_CONTROL);
       }
 
       return await answer(deck, target, req, keyOf(target, req), async (ctx) =>
@@ -289,8 +297,8 @@ export function createPublicPagesService({
      */
     async searchPage(slug: string, req: PageRequest, ip: string): Promise<PageResponse> {
       const deck = await publicDeckBySlug(slug);
-      if (!deck) return notFound();
       const q = (req.q ?? '').trim();
+      if (!deck) return missing(req, { kind: 'search', slug, q });
       if ([...q].length > SEARCH_Q_MAX) return badRequest(deck.language as Language);
 
       const audience = await audienceOf(deck, req);

@@ -19,7 +19,14 @@ import { consentOpenButton } from './consent-banner';
 import { eventSummary } from './event-summary';
 import { layout, SITE_NAME, type PageHead } from './layout';
 import { PAGE_COPY } from './page-copy';
-import { openInAppPath, PRIVACY_PATH, publicPath, publicUrl, type PageTarget } from './public-url';
+import {
+  openInAppPath,
+  PRIVACY_PATH,
+  publicPath,
+  publicUrl,
+  signInPath,
+  type PageTarget,
+} from './public-url';
 import { renderItem, type ImageUrlFor, type MediaUrlFor } from './render-item';
 
 /** D177: cards per deck or category page. */
@@ -73,7 +80,7 @@ function frameFor(
 const siteOf = (ctx: PageContext, deck: DeckRef) =>
   ctx.deckHost ? { siteName: deck.name, ...(ctx.mainUrl && { mainUrl: ctx.mainUrl }) } : {};
 
-const copyOf = (ctx: PageContext) => PAGE_COPY[ctx.language ?? 'en'];
+const copyOf = (ctx: Pick<PageContext, 'language'>) => PAGE_COPY[ctx.language ?? 'en'];
 
 /** A name in a Hebrew page keeps its own direction; English output stays unwrapped. */
 function name(ctx: PageContext, value: string): Html | string {
@@ -82,7 +89,7 @@ function name(ctx: PageContext, value: string): Html | string {
 
 /** A sentence with names: Hebrew puts each name in <bdi> after its prefix, English is plain text. */
 function sentence<K extends string>(
-  ctx: PageContext,
+  ctx: Pick<PageContext, 'language'>,
   fn: (p: Record<K, string>) => string,
   names: Record<K, string>,
 ): Html | string {
@@ -96,9 +103,12 @@ function publicViewNote(ctx: PageContext): Html | string {
   return ctx.publicViewNote ? h`<p class="note">${copyOf(ctx).page.publicViewNote}</p>` : '';
 }
 
+const openInAppLabel = (ctx: Pick<PageContext, 'language'>) =>
+  sentence(ctx, copyOf(ctx).page.openInApp, { site: SITE_NAME });
+
 /** The page footer (a deck host's white-label footer already has the privacy link); D264's "Analytics" button when analytics is on. */
 function openInApp(ctx: PageContext, target: PageTarget): Html {
-  return h`<footer><a href="${openInAppPath(target)}">${sentence(ctx, copyOf(ctx).page.openInApp, { site: SITE_NAME })}</a>${ctx.deckHost ? '' : h` · <a href="${PRIVACY_PATH}">${copyOf(ctx).page.privacy}</a>`}${ctx.analytics ? h` ${consentOpenButton()}` : ''}</footer>`;
+  return h`<footer><a href="${openInAppPath(target)}">${openInAppLabel(ctx)}</a>${ctx.deckHost ? '' : h` · <a href="${PRIVACY_PATH}">${copyOf(ctx).page.privacy}</a>`}${ctx.analytics ? h` ${consentOpenButton()}` : ''}</footer>`;
 }
 
 /** D182: a plain GET form, so search works without JavaScript. */
@@ -372,7 +382,12 @@ ${openInApp(ctx, target)}`,
   );
 }
 
-export function messagePage(title: string, message: string, language: Language = 'en'): string {
+export function messagePage(
+  title: string,
+  message: string,
+  language: Language = 'en',
+  action: Html | string = '',
+): string {
   return layout(
     {
       title,
@@ -383,14 +398,19 @@ export function messagePage(title: string, message: string, language: Language =
       dir: frameOf(language).dir,
       locale: frameOf(language).locale,
     },
-    h`<h1>${title}</h1><p>${message}</p><p><a href="/">${SITE_NAME}</a></p>`,
+    h`<h1>${title}</h1><p>${message}</p>${action}<p><a href="/">${SITE_NAME}</a></p>`,
   );
 }
 
-/** One page for every "not public" reason, so it leaks nothing (D174). */
-export function notFoundPage(language: Language = 'en'): string {
+/**
+ * One page for every "not public" reason, so it leaks nothing (D174). `next`: the path a member
+ * returns to after signing in; it only repeats what was asked for.
+ */
+export function notFoundPage(language: Language = 'en', next?: string): string {
   const { notFoundTitle, notFoundMessage } = PAGE_COPY[language].page;
-  return messagePage(notFoundTitle, notFoundMessage, language);
+  const signIn =
+    next && h`<p><a href="${signInPath(next)}">${openInAppLabel({ language })}</a></p>`;
+  return messagePage(notFoundTitle, notFoundMessage, language, signIn);
 }
 
 export function rateLimitedPage(): string {
