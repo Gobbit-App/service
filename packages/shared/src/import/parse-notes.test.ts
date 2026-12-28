@@ -187,7 +187,7 @@ describe('parseNotes csv (D189)', () => {
   });
 
   it('flags a bad url and skips empty records', () => {
-    expect(rows[4]).toMatchObject({ title: 'Broken', error: 'The url is not an http(s) address' });
+    expect(rows[4]).toMatchObject({ title: 'Broken', error: 'source: not an http(s) address' });
     expect(rows).toHaveLength(5);
   });
 

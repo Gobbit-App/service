@@ -12,7 +12,9 @@ import { IMPORT_ROWS_PER_PREVIEW } from '@gobbit/shared/ingest-constants';
 /** D189: a parsed row in the preview; invalid rows start unticked and can't be ticked. */
 export type PreviewRow = ImportRow & { key: number; included: boolean };
 
-export type RowEdit = Partial<Pick<ImportRow, 'title' | 'body'>> & { category?: string | null };
+export type RowEdit = Partial<Pick<ImportRow, 'title' | 'body' | 'sourceUrl' | 'asOf'>> & {
+  category?: string | null;
+};
 
 /** The label imports are shown under in review (and `?source=`): the file name or this. */
 export const PASTED_LABEL = 'Pasted notes';
@@ -44,6 +46,8 @@ export function previewRows(rows: readonly ImportRow[]): PreviewRow[] {
 export function editRow(row: PreviewRow, edit: RowEdit): PreviewRow {
   const { category, ...rest } = edit;
   const next = { ...row, ...rest };
+  next.sourceUrl ||= null;
+  next.asOf ||= null;
   // Edits the first category only; a second one (US2) is kept.
   if (category !== undefined)
     next.categories = [

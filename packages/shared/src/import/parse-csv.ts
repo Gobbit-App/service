@@ -25,12 +25,12 @@ function recordRow(record: CsvRecord, line: number): ImportRow | null {
       type: 'text',
       title: title || body,
       body,
-      sourceUrl: null,
+      sourceUrl: rawUrl,
       categories: categoriesOf(category),
       cover: null,
       image: null,
       asOf,
-      error: 'The url is not an http(s) address',
+      error: 'source: not an http(s) address',
     };
   }
   if (url) {

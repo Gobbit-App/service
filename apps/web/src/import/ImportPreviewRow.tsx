@@ -21,7 +21,6 @@ export function ImportPreviewRow({
   row: PreviewRow;
   categories: readonly ImportCategory[];
   strict?: boolean;
-  /** The deck's, for the month. */
   onToggle: () => void;
   onEdit: (edit: RowEdit) => void;
 }): ReactElement {
@@ -69,6 +68,26 @@ export function ImportPreviewRow({
               dir="auto"
               aria-label={`Category, ${at}`}
               onChange={(event) => onEdit({ category: event.currentTarget.value })}
+            />
+          </label>
+          <label className="field">
+            <span className="field__label">Source</span>
+            <input
+              type="url"
+              value={row.sourceUrl ?? ''}
+              dir="ltr"
+              aria-label={`Source, ${at}`}
+              onChange={(event) => onEdit({ sourceUrl: event.currentTarget.value })}
+            />
+          </label>
+          <label className="field">
+            <span className="field__label">As of</span>
+            <input
+              value={row.asOf ?? ''}
+              placeholder="2024-05"
+              dir="ltr"
+              aria-label={`As of, ${at}`}
+              onChange={(event) => onEdit({ asOf: event.currentTarget.value })}
             />
           </label>
           <Button icon="check" label="Done" variant="ghost" onClick={() => setEditing(false)} />

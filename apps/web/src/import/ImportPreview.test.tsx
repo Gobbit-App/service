@@ -90,6 +90,16 @@ describe('ImportPreview (D189)', () => {
     expect(screen.queryByText(/line \d/i)).not.toBeInTheDocument();
   });
 
+  it('edits the source and the month of a note', () => {
+    const { latest } = renderPreview([note(1)]);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.change(screen.getByLabelText('Source, line 1'), {
+      target: { value: 'https://a.test' },
+    });
+    fireEvent.change(screen.getByLabelText('As of, line 1'), { target: { value: '2024-05' } });
+    expect(latest.rows[0]).toMatchObject({ sourceUrl: 'https://a.test', asOf: '2024-05' });
+  });
+
   it('marks a category the deck has as existing and any other as new', () => {
     renderPreview([note(1, { categories: ['recipes'] }), note(2, { categories: ['Garden'] })]);
     const [existing, created] = screen.getAllByRole('listitem');

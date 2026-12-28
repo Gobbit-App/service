@@ -1,5 +1,5 @@
 import type { ImportParseResult, ImportRow } from './constants';
-import { withError } from './note-row';
+import { isHttpUrl, withError } from './note-row';
 import { plain } from './parse-markdown';
 import { normalise } from './to-draft';
 
@@ -41,9 +41,9 @@ export function parseSections(text: string): ImportParseResult {
     else if (key === 'image') c.image = value;
     else if (key === 'as-of') c.asOf = value;
     else if (key === 'source') {
-      const ok = /^https?:\/\//i.test(value) && URL.canParse(value);
-      if (ok) c.sourceUrl = value;
-      else fail('not an http(s) address');
+      // Kept when bad, so the preview can show it for fixing instead of losing it.
+      c.sourceUrl = value;
+      if (!isHttpUrl(value)) fail('not an http(s) address');
     } else if (key === 'type') {
       const t = value.toLowerCase();
       if (t === 'text' || t === 'link' || t === 'media') c.type = t;

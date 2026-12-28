@@ -133,3 +133,25 @@ describe('rows with a month (D693)', () => {
     });
   });
 });
+
+describe('a bad source or month is fixed in the preview, not dropped', () => {
+  it.each(['## T\nsource: not-a-url\n', 'title,url\nT,not-a-url'])(
+    'keeps the row blocked until the source is fixed: %j',
+    (text) => {
+      const format = text.startsWith('##') ? 'markdown' : 'csv';
+      const [bad] = previewRows(parseNotes(text, format).rows);
+      const retitled = editRow(bad!, { title: 'New' });
+      expect(retitled).toMatchObject({ sourceUrl: 'not-a-url', included: false });
+      expect(retitled.error).toBe('source: not an http(s) address');
+      expect(editRow(retitled, { sourceUrl: 'https://a.test' })).toMatchObject({ error: null });
+      expect(editRow(retitled, { sourceUrl: '' })).toMatchObject({ error: null, sourceUrl: null });
+    },
+  );
+
+  it('re-checks an edited month', () => {
+    const [bad] = previewRows(parseNotes('## T\nas-of: May\n', 'markdown').rows);
+    expect(bad!.error).toMatch(/^as-of:/);
+    expect(editRow(bad!, { asOf: '2024-05' })).toMatchObject({ error: null, included: true });
+    expect(editRow(bad!, { asOf: '' })).toMatchObject({ error: null, asOf: null });
+  });
+});
