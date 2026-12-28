@@ -74,7 +74,7 @@ git -C /opt/gobbit/repo show origin/main:infra/production-deploy.sh | install -m
 
 **`/opt/gobbit/.env`** (root, mode 600) holds the secrets: `POSTGRES_PASSWORD` (`openssl rand -hex 32`; hex because it goes into a URL, and Postgres reads it only on first start), `LOG_HASH_KEY`, `CLOUDINARY_URL`, `RESEND_API_KEY`, and `CLOUDFLARE_TUNNEL_TOKEN` with `COMPOSE_PROFILES=tunnel`. Before Resend is set up, `MAIL_PROVIDER=console` and `ALLOW_CONSOLE_MAIL=true` print mail, sign-in links included, to the API log. `CLOUDINARY_ROOT_FOLDER` is `gobbit/prod` in the overlay, so production's uploads stay apart from staging's in the shared Cloudinary account.
 
-**GitHub `Production` environment** (deployable from `main` only): secrets `DEPLOY_HOST`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`; variable `API_BASE_URL` turns on the post-deploy check.
+**GitHub `Production` environment** (deployable from `main` only): secrets `DEPLOY_HOST`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, and optionally `GRAFANA_URL`, `GRAFANA_PUSH_TOKEN` (§ Production monitoring); variable `API_BASE_URL` turns on the post-deploy check.
 
 **Tunnel:** the public hostname points at `http://web:80`. `cloudflared` uses HTTP/2 over TCP, so the firewall needs no inbound rule for it; only SSH is open.
 
@@ -333,27 +333,33 @@ On the production server a collector (Grafana Alloy, `gobbit-alloy-1`) sends app
 
 **Outside check** (by hand): job name `gobbit-production` (the `SiteDown` rule matches it), `https://thegobbit.app/api/health`, every minute, from two places. If the plan has none, use a separate uptime service with its own phone message and remove `SiteDown`.
 
-**Pushing the rules and the page** (after two hours of numbers, since the quota reading is hourly), from a checkout on your own machine:
+**Automatic push** (071): after a successful **Deploy production**, the `monitoring-push` job applies `alerts.yml` and the page from the deployed commit, so a rollback takes them back too. A merge alone changes nothing. A failed push fails the run but not the recorded deployment.
+
+Turn it on (once): in Grafana create a service account for the pipeline (role **Editor**) with one token, then add the secrets `GRAFANA_URL` (`https://<stack>.grafana.net`) and `GRAFANA_PUSH_TOKEN` to the GitHub `Production` environment. With neither set the job prints a notice and skips; with only one it fails. Turn it off: delete both secrets.
+
+The token can change dashboards and alert rules and, as Editor, also read the stored numbers and shortened log lines. Only runs of `main` can read the secret, so anyone who can merge to `main` can change what runs with it. It has no expiry or regular rotation for now.
+
+**Pushing by hand** (for first setup, after two hours of numbers since the quota reading is hourly, and for limit tests), from a checkout on your own machine:
 
 ```bash
 infra/monitoring/push.sh https://<stack>.grafana.net
 ```
 
-Paste a Grafana service account token (Editor) that expires within a day. A second run changes nothing. Edits made in the browser to these rules or the page are lost on the next push. The script expects the metrics data source id `grafanacloud-prom`; if the plan lacks the rule import endpoint, load `alerts.yml` with `mimirtool`.
+Paste a Grafana service account token (Editor) that expires within a day. A second run changes nothing. Edits made in the browser to these rules or the page are lost on the next push, and so is a push by hand on the next production deploy. The script expects the metrics data source id `grafanacloud-prom`; if the plan lacks the rule import endpoint, load `alerts.yml` with `mimirtool`.
 
-**Changing a limit**: edit `alerts.yml` (and `alerts.test.yml`), run `pnpm test:int`, merge, push. No deploy.
+**Changing a limit**: edit `alerts.yml` (and `alerts.test.yml`), run `pnpm test:int`, merge. The next production deploy applies it; to apply it sooner, push by hand (until it is deployed, a deploy of an older commit puts the old limit back).
 
 **Firing each alert once**:
 
 1. Point the outside check at a path that answers 404: a phone message within 6 minutes. Restore it: a recovery message.
 2. `docker stop gobbit-alloy-1` for 20 minutes: `MetricsMissing` on the phone after about 15. Start it again.
-3. The rest: in a scratch copy of the `infra/monitoring` folder, change each remaining limit so that today's value is over it, and run the copy's `push.sh`. Tick off each message, then push the real one. Never commit the copy.
+3. The rest: in a scratch copy of the `infra/monitoring` folder, change each remaining limit so that today's value is over it, and run the copy's `push.sh`. Tick off each message, then push the real one. Don't deploy production meanwhile: it would replace the test limits. Never commit the copy.
 
 **Finding a full line** by the `requestId` or `jobId` shown in Grafana, on the server: `journalctl CONTAINER_NAME=gobbit-api-1 CONTAINER_NAME=gobbit-worker-1 | grep <reference>`. Docker splits a line over 16 KB (a large failed database write can be one) into pieces: such a line never reaches Grafana, though its failure is still counted and alerted. Look for it on the server by time.
 
 **Turning off**: empty `GRAFANA_CLOUD_TOKEN` in `/opt/gobbit/.env` and `docker rm -f gobbit-alloy-1` (emptying the token alone leaves a running collector). Silence the rules in Grafana, or `MetricsMissing` rings.
 
-**Replacing a leaked token**: create a new token on the access policy, revoke the old one, put the new one in `/opt/gobbit/.env` and deploy the same commit again. A leaked push token: delete it in the service account.
+**Replacing a leaked token**: create a new token on the access policy, revoke the old one, put the new one in `/opt/gobbit/.env` and deploy the same commit again. A leaked push token: delete it in the pipeline's service account, create another, and update the `GRAFANA_PUSH_TOKEN` secret.
 
 **What to do first**, by alert:
 
@@ -370,6 +376,8 @@ Paste a Grafana service account token (Editor) that expires within a day. A seco
 | `MemoryHigh` | `docker stats --no-stream`; restart the container that grew. |
 | `JobsWaiting` | `docker logs --since 15m gobbit-worker-1` for the named queue; restart the worker if it is stuck. |
 | `RemindersStuck` | `docker logs --since 15m gobbit-worker-1`, then `docker restart gobbit-worker-1`. |
+| `JobOverdue` | On the page's Jobs row, find the queue and its last success; then `docker logs --since 1h gobbit-worker-1`. If the worker is stuck, `docker restart gobbit-worker-1`; a daily or weekly job can be run now with `docker exec gobbit-worker-1 pnpm job:run <queue>`. |
+| `JobFailing` | Find the named queue's error in `docker logs --since 1h gobbit-worker-1`; if it began with a deploy, deploy the previous commit. Once fixed, a scheduled job stays failed until its next good run: `docker exec gobbit-worker-1 pnpm job:run <queue>`. |
 | `UsageReadingStale` | Look for `usage_poll.run` failures in the worker log: a vendor outage or a bad key. |
 | `UsageReadingLost` | The same, and check mail and Cloudinary usage by hand until it reads again. |
 | `MetricsMissing` | `docker ps -a`: are `api`, `worker` and `alloy` running? Then `docker logs gobbit-alloy-1` (a rejected token shows there). |

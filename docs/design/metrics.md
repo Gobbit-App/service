@@ -3,6 +3,9 @@
 Plan: [`specs/059-app-metrics`](../../specs/059-app-metrics/plan.md) · Decisions D561–D569 ·
 [ADR-092](../adr.md)
 
+Jobs dashboard: [`specs/071-jobs-dashboard`](../../specs/071-jobs-dashboard/plan.md) · Decisions D699–D707 ·
+[ADR-103](../adr.md#adr-103-the-monitoring-page-and-rules-ship-with-the-production-deploy-d705-d706)
+
 Each process (`api`, `worker`) keeps one in-memory `prom-client` registry and serves it on its own
 internal `METRICS_PORT` (D561). The api middleware counts requests by route pattern (D562),
 `decisionLogger.record` counts every decision event (D563), the worker wraps every queue handler and
@@ -13,7 +16,8 @@ both ports.
 
 **Who reads them** (068, ADR-101): on production only, the Alloy collector scrapes both ports once a minute and sends
 the numbers to Grafana Cloud. The alert rules and the dashboard live in `infra/monitoring/` (`alerts.yml`,
-`dashboard.json`, pushed with `push.sh`); setup and runbook are in
+`dashboard.json`), which the `monitoring-push` job applies after each production deploy (`push.sh`, ADR-103);
+setup and runbook are in
 [`infra/README.md`](../../infra/README.md#production-monitoring-068-adr-101).
 
 **Still for later (K3)**: database internals (slow queries, connections), web-analytics and edge numbers, model
@@ -63,6 +67,13 @@ Labels come only from fixed sets. Anything outside a set is `other` and raises `
 | `gobbit_queue_oldest_age_seconds` | gauge | `queue` | oldest `created` job; 0 when empty |
 | `gobbit_job_runs_total` | counter | `queue`, `result` | `ok`, `error` |
 | `gobbit_job_duration_seconds` | histogram | `queue` | buckets 0.1, 0.5, 2, 10, 60 |
+| `gobbit_job_last_success_timestamp_seconds` | gauge | `queue` | newest `completed_on` among completed jobs; absent when none (071) |
+| `gobbit_job_last_result` | gauge | `queue` | newest finished job: 1 completed, 0 failed; absent when none (071) |
+| `gobbit_job_failed` | gauge | `queue` | failed jobs (after the last retry; kept 7 days); 0 when none (071) |
+| `gobbit_job_failed_last_hour` | gauge | `queue` | failed jobs with `completed_on` in the last hour; 0 when none (071) |
+| `gobbit_job_scheduled_since_timestamp_seconds` | gauge | `queue` | when the schedule was created; absent when not scheduled (071) |
+| `gobbit_job_overdue_after_seconds` | gauge | `queue` | allowed seconds without a success (D701); every cron queue, switched on or not; absent for on-demand queues (071) |
+| `gobbit_heartbeat_last_success_timestamp_seconds` | gauge | none | unix seconds of the last good heartbeat tick; absent until the first (071) |
 | `gobbit_reminder_lateness_seconds` | histogram | none | send time minus due time; buckets 10, 60, 180, 600, 900 |
 | `gobbit_usage_used` | gauge | `resource` | see resources below |
 | `gobbit_usage_limit` | gauge | `resource` | absent when the limit is unknown |
@@ -95,6 +106,15 @@ Queues are the `QUEUES` constants; mail kinds are the `mail_sends.kind` set; mod
 | `MODEL_DAILY_BUDGET_USD` | daily model budget for the "percent used" gauge | unset (no limit gauge) |
 | `OPENROUTER_MANAGEMENT_KEY` | read the credit balance | unset (call skipped) |
 
+## Jobs (071)
+
+- **Source** (D699): the worker reads pg-boss's own `job` and `schedule` tables at scrape time, filtered to the app's queue names, so the numbers survive a restart. Aggregates only; job `data` and `output` are never selected.
+- **History** (D700): pg-boss deletes a finished job after 7 days, so the page and the alerts read the last success as `max_over_time(...[14d])`.
+- **Allowed time** (D701): `QUEUE_OVERDUE_AFTER_SECONDS` in `jobs/queues.ts`, exported as a gauge so the page and the alert use one number. Changing one is a code change.
+- **Alerts** (both warn, email only): `JobOverdue` (D702), a queue scheduled longer than its allowed time with no success within it, for 10 minutes; `reminder-sweep` is left to `RemindersStuck`. `JobFailing` (D703), 3 or more jobs failed in the last hour, or a scheduled queue whose last finished job failed, for 15 minutes. A job and its retries count as one failure.
+- **Heartbeat** (D704): both processes set the gauge on a good tick. No alert of its own: the outside ping check covers it.
+- **Page** (D707): a "Jobs" row on the `gobbit-production` dashboard with a status table per queue, runs by result, p95 duration, waiting jobs and heartbeat age. Read only: no retry or cancel.
+
 ## Runbook: limit variables
 
 - A plan upgrade changes one value in Dokploy and a redeploy: `RESEND_DAILY_LIMIT` (default 100), `RESEND_MONTHLY_LIMIT` (3000), `CLOUDINARY_CREDITS_LIMIT` (25, used only when the Admin API gives none), `MODEL_DAILY_BUDGET_USD` (unset: no limit gauge, so no "percent used").
@@ -117,3 +137,9 @@ Queues are the `QUEUES` constants; mail kinds are the `mail_sends.kind` set; mod
 - Poll sources (T032): five sources (`mail_day`, `cloudinary_credits`, `openrouter_balance_usd`, `model_spend_usd_day`, `growth`); `not_configured` counts as neither ok nor failed; the last-success gauge is set unless the whole run failed; the service is created once per process.
 - Tests: `mail-sends.int.test.ts` got a `beforeEach` table reset (shared database per file); migration tests that pinned `0038` as the latest now expect `0039_mail_sends`.
 - Singleton (T033): no `singletonKey` on `boss.work`; like the sibling sweeps, `usage-poll` relies on the queue's `singleton` policy plus `boss.schedule` (keyed by queue name), so a restart does not queue a second run. With metrics off the worker unschedules it.
+
+## Deviations from the 071 plan
+
+- Run counters start at 0 for each worked queue, so the first run after a restart is counted (not in the plan).
+- Known limit: the p95 duration panel cannot read above the top histogram bucket, 60 s.
+- The panels have not yet been seen in a real Grafana.

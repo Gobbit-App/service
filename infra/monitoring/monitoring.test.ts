@@ -128,6 +128,8 @@ describe('alert rules (data-model.md alert_rule)', () => {
       'MemoryHigh',
       'JobsWaiting',
       'RemindersStuck',
+      'JobOverdue',
+      'JobFailing',
       'UsageReadingStale',
       'UsageReadingLost',
       'MetricsMissing',
@@ -179,6 +181,56 @@ describe('dashboard.json (FR-013)', () => {
   });
 });
 
+describe('dashboard.json Jobs row (071)', () => {
+  interface Panel {
+    type: string;
+    title: string;
+    targets?: { expr: string; instant?: boolean; format?: string }[];
+    transformations?: { id: string; options: { renameByName?: Record<string, string> } }[];
+  }
+  const { panels } = JSON.parse(read('./dashboard.json')) as { panels: Panel[] };
+  const start = panels.findIndex((p) => p.type === 'row' && p.title === 'Jobs');
+  const end = panels.findIndex((p, i) => i > start && p.type === 'row');
+  const jobs = start < 0 ? [] : panels.slice(start + 1, end < 0 ? undefined : end);
+
+  it('has a status table with the columns of FR-001, merged by queue', () => {
+    const table = jobs.find((p) => p.type === 'table');
+    const names = table?.transformations?.find((t) => t.id === 'organize')?.options.renameByName;
+    expect(Object.values(names ?? {})).toEqual([
+      'Queue',
+      'Last success',
+      'Last result',
+      'Waiting',
+      'Failed',
+      'Scheduled',
+      'Overdue',
+    ]);
+    expect(table?.transformations?.[0]?.id).toBe('merge');
+    expect(table?.targets?.every((t) => t.instant && t.format === 'table')).toBe(true);
+    // D700: the queue deletes finished jobs after 7 days.
+    expect(table?.targets?.[0]?.expr).toContain(
+      'max_over_time(gobbit_job_last_success_timestamp_seconds[14d])',
+    );
+  });
+
+  it.each([
+    'sum by (queue, result) (increase(gobbit_job_runs_total[$__rate_interval]))',
+    'histogram_quantile(0.95, sum by (queue, le) (rate(gobbit_job_duration_seconds_bucket[$__rate_interval])))',
+    'sum by (queue, state) (gobbit_queue_depth)',
+  ])('shows over the chosen time range: %s (FR-004)', (expr) => {
+    const panel = jobs.find((p) => p.targets?.some((t) => t.expr === expr));
+    expect(panel?.type).toBe('timeseries');
+    expect(panel?.targets?.every((t) => !t.instant)).toBe(true);
+  });
+
+  it('has a heartbeat panel that keeps rising per process (FR-005)', () => {
+    const expr = jobs.flatMap((p) => p.targets ?? []).map((t) => t.expr);
+    expect(expr).toContain(
+      'time() - max by (job) (max_over_time(gobbit_heartbeat_last_success_timestamp_seconds[14d]))',
+    );
+  });
+});
+
 describe('push.sh (contracts/deploy.md)', () => {
   const token = 'glsa_secret"\\x';
   const dashboard = { uid: 'gobbit-production', title: 'stand-in' };
@@ -207,7 +259,7 @@ printf 'some body\\n%s' "$STATUS"
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-  function push(url: string, status = 200) {
+  function push(url: string, status = 200, ci = '') {
     const run = spawnSync('bash', [join(dir, 'push.sh'), url], {
       input: `${token}\n`,
       encoding: 'utf8',
@@ -216,6 +268,8 @@ printf 'some body\\n%s' "$STATUS"
         PATH: `${dir}:${process.env.PATH}`,
         CALLS: join(dir, 'calls'),
         STATUS: String(status),
+        // GitHub Actions sets CI, so every case says which it means.
+        CI: ci,
       },
     });
     const calls = readdirSync(join(dir, 'calls'))
@@ -266,9 +320,106 @@ printf 'some body\\n%s' "$STATUS"
     expect(calls).toHaveLength(1);
   });
 
+  it('prints no body for a refused push in CI (071 FR-011)', () => {
+    const { status, stderr, calls } = push('https://grafana.example.test', 403, 'true');
+    expect(status).toBe(1);
+    expect(stderr).toBe('/api/convert/prometheus/config/v1/rules answered 403\n');
+    expect(calls).toHaveLength(1);
+  });
+
   it('refuses http:// without calling', () => {
     const { status, calls } = push('http://grafana.example.test');
     expect(status).toBe(2);
     expect(calls).toEqual([]);
+  });
+});
+
+describe('monitoring-push job (071 contracts/ci-push.md)', () => {
+  const workflow = read('../../.github/workflows/deploy-production.yml');
+  const jobBlock = (name: string) =>
+    new RegExp(`^  ${name}:\\n((?: {4}.*\\n|\\n)+)`, 'm').exec(workflow)?.[1] ?? '';
+  const job = jobBlock('monitoring-push');
+  const script = (/^ {8}run: \|\n((?: {10}.*\n|\n)+)/m.exec(job)?.[1] ?? '').replace(
+    /^ {10}/gm,
+    '',
+  );
+
+  it('runs after the deploy, on the deployed commit', () => {
+    expect(jobBlock('deploy')).toContain(
+      '    outputs:\n      sha: ${{ steps.pick.outputs.sha }}\n',
+    );
+    for (const lines of [
+      '    needs: deploy\n',
+      '    environment:\n      name: Production\n      deployment: false\n',
+      '    permissions:\n      contents: read\n    steps:\n',
+      '          ref: ${{ needs.deploy.outputs.sha }}\n          persist-credentials: false\n',
+    ]) {
+      expect(job).toContain(lines);
+    }
+    expect(job).toMatch(/^ {4}timeout-minutes: \d+$/m);
+    expect(job).not.toMatch(/^ {4}(if|env):/m);
+    expect(job.match(/uses: .+/g)).toEqual(['uses: actions/checkout@v7']);
+    expect(script).not.toContain('${{');
+  });
+
+  it('is the only thing that pushes: ci.yml never runs push.sh', () => {
+    expect(read('../../.github/workflows/ci.yml')).not.toContain('push.sh');
+  });
+
+  // The step's own script, with a stand-in push.sh that records what it was given.
+  function step(url: string, token: string, exit = 0) {
+    const dir = mkdtempSync(join(tmpdir(), 'job-'));
+    try {
+      mkdirSync(join(dir, 'infra/monitoring'), { recursive: true });
+      writeFileSync(
+        join(dir, 'infra/monitoring/push.sh'),
+        `echo "$1" >args\ncat >stdin\nexit ${exit}\n`,
+      );
+      const run = spawnSync('bash', ['-e', '-c', script], {
+        cwd: dir,
+        encoding: 'utf8',
+        env: { ...process.env, GRAFANA_URL: url, GRAFANA_PUSH_TOKEN: token },
+      });
+      const file = (name: string) =>
+        existsSync(join(dir, name)) ? readFileSync(join(dir, name), 'utf8') : null;
+      return {
+        status: run.status,
+        output: run.stdout + run.stderr,
+        args: file('args'),
+        stdin: file('stdin'),
+      };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  const url = 'https://grafana.example.test:443/base';
+
+  it('skips with a notice when neither setting is present', () => {
+    const { status, output, args } = step('', '');
+    expect(status).toBe(0);
+    expect(output).toMatch(/^::notice::/);
+    expect(args).toBeNull();
+  });
+
+  it.each([
+    [url, ''],
+    ['', 'glsa_secret'],
+  ])('fails when only one is present (%j, %j)', (u, token) => {
+    const { status, output, args } = step(u, token);
+    expect(status).toBe(1);
+    expect(output).not.toMatch(/grafana\.example|glsa_secret/);
+    expect(args).toBeNull();
+  });
+
+  it('masks the host, then pushes with the token on stdin', () => {
+    const { status, output, args, stdin } = step(url, 'glsa_secret');
+    expect(status).toBe(0);
+    expect(output).toBe('::add-mask::grafana.example.test\n');
+    expect(args).toBe(`${url}\n`);
+    expect(stdin).toBe('glsa_secret\n');
+  });
+
+  it('fails when the push fails', () => {
+    expect(step(url, 'glsa_secret', 1).status).toBe(1);
   });
 });

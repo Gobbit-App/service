@@ -945,3 +945,11 @@ Revises D167/D168 (015's locked-host rules).
 
 **Rationale**: React Native keeps one language and one copy of the shared rules. Deck language is per deck (ADR-087), while React Native's main right-to-left switch applies to the whole app, so that is the risk to settle first. Swift plus Kotlin would build every feature twice; wrapping the web app would not make it native. Details: `specs/070-native-mobile-framework/spec.md`.
 
+## ADR-103: The monitoring page and rules ship with the production deploy (D705, D706)
+
+**Decision**: the dashboard and alert rules in `infra/monitoring/` are applied by the pipeline, from the commit that production runs.
+
+- **With the deploy** (D705): a `monitoring-push` job in `deploy-production.yml`, after `deploy`, checks out the deployed commit and runs its `push.sh`. A job of its own, so a refused push leaves the deployment recorded as successful. A merge alone changes nothing.
+- **Credential** (D706): a Grafana service account token with the smallest role that can write dashboards and alert rules (Editor on the free plan, which can also read the stored numbers and shortened log lines). `GRAFANA_URL` and `GRAFANA_PUSH_TOKEN` are optional secrets of the `Production` environment (`main` only). No expiry or regular rotation for now; a leaked token is deleted and replaced.
+
+**Rationale**: page and rules always match the running app, also after deploying an older commit, so a renamed or removed number cannot blind a rule or fire it falsely while production waits for a deploy. Pushing on merge would run the rules ahead of the app. Anyone who can merge to `main` can change what runs with the token: accepted, as for the deploy secrets. Details: `infra/README.md` § Production monitoring, `specs/071-jobs-dashboard/research.md`.

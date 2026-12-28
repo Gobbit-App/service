@@ -92,7 +92,12 @@ import { createLlmCallsRepo } from './repositories/llm-calls.repo';
 import { createSearchQueriesRepo } from './repositories/search-queries.repo';
 import { defaultEmbedder, defaultExtractor } from './ai/providers';
 import { childLogger, logDbIdleError } from './lib/logger';
-import { withJobMetrics, registerQueueGauges } from './metrics/job-metrics';
+import {
+  withJobMetrics,
+  registerQueueGauges,
+  registerJobStatusGauges,
+  trackHeartbeat,
+} from './metrics/job-metrics';
 import { initMetrics, getMetrics } from './metrics/registry';
 import { startMetricsServer } from './metrics/server';
 import { createUsageRepo } from './repositories/usage.repo';
@@ -132,7 +137,9 @@ async function main() {
       const handler = rest.pop() as (...a: unknown[]) => Promise<unknown>;
       return work(queue, ...rest, withJobMetrics(metrics.registry, queue, handler));
     }) as typeof boss.work;
-    registerQueueGauges(metrics.registry, createUsageRepo(db));
+    const usageRepo = createUsageRepo(db);
+    registerQueueGauges(metrics.registry, usageRepo);
+    registerJobStatusGauges(metrics.registry, usageRepo);
   }
 
   await boss.start();
@@ -562,7 +569,7 @@ async function main() {
 
   // D342: the file feeds Docker's healthcheck; the ping feeds the alarm outside the host.
   const deadManPing = deadManPingFor(env.HEALTHCHECK_WORKER_URL, log);
-  const heartbeat = () =>
+  const heartbeat = trackHeartbeat(registry, () =>
     reportHeartbeat(
       async () => {
         await pool.query('select 1');
@@ -570,7 +577,8 @@ async function main() {
       },
       deadManPing,
       log,
-    );
+    ),
+  );
   await heartbeat();
   const timer = setInterval(() => void heartbeat(), HEARTBEAT_MS);
 

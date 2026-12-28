@@ -25,6 +25,8 @@ jobs:
       contents: read
       packages: read
       deployments: write
+    outputs:
+      sha: ${{ steps.pick.outputs.sha }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -100,3 +102,38 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/deployments/$ID/statuses" -f state="$STATE" \
             -f environment_url=https://thegobbit.app \
             -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  # A job of its own, so a refused push leaves the deployment recorded as successful (071, D705).
+  monitoring-push:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: Production
+      deployment: false
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.deploy.outputs.sha }}
+          persist-credentials: false
+      - name: Apply the page and the alert rules
+        env:
+          GRAFANA_URL: ${{ secrets.GRAFANA_URL }}
+          GRAFANA_PUSH_TOKEN: ${{ secrets.GRAFANA_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z $GRAFANA_URL && -z $GRAFANA_PUSH_TOKEN ]]; then
+            echo '::notice::GRAFANA_URL and GRAFANA_PUSH_TOKEN are not set: nothing pushed'
+            exit 0
+          fi
+          if [[ -z $GRAFANA_URL || -z $GRAFANA_PUSH_TOKEN ]]; then
+            echo '::error::set both GRAFANA_URL and GRAFANA_PUSH_TOKEN, or neither'
+            exit 1
+          fi
+          # A connection error names the bare host, so mask it without scheme, path or port.
+          host=${GRAFANA_URL#*://}
+          host=${host%%/*}
+          echo "::add-mask::${host%%:*}"
+          printf '%s\n' "$GRAFANA_PUSH_TOKEN" | bash infra/monitoring/push.sh "$GRAFANA_URL"
