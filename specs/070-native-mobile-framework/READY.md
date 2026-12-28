@@ -1,4 +1,4 @@
-STATUS: READY
+STATUS: PENDING
 
 # 070 Native mobile framework — readiness
 
