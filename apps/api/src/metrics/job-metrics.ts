@@ -1,6 +1,7 @@
 import { Counter, Gauge, Histogram, type Registry } from 'prom-client';
+import { QUEUE_OVERDUE_AFTER_SECONDS } from '../jobs/queues.js';
 import { childLogger } from '../lib/logger.js';
-import type { UsageRepo } from '../repositories/usage.repo.js';
+import type { JobStatus, UsageRepo } from '../repositories/usage.repo.js';
 import { QUEUE_NAMES, labelOr } from './catalogue.js';
 
 const BUCKETS = [0.1, 0.5, 2, 10, 60];
@@ -30,6 +31,9 @@ export function withJobMetrics<A extends unknown[], R>(
     });
   const label = labelOr('queue', QUEUE_NAMES, queue);
 
+  // both results exist from the start, so increase() counts the first run after a restart
+  for (const result of ['ok', 'error']) runs.inc({ queue: label, result }, 0);
+
   return async (...args) => {
     const start = performance.now();
     let result = 'error';
@@ -44,18 +48,25 @@ export function withJobMetrics<A extends unknown[], R>(
   };
 }
 
-export function registerQueueGauges(registry: Registry, usageRepo: Pick<UsageRepo, 'queueStats'>) {
-  const stats = async () => {
+/** Gauges of one source collect together per scrape and share one load; null when it failed. */
+function scrapeLoad<T>(read: () => Promise<T>, failure: string): () => Promise<T | null> {
+  const safe = async () => {
     try {
-      return await usageRepo.queueStats();
+      return await read();
     } catch (err) {
-      log.warn({ err }, 'queue stats failed; keeping previous gauge values');
+      log.warn({ err }, failure);
       return null;
     }
   };
-  // both gauges collect together per scrape; share one load
-  let loaded: ReturnType<typeof stats> | undefined;
-  const load = () => (loaded ??= stats().finally(() => (loaded = undefined)));
+  let loaded: Promise<T | null> | undefined;
+  return () => (loaded ??= safe().finally(() => (loaded = undefined)));
+}
+
+export function registerQueueGauges(registry: Registry, usageRepo: Pick<UsageRepo, 'queueStats'>) {
+  const load = scrapeLoad(
+    () => usageRepo.queueStats(),
+    'queue stats failed; keeping previous gauge values',
+  );
 
   new Gauge({
     name: 'gobbit_queue_depth',
@@ -86,4 +97,71 @@ export function registerQueueGauges(registry: Registry, usageRepo: Pick<UsageRep
       }
     },
   });
+}
+
+export function registerJobStatusGauges(
+  registry: Registry,
+  usageRepo: Pick<UsageRepo, 'jobStatus'>,
+) {
+  const load = scrapeLoad(
+    () => usageRepo.jobStatus(),
+    'job status failed; keeping previous gauge values',
+  );
+  const gauge = (name: string, help: string, value: (s: JobStatus) => number | null) =>
+    new Gauge({
+      name,
+      help,
+      labelNames: ['queue'],
+      registers: [registry],
+      async collect() {
+        const statuses = await load();
+        if (!statuses) return;
+        this.reset();
+        for (const s of statuses) {
+          const v = value(s);
+          if (v !== null) this.set({ queue: labelOr('queue', QUEUE_NAMES, s.queue) }, v);
+        }
+      },
+    });
+
+  gauge(
+    'gobbit_job_last_success_timestamp_seconds',
+    'When the newest completed job finished',
+    (s) => s.lastSuccess,
+  );
+  gauge(
+    'gobbit_job_last_result',
+    'Newest finished job: 1 completed, 0 failed',
+    (s) => s.lastResult,
+  );
+  gauge('gobbit_job_failed', 'Failed jobs still kept', (s) => s.failed);
+  gauge('gobbit_job_failed_last_hour', 'Jobs failed in the last hour', (s) => s.failedLastHour);
+  gauge(
+    'gobbit_job_scheduled_since_timestamp_seconds',
+    'When the schedule was created',
+    (s) => s.scheduledSince,
+  );
+
+  const overdue = new Gauge({
+    name: 'gobbit_job_overdue_after_seconds',
+    help: 'Allowed seconds without a success',
+    labelNames: ['queue'],
+    registers: [registry],
+  });
+  for (const [queue, seconds] of Object.entries(QUEUE_OVERDUE_AFTER_SECONDS)) {
+    overdue.set({ queue }, seconds);
+  }
+}
+
+/** Runs the heartbeat tick and records when it was last good. */
+export function trackHeartbeat(registry: Registry, tick: () => Promise<boolean>) {
+  const name = 'gobbit_heartbeat_last_success_timestamp_seconds';
+  return async () => {
+    if (!(await tick())) return;
+    // created on the first good tick: an unlabelled gauge would export 0 before it
+    const gauge =
+      (registry.getSingleMetric(name) as Gauge | undefined) ??
+      new Gauge({ name, help: 'Last good heartbeat tick', registers: [registry] });
+    gauge.setToCurrentTime();
+  };
 }

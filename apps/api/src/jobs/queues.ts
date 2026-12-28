@@ -34,6 +34,28 @@ export const QUEUES = {
   domainSweep: 'domain-sweep',
 } as const;
 
+/** D701: seconds without a success before a scheduled queue is overdue; on-demand queues have none. */
+export const QUEUE_OVERDUE_AFTER_SECONDS: Partial<
+  Record<(typeof QUEUES)[keyof typeof QUEUES], number>
+> = {
+  [QUEUES.reminderSweep]: 900,
+  [QUEUES.ingestSweep]: 1800,
+  [QUEUES.embedSweep]: 1800,
+  [QUEUES.domainCheckPending]: 1800,
+  [QUEUES.eventRollSweep]: 2700,
+  [QUEUES.usagePoll]: 10_800,
+  [QUEUES.domainCheckActive]: 10_800,
+  [QUEUES.eraseAccounts]: 93_600,
+  [QUEUES.pruneSignIns]: 93_600,
+  [QUEUES.domainSweep]: 93_600,
+  [QUEUES.mediaSweep]: 93_600,
+  [QUEUES.linkCheckSweep]: 93_600,
+  [QUEUES.pruneSearchQueries]: 691_200,
+  [QUEUES.pruneDeletedItems]: 691_200,
+  [QUEUES.pruneWaitlist]: 691_200,
+  [QUEUES.pruneIngestJobs]: 691_200,
+};
+
 /**
  * L3: `boss.work` options of every scheduled queue. A cron fires at most once a minute, so nobody
  * waits on these; `embed-item`, `ingest` and `link-snapshot` keep the pg-boss default of 2 s.

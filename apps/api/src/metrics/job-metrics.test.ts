@@ -24,8 +24,16 @@ describe('withJobMetrics', () => {
     await expect(run()).rejects.toBe(boom);
     const out = await registry.metrics();
     expect(out).toContain(`gobbit_job_runs_total{queue="${QUEUES.ingest}",result="error"} 1`);
-    expect(out).not.toContain('result="ok"');
+    expect(out).toContain(`gobbit_job_runs_total{queue="${QUEUES.ingest}",result="ok"} 0`);
     expect(out).toContain(`gobbit_job_duration_seconds_count{queue="${QUEUES.ingest}"} 1`);
+  });
+
+  it('exports both results at 0 as soon as the handler is wrapped', async () => {
+    const registry = new Registry();
+    withJobMetrics(registry, QUEUES.ingest, async () => 1);
+    const out = await registry.metrics();
+    expect(out).toContain(`gobbit_job_runs_total{queue="${QUEUES.ingest}",result="ok"} 0`);
+    expect(out).toContain(`gobbit_job_runs_total{queue="${QUEUES.ingest}",result="error"} 0`);
   });
 
   it('wraps two queues on one registry without a duplicate registration', async () => {

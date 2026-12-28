@@ -184,19 +184,49 @@
         "total": 268222
       },
       "costUSD": 0.6298
+    },
+    {
+      "id": "98ea35b3-f40b-48a4-8deb-272c299ce088#0",
+      "step": "analyze",
+      "continued": true,
+      "startedAt": "2026-12-28T18:03:52.544Z",
+      "endedAt": "2026-12-28T18:04:42.575Z",
+      "sessionId": "98ea35b3-f40b-48a4-8deb-272c299ce088",
+      "machine": "K4VH9MVNCF",
+      "account": {
+        "name": "yoav-mac"
+      },
+      "models": {
+        "claude-opus-5-6": {
+          "input": 12,
+          "output": 3988,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 52134,
+          "cacheRead": 303150,
+          "costUSD": 0.7727
+        }
+      },
+      "tokens": {
+        "input": 12,
+        "output": 3988,
+        "cacheWrite": 52134,
+        "cacheRead": 303150,
+        "total": 359284
+      },
+      "costUSD": 0.7727
     }
   ],
   "totals": {
-    "entries": 6,
-    "sessions": 2,
+    "entries": 7,
+    "sessions": 3,
     "tokens": {
-      "input": 123,
-      "output": 88245,
-      "cacheWrite": 795073,
-      "cacheRead": 5386502,
-      "total": 6269943
+      "input": 135,
+      "output": 92233,
+      "cacheWrite": 847207,
+      "cacheRead": 5689652,
+      "total": 6629227
     },
-    "costUSD": 11.7931,
+    "costUSD": 12.5658,
     "byStep": {
       "specify": {
         "tokens": 264496,
@@ -215,18 +245,18 @@
         "costUSD": 0.264
       },
       "analyze": {
-        "tokens": 5195802,
-        "costUSD": 9.1192
+        "tokens": 5555086,
+        "costUSD": 9.8919
       }
     },
     "byModel": {
       "claude-opus-5-6": {
-        "input": 109,
-        "output": 81677,
+        "input": 121,
+        "output": 85665,
         "cacheWrite5m": 823,
-        "cacheWrite1h": 720499,
-        "cacheRead": 5049159,
-        "costUSD": 11.7772
+        "cacheWrite1h": 772633,
+        "cacheRead": 5352309,
+        "costUSD": 12.5499
       },
       "claude-haiku-5-5": {
         "input": 14,
@@ -239,8 +269,8 @@
     },
     "byMachine": {
       "K4VH9MVNCF": {
-        "tokens": 6269943,
-        "costUSD": 11.7931
+        "tokens": 6629227,
+        "costUSD": 12.5658
       }
     }
   }

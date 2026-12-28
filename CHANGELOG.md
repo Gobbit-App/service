@@ -10,6 +10,10 @@ here in the same PR. Mark entries that stop a deploy from starting without actio
 
 ## Unreleased
 
+### 2026-12-28 — Monitoring push with the production deploy (071)
+
+- New optional secrets `GRAFANA_URL` and `GRAFANA_PUSH_TOKEN` in the GitHub `Production` environment (not app variables): with both set, **Deploy production** applies the dashboard and alert rules of the deployed commit; with neither, it skips; with only one, the push job fails. Not a deploy blocker. Setup: [`infra/README.md` § Production monitoring](infra/README.md#production-monitoring-068-adr-101).
+
 ### 2026-12-26 — Production monitoring (068, ADR-101)
 
 - New optional `GRAFANA_METRICS_URL`, `GRAFANA_METRICS_USER`, `GRAFANA_LOGS_URL`, `GRAFANA_LOGS_USER` and `GRAFANA_CLOUD_TOKEN` (secret; also the on switch), all empty by default, production server only (`/opt/gobbit/.env`). Staging is unchanged.

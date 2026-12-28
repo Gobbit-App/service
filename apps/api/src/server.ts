@@ -22,6 +22,7 @@ import { recordRegistrationMode } from './services/registration-mode';
 import { recordAnalyticsConfig } from './public/analytics';
 import { recordAdminConfig } from './access/platform-admin';
 import { deadManPingFor, reportHeartbeat } from './monitoring/heartbeat';
+import { trackHeartbeat } from './metrics/job-metrics';
 import { initMetrics } from './metrics/registry';
 import { startMetricsServer } from './metrics/server';
 
@@ -119,14 +120,15 @@ async function main() {
 
   // D342: silence (process, container, host or network down) or a /fail ping rings the alarm.
   const deadManPing = deadManPingFor(env.HEALTHCHECK_API_URL, log);
-  const heartbeat = () =>
+  const heartbeat = trackHeartbeat(registry, () =>
     reportHeartbeat(
       async () => {
         await pool.query('select 1');
       },
       deadManPing,
       log,
-    );
+    ),
+  );
   void heartbeat();
   const heartbeatTimer = setInterval(() => void heartbeat(), HEARTBEAT_MS);
 
