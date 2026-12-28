@@ -67,8 +67,8 @@ describe('isCheckDue', () => {
 
 describe('checkMonthText', () => {
   it.each(['2024-05-01T00:00:00.000Z', '2024-05-31T23:59:59.999Z'])('reads %s in UTC', (iso) => {
-    expect(checkMonthText(iso, 'en')).toBe('May 2024');
-    expect(checkMonthText(at(iso), 'he')).toBe('מאי 2024');
+    expect(checkMonthText(iso, 'en-GB')).toBe('May 2024');
+    expect(checkMonthText(at(iso), 'he-IL')).toBe('מאי 2024');
   });
 });
 
