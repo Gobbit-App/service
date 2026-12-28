@@ -49,3 +49,6 @@ e2e/junit.xml
 
 # Generated PR artifacts and screenshots (pnpm pr:artifacts); never committed
 specs/*/.artifacts/
+
+# graphify output (knowledge graph and cache, regenerated locally)
+graphify-out/
