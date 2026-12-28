@@ -10,6 +10,6 @@ guard: apps/web/src/import/ImportPreview.test.tsx, apps/web/src/import/ImportScr
 # Import preview showed "line 7" instead of saying which field was wrong
 
 - **Cause**: the parser's source line numbers, meant for editing a file (CLI), were shown as they are on web cards; two reasons also named no field.
-- **Fix**: no line label on a card; reasons lead with the field; failed rows are listed by title. The CLI keeps line numbers.
+- **Fix**: no line label on a card; reasons lead with the field; failed rows are listed by title. The CLI keeps line numbers. (#301)
 - **Missed because**: D190 asked for "failed rows by source line" and tests asserted it.
 - **Next time**: an on-screen error names the field to change; positions in a source file belong to file tools.
