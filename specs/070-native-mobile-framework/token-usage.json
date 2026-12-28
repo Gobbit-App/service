@@ -126,7 +126,7 @@
       "id": "36fb46fd-da83-4238-a48e-13a20345a63b#5",
       "step": "analyze",
       "startedAt": "2026-12-28T10:04:03.781Z",
-      "endedAt": "2026-12-28T10:09:42.890Z",
+      "endedAt": "2026-12-28T14:34:40.369Z",
       "sessionId": "36fb46fd-da83-4238-a48e-13a20345a63b",
       "machine": "K4VH9MVNCF",
       "account": {
@@ -135,35 +135,43 @@
       },
       "models": {
         "claude-opus-5-6": {
-          "input": 22,
-          "output": 18865,
+          "input": 81,
+          "output": 46599,
           "cacheWrite5m": 823,
-          "cacheWrite1h": 203278,
-          "cacheRead": 1106524,
-          "costUSD": 3.0629
+          "cacheWrite1h": 533869,
+          "cacheRead": 3928532,
+          "costUSD": 8.4735
+        },
+        "claude-haiku-5-5": {
+          "input": 14,
+          "output": 6568,
+          "cacheWrite5m": 73751,
+          "cacheWrite1h": 0,
+          "cacheRead": 337343,
+          "costUSD": 0.0159
         }
       },
       "tokens": {
-        "input": 22,
-        "output": 18865,
-        "cacheWrite": 204101,
-        "cacheRead": 1106524,
-        "total": 1329512
+        "input": 95,
+        "output": 53167,
+        "cacheWrite": 608443,
+        "cacheRead": 4265875,
+        "total": 4927580
       },
-      "costUSD": 3.0629
+      "costUSD": 8.4894
     }
   ],
   "totals": {
     "entries": 5,
     "sessions": 1,
     "tokens": {
-      "input": 40,
-      "output": 51612,
-      "cacheWrite": 344574,
-      "cacheRead": 2007427,
-      "total": 2403653
+      "input": 113,
+      "output": 85914,
+      "cacheWrite": 748916,
+      "cacheRead": 5166778,
+      "total": 6001721
     },
-    "costUSD": 5.7368,
+    "costUSD": 11.1633,
     "byStep": {
       "specify": {
         "tokens": 264496,
@@ -182,24 +190,32 @@
         "costUSD": 0.264
       },
       "analyze": {
-        "tokens": 1329512,
-        "costUSD": 3.0629
+        "tokens": 4927580,
+        "costUSD": 8.4894
       }
     },
     "byModel": {
       "claude-opus-5-6": {
-        "input": 40,
-        "output": 51612,
+        "input": 99,
+        "output": 79346,
         "cacheWrite5m": 823,
-        "cacheWrite1h": 343751,
-        "cacheRead": 2007427,
-        "costUSD": 5.7368
+        "cacheWrite1h": 674342,
+        "cacheRead": 4829435,
+        "costUSD": 11.1474
+      },
+      "claude-haiku-5-5": {
+        "input": 14,
+        "output": 6568,
+        "cacheWrite5m": 73751,
+        "cacheWrite1h": 0,
+        "cacheRead": 337343,
+        "costUSD": 0.0159
       }
     },
     "byMachine": {
       "K4VH9MVNCF": {
-        "tokens": 2403653,
-        "costUSD": 5.7368
+        "tokens": 6001721,
+        "costUSD": 11.1633
       }
     }
   }
