@@ -12,9 +12,7 @@
     summary: 'The {{ $labels.queue }} job has not succeeded within its allowed time.'
 - alert: JobFailing
   expr: >-
-    sum by (queue) (increase(gobbit_job_runs_total{result="error"}[1h])) >= 3
-    or (sum by (queue) (gobbit_job_runs_total{result="error"}) >= 3
-    unless on (queue) gobbit_job_runs_total{result="error"} offset 1h)
+    max by (queue) (gobbit_job_failed_last_hour) >= 3
     or (max by (queue) (gobbit_job_last_result) == 0
     and on (queue) gobbit_job_scheduled_since_timestamp_seconds)
   for: 15m

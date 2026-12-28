@@ -15,3 +15,7 @@ The `security-audit` skill is not installed in this session; reviewed by hand, l
 ## readiness (final analyze)
 
 No new findings.
+
+## checklist review (maintainer, 2026-12-28)
+
+3 changes: a job and its retries count as one failure (CHK005); the page and rules ship with the production deploy instead of every merge (CHK006); no token expiry or rotation for now (CHK009). The failed column's 7 days are now stated (CHK002).

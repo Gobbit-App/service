@@ -8,7 +8,8 @@ No tables or migrations. Gauges only; `queue` is always one of `QUEUES`.
 |-------|--------|--------|------|
 | queue_status.last_success | `gobbit_job_last_success_timestamp_seconds` | `queue` | newest `completed_on` among `completed`; absent when none |
 | queue_status.last_result | `gobbit_job_last_result` | `queue` | 1 completed, 0 failed, of the newest `completed_on` among both; absent when none |
-| queue_status.failed | `gobbit_job_failed` | `queue` | count of `failed` rows; 0 for every queue with none |
+| queue_status.failed | `gobbit_job_failed` | `queue` | count of `failed` rows (a job gets there once, after its last retry; kept 7 days); 0 for every queue with none |
+| queue_status.failed_last_hour | `gobbit_job_failed_last_hour` | `queue` | count of `failed` rows with `completed_on` in the last hour; 0 for every queue with none |
 | queue_status.scheduled_since | `gobbit_job_scheduled_since_timestamp_seconds` | `queue` | `pgboss.schedule.created_on`; absent when not scheduled |
 | queue_status.overdue_after | `gobbit_job_overdue_after_seconds` | `queue` | positive integer from D701; every cron queue, switched on or not |
 | queue_status.waiting | `gobbit_queue_depth` (059, existing) | `queue`, `state` | unchanged; the table column sums `created` and `retry` |
@@ -25,7 +26,7 @@ No tables or migrations. Gauges only; `queue` is always one of `QUEUES`.
 
 | Field | Where | Rule |
 |-------|-------|------|
-| push_settings.url | secret `GRAFANA_URL`, environment `Monitoring` | starts `https://` (checked by `push.sh`) |
+| push_settings.url | secret `GRAFANA_URL`, environment `Production` | starts `https://` (checked by `push.sh`) |
 | push_settings.token | secret `GRAFANA_PUSH_TOKEN`, same environment | non-empty; stdin only |
 
 Both empty: skip. Exactly one: fail.

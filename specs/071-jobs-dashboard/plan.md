@@ -4,7 +4,7 @@
 
 ## Summary
 
-Five new worker gauges read from pg-boss tables, one heartbeat gauge, a Jobs row on the existing dashboard, two email alerts, and a CI job that runs `push.sh` after tests on `main`.
+Six new worker gauges read from pg-boss tables, one heartbeat gauge, a Jobs row on the existing dashboard, two email alerts, and a job in the production deploy workflow that runs `push.sh` after a successful deploy.
 
 ## Starting point
 
@@ -62,7 +62,7 @@ Implementation starts only after the maintainer approves the names.
 | D702 | Overdue expression | no |
 | D703 | Failing expression | no |
 | D704 | Heartbeat gauge, no alert | no |
-| D705 | CI pushes on merge | yes → ADR-103 |
+| D705 | Push with the production deploy | yes → ADR-103 |
 | D706 | Token scope and storage | in ADR-103 |
 | D707 | Jobs row on the existing page | no |
 
@@ -75,7 +75,7 @@ apps/api/src/metrics/job-metrics.ts      # registerJobStatusGauges, heartbeat ga
 apps/api/src/{worker,server}.ts          # wiring
 apps/api/test/                           # int test
 infra/monitoring/                        # alerts.yml, alerts.test.yml, dashboard.json, push.sh, monitoring.test.ts
-.github/workflows/ci.yml                 # monitoring-push
+.github/workflows/deploy-production.yml   # monitoring-push
 docs/, infra/README.md, README.md, CHANGELOG.md, community-go-list.md, CLAUDE.md
 ```
 
@@ -89,26 +89,26 @@ docs/, infra/README.md, README.md, CHANGELOG.md, community-go-list.md, CLAUDE.md
 | FR-004/005 panels | dashboard | `monitoring.test.ts` |
 | FR-006–008 alerts | `alerts.yml` | `alerts.test.yml` (promtool) |
 | FR-009 no job data | repo selects aggregates; fixed labels | int + unit |
-| FR-010/011 push | `ci.yml`, `push.sh` | `monitoring.test.ts` |
+| FR-010/011 push | `deploy-production.yml`, `push.sh` | `monitoring.test.ts` |
 | FR-012 runbook rows | `infra/README.md` | existing runbook test |
 
 ## Accountability
 
-None: the feature reads system state and decides nothing about a person, their content or experience. The push is an operator action recorded by the CI run (who merged, commit, time, result).
+None: the feature reads system state and decides nothing about a person, their content or experience. The push is an operator action recorded by the CI run (who deployed, commit, time, result).
 
 **Operator controls**: allowed times in `jobs/queues.ts`, alert counts in `alerts.yml`; runbook in `infra/README.md`.
 
 ## Rollout
 
 - Migrations: none. Env: none for the app; two CI secrets. API client: no.
-- Order: merge pushes rules and page (quiet until production is deployed); then the manual production deploy.
+- Order: merge, then the manual production deploy, which also pushes the rules and the page.
 
 ## Risks
 
 | Risk | Likelihood / impact | Mitigation |
 |------|---------------------|------------|
 | pg-boss upgrade changes table columns | L / M | int test runs against real tables |
-| Leaked push token reads shortened logs and numbers | L / M | environment secret, main only, rotation |
+| Leaked push token reads shortened logs and numbers | L / M | environment secret, main only; delete and replace it if leaked (no expiry for now, accepted) |
 | Table query on a large job table | L / L | filtered aggregate, shares the 10 s cache |
 
 ## Settle before starting
