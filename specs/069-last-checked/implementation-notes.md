@@ -4,6 +4,7 @@
 
 - `checklists/review.md` has unchecked items. It is reviewer-owned and judges the requirements, not the code, so implementation went ahead and its marks are left for the PR reviewer.
 - D687–D695 and migration `0045` re-checked against `main` at the start: still free.
+- At a later merge, `main` had taken `0045`: this feature's migration is now `0046`.
 
 ## Deviations
 

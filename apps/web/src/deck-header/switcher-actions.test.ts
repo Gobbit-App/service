@@ -40,18 +40,18 @@ describe('deckSwitchActions with custom domains (062)', () => {
   });
 
   it('opens a deck with a domain through the hand-off', async () => {
+    // jsdom only follows hash navigations, and `location.assign` cannot be replaced.
+    const url = new URL('#handed-off', window.location.href).href;
     const post = vi.spyOn(api, 'POST').mockResolvedValue({
-      data: { url: 'https://cards.example.org/auth/x' },
+      data: { url },
       response: { ok: true },
     } as never);
-    const assign = vi.fn();
-    vi.stubGlobal('location', { assign });
     const family = deckSwitchActions(decks, 'me')[0]!;
     expect(family.href).toBeUndefined();
     family.onSelect!();
-    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith('https://cards.example.org/auth/x'));
+    await vi.waitFor(() => expect(window.location.href).toBe(url));
     expect(post.mock.calls[0]![0]).toBe('/decks/{id}/handoff');
-    vi.unstubAllGlobals();
+    window.location.hash = '';
   });
 
   it('lists only this deck on a deck host', () => {

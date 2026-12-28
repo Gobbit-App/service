@@ -922,3 +922,13 @@ Revises D167/D168 (015's locked-host rules).
 - **Totals only** (D663): no answer names anyone. Rows stay when a member leaves or closes their account, and cascade at erasure.
 
 **Rationale**: members only needs no per-device identity or abuse defence; the key makes double counting impossible and counted rows cannot drift; names would add social pressure to a thank-you. Details: `docs/design/card-lifecycle.md`, `specs/066-like-and-useful/research.md`.
+
+## ADR-101: Production monitoring: a hosted service, a separate step, journald and an allow-list (D677–D679)
+
+**Decision**: production sends its numbers and some log lines to one hosted place, through a collector that cannot get in the app's way.
+
+- **Hosted service** (D677): Grafana Alloy on the production server sends metrics and log lines to Grafana Cloud (EU region), where the alerts and the outside check live. Healthchecks.io stays independent (D342).
+- **Separate step** (D678): `alloy` is behind the Compose profile `monitoring`; `production-deploy.sh` starts it after the app is healthy, only when a token is set, and a failure is only a warning.
+- **Journald and allow-list** (D679): in production `api` and `worker` log to the system journal, read by Alloy read-only; each line is rebuilt from named fields. Database, web server and tunnel lines are not sent.
+
+**Rationale**: monitoring on the same server dies with it, and an app cannot report its own death; `up --wait` would let an unhealthy collector fail a deploy; container logs need the Docker socket or every container's files, and removing known fields leaks the ones nobody thought of. Details: `infra/README.md` § Production monitoring, `specs/068-production-monitoring/research.md`.

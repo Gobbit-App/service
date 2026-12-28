@@ -22,9 +22,11 @@ describe('privacyPage (E7a)', () => {
     expect(html).toContain('href="mailto:takedown@thegobbit.app"');
     expect(html).toContain('<section id="take-down">');
     expect(html).toContain('Argon2id');
+    expect(html).toContain('Grafana Cloud');
     expect(html).toContain('41 days');
     expect(html).toContain('43 days');
     expect(html).toContain('database backups for 30 days');
+    expect(html).toContain('sign-in links are deleted 3 days after the link expires');
     expect(html).toContain('<link rel="canonical" href="https://app.test/privacy">');
   });
 

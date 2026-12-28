@@ -142,6 +142,15 @@ export const ACCOUNT_ERASE_LEASE_MINUTES = 60;
 /** Schedule of the `erase-accounts` job. */
 export const ACCOUNT_ERASE_CRON = '30 4 * * *';
 
+/** Days a sign-in link is kept after the later of its expiry and its creation. */
+export const MAGIC_LINK_RETENTION_DAYS = 3;
+
+/** Days a session is kept after it expires or is revoked. */
+export const SESSION_RETENTION_DAYS = 1;
+
+/** Schedule of the `prune-sign-ins` job. */
+export const SIGN_IN_PRUNE_CRON = '15 4 * * *';
+
 /** D601: how long a cross-host sign-in hand-off token lives. */
 export const HANDOFF_TTL_MS = 60_000;
 

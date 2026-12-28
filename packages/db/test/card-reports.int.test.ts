@@ -3,7 +3,7 @@ import { runMigrations, rollbackLatest, getLatestMigrationTag } from '../src/mig
 import { withTestDb } from './db-fixture';
 
 const TAG = '0042_card_reports';
-const LATEST = '0045_item_last_checked';
+const LATEST = '0046_item_last_checked';
 
 describe('0042_card_reports (064)', () => {
   const t = withTestDb({ template: false });

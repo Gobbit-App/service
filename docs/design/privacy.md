@@ -76,6 +76,8 @@ backups are kept 30 days away from the server; that period is set in the backup 
 - Retention periods come from the shared constants and env, and AI, push, Google and analytics appear only when this
   server has them on. A new vendor, a new kind of personal data or a changed retention updates the notice and its
   `UPDATED` date in the same PR.
+- Sign-in links and ended sessions go by the daily `prune-sign-ins` job ([auth](auth.md#sessions-d27d31)); the notice reads
+  `MAGIC_LINK_RETENTION_DAYS`.
 - Requests that arrive by mail: `infra/README.md` → Privacy and take-down requests.
 
 ## Hand-over and waiting decks (D576–D578)
@@ -97,6 +99,14 @@ reason). `personal-data.int.test.ts` fails on a table missing from it, a registr
 ON DELETE rule differs from the claim. A new table that holds personal data must be added there. The SC-004 scan in
 `account-erasure.int.test.ts` searches every text, jsonb and text[] column for the address, names, username and user id
 after erasure. `item_reactions` (066) is `export`, `erase`: rows stay while an account is closed and cascade at erasure.
+
+## Processors: monitoring (068)
+
+**Grafana Cloud** (Grafana Labs) is a processor, in an **EU region**. From production only, it receives app and server
+numbers (no label names a person, deck or address) and `warn` and `error` lines of `api` and `worker`, cut to an
+allow-list of fields (time, process, level, component, event, outcome, reason, a shortened message, request or job id,
+status, error type and code). Addresses, IP addresses, links, tokens, paths, query text, card content, error messages
+and stack traces are not sent. It keeps them **14 days**. The privacy notice (`/privacy`) names it.
 
 ## Runbook
 

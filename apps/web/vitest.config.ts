@@ -11,6 +11,8 @@ export default defineProject({
     name: 'web',
     include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
+    // Builds jsdom once per worker instead of once per file; files stay isolated in their own VM.
+    pool: 'vmForks',
     setupFiles: ['./src/test/setup.ts'],
   },
 });

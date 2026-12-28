@@ -67,6 +67,15 @@ export async function assignActiveDomain(
 /** Signs `email` in on the deck host through the sign-in screen and the mailed link. */
 export async function signInOnHost(page: Page, hostname: string, email: string): Promise<void> {
   await page.goto(hostUrl(hostname, '/sign-in'));
+  await requestSignInLink(page, hostname, email);
+}
+
+/** The same from a sign-in screen that is already open, so its `next` is kept. */
+export async function requestSignInLink(
+  page: Page,
+  hostname: string,
+  email: string,
+): Promise<void> {
   await page.getByLabel('Email').fill(email);
   await page.getByRole('button', { name: 'Send sign-in link' }).click();
   await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible();

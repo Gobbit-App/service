@@ -8,7 +8,7 @@ This file is the only place field constraints are written; tasks and contracts c
 |-------|------|------------|
 | `lastCheckedAt` | `timestamptz(3)`, nullable (`last_checked_at`) | Default null, no backfill. Written only by "Still correct" (the server's current time), by an import (from `ImportDraft.asOf`) and by applying a proposal that has one. Never later than the moment it is written. Not in the column list of the `items_set_updated_at` trigger. |
 
-Migration `0045_…` adds the column; the down file drops it. No index, no CHECK: the only writers are the server's own clock and the checked month.
+Migration `0046_…` adds the column; the down file drops it. No index, no CHECK: the only writers are the server's own clock and the checked month.
 
 **Who writes it**
 

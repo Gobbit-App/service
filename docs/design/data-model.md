@@ -225,7 +225,7 @@ Additive, reversible, no backfill. Detail: [profile.md](profile.md).
 - `username_holds` (`username_lower` PK, `released_by` FK cascade, `hold_until`) and the append-only `profile_events` (`user_id` set null, `changes text[]` of field names).
 - `assets`: `scope` (`deck` | `profile`), `owner_user_id` (FK set null), `deck_id` nullable, CHECKs `assets_scope_values_chk` and `assets_scope_chk`.
 
-### Last checked date: 0045_item_last_checked (069)
+### Last checked date: 0046_item_last_checked (069)
 
 `items.last_checked_at timestamptz(3) NULL`: no default, backfill, index or CHECK (the only writers are the server's clock and the checked import month), and not in the column list of the `items_set_updated_at` trigger. The down file drops it. Detail: [card-lifecycle.md](card-lifecycle.md#last-checked-date-069-specs069-last-checked).
 

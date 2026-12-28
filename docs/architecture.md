@@ -227,3 +227,4 @@ Full text in [adr.md](adr.md). Decisions in specs continue the `D` series; durab
 | [098](adr.md#adr-098-passwords-beside-the-mail-link-written-only-with-a-mailed-link-argon2id-one-refusal-d646d649-d651d653) | Passwords are written only with a mailed link; Argon2id, one refusal |
 | [099](adr.md#adr-099-two-deployed-environments-staging-on-dokploy-production-on-plain-compose-over-ssh) | Staging on Dokploy from every merge; production on plain Compose, deployed by hand from the same images |
 | [100](adr.md#adr-100-like-and-useful-members-only-one-table-with-derived-totals-the-dto-field-as-the-eligibility-rule-d659d661-d663) | Like and Useful: members only, totals only, one table with derived totals (066) |
+| [101](adr.md#adr-101-production-monitoring-a-hosted-service-a-separate-step-journald-and-an-allow-list-d677d679) | Production monitoring: Alloy to Grafana Cloud, started after the app and never failing a deploy, logs through journald with an allow-list (068) |

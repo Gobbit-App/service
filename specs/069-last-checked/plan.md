@@ -100,7 +100,7 @@ specs/069-last-checked/
 ### Source Code (repository root)
 
 ```text
-packages/db/src/schema/items.ts, migrations/0045_*.sql, migrations/down/0045_*.down.sql
+packages/db/src/schema/items.ts, migrations/0046_*.sql, migrations/down/0046_*.down.sql
 packages/shared/src/last-checked/index.ts       # new; `./last-checked` in package.json
 packages/shared/src/schemas/{item,public,import}.ts, events/constants.ts
 packages/shared/src/import/{constants,note-row,parse-sections,parse-csv,to-draft}.ts
@@ -165,7 +165,7 @@ Nothing: no env var, dependency or external service.
 
 ## Rollout
 
-- **Migrations**: `0045`, one nullable column; reversible (the down file drops the column and its dates). No backfill, no table rewrite.
+- **Migrations**: `0046`, one nullable column; reversible (the down file drops the column and its dates). No backfill, no table rewrite.
 - **Env / config**: none.
 - **API client**: yes, `pnpm api:openapi`.
 - **Deploy order / flags**: the normal flow. The new app against an old API finds no date and shows nothing. An older command-line import has no `as-of` and works as before.
@@ -181,7 +181,7 @@ Nothing: no env var, dependency or external service.
 
 ## Settle before starting
 
-- [ ] Re-check D687–D695 and migration number `0045` against main.
+- [ ] Re-check D687–D695 and migration number `0046` against main.
 
 ## Complexity Tracking
 

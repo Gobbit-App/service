@@ -2,6 +2,7 @@ import {
   ACCOUNT_UNDO_DAYS,
   INGEST_RAW_RETENTION_DAYS,
   ITEM_UNDELETE_DAYS,
+  MAGIC_LINK_RETENTION_DAYS,
   SEARCH_QUERY_RETENTION_DAYS,
   WAITLIST_PENDING_RETENTION_DAYS,
   type AppConfig,
@@ -83,6 +84,7 @@ ${config.push ? h`<li><strong>Notifications, if you turn them on:</strong> the a
 <li><strong>Cloudflare</strong> carries the traffic between you and the service, and forwards email sent to us.</li>
 <li><strong>Resend</strong> sends our emails, so it handles your address and what the email says.</li>
 <li><strong>Cloudinary</strong> stores and delivers images, video, audio and PDFs, so it sees your IP address when your browser loads them.</li>
+<li><strong>Grafana Cloud</strong> (Grafana Labs) holds our monitoring data in the European Union for 14 days: server measurements and shortened warning and error records from the app, without email or IP addresses or card content.</li>
 ${aiServices(config)}
 ${config.push ? h`<li><strong>Your browser's push service</strong> (for example Apple, Google or Mozilla) delivers the notifications you turn on.</li>` : ''}
 ${config.auth.google ? h`<li><strong>Google,</strong> only if you choose to sign in with it.</li>` : ''}
@@ -108,7 +110,7 @@ ${config.analytics ? h`<p>If you allow it, we count which kinds of pages and fea
 <li><strong>The original content of things you share:</strong> ${INGEST_RAW_RETENTION_DAYS} days after the share is handled.</li>
 <li><strong>Closed reports:</strong> ${REPORT_RETENTION_DAYS} days.</li>
 <li><strong>Waitlist sign-ups you never confirm:</strong> ${WAITLIST_PENDING_RETENTION_DAYS} days after the link expires. Confirmed ones stay until you join or ask us to remove them.</li>
-<li><strong>Sign-in:</strong> you are signed out after ${days.SESSION_TTL_DAYS} days without use. Records of sign-in links are removed with your account, or when you ask if you have none.</li>
+<li><strong>Sign-in:</strong> you are signed out after ${days.SESSION_TTL_DAYS} days without use. Records of sign-in links are deleted ${MAGIC_LINK_RETENTION_DAYS} days after the link expires.</li>
 </ul>
 <p>We keep database backups for ${BACKUP_RETENTION_DAYS} days, away from the server that runs Gobbit. Deleted data can remain in them for that long.</p>
 </section>
