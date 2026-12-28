@@ -39,7 +39,9 @@ post() {
       "$@" --data-binary "@$file" "$url$path") || exit 1
   status=${response##*$'\n'}
   if [[ $status != 2?? ]]; then
-    printf '%s answered %s\n%s\n' "$path" "$status" "${response%$'\n'*}" >&2
+    printf '%s answered %s\n' "$path" "$status" >&2
+    # CI logs are public, and the body may name the monitoring address.
+    [[ -n ${CI:-} ]] || printf '%s\n' "${response%$'\n'*}" >&2
     exit 1
   fi
   echo "pushed $path"
