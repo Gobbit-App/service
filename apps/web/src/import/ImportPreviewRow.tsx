@@ -40,7 +40,6 @@ export function ImportPreviewRow({
           onChange={onToggle}
           aria-label={`Import ${at}`}
         />
-        <span className="import-row__line">{at}</span>
       </label>
       {editing ? (
         <div className="import-row__edit">

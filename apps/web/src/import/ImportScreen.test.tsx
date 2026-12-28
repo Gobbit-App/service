@@ -57,7 +57,7 @@ describe('ImportScreen (D189/D190)', () => {
     );
   });
 
-  it('lists the rows that failed by source line', async () => {
+  it('lists the rows that failed by title', async () => {
     answer('owner', {
       imported: 1,
       duplicates: 0,
@@ -69,8 +69,8 @@ describe('ImportScreen (D189/D190)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Import 2 cards' }));
 
     expect(await screen.findByRole('status')).toHaveTextContent('Imported 1, 1 failed.');
-    expect(screen.getByText(/Line 2/)).toHaveTextContent(
-      'Line 2 (Second): Daily import limit reached; try again tomorrow',
+    expect(screen.getByRole('listitem')).toHaveTextContent(
+      /^Second: Daily import limit reached; try again tomorrow$/,
     );
   });
 
@@ -132,7 +132,8 @@ describe('ImportScreen (D189/D190)', () => {
     paste('# Soups\n- Minestrone');
     fireEvent.click(await screen.findByRole('button', { name: 'Import 1 card' }));
 
-    expect(await screen.findByText(/Line 2/)).toHaveTextContent(
+    await screen.findByRole('status');
+    expect(screen.getByRole('listitem')).toHaveTextContent(
       `try again after ${new Date(iso).toLocaleString()}`,
     );
     expect(screen.getByText(/Categories not in this deck/)).toHaveTextContent('Soups');

@@ -86,7 +86,9 @@ describe('parseNotes lines (D189)', () => {
 
   it('marks a line over the body limit with the reason', () => {
     const [row] = parseNotes('x'.repeat(CARD_BODY_MAX + 1), 'lines').rows;
-    expect(row!.error).toBe(`Longer than ${CARD_BODY_MAX} characters (${CARD_BODY_MAX + 1})`);
+    expect(row!.error).toBe(
+      `Text is longer than ${CARD_BODY_MAX} characters (${CARD_BODY_MAX + 1})`,
+    );
   });
 });
 
