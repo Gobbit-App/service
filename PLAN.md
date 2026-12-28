@@ -399,3 +399,9 @@ Open decisions (TBD): v1 scope, API compatibility for installed apps, mobile sig
 
 - [ ] **1. Framework spike** — a Hebrew deck and an English deck pass all seven right-to-left checks on an Android phone and on the iOS Simulator. Spec: [`specs/070-native-mobile-framework`](specs/070-native-mobile-framework/spec.md).
 
+
+## Side ideas
+
+Not part of the product roadmap.
+
+- [ ] **Repo story** — a shareable, visual and queryable timeline of a repo's history, installable on any project: [docs/ideas/repo-story.md](./docs/ideas/repo-story.md).
