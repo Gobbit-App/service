@@ -16,7 +16,7 @@ const PROBLEM_COPY: Readonly<Record<string, (detail?: string) => string>> = {
     ),
 };
 
-/** D190: counts, the rows that failed (by source line) and the way to their review. */
+/** D190: counts, the rows that failed (by title) and the way to their review. */
 export function ImportResult({
   result,
   sent,
@@ -46,14 +46,7 @@ export function ImportResult({
             const row = sent[failure.index];
             return (
               <li key={failure.index}>
-                {row ? `Line ${row.line}` : `Row ${failure.index + 1}`}
-                {row && (
-                  <>
-                    {' '}
-                    (<span dir="auto">{row.title}</span>)
-                  </>
-                )}
-                :{' '}
+                {row ? <span dir="auto">{row.title}</span> : `Row ${failure.index + 1}`}:{' '}
                 {PROBLEM_COPY[failure.problem]?.(failure.detail) ??
                   failure.detail ??
                   failure.problem}

@@ -8,6 +8,7 @@ describe('showsListTools', () => {
     '/d/home/favorites',
     '/d/home/archived',
     '/d/home/links',
+    '/d/home/to-check',
     '/d/home/c/recipes',
     '/d/home/search',
   ])('shows search and chips on the list view %s', (path) => {

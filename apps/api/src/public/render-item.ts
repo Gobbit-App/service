@@ -7,6 +7,7 @@ import {
 } from '@gobbit/shared';
 import { evaluateCalc, formatCalcResult } from '@gobbit/shared/calc';
 import { imageAlt } from '@gobbit/shared/image-alt';
+import { checkMonthText } from '@gobbit/shared/last-checked';
 import {
   MEDIA_DELIVERY,
   mediaImagesOf,
@@ -268,5 +269,12 @@ export function renderItem(
 <h1>${item.title}</h1>
 ${content}
 ${body(item)}
+${
+  item.lastCheckedAt
+    ? h`<p class="muted">${PAGE_COPY[language].item.lastChecked({
+        month: checkMonthText(item.lastCheckedAt, language),
+      })}</p>`
+    : ''
+}
 </article>`;
 }

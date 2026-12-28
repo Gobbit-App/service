@@ -20,6 +20,8 @@ export interface ImportRow {
   cover: string | null;
   /** Relative path of a `type: media` card's file (CLI only). */
   image: string | null;
+  /** The month the card was last checked, as written (D693). */
+  asOf: string | null;
   /** Why the row can't be imported; invalid rows are never sent. */
   error: string | null;
 }

@@ -39,6 +39,8 @@ Indexes: `(deck_id, created_at desc, id desc)` for the deck log, `(item_id, crea
 
 **Cover (044, D410)**: `cover` is an `itemEventFields` name, labelled "image" in the PWA; setting, replacing or removing a cover logs `updated` with it, a no-op logs nothing.
 
+**Last checked (069)**: `lastCheckedAt` is an `itemEventFields` name, labelled "last checked date" in the PWA. "Still correct" logs `updated` with it (a second press the same UTC day logs nothing) and publishing a proposal that changes it lists it on `merged`. There is no separate kind, and readers never see who checked a card.
+
 ## Deviations from the 020 plan
 
 - **`events` array, not `event?`**: repository writes take a list, because one PATCH can log `updated` and a status move. Lines of one write are 1 ms apart (`now() + i ms`) so their order survives the shared transaction timestamp.

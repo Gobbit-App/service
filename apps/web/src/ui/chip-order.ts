@@ -7,6 +7,7 @@ export type ChipView =
   | { kind: 'favorites' }
   | { kind: 'archived' }
   | { kind: 'links' }
+  | { kind: 'to-check' }
   | { kind: 'category'; slug: string };
 
 /**
@@ -54,6 +55,8 @@ export function chipHref(deckSlug: string, view: ChipView): string {
       return deckHref(deckSlug, 'archived');
     case 'links':
       return deckHref(deckSlug, 'links');
+    case 'to-check':
+      return deckHref(deckSlug, 'to-check');
     case 'category':
       return deckHref(deckSlug, `c/${encodeURIComponent(view.slug)}`);
   }
@@ -90,6 +93,11 @@ export function viewFromPath(pathname: string): { deckSlug: string; view: ChipVi
   const linksMatch = path.match(/^d\/([^/]+)\/links$/);
   if (linksMatch) {
     return { deckSlug: decodeURIComponent(linksMatch[1]), view: { kind: 'links' } };
+  }
+
+  const toCheckMatch = path.match(/^d\/([^/]+)\/to-check$/);
+  if (toCheckMatch) {
+    return { deckSlug: decodeURIComponent(toCheckMatch[1]), view: { kind: 'to-check' } };
   }
 
   const catMatch = path.match(/^d\/([^/]+)\/c\/([^/]+)$/);

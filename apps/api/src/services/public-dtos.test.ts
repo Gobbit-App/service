@@ -27,6 +27,7 @@ const row: ItemRow = {
   embeddedHash: 'h',
   embeddedAt: at,
   revealAt: null,
+  lastCheckedAt: null,
 };
 
 describe('toPublicItem (D174)', () => {
@@ -39,6 +40,7 @@ describe('toPublicItem (D174)', () => {
         'createdAt',
         'entities',
         'id',
+        'lastCheckedAt',
         'payload',
         'sourceUrl',
         'title',

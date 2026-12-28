@@ -27,7 +27,7 @@ describe('schema', () => {
       ORDER BY column_name
     `);
 
-    expect(result.rows).toHaveLength(22);
+    expect(result.rows).toHaveLength(23);
     expect(result.rows).toEqual([
       {
         column_name: 'body',
@@ -100,6 +100,12 @@ describe('schema', () => {
         data_type: 'uuid',
         is_nullable: 'NO',
         datetime_precision: null,
+      },
+      {
+        column_name: 'last_checked_at',
+        data_type: 'timestamp with time zone',
+        is_nullable: 'YES',
+        datetime_precision: 3,
       },
       {
         column_name: 'payload',
