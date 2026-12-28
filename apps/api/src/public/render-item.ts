@@ -272,7 +272,7 @@ ${body(item)}
 ${
   item.lastCheckedAt
     ? h`<p class="muted">${PAGE_COPY[language].item.lastChecked({
-        month: checkMonthText(item.lastCheckedAt, language),
+        month: checkMonthText(item.lastCheckedAt, frameOf(language).dateLocale),
       })}</p>`
     : ''
 }
