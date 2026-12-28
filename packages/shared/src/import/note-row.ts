@@ -86,7 +86,7 @@ export function rowError(row: Omit<ImportRow, 'error'>): string | null {
   }
   const bodyLength = codePointLength(row.body);
   if (bodyLength > CARD_BODY_MAX) {
-    return `Longer than ${CARD_BODY_MAX} characters (${bodyLength})`;
+    return `Text is longer than ${CARD_BODY_MAX} characters (${bodyLength})`;
   }
   if (row.categories.some((name) => codePointLength(name) > NAME_MAX)) {
     return `Category name is longer than ${NAME_MAX} characters`;

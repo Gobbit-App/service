@@ -2903,14 +2903,8 @@ input[type='checkbox']:disabled {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
   min-width: var(--tap);
-}
-
-.import-row__line {
-  color: var(--color-muted);
-  font-size: 0.75rem;
-  white-space: nowrap;
+  min-height: var(--tap);
 }
 
 .import-row__view,

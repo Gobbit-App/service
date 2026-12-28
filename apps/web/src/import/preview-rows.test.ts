@@ -50,7 +50,7 @@ describe('preview rows (D189)', () => {
   it('re-checks limits on edit: breaking a row unticks it, fixing it ticks it', () => {
     const [valid] = previewRows([row()]);
     const broken = editRow(valid!, { body: 'x'.repeat(CARD_BODY_MAX + 1) });
-    expect(broken.error).toMatch(/Longer than/);
+    expect(broken.error).toMatch(/^Text is longer than/);
     expect(broken.included).toBe(false);
 
     const fixed = editRow(broken, { body: 'short' });
@@ -98,14 +98,14 @@ describe('preview rows (D189)', () => {
 });
 
 describe('media rows are CLI-only (FR-014, D450)', () => {
-  const CLI = 'Import this file from the command line';
+  const cli = (field: string) => `${field}: import this file from the command line`;
 
   it.each([
     ['cover', { cover: 'a.jpg' }],
     ['image', { type: 'media' as const, image: 'b.pdf' }],
   ])('marks a row with %s, leaves it unticked and out of the request', (_n, extra) => {
     const rows = previewRows([row(extra), row({ line: 2 })]);
-    expect(rows[0]).toMatchObject({ error: CLI, included: false });
+    expect(rows[0]).toMatchObject({ error: cli(_n), included: false });
     expect(toggleRow(rows[0]!).included).toBe(false);
     expect(importableRows(rows).map((r) => r.line)).toEqual([2]);
   });
@@ -116,6 +116,9 @@ describe('media rows are CLI-only (FR-014, D450)', () => {
 
   it('keeps the mark when the row is edited', () => {
     const [media] = previewRows([row({ cover: 'a.jpg' })]);
-    expect(editRow(media!, { title: 'New' })).toMatchObject({ error: CLI, included: false });
+    expect(editRow(media!, { title: 'New' })).toMatchObject({
+      error: cli('cover'),
+      included: false,
+    });
   });
 });
