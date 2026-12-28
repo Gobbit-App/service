@@ -176,19 +176,49 @@
         "total": 10135414
       },
       "costUSD": 8.4773
+    },
+    {
+      "id": "9eda989c-3267-4f86-9d32-51d510b6ecdb#0",
+      "step": "analyze",
+      "continued": true,
+      "startedAt": "2026-12-23T17:23:09.506Z",
+      "endedAt": "2026-12-23T17:39:23.276Z",
+      "sessionId": "9eda989c-3267-4f86-9d32-51d510b6ecdb",
+      "machine": "K4VH9MVNCF",
+      "account": {
+        "name": "yoav-mac"
+      },
+      "models": {
+        "claude-opus-5-6": {
+          "input": 26,
+          "output": 7655,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 92036,
+          "cacheRead": 1006105,
+          "costUSD": 1.6149
+        }
+      },
+      "tokens": {
+        "input": 26,
+        "output": 7655,
+        "cacheWrite": 92036,
+        "cacheRead": 1006105,
+        "total": 1105822
+      },
+      "costUSD": 1.6149
     }
   ],
   "totals": {
-    "entries": 6,
-    "sessions": 1,
+    "entries": 7,
+    "sessions": 2,
     "tokens": {
-      "input": 586,
-      "output": 199113,
-      "cacheWrite": 1817045,
-      "cacheRead": 26039836,
-      "total": 28056580
+      "input": 612,
+      "output": 206768,
+      "cacheWrite": 1909081,
+      "cacheRead": 27045941,
+      "total": 29162402
     },
-    "costUSD": 23.2769,
+    "costUSD": 24.8918,
     "byStep": {
       "specify": {
         "tokens": 3480962,
@@ -207,8 +237,8 @@
         "costUSD": 2.3549
       },
       "analyze": {
-        "tokens": 10135414,
-        "costUSD": 8.4773
+        "tokens": 11241236,
+        "costUSD": 10.0922
       }
     },
     "byModel": {
@@ -219,12 +249,20 @@
         "cacheWrite1h": 1666389,
         "cacheRead": 26039836,
         "costUSD": 23.2769
+      },
+      "claude-opus-5-6": {
+        "input": 26,
+        "output": 7655,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 92036,
+        "cacheRead": 1006105,
+        "costUSD": 1.6149
       }
     },
     "byMachine": {
       "K4VH9MVNCF": {
-        "tokens": 28056580,
-        "costUSD": 23.2769
+        "tokens": 29162402,
+        "costUSD": 24.8918
       }
     }
   }

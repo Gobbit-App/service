@@ -236,19 +236,49 @@
         "total": 4133665
       },
       "costUSD": 1.5704
+    },
+    {
+      "id": "7e25643a-0f48-4912-8d12-297b01e63de9#0",
+      "step": "analyze",
+      "continued": true,
+      "startedAt": "2026-12-25T10:36:10.470Z",
+      "endedAt": "2026-12-25T10:39:09.136Z",
+      "sessionId": "7e25643a-0f48-4912-8d12-297b01e63de9",
+      "machine": "K4VH9MVNCF",
+      "account": {
+        "name": "yoav-mac"
+      },
+      "models": {
+        "claude-opus-5-6": {
+          "input": 16,
+          "output": 7946,
+          "cacheWrite5m": 1272,
+          "cacheWrite1h": 115822,
+          "cacheRead": 719404,
+          "costUSD": 1.7246
+        }
+      },
+      "tokens": {
+        "input": 16,
+        "output": 7946,
+        "cacheWrite": 117094,
+        "cacheRead": 719404,
+        "total": 844460
+      },
+      "costUSD": 1.7246
     }
   ],
   "totals": {
-    "entries": 8,
-    "sessions": 4,
+    "entries": 9,
+    "sessions": 5,
     "tokens": {
-      "input": 649,
-      "output": 307028,
-      "cacheWrite": 4066794,
-      "cacheRead": 33011463,
-      "total": 37385934
+      "input": 665,
+      "output": 314974,
+      "cacheWrite": 4183888,
+      "cacheRead": 33730867,
+      "total": 38230394
     },
-    "costUSD": 24.8825,
+    "costUSD": 26.6071,
     "byStep": {
       "checklist": {
         "tokens": 123289,
@@ -259,8 +289,8 @@
         "costUSD": 0.2894
       },
       "analyze": {
-        "tokens": 2780300,
-        "costUSD": 5.8647
+        "tokens": 3624760,
+        "costUSD": 7.5893
       },
       "implement": {
         "tokens": 25618520,
@@ -273,12 +303,12 @@
     },
     "byModel": {
       "claude-opus-5-6": {
-        "input": 63,
-        "output": 37442,
-        "cacheWrite5m": 1073,
-        "cacheWrite1h": 401122,
-        "cacheRead": 2555107,
-        "costUSD": 6.2318
+        "input": 79,
+        "output": 45388,
+        "cacheWrite5m": 2345,
+        "cacheWrite1h": 516944,
+        "cacheRead": 3274511,
+        "costUSD": 7.9564
       },
       "claude-sonnet-5-6": {
         "input": 586,
@@ -291,8 +321,8 @@
     },
     "byMachine": {
       "K4VH9MVNCF": {
-        "tokens": 2994807,
-        "costUSD": 6.2318
+        "tokens": 3839267,
+        "costUSD": 7.9564
       },
       "yoav-mini": {
         "tokens": 34391127,

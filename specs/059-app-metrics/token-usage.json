@@ -88,19 +88,57 @@
         "total": 12285313
       },
       "costUSD": 3.1871
+    },
+    {
+      "id": "6545579a-4615-4acd-842e-08c0ab1fe223#0",
+      "step": "converge",
+      "continued": true,
+      "startedAt": "2026-12-25T22:41:06.266Z",
+      "endedAt": "2026-12-25T22:41:53.402Z",
+      "sessionId": "6545579a-4615-4acd-842e-08c0ab1fe223",
+      "machine": "K4VH9MVNCF",
+      "account": {
+        "name": "yoav-mac"
+      },
+      "models": {
+        "claude-opus-5-6": {
+          "input": 19,
+          "output": 6564,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 84812,
+          "cacheRead": 703483,
+          "costUSD": 1.3641
+        },
+        "claude-haiku-5-5": {
+          "input": 8,
+          "output": 2245,
+          "cacheWrite5m": 30775,
+          "cacheWrite1h": 0,
+          "cacheRead": 54687,
+          "costUSD": 0.0055
+        }
+      },
+      "tokens": {
+        "input": 27,
+        "output": 8809,
+        "cacheWrite": 115587,
+        "cacheRead": 758170,
+        "total": 882593
+      },
+      "costUSD": 1.3696
     }
   ],
   "totals": {
-    "entries": 3,
-    "sessions": 2,
+    "entries": 4,
+    "sessions": 3,
     "tokens": {
-      "input": 261,
-      "output": 84929,
-      "cacheWrite": 704333,
-      "cacheRead": 16016650,
-      "total": 16806173
+      "input": 288,
+      "output": 93738,
+      "cacheWrite": 819920,
+      "cacheRead": 16774820,
+      "total": 17688766
     },
-    "costUSD": 5.1062,
+    "costUSD": 6.4758,
     "byStep": {
       "plan": {
         "tokens": 3034296,
@@ -111,8 +149,8 @@
         "costUSD": 0.3735
       },
       "converge": {
-        "tokens": 12285313,
-        "costUSD": 3.1871
+        "tokens": 13167906,
+        "costUSD": 4.5567
       }
     },
     "byModel": {
@@ -123,12 +161,32 @@
         "cacheWrite1h": 595899,
         "cacheRead": 16016650,
         "costUSD": 5.1062
+      },
+      "claude-opus-5-6": {
+        "input": 19,
+        "output": 6564,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 84812,
+        "cacheRead": 703483,
+        "costUSD": 1.3641
+      },
+      "claude-haiku-5-5": {
+        "input": 8,
+        "output": 2245,
+        "cacheWrite5m": 30775,
+        "cacheWrite1h": 0,
+        "cacheRead": 54687,
+        "costUSD": 0.0055
       }
     },
     "byMachine": {
       "yoav-mini": {
         "tokens": 16806173,
         "costUSD": 5.1062
+      },
+      "K4VH9MVNCF": {
+        "tokens": 882593,
+        "costUSD": 1.3696
       }
     }
   }
