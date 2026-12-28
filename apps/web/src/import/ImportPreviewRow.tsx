@@ -122,7 +122,7 @@ export function ImportPreviewRow({
             <p className="import-row__category">
               {/* One span: the row is flex, which would space the month away from its words. */}
               <span>
-                Last checked <bdi>{checkMonthText(checked, 'en')}</bdi>
+                Last checked <bdi>{checkMonthText(checked)}</bdi>
               </span>
             </p>
           )}

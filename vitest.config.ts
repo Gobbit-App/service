@@ -12,6 +12,9 @@ const summaryTitle =
     ? 'Search eval'
     : 'Unit, web and integration tests';
 
+// Assertions expect English dates; forked workers inherit this, whatever the machine's locale is.
+process.env.LC_ALL = 'en_US.UTF-8';
+
 const unitInclude = ['{apps,packages,e2e,infra,scripts}/**/*.test.ts'];
 const unitExclude = [
   '**/*.int.test.ts',

@@ -78,7 +78,7 @@ export function ReportsSection({ deckSlug }: { deckSlug: string }): ReactElement
                 )}
                 <p className="review-card__source">
                   <bdi>{reporterName(report.reporter)}</bdi> ·{' '}
-                  {relativeTime(new Date(report.createdAt), now, 'en')}
+                  {relativeTime(new Date(report.createdAt), now)}
                 </p>
               </li>
             ))}

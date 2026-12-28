@@ -1,5 +1,4 @@
 import type { ItemStatus, ItemType } from '../enums';
-import { frameOf, type Language } from '../i18n';
 
 export const STALE_MONTHS = 6;
 
@@ -34,8 +33,9 @@ export function isCheckDue(
   return new Date(since) < checkCutoff(now);
 }
 
-export function checkMonthText(moment: Date | string, language: Language): string {
-  return new Intl.DateTimeFormat(frameOf(language).dateLocale, {
+/** No `locale` means the device's (D591); only server-rendered pages pass their deck's. */
+export function checkMonthText(moment: Date | string, locale?: string): string {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: 'UTC',
     month: 'long',
     year: 'numeric',
