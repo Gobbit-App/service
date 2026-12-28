@@ -1,4 +1,4 @@
-STATUS: READY
+STATUS: IMPLEMENTED
 
 # 069 Last checked date — readiness
 

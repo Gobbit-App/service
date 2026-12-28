@@ -15,6 +15,8 @@ export interface ImportRowDraft {
   /** CLI only: set after the file is uploaded (D444). */
   cover?: { publicId: string };
   payload?: MediaPayload;
+  /** `YYYY-MM` (D693). */
+  asOf?: string;
   sourceUrl?: string;
   categoryIds?: string[];
   newCategory?: string;
@@ -45,6 +47,7 @@ export function toImportDraft(
     body: row.body,
   };
   if (row.sourceUrl) draft.sourceUrl = row.sourceUrl;
+  if (row.asOf) draft.asOf = row.asOf;
   const ids = new Set<string>();
   const unmatched = new Map<string, string>();
   for (const raw of row.categories) {

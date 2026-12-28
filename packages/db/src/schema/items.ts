@@ -56,6 +56,8 @@ export const items = pgTable(
     revealAt: tstz(),
     /** D406: optional cover image of a text/reminder/event/table/calc card (044); null = none. */
     cover: jsonb().$type<CardCover | null>(),
+    /** D687: not in the `items_set_updated_at` column list, so a mark never reads as an edit. */
+    lastCheckedAt: tstz(),
   },
   (t) => [
     unique('items_id_deck_uq').on(t.id, t.deckId),

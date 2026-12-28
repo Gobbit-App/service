@@ -1,3 +1,4 @@
+import { parseCheckMonth } from '../last-checked';
 import { IMPORT_TITLE_SPLIT_MAX } from '../ingest/constants';
 import { CARD_BODY_MAX, CARD_TITLE_MAX, NAME_MAX } from '../limits';
 import { codePointLength } from '../utils/utf8-bytes';
@@ -78,6 +79,9 @@ function splitNote(text: string): { title: string; body: string } {
   return { title: shorten(text, IMPORT_TITLE_SPLIT_MAX), body: text };
 }
 
+export const isHttpUrl = (value: string): boolean =>
+  /^https?:\/\//i.test(value) && URL.canParse(value);
+
 /** Card limits for a parsed row; the reason, or null when the row can be imported. */
 export function rowError(row: Omit<ImportRow, 'error'>): string | null {
   if (row.title.trim() === '') return 'No title';
@@ -86,21 +90,30 @@ export function rowError(row: Omit<ImportRow, 'error'>): string | null {
   }
   const bodyLength = codePointLength(row.body);
   if (bodyLength > CARD_BODY_MAX) {
-    return `Longer than ${CARD_BODY_MAX} characters (${bodyLength})`;
+    return `Text is longer than ${CARD_BODY_MAX} characters (${bodyLength})`;
   }
   if (row.categories.some((name) => codePointLength(name) > NAME_MAX)) {
     return `Category name is longer than ${NAME_MAX} characters`;
   }
+  if (row.sourceUrl && !isHttpUrl(row.sourceUrl)) return 'source: not an http(s) address';
   if (row.type === 'link' && !row.sourceUrl) return 'A link needs a URL';
   if (row.type === 'media' && !row.image) return 'A media card needs an image';
+  if (row.asOf && !parseCheckMonth(row.asOf, new Date())) {
+    return 'as-of: use a month like 2024-05, from 2000-01 to this month';
+  }
   return null;
 }
 
-type RowInput = Omit<ImportRow, 'error' | 'cover' | 'image'> &
-  Partial<Pick<ImportRow, 'cover' | 'image'>>;
+type RowInput = Omit<ImportRow, 'error' | 'cover' | 'image' | 'asOf'> &
+  Partial<Pick<ImportRow, 'cover' | 'image' | 'asOf'>>;
 
 export function withError(input: RowInput): ImportRow {
-  const row = { ...input, cover: input.cover ?? null, image: input.image ?? null };
+  const row = {
+    ...input,
+    cover: input.cover ?? null,
+    image: input.image ?? null,
+    asOf: input.asOf ?? null,
+  };
   return { ...row, error: rowError(row) };
 }
 

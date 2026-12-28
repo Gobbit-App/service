@@ -18,6 +18,7 @@ const note = (line: number, overrides: Partial<ImportRow> = {}): ImportRow => ({
   categories: [],
   cover: null,
   image: null,
+  asOf: null,
   error: null,
   ...overrides,
 });
@@ -75,6 +76,28 @@ describe('ImportPreview (D189)', () => {
     expect(screen.getByRole('checkbox', { name: 'Import line 2' })).toBeChecked();
     expect(screen.getByRole('button', { name: 'Import 2 cards' })).toBeEnabled();
     expect(latest.rows[1]).toMatchObject({ title: 'Fixed', error: null, included: true });
+  });
+
+  it('names the field at fault, not the source line', () => {
+    renderPreview([
+      note(6, { error: 'Line 7: source: not an http(s) address' }),
+      note(9, { cover: 'a.png' }),
+      note(12, { type: 'media', image: 'b.png' }),
+    ]);
+    expect(screen.getByText('source: not an http(s) address')).toBeInTheDocument();
+    expect(screen.getByText('cover: import this file from the command line')).toBeInTheDocument();
+    expect(screen.getByText('image: import this file from the command line')).toBeInTheDocument();
+    expect(screen.queryByText(/line \d/i)).not.toBeInTheDocument();
+  });
+
+  it('edits the source and the month of a note', () => {
+    const { latest } = renderPreview([note(1)]);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.change(screen.getByLabelText('Source, line 1'), {
+      target: { value: 'https://a.test' },
+    });
+    fireEvent.change(screen.getByLabelText('As of, line 1'), { target: { value: '2024-05' } });
+    expect(latest.rows[0]).toMatchObject({ sourceUrl: 'https://a.test', asOf: '2024-05' });
   });
 
   it('marks a category the deck has as existing and any other as new', () => {
@@ -174,9 +197,21 @@ describe('ImportPreview (D189)', () => {
 describe('ImportPreview media rows (FR-014)', () => {
   it('shows the command-line message, disables the tick and never counts the row', () => {
     const { latest } = renderPreview([note(1), note(2, { cover: 'a.jpg' })]);
-    expect(screen.getByText('Import this file from the command line')).toBeInTheDocument();
+    expect(screen.getByText(/import this file from the command line/)).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Import line 2' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Import 1 card' })).toBeEnabled();
     expect(importableRows(latest.rows).map((r) => r.line)).toEqual([1]);
+  });
+});
+
+describe('ImportPreview month (D693)', () => {
+  it('shows a good month and only the reason for a bad one', () => {
+    renderPreview([
+      note(1, { asOf: '2024-05' }),
+      note(2, { asOf: '2999-01', error: 'as-of: use a month' }),
+    ]);
+    expect(screen.getByText('May 2024')).toBeInTheDocument();
+    expect(screen.getAllByText(/Last checked/)).toHaveLength(1);
+    expect(screen.getByText('as-of: use a month')).toBeInTheDocument();
   });
 });

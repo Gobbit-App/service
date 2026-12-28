@@ -12,6 +12,7 @@ export type ItemFields = Pick<
   | 'cover'
   | 'entities'
   | 'verifiedAt'
+  | 'lastCheckedAt'
   | 'type'
   | 'status'
 > & { categoryIds: readonly string[] };
@@ -25,6 +26,7 @@ export function itemFields(row: ItemRow, categoryIds: readonly string[]): ItemFi
     cover: row.cover,
     entities: row.entities,
     verifiedAt: row.verifiedAt,
+    lastCheckedAt: row.lastCheckedAt,
     type: row.type,
     status: row.status,
     categoryIds,
@@ -88,6 +90,8 @@ function sameValue(field: ItemEventField, before: ItemFields, after: ItemFields)
     }
     case 'verifiedAt':
       return (before.verifiedAt?.getTime() ?? null) === (after.verifiedAt?.getTime() ?? null);
+    case 'lastCheckedAt':
+      return (before.lastCheckedAt?.getTime() ?? null) === (after.lastCheckedAt?.getTime() ?? null);
     case 'cover':
       return (before.cover?.publicId ?? null) === (after.cover?.publicId ?? null);
     case 'entities':

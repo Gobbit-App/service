@@ -16,6 +16,7 @@ export function makeItem(overrides: Partial<Item> = {}): Item {
     sourceUrl: null,
     sourceKind: 'manual',
     verifiedAt: null,
+    lastCheckedAt: null,
     createdBy: '00000000-0000-4000-8000-0000000000a1',
     createdAt: STAMP,
     updatedAt: STAMP,
