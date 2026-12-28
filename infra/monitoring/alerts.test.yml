@@ -84,6 +84,25 @@ tests:
           - { labels: '{alertname="MetricsMissing"}', value: 1 }
           - { labels: '{alertname="RemindersStuck"}', value: 1 }
           - { labels: '{alertname="SiteDown"}', value: 1 }
+  - name: a reminder counter that starts at 0 and stays there
+    interval: 1m
+    input_series:
+      - { series: 'up{job="gobbit-worker"}', values: '1x60' }
+      - { series: 'gobbit_job_runs_total{queue="reminder-sweep",result="ok"}', values: '0x60' }
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing",alertname="RemindersStuck"})
+        eval_time: 40m
+        exp_samples:
+          - { labels: '{alertname="RemindersStuck"}', value: 1 }
+  - name: a reminder counter that starts at 0 and climbs
+    interval: 1m
+    input_series:
+      - { series: 'up{job="gobbit-worker"}', values: '1x60' }
+      - { series: 'gobbit_job_runs_total{queue="reminder-sweep",result="ok"}', values: '0+1x60' }
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing",alertname="RemindersStuck"})
+        eval_time: 40m
+        exp_samples: []
   - name: a reminder run that never succeeds after a restart, and usage readings that stop
     interval: 1m
     input_series:

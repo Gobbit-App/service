@@ -1,6 +1,6 @@
 # Alert rules, Prometheus format. severity: page = phone + email, warn = email.
-# Counters here appear at their first increment, so increase() misses that first step; the rules
-# that must catch a single event compare the total with its own value a few minutes earlier.
+# Counters here (job runs aside, which start at 0) appear at their first increment, so increase()
+# misses that first step; the rules that must catch a single event compare the total with its own value a few minutes earlier.
 groups:
   - name: gobbit-production
     interval: 1m
