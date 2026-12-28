@@ -55,6 +55,16 @@ describe('ReportsSection', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
+  it('writes report ages in the device locale (D591)', async () => {
+    vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(
+      () => ({ resolvedOptions: () => ({ locale: 'he-IL' }) }) as Intl.DateTimeFormat,
+    );
+    answer(list());
+    renderWithClient(<ReportsSection deckSlug="family" />);
+    expect(await screen.findByText('Dana')).toBeInTheDocument();
+    expect(screen.getByText('Dana').parentElement).toHaveTextContent(/[\u0590-\u05FF]/);
+  });
+
   it('lists each card once with reasons, reporters and an Open card link', async () => {
     answer(list());
     renderWithClient(<ReportsSection deckSlug="family" />);

@@ -42,7 +42,7 @@ export function CardSource({ item, now = new Date() }: { item: Item; now?: Date 
       {item.verifiedAt && <TimeLine label={copy.published} iso={item.verifiedAt} now={now} />}
       {item.lastCheckedAt && (
         <p className="browse-section__line">
-          {copy.lastChecked(checkMonthText(item.lastCheckedAt, frame))}
+          {copy.lastChecked(checkMonthText(item.lastCheckedAt))}
         </p>
       )}
     </SectionFrame>

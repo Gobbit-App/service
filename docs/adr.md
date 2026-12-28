@@ -933,6 +933,18 @@ Revises D167/D168 (015's locked-host rules).
 
 **Rationale**: monitoring on the same server dies with it, and an app cannot report its own death; `up --wait` would let an unhealthy collector fail a deploy; container logs need the Docker socket or every container's files, and removing known fields leaks the ones nobody thought of. Details: `infra/README.md` § Production monitoring, `specs/068-production-monitoring/research.md`.
 
+## ADR-102: Native mobile apps: React Native, conditional on a right-to-left spike on Android and iOS (D696–D698)
+
+**Status**: conditional until the spike is run.
+
+**Decision**: Android and iOS apps are meant to become the main member interface.
+
+- **Target** (D696): React Native with Expo, in this monorepo, reusing `@gobbit/shared` and `@gobbit/api-client`.
+- **Condition** (D697): a detailed right-to-left spike passes every item on a real Android phone and on the iOS Simulator. A failure on either platform means checking the failing screens in Flutter, and building in Flutter if they pass there.
+- **Release gate** (D698): no public iOS release until the app has run on a real iPhone.
+
+**Rationale**: React Native keeps one language and one copy of the shared rules. Deck language is per deck (ADR-087), while React Native's main right-to-left switch applies to the whole app, so that is the risk to settle first. Swift plus Kotlin would build every feature twice; wrapping the web app would not make it native. Details: `specs/070-native-mobile-framework/spec.md`.
+
 ## ADR-103: The monitoring page and rules ship with the production deploy (D705, D706)
 
 **Decision**: the dashboard and alert rules in `infra/monitoring/` are applied by the pipeline, from the commit that production runs.

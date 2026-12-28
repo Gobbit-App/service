@@ -106,9 +106,7 @@ export function Card({
       {clamp ? <CardClamp title={item.title}>{content}</CardClamp> : content}
       {source && <CardSourceLink item={item} />}
       {meta && item.lastCheckedAt && (
-        <p className="card__checked">
-          {copy.lastChecked(checkMonthText(item.lastCheckedAt, frame))}
-        </p>
+        <p className="card__checked">{copy.lastChecked(checkMonthText(item.lastCheckedAt))}</p>
       )}
       {(meta ? chips.length > 0 || age || item.creator : item.creator) && (
         <footer className="card__meta">

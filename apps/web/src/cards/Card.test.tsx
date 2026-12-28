@@ -171,12 +171,12 @@ describe('Card last checked line (069)', () => {
     language = 'en';
   });
 
-  it('shows the month in UTC, in the reader language', () => {
+  it('shows the month in UTC, in the device locale whatever the reader language', () => {
     show(makeItem({ lastCheckedAt }));
     expect(screen.getByText('Last checked March 2026')).toBeInTheDocument();
     language = 'he';
     show(makeItem({ lastCheckedAt }));
-    expect(screen.getByText('נבדק לאחרונה: מרץ 2026')).toBeInTheDocument();
+    expect(screen.getByText('נבדק לאחרונה: March 2026')).toBeInTheDocument();
   });
 
   it('shows nothing when empty, missing from a cached card, or without meta (Browse)', () => {

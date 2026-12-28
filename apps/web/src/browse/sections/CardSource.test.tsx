@@ -47,13 +47,13 @@ describe('CardSource', () => {
     expect(screen.getByText('Published 2 days ago')).toBeInTheDocument();
   });
 
-  it('shows the month it was last checked, in the reader language', () => {
+  it('shows the check month in the device locale whatever the reader language', () => {
     const item = makeItem({ lastCheckedAt: '2026-02-01T00:00:00.000Z' });
     const { rerender } = render(<CardSource item={item} now={now} />);
     expect(screen.getByText('Last checked February 2026')).toBeInTheDocument();
     language = 'he';
     rerender(<CardSource item={{ ...item }} now={now} />);
-    expect(screen.getByText('נבדק לאחרונה: פברואר 2026')).toBeInTheDocument();
+    expect(screen.getByText('נבדק לאחרונה: February 2026')).toBeInTheDocument();
   });
 
   it('shows no check line when the date is empty or missing', () => {
