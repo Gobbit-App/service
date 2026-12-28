@@ -372,3 +372,19 @@ describe('renderItem Hebrew item lines (054, D494)', () => {
     expect(out).not.toContain('Thu');
   });
 });
+
+describe('renderItem: last checked (069)', () => {
+  const checked = item({ lastCheckedAt: '2026-03-31T23:30:00.000Z' });
+
+  it('shows the month in the deck language', () => {
+    expect(render(checked)).toContain('<p class="muted">Last checked March 2026</p>');
+    expect(renderItem(checked, imageUrl, undefined, 'he').toString()).toContain(
+      '<p class="muted">נבדק לאחרונה במרץ 2026</p>',
+    );
+  });
+
+  it('shows nothing without a date', () => {
+    const out = render(item({ lastCheckedAt: null }));
+    expect(out).not.toContain('Last checked');
+  });
+});

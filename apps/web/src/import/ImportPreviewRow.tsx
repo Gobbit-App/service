@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { matchCategory, type ImportCategory } from '@gobbit/shared/import';
+import { checkMonthText, parseCheckMonth } from '@gobbit/shared/last-checked';
 import { bodyExcerpt, categoryStatus, type PreviewRow, type RowEdit } from './preview-rows';
 import { Button } from '../ui/buttons/Button';
 
@@ -25,6 +26,7 @@ export function ImportPreviewRow({
 }): ReactElement {
   const [editing, setEditing] = useState(false);
   const at = `line ${row.line}`;
+  const checked = row.asOf ? parseCheckMonth(row.asOf, new Date()) : null;
   const unmatched = row.categories.filter((name) => !matchCategory(name, categories)).length;
 
   return (
@@ -37,7 +39,6 @@ export function ImportPreviewRow({
           onChange={onToggle}
           aria-label={`Import ${at}`}
         />
-        <span className="import-row__line">{at}</span>
       </label>
       {editing ? (
         <div className="import-row__edit">
@@ -69,6 +70,26 @@ export function ImportPreviewRow({
               onChange={(event) => onEdit({ category: event.currentTarget.value })}
             />
           </label>
+          <label className="field">
+            <span className="field__label">Source</span>
+            <input
+              type="url"
+              value={row.sourceUrl ?? ''}
+              dir="ltr"
+              aria-label={`Source, ${at}`}
+              onChange={(event) => onEdit({ sourceUrl: event.currentTarget.value })}
+            />
+          </label>
+          <label className="field">
+            <span className="field__label">As of</span>
+            <input
+              value={row.asOf ?? ''}
+              placeholder="2024-05"
+              dir="ltr"
+              aria-label={`As of, ${at}`}
+              onChange={(event) => onEdit({ asOf: event.currentTarget.value })}
+            />
+          </label>
           <Button icon="check" label="Done" variant="ghost" onClick={() => setEditing(false)} />
         </div>
       ) : (
@@ -95,6 +116,14 @@ export function ImportPreviewRow({
               {!strict && unmatched > 1 && (
                 <span className="import-row__cat">only one new category per card</span>
               )}
+            </p>
+          )}
+          {checked && (
+            <p className="import-row__category">
+              {/* One span: the row is flex, which would space the month away from its words. */}
+              <span>
+                Last checked <bdi>{checkMonthText(checked, 'en')}</bdi>
+              </span>
             </p>
           )}
           <Button icon="edit" label="Edit" variant="ghost" onClick={() => setEditing(true)} />

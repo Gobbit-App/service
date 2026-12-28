@@ -86,7 +86,9 @@ describe('parseNotes lines (D189)', () => {
 
   it('marks a line over the body limit with the reason', () => {
     const [row] = parseNotes('x'.repeat(CARD_BODY_MAX + 1), 'lines').rows;
-    expect(row!.error).toBe(`Longer than ${CARD_BODY_MAX} characters (${CARD_BODY_MAX + 1})`);
+    expect(row!.error).toBe(
+      `Text is longer than ${CARD_BODY_MAX} characters (${CARD_BODY_MAX + 1})`,
+    );
   });
 });
 
@@ -185,7 +187,7 @@ describe('parseNotes csv (D189)', () => {
   });
 
   it('flags a bad url and skips empty records', () => {
-    expect(rows[4]).toMatchObject({ title: 'Broken', error: 'The url is not an http(s) address' });
+    expect(rows[4]).toMatchObject({ title: 'Broken', error: 'source: not an http(s) address' });
     expect(rows).toHaveLength(5);
   });
 
@@ -248,6 +250,7 @@ describe('toImportDraft (D190)', () => {
     categories: category ? [category] : [],
     cover: null,
     image: null,
+    asOf: null,
     error: null,
     ...extra,
   });
@@ -292,5 +295,36 @@ describe('parseNotes mode switch on `##` (049)', () => {
   it('a `##` only inside a code fence does not switch mode', () => {
     const text = '# Notes\n\n```\n## not a heading\n```\n\n- Water the beans\n';
     expect(parseNotes(text, 'markdown').rows).toEqual(parseMarkdown(text));
+  });
+});
+
+describe('parseNotes csv as-of (D693)', () => {
+  const rows = (header: string, ...lines: string[]) =>
+    parseNotes([header, ...lines].join('\n'), 'csv').rows;
+
+  it.each(['as-of', 'As Of', 'AS-OF'])('reads the "%s" column; an empty cell is none', (column) => {
+    const [dated, empty] = rows(`title,${column}`, 'A,2024-05', 'B,');
+    expect(dated).toMatchObject({ asOf: '2024-05', error: null });
+    expect(empty).toMatchObject({ asOf: null, error: null });
+  });
+
+  it('keeps the month on link rows and rows without a title', () => {
+    const [link, body] = rows(
+      'title,body,url,as-of',
+      ',,https://example.org,2024-05',
+      ',Bins on Tuesday,,2024-06',
+    );
+    expect([link?.asOf, body?.asOf]).toEqual(['2024-05', '2024-06']);
+  });
+
+  it('flags a bad month on each kind of row', () => {
+    for (const row of rows(
+      'title,body,url,as-of',
+      'A,,,2999-01',
+      ',,https://example.org,1999-12',
+      ',Bins on Tuesday,,soon',
+    )) {
+      expect(row.error).toMatch(/^as-of: use a month/);
+    }
   });
 });

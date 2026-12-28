@@ -1,3 +1,4 @@
+import { parseCheckMonth } from '@gobbit/shared/last-checked';
 import {
   INGEST_CHANNEL_DAILY_CAPS,
   type ImportFailure,
@@ -42,6 +43,33 @@ export function createImportsService(deps: {
 }) {
   const dailyCap = deps.dailyCap ?? INGEST_CHANNEL_DAILY_CAPS.import!;
   return {
+    /** Rows the request schema refused never reach `importRows`; they are counted the same. */
+    async recordInvalidRows(
+      user: CurrentUser,
+      deckRef: string,
+      count: number,
+      ctx: { requestId: string },
+    ): Promise<void> {
+      let deckId: string;
+      try {
+        const deck = await resolveDeck(deps.decks, deckRef, user);
+        await authorize(user, deck, 'item.publish', deps.memberships);
+        deckId = deck.id;
+      } catch (err) {
+        // Someone who may not import is not counted; the answer stays the validation one.
+        if (err instanceof HttpError) return;
+        throw err;
+      }
+      deps.decisions.record('imports.rows_refused', {
+        outcome: 'refused',
+        reason: 'invalid_row',
+        count,
+        requestId: ctx.requestId,
+        actorId: user.id,
+        deckId,
+      });
+    },
+
     async importRows(
       user: CurrentUser,
       deckRef: string,
@@ -162,6 +190,10 @@ export function createImportsService(deps: {
             draft,
             channel: 'import',
             ...(covers.has(index) ? { cover: covers.get(index)! } : {}),
+            // The schema has already accepted the month.
+            ...(req.rows[index]!.asOf
+              ? { lastCheckedAt: parseCheckMonth(req.rows[index]!.asOf!, new Date())! }
+              : {}),
             clientLabel: req.label,
           });
           imported += 1;

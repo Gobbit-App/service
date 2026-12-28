@@ -1,4 +1,5 @@
 import type { ItemRow } from '@gobbit/db';
+import { isCheckable, checkCutoff } from '@gobbit/shared/last-checked';
 import { isLinkBearing, lockedHostOf } from '@gobbit/shared/links';
 import type { CategoriesRepo } from '../repositories/categories.repo';
 import type { FavoritesRepo } from '../repositories/favorites.repo';
@@ -66,9 +67,12 @@ import { assertPublishable, checkPayload as checkSurvey, SurveyRefusal } from '.
 import { logSurveyRefusal, type SurveyDecisions, type SurveyWriteReason } from './surveys.events';
 import type { createSurveysRepo } from '../repositories/surveys.repo';
 import { diffFields, itemFields } from '../events/diff-fields';
+import type { ReviewTransaction } from '../review/publish-proposal';
 import { eventFrom, type ItemEventInput } from '../events/item-event';
 
 const DAY_MS = 86_400_000;
+
+const utcDay = (moment: Date) => moment.toISOString().slice(0, 10);
 
 /** D187: a PATCH that moves the status logs it as this kind (a move to `proposed` is an update). */
 const STATUS_MOVE_KINDS: Record<ItemStatus, ItemEventKind | null> = {
@@ -102,6 +106,8 @@ export function createItemsService(deps: {
   decks: DecksRepo;
   categories: CategoriesRepo;
   items: ItemsRepo;
+  /** D690: the mark locks, decides and writes in one transaction. */
+  transaction: ReviewTransaction;
   favorites: FavoritesRepo;
   reactions: Pick<ReactionsRepo, 'statesFor'>;
   summaries: MemberSummaries;
@@ -136,6 +142,7 @@ export function createItemsService(deps: {
     decks,
     categories,
     items,
+    transaction,
     favorites,
     summaries,
     memberships,
@@ -457,6 +464,8 @@ export function createItemsService(deps: {
     async list(actor: Actor, idOrSlug: string, query: ItemListQuery): Promise<ItemPage> {
       if (query.type === 'image') recordAlias(actor, null, 'list');
       const q = { ...query, type: query.type && canonicalType(query.type) };
+      // first: the status branches below would answer before its 400
+      if (q.flag === 'to-check') return service.listToCheck(actor, idOrSlug, q);
       if (q.status === 'deleted') return service.listDeleted(actor, idOrSlug, q);
       if (q.status === 'upcoming') return service.listUpcoming(actor, idOrSlug, q);
       if (q.flag === 'link') return service.listLinkFlagged(actor, idOrSlug, q);
@@ -577,6 +586,39 @@ export function createItemsService(deps: {
 
       const page = paginate(rows, q.limit, (last) => ({
         createdAt: (last as (typeof rows)[number]).flaggedAt,
+        id: last.id,
+      }));
+      return { data: await toDtos(user, page.rows, role), nextCursor: page.nextCursor };
+    },
+
+    /** 069: cards due for a check, longest unchecked first (`item.publish`). */
+    async listToCheck(actor: Actor, idOrSlug: string, q: ItemListQuery): Promise<ItemPage> {
+      if (q.status !== 'published') {
+        throw badRequest('flag=to-check lists published cards only', [
+          { path: 'status', message: 'must be published' },
+        ]);
+      }
+
+      const { user } = actor;
+      const deck = await resolveDeck(decks, idOrSlug, user);
+      const role = await authorize(user, deck, 'item.read', memberships);
+      assertPermission(role, 'item.publish');
+
+      // The shared cursor format carries the sort timestamp in `createdAt`.
+      const cursor = q.cursor ? decodeCursor(q.cursor) : undefined;
+      const rows = await items.listToCheck({
+        role,
+        deckId: deck.id,
+        type: q.type && canonicalType(q.type),
+        categoryId: await categoryIdForSlug(deck.id, q.category, role),
+        favoriteOf: q.favorite === 'true' ? user.id : undefined,
+        cutoff: checkCutoff(now()),
+        after: cursor ? { since: cursor.createdAt, id: cursor.id } : undefined,
+        limit: q.limit + 1,
+      });
+
+      const page = paginate(rows, q.limit, (last) => ({
+        createdAt: last.lastCheckedAt ?? last.verifiedAt!,
         id: last.id,
       }));
       return { data: await toDtos(user, page.rows, role), nextCursor: page.nextCursor };
@@ -976,6 +1018,35 @@ export function createItemsService(deps: {
         { manual: true },
       );
       return toDto(user, item, role);
+    },
+
+    /**
+     * D690: "Still correct". State and the once-a-UTC-day rule are decided on the locked row;
+     * only the date changes, so nothing is re-embedded, snapshotted or notified.
+     */
+    async markStillCorrect(actor: Actor, itemId: string): Promise<Item> {
+      const { user } = actor;
+      const { item, role } = await loadItem(user, itemId, 'item.publish');
+      if (!isCheckable(item.type)) {
+        throw unprocessable("This card type doesn't have a last checked date");
+      }
+
+      const { row, written } = await transaction(async ({ items: tx }) => {
+        const locked = await tx.lock(item.id);
+        if (!locked || locked.deletedAt) throw notFound(ITEM_NOT_FOUND);
+        if (locked.status !== 'published') {
+          throw conflict('Only a published card can be marked', INVALID_TRANSITION_PROBLEM);
+        }
+        const at = now();
+        if (locked.lastCheckedAt && utcDay(locked.lastCheckedAt) === utcDay(at)) {
+          return { row: locked, written: false };
+        }
+        const events = [eventFrom(actor, 'updated', ['lastCheckedAt'])];
+        const row = await tx.update(locked.id, { lastCheckedAt: at }, undefined, events);
+        return { row, written: true };
+      });
+      if (written) purgeDeck(row.deckId);
+      return toDto(user, row, role);
     },
 
     /** D364: mute (or unmute) an event's notifications for the caller; 404 when unreadable. */
