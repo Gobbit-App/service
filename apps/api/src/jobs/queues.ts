@@ -26,6 +26,8 @@ export const QUEUES = {
   usagePoll: 'usage-poll',
   /** D571: daily erasure of closed accounts past their undo window. */
   eraseAccounts: 'erase-accounts',
+  /** Daily delete of old sign-in links and ended sessions. */
+  pruneSignIns: 'prune-sign-ins',
   /** D603: status checks of custom deck domains, pending and active, and the orphan sweep. */
   domainCheckPending: 'domain-check-pending',
   domainCheckActive: 'domain-check-active',

@@ -1,6 +1,7 @@
 import { reminderDismissers, type DismisserMember } from '@gobbit/shared/reminders';
 import type { CategoryVisibility } from '@gobbit/shared';
 import { Histogram } from 'prom-client';
+import type { DeckOriginOf } from '../domains/deck-origin';
 import type { DecisionFields, DecisionLogger } from '../lib/decision-event';
 import type { Mailer } from '../mail/mailer';
 import type { PushSender } from '../push/push-sender';
@@ -69,6 +70,7 @@ export function createNotifyService(deps: {
   push: PushSender | null;
   limits: NotifyLimits;
   appUrl: string;
+  deckOrigin: DeckOriginOf;
   decisions: DecisionLogger<NotifyDecisions>;
   logError?: (err: unknown, deliveryId: string) => void;
   now?: () => Date;
@@ -233,7 +235,7 @@ export function createNotifyService(deps: {
     const out =
       d.kind === 'event'
         ? await eventOutgoing(notifications, d)
-        : await reminderOutgoing(notifications, d, deps.appUrl);
+        : await reminderOutgoing(notifications, d, deps.deckOrigin, deps.appUrl);
     if (!out) {
       await notifications.finish(d.id, { status: 'failed', error: 'stale' });
       record({ outcome: 'dropped', reason: 'stale' });

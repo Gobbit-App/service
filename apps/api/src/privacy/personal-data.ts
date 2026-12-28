@@ -12,7 +12,10 @@ export const personalData: Record<string, PersonalDataEntry> = {
     why: "the person; others' invited_by/registered_by set null",
   },
   accounts: { fate: ['export', 'erase'], why: 'the person' },
-  sessions: { fate: ['export', 'erase'], why: 'credential: described only, never the secret' },
+  sessions: {
+    fate: ['export', 'erase'],
+    why: 'credential: described only, never the secret; pruned a day after it ends',
+  },
   push_subscriptions: {
     fate: ['export', 'erase'],
     why: 'credential: described only, never the secret',
@@ -71,7 +74,10 @@ export const personalData: Record<string, PersonalDataEntry> = {
     fate: ['unlink'],
     why: 'not exported (the token is a credential); invites sent stay in deck history',
   },
-  magic_links: { fate: ['erase'], why: 'address and IP, no FK; erased by address' },
+  magic_links: {
+    fate: ['erase'],
+    why: 'address and IP, no FK; erased by address, pruned 3 days after expiry',
+  },
   waitlist_entries: {
     fate: ['erase', 'unlink'],
     why: 'address erased by address; the user FKs (invited_by, registered_user) set null',
