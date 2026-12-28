@@ -170,3 +170,135 @@ tests:
         eval_time: 35m
         exp_samples:
           - { labels: '{alertname="MetricsMissing"}', value: 1 }
+  # 071. Negative values are times before minute 0, so ages of days need only a short series.
+  - name: jobs that are overdue or failing
+    interval: 1m
+    input_series:
+      # Late: last success at minute 0, allowed 30 minutes.
+      - {
+          series: 'gobbit_job_scheduled_since_timestamp_seconds{queue="ingest-sweep"}',
+          values: '-100000x60',
+        }
+      - { series: 'gobbit_job_overdue_after_seconds{queue="ingest-sweep"}', values: '1800x60' }
+      - {
+          series: 'gobbit_job_last_success_timestamp_seconds{queue="ingest-sweep"}',
+          values: '0x60',
+        }
+      # Never run: scheduled at minute 0.
+      - {
+          series: 'gobbit_job_scheduled_since_timestamp_seconds{queue="embed-sweep"}',
+          values: '0x60',
+        }
+      - { series: 'gobbit_job_overdue_after_seconds{queue="embed-sweep"}', values: '1800x60' }
+      # Weekly, last success more than 8 days ago and already deleted from the queue.
+      - {
+          series: 'gobbit_job_scheduled_since_timestamp_seconds{queue="prune-waitlist"}',
+          values: '-2592000x60',
+        }
+      - { series: 'gobbit_job_overdue_after_seconds{queue="prune-waitlist"}', values: '691200x60' }
+      - {
+          series: 'gobbit_job_last_success_timestamp_seconds{queue="prune-waitlist"}',
+          values: '-700000x5 _x55',
+        }
+      # Three failed jobs in an hour.
+      - { series: 'gobbit_job_failed_last_hour{queue="ingest"}', values: '3x60' }
+      # The last run of a scheduled job failed.
+      - {
+          series: 'gobbit_job_scheduled_since_timestamp_seconds{queue="domain-sweep"}',
+          values: '-100000x60',
+        }
+      - { series: 'gobbit_job_overdue_after_seconds{queue="domain-sweep"}', values: '93600x60' }
+      - {
+          series: 'gobbit_job_last_success_timestamp_seconds{queue="domain-sweep"}',
+          values: '-3600x60',
+        }
+      - { series: 'gobbit_job_last_result{queue="domain-sweep"}', values: '0x60' }
+      - { series: 'gobbit_job_failed_last_hour{queue="domain-sweep"}', values: '1x60' }
+    promql_expr_test:
+      - expr: count by (alertname, queue) (ALERTS{alertstate="firing",alertname=~"JobOverdue|JobFailing"})
+        eval_time: 9m
+        exp_samples: []
+      - expr: count by (alertname, queue) (ALERTS{alertstate="firing",alertname=~"JobOverdue|JobFailing"})
+        eval_time: 10m
+        exp_samples:
+          - { labels: '{alertname="JobOverdue", queue="prune-waitlist"}', value: 1 }
+      - expr: count by (alertname, queue) (ALERTS{alertstate="firing",alertname=~"JobOverdue|JobFailing"})
+        eval_time: 14m
+        exp_samples:
+          - { labels: '{alertname="JobOverdue", queue="prune-waitlist"}', value: 1 }
+      - expr: count by (alertname, queue) (ALERTS{alertstate="firing",alertname=~"JobOverdue|JobFailing"})
+        eval_time: 15m
+        exp_samples:
+          - { labels: '{alertname="JobOverdue", queue="prune-waitlist"}', value: 1 }
+          - { labels: '{alertname="JobFailing", queue="domain-sweep"}', value: 1 }
+          - { labels: '{alertname="JobFailing", queue="ingest"}', value: 1 }
+      - expr: count by (alertname, queue) (ALERTS{alertstate="firing",alertname=~"JobOverdue|JobFailing"})
+        eval_time: 40m
+        exp_samples:
+          - { labels: '{alertname="JobOverdue", queue="prune-waitlist"}', value: 1 }
+          - { labels: '{alertname="JobFailing", queue="domain-sweep"}', value: 1 }
+          - { labels: '{alertname="JobFailing", queue="ingest"}', value: 1 }
+      - expr: count by (alertname, queue) (ALERTS{alertstate="firing",alertname=~"JobOverdue|JobFailing"})
+        eval_time: 41m
+        exp_samples:
+          - { labels: '{alertname="JobOverdue", queue="prune-waitlist"}', value: 1 }
+          - { labels: '{alertname="JobFailing", queue="domain-sweep"}', value: 1 }
+          - { labels: '{alertname="JobFailing", queue="ingest"}', value: 1 }
+          - { labels: '{alertname="JobOverdue", queue="embed-sweep"}', value: 1 }
+          - { labels: '{alertname="JobOverdue", queue="ingest-sweep"}', value: 1 }
+  - name: jobs that must not raise an alert
+    interval: 1m
+    input_series:
+      # Healthy, with a restart at minute 60 that marks every series stale.
+      - {
+          series: 'gobbit_job_scheduled_since_timestamp_seconds{queue="usage-poll"}',
+          values: '-100000x59 stale _x2 -100000x60',
+        }
+      - {
+          series: 'gobbit_job_overdue_after_seconds{queue="usage-poll"}',
+          values: '10800x59 stale _x2 10800x60',
+        }
+      - {
+          series: 'gobbit_job_last_success_timestamp_seconds{queue="usage-poll"}',
+          values: '0+60x59 stale _x2 3780+60x60',
+        }
+      - { series: 'gobbit_job_last_result{queue="usage-poll"}', values: '1x59 stale _x2 1x60' }
+      - { series: 'gobbit_job_failed_last_hour{queue="usage-poll"}', values: '0x59 stale _x2 0x60' }
+      # One job of an on-demand queue: 3 runs in error, then failed for good.
+      - {
+          series: 'gobbit_job_runs_total{queue="link-snapshot",result="error"}',
+          values: '0 1 2 3x120',
+        }
+      - { series: 'gobbit_job_failed_last_hour{queue="link-snapshot"}', values: '0x2 1x60 0x60' }
+      - { series: 'gobbit_job_last_result{queue="link-snapshot"}', values: '_x2 0x120' }
+      - { series: 'gobbit_job_failed_last_hour{queue="embed-item"}', values: '2x120' }
+      # Switched off: no schedule, however old the last success.
+      - { series: 'gobbit_job_overdue_after_seconds{queue="media-sweep"}', values: '93600x120' }
+      - {
+          series: 'gobbit_job_last_success_timestamp_seconds{queue="media-sweep"}',
+          values: '-500000x120',
+        }
+      - { series: 'gobbit_job_last_result{queue="media-sweep"}', values: '0x120' }
+      # Weekly, last success 7.5 days ago and already deleted from the queue.
+      - {
+          series: 'gobbit_job_scheduled_since_timestamp_seconds{queue="prune-ingest-jobs"}',
+          values: '-2592000x120',
+        }
+      - {
+          series: 'gobbit_job_overdue_after_seconds{queue="prune-ingest-jobs"}',
+          values: '691200x120',
+        }
+      - {
+          series: 'gobbit_job_last_success_timestamp_seconds{queue="prune-ingest-jobs"}',
+          values: '-650000x5 _x115',
+        }
+      # The reminder job pages through RemindersStuck.
+      - {
+          series: 'gobbit_job_scheduled_since_timestamp_seconds{queue="reminder-sweep"}',
+          values: '-100000x120',
+        }
+      - { series: 'gobbit_job_overdue_after_seconds{queue="reminder-sweep"}', values: '900x120' }
+    promql_expr_test:
+      - expr: count_over_time(ALERTS{alertstate="firing",alertname=~"JobOverdue|JobFailing"}[2h])
+        eval_time: 120m
+        exp_samples: []

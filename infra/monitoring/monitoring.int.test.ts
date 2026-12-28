@@ -234,6 +234,64 @@ describe('alert rules', () => {
     90_000,
   );
 
+  it('the job status table tells on demand, switched off, healthy and overdue apart (071)', () => {
+    const { panels } = JSON.parse(readFileSync(join(dir, 'dashboard.json'), 'utf8')) as {
+      panels: { title: string; targets?: { refId: string; expr: string }[] }[];
+    };
+    const targets = panels.find((p) => p.title === 'Job status')!.targets!;
+    const expr = (refId: string) => targets.find((t) => t.refId === refId)!.expr;
+    const series = (metric: string, queue: string, value: number) => ({
+      series: `gobbit_job_${metric}{queue="${queue}"}`,
+      values: `${value}+0x60`,
+    });
+    const scheduled = ['healthy', 'late', 'never'];
+    const samples = (values: Record<string, number>) =>
+      Object.entries(values).map(([queue, value]) => ({ labels: `{queue="${queue}"}`, value }));
+    // Evaluated at 3600 s with 900 s allowed. JSON is valid YAML.
+    const suite = {
+      tests: [
+        {
+          interval: '1m',
+          input_series: [
+            ...[...scheduled, 'off', 'demand'].map((q) => series('failed', q, 0)),
+            ...[...scheduled, 'off'].map((q) => series('overdue_after_seconds', q, 900)),
+            ...scheduled.map((q) => series('scheduled_since_timestamp_seconds', q, 0)),
+            series('last_success_timestamp_seconds', 'healthy', 3500),
+            series('last_success_timestamp_seconds', 'late', 60),
+          ],
+          promql_expr_test: [
+            {
+              expr: expr('E'),
+              eval_time: '1h',
+              exp_samples: samples({ demand: 0, healthy: 2, late: 2, never: 2, off: 1 }),
+            },
+            {
+              expr: expr('F'),
+              eval_time: '1h',
+              exp_samples: samples({ healthy: 0, late: 1, never: 1 }),
+            },
+          ],
+        },
+      ],
+    };
+    const tmp = mkdtempSync(join(tmpdir(), 'gobbit-promql-'));
+    try {
+      chmodSync(tmp, 0o755);
+      writeFileSync(join(tmp, 'table.test.yml'), JSON.stringify(suite));
+      const res = spawnSync(
+        'docker',
+        [
+          ...['run', '--rm', '-v', `${tmp}:/t:ro`, '--entrypoint', 'promtool'],
+          ...[prometheus, 'test', 'rules', '/t/table.test.yml'],
+        ],
+        { encoding: 'utf8', timeout: 60_000 },
+      );
+      expect(res.status, res.stdout + res.stderr).toBe(0);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  }, 90_000);
+
   it('every rule is expected to fire in alerts.test.yml', () => {
     const read = (file: string) => readFileSync(join(dir, file), 'utf8');
     const rules = [...read('alerts.yml').matchAll(/^\s*- alert: (\S+)/gm)].map((m) => m[1]!);

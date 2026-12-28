@@ -932,3 +932,12 @@ Revises D167/D168 (015's locked-host rules).
 - **Journald and allow-list** (D679): in production `api` and `worker` log to the system journal, read by Alloy read-only; each line is rebuilt from named fields. Database, web server and tunnel lines are not sent.
 
 **Rationale**: monitoring on the same server dies with it, and an app cannot report its own death; `up --wait` would let an unhealthy collector fail a deploy; container logs need the Docker socket or every container's files, and removing known fields leaks the ones nobody thought of. Details: `infra/README.md` § Production monitoring, `specs/068-production-monitoring/research.md`.
+
+## ADR-103: The monitoring page and rules ship with the production deploy (D705, D706)
+
+**Decision**: the dashboard and alert rules in `infra/monitoring/` are applied by the pipeline, from the commit that production runs.
+
+- **With the deploy** (D705): a `monitoring-push` job in `deploy-production.yml`, after `deploy`, checks out the deployed commit and runs its `push.sh`. A job of its own, so a refused push leaves the deployment recorded as successful. A merge alone changes nothing.
+- **Credential** (D706): a Grafana service account token with the smallest role that can write dashboards and alert rules (Editor on the free plan, which can also read the stored numbers and shortened log lines). `GRAFANA_URL` and `GRAFANA_PUSH_TOKEN` are optional secrets of the `Production` environment (`main` only). No expiry or regular rotation for now; a leaked token is deleted and replaced.
+
+**Rationale**: page and rules always match the running app, also after deploying an older commit, so a renamed or removed number cannot blind a rule or fire it falsely while production waits for a deploy. Pushing on merge would run the rules ahead of the app. Anyone who can merge to `main` can change what runs with the token: accepted, as for the deploy secrets. Details: `infra/README.md` § Production monitoring, `specs/071-jobs-dashboard/research.md`.
