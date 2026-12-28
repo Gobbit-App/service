@@ -58,6 +58,7 @@ const EN = {
     openPdf: 'Open the PDF',
     pages: (p: { count: number }) => (p.count === 1 ? '1 page' : `${p.count} pages`),
     calcNote: 'Open the card in the app to change the values.',
+    lastChecked: (p: { month: string }) => `Last checked ${p.month}`,
   },
   event: {
     everyYear: 'every year',
@@ -127,6 +128,7 @@ const HE: typeof EN = {
     openPdf: 'פתיחת ה-PDF',
     pages: (p) => (p.count === 1 ? 'עמוד אחד' : `${p.count} עמודים`),
     calcNote: 'כדי לשנות את הערכים, פותחים את הכרטיס באפליקציה.',
+    lastChecked: (p) => `נבדק לאחרונה ב${p.month}`,
   },
   event: {
     everyYear: 'כל שנה',

@@ -95,6 +95,7 @@ import { analyticsHead } from '../public/analytics';
 import { createItemDtoMapper, createSurveyStates } from './item-dtos';
 import { createCoverReference, createMediaReferenceCheck } from './media-reference';
 import { createLinkPreviewFields } from './link-preview-fields';
+import { reviewTransaction } from '../review/publish-proposal';
 import { createLinkChecksService, createLinkProbe } from './link-checks.service';
 import {
   buildSearchServices,
@@ -379,6 +380,7 @@ export function buildServices({
     decks,
     categories,
     items,
+    transaction: reviewTransaction(db),
     favorites,
     reactions,
     summaries: memberSummaries,

@@ -7,6 +7,7 @@ const t = withTestDb({ template: false });
 
 it('0045 keeps people who already have a session as joined, and rolls back', async () => {
   await runMigrations(t.pool);
+  expect(await rollbackLatest(t.pool)).toBe('0046_item_last_checked');
   expect(await rollbackLatest(t.pool)).toBe('0045_waitlist_summary_registered');
 
   const joined = await createAccountUser(t.db);

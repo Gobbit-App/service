@@ -137,6 +137,13 @@ describe('createItemsService', () => {
       decks,
       categories,
       items,
+      transaction: ((fn: any) =>
+        fn({
+          items: {
+            lock: async () => createItemRow(),
+            update: async () => createItemRow({ lastCheckedAt: NOW }),
+          },
+        })) as any,
       favorites,
       reactions: { statesFor: async () => new Map() },
       summaries: {
@@ -941,5 +948,12 @@ describe('createItemsService', () => {
         expect.any(Function),
       );
     });
+  });
+
+  it('markStillCorrect queues no embedding or snapshot work (D690)', async () => {
+    memberships.findActive.mockResolvedValue({ role: 'owner' });
+    await service.markStillCorrect({ user: USER, via: 'session' }, PB_ID);
+    expect(embedQueue.enqueueIfStale).not.toHaveBeenCalled();
+    expect(links.snapshotQueue.enqueueIfNeeded).not.toHaveBeenCalled();
   });
 });

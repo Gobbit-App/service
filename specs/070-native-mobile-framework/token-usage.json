@@ -159,19 +159,50 @@
         "total": 4927580
       },
       "costUSD": 8.4894
+    },
+    {
+      "id": "408a3587-7f33-495d-89f6-9db52f3e7e49#0",
+      "step": "analyze",
+      "continued": true,
+      "startedAt": "2026-12-28T14:40:47.870Z",
+      "endedAt": "2026-12-28T14:41:15.146Z",
+      "sessionId": "408a3587-7f33-495d-89f6-9db52f3e7e49",
+      "machine": "K4VH9MVNCF",
+      "account": {
+        "email": "yoav@cloudinary.tech",
+        "organization": "Cloudinary CTO"
+      },
+      "models": {
+        "claude-opus-5-6": {
+          "input": 10,
+          "output": 2331,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 46157,
+          "cacheRead": 219724,
+          "costUSD": 0.6298
+        }
+      },
+      "tokens": {
+        "input": 10,
+        "output": 2331,
+        "cacheWrite": 46157,
+        "cacheRead": 219724,
+        "total": 268222
+      },
+      "costUSD": 0.6298
     }
   ],
   "totals": {
-    "entries": 5,
-    "sessions": 1,
+    "entries": 6,
+    "sessions": 2,
     "tokens": {
-      "input": 113,
-      "output": 85914,
-      "cacheWrite": 748916,
-      "cacheRead": 5166778,
-      "total": 6001721
+      "input": 123,
+      "output": 88245,
+      "cacheWrite": 795073,
+      "cacheRead": 5386502,
+      "total": 6269943
     },
-    "costUSD": 11.1633,
+    "costUSD": 11.7931,
     "byStep": {
       "specify": {
         "tokens": 264496,
@@ -190,18 +221,18 @@
         "costUSD": 0.264
       },
       "analyze": {
-        "tokens": 4927580,
-        "costUSD": 8.4894
+        "tokens": 5195802,
+        "costUSD": 9.1192
       }
     },
     "byModel": {
       "claude-opus-5-6": {
-        "input": 99,
-        "output": 79346,
+        "input": 109,
+        "output": 81677,
         "cacheWrite5m": 823,
-        "cacheWrite1h": 674342,
-        "cacheRead": 4829435,
-        "costUSD": 11.1474
+        "cacheWrite1h": 720499,
+        "cacheRead": 5049159,
+        "costUSD": 11.7772
       },
       "claude-haiku-5-5": {
         "input": 14,
@@ -214,8 +245,8 @@
     },
     "byMachine": {
       "K4VH9MVNCF": {
-        "tokens": 6001721,
-        "costUSD": 11.1633
+        "tokens": 6269943,
+        "costUSD": 11.7931
       }
     }
   }

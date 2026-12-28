@@ -3,7 +3,7 @@ import type { Item } from '@gobbit/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeItem, makeReminder } from '../test/fixtures';
 import type { PagesData } from './favorite-cache';
-import { queryKeys, SEARCH_KEY } from './query-keys';
+import { itemListQuery, queryKeys, SEARCH_KEY } from './query-keys';
 
 const POST = vi.fn();
 const DELETE = vi.fn();
@@ -89,6 +89,35 @@ describe('Upcoming (037)', () => {
     expect(next.pages[0].data[0]!.status).toBe('archived');
     const other = makeReminder({ hidden: true }, { id: 'r3' });
     expect(nextListData(upcoming, data, other)).toBe(data);
+  });
+});
+
+describe('Cards to check (069)', () => {
+  const toCheck = { kind: 'to-check' } as const;
+  const old = '2000-01-01T00:00:00.000Z';
+  const due = makeItem({ id: 'd1', verifiedAt: old });
+  const next = makeItem({ id: 'd2', verifiedAt: old });
+
+  it('asks the API for flag=to-check', () => {
+    expect(itemListQuery(toCheck, null)).toEqual({ limit: 20, flag: 'to-check' });
+  });
+
+  it('drops archived, deleted and no longer due cards at once', () => {
+    const data = pages(due, next);
+    for (const gone of [
+      { ...due, status: 'archived' as const },
+      { ...due, deletedAt: old },
+      { ...due, lastCheckedAt: new Date().toISOString() },
+    ]) {
+      expect(nextListData(toCheck, data, gone)!.pages[0].data.map((i) => i.id)).toEqual(['d2']);
+    }
+  });
+
+  it('replaces any other change in place and never inserts', () => {
+    const data = pages(due, next);
+    const edited = { ...next, title: 'Edited' };
+    expect(nextListData(toCheck, data, edited)!.pages[0].data).toEqual([due, edited]);
+    expect(nextListData(toCheck, data, makeItem({ id: 'd3', verifiedAt: old }))).toBe(data);
   });
 });
 

@@ -13,7 +13,10 @@ export const NOT_PROPOSED = 'Only proposed items can be reviewed';
 
 /** Repos bound to one transaction: publish/discard change the item, categories and job together. */
 export interface ReviewTxRepos {
-  items: Pick<ItemsRepo, 'findById' | 'update' | 'softDelete' | 'categoryIdsFor' | 'lockProposal'>;
+  items: Pick<
+    ItemsRepo,
+    'findById' | 'update' | 'softDelete' | 'categoryIdsFor' | 'lockProposal' | 'lock'
+  >;
   categories: Pick<CategoriesRepo, 'findBySlug' | 'create' | 'maxPosition'>;
   jobs: Pick<IngestJobsRepo, 'update'>;
 }

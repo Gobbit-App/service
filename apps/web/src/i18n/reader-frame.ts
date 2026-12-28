@@ -10,6 +10,7 @@ export const READER_ROUTES: readonly string[] = [
   '/d/$slug/c/$category',
   '/d/$slug/favorites',
   '/d/$slug/upcoming',
+  '/d/$slug/to-check',
   '/d/$slug/archived',
   '/d/$slug/search',
   '/i/$itemId',

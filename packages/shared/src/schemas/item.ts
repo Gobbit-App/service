@@ -217,6 +217,7 @@ export const itemSchema = z.object({
   sourceUrl: z.string().nullable(),
   sourceKind: z.enum(sourceKinds),
   verifiedAt: z.string().nullable(),
+  lastCheckedAt: isoDateTimeSchema.nullable(),
   createdBy: z.string().nullable(),
   /** D421: who made it; null in personal decks, placeholder when unknown. */
   creator: cardCreatorSchema.nullable(),
@@ -249,7 +250,8 @@ export const itemListQuerySchema = z.object({
   /** P3: `favorite=true` narrows the list to the caller's favorites. */
   favorite: z.enum(['true']).optional(),
   /** D165: `flag=link` lists flagged link cards (needs `item.update`; published only). */
-  flag: z.enum(['link']).optional(),
+  /** 069: `flag=to-check` lists cards due for a check (needs `item.publish`; published only). */
+  flag: z.enum(['link', 'to-check']).optional(),
   cursor: z.string().min(1).optional(),
   limit: limitSchema,
 });

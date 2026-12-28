@@ -146,6 +146,29 @@ describe('mergeProposalPatch cover (044)', () => {
   });
 });
 
+describe('mergeProposalPatch last checked date (069)', () => {
+  const now = new Date('2026-01-01T00:00:00Z');
+  const base = { title: 't', body: 'b', payload: {}, entities: {}, sourceUrl: null, cover: null };
+  const lastCheckedAt = new Date('2024-05-01T00:00:00Z');
+  const patch = (date: Date | null, type: string) =>
+    mergeProposalPatch(
+      { ...base, type: 'text', lastCheckedAt: date } as never,
+      { type } as never,
+      now,
+    );
+
+  it('copies the date of the proposal onto a card that can be checked', () => {
+    expect(patch(lastCheckedAt, 'link').lastCheckedAt).toEqual(lastCheckedAt);
+  });
+
+  it('keeps the target’s date when the proposal has none or the target cannot be checked', () => {
+    expect('lastCheckedAt' in patch(null, 'text')).toBe(false);
+    for (const type of ['event', 'reminder', 'survey']) {
+      expect('lastCheckedAt' in patch(lastCheckedAt, type)).toBe(false);
+    }
+  });
+});
+
 describe('bulkSkipReason (D191)', () => {
   const deckId = 'deck-1';
   const proposal = { deckId, status: 'proposed' as const, deletedAt: null };

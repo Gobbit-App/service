@@ -294,6 +294,14 @@ describe('sameView', () => {
     expect(sameView({ kind: 'all' }, { kind: 'category', slug: 'tech' })).toBe(false);
   });
 
+  it('069: to-check view round-trips', () => {
+    expect(chipHref('my-deck', { kind: 'to-check' })).toBe('/d/my-deck/to-check');
+    expect(viewFromPath('/d/my-deck/to-check')).toEqual({
+      deckSlug: 'my-deck',
+      view: { kind: 'to-check' },
+    });
+  });
+
   it('D165: links view round-trips', () => {
     expect(chipHref('my-deck', { kind: 'links' })).toBe('/d/my-deck/links');
     expect(viewFromPath('/d/my-deck/links')).toEqual({
