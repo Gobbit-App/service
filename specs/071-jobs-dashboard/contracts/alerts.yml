@@ -1,0 +1,21 @@
+# Added to infra/monitoring/alerts.yml.
+- alert: JobOverdue
+  expr: >-
+    (max by (queue) (time() - gobbit_job_scheduled_since_timestamp_seconds{queue!="reminder-sweep"})
+    > max by (queue) (gobbit_job_overdue_after_seconds))
+    unless on (queue)
+    (max by (queue) (time() - max_over_time(gobbit_job_last_success_timestamp_seconds[14d]))
+    <= max by (queue) (gobbit_job_overdue_after_seconds))
+  for: 10m
+  labels: { severity: warn }
+  annotations:
+    summary: 'The {{ $labels.queue }} job has not succeeded within its allowed time.'
+- alert: JobFailing
+  expr: >-
+    max by (queue) (gobbit_job_failed_last_hour) >= 3
+    or (max by (queue) (gobbit_job_last_result) == 0
+    and on (queue) gobbit_job_scheduled_since_timestamp_seconds)
+  for: 15m
+  labels: { severity: warn }
+  annotations:
+    summary: 'The {{ $labels.queue }} job keeps failing.'
