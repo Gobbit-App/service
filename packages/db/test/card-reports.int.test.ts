@@ -129,6 +129,7 @@ describe('0042_card_reports (064)', () => {
 
     // round trip
     expect(await rollbackLatest(t.pool)).toBe(LATEST);
+    expect(await rollbackLatest(t.pool)).toBe('0045_waitlist_summary_registered');
     expect(await rollbackLatest(t.pool)).toBe('0044_item_reactions');
     expect(await rollbackLatest(t.pool)).toBe('0043_password_sign_in');
     expect(await rollbackLatest(t.pool)).toBe(TAG);
