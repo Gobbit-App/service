@@ -38,19 +38,19 @@ Six new worker gauges read from pg-boss tables, one heartbeat gauge, a Jobs row 
 | IV | Aggregates only; never selects job data or output |
 | V | Unit + int; e2e none |
 | VI | N/A |
-| VII | No app env var. Two pipeline secrets, optional, **need approval** (below) |
+| VII | No app env var. Two pipeline secrets, optional, approved 2026-12-28 (below) |
 | VIII | No decision about a person (table below) |
 | IX | Reuses `queueStats`, `registerQueueGauges`, `push.sh`, `reportHeartbeat` |
 | X | N/A |
 
-### Needs approval
+### Approved secrets
 
 | Name | Purpose | Default | Required |
 |------|---------|---------|----------|
 | `GRAFANA_URL` (CI secret) | Grafana address for the push | empty | optional |
 | `GRAFANA_PUSH_TOKEN` (CI secret) | write dashboard and rules | empty | optional |
 
-Implementation starts only after the maintainer approves the names.
+The maintainer approved the names on 2026-12-28.
 
 ## Decisions this plan pins down
 

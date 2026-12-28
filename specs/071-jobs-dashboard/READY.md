@@ -2,11 +2,11 @@ STATUS: READY
 
 # 071 Jobs dashboard — readiness
 
-No unresolved CRITICAL or HIGH findings and no uncovered constrained fields. **Two new pipeline secret names need your approval before implementation** (decision 1).
+No unresolved CRITICAL or HIGH findings and no uncovered constrained fields. The two new pipeline secret names are approved (decision 1).
 
 ## Decisions to check
 
-1. **Two new secrets in the build pipeline.** `GRAFANA_URL` and `GRAFANA_PUSH_TOKEN`, both optional. With neither, the automatic update is skipped. Merging this spec counts as approving the names.
+1. **Two new secrets in the build pipeline.** `GRAFANA_URL` and `GRAFANA_PUSH_TOKEN`, both optional. With neither, the automatic update is skipped. Names approved by the maintainer, 2026-12-28.
 2. **The token can also read what monitoring holds.** On the free plan the smallest role that can update the page can also read the numbers and shortened error lines. It is kept with the production deploy secrets, where only the main branch can use it; anyone who can merge can use it. It has no expiry and no regular rotation for now (your decision, 2026-12-28).
 3. **The page and the alerts update with production, not on merge** (your decision, 2026-12-28). They always match the version that is running, also when an older version is deployed. Hand edits on the monitoring screen are overwritten at the next production deploy.
 4. **Both new alerts are email only.** A job that is late or keeps failing does not ring the phone; late reminders still do, as today. A job and its retries count as one failure (your decision, 2026-12-28).

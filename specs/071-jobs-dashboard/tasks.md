@@ -6,7 +6,7 @@ description: "Tasks for the jobs dashboard"
 
 **Input**: `specs/071-jobs-dashboard/` (plan, spec, research, data-model, contracts, quickstart)
 
-**Before T001**: the maintainer has approved `GRAFANA_URL` and `GRAFANA_PUSH_TOKEN` (plan.md "Needs approval").
+The maintainer approved `GRAFANA_URL` and `GRAFANA_PUSH_TOKEN` on 2026-12-28 (plan.md "Approved secrets").
 
 ## Phase 1: Foundational
 
