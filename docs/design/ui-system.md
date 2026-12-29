@@ -35,7 +35,7 @@ If nothing in the app is close, say so on the plan's UI reference line ("none: <
   - `--gap` between repeating items
 - **Controls never wrap.** A line of buttons, tabs, segments or tools keeps to one line, or changes to a layout made for the narrow width (one column, an even grid, icons only). It never spills one item onto a second line, and a label never breaks inside a tab or segment.
 - **Two or more text buttons go in a `ButtonRow`** (`ui/buttons/ButtonRow`), under the thing they act on: start-aligned, the primary action first and the destructive one last. It makes every button as wide as the widest and keeps one line; when that doesn't fit, it becomes one column of equal buttons. Don't write a flex container for buttons, set widths on them, or put text or fields in the row.
-- **Only content may wrap**: text, facts, content chips, thumbnails, and a field beside its own button. Each such selector is listed in `MAY_WRAP` in `ui-system.test.ts`; adding one is a claim that it holds no group of controls.
+- **Only content may wrap**: text, facts, content chips, thumbnails, a field beside its own button, and a list text beside its one `ButtonRow` (which moves under the text whole). Each such selector is listed in `MAY_WRAP` in `ui-system.test.ts`; adding one is a claim that it holds no group of controls.
 - **Media is capped**: in forms by the sibling's max width; in reading views by `CloudImage` with its box taken from the stored dimensions (D161).
 - **One column on phones.** A second column appears only at a listed breakpoint, and only if the sibling has one.
 

@@ -2443,11 +2443,22 @@ input[type='checkbox']:disabled {
 
 .token-list__item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--gap);
   padding: 10px 0;
   border-bottom: 1px solid var(--color-border);
+}
+
+/* The text keeps its width; the two buttons move under it as one row. */
+.token-list__item > :first-child {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.token-list__item > .button-row {
+  flex: none;
 }
 
 .token-secret__row {
