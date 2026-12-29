@@ -9,6 +9,7 @@ import { isNetworkError } from '../api/network-state';
 import { queryKeys } from '../api/query-keys';
 import { useSignOut } from '../app/use-sign-out';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
 import { downloadExport, EXPORT_LABEL, exportErrorMessage } from './export';
@@ -127,7 +128,7 @@ export function DeleteAccountPage(): ReactElement {
               Stays: the cards you made in shared decks, shown with a placeholder name instead of
               yours. You have {ACCOUNT_UNDO_DAYS} days to undo from the link in the email we send.
             </p>
-            <div className="settings-actions">
+            <ButtonRow>
               <Button
                 icon="file"
                 label={EXPORT_LABEL}
@@ -135,7 +136,7 @@ export function DeleteAccountPage(): ReactElement {
                 disabled={download.isPending || !online}
                 onClick={() => download.mutate()}
               />
-            </div>
+            </ButtonRow>
             {download.isError && (
               <p className="form-error" role="alert">
                 {exportErrorMessage(download.error)}
@@ -197,7 +198,7 @@ export function DeleteAccountPage(): ReactElement {
               {notice}
             </p>
           )}
-          <div className="settings-actions">
+          <ButtonRow>
             <Button
               icon="trash"
               label="Delete my account"
@@ -206,7 +207,7 @@ export function DeleteAccountPage(): ReactElement {
               disabledReason={online ? null : 'You’re offline'}
               onClick={() => setAsking(true)}
             />
-          </div>
+          </ButtonRow>
         </SettingsSection>
       )}
       {asking && (
@@ -222,7 +223,7 @@ export function DeleteAccountPage(): ReactElement {
           <p id={descriptionId} className="sheet__text">
             You will be signed out everywhere now. You have {ACCOUNT_UNDO_DAYS} days to undo it.
           </p>
-          <div className="sheet__actions">
+          <ButtonRow className="sheet__actions">
             <Button
               ref={safeRef}
               icon="close"
@@ -236,7 +237,7 @@ export function DeleteAccountPage(): ReactElement {
               disabled={close.isPending}
               onClick={confirm}
             />
-          </div>
+          </ButtonRow>
         </Sheet>
       )}
     </>

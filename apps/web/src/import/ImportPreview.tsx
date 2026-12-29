@@ -11,6 +11,7 @@ import {
   type PreviewRow,
 } from './preview-rows';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 
 /** D189: the parsed notes before anything is sent; too many rows must be split first. */
 export function ImportPreview({
@@ -73,7 +74,7 @@ export function ImportPreview({
           ))}
         </ol>
       )}
-      <div className="import-preview__actions">
+      <ButtonRow>
         <Button
           icon="file-import"
           label={busy ? 'Importing…' : `Import ${count} ${count === 1 ? 'card' : 'cards'}`}
@@ -81,7 +82,7 @@ export function ImportPreview({
           onClick={onImport}
         />
         <Button icon="back" label="Back" variant="ghost" disabled={busy} onClick={onBack} />
-      </div>
+      </ButtonRow>
     </section>
   );
 }

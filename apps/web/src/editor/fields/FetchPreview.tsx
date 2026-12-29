@@ -31,8 +31,14 @@ type Outcome = 'filled' | 'none' | null;
 export function FetchPreview({
   deckId,
   disabled,
+  children,
   ...ctx
-}: LinkPreviewSlotContext & { deckId: string; disabled: boolean }): ReactElement {
+}: LinkPreviewSlotContext & {
+  deckId: string;
+  disabled: boolean;
+  /** Places the button in a row with others; alone without it. */
+  children?: (button: ReactElement) => ReactElement;
+}): ReactElement {
   const online = useOnline();
   const lookup = useLinkPreview(deckId);
   const [outcome, setOutcome] = useState<Outcome>(null);
@@ -61,16 +67,20 @@ export function FetchPreview({
 
   const canFetch = online && !disabled && !lookup.isPending && isHttpUrl(ctx.url);
 
+  const button = (
+    <Button
+      icon="link"
+      label={lookup.isPending ? 'Fetching preview…' : 'Fetch preview'}
+      variant="ghost"
+      onClick={fetchPreview}
+      disabled={!canFetch}
+      aria-busy={lookup.isPending || undefined}
+    />
+  );
+
   return (
     <div className="fetch-preview">
-      <Button
-        icon="link"
-        label={lookup.isPending ? 'Fetching preview…' : 'Fetch preview'}
-        variant="ghost"
-        onClick={fetchPreview}
-        disabled={!canFetch}
-        aria-busy={lookup.isPending || undefined}
-      />
+      {children ? children(button) : button}
       <p className="muted fetch-preview__status" role="status">
         {!online
           ? 'Fetching a preview needs a connection.'

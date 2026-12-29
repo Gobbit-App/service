@@ -4,6 +4,7 @@ import { useOnline } from '../../api/offline';
 import { CoverBar } from '../../cards/CoverBar';
 import { useCloudName } from '../../cards/use-cloud-name';
 import { Button } from '../../ui/buttons/Button';
+import { ButtonRow } from '../../ui/buttons/ButtonRow';
 import { checkImageFile } from '../image-file';
 import { useDropImage } from '../use-drop-image';
 import { useImageUpload, type UseImageUploadOptions } from '../use-image-upload';
@@ -82,7 +83,7 @@ export function CoverField({
           <Button icon="close" label="Cancel upload" variant="ghost" onClick={upload.cancel} />
         </div>
       ) : (
-        <div className="image-fields__pick">
+        <ButtonRow>
           <PickButton
             label={cover ? 'Replace' : 'Add cover'}
             ariaLabel={cover ? 'Replace cover image' : 'Add cover image'}
@@ -103,7 +104,7 @@ export function CoverField({
               disabled={disabled}
             />
           )}
-        </div>
+        </ButtonRow>
       )}
 
       {state.status === 'failed' && (

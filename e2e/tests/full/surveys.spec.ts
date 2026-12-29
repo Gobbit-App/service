@@ -52,6 +52,7 @@ test('closed results stay hidden until the maintainer shows them now @full', asy
   await card.getByRole('button', { name: 'More actions' }).click();
   await author.getByRole('menuitem', { name: 'Show results now' }).click();
   await author.getByRole('dialog').getByRole('button', { name: 'Show results now' }).click();
+  await expect(author.getByRole('dialog')).toBeHidden();
   await expect(card).toContainText('1 person answered');
 
   await readerPage.reload();

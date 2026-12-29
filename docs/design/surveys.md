@@ -141,7 +141,7 @@ From [`specs/056-survey-cards/implementation-notes.md`](../../specs/056-survey-c
 - The named-survey API (T052) landed inside T037 and T046.
 - Survey cards clamp like any card; in a clamped list card the form is replaced by a "Take survey"
   link to the full card (`/i/:id`), and the form shows in the full view and Browse. Labels stay
-  visible on phone inside `.survey-form`, `.survey-notice`, `.survey-results` and `.dismiss-dialog`
+  visible on phone inside `.survey-form`, `.survey-notice`, `.survey-results` and dialogs
   (Button hides labels below 480 px by design). The disabled Survey tile shows its reason in place
   of its description, no tooltip.
 - T055 only exercises `pickStartType(surveyOff)`; the role and personal rule lives in

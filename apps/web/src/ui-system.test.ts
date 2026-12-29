@@ -1,4 +1,5 @@
 import { globSync, readFileSync } from 'node:fs';
+import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -54,13 +55,50 @@ const UNSTYLED_BASELINE = new Set<string>([
   'toast__message',
   'token-form',
 ]);
-const RAW_SPACING_BASELINE = 193;
-const RAW_FONT_SIZE_BASELINE = 69;
+/**
+ * What may flow onto a second line: text, facts, chips that are content, thumbnails, and a field
+ * beside its own button. Never a group of controls (ui-system.md §2).
+ */
+const MAY_WRAP = new Set<string>([
+  '.about__update',
+  '.admin-form__row',
+  '.admin-member',
+  '.admin-public__url',
+  '.browse-section__categories',
+  '.card-editor fieldset',
+  '.card__chips',
+  '.card__meta',
+  '.category-chips__list',
+  '.editor__banner',
+  '.entity-chips',
+  '.event-fields__times',
+  '.event-notify__row',
+  '.event-notify__summary',
+  '.image-fields__failed',
+  '.image-fields__progress',
+  '.import-row__category',
+  '.recent-searches ul',
+  '.review-source',
+  '.rich-editor__fallback',
+  '.rich-editor__panel',
+  '.saved-entry__labels',
+  '.saved-error',
+  '.share-thumbs',
+  '.survey-notice--blocked',
+  '.waitlist-row',
+]);
+const RAW_SPACING_BASELINE = 175;
+const RAW_FONT_SIZE_BASELINE = 68;
 const BREAKPOINTS = new Set(['479.98px', '480px', '600px', '767.98px', '768px']);
 /** Legacy breakpoints (ui-system.md §3); remove as they go, never add. */
 const LEGACY_BREAKPOINTS = new Set(['400px', '760px', '767px']);
 
 const allCss = Object.values(css).join('\n');
+const wrapping = [
+  ...allCss
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .matchAll(/([^{};]+)\{[^{}]*flex-(?:wrap|flow):[^;}]*\bwrap\b/g),
+].flatMap((m) => m[1]!.split(',').map((selector) => selector.trim().replace(/\s+/g, ' ')));
 const declarations = (pattern: RegExp) =>
   Object.entries(css).flatMap(([file, text]) =>
     text
@@ -84,6 +122,51 @@ function classesInUse(): Map<string, string> {
     }
   }
   return found;
+}
+
+/** Any `…Button` counts, so a wrapper component can't hide one; icon buttons are the exception. */
+const isRowButton = (tag: string) => /(Button|ButtonLink)$/.test(tag) && tag !== 'IconButton';
+type JsxNode = ts.JsxElement | ts.JsxSelfClosingElement;
+const isElement = (node: ts.Node): node is JsxNode =>
+  ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node);
+const tagOf = (node: JsxNode) =>
+  (ts.isJsxElement(node) ? node.openingElement : node).tagName.getText();
+
+/** The most buttons a node can put side by side: sees through fragments, conditions and `.map`. */
+function sideBySide(node: ts.Node): number {
+  if (isElement(node)) return isRowButton(tagOf(node)) ? 1 : 0;
+  if (ts.isConditionalExpression(node)) {
+    return Math.max(sideBySide(node.whenTrue), sideBySide(node.whenFalse));
+  }
+  let sum = 0;
+  node.forEachChild((child) => void (sum += sideBySide(child)));
+  const isMap =
+    ts.isCallExpression(node) && /\.(map|flatMap)$/.test(node.expression.getText().trim());
+  return isMap && sum > 0 ? 2 : sum;
+}
+
+function buttonRowProblems(file: string, text: string): string[] {
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const problems: string[] = [];
+  const visit = (node: ts.Node, insideJsx: boolean) => {
+    const at = () => `${file}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1}`;
+    if (ts.isJsxElement(node) || (ts.isJsxFragment(node) && !insideJsx)) {
+      const inRow = ts.isJsxElement(node) && tagOf(node) === 'ButtonRow';
+      const buttons = node.children.reduce((sum, child) => sum + sideBySide(child), 0);
+      if (!inRow && buttons > 1) problems.push(`${at()}: ${buttons} buttons outside <ButtonRow>`);
+    }
+    if (isElement(node) && /^[a-z]/.test(tagOf(node))) {
+      let parent = node.parent;
+      while (parent && !ts.isJsxElement(parent)) parent = parent.parent;
+      if (parent && tagOf(parent) === 'ButtonRow') {
+        problems.push(`${at()}: <${tagOf(node)}> inside <ButtonRow>, which holds buttons only`);
+      }
+    }
+    const inside = insideJsx || isElement(node) || ts.isJsxFragment(node);
+    node.forEachChild((child) => visit(child, inside));
+  };
+  visit(source, false);
+  return problems;
 }
 
 describe('UI system (D416)', () => {
@@ -127,5 +210,33 @@ describe('UI system (D416)', () => {
       .map((m) => m[1])
       .filter((bp) => !BREAKPOINTS.has(bp) && !LEGACY_BREAKPOINTS.has(bp));
     expect(off).toEqual([]);
+  });
+
+  it('only listed content wraps; controls never do', () => {
+    expect(wrapping.filter((selector) => !MAY_WRAP.has(selector))).toEqual([]);
+    expect(
+      [...MAY_WRAP].filter((selector) => !wrapping.includes(selector)),
+      'remove these from MAY_WRAP',
+    ).toEqual([]);
+  });
+
+  it('two or more text buttons sit in a ButtonRow, so they never wrap or differ in width', () => {
+    const problems = Object.entries(tsx).flatMap(([file, text]) => buttonRowProblems(file, text));
+    expect(problems, 'use ui/buttons/ButtonRow (ui-system.md §2)').toEqual([]);
+  });
+
+  it.each([
+    ['a plain div', '<div><Button /><Button /></div>', 1],
+    ['a component parent', '<Section><ButtonLink /><PickButton /></Section>', 1],
+    ['conditions and fragments', '<div><Button />{a && <><Button /></>}</div>', 1],
+    ['wrapped buttons', '<div><LikeButton /><UsefulButton /></div>', 1],
+    ['a mapped button', '<div>{list.map((x) => <Button key={x} />)}</div>', 1],
+    ['a bare fragment', '<><Button /><Button /></>', 1],
+    ['text inside a row', '<ButtonRow><Button /><p /></ButtonRow>', 1],
+    ['a ButtonRow', '<ButtonRow><Button />{a && <><Button /></>}</ButtonRow>', 0],
+    ['either of two buttons', '<div>{a ? <Button /> : <Button />}</div>', 0],
+    ['one button beside icons', '<div><Button /><IconButton /><p /></div>', 0],
+  ])('the button row check reads %s', (_name, jsx, count) => {
+    expect(buttonRowProblems('x.tsx', `const x = ${jsx};`)).toHaveLength(count);
   });
 });

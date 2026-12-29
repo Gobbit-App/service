@@ -75,12 +75,6 @@
   margin: 0 0 var(--space-2);
 }
 
-.about__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
 .about__fine {
   margin: 0 0 var(--space-4);
   color: var(--color-muted);

@@ -2,6 +2,7 @@ import { useId, useRef, type ReactElement } from 'react';
 import type { ItemType } from '@gobbit/shared';
 import { supportsCover } from '@gobbit/shared/card-cover';
 import { Button } from '../../ui/buttons/Button';
+import { ButtonRow } from '../../ui/buttons/ButtonRow';
 import { Sheet } from '../../ui/sheet/Sheet';
 import { TYPE_LABELS } from './type-tiles';
 
@@ -34,10 +35,10 @@ export function SwitchTypeConfirm({
         {hasCover && !supportsCover(to) ? ', and so will the cover image' : ''}. The title, text and
         categories stay.
       </p>
-      <div className="sheet__actions">
+      <ButtonRow className="sheet__actions">
         <Button ref={keepRef} icon="undo" label={`Keep ${current}`} onClick={onKeep} />
         <Button icon="check" label="Switch" variant="danger" onClick={onSwitch} />
-      </div>
+      </ButtonRow>
     </Sheet>
   );
 }

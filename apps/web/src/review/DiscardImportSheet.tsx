@@ -1,5 +1,6 @@
 import { useId, useRef, type ReactElement } from 'react';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
 
 /** D191: confirm discarding every still-proposed card of one import; Cancel is the safe default. */
@@ -25,7 +26,7 @@ export function DiscardImportSheet({
       <p id={textId} className="sheet__text">
         Every card still waiting from <span dir="auto">“{source}”</span> will be discarded.
       </p>
-      <div className="sheet__actions">
+      <ButtonRow className="sheet__actions">
         <Button ref={cancelRef} icon="undo" label="Cancel" onClick={onCancel} />
         <Button
           icon="trash"
@@ -34,7 +35,7 @@ export function DiscardImportSheet({
           disabled={busy}
           onClick={onConfirm}
         />
-      </div>
+      </ButtonRow>
     </Sheet>
   );
 }

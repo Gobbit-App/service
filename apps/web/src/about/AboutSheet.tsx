@@ -6,7 +6,7 @@ import { HEADER_LOGO_SRC } from '../app/AppHeader';
 import { mainUrl } from '../app/host';
 import { usePendingUpdate } from '../app/sw-update-store';
 import { Button } from '../ui/buttons/Button';
-import { ButtonLink } from '../ui/buttons/ButtonLink';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
 import {
   copyrightLine,
@@ -139,50 +139,40 @@ export function AboutSheet({
           </a>
           , built on open-source packages whose notices ship with the app.
         </p>
-        <div className="about__links">
-          <ButtonLink
-            href={mainUrl(PRIVACY_PATH)}
-            icon="external"
-            label="Privacy notice"
-            variant="ghost"
-            external
-          />
-          <ButtonLink
-            href={SOURCE_URL}
-            icon="external"
-            label="Source code"
-            variant="ghost"
-            external
-          />
-          <ButtonLink
-            href={NOTICES_PATH}
-            icon="external"
-            label="Open-source notices"
-            variant="ghost"
-            external
-          />
-          <ButtonLink
-            href={ISSUES_URL}
-            icon="external"
-            label="Report a problem"
-            variant="ghost"
-            external
-          />
-          <ButtonLink
-            href={SECURITY_URL}
-            icon="external"
-            label="Security policy"
-            variant="ghost"
-            external
-          />
-        </div>
+        <ul className="about__credits">
+          <li>
+            <a href={mainUrl(PRIVACY_PATH)} target="_blank" rel="noopener noreferrer">
+              Privacy notice
+            </a>
+          </li>
+          <li>
+            <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
+              Source code
+            </a>
+          </li>
+          <li>
+            <a href={NOTICES_PATH} target="_blank" rel="noopener noreferrer">
+              Open-source notices
+            </a>
+          </li>
+          <li>
+            <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
+              Report a problem
+            </a>
+          </li>
+          <li>
+            <a href={SECURITY_URL} target="_blank" rel="noopener noreferrer">
+              Security policy
+            </a>
+          </li>
+        </ul>
       </section>
 
       <p className="about__fine">{copyrightLine(build.builtAt)}</p>
 
-      <div className="sheet__actions">
+      <ButtonRow className="sheet__actions">
         <Button ref={closeRef} icon="close" label="Close" onClick={onClose} />
-      </div>
+      </ButtonRow>
     </Sheet>
   );
 }

@@ -1,5 +1,6 @@
 import { useId, useRef, type ReactElement } from 'react';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
 
 /**
@@ -30,10 +31,10 @@ export function DiscardChangesDialog({
       <p id={descriptionId} className="sheet__text">
         Your changes to {subject} haven&apos;t been saved.
       </p>
-      <div className="sheet__actions">
+      <ButtonRow className="sheet__actions">
         <Button ref={keepRef} icon="edit" label="Keep editing" onClick={onKeep} />
         <Button icon="trash" label="Discard" variant="danger" onClick={onDiscard} />
-      </div>
+      </ButtonRow>
     </Sheet>
   );
 }

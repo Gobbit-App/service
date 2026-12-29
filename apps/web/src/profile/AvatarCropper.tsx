@@ -8,6 +8,7 @@ import {
   type ReactElement,
 } from 'react';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
 
 /** The circle's box on screen (px, a measure) and the stored photo's side. */
@@ -189,10 +190,10 @@ export default function AvatarCropper({
           />
         </label>
       </div>
-      <div className="sheet__actions">
+      <ButtonRow className="sheet__actions">
         <Button icon="check" label="Use photo" onClick={confirm} disabled={!view} />
         <Button icon="close" label="Cancel" variant="ghost" onClick={onCancel} />
-      </div>
+      </ButtonRow>
     </Sheet>
   );
 }

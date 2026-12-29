@@ -5,6 +5,7 @@ import { trackContent } from '../analytics/analytics';
 import { shareItem, type ShareNavigator } from '../lib/share';
 import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { IconButton } from '../ui/buttons/IconButton';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
 import { AdminError } from './AdminError';
@@ -134,7 +135,7 @@ function InviteLinkRow({
         )}
         {(link.state === 'waiting' || invalid) &&
           (confirming ? (
-            <>
+            <ButtonRow>
               <Button
                 icon="user-minus"
                 label="Revoke the link"
@@ -148,7 +149,7 @@ function InviteLinkRow({
                 variant="ghost"
                 onClick={() => setConfirming(false)}
               />
-            </>
+            </ButtonRow>
           ) : (
             <Button
               icon="user-minus"

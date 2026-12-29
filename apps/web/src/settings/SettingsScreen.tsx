@@ -7,6 +7,7 @@ import { isNetworkError } from '../api/network-state';
 import { configQuery, decksQuery, meQuery } from '../api/queries';
 import { Button } from '../ui/buttons/Button';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
 import { AppearanceSection } from './AppearanceSection';
 import { downloadExport, EXPORT_LABEL, exportErrorMessage } from './export';
@@ -23,7 +24,7 @@ function DataSection(): ReactElement {
   return (
     <SettingsSection title="Your data">
       <p className="settings-notice">Download everything you have in Gobbit as one file.</p>
-      <div className="settings-actions">
+      <ButtonRow>
         <Button
           icon="file"
           label={EXPORT_LABEL}
@@ -38,7 +39,7 @@ function DataSection(): ReactElement {
           label="Delete my account"
           variant="ghost"
         />
-      </div>
+      </ButtonRow>
       {download.isError && (
         <p className="form-error" role="alert">
           {exportErrorMessage(download.error)}
@@ -96,14 +97,16 @@ export function SettingsScreen(): ReactElement {
       </SettingsSection>
       {me.data?.isPlatformAdmin && (
         <SettingsSection title="Platform">
-          <ButtonLink href="/admin/waitlist" icon="list" label="Waitlist" variant="ghost" />
-          <ButtonLink href="/admin/decks" icon="key" label="Waiting decks" variant="ghost" />
-          <ButtonLink
-            href="/admin/domains"
-            icon="link"
-            label={DOMAINS_LINK_LABEL}
-            variant="ghost"
-          />
+          <ButtonRow>
+            <ButtonLink href="/admin/waitlist" icon="list" label="Waitlist" variant="ghost" />
+            <ButtonLink href="/admin/decks" icon="key" label="Waiting decks" variant="ghost" />
+            <ButtonLink
+              href="/admin/domains"
+              icon="link"
+              label={DOMAINS_LINK_LABEL}
+              variant="ghost"
+            />
+          </ButtonRow>
         </SettingsSection>
       )}
       {!ingest.enabled && (

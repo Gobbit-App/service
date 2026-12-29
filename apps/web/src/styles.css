@@ -539,7 +539,64 @@ h2 {
   }
 }
 
+/* The only way to set buttons side by side (ui/buttons/ButtonRow): equal columns, never a wrap. */
+.button-row {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--space-2);
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.error-state > .button-row {
+  margin-inline: auto;
+}
+
+.button-row > .button {
+  justify-self: stretch;
+  /* Not --tap: a fixed minimum lets a column shrink under its label, and the row would "fit". */
+  min-width: auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 479.98px) {
+  .button-row > .button {
+    padding-inline: 11px;
+  }
+}
+
+/* Equal columns don't fit: one column of equal buttons, where a long label may take two lines. */
+.button-row--tight {
+  grid-auto-flow: row;
+  width: 100%;
+}
+
+.button-row--tight > .button {
+  white-space: normal;
+}
+
+/* A bar of tools stays one line: icons only, as on phones. */
+.button-row--tight[role='toolbar'],
+.card__reactions.button-row--tight,
+.card__bar > .button-row--tight {
+  grid-auto-flow: column;
+  width: fit-content;
+}
+
+.button-row--tight[role='toolbar'] .button__label,
+.card__reactions.button-row--tight .button__label,
+.card__bar > .button-row--tight .button__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* A button on its own line has room for words: keep its label on phones (the sheet does the same). */
+dialog .button-row .button__label,
 .error-state .button--icon .button__label,
 .sign-in-form .button--icon .button__label,
 .sign-in__alternatives .button__label,
@@ -552,8 +609,10 @@ h2 {
   height: auto;
   overflow: visible;
   clip-path: none;
+  white-space: inherit;
 }
 
+dialog .button-row .button[data-tip]:not([aria-disabled='true'])::after,
 .consent-prompt .button--icon[data-tip]:not([aria-disabled='true'])::after {
   display: none;
 }
@@ -1043,11 +1102,6 @@ h2 {
   margin-top: var(--gap);
 }
 
-.new-deck__actions {
-  display: flex;
-  gap: var(--gap);
-}
-
 .item-list__more {
   display: flex;
   justify-content: center;
@@ -1111,7 +1165,6 @@ h2 {
 /* D213: the action bar, the card's last row; the menu button sits at the inline end. */
 .card__bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   margin: var(--gap) -8px -8px;
@@ -1282,29 +1335,12 @@ h2 {
 
 /* 066 (D665): Like and Useful, above the action bar. */
 .card__reactions {
-  display: flex;
-  align-items: center;
   position: relative;
-  gap: var(--space-2);
   margin-top: var(--gap);
 }
 
-.card__reactions .button {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-/* Too narrow for the words (measured in CardReactions): icon and count, the name stays. */
-.card__reactions--compact .button__label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
 /* The count reads as part of the label: a word space apart, not the icon gap. */
-.card__reactions:not(.card__reactions--compact) .button__count {
+.card__reactions:not(.button-row--tight) .button__count {
   margin-inline-start: calc(-1 * var(--space-1));
 }
 
@@ -1724,22 +1760,14 @@ h2 {
 }
 
 .empty-state__action {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  justify-items: center;
   gap: var(--gap);
 }
 
 .error-state h1,
 .error-state h2 {
   font-size: 1.25rem;
-}
-
-.error-state__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
 }
 
 /* A compact brushed-glass strip centred above the bottom bar: one row, mint Reload (its label stays
@@ -1941,7 +1969,7 @@ h2 {
   resize: vertical;
 }
 
-.card-editor .button {
+.card-editor .button:not(.button-row > *) {
   justify-self: start;
 }
 
@@ -2170,12 +2198,6 @@ h2 {
   overflow-wrap: anywhere;
 }
 
-.share-sent__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap);
-}
-
 /* ---------- Your shares (022, D198) ---------- */
 
 .shares__list {
@@ -2224,7 +2246,6 @@ h2 {
 
 .share-row__actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--gap);
 }
@@ -2247,12 +2268,6 @@ h2 {
 
 .consent-prompt p {
   margin: 6px 0 10px;
-}
-
-.consent-prompt__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .switch {
@@ -2354,7 +2369,7 @@ input[type='checkbox']:disabled {
 
 .segmented__options {
   display: inline-flex;
-  flex-wrap: wrap;
+  max-width: 100%;
   border: 1px solid var(--color-border);
   background: var(--pane-bg);
 }
@@ -2364,9 +2379,16 @@ input[type='checkbox']:disabled {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-2);
   font-weight: 550;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+@media (min-width: 480px) {
+  .segmented__option {
+    padding: 0 var(--space-4);
+  }
 }
 
 .segmented__option + .segmented__option {
@@ -2393,11 +2415,8 @@ input[type='checkbox']:disabled {
 }
 
 /* 037: Settings → Notifications push controls */
-.settings-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
+.settings-section > .button-row {
+  margin-bottom: var(--space-2);
 }
 
 .settings-section > h2 {
@@ -2431,7 +2450,6 @@ input[type='checkbox']:disabled {
   border-bottom: 1px solid var(--color-border);
 }
 
-.token-list__actions,
 .token-secret__row {
   display: flex;
   align-items: center;
@@ -2539,17 +2557,9 @@ input[type='checkbox']:disabled {
   min-height: var(--tap);
 }
 
-.review-card__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .review-select-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  gap: var(--space-2);
 }
 
 .review-select-bar__hint {
@@ -2966,12 +2976,6 @@ input[type='checkbox']:disabled {
   font-size: 0.875rem;
 }
 
-.import-preview__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .import-result p,
 .import-result__failed {
   margin: 0;
@@ -3066,10 +3070,8 @@ input[type='checkbox']:disabled {
   color: var(--color-banner-text);
 }
 
-.admin-confirm__actions,
 .admin-member__actions {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -3126,16 +3128,26 @@ input[type='checkbox']:disabled {
 }
 
 .waitlist-admin__filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px var(--gap);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
 }
 
 .waitlist-admin__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+
+.waitlist-admin__tabs .chip {
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+@media (min-width: 600px) {
+  .waitlist-admin__tabs {
+    grid-template-columns: repeat(4, auto);
+  }
 }
 
 .waitlist-admin__count {
@@ -3185,12 +3197,6 @@ input[type='checkbox']:disabled {
   margin: 4px 0 0;
   white-space: pre-line;
   overflow-wrap: anywhere;
-}
-
-.waitlist-row__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .waitlist-row__invite {

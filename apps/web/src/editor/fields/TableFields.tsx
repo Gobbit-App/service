@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { PAYLOAD_MAX_BYTES, TABLE_MAX_COLUMNS, TABLE_MAX_ROWS } from '@gobbit/shared/card-limits';
 import { Button } from '../../ui/buttons/Button';
+import { ButtonRow } from '../../ui/buttons/ButtonRow';
 import { IconButton } from '../../ui/buttons/IconButton';
 import { payloadBytes } from '../validate';
 import { LimitMeter } from './LimitMeter';
@@ -130,7 +131,7 @@ export function TableFields({
           </tbody>
         </table>
       </div>
-      <div className="table-fields__tools">
+      <ButtonRow>
         <Button
           icon="plus"
           label="Add row"
@@ -154,7 +155,7 @@ export function TableFields({
             onClick={clear}
           />
         )}
-      </div>
+      </ButtonRow>
       <p className="muted">
         {rows.length} / {TABLE_MAX_ROWS} rows · {columns.length} / {TABLE_MAX_COLUMNS} columns ·{' '}
         <LimitMeter

@@ -1,6 +1,7 @@
 import { useId, type ReactElement } from 'react';
 import type { Category } from '@gobbit/shared';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 
 /**
  * D184: confirmation before a deck goes public. Names what anyone will see (the public
@@ -46,10 +47,10 @@ export function PublicSwitchDialog({
         Public address: <code>{publicUrl}</code>
       </p>
       <p className="muted">Admins-only and members-only categories stay private.</p>
-      <div className="admin-confirm__actions">
+      <ButtonRow>
         <Button icon="eye" label="Make public" disabled={pending} onClick={onConfirm} />
         <Button icon="close" label="Cancel" variant="ghost" onClick={onCancel} />
-      </div>
+      </ButtonRow>
     </div>
   );
 }

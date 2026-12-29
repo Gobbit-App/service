@@ -16,6 +16,7 @@ import { InviteForm } from './InviteForm';
 import { InviteLinkForm } from './InviteLinkForm';
 import { InviteLinks } from './InviteLinks';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Avatar } from '../ui/Avatar';
 
 /**
@@ -150,10 +151,11 @@ function MemberRow({
       )}
       {controls &&
         (confirming ? (
-          <div className="admin-member__actions">
+          <ButtonRow>
             <Button
               icon="user-minus"
-              label={pending ? 'Cancel the invite' : `Remove ${member.displayName}`}
+              label={pending ? 'Cancel the invite' : 'Remove'}
+              aria-label={pending ? undefined : `Remove ${member.displayName}`}
               variant="danger"
               disabled={busy}
               onClick={() =>
@@ -168,7 +170,7 @@ function MemberRow({
               variant="ghost"
               onClick={() => setConfirming(false)}
             />
-          </div>
+          </ButtonRow>
         ) : (
           <Button
             icon="user-minus"

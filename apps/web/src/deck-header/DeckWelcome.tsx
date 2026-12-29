@@ -11,6 +11,7 @@ import { queryKeys } from '../api/query-keys';
 import { ALL_CATEGORIES, fromListState } from '../browse/browse-params';
 import { withLayer } from '../browse/browse-layer';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
 import {
   addPendingDismissal,
@@ -111,7 +112,7 @@ export function DeckWelcome({
         </p>
       )}
       <p className="sheet__text">{ROLE_COPY[deck.language].welcome[deck.role]}</p>
-      <div className="sheet__actions">
+      <ButtonRow className="sheet__actions">
         <Button ref={start} icon="check" label={copy.start} onClick={close} />
         <Button
           icon="search"
@@ -130,7 +131,7 @@ export function DeckWelcome({
             onClick={() => void openCategories()}
           />
         )}
-      </div>
+      </ButtonRow>
     </Sheet>
   );
 }

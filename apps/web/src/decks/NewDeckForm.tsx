@@ -5,6 +5,7 @@ import { AdminError } from '../deck-admin/AdminError';
 import { DECK_HEADER_COPY } from '../deck-header/deck-header-copy';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { deckHref } from '../ui/chip-order';
 import { useNavigateHref } from '../ui/NavLink';
 
@@ -59,7 +60,7 @@ export function NewDeckForm({ onClose }: { onClose: () => void }): ReactElement 
           </div>
         )
       )}
-      <div className="new-deck__actions">
+      <ButtonRow>
         <Button
           type="submit"
           icon="plus"
@@ -73,7 +74,7 @@ export function NewDeckForm({ onClose }: { onClose: () => void }): ReactElement 
           disabled={create.isPending}
           onClick={handleCancel}
         />
-      </div>
+      </ButtonRow>
     </form>
   );
 }

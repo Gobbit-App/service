@@ -4,6 +4,7 @@ import { api, unwrap } from '../api/client';
 import { TextInput } from '../editor/fields/TextInput';
 import { usernameMessage, useUsernameCheck } from '../profile/use-username-check';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 
 /** D655: a new person's optional username, saved through the profile route. */
 export function UsernameStep({ onDone }: { onDone: () => void }): ReactElement {
@@ -59,10 +60,10 @@ export function UsernameStep({ onDone }: { onDone: () => void }): ReactElement {
             </span>
           }
         />
-        <div className="settings-actions">
+        <ButtonRow>
           <Button type="submit" icon="check" label="Save" disabled={!username || saving} />
           <Button icon="forward" label="Skip" variant="ghost" onClick={onDone} />
-        </div>
+        </ButtonRow>
       </form>
       {failed && (
         <p className="form-error" role="alert">

@@ -130,7 +130,9 @@ export function MediaFacade({
       )}
       <div className="media-facade__bar">
         <span className="media-facade__badge">{badge}</span>
-        {!playing && (
+        {playing ? (
+          <Button icon="close" label={copy.stop} variant="ghost" onClick={release} />
+        ) : (
           <Button
             icon={payload.kind === 'pdf' ? 'file' : 'play'}
             label={payload.kind === 'pdf' ? copy.read : copy.play}
@@ -138,7 +140,6 @@ export function MediaFacade({
             onClick={open}
           />
         )}
-        {playing && <Button icon="close" label={copy.stop} variant="ghost" onClick={release} />}
       </div>
       {offline && (
         <p className="card-muted" role="status">

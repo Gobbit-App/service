@@ -8,6 +8,7 @@ import { queryKeys } from '../api/query-keys';
 import { REPORT_COPY } from '../cards/report-copy';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { UI_COPY } from '../ui/ui-copy';
 import { SURVEY_COPY } from './survey-copy';
 import '../reminders/reminders.css';
@@ -77,28 +78,30 @@ export function RevealDialog({
 
   return (
     <dialog ref={ref} className="dismiss-dialog" aria-labelledby={titleId} onCancel={onCancel}>
-      <h2 id={titleId} className="dismiss-dialog__title">
-        {copy.revealConfirm}
-      </h2>
-      {reveal.isError && (
-        <p className="form-error" role="alert">
-          {lifecycleErrorMessage(reveal.error, copy.revealFailed, language)}
-        </p>
-      )}
-      <div className="dismiss-dialog__buttons">
-        <Button
-          icon="check"
-          label={copy.showResults}
-          disabledReason={online ? null : UI_COPY[language].offlineReason}
-          disabled={reveal.isPending}
-          onClick={() => reveal.mutate()}
-        />
-        <Button
-          icon="close"
-          label={REPORT_COPY[language].cancel}
-          variant="ghost"
-          onClick={onClose}
-        />
+      <div className="dismiss-dialog__body">
+        <h2 id={titleId} className="dismiss-dialog__title">
+          {copy.revealConfirm}
+        </h2>
+        {reveal.isError && (
+          <p className="form-error" role="alert">
+            {lifecycleErrorMessage(reveal.error, copy.revealFailed, language)}
+          </p>
+        )}
+        <ButtonRow>
+          <Button
+            icon="check"
+            label={copy.showResults}
+            disabledReason={online ? null : UI_COPY[language].offlineReason}
+            disabled={reveal.isPending}
+            onClick={() => reveal.mutate()}
+          />
+          <Button
+            icon="close"
+            label={REPORT_COPY[language].cancel}
+            variant="ghost"
+            onClick={onClose}
+          />
+        </ButtonRow>
       </div>
     </dialog>
   );

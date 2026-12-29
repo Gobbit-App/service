@@ -25,8 +25,7 @@
 .survey-card > .button--icon .button__label,
 .survey-form .button--icon .button__label,
 .survey-notice .button--icon .button__label,
-.survey-results .button--icon .button__label,
-.dismiss-dialog .button--icon .button__label {
+.survey-results .button--icon .button__label {
   position: static;
   width: auto;
   height: auto;
@@ -36,8 +35,7 @@
 
 .survey-form .button--icon[data-tip]:not([aria-disabled='true'])::after,
 .survey-notice .button--icon[data-tip]:not([aria-disabled='true'])::after,
-.survey-results .button--icon[data-tip]:not([aria-disabled='true'])::after,
-.dismiss-dialog .button--icon[data-tip]:not([aria-disabled='true'])::after {
+.survey-results .button--icon[data-tip]:not([aria-disabled='true'])::after {
   display: none;
 }
 
