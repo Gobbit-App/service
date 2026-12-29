@@ -266,6 +266,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-28 | K5 | done | The runbook, the design section and ADR-101 are merged. | #292, `infra/README.md`, `docs/adr.md` |
 | 2026-12-28 | K2, K3, E8 | progress | 068 merged and in production. Not ticked: no record yet of the Grafana Cloud setup or of firing each alert (068 T021, T022). | #292 |
 | 2026-12-28 | K3 | progress | 071 merged and on staging, not yet in production. Not ticked: the maintainer's steps (071 T025) are open. | #305 |
+| 2026-12-29 | E2b | deviation | 061 amended to match today's code (route list, migration number). Added: the Saved screen and the delete-account page in Hebrew, and an owner for each leftover string. Dropped: Hebrew for the activity log, which stays an English screen. PRs 3 to 6 follow. | [`061` plan](specs/061-hebrew-reader/plan.md#amendment-2026-12-29) |
 
 ## Goal and definition of done
 

@@ -2,10 +2,12 @@
 
 ## `apps/web/src/i18n/reader-frame.ts`
 
-Two lists of route ids, exactly as generated in `routeTree.gen.ts` (the personal deck's top-level routes mirror the `/d/$slug/…` ones):
+Two lists of route ids, exactly as generated in `routeTree.gen.ts` (amended 2026-12-29 to the ids that exist):
 
-- **Reader** (the person's reader language): `/`, `/d/$slug`, `/d/$slug/`, `/browse`, `/d/$slug/browse`, `/c/$category`, `/d/$slug/c/$category`, `/favorites`, `/d/$slug/favorites`, `/upcoming`, `/d/$slug/upcoming`, `/archived`, `/d/$slug/archived`, `/search`, `/d/$slug/search`, `/i/$itemId`, `/notifications`, `/settings`, `/settings_/profile`.
-- **English** (unchanged in this feature, FR-010): the editor (`/new`, `/d/$slug/new`, `/i/$itemId_/edit`), `/share`, `/shares`, `/d/$slug/shares`, `/review`, `/d/$slug/review`, `/import`, `/d/$slug/import`, `/links`, `/d/$slug/links`, `/log`, `/d/$slug/log`, `/d/$slug/settings`, `/admin/waitlist`, `/sign-in`, `/auth/error`, `/join`.
+- **Reader** (the person's reader language): `/`, `/d/$slug`, `/d/$slug/`, `/d/$slug/browse`, `/d/$slug/c/$category`, `/d/$slug/favorites`, `/d/$slug/upcoming`, `/d/$slug/to-check`, `/d/$slug/archived`, `/d/$slug/search`, `/i/$itemId`, `/notifications`, `/saved`, `/settings`, `/settings_/profile`, `/settings_/delete`.
+- **English** (unchanged in this feature, FR-010): `/d/$slug/new`, `/i/$itemId_/edit`, `/share`, `/d/$slug/shares`, `/d/$slug/review`, `/d/$slug/import`, `/d/$slug/links`, `/d/$slug/log`, `/d/$slug/settings`, `/admin/waitlist`, `/admin/decks`, `/admin/domains`, `/account/reopen`, `/set-password`, `/sign-in`, `/auth/error`, `/join`.
+
+A route moves to the Reader list in the same commit as its Hebrew copy: `/saved` with T067, `/settings_/delete` with T031.
 
 `useFrameLanguage(): Language` takes the deepest matched route: reader → `useReaderLanguage()`, English → `'en'`, no match (not found) → `useReaderLanguage()`.
 

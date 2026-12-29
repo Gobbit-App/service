@@ -6,7 +6,7 @@
 | ----------------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
 | `reader_language` | `text NULL` | `CHECK (reader_language IN ('en','he'))` (`users_reader_language_known`). Null = never set, read as `en` (D585). |
 
-- **Migration**: `0040_reader_language` adds the column and the CHECK; the hand-written down file drops both. No backfill: existing people stay null and keep English (FR-006).
+- **Migration**: `<next>_reader_language` (the next free number when the switch PR is built (`0047` on 2026-12-29)) adds the column and the CHECK; the hand-written down file drops both. No backfill: existing people stay null and keep English (FR-006).
 - **Drizzle**: `readerLanguage` on `users` with the CHECK.
 
 ### State

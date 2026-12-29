@@ -92,19 +92,49 @@
         "total": 949019
       },
       "costUSD": 0.6334
+    },
+    {
+      "id": "3885a21e-dba8-4e91-83e9-8001548b3741#1",
+      "step": "analyze",
+      "startedAt": "2026-12-29T15:52:29.602Z",
+      "endedAt": "2026-12-29T15:52:40.194Z",
+      "sessionId": "3885a21e-dba8-4e91-83e9-8001548b3741",
+      "machine": "K4VH9MVNCF",
+      "account": {
+        "email": "yoav@cloudinary.tech",
+        "organization": "Cloudinary CTO"
+      },
+      "models": {
+        "claude-opus-5-6": {
+          "input": 6,
+          "output": 1453,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 19948,
+          "cacheRead": 216175,
+          "costUSD": 0.3439
+        }
+      },
+      "tokens": {
+        "input": 6,
+        "output": 1453,
+        "cacheWrite": 19948,
+        "cacheRead": 216175,
+        "total": 237582
+      },
+      "costUSD": 0.3439
     }
   ],
   "totals": {
-    "entries": 3,
-    "sessions": 3,
+    "entries": 4,
+    "sessions": 4,
     "tokens": {
-      "input": 796,
-      "output": 278935,
-      "cacheWrite": 1879480,
-      "cacheRead": 35952854,
-      "total": 38112065
+      "input": 802,
+      "output": 280388,
+      "cacheWrite": 1899428,
+      "cacheRead": 36169029,
+      "total": 38349647
     },
-    "costUSD": 16.2889,
+    "costUSD": 16.6328,
     "byStep": {
       "implement": {
         "tokens": 28457008,
@@ -113,6 +143,10 @@
       "plan": {
         "tokens": 9655057,
         "costUSD": 7.4591
+      },
+      "analyze": {
+        "tokens": 237582,
+        "costUSD": 0.3439
       }
     },
     "byModel": {
@@ -139,6 +173,14 @@
         "cacheWrite1h": 91000,
         "cacheRead": 846360,
         "costUSD": 0.6334
+      },
+      "claude-opus-5-6": {
+        "input": 6,
+        "output": 1453,
+        "cacheWrite5m": 0,
+        "cacheWrite1h": 19948,
+        "cacheRead": 216175,
+        "costUSD": 0.3439
       }
     },
     "byMachine": {
@@ -147,8 +189,8 @@
         "costUSD": 9.4632
       },
       "K4VH9MVNCF": {
-        "tokens": 8706038,
-        "costUSD": 6.8257
+        "tokens": 8943620,
+        "costUSD": 7.1696
       }
     }
   }
