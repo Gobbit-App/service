@@ -46,12 +46,13 @@ export function useCardLifecycle({
   deckSlug: string;
   onDone?: (action: LifecycleAction) => void;
 }): { run: (action: LifecycleAction) => void; isPending: boolean } {
-  const copy = ITEMS_COPY[useFrameLanguage()];
+  const frame = useFrameLanguage();
+  const copy = ITEMS_COPY[frame];
   const qc = useQueryClient();
   const lifecycle = useLifecycle();
 
   function fail(action: LifecycleAction, error: unknown): void {
-    showToast({ message: lifecycleErrorMessage(error, copy.lifecycleFailed[action]) });
+    showToast({ message: lifecycleErrorMessage(error, copy.lifecycleFailed[action], frame) });
   }
 
   function undo(action: LifecycleAction): void {

@@ -210,6 +210,71 @@ This is the curator batch list of Hebrew strings to review, appended per PR.
 
 Curator notes: check the action terms together, since they now come from one table (`items/items-copy.ts`): Dismiss (link note: סגירה; the reminder Dismiss in `card-copy.ts` is התעלמות), Archive (העברה לארכיון), Delete (מחיקה) and Undelete (ביטול מחיקה).
 
+### PR 3
+
+| File | Key | English | Hebrew |
+| --- | --- | --- | --- |
+| event-cards/event-card-copy.ts | status.ended | Ended · {date} | הסתיים · {date} |
+| event-cards/event-card-copy.ts | status.now | Happening now | מתקיים עכשיו |
+| event-cards/event-card-copy.ts | status.nowUntil | Happening now · until {until} | מתקיים עכשיו · עד {until} |
+| event-cards/event-card-copy.ts | status.today | Today · {when} | היום · {when} |
+| event-cards/event-card-copy.ts | status.tomorrow | Tomorrow · {when} | מחר · {when} |
+| event-cards/event-card-copy.ts | status.inDays | In {days} days · {when} | בעוד {days} ימים · {when} (2: בעוד יומיים) |
+| event-cards/event-card-copy.ts | zoneSuffix | {city} time | לפי שעון {city} |
+| event-cards/event-card-copy.ts | mute | Mute notifications | השתקת ההתראות |
+| event-cards/event-card-copy.ts | unmute | Unmute notifications | ביטול השתקת ההתראות |
+| event-cards/event-card-copy.ts | muted | Notifications muted | ההתראות הושתקו |
+| event-cards/event-card-copy.ts | unmuted | Notifications on | ההתראות פעילות |
+| event-cards/event-card-copy.ts | muteFailed | Couldn't mute this event. | לא הצלחנו להשתיק את האירוע. |
+| event-cards/event-card-copy.ts | unmuteFailed | Couldn't unmute this event. | לא הצלחנו לבטל את השתקת האירוע. |
+| reminders/reminder-copy.ts | minutes | 1 minute / 2 minutes / 5 minutes | דקה / שתי דקות / 5 דקות |
+| reminders/reminder-copy.ts | hours | 1 hour / 2 hours / 5 hours | שעה / שעתיים / 5 שעות |
+| reminders/reminder-copy.ts | days | 1 day / 2 days / 5 days | יום / יומיים / 5 ימים |
+| reminders/reminder-copy.ts | dueIn | Due in {duration} · {due} | לביצוע בעוד {duration} · {due} |
+| reminders/reminder-copy.ts | overdue | Overdue by {duration} | באיחור של {duration} |
+| reminders/reminder-copy.ts | showsOn | Shows on {reveal} · Due {due} | יוצג בתאריך {reveal} · לביצוע עד {due} |
+| reminders/reminder-copy.ts | doneBy | Done by {name} | בוצע על ידי {name} (the viewer: בוצע על ידכם) |
+| reminders/reminder-copy.ts | dismissedBy | Dismissed by {name} | התעלמות על ידי {name} (the viewer: התעלמות על ידכם) |
+| reminders/reminder-copy.ts | withResolution | {line} · {resolution} | {line} · {resolution} |
+| reminders/reminder-copy.ts | you | you | אתם |
+| reminders/reminder-copy.ts | someone | someone | מישהו |
+| reminders/reminder-copy.ts | title | Dismiss “{name}” | התעלמות מהתזכורת “{name}” |
+| reminders/reminder-copy.ts | done | Done | בוצע |
+| reminders/reminder-copy.ts | whatHappened | What happened? (optional) | מה קרה? (לא חובה) |
+| reminders/reminder-copy.ts | offline | Dismissing needs a connection. | התעלמות דורשת חיבור לאינטרנט. |
+| reminders/reminder-copy.ts | doneOffReason | turn on Done first | הפעילו קודם את "בוצע" |
+| reminders/reminder-copy.ts | markDone | Mark done | סימון כבוצע |
+| reminders/reminder-copy.ts | dismissOnly | Dismiss without marking done | התעלמות בלי לסמן כבוצע |
+| reminders/reminder-copy.ts | markedDone | Reminder marked done | התזכורת סומנה כבוצעה |
+| reminders/reminder-copy.ts | dismissed | Reminder dismissed | התעלמתם מהתזכורת |
+| reminders/reminder-copy.ts | failed | Couldn't dismiss the reminder. | לא הצלחנו להתעלם מהתזכורת. |
+| reminders/reminder-copy.ts | types: not-a-dismisser | You can't dismiss this reminder. | אין לכם אפשרות להתעלם מהתזכורת הזו. |
+| reminders/reminder-copy.ts | types: invalid-transition | Someone already dismissed this reminder. | כבר התעלמו מהתזכורת הזו. |
+| surveys/survey-copy.ts | open | Open | פתוח |
+| surveys/survey-copy.ts | openUntil | Open · closes {when} | פתוח · נסגר ב-{when} |
+| surveys/survey-copy.ts | closed | Closed | סגור |
+| surveys/survey-copy.ts | namedNotice | Not anonymous: your username shows with your answer | לא אנונימי: שם המשתמש שלכם יוצג לצד התשובה |
+| surveys/survey-copy.ts | member | Member | חבר/ה |
+| surveys/survey-copy.ts | youAnswered | You answered: | עניתם: |
+| surveys/survey-copy.ts | answered | {n} person / people answered | אדם אחד ענה / {n} אנשים ענו |
+| surveys/survey-copy.ts | otherCount | Other: {n} | אחר: {n} |
+| surveys/survey-copy.ts | loadFailed | Couldn't load the answers. | לא הצלחנו לטעון את התשובות. |
+| surveys/survey-copy.ts | seeWho | See who answered | הצגת העונים |
+| surveys/survey-copy.ts | seeOther | See Other answers | הצגת תשובות "אחר" |
+| surveys/survey-copy.ts | resultsAtClose | Results show when the survey closes | התוצאות יוצגו כשהסקר ייסגר |
+| surveys/survey-copy.ts | resultsHidden | Results are hidden | התוצאות מוסתרות |
+| surveys/survey-copy.ts | take | Take survey | מענה על הסקר |
+| surveys/survey-copy.ts | needUsername | You need a username to answer this survey. | כדי לענות על הסקר הזה צריך שם משתמש. |
+| surveys/survey-copy.ts | setUsername | Set a username | הגדרת שם משתמש |
+| surveys/survey-copy.ts | yourAnswer | Your answer | התשובה שלכם |
+| surveys/survey-copy.ts | other | Other | אחר |
+| surveys/survey-copy.ts | otherAnswer | Other answer | תשובה אחרת |
+| surveys/survey-copy.ts | send | Send answer | שליחת התשובה |
+| surveys/survey-copy.ts | sendFailed | Couldn't send your answer. | לא הצלחנו לשלוח את התשובה. |
+| surveys/survey-copy.ts | unavailable | This survey isn't available. | הסקר הזה לא זמין. |
+| surveys/survey-copy.ts | revealConfirm | Show results to everyone now? This can't be undone. | להציג עכשיו את התוצאות לכולם? אי אפשר לבטל את הפעולה. |
+| surveys/survey-copy.ts | revealFailed | Couldn't show the results. | לא הצלחנו להציג את התוצאות. |
+| surveys/survey-copy.ts | showResults | Show results now | הצגת התוצאות עכשיו |
 
 ## Deviations
 
@@ -228,3 +293,15 @@ Curator notes: check the action terms together, since they now come from one tab
 - PR 2 screenshots: the Browse "All" stop was an English literal in `browse/category-cycle.ts` that the ratchet cannot see (it counts only strings with a space, so single words slip through). `categoryCycle` now takes the label and `BROWSE_COPY.allCategories` ("All" / "הכול") supplies it. The same single-word literals remain in `ui/deck-views.ts` `FIXED_LABELS` (All, Favorites, Archived, Links to check), used by the deck header and switcher: they belong to T027 (PR 4), and every PR's screenshots should be checked for other single-word English the ratchet misses.
 - The relative time ("1 minute ago") follows the browser's locale (D591), so a Hebrew frame in an English browser shows a mixed line such as "נוסף 1 minute ago"; the word order reads correctly once PR 6 sets `dir`.
 - Amendment 2026-12-29 ([plan.md](plan.md#amendment-2026-12-29)): facts that main overtook (migration number, route ids) were corrected in place; `/saved` and `/settings_/delete` join the reader, which supersedes T003 (b) for the latter; the activity log leaves the reader ratchet because its only route is English (FR-010).
+- T021 (1): `formatEventWhen` shortened a same-month all-day range by dropping the last word, which broke month-first locales now that `EventCard` passes the device locale; it drops the month only when it comes last.
+- T021 (2): the city in the time-zone note stays in Latin letters (it comes from the zone id), in both languages.
+- T021 (3): the card menu renders in a portal outside `.app`, so PR 6 (T054) must set its `dir` too; the dismiss and reveal dialogs sit inside `.app` and inherit it.
+- T022 (1): dismiss errors now fall back to `lifecycleErrorMessage`; one English text changes: a 403 without a dismiss type reads "You don't have permission to do that." instead of the server's detail.
+- T022 (2): the Hebrew copy stands for the viewer with `אתם` and turns it into `על ידכם`, so a member whose name is exactly `אתם` would read as the viewer.
+- T022 (3): `use-card-lifecycle.ts` and `use-link-check-run.ts` (PR 2) called `lifecycleErrorMessage` without the language, so a Hebrew toast could end in English; both pass it now.
+- T022 (4): the Hebrew dialog title keeps curly quotes while other Hebrew copy uses straight ones; for the curator.
+- T023 (1): the lines of a named survey ("{answer}: {names}") are single strings, isolated in Hebrew with Unicode marks instead of `<bdi>`, and in Hebrew they follow the frame's direction rather than `dir="auto"`.
+- T023 (2): reveal errors now go through `lifecycleErrorMessage`, so in English a lost connection adds "Check your connection and try again." and 403/404 use the shared wording.
+- T023 (3): the character counter in the survey's "Other" field (`editor/fields/LimitMeter`) is still English past 80% of the limit; added to T066.
+- T024 (1): `lifecycleErrorMessage` and `surveyResponseErrorMessage` now require the language, so a caller that forgets it fails typecheck (the T022 (3) mistake). `problemMessages` keeps its English default: its other callers are English screens.
+- T024 (2): the public survey line (`apps/api/src/public/page-copy.ts`, 054) said `חבילה` for deck; changed to `דק`, the word used everywhere else.

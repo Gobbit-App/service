@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Item } from '@gobbit/shared';
@@ -10,20 +10,21 @@ import { useSurveyResults } from '../api/survey-results';
 import type { SurveyCardPayload } from '../cards/payload-guards';
 import { LimitMeter } from '../editor/fields/LimitMeter';
 import { TextInput } from '../editor/fields/TextInput';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { useMinuteClock } from '../lib/use-minute-clock';
 import { Button } from '../ui/buttons/Button';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
+import { SURVEY_COPY, type SurveyCopy } from './survey-copy';
 import { surveyResponseErrorMessage, useSurveyResponse } from './use-survey-response';
 import './surveys.css';
 
-const NAMED_NOTICE = 'Not anonymous: your username shows with your answer';
-const who = (u: string | null) => u ?? 'Member';
-
-function statusLine(open: boolean, deadline: string | null): string {
-  if (!open) return 'Closed';
+function statusLine(copy: SurveyCopy, open: boolean, deadline: string | null): string {
+  if (!open) return copy.closed;
   return deadline
-    ? `Open · closes ${new Date(deadline).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`
-    : 'Open';
+    ? copy.openUntil(
+        new Date(deadline).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }),
+      )
+    : copy.open;
 }
 
 /** 056: the status line, the answer form for a member who has not answered, and "You answered". */
@@ -43,6 +44,11 @@ export function SurveyCard({
   list?: boolean;
 }): ReactElement {
   const qc = useQueryClient();
+  const language = useFrameLanguage();
+  const copy = SURVEY_COPY[language];
+  const who = (u: string | null) => copy.name(u ?? copy.member);
+  // Hebrew lines take the frame direction, not that of whatever a member typed
+  const lineDir = language === 'en' ? 'auto' : undefined;
   const now = useMinuteClock();
   const state = item.survey;
   const response = useSurveyResponse(deckSlug, item.id);
@@ -64,7 +70,7 @@ export function SurveyCard({
     void qc.invalidateQueries({ queryKey: queryKeys.item(item.id) });
   }, [preview, state?.open, passed, qc, item.id]);
 
-  if (!state) return <p className="card-muted">This survey isn't available.</p>;
+  if (!state) return <p className="card-muted">{copy.unavailable}</p>;
 
   const open = state.open && !passed;
   const mine = state.mine;
@@ -85,16 +91,21 @@ export function SurveyCard({
   return (
     <div className="survey-card">
       <p className={`event-status${open ? '' : ' event-status--muted'}`}>
-        {statusLine(open, payload.deadline)}
+        {statusLine(copy, open, payload.deadline)}
       </p>
-      {named && mine && <p className="survey-notice">{NAMED_NOTICE}</p>}
+      {named && mine && <p className="survey-notice">{copy.namedNotice}</p>}
       {mine && (
         <p className="survey-mine">
-          You answered:{' '}
+          {copy.youAnswered}{' '}
           {[
             ...mine.choices.map((i) => payload.answers[i]),
             ...(mine.other ? [mine.other] : []),
-          ].join(', ')}
+          ].map((text, i) => (
+            <Fragment key={i}>
+              {i > 0 && ', '}
+              <bdi>{text}</bdi>
+            </Fragment>
+          ))}
         </p>
       )}
       {state.results ? (
@@ -120,24 +131,27 @@ export function SurveyCard({
               );
             })}
           </ul>
-          <p className="card-muted">
-            {state.total ?? 0} {state.total === 1 ? 'person' : 'people'} answered
-          </p>
-          {state.results.other > 0 && <p className="card-muted">Other: {state.results.other}</p>}
+          <p className="card-muted">{copy.answered(state.total ?? 0)}</p>
+          {state.results.other > 0 && (
+            <p className="card-muted">{copy.otherCount(state.results.other)}</p>
+          )}
           {(state.results.other > 0 || (named && (state.total ?? 0) > 0)) &&
             (showOther ? (
               <ul className="survey-results__other">
-                {otherAnswers.isError && <li role="alert">Couldn't load the answers.</li>}
+                {otherAnswers.isError && <li role="alert">{copy.loadFailed}</li>}
                 {otherAnswers.data?.named
                   ? [
                       ...payload.answers.map((a, i) => (
-                        <li key={i} dir="auto">
-                          {a}: {(otherAnswers.data?.named?.byAnswer[i] ?? []).map(who).join(', ')}
+                        <li key={i} dir={lineDir}>
+                          {copy.line(
+                            a,
+                            (otherAnswers.data?.named?.byAnswer[i] ?? []).map(who).join(', '),
+                          )}
                         </li>
                       )),
                       ...otherAnswers.data.named.other.map((o, i) => (
-                        <li key={`o${i}`} dir="auto">
-                          {who(o.username)}: {o.text}
+                        <li key={`o${i}`} dir={lineDir}>
+                          {copy.line(who(o.username), o.text)}
                         </li>
                       )),
                     ]
@@ -151,7 +165,7 @@ export function SurveyCard({
               <Button
                 variant="ghost"
                 icon="list"
-                label={named ? 'See who answered' : 'See Other answers'}
+                label={named ? copy.seeWho : copy.seeOther}
                 onClick={() => setShowOther(true)}
               />
             ))}
@@ -159,18 +173,12 @@ export function SurveyCard({
       ) : (
         !state.resultsVisible && (
           <>
-            <p className="card-muted">
-              {state.open ? 'Results show when the survey closes' : 'Results are hidden'}
-            </p>
-            <p className="card-muted">
-              {state.total ?? 0} {state.total === 1 ? 'person' : 'people'} answered
-            </p>
+            <p className="card-muted">{state.open ? copy.resultsAtClose : copy.resultsHidden}</p>
+            <p className="card-muted">{copy.answered(state.total ?? 0)}</p>
           </>
         )
       )}
-      {list && open && !mine && (
-        <ButtonLink href={`/i/${item.id}`} icon="list" label="Take survey" />
-      )}
+      {list && open && !mine && <ButtonLink href={`/i/${item.id}`} icon="list" label={copy.take} />}
       {!list && open && !mine && (
         <form
           className="survey-form"
@@ -180,20 +188,20 @@ export function SurveyCard({
             response.mutate({ choices: picks, ...(otherOn ? { other: otherText } : {}) });
           }}
         >
-          {named && <p className="survey-notice">{NAMED_NOTICE}</p>}
+          {named && <p className="survey-notice">{copy.namedNotice}</p>}
           {noUsername && (
             <p className="survey-notice survey-notice--blocked">
-              You need a username to answer this survey.{' '}
+              {copy.needUsername}{' '}
               <ButtonLink
                 href="/settings/profile"
                 icon="user"
-                label="Set a username"
+                label={copy.setUsername}
                 variant="ghost"
               />
             </p>
           )}
           <fieldset className="survey-form__answers" disabled={preview || noUsername}>
-            <legend className="visually-hidden">Your answer</legend>
+            <legend className="visually-hidden">{copy.yourAnswer}</legend>
             {payload.answers.map((answer, i) => (
               <label key={i} className="survey-option">
                 <input
@@ -216,13 +224,13 @@ export function SurveyCard({
                   checked={otherOn}
                   onChange={toggleOther}
                 />
-                <span>Other</span>
+                <span>{copy.other}</span>
               </label>
             )}
           </fieldset>
           {payload.allowOther && otherOn && (
             <TextInput
-              label="Other answer"
+              label={copy.otherAnswer}
               value={other}
               onChange={setOther}
               disabled={preview}
@@ -231,13 +239,13 @@ export function SurveyCard({
           )}
           {response.isError && (
             <p role="alert" className="survey-error">
-              {surveyResponseErrorMessage(response.error)}
+              {surveyResponseErrorMessage(response.error, language)}
             </p>
           )}
           <Button
             type="submit"
             icon="send"
-            label="Send answer"
+            label={copy.send}
             disabled={
               preview ||
               noUsername ||

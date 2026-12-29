@@ -3,9 +3,6 @@ import { nextOccurrence } from '@gobbit/shared/event-constants';
 import { asEventPayload } from '../cards/payload-guards';
 import { shareUrl } from '../lib/share';
 
-export const ADD_TO_CALENDAR_LABEL = 'Add to calendar';
-export const ADD_TO_CALENDAR_FAILED = "Couldn't make the calendar file";
-
 /** 042 (US6): offered on every live event card, for every role. */
 export function canAddToCalendar(item: Item): boolean {
   return item.type === 'event' && item.deletedAt === undefined;

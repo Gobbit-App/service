@@ -36,7 +36,7 @@ export function useLinkCheckRun(
         }),
       )
       .catch((error: unknown) =>
-        showToast({ message: lifecycleErrorMessage(error, copy.linkCheckFailed[action]) }),
+        showToast({ message: lifecycleErrorMessage(error, copy.linkCheckFailed[action], frame) }),
       );
   }
 

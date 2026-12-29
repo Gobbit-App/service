@@ -74,6 +74,24 @@ export interface EventWhen {
   zoneNote: string | null;
 }
 
+export interface EventStatusLabels {
+  ended: (date: string) => string;
+  now: string;
+  nowUntil: (until: string) => string;
+  today: (when: string) => string;
+  tomorrow: (when: string) => string;
+  inDays: (days: number, when: string) => string;
+}
+
+const EN_STATUS_LABELS: EventStatusLabels = {
+  ended: (date) => `Ended · ${date}`,
+  now: 'Happening now',
+  nowUntil: (until) => `Happening now · until ${until}`,
+  today: (when) => `Today · ${when}`,
+  tomorrow: (when) => `Tomorrow · ${when}`,
+  inDays: (days, when) => `In ${days} days · ${when}`,
+};
+
 export interface FormatOptions {
   /** Adds the year to dates outside the current year. */
   now?: Date;
@@ -85,6 +103,8 @@ export interface FormatOptions {
   locale?: string;
   /** Text for the zone note, given the city (default "<city> time"); callers pass translated copy. */
   zoneSuffix?: (city: string) => string;
+  /** Words of the status line (default English). */
+  labels?: EventStatusLabels;
 }
 
 /**
@@ -109,8 +129,9 @@ export function formatEventWhen(
     const lastLabel = isoDateLabel(last, currentYear, locale);
     const [fy, fm] = first.split('-');
     const [ly, lm] = last.split('-');
-    const shortFirst =
-      fy === ly && fm === lm ? date.replace(/\s\S+(\s\d{4})?$/, '') : date.replace(/\s\d{4}$/, '');
+    const noYear = date.replace(/\s\d{4}$/, '');
+    // Drop the month word only when it comes last: month-first locales end in the day number.
+    const shortFirst = fy === ly && fm === lm ? noYear.replace(/\s[^\s\d]+$/, '') : noYear;
     const range = fy === ly ? `${shortFirst} – ${lastLabel}` : `${date} – ${lastLabel}`;
     return { date, time: null, until: lastLabel, range, zoneNote: null };
   }
@@ -153,22 +174,19 @@ export function formatEventStatus(
   const { phase, days } = eventPhase(span, now, viewerTimeZone);
   const when = formatEventWhen(span, viewerTimeZone, { ...options, now });
   const at = when.time ?? when.range;
+  const labels = options.labels ?? EN_STATUS_LABELS;
   switch (phase) {
     case 'ended':
-      return `Ended · ${when.date}`;
+      return labels.ended(when.date);
     case 'now':
-      return when.until ? `Happening now · until ${when.until}` : 'Happening now';
+      return when.until ? labels.nowUntil(when.until) : labels.now;
     case 'today':
-      return span.allDay ? `Today · ${when.range}` : `Today · ${at}`;
+      return labels.today(span.allDay ? when.range : at);
     case 'tomorrow':
-      return span.allDay ? `Tomorrow · ${when.range}` : `Tomorrow · ${at}`;
-    default:
-      return days > 7
-        ? span.allDay
-          ? when.range
-          : `${when.date}, ${at}`
-        : span.allDay
-          ? `In ${days} days · ${when.range}`
-          : `In ${days} days · ${when.date}, ${at}`;
+      return labels.tomorrow(span.allDay ? when.range : at);
+    default: {
+      const full = span.allDay ? when.range : `${when.date}, ${at}`;
+      return days > 7 ? full : labels.inDays(days, full);
+    }
   }
 }

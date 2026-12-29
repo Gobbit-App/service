@@ -1,7 +1,11 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EventCard } from './EventCard';
 import type { EventCardPayload } from './payload-guards';
+
+let language: 'en' | 'he' = 'en';
+let locale = 'en-GB';
+vi.mock('../i18n/reader-frame', () => ({ useFrameLanguage: () => language }));
+const { EventCard } = await import('./EventCard');
 
 const NOW = new Date('2026-12-01T10:00:00Z');
 
@@ -16,8 +20,14 @@ describe('EventCard (042)', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     vi.setSystemTime(NOW);
+    vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockImplementation(
+      () => ({ locale }) as Intl.ResolvedDateTimeFormatOptions,
+    );
   });
   afterEach(() => {
+    language = 'en';
+    locale = 'en-GB';
+    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
@@ -44,6 +54,26 @@ describe('EventCard (042)', () => {
   it("notes the event's own clock for a viewer in another zone", () => {
     render(<EventCard payload={{ ...timed, timeZone: 'Asia/Jerusalem' }} viewerTimeZone="UTC" />);
     expect(screen.getByText('20:00 Jerusalem time')).toBeInTheDocument();
+  });
+
+  it('formats dates in the device locale', () => {
+    locale = 'he-IL';
+    render(<EventCard payload={timed} viewerTimeZone="UTC" />);
+    expect(screen.getByText('יום ה׳ 3 בדצמ׳, 18:00–20:00')).toBeInTheDocument();
+  });
+
+  // Words follow the frame language, dates the device locale.
+  it('says the status, repeat and zone note in Hebrew', () => {
+    language = 'he';
+    render(
+      <EventCard
+        payload={{ ...timed, timeZone: 'Asia/Jerusalem', repeat: 'yearly' }}
+        viewerTimeZone="UTC"
+      />,
+    );
+    expect(screen.getByText('בעוד יומיים · Thu 3 Dec, 18:00')).toBeInTheDocument();
+    expect(screen.getByText('כל שנה')).toBeInTheDocument();
+    expect(screen.getByText('20:00 לפי שעון Jerusalem')).toBeInTheDocument();
   });
 
   it('shows the location and the link card', () => {

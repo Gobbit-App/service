@@ -1,28 +1,22 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { Item } from '@gobbit/shared';
+import type { Language } from '@gobbit/shared/i18n';
 import { isApiError } from '../api/api-error';
 import { api, unwrap } from '../api/client';
 import type { PagesData } from '../api/favorite-cache';
 import { invalidateAfterLifecycle, nextListData } from '../api/item-lifecycle';
+import { lifecycleErrorMessage } from '../api/problem-messages';
 import { queryKeys, type ItemFilter } from '../api/query-keys';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { showToast } from '../ui/toast-store';
+import { REMINDER_COPY } from './reminder-copy';
 
 export type DismissInput = { done: boolean; resolution?: string };
 
-export const DISMISS_FAILED = "Couldn't dismiss the reminder.";
-
-/** D294 problem types, worded for the dismiss dialog. */
-const DISMISS_PROBLEM_COPY: Readonly<Record<string, string>> = {
-  '/problems/not-a-dismisser': "You can't dismiss this reminder.",
-  '/problems/invalid-transition': 'Someone already dismissed this reminder.',
-};
-
-export function dismissErrorMessage(err: unknown): string {
-  if (!isApiError(err)) return `${DISMISS_FAILED} Check your connection and try again.`;
-  const copy = err.problem?.type ? DISMISS_PROBLEM_COPY[err.problem.type] : undefined;
-  if (copy) return copy;
-  if (err.status === 404) return 'This card is no longer available.';
-  return err.problem?.detail ?? DISMISS_FAILED;
+export function dismissErrorMessage(err: unknown, language: Language): string {
+  const copy = REMINDER_COPY[language];
+  const own = isApiError(err) && err.problem?.type ? copy.types[err.problem.type] : undefined;
+  return own ?? lifecycleErrorMessage(err, copy.failed, language);
 }
 
 /** Puts the dismissed (archived) card into every cached list of its deck and its detail cache. */
@@ -42,6 +36,7 @@ export function applyDismissed(qc: QueryClient, deckSlug: string, next: Item): v
  */
 export function useDismiss(item: Item, deckSlug: string) {
   const qc = useQueryClient();
+  const copy = REMINDER_COPY[useFrameLanguage()];
   return useMutation({
     mutationFn: (input: DismissInput) =>
       unwrap(
@@ -52,7 +47,7 @@ export function useDismiss(item: Item, deckSlug: string) {
       ),
     onSuccess: (next: Item, input) => {
       applyDismissed(qc, deckSlug, next);
-      showToast({ message: input.done ? 'Reminder marked done' : 'Reminder dismissed' });
+      showToast({ message: input.done ? copy.markedDone : copy.dismissed });
     },
     onSettled: () => invalidateAfterLifecycle(qc, { item, deckSlug }),
   });
