@@ -9,15 +9,15 @@ const categories = [
 ];
 
 describe('deckViews', () => {
-  it('lists All, Favorites, then the categories in chip order', () => {
+  it('lists All, the categories in chip order, then Favorites', () => {
     expect(
       deckViews(categories, { showArchived: false, showLinks: false, showToCheck: false }),
     ).toEqual([
       { kind: 'all' },
-      { kind: 'favorites' },
       { kind: 'category', slug: 'general' },
       { kind: 'category', slug: 'history' },
       { kind: 'category', slug: 'science' },
+      { kind: 'favorites' },
     ]);
   });
 
