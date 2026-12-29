@@ -18,11 +18,11 @@ test('the owner makes the deck public and invites a co-owner from Settings @full
   const invitee = inviteeEmail();
   await page.goto(`/d/${webDeck.slug}`);
   await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('menuitem', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Deck settings' }).click();
   await expect(page).toHaveURL(new RegExp(`/d/${webDeck.slug}/settings$`));
-  // D278: one page — the deck half first, then the account half.
-  await expect(page.getByRole('heading', { name: 'This deck' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible();
+  // D717: deck settings holds nothing about the person or the app.
+  await expect(page.getByRole('heading', { name: 'Deck settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your tokens' })).toHaveCount(0);
 
   const visibility = page.getByLabel(`Who sees ${SMOKE_CATEGORY.name}`);
   const categoryPatch = page.waitForResponse(

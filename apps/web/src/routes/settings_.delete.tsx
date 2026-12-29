@@ -11,7 +11,7 @@ export const Route = createFileRoute('/settings_/delete')({
 function Delete() {
   return (
     <>
-      <AppHeader title="Delete account" back="/settings" />
+      <AppHeader title="Delete account" back="/settings/profile" />
       <main className="page">
         <DeleteAccountPage />
       </main>
