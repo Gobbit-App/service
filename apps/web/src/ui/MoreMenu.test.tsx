@@ -122,6 +122,46 @@ describe('MoreMenu choices (D381)', () => {
   });
 });
 
+describe('MoreMenu groups', () => {
+  const grouped: MenuAction[] = [
+    { key: 'all', label: 'All', href: '/d/x', checked: false },
+    { key: 'c', label: 'Music', href: '/d/x/c/music', checked: false, group: 'scroll' },
+    { key: 'f', label: 'Favorites', href: '/f', checked: true, group: 'system', icon: 'star' },
+  ];
+  const open = async (actions: readonly MenuAction[] = grouped) => {
+    render(<MoreMenu label="View" actions={actions} />);
+    await userEvent.click(screen.getByRole('button', { name: 'View' }));
+  };
+
+  it('puts system rows after a divider, outside the scroll area, keeping their icon', async () => {
+    await open();
+    expect(screen.getByRole('separator')).toBeInTheDocument();
+    const favorites = screen.getByRole('menuitemradio', { name: 'Favorites' });
+    expect(favorites.closest('.menu__scroll')).toBeNull();
+    expect(favorites.querySelector('.menu__check--system svg')).not.toBeNull();
+    expect(screen.getByRole('menuitemradio', { name: 'Music' }).closest('.menu__scroll')).not.toBe(
+      null,
+    );
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    expect(favorites).toHaveFocus();
+  });
+
+  it('stays open while it scrolls, and closes when the page does', async () => {
+    await open();
+    fireEvent.scroll(document.querySelector('.menu__scroll')!);
+    fireEvent.scroll(screen.getByRole('menu'));
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    fireEvent.scroll(document);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('adds no divider or scroll area to a plain menu', async () => {
+    await open([{ key: 'a', label: 'Archive', icon: 'archive' }]);
+    expect(screen.queryByRole('separator')).toBeNull();
+    expect(document.querySelector('.menu__scroll')).toBeNull();
+  });
+});
+
 describe('MoreMenu long press (D275)', () => {
   it('runs onLongPress instead of opening the menu', () => {
     vi.useFakeTimers();

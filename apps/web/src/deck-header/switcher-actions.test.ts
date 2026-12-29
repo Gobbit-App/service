@@ -84,10 +84,29 @@ describe('categorySwitchActions', () => {
     );
     expect(actions.map((a) => [a.label, a.href, a.checked])).toEqual([
       ['All', '/d/family', false],
-      ['Favorites', '/d/family/favorites', false],
       ['General', '/d/family/c/general', false],
       ['Links', '/d/family/c/links-cat', true],
+      ['Favorites', '/d/family/favorites', false],
       ['Archived', '/d/family/archived', false],
+    ]);
+  });
+
+  it('groups categories for scrolling and marks the system views with icons', () => {
+    const actions = categorySwitchActions(
+      'family',
+      categories,
+      null,
+      { showArchived: true, showLinks: true, showToCheck: true },
+      'en',
+    );
+    expect(actions.map((a) => [a.label, a.group, a.icon])).toEqual([
+      ['All', undefined, undefined],
+      ['General', 'scroll', undefined],
+      ['Links', 'scroll', undefined],
+      ['Favorites', 'system', 'star'],
+      ['Archived', 'system', 'archive'],
+      ['Links to check', 'system', 'link'],
+      ['Cards to check', 'system', 'clock'],
     ]);
   });
 

@@ -5,8 +5,16 @@ import { decksHere, followHandoff, handoffUrl } from '../app/handoff';
 import { DECK_LIST_HREF } from '../app/back-target';
 import { chipHref, deckHref, sameView, type ChipView } from '../ui/chip-order';
 import { deckViews, viewLabel, type DeckViewOptions } from '../ui/deck-views';
+import type { IconName } from '../ui/icons/Icon';
 import type { MenuAction } from '../ui/MoreMenu';
 import { DECK_HEADER_COPY } from './deck-header-copy';
+
+const SYSTEM_VIEW_ICONS: Partial<Record<ChipView['kind'], IconName>> = {
+  favorites: 'star',
+  archived: 'archive',
+  links: 'link',
+  'to-check': 'clock',
+};
 
 /**
  * D381: the deck switcher. Every deck the user is in (API order), the current one checked, each
@@ -56,5 +64,11 @@ export function categorySwitchActions(
     label: viewLabel(view, categories, language),
     href: chipHref(deckSlug, view),
     checked: active !== null && sameView(view, active),
+    ...(view.kind === 'category'
+      ? { group: 'scroll' as const }
+      : SYSTEM_VIEW_ICONS[view.kind] && {
+          group: 'system' as const,
+          icon: SYSTEM_VIEW_ICONS[view.kind],
+        }),
   }));
 }
