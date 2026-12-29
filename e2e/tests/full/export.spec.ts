@@ -26,7 +26,7 @@ test.describe('export @full', () => {
     expect(created.status(), 'create ingest token').toBe(201);
     const { token } = (await created.json()) as { token: string };
 
-    await page.goto(webUrl('/settings'));
+    await page.goto(webUrl('/settings/profile'));
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download my data' }).click();
     const file = await (await download).path();
@@ -47,7 +47,7 @@ test.describe('export @full', () => {
   });
 
   test('offline, the button is disabled @full', async ({ page, context }) => {
-    await page.goto(webUrl('/settings'));
+    await page.goto(webUrl('/settings/profile'));
     const button = page.getByRole('button', { name: 'Download my data' });
     await expect(button).toBeVisible();
     await expect(button).not.toHaveAttribute('aria-disabled', 'true');

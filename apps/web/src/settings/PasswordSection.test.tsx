@@ -32,7 +32,7 @@ describe('PasswordSection (065)', () => {
       'A link to set your password is on its way to ada@example.test.',
     );
     expect(requests).toHaveBeenCalledWith('POST /auth/magic-link', {
-      body: { email: 'ada@example.test', setPassword: true, next: '/settings' },
+      body: { email: 'ada@example.test', setPassword: true, next: '/settings/profile' },
     });
   });
 

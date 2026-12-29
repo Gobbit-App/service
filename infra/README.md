@@ -120,7 +120,7 @@ COMMIT;
 **Take-down: same day.**
 
 1. Open the reported card or deck and decide. If in doubt, take it offline first and decide after.
-2. Archive the card, which needs the owner, maintainer or editor role in that deck, or have an owner turn off the deck's public switch. Without a role in the deck, ask an owner to do it. Use the app, not SQL: it also clears the page from the server's cache. Browsers and Cloudflare can keep a copy for up to 5 minutes.
+2. Archive the card, which needs the owner, maintainer or editor role in that deck, or have an owner turn off the deck's public switch. Without a role in the deck, ask an owner to do it. Use the app, not SQL: it also clears the page from the server's cache. Browsers and Cloudflare can keep a copy for up to 5 minutes; to clear Cloudflare's at once, purge the URL (§ Edge cache).
 3. Open the public URL signed out and check that it is gone.
 4. If the content must not be kept at all, delete the card. It is erased for good after 30 days. Until then, and until the media sweep that follows, anyone who has an image's direct Cloudinary link can still open it; for a photo that cannot wait, also delete the image in the Cloudinary console.
 5. Answer the sender, and tell the deck's owner what was removed and why.
@@ -243,11 +243,36 @@ Always on, on the main address only; no env var of its own. Setting a password a
 | Sign-ins | `jq -c 'select(.event=="auth.password_sign_in") \| [.outcome,.reason,.by]' \| sort \| uniq -c` | `refused` > 100 per hour; watch `refused` ÷ all per hour |
 | One identifier guessed | `jq -c 'select(.event=="auth.password_sign_in" and .reason=="per_identifier") \| [.identifierHash,.ipHash]' \| sort \| uniq -c` | `per_identifier` > 10 per hour |
 
+## Edge cache (L1)
+
+Public pages send `Cache-Control: public, max-age=300` to strangers (search and not-found pages 60 s) and `private, no-store` to members and on the report form. Cloudflare still caches no HTML until a rule makes it eligible. Add one by hand per environment, under Caching → Cache Rules of the app host's zone:
+
+- **When** (custom expression, with the environment's own host):
+
+  ```
+  (http.host eq "<app host>" and starts_with(http.request.uri.path, "/p/") and not http.cookie contains "gobbit_session")
+  ```
+
+- **Then**: Eligible for cache. Edge TTL: use the `Cache-Control` header if present, bypass the cache if not. Browser TTL: respect the origin.
+
+Leave out `/api`, and `/` and `/welcome`: Umami's landing numbers are checked against `landing.render`, which a cached page would not write.
+
+Check it signed out, with a public deck's slug; the second answer says `HIT`, and the one with a session cookie does not:
+
+```bash
+url=https://<app host>/p/<slug>
+curl -s -o /dev/null -D - "$url" | grep -i '^cf-cache-status'
+curl -s -o /dev/null -D - "$url" | grep -i '^cf-cache-status'
+curl -s -o /dev/null -D - -H 'Cookie: gobbit_session=x' "$url" | grep -i '^cf-cache-status'
+```
+
+An edited or taken-down page can be served from Cloudflare for up to 5 minutes. When that is too long, purge its URL under Caching → Configuration → Custom Purge.
+
 ## Custom deck domains (062)
 
 Off until `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ZONE_ID` are both set (Dokploy secrets; `CLOUDFLARE_API_URL` defaults to Cloudflare's). Behaviour and decisions: [docs/design/custom-domains.md](../docs/design/custom-domains.md). Steps:
 
-1. **One Cloudflare for SaaS zone and one token per environment.** The token is scoped to that zone only ("SSL and Certificates: Edit") and never leaves the environment's secrets. No zone cache rule for `/api` or HTML.
+1. **One Cloudflare for SaaS zone and one token per environment.** The token is scoped to that zone only ("SSL and Certificates: Edit") and never leaves the environment's secrets. No cache rule for `/api`; one for HTML must skip requests with a session cookie (§ Edge cache).
 2. **Tunnel**: add a catch-all ingress rule as the last entry of the `cloudflared` configuration, to `web`, so a custom host reaches Traefik with its `Host`. The Compose file already has the matching low-priority Traefik router (`gobbit-domains`, no certificate resolver; the label is Traefik v3 syntax).
 3. **Cookies**: no environment sits under another's `COOKIE_DOMAIN`.
 4. **Assign** a hostname on `/admin/domains` (platform admin) and give the community the CNAME target shown. `domain-check-pending` runs every 10 minutes; the domain turns active when Cloudflare's hostname and certificate are both active. Check `curl -sI https://<host>/` answers 200 (a 421 means the tunnel rule or the row is missing).
