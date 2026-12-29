@@ -24,7 +24,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | L | L1 | setup | Cache public HTML at Cloudflare | no |
 | L | L2 | small fix | Embedding sweep every 10 minutes | yes |
 | L | L3 | small fix | Job polling per queue type | yes |
-| L | L5 | small fix | Daily pruning of old sign-in links and sessions | no |
+| L | L5 | small fix | Daily pruning of old sign-in links and sessions | yes |
 | **Stage 3 — Alpha** | | | | |
 | A | A1 | spec | Card-per-section Markdown import | yes |
 | A | A2 | spec | Per-card fields in the import file | yes |
@@ -48,7 +48,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | D | D5 | check | Spot-check search with 20 real questions | no |
 | D | D7 | check | Alpha walkthrough on iPhone and Android | no |
 | E | E2a | small fix | Right to left reads right (small fixes found in D7) | no |
-| E | E4 | small fix | Show "last verified" on cards and public pages | no |
+| E | E4 | small fix | Show "last verified" on cards and public pages | yes |
 | I | I1 | decision | Record the infrastructure target as an ADR | no |
 | I | I2 | setup | Register the product domain | yes |
 | I | I3 | check | Size the VM from production numbers | no |
@@ -63,7 +63,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | K | K3 | infra | Dashboard and alerts | no |
 | K | K4 | process | Weekly monitoring checklist | no |
 | E | E8 | infra | Monitoring thresholds on decision events (via Track K) | no |
-| K | K5 | docs | Monitoring docs and ADR | no |
+| K | K5 | docs | Monitoring docs and ADR | yes |
 | H | H11 | spec | Model spend guard (050) | yes |
 | H | H6 | spec | No email addresses in member data (051) | yes |
 | H | H12 | spec | Invite by link (052) | yes |
@@ -71,7 +71,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | E | E5 | infra | Backups that restore (via I5) | no |
 | I | I13 | setup | Contact address on the product domain (Cloudflare Email Routing) | yes |
 | E | E7a | content | Privacy notice and requests by contact | no |
-| E | E9 | process | Take-down path | no |
+| E | E9 | process | Take-down path | yes |
 | E | E3a | small fix | Feedback link on cards and in the menu | no |
 | H | H4 | process | Invite the testers; later the cohort by hand | no |
 | **Stage 4 — Waitlist cohort** | | | | |
@@ -257,6 +257,15 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-26 | E4 | progress | 069 Last checked implemented on `069-last-checked-impl`; not merged. | #297, [`069` notes](specs/069-last-checked/implementation-notes.md) |
 | 2026-12-27 | K3 | start | Jobs dashboard specified as `071-jobs-dashboard`: job status gauges, a Jobs row on the production dashboard, two email alerts (overdue, failing), and a push of the dashboard and rules with the production deploy. | [`specs/071-jobs-dashboard`](specs/071-jobs-dashboard/spec.md), #300 |
 | 2026-12-28 | K3 | progress | 071 implemented on `071-jobs-dashboard-impl`; not merged, nothing verified on the server, so not ticked. By hand, for the maintainer (071 T025): add the `GRAFANA_URL` and `GRAFANA_PUSH_TOKEN` secrets before the production deploy, then check the push, the page and the alerts. | [`071` quickstart](specs/071-jobs-dashboard/quickstart.md) |
+| 2026-12-28 | L5 | done | Merged; in production since 2026-12-28. | #295 |
+| 2026-12-28 | E4 | done | 069 merged, all tasks done; in production since 2026-12-28. | #297 |
+| 2026-12-28 | E9 | done | The notice, the contact on public pages and the runbook are merged and in production. | #288, `infra/README.md` |
+| 2026-12-28 | E7a | progress | Merged and in production. Not ticked: the maintainer's read of the wording is not recorded. | #288 |
+| 2026-12-28 | J6 | progress | Reminder mail links on the deck's domain are merged. Open: the missing test cases (062 T072, T076) and the demo on a deployed instance. | #293 |
+| 2026-12-28 | J4, J5 | addition | On a deck's domain, the 404 page for a card, category or search now has a sign-in link that returns to the requested page, whether or not it exists. | #296, `docs/design/custom-domains.md` |
+| 2026-12-28 | K5 | done | The runbook, the design section and ADR-101 are merged. | #292, `infra/README.md`, `docs/adr.md` |
+| 2026-12-28 | K2, K3, E8 | progress | 068 merged and in production. Not ticked: no record yet of the Grafana Cloud setup or of firing each alert (068 T021, T022). | #292 |
+| 2026-12-28 | K3 | progress | 071 merged and on staging, not yet in production. Not ticked: the maintainer's steps (071 T025) are open. | #305 |
 
 ## Goal and definition of done
 
@@ -370,13 +379,13 @@ Left out on purpose: table, calc, reminder and event cards on import (events hav
 - [ ] **E2b. Hebrew chrome** (G9; spec: a small translation layer; part 1 → [`054-hebrew-chrome`](specs/054-hebrew-chrome/spec.md), part 2 → [`061-hebrew-reader`](specs/061-hebrew-reader/spec.md)). Hebrew labels and a `lang="he" dir="rtl"` frame, first on the surfaces new people meet (public pages, invite page, sign-in, H8a first run), then the rest of the reader. Takes in Track F's "member app in Hebrew".
 - [ ] **E3a. Feedback link** (G10; small fix). A "report a problem" link on every card and in the app menu that opens a prefilled mail or chat to the curators with the card link. Enough for alpha and the cohort.
 - [x] **E3b. Report a problem** (064, #260) → [`064-report-a-problem`](specs/064-report-a-problem/spec.md) (G10, Phase 14.2; spec). Reports stored and routed to curators, never public; anonymous reports behind the rate limiter.
-- [ ] **E4. "Last verified"** (G11; small fix → [`069-last-checked`](specs/069-last-checked/spec.md), see the log). `verifiedAt` shown on cards and public pages, so readers can judge how fresh a phone number or price is.
+- [x] **E4. "Last verified"** (G11; small fix → [`069-last-checked`](specs/069-last-checked/spec.md), see the log). `verifiedAt` shown on cards and public pages, so readers can judge how fresh a phone number or price is.
 - [ ] **E5. Backups that restore** (Phase 11.1; delivered by I5). Hundreds of hand-reviewed cards.
 - [ ] **E6. Abuse controls on public routes** (Phase 11.3). Run the demo against the `anon-rate-limiter` and the Cloudflare rule; a failure becomes a small fix.
 - [ ] **E7a. Privacy notice and requests by contact** (Phase 11.4; no spec). A privacy notice linked from the landing page, sign-in, the app menu and public pages, naming a contact for export, correction and deletion; requests handled by hand within the legal deadline, with a runbook in `infra/README.md`. Enough for alpha and the cohort. Once 065 ships, the notice names the stored protected form of the password.
 - [x] **E7b. Self-serve export and delete** (060, #225) → [`060-export-and-delete`](specs/060-export-and-delete/spec.md) (Phase 11.4 demo; plan). Before the deck goes public.
 - [ ] **E8. Monitoring thresholds on decision events** (Phase 11.2; delivered by Track K).
-- [ ] **E9. Take-down path** (process). A named contact and a same-day way to unpublish a card; archive already unpublishes, and with L1 a Cloudflare purge clears the cached page.
+- [x] **E9. Take-down path** (process). A named contact and a same-day way to unpublish a card; archive already unpublishes, and with L1 a Cloudflare purge clears the cached page.
 
 Items marked "spec" go through `/speckit-specify`; the rest are small fixes, configuration or process.
 
@@ -563,7 +572,7 @@ E2E tier: smoke — hosts, images and the deploy path change; no new journeys.
 
 Phase 12 in `PLAN.md`: the communal deck answers on its own domain, and every link for it works there. `PLAN.md` points to `docs/plans/custom-domains.md` and decisions D84–D91 for the detail, but that file is not in the repository; the feature goes through spec-kit before work starts. The rules below are the ones `PLAN.md` states.
 
-Started → [`062-custom-deck-domains`](specs/062-custom-deck-domains/spec.md) (J3–J9, in progress: #240, #243, #244, PR 4 open; see the log).
+Started → [`062-custom-deck-domains`](specs/062-custom-deck-domains/spec.md) (J3–J9, merged: #240, #243, #244, #247; the demos on a deployed instance are open, see the log).
 
 Depends on Track I (the hostnames route to the new origin, and the main domain must be final), Phase 8 public pages, and Phase 11 abuse controls.
 
@@ -631,7 +640,7 @@ One dashboard, top to bottom, so a single look answers "is anything biting, and 
 - [ ] **K2. Collector.** Add Alloy and the Postgres monitoring role to the VM's Compose project, with `pg_stat_statements` on. Verify: metrics and logs from all five containers arrive in Grafana Cloud.
 - [ ] **K3. Dashboard and alerts** as above, kept as JSON in `infra/monitoring/` so they can be reviewed and restored. Contact points: email for warn, phone push (the same channel as Healthchecks) for page. Verify: each alert fired once on purpose (for example, a lowered limit env var).
 - [ ] **K4. Weekly look.** A short checklist in `infra/README.md`: headroom row, days left, slowest queries, growth. Verify: done once before stage 3.
-- [ ] **K5. Docs.** `infra/README.md` (monitoring), `docs/design/deployment.md`; an ADR for "Grafana Cloud as the single pane, Healthchecks independent".
+- [x] **K5. Docs** (#292)**.** `infra/README.md` (monitoring), `docs/design/deployment.md`; an ADR for "Grafana Cloud as the single pane, Healthchecks independent".
 
 ## Track L — Early wins
 
@@ -660,7 +669,7 @@ Small changes to do now, before load arrives. L1–L3 are small fixes (no spec-k
   - Before stage 4 (waitlist cohort), where mail volume peaks.
   - E2E tier: smoke for sign-up and sign-in by password; full for Google (faked provider) and reset.
   - Part 2 started → [`065-password-sign-in`](specs/065-password-sign-in/spec.md)
-- [ ] **L5. Prune sign-in links and sessions.** A daily `prune-sign-ins` job deletes sign-in links 3 days after they expire and sessions 1 day after they expire or are revoked (code constants, no env var). Nothing deleted either before, and both hold personal data. E2E tier: none.
+- [x] **L5. Prune sign-in links and sessions** (#295)**.** A daily `prune-sign-ins` job deletes sign-in links 3 days after they expire and sessions 1 day after they expire or are revoked (code constants, no env var). Nothing deleted either before, and both hold personal data. E2E tier: none.
 
 ## Order
 
