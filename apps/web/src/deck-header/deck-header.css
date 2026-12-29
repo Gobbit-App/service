@@ -50,11 +50,27 @@
 .deck-crumbs__deck {
   display: block;
   padding-block: 10px;
-  overflow: hidden;
   color: inherit;
   text-decoration: none;
+}
+
+.deck-crumbs__name {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* A communal deck's badge sits under the name and takes the padding's room. */
+.deck-crumbs__deck:has(.communal-badge) {
+  padding-block: var(--space-1);
+}
+
+.deck-crumbs__deck .communal-badge {
+  display: flex;
+  width: fit-content;
 }
 
 @media (hover: hover) {

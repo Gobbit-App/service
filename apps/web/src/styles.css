@@ -2982,8 +2982,33 @@ input[type='checkbox']:disabled {
   padding-block: var(--gap);
 }
 
+.deck-admin__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--gap);
+}
+
+.communal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.communal-badge .icon {
+  width: 16px;
+  height: 16px;
+}
+
 .deck-admin__title {
-  margin: 0 0 var(--gap);
+  margin: 0;
   font-size: 1.25rem;
 }
 

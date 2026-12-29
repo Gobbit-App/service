@@ -53,6 +53,17 @@ describe('DeckAdminScreen (D184)', () => {
     },
   );
 
+  it('marks a communal deck for every role, and no other kind', async () => {
+    setup({ kind: 'communal', role: 'reader' });
+    expect(await screen.findByText('Communal')).toBeInTheDocument();
+  });
+
+  it('leaves a shared deck unmarked', async () => {
+    setup({ kind: 'shared' });
+    await screen.findByRole('switch', { name: 'Public' });
+    expect(screen.queryByText('Communal')).toBeNull();
+  });
+
   it('the personal deck shows its name only', async () => {
     setup({ isDefault: true, slug: 'me' });
     expect(await screen.findByLabelText('Name')).toBeInTheDocument();

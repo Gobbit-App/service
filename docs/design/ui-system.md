@@ -67,6 +67,10 @@ These are the only ways to render:
 
 A new primitive belongs in `ui/` and needs an entry in this page.
 
+### Communal mark (`ui/CommunalBadge`)
+
+Icon + short label on the soft accent, not a control. Shown only for a communal deck: under the name in the deck header and beside "This deck" in Settings.
+
 ### Type art (`ui/icons/TypeArt`)
 
 The duotone drawings on the card-type tiles. Decorative and used only there; controls still use `Icon`.

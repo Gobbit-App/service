@@ -4,6 +4,7 @@ import { can } from '@gobbit/shared/authz';
 import { useOnline } from '../api/offline';
 import { categoriesQuery, deckQuery, meQuery } from '../api/queries';
 import { accessErrorCopy, isRetryable } from '../lib/access-copy';
+import { CommunalBadge } from '../ui/CommunalBadge';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
 import { CategoriesSection } from './CategoriesSection';
 import { DeckSection } from './DeckSection';
@@ -37,7 +38,10 @@ export function DeckAdminScreen({ deckSlug }: { deckSlug: string }): ReactElemen
 
   return (
     <div className="deck-admin">
-      <h2 className="deck-admin__title">This deck</h2>
+      <div className="deck-admin__heading">
+        <h2 className="deck-admin__title">This deck</h2>
+        {deck.data.kind === 'communal' && <CommunalBadge />}
+      </div>
       {!online && (
         <p className="settings-notice" role="status">
           You’re offline. Settings are read-only until you reconnect.
