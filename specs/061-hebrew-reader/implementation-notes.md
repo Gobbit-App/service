@@ -276,6 +276,136 @@ Curator notes: check the action terms together, since they now come from one tab
 | surveys/survey-copy.ts | revealFailed | Couldn't show the results. | לא הצלחנו להציג את התוצאות. |
 | surveys/survey-copy.ts | showResults | Show results now | הצגת התוצאות עכשיו |
 
+### PR 4
+
+| File | Key | English | Hebrew |
+| --- | --- | --- | --- |
+| browse/browse-copy.ts | closeCategories | Close categories | סגירת הקטגוריות |
+| browse/browse-copy.ts | cardCount | 1 card / 2 cards / 5 cards | כרטיס אחד / שני כרטיסים / 5 כרטיסים |
+| browse/browse-copy.ts | bannerCategory | {name} · {count} | {name} · {count} |
+| browse/browse-copy.ts | categoryWithCount | {name}, {count} | {name}, {count} |
+| browse/browse-copy.ts | noNextCategory | No next category | אין קטגוריה הבאה |
+| browse/browse-copy.ts | noPreviousCategory | No previous category | אין קטגוריה קודמת |
+| browse/browse-copy.ts | detected.email | Email {text} | שליחת דוא״ל אל {text} |
+| browse/browse-copy.ts | detected.phone | Call {text} | התקשרות אל {text} |
+| browse/browse-copy.ts | detected.url | Open {text} | פתיחת {text} |
+| browse/browse-copy.ts | detected.number | Copy {text} | העתקת {text} |
+| browse/browse-copy.ts | copied | Copied | הועתק |
+| browse/browse-copy.ts | copyFailed | Couldn't copy that number | לא הצלחנו להעתיק את המספר |
+| cards/card-copy.ts | showMore | Show more | הצגת עוד |
+| cards/card-copy.ts | showLess | Show less | הצגת פחות |
+| cards/card-copy.ts | clampToggle | {label}: {title} | {label}: {title} |
+| cards/card-copy.ts | source | Source: {host} | מקור: {host} |
+| cards/card-copy.ts | fileUnavailable | File unavailable | הקובץ לא זמין |
+| cards/card-copy.ts | stillProcessing | Still processing. Try again shortly. | הקובץ עדיין בעיבוד. נסו שוב בעוד רגע. |
+| cards/report-copy.ts | privacy | Only the deck's curators see your report. | רק בעלי הדק ומנהלי התוכן רואים את הדיווח. |
+| cards/report-copy.ts | alreadyReported | You have already reported this card. | כבר דיווחתם על הכרטיס הזה. |
+| cards/report-copy.ts | sent | Report sent. Only the deck's curators see it. | הדיווח נשלח. רק בעלי הדק ומנהלי התוכן רואים אותו. |
+| cards/report-copy.ts | updated | Report updated. Only the deck's curators see it. | הדיווח עודכן. רק בעלי הדק ומנהלי התוכן רואים אותו. |
+| cards/report-copy.ts | fixedHeading | Your reports | הדיווחים שלכם |
+| cards/report-copy.ts | fixedNotice | Your report was fixed | הדיווח שלכם טופל |
+| deck-header/deck-header-copy.ts | breadcrumb | Breadcrumb | נתיב ניווט |
+| deck-header/deck-header-copy.ts | switchDeck | Switch deck | החלפת דק |
+| deck-header/deck-header-copy.ts | allDecks | All decks | כל הדקים |
+| deck-header/deck-header-copy.ts | categoryLabel | Category: {name} | קטגוריה: {name} |
+| deck-header/deck-header-copy.ts | closeSearch | Close search | סגירת החיפוש |
+| deck-header/deck-header-copy.ts | searchPlaceholder | Search cards… | חיפוש כרטיסים… |
+| deck-header/deck-header-copy.ts | decks | Decks | דקים |
+| deck-header/deck-header-copy.ts | noDecks | No decks yet | עדיין אין דקים |
+| deck-header/deck-header-copy.ts | loadingDecks | Loading decks… | הדקים בטעינה… |
+| deck-header/deck-header-copy.ts | decksOffline | You're offline and your decks aren't saved on this device yet. | אין חיבור לרשת, והדקים שלכם עדיין לא נשמרו במכשיר הזה. |
+| deck-header/deck-header-copy.ts | decksFailed | Couldn't load your decks. | לא הצלחנו לטעון את הדקים שלכם. |
+| deck-header/deck-header-copy.ts | deckName | Deck name | שם הדק |
+| deck-header/deck-header-copy.ts | createDeck | Create deck | יצירת דק |
+| deck-header/deck-header-copy.ts | creating | Creating… | יוצרים… |
+| deck-header/deck-header-copy.ts | createFailed | Couldn't create the deck. | לא הצלחנו ליצור את הדק. |
+| deck-header/deck-header-copy.ts | cancel | Cancel | ביטול |
+| deck-header/deck-header-copy.ts | loadingDeck | Loading deck… | הדק בטעינה… |
+| deck-header/deck-header-copy.ts | deckUnavailable | Deck unavailable | הדק לא זמין |
+| deck-header/deck-header-copy.ts | loadingCard | Loading card… | הכרטיס בטעינה… |
+| deck-header/deck-header-copy.ts | cardUnavailable | Card unavailable | הכרטיס לא זמין |
+| deck-header/deck-header-copy.ts | cardDeleted | This card was deleted. | הכרטיס הזה נמחק. |
+| deck-header/deck-header-copy.ts | card | Card | כרטיס |
+| deck-header/deck-header-copy.ts | moreFrom | More from {name} | עוד מתוך {name} |
+| deck-header/deck-header-copy.ts | moreFromThisDeck | More from this deck | עוד מתוך הדק הזה |
+| lib/access-copy.ts | noAccess | You don't have access — ask the person who shared it. | אין לכם גישה. בקשו אותה ממי ששיתפו אתכם. |
+| lib/access-copy.ts | offline.card | You're offline and this card isn't saved on this device yet. | אין חיבור לרשת, והכרטיס הזה עדיין לא נשמר במכשיר הזה. |
+| lib/access-copy.ts | offline.deck | You're offline and this deck isn't saved on this device yet. | אין חיבור לרשת, והדק הזה עדיין לא נשמר במכשיר הזה. |
+| lib/access-copy.ts | failed.card | Couldn't load this card. | לא הצלחנו לטעון את הכרטיס הזה. |
+| lib/access-copy.ts | failed.deck | Couldn't load this deck. | לא הצלחנו לטעון את הדק הזה. |
+| notifications/notifications-copy.ts | title | Notifications | התראות |
+| notifications/notifications-copy.ts | bellPending | Notifications, {pending} pending | התראות, {pending} ממתינות |
+| notifications/notifications-copy.ts | bellOverdue | Notifications, {pending} pending, {overdue} overdue | התראות, {pending} ממתינות, {overdue} באיחור |
+| notifications/notifications-copy.ts | waiting | Waiting on you | ממתין לכם |
+| notifications/notifications-copy.ts | nothingWaiting | Nothing waiting on you | שום דבר לא ממתין לכם |
+| notifications/notifications-copy.ts | comingUp | Coming up | אירועים קרובים |
+| notifications/notifications-copy.ts | upcoming | Upcoming | בקרוב |
+| notifications/notifications-copy.ts | loading | Loading notifications… | ההתראות בטעינה… |
+| notifications/notifications-copy.ts | offline | You're offline. Notifications need a connection the first time. | אין חיבור לרשת. בפעם הראשונה צריך חיבור כדי לטעון את ההתראות. |
+| notifications/notifications-copy.ts | loadFailed | Couldn't load your notifications. | לא הצלחנו לטעון את ההתראות שלכם. |
+| notifications/notifications-copy.ts | stale | Showing the last known list | מוצגת הרשימה האחרונה שנשמרה |
+| notifications/notifications-copy.ts | withDeck | {deck} · {line} | {deck} · {line} |
+| notifications/notifications-copy.ts | shows | Shows {reveal} · Due {due} | יוצג בתאריך {reveal} · לביצוע עד {due} |
+| saved/saved-copy.ts | filterGroup | Filter | סינון |
+| saved/saved-copy.ts | filters.all.name | All | הכול |
+| saved/saved-copy.ts | filters.all.emptyTitle | Nothing saved yet | אין עדיין כרטיסים שמורים |
+| saved/saved-copy.ts | filters.all.emptyBody | Tap Favorite, Like or Useful on a card to find it here. | הקישו על הכוכב, על "אהבתי" או על "שימושי" בכרטיס כדי למצוא אותו כאן. |
+| saved/saved-copy.ts | filters.favorite.name | Favorites | מועדפים |
+| saved/saved-copy.ts | filters.favorite.emptyTitle | Nothing under Favorites yet | אין עדיין מועדפים |
+| saved/saved-copy.ts | filters.favorite.emptyBody | Tap Favorite on a card to find it here. | הקישו על הכוכב בכרטיס כדי למצוא אותו כאן. |
+| saved/saved-copy.ts | filters.like.name | Liked | אהבתי |
+| saved/saved-copy.ts | filters.like.emptyTitle | Nothing under Liked yet | אין עדיין כרטיסים שאהבתם |
+| saved/saved-copy.ts | filters.like.emptyBody | Tap Like on a card to find it here. | הקישו על "אהבתי" בכרטיס כדי למצוא אותו כאן. |
+| saved/saved-copy.ts | filters.useful.name | Useful | שימושי |
+| saved/saved-copy.ts | filters.useful.emptyTitle | Nothing under Useful yet | אין עדיין כרטיסים שסימנתם כשימושיים |
+| saved/saved-copy.ts | filters.useful.emptyBody | Tap Useful on a card to find it here. | הקישו על "שימושי" בכרטיס כדי למצוא אותו כאן. |
+| saved/saved-copy.ts | marks.favorite | Favorite | במועדפים |
+| saved/saved-copy.ts | marks.like | Liked | אהבתי |
+| saved/saved-copy.ts | marks.useful | Useful | שימושי |
+| saved/saved-copy.ts | loading | Loading Saved… | השמורים בטעינה… |
+| saved/saved-copy.ts | offline | You're offline. Saved needs a connection the first time. | אין חיבור לרשת. בפעם הראשונה, מסך השמורים דורש חיבור. |
+| saved/saved-copy.ts | loadFailed | Couldn't load Saved. | לא הצלחנו לטעון את השמורים. |
+| saved/saved-copy.ts | stale | Showing the last known list | מוצגת הרשימה האחרונה שנשמרה |
+| saved/saved-copy.ts | updateFailed | Couldn't update the list. | לא הצלחנו לעדכן את הרשימה. |
+| saved/saved-copy.ts | moreFailed | Couldn't load more. | לא הצלחנו לטעון עוד כרטיסים. |
+| search/ask-copy.ts | hint | Ask a question and get an answer from the cards in this deck. | שאלו שאלה וקבלו תשובה מהכרטיסים שבדק הזה. |
+| search/ask-copy.ts | thinking | Thinking… | בחשיבה… |
+| search/ask-copy.ts | failed | Couldn't answer | לא הצלחנו לענות |
+| search/ask-copy.ts | nothing | Nothing in this deck answers that | אין בדק הזה תשובה לשאלה |
+| search/ask-copy.ts | sources | Sources | מקורות |
+| search/ask-copy.ts | rateLimited | You've asked a lot this hour — try again later. | שאלתם הרבה בשעה האחרונה. נסו שוב מאוחר יותר. |
+| search/ask-copy.ts | unavailable | Ask is unavailable right now. | אי אפשר לשאול שאלות כרגע. |
+| search/ask-copy.ts | timeout | That took too long — try again. | זה לקח יותר מדי זמן. נסו שוב. |
+| search/ask-copy.ts | offline | Ask needs a connection. | שאלה דורשת חיבור לאינטרנט. |
+| search/ask-copy.ts | generic | Something went wrong asking that. | משהו השתבש בשאלה הזאת. |
+| search/search-copy.ts | search | Search | חיפוש |
+| search/search-copy.ts | ask | Ask | שאלה |
+| search/search-copy.ts | searchMode | Search mode | מצב חיפוש |
+| search/search-copy.ts | recentSearches | Recent searches | חיפושים אחרונים |
+| search/search-copy.ts | searchThisDeck | Search this deck | חיפוש בדק הזה |
+| search/search-copy.ts | typeHint | Type a word, a name or a number. | הקלידו מילה, שם או מספר. |
+| search/search-copy.ts | needsConnection | Search needs a connection | החיפוש דורש חיבור לאינטרנט |
+| search/search-copy.ts | offlineHint | Recent searches are below; results appear when you're back online. | החיפושים האחרונים מופיעים למטה. התוצאות יופיעו כשהחיבור יחזור. |
+| search/search-copy.ts | searching | Searching… | בחיפוש… |
+| search/search-copy.ts | searchFailed | Something went wrong searching. | משהו השתבש בחיפוש. |
+| search/search-copy.ts | noMatch | No cards match “{q}” | אין כרטיסים שמתאימים ל"{q}" |
+| search/search-copy.ts | noMatchHint | Try fewer or different words. | נסו פחות מילים, או מילים אחרות. |
+| search/search-copy.ts | tagText | text | מילים |
+| search/search-copy.ts | tagMeaning | meaning | משמעות |
+| search/search-copy.ts | matchedWords | Matched the words | התאמה לפי המילים |
+| search/search-copy.ts | matchedMeaning | Matched the meaning | התאמה לפי המשמעות |
+| ui/deck-views-copy.ts | all | All | הכול |
+| ui/deck-views-copy.ts | favorites | Favorites | מועדפים |
+| ui/deck-views-copy.ts | archived | Archived | בארכיון |
+| ui/deck-views-copy.ts | links | Links to check | קישורים לבדיקה |
+| ui/deck-views-copy.ts | to-check | Cards to check | כרטיסים לבדיקה |
+| ui/ui-copy.ts | member | Member | חבר/ה |
+| ui/ui-copy.ts | addedBy | Added by {name} | נוסף על ידי {name} |
+| ui/ui-copy.ts | characters | {used} / {max} characters | {used} מתוך {max} תווים |
+| ui/ui-copy.ts | bytes | {used} / {max} bytes | {used} מתוך {max} בתים |
+
+Curator notes: "Ask" is שאלה (the mode and the messages); "Thinking…" and "Searching…" use the "ב…" form (בחשיבה…, בחיפוש…); the bell reads "{pending} ממתינות" for one as well, as the English does; the `report-copy.ts` rows are 064 strings reworded to the plural address and to "דק", and the same "חפיסה" → "דק" change was made in `lib/auth-error-host-copy.ts` and in the API's `middleware/host-resolve.ts` and `public/page-copy.ts`.
+
 ## Deviations
 
 - T003 (a): the contract lists the personal deck's top-level ids (`/browse`, `/c/$category`, `/favorites`, `/upcoming`, `/archived`, `/search`, `/new`, `/shares`, `/review`, `/import`, `/links`, `/log`), but they are not in `FileRoutesById`; left out of both lists.
@@ -305,3 +435,11 @@ Curator notes: check the action terms together, since they now come from one tab
 - T023 (3): the character counter in the survey's "Other" field (`editor/fields/LimitMeter`) is still English past 80% of the limit; added to T066.
 - T024 (1): `lifecycleErrorMessage` and `surveyResponseErrorMessage` now require the language, so a caller that forgets it fails typecheck (the T022 (3) mistake). `problemMessages` keeps its English default: its other callers are English screens.
 - T024 (2): the public survey line (`apps/api/src/public/page-copy.ts`, 054) said `חבילה` for deck; changed to `דק`, the word used everywhere else.
+- T025 (1): the answer is `dir="auto"` and citations, recent searches and the not-grounded answer sit in `<bdi>`; this also applies in the English frame, so a Hebrew answer there is now right-aligned.
+- T025 (2): the send icon is not mirrored; T056 decides on directional icons.
+- T026 (1): the "Your report was fixed" row and the report sheet follow the reader's language, not the deck's (FR-005; they were the deck's in 064, D639 and D644). Until the Hebrew switch (D595, PR 6) members of Hebrew decks therefore see both in English. `docs/design/card-lifecycle.md` says so.
+- T026 (2): the Hebrew report strings of 064 were singular and said "חפיסה" for deck; now plural address and "דק" like the rest, here and in the sign-in error host copy, `host-resolve.ts` and the public page copy.
+- T027 (1): in Hebrew a failed "Create deck" shows one general sentence, because the server's reason arrives as English text; the reason is lost there. English is unchanged.
+- T027 (2): found, not fixed (predates 061): a deck whose name has no Latin letters or digits can't be created. `decks.service.ts` `create` derives the slug from the name, gets an empty one and answers 400; categories have a fallback (D445). To fix before Hebrew is switched on.
+- T028: what the ratchet still counts in `ui`, `lib`, `api`, `items`, `event-cards`, `cards` and `browse` is code (selectors, log lines, templates, `Promise`) or used only by the editor (`pageCount`), not reader words; T033's parser scan replaces it. The two `routes` are the settings and profile titles (PR 5).
+- PR 4 screenshots, for T064: in the right-to-left frame a Latin category name ("General") sits on the left of the category list, because the row button is `dir="auto"`, and a bare URL on a link card shows its last slash on the wrong side.

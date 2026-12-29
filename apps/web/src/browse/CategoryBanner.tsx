@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import type { Language } from '@gobbit/shared/i18n';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { BROWSE_COPY } from './browse-copy';
 import type { CycleEntry } from './category-cycle';
 import { cardCountLabel } from './category-counts';
 import type { PullDirection } from './use-end-pull';
@@ -11,17 +14,26 @@ export type BannerSpec =
   | { kind: 'end'; direction: PullDirection };
 
 /** "Recipes · 12 cards", "Recipes" while the count isn't known, or the end copy. */
-export function bannerText(banner: BannerSpec): string {
+export function bannerText(banner: BannerSpec, language: Language = 'en'): string {
+  const copy = BROWSE_COPY[language];
   if (banner.kind === 'end') {
-    return banner.direction === 'next' ? 'No next category' : 'No previous category';
+    return banner.direction === 'next' ? copy.noNextCategory : copy.noPreviousCategory;
   }
   const { entry, count } = banner;
-  return count === null ? entry.name : `${entry.name} · ${cardCountLabel(count)}`;
+  return count === null
+    ? entry.name
+    : copy.bannerCategory(entry.name, cardCountLabel(count, language));
 }
 
 /** The live-region text for a category change: "Recipes, 12 cards" (contract §3). */
-export function categoryAnnouncement(entry: CycleEntry, count: number | null): string {
-  return count === null ? entry.name : `${entry.name}, ${cardCountLabel(count)}`;
+export function categoryAnnouncement(
+  entry: CycleEntry,
+  count: number | null,
+  language: Language = 'en',
+): string {
+  return count === null
+    ? entry.name
+    : BROWSE_COPY[language].categoryWithCount(entry.name, cardCountLabel(count, language));
 }
 
 /**
@@ -59,6 +71,7 @@ export function CategoryBanner({
   banner: (BannerSpec & { nonce: number }) | null;
   onOpenList: () => void;
 }): ReactElement | null {
+  const frame = useFrameLanguage();
   if (!banner) return null;
   return (
     <div
@@ -69,7 +82,7 @@ export function CategoryBanner({
       onClick={banner.kind === 'category' ? onOpenList : undefined}
       dir="auto"
     >
-      {bannerText(banner)}
+      {bannerText(banner, frame)}
     </div>
   );
 }

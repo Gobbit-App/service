@@ -11,7 +11,7 @@ describe('deckSwitchActions', () => {
   ];
 
   it('lists every deck, checks the current one, and ends with All decks', () => {
-    const actions = deckSwitchActions(decks, 'me');
+    const actions = deckSwitchActions(decks, 'me', 'en');
     expect(actions.map((a) => [a.label, a.href, a.checked])).toEqual([
       ['Family', '/d/family', false],
       ['Niran', '/d/me', true],
@@ -20,7 +20,7 @@ describe('deckSwitchActions', () => {
   });
 
   it('still offers All decks before the deck list loads', () => {
-    expect(deckSwitchActions([], 'me').map((a) => a.key)).toEqual(['all-decks']);
+    expect(deckSwitchActions([], 'me', 'en').map((a) => a.key)).toEqual(['all-decks']);
   });
 });
 
@@ -46,7 +46,7 @@ describe('deckSwitchActions with custom domains (062)', () => {
       data: { url },
       response: { ok: true },
     } as never);
-    const family = deckSwitchActions(decks, 'me')[0]!;
+    const family = deckSwitchActions(decks, 'me', 'en')[0]!;
     expect(family.href).toBeUndefined();
     family.onSelect!();
     await vi.waitFor(() => expect(window.location.href).toBe(url));
@@ -62,7 +62,7 @@ describe('deckSwitchActions with custom domains (062)', () => {
       language: 'en',
       mainUrl: 'https://gobbit.app',
     });
-    expect(deckSwitchActions(decks, 'family').map((a) => [a.label, a.href])).toEqual([
+    expect(deckSwitchActions(decks, 'family', 'en').map((a) => [a.label, a.href])).toEqual([
       ['Family', '/d/family'],
     ]);
   });
@@ -80,6 +80,7 @@ describe('categorySwitchActions', () => {
       categories,
       { kind: 'category', slug: 'links-cat' },
       { showArchived: true, showLinks: false, showToCheck: false },
+      'en',
     );
     expect(actions.map((a) => [a.label, a.href, a.checked])).toEqual([
       ['All', '/d/family', false],
@@ -91,11 +92,13 @@ describe('categorySwitchActions', () => {
   });
 
   it('checks nothing on search results', () => {
-    const actions = categorySwitchActions('family', categories, null, {
-      showArchived: false,
-      showLinks: false,
-      showToCheck: false,
-    });
+    const actions = categorySwitchActions(
+      'family',
+      categories,
+      null,
+      { showArchived: false, showLinks: false, showToCheck: false },
+      'en',
+    );
     expect(actions.some((a) => a.checked)).toBe(false);
   });
 });

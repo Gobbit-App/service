@@ -1,5 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
+import type { Language } from '@gobbit/shared/i18n';
+import { useFrameLanguage } from '../../i18n/reader-frame';
 import { showToast } from '../../ui/toast-store';
+import { BROWSE_COPY } from '../browse-copy';
 import type { DetectKind } from './segment';
 
 /** How long "Copied" stays (contracts/browse-ui.md §3). */
@@ -11,25 +14,19 @@ const HREF: Record<Exclude<DetectKind, 'number'>, (value: string) => string> = {
   url: (value) => value,
 };
 
-const VERB: Record<DetectKind, string> = {
-  email: 'Email',
-  phone: 'Call',
-  url: 'Open',
-  number: 'Copy',
-};
-
 export function isDetectKind(kind: unknown): kind is DetectKind {
-  return typeof kind === 'string' && kind in VERB;
+  return typeof kind === 'string' && kind in BROWSE_COPY.en.detected;
 }
 
 /** Copies `value`, then says whether it worked; a refusal is shown, never swallowed. */
-export async function copyNumber(value: string): Promise<void> {
+export async function copyNumber(value: string, language: Language = 'en'): Promise<void> {
+  const copy = BROWSE_COPY[language];
   try {
     if (!navigator.clipboard) throw new Error('Clipboard unavailable');
     await navigator.clipboard.writeText(value);
-    showToast({ message: 'Copied', timeoutMs: COPY_TOAST_MS });
+    showToast({ message: copy.copied, timeoutMs: COPY_TOAST_MS });
   } catch {
-    showToast({ message: "Couldn't copy that number", timeoutMs: COPY_TOAST_MS });
+    showToast({ message: copy.copyFailed, timeoutMs: COPY_TOAST_MS });
   }
 }
 
@@ -48,7 +45,8 @@ export function Detected({
   children: ReactNode;
 }): ReactElement {
   const text = typeof children === 'string' ? children : value;
-  const label = `${VERB[kind]} ${text}`;
+  const frame = useFrameLanguage();
+  const label = BROWSE_COPY[frame].detected[kind](text);
   if (kind === 'number') {
     return (
       <button
@@ -56,7 +54,7 @@ export function Detected({
         className="detected detected--number"
         data-detect={kind}
         aria-label={label}
-        onClick={() => void copyNumber(value)}
+        onClick={() => void copyNumber(value, frame)}
       >
         {children}
       </button>

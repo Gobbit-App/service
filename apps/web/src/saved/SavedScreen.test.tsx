@@ -6,9 +6,12 @@ import { savedQuery } from '../api/saved';
 import { renderWithClient, testQueryClient } from '../test/render';
 
 vi.mock('../api/client', () => import('../test/api-mock').then((m) => m.clientModule));
+const reader = vi.hoisted(() => ({ language: 'en' as 'en' | 'he' }));
+vi.mock('../i18n/reader-language', () => ({ useReaderLanguage: () => reader.language }));
 const { respond, requests } = await import('../test/api-mock');
 const { SavedScreen } = await import('./SavedScreen');
 const { parseSavedSearch } = await import('./saved-search');
+const { he } = (await import('./saved-copy')).SAVED_COPY;
 
 const ID_1 = '00000000-0000-4000-8000-000000000001';
 const ID_2 = '00000000-0000-4000-8000-000000000002';
@@ -67,6 +70,17 @@ describe('SavedScreen (067 US1)', () => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     onlineManager.setOnline(true);
+    reader.language = 'en';
+  });
+
+  it('speaks Hebrew to a Hebrew reader, type and marks included', async () => {
+    reader.language = 'he';
+    respond.mockResolvedValue(page([card()]));
+    renderWithClient(<SavedScreen />);
+    const link = await screen.findByRole('link');
+    expect(link).toHaveTextContent(new RegExp(`Plumber.*${he.types.link} · Home`));
+    expect(within(link).getAllByRole('img')[0]).toHaveAccessibleName(he.marks.favorite);
+    expect(screen.getByRole('group', { name: he.filterGroup })).toBeInTheDocument();
   });
 
   it('shows title, type, deck and labels, with title and deck name isolated', async () => {

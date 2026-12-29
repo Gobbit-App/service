@@ -14,11 +14,19 @@ describe('CARD_COPY', () => {
     expect(Object.keys(CARD_COPY.he)).toEqual(Object.keys(CARD_COPY.en));
   });
 
+  it('builds the card age sentences', () => {
+    expect(CARD_COPY.en.added('3 weeks ago')).toBe('Added 3 weeks ago');
+    expect(CARD_COPY.en.edited('2 hours ago')).toBe('Edited 2 hours ago');
+  });
+
   it('has non-empty English and Hebrew strings with a Hebrew letter', () => {
     for (const value of Object.values(CARD_COPY.en)) {
       for (const text of sample(value)) expect(text.length).toBeGreaterThan(0);
     }
-    for (const value of Object.values(CARD_COPY.he)) {
+    // clampToggle only joins two already-translated strings.
+    const { clampToggle, ...he } = CARD_COPY.he;
+    expect(clampToggle('הצגת עוד', 'x')).toBe('הצגת עוד: \u2068x\u2069');
+    for (const value of Object.values(he)) {
       for (const text of sample(value)) expect(text).toMatch(/[א-ת]/);
     }
   });

@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
 import { bellState, pendingQuery } from '../api/pending';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { IconLink } from '../ui/buttons/IconLink';
+import { NOTIFICATIONS_COPY } from './notifications-copy';
 import { usePendingRefresh } from './use-pending-refresh';
 import './notifications.css';
 
@@ -14,13 +16,14 @@ export const NOTIFICATIONS_HREF = '/notifications';
  */
 export function NotificationsBell(): ReactElement {
   usePendingRefresh();
-  const { light, label } = bellState(useQuery(pendingQuery()).data);
+  const copy = NOTIFICATIONS_COPY[useFrameLanguage()];
+  const { light, label } = bellState(useQuery(pendingQuery()).data, copy);
   return (
     <IconLink
       href={NOTIFICATIONS_HREF}
       icon="bell"
       label={label}
-      tip="Notifications"
+      tip={copy.title}
       className="notifications-bell"
     >
       {light !== 'none' && (

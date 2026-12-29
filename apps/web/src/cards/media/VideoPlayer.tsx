@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useFrameLanguage } from '../../i18n/reader-frame';
+import { CARD_COPY } from '../card-copy';
 import { mediaUrls } from '../cloudinary';
 
 export interface PlayerProps {
@@ -27,6 +29,7 @@ export function VideoPlayer({
   poster,
 }: PlayerProps): ReactElement {
   const ref = useRef<HTMLVideoElement>(null);
+  const copy = CARD_COPY[useFrameLanguage()];
   const [problem, setProblem] = useState<string | null>(null);
 
   useLayoutEffect(() => {
@@ -54,11 +57,7 @@ export function VideoPlayer({
         height={height}
         aria-label={label}
         onError={() =>
-          setProblem(
-            navigator.onLine
-              ? 'Still processing. Try again shortly.'
-              : 'Playing needs a connection.',
-          )
+          setProblem(navigator.onLine ? copy.stillProcessing : copy.playingNeedsConnection)
         }
       />
       {problem && (

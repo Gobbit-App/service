@@ -43,20 +43,25 @@ describe('Cards to check (069)', () => {
   });
 
   it('has a plain label with no number', () => {
-    expect(viewLabel({ kind: 'to-check' }, [])).toBe('Cards to check');
+    expect(viewLabel({ kind: 'to-check' }, [], 'en')).toBe('Cards to check');
   });
 });
 
 describe('viewLabel', () => {
+  it('names fixed views in Hebrew and leaves category names alone', () => {
+    expect(viewLabel({ kind: 'all' }, [], 'he')).toBe('הכול');
+    expect(viewLabel({ kind: 'category', slug: 'history' }, categories, 'he')).toBe('History');
+  });
+
   it('names the fixed views', () => {
-    expect(viewLabel({ kind: 'all' }, [])).toBe('All');
-    expect(viewLabel({ kind: 'favorites' }, [])).toBe('Favorites');
-    expect(viewLabel({ kind: 'archived' }, [])).toBe('Archived');
-    expect(viewLabel({ kind: 'links' }, [])).toBe('Links to check');
+    expect(viewLabel({ kind: 'all' }, [], 'en')).toBe('All');
+    expect(viewLabel({ kind: 'favorites' }, [], 'en')).toBe('Favorites');
+    expect(viewLabel({ kind: 'archived' }, [], 'en')).toBe('Archived');
+    expect(viewLabel({ kind: 'links' }, [], 'en')).toBe('Links to check');
   });
 
   it('uses the category name, or its slug while categories load', () => {
-    expect(viewLabel({ kind: 'category', slug: 'history' }, categories)).toBe('History');
-    expect(viewLabel({ kind: 'category', slug: 'recipes' }, [])).toBe('recipes');
+    expect(viewLabel({ kind: 'category', slug: 'history' }, categories, 'en')).toBe('History');
+    expect(viewLabel({ kind: 'category', slug: 'recipes' }, [], 'en')).toBe('recipes');
   });
 });

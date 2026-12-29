@@ -1,5 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
+import type { Language } from '@gobbit/shared/i18n';
 import { itemsQuery } from '../api/queries';
+import { BROWSE_COPY } from './browse-copy';
 import { filterFromCategory } from './browse-params';
 
 /**
@@ -20,6 +22,6 @@ export function knownCategoryTotal(
 }
 
 /** "12 cards", "1 card". */
-export function cardCountLabel(count: number): string {
-  return count === 1 ? '1 card' : `${count} cards`;
+export function cardCountLabel(count: number, language: Language = 'en'): string {
+  return BROWSE_COPY[language].cardCount(count);
 }

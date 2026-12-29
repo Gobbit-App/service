@@ -6,10 +6,9 @@ import { CARD_COPY } from './card-copy';
 
 const HEALTH_KEY = { dead: 'linkDead', changed: 'linkChanged' } as const;
 
-export const LINK_HEALTH_COPY: Record<LinkHealth['status'], string> = {
-  dead: CARD_COPY.en.linkDead,
-  changed: CARD_COPY.en.linkChanged,
-};
+export function linkHealthText(status: LinkHealth['status'], language: Language): string {
+  return CARD_COPY[language][HEALTH_KEY[status]];
+}
 
 /** Formats the check time for the badge's tooltip; invalid dates fall back to the raw value. */
 export function checkedTitle(checkedAt: string, language: Language = 'en'): string {
@@ -28,7 +27,7 @@ export function LinkHealthBadge({ health }: { health: LinkHealth }): ReactElemen
       data-status={health.status}
       title={checkedTitle(health.checkedAt, frame)}
     >
-      {CARD_COPY[frame][HEALTH_KEY[health.status]]}
+      {linkHealthText(health.status, frame)}
     </p>
   );
 }

@@ -1,7 +1,9 @@
 import type { ReactElement } from 'react';
 import type { Item } from '@gobbit/shared';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { sourceLink } from '../lib/source-link';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
+import { CARD_COPY } from './card-copy';
 import { asLinkPayload } from './payload-guards';
 
 /**
@@ -9,6 +11,7 @@ import { asLinkPayload } from './payload-guards';
  * already has "Open link", so it gets none.
  */
 export function CardSourceLink({ item }: { item: Item }): ReactElement | null {
+  const copy = CARD_COPY[useFrameLanguage()];
   const link = sourceLink(item.sourceUrl);
   if (!link) return null;
   if (item.type === 'link') {
@@ -20,7 +23,7 @@ export function CardSourceLink({ item }: { item: Item }): ReactElement | null {
       className="card__source"
       href={link.href}
       icon="external"
-      label={`Source: ${link.host}`}
+      label={copy.source(link.host)}
       variant="ghost"
       external
     />

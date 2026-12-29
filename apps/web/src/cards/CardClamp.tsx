@@ -1,6 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
+import { CARD_COPY } from './card-copy';
 
 /**
  * A list card's content, capped at a share of the screen (`.card__clip` in styles.css) with a
@@ -13,6 +15,7 @@ export function CardClamp({
   title: string;
   children: ReactNode;
 }): ReactElement {
+  const copy = CARD_COPY[useFrameLanguage()];
   const clip = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -41,7 +44,7 @@ export function CardClamp({
     if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'center' });
   };
 
-  const label = expanded ? 'Show less' : 'Show more';
+  const label = expanded ? copy.showLess : copy.showMore;
   return (
     <>
       <div
@@ -60,7 +63,7 @@ export function CardClamp({
           className="card__clamp-toggle"
           icon="chevron-down"
           label={label}
-          aria-label={`${label}: ${title}`}
+          aria-label={copy.clampToggle(label, title)}
           variant="ghost"
           aria-expanded={expanded}
           aria-controls={id}

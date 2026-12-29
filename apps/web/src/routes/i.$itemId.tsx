@@ -5,6 +5,8 @@ import { AppHeader } from '../app/AppHeader';
 import { backTarget } from '../app/back-target';
 import { Card } from '../cards/Card';
 import { CardActionBar } from '../cards/CardActionBar';
+import { DECK_HEADER_COPY } from '../deck-header/deck-header-copy';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { accessErrorCopy, isRetryable } from '../lib/access-copy';
 import { canReviewOnCard, ProposalReview } from '../review/ProposalReview';
 import { parseCardSearch } from '../saved/saved-search';
@@ -26,16 +28,18 @@ function ItemPage() {
   const deck = useQuery({ ...deckQuery(deckId ?? ''), enabled: deckId !== undefined });
   const categories = useQuery({ ...categoriesQuery(deckId ?? ''), enabled: deckId !== undefined });
   const navigate = useNavigateHref();
+  const language = useFrameLanguage();
+  const copy = DECK_HEADER_COPY[language];
 
-  if (item.isPending) return <LoadingState label="Loading card…" />;
+  if (item.isPending) return <LoadingState label={copy.loadingCard} />;
   // D132: a deleted card (still in this device's cache after Delete) is unavailable too
   const deleted = item.data?.deletedAt !== undefined;
   if ((item.isError && !item.data) || deleted) {
     return (
       <main className="page">
         <ErrorState
-          title="Card unavailable"
-          message={deleted ? 'This card was deleted.' : accessErrorCopy(item.error, 'card')}
+          title={copy.cardUnavailable}
+          message={deleted ? copy.cardDeleted : accessErrorCopy(item.error, 'card', language)}
           onRetry={!deleted && isRetryable(item.error) ? () => void item.refetch() : undefined}
         />
       </main>
@@ -44,9 +48,10 @@ function ItemPage() {
 
   const deckSlug = deck.data?.slug ?? item.data.deckId;
   const backHref = backTarget({ kind: 'card', deckSlug, back });
+  const [moreBefore, moreAfter] = copy.moreFrom.split('{name}');
   return (
     <>
-      <AppHeader title={deck.data?.name ?? 'Card'} back={backHref} />
+      <AppHeader title={deck.data?.name ?? copy.card} back={backHref} />
       <main className="page">
         {deck.data && canReviewOnCard(item.data, deck.data.role) && (
           <ProposalReview item={item.data} deck={deck.data} />
@@ -72,7 +77,17 @@ function ItemPage() {
           }
         />
         <p className="page__back">
-          <NavLink href={deckHref(deckSlug)}>More from {deck.data?.name ?? 'this deck'}</NavLink>
+          <NavLink href={deckHref(deckSlug)}>
+            {deck.data ? (
+              <>
+                {moreBefore}
+                <bdi>{deck.data.name}</bdi>
+                {moreAfter}
+              </>
+            ) : (
+              copy.moreFromThisDeck
+            )}
+          </NavLink>
         </p>
       </main>
     </>

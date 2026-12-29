@@ -6,6 +6,8 @@ import { decksQuery } from '../api/queries';
 import { decksHere, followHandoff, handoffUrl } from '../app/handoff';
 import { AppHeader } from '../app/AppHeader';
 import { BottomBar } from '../app/BottomBar';
+import { DECK_HEADER_COPY } from '../deck-header/deck-header-copy';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { ALL_CATEGORIES } from '../browse/browse-params';
 import { deckEntryHref, opensInBrowse } from '../app/deck-entry';
 import { NewDeckForm } from '../decks/NewDeckForm';
@@ -24,17 +26,14 @@ function Home() {
   const { all } = Route.useSearch();
   const decks = useQuery(decksQuery());
   const [creating, setCreating] = useState(false);
+  const copy = DECK_HEADER_COPY[useFrameLanguage()];
 
-  if (decks.isPending) return <LoadingState label="Loading decks…" />;
+  if (decks.isPending) return <LoadingState label={copy.loadingDecks} />;
   if (decks.isError && !decks.data) {
     return (
       <main className="page">
         <ErrorState
-          message={
-            isNetworkError(decks.error)
-              ? "You're offline and your decks aren't saved on this device yet."
-              : "Couldn't load your decks."
-          }
+          message={isNetworkError(decks.error) ? copy.decksOffline : copy.decksFailed}
           onRetry={() => void decks.refetch()}
         />
       </main>
@@ -65,10 +64,10 @@ function Home() {
 
   return (
     <>
-      <AppHeader title="Decks" back={null} />
+      <AppHeader title={copy.decks} back={null} />
       <main className="page">
         {list.length === 0 ? (
-          <EmptyState title="No decks yet" />
+          <EmptyState title={copy.noDecks} />
         ) : (
           <ul className="deck-list">
             {list.map((deck) => (

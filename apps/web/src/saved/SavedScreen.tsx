@@ -5,25 +5,29 @@ import { isNetworkError } from '../api/network-state';
 import { useOnline } from '../api/offline';
 import { savedQuery } from '../api/saved';
 import { followHandoff, handoffUrl } from '../app/handoff';
-import { TYPE_LABELS } from '../editor/composer/type-tiles';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { ITEMS_COPY } from '../items/items-copy';
 import { Button } from '../ui/buttons/Button';
 import { Icon } from '../ui/icons/Icon';
 import { isPlainClick, NavLink, useNavigateHref } from '../ui/NavLink';
 import { EmptyState, ErrorState, LoadingState } from '../ui/StatusViews';
-import { LABEL_ORDER, LABEL_COPY, type CardBack } from './saved-search';
+import { UI_COPY } from '../ui/ui-copy';
+import { SAVED_COPY } from './saved-copy';
+import { LABEL_ICONS, LABEL_ORDER, type CardBack } from './saved-search';
 import '../notifications/notifications.css';
 import './saved.css';
 
 function Row({ card, back }: { card: SavedCard; back: CardBack }): ReactElement {
   const path = `/i/${encodeURIComponent(card.itemId)}`;
   const domain = handoffUrl(card.deck);
+  const copy = SAVED_COPY[useFrameLanguage()];
   const body = (
     <>
       <span className="notifications-entry__title">
         <bdi>{card.title}</bdi>
       </span>
       <span className="notifications-entry__meta">
-        {TYPE_LABELS[card.type]} · <bdi>{card.deck.name}</bdi>
+        {copy.types[card.type]} · <bdi>{card.deck.name}</bdi>
       </span>
       <span className="saved-entry__labels">
         {card.labels.map((label) => (
@@ -31,10 +35,10 @@ function Row({ card, back }: { card: SavedCard; back: CardBack }): ReactElement 
             key={label}
             className="chip chip--small"
             role="img"
-            aria-label={LABEL_COPY[label].row}
-            data-tip={LABEL_COPY[label].row}
+            aria-label={copy.marks[label]}
+            data-tip={copy.marks[label]}
           >
-            <Icon name={LABEL_COPY[label].icon} filled />
+            <Icon name={LABEL_ICONS[label]} filled />
           </span>
         ))}
       </span>
@@ -69,16 +73,16 @@ const savedHref = (label?: SavedLabel): CardBack => (label ? `/saved?label=${lab
 /** 067: every card the member has marked, across their decks, the latest mark first. */
 export function SavedScreen({ label }: { label?: SavedLabel }): ReactElement {
   const navigate = useNavigateHref();
+  const copy = SAVED_COPY[useFrameLanguage()];
   return (
     <>
-      <div className="saved-filters" role="group" aria-label="Filter">
+      <div className="saved-filters" role="group" aria-label={copy.filterGroup}>
         {[undefined, ...LABEL_ORDER].map((filter) => {
-          const { icon, filter: name } = filter
-            ? LABEL_COPY[filter]
-            : { icon: 'list' as const, filter: 'All' };
+          const icon = filter ? LABEL_ICONS[filter] : 'list';
+          const { name } = copy.filters[filter ?? 'all'];
           return (
             <button
-              key={name}
+              key={filter ?? 'all'}
               type="button"
               className="chip saved-filter"
               // Without it the shown tooltip joins the computed name.
@@ -105,6 +109,9 @@ function SavedList({ label }: { label?: SavedLabel }): ReactElement {
   // A paused refetch counts too: a next page asked now would cancel it for good.
   const busy = query.fetchStatus !== 'idle';
   const online = useOnline();
+  const language = useFrameLanguage();
+  const copy = SAVED_COPY[language];
+  const more = ITEMS_COPY[language];
   const sentinel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -125,14 +132,10 @@ function SavedList({ label }: { label?: SavedLabel }): ReactElement {
   if (!query.data) {
     // Offline, a query that never loaded is paused rather than failed.
     const offline = !online || isNetworkError(query.error);
-    if (query.isPending && !offline) return <LoadingState label="Loading Saved…" />;
+    if (query.isPending && !offline) return <LoadingState label={copy.loading} />;
     return (
       <ErrorState
-        message={
-          offline
-            ? "You're offline. Saved needs a connection the first time."
-            : "Couldn't load Saved."
-        }
+        message={offline ? copy.offline : copy.loadFailed}
         onRetry={() => void query.refetch()}
       />
     );
@@ -145,21 +148,22 @@ function SavedList({ label }: { label?: SavedLabel }): ReactElement {
     <>
       {stale && (
         <p className="notifications-offline" role="status">
-          Showing the last known list
+          {copy.stale}
         </p>
       )}
       {query.isRefetchError && !stale && (
         <div className="saved-error" role="alert">
-          <span>Couldn't update the list.</span>
-          <Button icon="refresh" label="Try again" onClick={() => void query.refetch()} />
+          <span>{copy.updateFailed}</span>
+          <Button
+            icon="refresh"
+            label={UI_COPY[language].tryAgain}
+            onClick={() => void query.refetch()}
+          />
         </div>
       )}
       {cards.length === 0 ? (
-        <EmptyState
-          title={label ? `Nothing under ${LABEL_COPY[label].filter} yet` : 'Nothing saved yet'}
-        >
-          Tap {label ? LABEL_COPY[label].button : 'Favorite, Like or Useful'} on a card to find it
-          here.
+        <EmptyState title={copy.filters[label ?? 'all'].emptyTitle}>
+          {copy.filters[label ?? 'all'].emptyBody}
         </EmptyState>
       ) : (
         <ul className="notifications-list saved-list">
@@ -170,14 +174,14 @@ function SavedList({ label }: { label?: SavedLabel }): ReactElement {
       )}
       {isFetchNextPageError && (
         <p className="saved-error" role="alert">
-          Couldn't load more.
+          {copy.moreFailed}
         </p>
       )}
       {hasNextPage && (
         <div ref={sentinel} className="item-list__more">
           <Button
             icon="arrow-down"
-            label={query.isFetchingNextPage ? 'Loading…' : 'Load more'}
+            label={query.isFetchingNextPage ? more.loading : more.loadMore}
             variant="ghost"
             disabled={busy}
             onClick={() => void fetchNextPage()}

@@ -123,8 +123,8 @@ hits are `dropped`, not `refused`.
 
 **Member and curator UI**
 
-- The sheet takes its language from the deck passed to `CardActionBar` (`useDeckLanguage()` answers
-  `en` on `/i/$itemId`), and the menu label follows the card frame language. Without a deck
+- The sheet, like its menu label, follows the reader's language, not the deck's (061, FR-005,
+  replacing D644's deck language). Without a deck
   (deleted-cards list) and on unrevealed reminders the action is not offered.
 - A note over 500 code points is refused in the sheet (error, Send disabled). Reasons are a stacked
   `.segmented`. The report query is not persisted offline. There is a new `flag` icon.
@@ -152,8 +152,8 @@ hits are `dropped`, not `refused`.
 
 **Notice**
 
-- The `reportsFixed` row carries only `deckSlug`, so the web reads the deck's name and language from
-  the deck list. The heading "Your reports" is English; the row follows the deck's language.
+- The `reportsFixed` row carries only `deckSlug`, so the web reads the deck's name from the deck list.
+  The heading and the row follow the reader's language (061, FR-005).
 - The rows live in `notifications/ReportsFixed.tsx`. A card fixed twice within 14 days shows two rows.
 
 **Process and open items**

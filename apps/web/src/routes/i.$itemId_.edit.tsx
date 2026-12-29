@@ -39,7 +39,7 @@ function EditCard() {
   if (item.isError && !item.data) {
     return (
       <Unavailable
-        message={accessErrorCopy(item.error, 'card')}
+        message={accessErrorCopy(item.error, 'card', 'en')}
         onRetry={isRetryable(item.error) ? () => void item.refetch() : undefined}
       />
     );

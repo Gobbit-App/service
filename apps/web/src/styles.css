@@ -2682,7 +2682,7 @@ input[type='checkbox']:disabled {
 .mode-toggle {
   display: inline-flex;
   gap: 4px;
-  margin-bottom: var(--gap);
+  margin-block-end: var(--gap);
   padding: 4px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
@@ -2784,7 +2784,7 @@ input[type='checkbox']:disabled {
 
 .ask-view__sources {
   margin: 0;
-  padding-left: 1.25em;
+  padding-inline-start: 1.25em;
 }
 
 /* D188: activity log */

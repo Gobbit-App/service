@@ -4,10 +4,12 @@ import type { PendingItem } from '@gobbit/shared/reminders';
 import { isNetworkError } from '../api/network-state';
 import { useOnline } from '../api/offline';
 import { pendingQuery } from '../api/pending';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { NavLink } from '../ui/NavLink';
 import { EmptyState, ErrorState, LoadingState } from '../ui/StatusViews';
 import { ComingUp } from './ComingUp';
 import { ReportsFixed } from './ReportsFixed';
+import { NOTIFICATIONS_COPY } from './notifications-copy';
 import { pendingEntryMeta } from './pending-entry';
 import './notifications.css';
 
@@ -18,11 +20,13 @@ function Entry({
   entry: PendingItem;
   section: 'waiting' | 'upcoming';
 }): ReactElement {
-  const meta = pendingEntryMeta(entry, section);
+  const meta = pendingEntryMeta(entry, section, undefined, undefined, useFrameLanguage());
   return (
     <li>
       <NavLink href={`/i/${encodeURIComponent(entry.itemId)}`} className="notifications-entry">
-        <span className="notifications-entry__title">{entry.title}</span>
+        <span className="notifications-entry__title">
+          <bdi>{entry.title}</bdi>
+        </span>
         <span
           className={
             meta.overdue
@@ -67,16 +71,13 @@ function Section({
 export function NotificationsScreen(): ReactElement {
   const pending = useQuery(pendingQuery());
   const online = useOnline();
+  const copy = NOTIFICATIONS_COPY[useFrameLanguage()];
 
-  if (pending.isPending) return <LoadingState label="Loading notifications…" />;
+  if (pending.isPending) return <LoadingState label={copy.loading} />;
   if (!pending.data) {
     return (
       <ErrorState
-        message={
-          isNetworkError(pending.error)
-            ? "You're offline. Notifications need a connection the first time."
-            : "Couldn't load your notifications."
-        }
+        message={isNetworkError(pending.error) ? copy.offline : copy.loadFailed}
         onRetry={() => void pending.refetch()}
       />
     );
@@ -91,16 +92,18 @@ export function NotificationsScreen(): ReactElement {
     <>
       {stale && (
         <p className="notifications-offline" role="status">
-          Showing the last known list
+          {copy.stale}
         </p>
       )}
       {items.length > 0 ? (
-        <Section title="Waiting on you" entries={items} section="waiting" />
+        <Section title={copy.waiting} entries={items} section="waiting" />
       ) : (
-        <EmptyState title="Nothing waiting on you" />
+        <EmptyState title={copy.nothingWaiting} />
       )}
       <ComingUp entries={comingUp} />
-      {upcoming.length > 0 && <Section title="Upcoming" entries={upcoming} section="upcoming" />}
+      {upcoming.length > 0 && (
+        <Section title={copy.upcoming} entries={upcoming} section="upcoming" />
+      )}
       {reportsFixed.length > 0 && <ReportsFixed entries={reportsFixed} />}
     </>
   );

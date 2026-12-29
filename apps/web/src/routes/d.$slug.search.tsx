@@ -5,10 +5,12 @@ import type { SearchMode } from '@gobbit/shared/search';
 import { useOnline } from '../api/offline';
 import { categoriesQuery, configQuery } from '../api/queries';
 import { SearchBox } from '../deck-header/SearchSheet';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { ModeToggle } from '../search/ModeToggle';
 import { pushRecentSearch, readRecentSearches } from '../search/recent-searches';
 import { parseSearchParams } from '../search/search-params';
 import { SearchResults } from '../search/SearchResults';
+import { SEARCH_COPY } from '../search/search-copy';
 import { LoadingState } from '../ui/StatusViews';
 
 /** D79: the Ask view is a lazy chunk so search stays inside the bundle budget. */
@@ -24,6 +26,7 @@ function SearchPage() {
   const { q, mode } = Route.useSearch();
   const navigate = useNavigate();
   const online = useOnline();
+  const copy = SEARCH_COPY[useFrameLanguage()];
   const categories = useQuery(categoriesQuery(slug));
   const config = useQuery(configQuery());
   const askEnabled = config.data?.search.ask === true;
@@ -43,7 +46,7 @@ function SearchPage() {
     });
 
   return (
-    <section className="search-page" aria-label="Search">
+    <section className="search-page" aria-label={copy.search}>
       <SearchBox
         key={q}
         initialQuery={q}

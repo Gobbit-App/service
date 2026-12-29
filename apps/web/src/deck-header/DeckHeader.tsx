@@ -3,6 +3,9 @@ import { can } from '@gobbit/shared/authz';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState, type ReactElement } from 'react';
 import { decksQuery } from '../api/queries';
+import { APP_COPY } from '../app/app-copy';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { SEARCH_COPY } from '../search/search-copy';
 import { IconButton } from '../ui/buttons/IconButton';
 import { IconLink } from '../ui/buttons/IconLink';
 import { deckHref, type ChipView } from '../ui/chip-order';
@@ -10,6 +13,7 @@ import { viewLabel } from '../ui/deck-views';
 import { Icon } from '../ui/icons/Icon';
 import { MoreMenu } from '../ui/MoreMenu';
 import { NavLink } from '../ui/NavLink';
+import { DECK_HEADER_COPY } from './deck-header-copy';
 import { DeckWelcome, useWelcomeRetry } from './DeckWelcome';
 import { SearchSheet } from './SearchSheet';
 import { useConsentPending } from './use-consent-pending';
@@ -45,6 +49,8 @@ export function DeckHeader({
   list?: DeckHeaderList | null;
 }): ReactElement {
   const decks = useQuery(decksQuery());
+  const language = useFrameLanguage();
+  const copy = DECK_HEADER_COPY[language];
   const [searchOpen, setSearchOpen] = useState(false);
   const openSearch = useCallback(() => setSearchOpen(true), []);
   useSearchShortcut(Boolean(list) && !searchOpen, openSearch);
@@ -62,8 +68,13 @@ export function DeckHeader({
 
   return (
     <header className="app-header deck-header">
-      <IconLink href={back} icon="back" label="Back" className="app-header__back" />
-      <nav className="deck-crumbs" aria-label="Breadcrumb">
+      <IconLink
+        href={back}
+        icon="back"
+        label={APP_COPY[language].back}
+        className="app-header__back"
+      />
+      <nav className="deck-crumbs" aria-label={copy.breadcrumb}>
         <ol className="deck-crumbs__list">
           <li className="deck-crumbs__item deck-crumbs__item--deck">
             <h1 className="deck-crumbs__title">
@@ -72,8 +83,8 @@ export function DeckHeader({
               </NavLink>
             </h1>
             <MoreMenu
-              actions={deckSwitchActions(decks.data ?? [], deck.slug)}
-              label="Switch deck"
+              actions={deckSwitchActions(decks.data ?? [], deck.slug, language)}
+              label={copy.switchDeck}
               icon="caret-down"
               align="start"
               triggerClassName="deck-crumbs__caret"
@@ -86,7 +97,9 @@ export function DeckHeader({
           )}
         </ol>
       </nav>
-      {list && <IconButton icon="search" label="Search" onClick={openSearch} />}
+      {list && (
+        <IconButton icon="search" label={SEARCH_COPY[language].search} onClick={openSearch} />
+      )}
       {showWelcome && <DeckWelcome deck={deck} setSearchOpen={setSearchOpen} />}
       {list && searchOpen && (
         <SearchSheet
@@ -102,16 +115,25 @@ export function DeckHeader({
 
 /** The view crumb: its name and caret are one menu button listing the deck's views. */
 function ViewSwitcher({ deck, list }: { deck: DeckDetail; list: DeckHeaderList }): ReactElement {
-  const name = list.view ? viewLabel(list.view, list.categories) : 'Search';
-  const actions = categorySwitchActions(deck.slug, list.categories, list.view, {
-    showArchived: can(deck.role, 'item.archive'),
-    showLinks: can(deck.role, 'item.update'),
-    showToCheck: can(deck.role, 'item.publish'),
-  });
+  const language = useFrameLanguage();
+  const name = list.view
+    ? viewLabel(list.view, list.categories, language)
+    : SEARCH_COPY[language].search;
+  const actions = categorySwitchActions(
+    deck.slug,
+    list.categories,
+    list.view,
+    {
+      showArchived: can(deck.role, 'item.archive'),
+      showLinks: can(deck.role, 'item.update'),
+      showToCheck: can(deck.role, 'item.publish'),
+    },
+    language,
+  );
   return (
     <MoreMenu
       actions={actions}
-      label={`Category: ${name}`}
+      label={DECK_HEADER_COPY[language].categoryLabel(name)}
       align="start"
       triggerClassName="deck-crumbs__view"
       trigger={

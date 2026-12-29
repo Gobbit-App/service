@@ -33,7 +33,7 @@ const NOT_CONNECTED: Record<Language, { title: string; message: string }> = {
   },
   he: {
     title: 'לא מחובר',
-    message: 'הכתובת הזו אינה מחוברת כרגע לחפיסה.',
+    message: 'הכתובת הזו אינה מחוברת כרגע לדק.',
   },
 };
 

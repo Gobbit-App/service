@@ -38,7 +38,7 @@ export default function ReportSheet({
   onClose,
 }: {
   item: Item;
-  /** The deck's language (D644). */
+  /** The reader's language (061, FR-005). */
   language: Language;
   onClose: () => void;
 }): ReactElement {

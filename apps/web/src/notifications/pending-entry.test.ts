@@ -23,6 +23,12 @@ describe('pendingEntryMeta (037, D298)', () => {
     });
   });
 
+  it('words the line in Hebrew with the deck name isolated (061)', () => {
+    expect(pendingEntryMeta(entry(), 'waiting', NOW, 'UTC', 'he').text).toMatch(
+      /^\u2068Home\u2069 · לביצוע בעוד 3 שעות · /,
+    );
+  });
+
   it('says how late an overdue one is', () => {
     const late = entry({ deadline: '2026-11-05T04:00:00.000Z', overdue: true });
     expect(pendingEntryMeta(late, 'waiting', NOW, 'UTC')).toEqual({

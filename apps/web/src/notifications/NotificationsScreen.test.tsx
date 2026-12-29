@@ -5,6 +5,8 @@ import { queryKeys } from '../api/query-keys';
 import { renderWithClient, testQueryClient } from '../test/render';
 
 vi.mock('../api/client', () => import('../test/api-mock').then((m) => m.clientModule));
+const reader = vi.hoisted(() => ({ language: 'en' as 'en' | 'he' }));
+vi.mock('../i18n/reader-language', () => ({ useReaderLanguage: () => reader.language }));
 const { respond } = await import('../test/api-mock');
 const { NotificationsScreen } = await import('./NotificationsScreen');
 
@@ -56,7 +58,7 @@ const FIXED = {
   closedAt: new Date().toISOString(),
 };
 
-/** The pending list plus the deck list the fixed rows read name and language from. */
+/** The pending list plus the deck list the fixed rows read the name from. */
 const answerWithDecks = (language: 'en' | 'he') =>
   respond.mockImplementation(async (request) =>
     request === 'GET /decks'
@@ -70,7 +72,10 @@ describe('NotificationsScreen (037, D298)', () => {
   beforeEach(() => {
     respond.mockReset();
   });
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    reader.language = 'en';
+  });
 
   it('lists what waits on you, then Upcoming, each linking to its card', async () => {
     respond.mockResolvedValue(LIST);
@@ -171,10 +176,10 @@ describe('NotificationsScreen (037, D298)', () => {
     expect(navigate).toHaveBeenCalledWith(`/i/${ID_2}`);
   });
 
-  it('words a fixed report in its deck’s language (064)', async () => {
-    answerWithDecks('he');
+  it('words a fixed report in the reader’s language, whatever the deck’s (061)', async () => {
+    reader.language = 'he';
+    answerWithDecks('en');
     renderWithClient(<NotificationsScreen />);
-    const text = await screen.findByText(/הדיווח שלך טופל$/);
-    expect(text.closest('[lang="he"]')).toHaveAttribute('dir', 'rtl');
+    expect(await screen.findByText(/הדיווח שלכם טופל$/)).toBeInTheDocument();
   });
 });
