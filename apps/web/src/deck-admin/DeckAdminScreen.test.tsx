@@ -53,7 +53,7 @@ describe('DeckAdminScreen (D184)', () => {
     },
   );
 
-  it('marks a communal deck for every role, and no other kind', async () => {
+  it('marks a communal deck even for a reader', async () => {
     setup({ kind: 'communal', role: 'reader' });
     expect(await screen.findByText('Communal')).toBeInTheDocument();
   });
