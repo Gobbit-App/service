@@ -866,6 +866,48 @@ dialog .button-row .button[data-tip]:not([aria-disabled='true'])::after,
   overscroll-behavior: contain;
 }
 
+/* A menu with system rows: only the `.menu__scroll` area scrolls, the rest stays put. */
+.menu--sectioned {
+  display: flex;
+  flex-direction: column;
+  max-height: 70dvh;
+}
+
+.menu--sectioned > li {
+  flex: none;
+}
+
+.menu--sectioned > .menu__scroll {
+  flex-shrink: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.menu__scroll > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The scroll area clips an outer focus ring. */
+.menu__scroll .menu__item:focus-visible {
+  outline-offset: -2px;
+}
+
+.menu__separator {
+  margin-block: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Too short to pin anything: the whole menu scrolls, so the categories never shrink to nothing. */
+@media (max-height: 30rem) {
+  .menu--sectioned > .menu__scroll {
+    flex-shrink: 0;
+    overflow: visible;
+  }
+}
+
 .menu__item {
   display: flex;
   align-items: center;
@@ -911,6 +953,14 @@ dialog .button-row .button[data-tip]:not([aria-disabled='true'])::after,
   display: inline-flex;
   flex: none;
   width: 1.25rem;
+  color: var(--color-accent);
+}
+
+.menu__check--system {
+  color: var(--color-muted);
+}
+
+.menu__item[aria-checked='true'] .menu__check--system {
   color: var(--color-accent);
 }
 
@@ -2443,11 +2493,22 @@ input[type='checkbox']:disabled {
 
 .token-list__item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--gap);
   padding: 10px 0;
   border-bottom: 1px solid var(--color-border);
+}
+
+/* The text keeps its width; the two buttons move under it as one row. */
+.token-list__item > :first-child {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.token-list__item > .button-row {
+  flex: none;
 }
 
 .token-secret__row {

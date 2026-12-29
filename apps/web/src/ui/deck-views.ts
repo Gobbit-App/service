@@ -13,15 +13,15 @@ export interface DeckViewOptions {
   showToCheck: boolean;
 }
 
-/** A deck's list views in display order: All, Favorites, categories, then Archived, Links and To check. */
+/** A deck's list views in display order: All, categories, then the system views: Favorites, Archived, Links and To check. */
 export function deckViews(
   categories: readonly Category[],
   { showArchived, showLinks, showToCheck }: DeckViewOptions,
 ): ChipView[] {
   const views: ChipView[] = [
     { kind: 'all' },
-    { kind: 'favorites' },
     ...orderChips(categories).map((cat) => ({ kind: 'category' as const, slug: cat.slug })),
+    { kind: 'favorites' },
   ];
   if (showArchived) views.push({ kind: 'archived' });
   if (showLinks) views.push({ kind: 'links' });

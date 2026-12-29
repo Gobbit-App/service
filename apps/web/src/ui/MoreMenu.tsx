@@ -31,6 +31,11 @@ export interface MenuAction {
   onSelect?: () => void;
   href?: string;
   tone?: 'danger' | 'accent';
+  /**
+   * `scroll` rows share one area that scrolls on its own; `system` rows follow a divider and keep
+   * their icon even when checked. Order is: ungrouped, `scroll`, `system`.
+   */
+  group?: 'scroll' | 'system';
   /** Shown in the item's tooltip; the item stays focusable but does nothing. */
   disabledReason?: string | null;
   /** D276: a muted second line (e.g. the signed-in email under "Sign out"). */
@@ -126,7 +131,11 @@ export function MoreMenu({
       const target = event.target as Node;
       if (!root.current?.contains(target) && !menu.current?.contains(target)) setOpen(false);
     };
-    const onViewportChange = () => setOpen(false);
+    const onViewportChange = (event: Event) => {
+      // The menu's own scrolling (wheel, touch, arrow focus) is not the viewport moving.
+      if (event.target instanceof Node && menu.current?.contains(event.target)) return;
+      setOpen(false);
+    };
     document.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('resize', onViewportChange);
     window.addEventListener('scroll', onViewportChange, true);
@@ -182,6 +191,79 @@ export function MoreMenu({
     else navigate(target.href);
   };
 
+  const renderItem = (action: MenuAction) => {
+    const itemClass = classNames(
+      'menu__item',
+      action.tone === 'danger' && 'menu__item--danger',
+      action.tone === 'accent' && 'menu__item--accent',
+    );
+    const content = (
+      <>
+        {action.group === 'system' && action.icon ? (
+          <span className="menu__check menu__check--system" aria-hidden="true">
+            <Icon name={action.icon} />
+          </span>
+        ) : action.checked === undefined ? (
+          action.avatar ? (
+            <Avatar member={action.avatar} decorative />
+          ) : (
+            action.icon && <Icon name={action.icon} />
+          )
+        ) : (
+          <span className="menu__check" aria-hidden="true">
+            {action.checked && <Icon name="check" />}
+          </span>
+        )}
+        {action.detail ? (
+          <span className="menu__text">
+            <span>{action.label}</span>
+            <span id={`${menuId}-${action.key}-detail`} className="menu__detail" dir="auto">
+              {action.detail}
+            </span>
+          </span>
+        ) : (
+          <span>{action.label}</span>
+        )}
+      </>
+    );
+    const common = {
+      role: action.checked === undefined ? 'menuitem' : 'menuitemradio',
+      'aria-checked': action.checked,
+      tabIndex: -1,
+      className: itemClass,
+      'aria-disabled': action.disabledReason ? true : undefined,
+      // The detail describes the item; the label alone names it.
+      'aria-label': action.detail ? action.label : undefined,
+      'aria-describedby': action.detail ? `${menuId}-${action.key}-detail` : undefined,
+      'data-tip': action.disabledReason
+        ? tipText(action.label, undefined, action.disabledReason)
+        : undefined,
+    } as const;
+    return (
+      <li key={action.key} role="none">
+        {action.href ? (
+          <a
+            {...common}
+            href={hostHref(action.href).href}
+            onClick={(event) => {
+              if (!isPlainClick(event)) return;
+              event.preventDefault();
+              select(action);
+            }}
+          >
+            {content}
+          </a>
+        ) : (
+          <button {...common} type="button" onClick={() => select(action)}>
+            {content}
+          </button>
+        )}
+      </li>
+    );
+  };
+  const scrolling = actions.filter((a) => a.group === 'scroll');
+  const system = actions.filter((a) => a.group === 'system');
+
   return (
     <div className={classNames('menu-button', className)} ref={root}>
       <button
@@ -207,81 +289,19 @@ export function MoreMenu({
           <ul
             ref={menu}
             id={menuId}
-            className="menu"
+            className={classNames('menu', system.length > 0 && 'menu--sectioned')}
             role="menu"
             aria-label={label}
             onKeyDown={onMenuKeyDown}
           >
-            {actions.map((action) => {
-              const itemClass = classNames(
-                'menu__item',
-                action.tone === 'danger' && 'menu__item--danger',
-                action.tone === 'accent' && 'menu__item--accent',
-              );
-              const content = (
-                <>
-                  {action.checked === undefined ? (
-                    action.avatar ? (
-                      <Avatar member={action.avatar} decorative />
-                    ) : (
-                      action.icon && <Icon name={action.icon} />
-                    )
-                  ) : (
-                    <span className="menu__check" aria-hidden="true">
-                      {action.checked && <Icon name="check" />}
-                    </span>
-                  )}
-                  {action.detail ? (
-                    <span className="menu__text">
-                      <span>{action.label}</span>
-                      <span
-                        id={`${menuId}-${action.key}-detail`}
-                        className="menu__detail"
-                        dir="auto"
-                      >
-                        {action.detail}
-                      </span>
-                    </span>
-                  ) : (
-                    <span>{action.label}</span>
-                  )}
-                </>
-              );
-              const common = {
-                role: action.checked === undefined ? 'menuitem' : 'menuitemradio',
-                'aria-checked': action.checked,
-                tabIndex: -1,
-                className: itemClass,
-                'aria-disabled': action.disabledReason ? true : undefined,
-                // The detail describes the item; the label alone names it.
-                'aria-label': action.detail ? action.label : undefined,
-                'aria-describedby': action.detail ? `${menuId}-${action.key}-detail` : undefined,
-                'data-tip': action.disabledReason
-                  ? tipText(action.label, undefined, action.disabledReason)
-                  : undefined,
-              } as const;
-              return (
-                <li key={action.key} role="none">
-                  {action.href ? (
-                    <a
-                      {...common}
-                      href={hostHref(action.href).href}
-                      onClick={(event) => {
-                        if (!isPlainClick(event)) return;
-                        event.preventDefault();
-                        select(action);
-                      }}
-                    >
-                      {content}
-                    </a>
-                  ) : (
-                    <button {...common} type="button" onClick={() => select(action)}>
-                      {content}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
+            {actions.filter((a) => !a.group).map(renderItem)}
+            {scrolling.length > 0 && (
+              <li role="none" className="menu__scroll">
+                <ul role="group">{scrolling.map(renderItem)}</ul>
+              </li>
+            )}
+            {system.length > 0 && <li role="separator" className="menu__separator" />}
+            {system.map(renderItem)}
           </ul>,
           document.body,
         )}

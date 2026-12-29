@@ -84,6 +84,7 @@ const MAY_WRAP = new Set<string>([
   '.saved-error',
   '.share-thumbs',
   '.survey-notice--blocked',
+  '.token-list__item',
   '.waitlist-row',
 ]);
 const RAW_SPACING_BASELINE = 175;

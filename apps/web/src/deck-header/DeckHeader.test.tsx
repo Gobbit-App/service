@@ -97,7 +97,7 @@ describe('DeckHeader (D380)', () => {
     const { navigate } = renderHeader({ deck: reader, list: list() });
     await userEvent.click(screen.getByRole('button', { name: 'Category: All' }));
     const options = screen.getAllByRole('menuitemradio').map((el) => el.textContent);
-    expect(options).toEqual(['All', 'Favorites', 'General', 'Recipes']);
+    expect(options).toEqual(['All', 'General', 'Recipes', 'Favorites']);
     expect(screen.getByRole('menuitemradio', { name: 'All' })).toHaveAttribute(
       'aria-checked',
       'true',
