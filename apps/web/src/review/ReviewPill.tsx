@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
 import { reviewCountQuery } from '../api/review';
+import { APP_COPY } from '../app/app-copy';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { deckHref } from '../ui/chip-order';
 import { IconLink } from '../ui/buttons/IconLink';
 
@@ -9,6 +11,7 @@ import { IconLink } from '../ui/buttons/IconLink';
  * while the queue is empty) so the way into review never disappears.
  */
 export function ReviewPill({ deckSlug }: { deckSlug: string }): ReactElement {
+  const copy = APP_COPY[useFrameLanguage()];
   const { data } = useQuery(reviewCountQuery(deckSlug));
   // Proposals plus reported cards (064); either may be missing from older data.
   const count = (data?.count ?? 0) + (data?.reports ?? 0);
@@ -16,7 +19,7 @@ export function ReviewPill({ deckSlug }: { deckSlug: string }): ReactElement {
     <IconLink
       href={deckHref(deckSlug, 'review')}
       icon="inbox"
-      label={count > 0 ? `Review · ${count}` : 'Review'}
+      label={count > 0 ? copy.reviewCount(count) : copy.review}
       className="review-pill"
     >
       {count > 0 && (

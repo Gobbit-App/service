@@ -1,6 +1,6 @@
 import { useBlocker } from '@tanstack/react-router';
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import { DiscardChangesDialog } from './DiscardChangesDialog';
+import { DiscardChangesDialog, type DiscardCopy } from './DiscardChangesDialog';
 
 export type LeaveGuardOptions = {
   /** Guard only while there is unsaved work; off = no prompt and no `beforeunload`. */
@@ -9,8 +9,8 @@ export type LeaveGuardOptions = {
   onAttempt?: () => void;
   /** Runs before the held navigation continues after Discard (e.g. remove the draft). */
   onDiscard?: () => Promise<void> | void;
-  /** What the dialog says is unsaved (default 'this card'). */
-  subject?: string;
+  /** The dialog's wording (default: English, about a card). */
+  copy?: DiscardCopy;
 };
 
 /**
@@ -22,7 +22,7 @@ export function useLeaveGuard({
   when,
   onAttempt,
   onDiscard,
-  subject,
+  copy,
 }: LeaveGuardOptions): ReactElement | null {
   const callbacks = useRef({ onAttempt, onDiscard });
   useEffect(() => {
@@ -59,10 +59,6 @@ export function useLeaveGuard({
   };
 
   return (
-    <DiscardChangesDialog
-      subject={subject}
-      onKeep={blocker.reset}
-      onDiscard={() => void discard()}
-    />
+    <DiscardChangesDialog copy={copy} onKeep={blocker.reset} onDiscard={() => void discard()} />
   );
 }

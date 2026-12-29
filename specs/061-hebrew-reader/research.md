@@ -72,6 +72,7 @@ Starting facts (main @ `5b10f2b`):
 - `ANALYTICS_SETTINGS` gains `ANALYTICS_SETTINGS_COPY` (the D493 pattern).
 - Completeness (FR-013): typecheck, plus 054's per-module unit check that every Hebrew string is non-empty and has Hebrew letters.
 - Ratchet (FR-014): `reader-copy.test.ts` scans the reader folders for string-literal JSX text and literal `aria-label`/`label`/`placeholder`/`title` props containing Latin letters, plus sentence literals (Latin letters and a space) in `.ts` files. Its baseline is today's count, lowered by each PR and ending at 0; a later surface added with English literals fails it.
+  *Since PR 5 (T033)*: a TypeScript-parser scan that allows none, with a short list of exact strings nobody reads; no baselines.
 
 **Rationale**: It reuses 054's shape exactly, with no library. The ratchet copies `ui-system.test.ts` (lower baselines, never raise).
 

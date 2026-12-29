@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
+import type { Language } from '@gobbit/shared/i18n';
 import { checkUsernameShape } from '@gobbit/shared/username';
 import { api, unwrap } from '../api/client';
-
-export const USERNAME_SHAPE_MESSAGE = 'Use 3–30 letters, digits, ., _ or -';
-export const USERNAME_TAKEN_MESSAGE = "That name isn't available";
+import { PROFILE_COPY } from './profile-copy';
 
 export type UsernameCheck =
   | { status: 'idle' }
@@ -14,8 +13,8 @@ export type UsernameCheck =
 const IDLE: UsernameCheck = { status: 'idle' };
 
 /** Human text for a refusal, from the local check, the advisory check or the save (D425). */
-export const usernameMessage = (reason: string): string =>
-  reason === 'invalid' ? USERNAME_SHAPE_MESSAGE : USERNAME_TAKEN_MESSAGE;
+export const usernameMessage = (reason: string, language: Language = 'en'): string =>
+  PROFILE_COPY[language][reason === 'invalid' ? 'usernameShape' : 'usernameTaken'];
 
 /**
  * D425: advisory availability while typing. Skips the call for an empty or unchanged name and for

@@ -18,6 +18,7 @@ export const READER_ROUTES: readonly string[] = [
   '/saved',
   '/settings',
   '/settings_/profile',
+  '/settings_/delete',
 ];
 
 export const ENGLISH_ROUTES: readonly string[] = [
@@ -35,7 +36,6 @@ export const ENGLISH_ROUTES: readonly string[] = [
   '/admin/domains',
   '/account/reopen',
   '/set-password',
-  '/settings_/delete',
   '/sign-in',
   '/auth/error',
   '/join',

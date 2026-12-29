@@ -1,16 +1,23 @@
 import { useId, type ReactElement } from 'react';
 import type { AnalyticsConsent } from '@gobbit/shared';
-import { ANALYTICS_SETTINGS } from '@gobbit/shared/analytics';
+import { ANALYTICS_SETTINGS_COPY } from '@gobbit/shared/analytics';
+import type { Language } from '@gobbit/shared/i18n';
 import { useSetAnalyticsConsent } from '../api/analytics-consent';
 import { useOnline } from '../api/offline';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { SettingsSection } from './SettingsSection';
+import { SETTINGS_COPY } from './settings-copy';
 
 /** D266: "Since {date}" for an answer, "Not answered yet (off)" otherwise (D281). */
-export function consentStatus(consent: AnalyticsConsent | undefined): string {
-  if (!consent?.at || consent.value === 'unanswered') return ANALYTICS_SETTINGS.unanswered;
+export function consentStatus(
+  consent: AnalyticsConsent | undefined,
+  language: Language = 'en',
+): string {
+  const copy = ANALYTICS_SETTINGS_COPY[language];
+  if (!consent?.at || consent.value === 'unanswered') return copy.unanswered;
   const date = new Date(consent.at);
   const label = Number.isNaN(date.getTime()) ? consent.at : date.toLocaleDateString();
-  return ANALYTICS_SETTINGS.since.replace('{date}', label);
+  return copy.since.replace('{date}', label);
 }
 
 /**
@@ -25,14 +32,17 @@ export function PrivacySection({
   configured: boolean;
   consent: AnalyticsConsent | undefined;
 }): ReactElement {
+  const language = useFrameLanguage();
+  const copy = ANALYTICS_SETTINGS_COPY[language];
+  const title = SETTINGS_COPY[language].privacyTitle;
   const online = useOnline();
   const save = useSetAnalyticsConsent();
   const statusId = useId();
 
   if (!configured) {
     return (
-      <SettingsSection title="Privacy">
-        <p className="settings-notice">{ANALYTICS_SETTINGS.unconfigured}</p>
+      <SettingsSection title={title}>
+        <p className="settings-notice">{copy.unconfigured}</p>
       </SettingsSection>
     );
   }
@@ -41,8 +51,8 @@ export function PrivacySection({
   const disabled = !online || save.isPending || !consent;
 
   return (
-    <SettingsSection title="Privacy">
-      <p className="settings-notice">{ANALYTICS_SETTINGS.text}</p>
+    <SettingsSection title={title}>
+      <p className="settings-notice">{copy.text}</p>
       <label className="switch">
         <input
           type="checkbox"
@@ -57,14 +67,14 @@ export function PrivacySection({
             })
           }
         />
-        <span>{ANALYTICS_SETTINGS.switchLabel}</span>
+        <span>{copy.switchLabel}</span>
       </label>
       <p id={statusId} className="muted">
-        {online ? consentStatus(consent) : ANALYTICS_SETTINGS.offline}
+        {online ? consentStatus(consent, language) : copy.offline}
       </p>
       {save.isError && (
         <p className="form-error" role="alert">
-          {ANALYTICS_SETTINGS.failed}
+          {copy.failed}
         </p>
       )}
     </SettingsSection>

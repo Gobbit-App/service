@@ -26,6 +26,7 @@ const READER = [
   '/saved',
   '/settings',
   '/settings_/profile',
+  '/settings_/delete',
 ];
 const ENGLISH = [
   '/d/$slug/new',
@@ -42,7 +43,6 @@ const ENGLISH = [
   '/admin/domains',
   '/account/reopen',
   '/set-password',
-  '/settings_/delete',
   '/sign-in',
   '/auth/error',
   '/join',

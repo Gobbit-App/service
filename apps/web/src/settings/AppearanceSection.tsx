@@ -12,25 +12,16 @@ import {
   saveCategoryOrder,
   type CategoryOrder,
 } from '../ui/category-order';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { SettingsSection } from './SettingsSection';
-
-const LABELS: Record<ThemeChoice, string> = {
-  system: 'Match device',
-  light: 'Light',
-  dark: 'Dark',
-};
-
-const ORDER_LABELS: Record<CategoryOrder, string> = {
-  name: 'A–Z',
-  oldest: 'Oldest first',
-  newest: 'Newest first',
-};
+import { SETTINGS_COPY } from './settings-copy';
 
 /**
  * D383/D402: Settings → Appearance. The theme and the category order are this device's choices,
  * applied at once and kept locally.
  */
 export function AppearanceSection(): ReactElement {
+  const copy = SETTINGS_COPY[useFrameLanguage()].appearance;
   const [choice, setChoice] = useState<ThemeChoice>(() => readThemeChoice());
   const [order, setOrder] = useState<CategoryOrder>(() => readCategoryOrder());
   const name = useId();
@@ -49,9 +40,9 @@ export function AppearanceSection(): ReactElement {
   };
 
   return (
-    <SettingsSection title="Appearance">
+    <SettingsSection title={copy.title}>
       <fieldset className="segmented" aria-describedby={noteId}>
-        <legend className="segmented__legend">Theme</legend>
+        <legend className="segmented__legend">{copy.theme}</legend>
         <div className="segmented__options">
           {THEME_CHOICES.map((value) => (
             <label key={value} className="segmented__option">
@@ -62,13 +53,13 @@ export function AppearanceSection(): ReactElement {
                 checked={choice === value}
                 onChange={() => choose(value)}
               />
-              <span>{LABELS[value]}</span>
+              <span>{copy.themes[value]}</span>
             </label>
           ))}
         </div>
       </fieldset>
       <fieldset className="segmented" aria-describedby={noteId}>
-        <legend className="segmented__legend">Category order</legend>
+        <legend className="segmented__legend">{copy.order}</legend>
         <div className="segmented__options">
           {CATEGORY_ORDERS.map((value) => (
             <label key={value} className="segmented__option">
@@ -79,13 +70,13 @@ export function AppearanceSection(): ReactElement {
                 checked={order === value}
                 onChange={() => chooseOrder(value)}
               />
-              <span>{ORDER_LABELS[value]}</span>
+              <span>{copy.orders[value]}</span>
             </label>
           ))}
         </div>
       </fieldset>
       <p id={noteId} className="muted">
-        Saved on this device.
+        {copy.note}
       </p>
     </SettingsSection>
   );

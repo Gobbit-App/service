@@ -6,35 +6,38 @@ import { isApiError } from '../api/api-error';
 import { api, unwrap } from '../api/client';
 import { useOnline } from '../api/offline';
 import { isNetworkError } from '../api/network-state';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { queryKeys } from '../api/query-keys';
 import { useSignOut } from '../app/use-sign-out';
 import { Button } from '../ui/buttons/Button';
 import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
-import { downloadExport, EXPORT_LABEL, exportErrorMessage } from './export';
+import { downloadExport, exportErrorMessage } from './export';
 import { SettingsSection } from './SettingsSection';
+import { SETTINGS_COPY } from './settings-copy';
 
 type DeckPlan = DeletionPreview['decks'][number];
 type Outcome = DeckPlan['outcome'];
 
 const deletionKey = [...queryKeys.me, 'deletion'] as const;
-const MAIL_FAILED = "We couldn't send the closing email, so nothing changed. Try again.";
-const CHANGED = 'Your decks changed while you were here. Check what happens to them now.';
-
 /** Handing a deck to its heir is the only outcome that keeps it live; otherwise members wait, or it goes. */
 const outcomeFor = (deck: DeckPlan, heirUserId: string | null): Outcome =>
   heirUserId ? 'handover' : deck.members.length ? 'waiting' : 'removed';
 
-function deckText(deck: DeckPlan, heirUserId: string | null): string {
+function deckText(
+  deck: DeckPlan,
+  heirUserId: string | null,
+  copy: (typeof SETTINGS_COPY)['en']['deletion'],
+): string {
   const heir = deck.members.find((m) => m.userId === heirUserId);
   switch (outcomeFor(deck, heirUserId)) {
     case 'handover':
-      return `Goes to ${heir?.name ?? 'its new owner'}, who becomes its owner.`;
+      return heir?.name ? copy.handover(heir.name) : copy.handoverUnknown;
     case 'waiting':
-      return 'Waits for the Gobbit admins to choose an owner among its members.';
+      return copy.waiting;
     default:
-      return `Goes offline now and is deleted after ${ACCOUNT_UNDO_DAYS} days, unless you undo.`;
+      return copy.removed(ACCOUNT_UNDO_DAYS);
   }
 }
 
@@ -43,6 +46,9 @@ function deckText(deck: DeckPlan, heirUserId: string | null): string {
  * then a confirm sheet. `heirs` holds the person's choices over the server's defaults; a refetch after a 409 drops them.
  */
 export function DeleteAccountPage(): ReactElement {
+  const language = useFrameLanguage();
+  const copy = SETTINGS_COPY[language].deletion;
+  const data = SETTINGS_COPY[language].data;
   const online = useOnline();
   const { signOut } = useSignOut();
   const plan = useQuery({
@@ -53,7 +59,7 @@ export function DeleteAccountPage(): ReactElement {
   const [heirs, setHeirs] = useState<Record<string, string | null>>({});
   const [understood, setUnderstood] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<'changed' | 'mailFailed' | 'failed' | null>(null);
   const download = useMutation({ mutationFn: () => downloadExport() });
   const safeRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -68,26 +74,17 @@ export function DeleteAccountPage(): ReactElement {
       if (isApiError(err) && err.status === 409) {
         setHeirs({});
         setUnderstood(false);
-        setNotice(CHANGED);
+        setNotice('changed');
         void plan.refetch();
-      } else
-        setNotice(
-          isApiError(err) && err.status === 503
-            ? MAIL_FAILED
-            : "Couldn't delete your account. Try again.",
-        );
+      } else setNotice(isApiError(err) && err.status === 503 ? 'mailFailed' : 'failed');
     },
   });
 
-  if (plan.isPending) return <LoadingState label="Loading what happens to your decks…" />;
+  if (plan.isPending) return <LoadingState label={copy.loading} />;
   if (!plan.data) {
     return (
       <ErrorState
-        message={
-          isNetworkError(plan.error)
-            ? "You're offline. Deleting your account needs a connection."
-            : "Couldn't load what deleting your account does."
-        }
+        message={isNetworkError(plan.error) ? copy.offline : copy.loadFailed}
         onRetry={() => void plan.refetch()}
       />
     );
@@ -112,26 +109,19 @@ export function DeleteAccountPage(): ReactElement {
 
   return (
     <>
-      <SettingsSection title="Delete my account">
+      <SettingsSection title={data.deleteAccount}>
         {blocked ? (
           <p className="muted" role="alert">
-            You are a Gobbit platform admin, so your account can't be deleted here. The admin list
-            is set in the deployment config.
+            {copy.blocked}
           </p>
         ) : (
           <>
-            <p className="muted">
-              Goes: your profile, your personal deck and its cards, your sign-in, your send-in
-              tokens and your place in every deck.
-            </p>
-            <p className="muted">
-              Stays: the cards you made in shared decks, shown with a placeholder name instead of
-              yours. You have {ACCOUNT_UNDO_DAYS} days to undo from the link in the email we send.
-            </p>
+            <p className="muted">{copy.goes}</p>
+            <p className="muted">{copy.stays(ACCOUNT_UNDO_DAYS)}</p>
             <ButtonRow>
               <Button
                 icon="file"
-                label={EXPORT_LABEL}
+                label={data.download}
                 variant="ghost"
                 disabled={download.isPending || !online}
                 onClick={() => download.mutate()}
@@ -139,26 +129,26 @@ export function DeleteAccountPage(): ReactElement {
             </ButtonRow>
             {download.isError && (
               <p className="form-error" role="alert">
-                {exportErrorMessage(download.error)}
+                {exportErrorMessage(download.error, language)}
               </p>
             )}
           </>
         )}
       </SettingsSection>
       {!blocked && decks.length > 0 && (
-        <SettingsSection title="Your decks">
-          <ul className="admin-list" aria-label="Decks you own">
+        <SettingsSection title={copy.decksTitle}>
+          <ul className="admin-list" aria-label={copy.decksList}>
             {decks.map((d) => (
               <li key={d.deckId} className="admin-list__item admin-member">
                 <div className="admin-member__who">
-                  <strong dir="auto">
+                  <strong>
                     <bdi>{d.name}</bdi>
                   </strong>
-                  <span className="muted">{deckText(d, heirOf(d))}</span>
+                  <span className="muted">{deckText(d, heirOf(d), copy)}</span>
                 </div>
                 {d.members.length > 0 && (
                   <select
-                    aria-label={`New owner of ${d.name}`}
+                    aria-label={copy.newOwner(d.name)}
                     value={heirOf(d) ?? ''}
                     onChange={(event) => {
                       setHeirs({ ...heirs, [d.deckId]: event.currentTarget.value || null });
@@ -166,11 +156,11 @@ export function DeleteAccountPage(): ReactElement {
                     }}
                   >
                     {!d.members.some((m) => m.role === 'owner') && (
-                      <option value="">No one — wait for an admin</option>
+                      <option value="">{copy.noOne}</option>
                     )}
                     {d.members.map((m) => (
                       <option key={m.userId} value={m.userId}>
-                        {m.name} — {m.role}
+                        {copy.member(m.name, m.role)}
                       </option>
                     ))}
                   </select>
@@ -181,7 +171,7 @@ export function DeleteAccountPage(): ReactElement {
         </SettingsSection>
       )}
       {!blocked && (
-        <SettingsSection title="Confirm">
+        <SettingsSection title={copy.confirmTitle}>
           {needsAck && (
             <label className="admin-public__switch">
               <input
@@ -190,21 +180,21 @@ export function DeleteAccountPage(): ReactElement {
                 checked={understood}
                 onChange={(event) => setUnderstood(event.currentTarget.checked)}
               />
-              I understand what happens to these decks
+              {copy.understood}
             </label>
           )}
           {notice && (
             <p className="form-error" role="alert">
-              {notice}
+              {copy[notice]}
             </p>
           )}
           <ButtonRow>
             <Button
               icon="trash"
-              label="Delete my account"
+              label={data.deleteAccount}
               variant="danger"
               disabled={!ready}
-              disabledReason={online ? null : 'You’re offline'}
+              disabledReason={online ? null : data.offline}
               onClick={() => setAsking(true)}
             />
           </ButtonRow>
@@ -218,21 +208,21 @@ export function DeleteAccountPage(): ReactElement {
           initialFocus={safeRef}
         >
           <h2 id={titleId} className="sheet__title">
-            Delete your account?
+            {copy.sheetTitle}
           </h2>
           <p id={descriptionId} className="sheet__text">
-            You will be signed out everywhere now. You have {ACCOUNT_UNDO_DAYS} days to undo it.
+            {copy.sheetText(ACCOUNT_UNDO_DAYS)}
           </p>
           <ButtonRow className="sheet__actions">
             <Button
               ref={safeRef}
               icon="close"
-              label="Keep my account"
+              label={copy.keepAccount}
               onClick={() => setAsking(false)}
             />
             <Button
               icon="trash"
-              label="Delete"
+              label={copy.delete}
               variant="danger"
               disabled={close.isPending}
               onClick={confirm}

@@ -5,9 +5,11 @@ import { configQuery } from '../api/queries';
 import { HEADER_LOGO_SRC } from '../app/AppHeader';
 import { mainUrl } from '../app/host';
 import { usePendingUpdate } from '../app/sw-update-store';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
 import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
+import { ABOUT_COPY } from './about-copy';
 import {
   copyrightLine,
   ISSUES_URL,
@@ -53,6 +55,8 @@ export function AboutSheet({
   onClose: () => void;
   build?: BuildInfo;
 }): ReactElement {
+  const language = useFrameLanguage();
+  const copy = ABOUT_COPY[language];
   const config = useQuery(configQuery());
   const applyUpdate = usePendingUpdate();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -61,8 +65,8 @@ export function AboutSheet({
   const sourceId = useId();
 
   const released = releasedLabel(build.builtAt);
-  const server = serverVersion(build.commit, config.data?.commit);
-  const credits = config.data ? serviceCredits(config.data) : [];
+  const server = serverVersion(build.commit, config.data?.commit, language);
+  const credits = config.data ? serviceCredits(config.data, language) : [];
 
   return (
     <Sheet labelledBy={titleId} onClose={onClose} initialFocus={closeRef} className="about">
@@ -72,18 +76,18 @@ export function AboutSheet({
           <h2 id={titleId} className="sheet__title about__title">
             Gobbit{stagingSuffix(window.location.hostname)}
           </h2>
-          <p className="about__tagline">Your deck of useful cards</p>
+          <p className="about__tagline">{copy.tagline}</p>
         </div>
       </div>
 
       <dl className="about__facts">
-        <dt>Version</dt>
+        <dt>{copy.version}</dt>
         <dd>
-          <Version version={versionLabel(build.commit)} />
+          <Version version={versionLabel(build.commit, language)} />
         </dd>
         {released && (
           <>
-            <dt>Released</dt>
+            <dt>{copy.released}</dt>
             <dd>
               <time dateTime={build.builtAt}>{released}</time>
             </dd>
@@ -91,7 +95,7 @@ export function AboutSheet({
         )}
         {server && (
           <>
-            <dt>Server</dt>
+            <dt>{copy.server}</dt>
             <dd>
               <Version version={server} />
             </dd>
@@ -101,14 +105,14 @@ export function AboutSheet({
 
       {applyUpdate && (
         <div className="about__update" role="status">
-          <p>A new version of Gobbit is ready.</p>
-          <Button icon="refresh" label="Reload" onClick={applyUpdate} />
+          <p>{copy.updateReady}</p>
+          <Button icon="refresh" label={copy.reload} onClick={applyUpdate} />
         </div>
       )}
 
       {credits.length > 0 && (
         <section className="about__section" aria-labelledby={servicesId}>
-          <h3 id={servicesId}>Services we use</h3>
+          <h3 id={servicesId}>{copy.services}</h3>
           <ul className="about__credits">
             {credits.map((credit) => (
               <li key={credit.key}>
@@ -123,55 +127,54 @@ export function AboutSheet({
               </li>
             ))}
           </ul>
-          <p className="about__fine">
-            Product names and logos are trademarks of their owners; Gobbit isn&apos;t endorsed by
-            them.
-          </p>
+          <p className="about__fine">{copy.trademarks}</p>
         </section>
       )}
 
       <section className="about__section" aria-labelledby={sourceId}>
-        <h3 id={sourceId}>Open source</h3>
+        <h3 id={sourceId}>{copy.openSource}</h3>
         <p className="about__text">
-          Gobbit is free software under the{' '}
+          {copy.licenseBefore}
           <a href={LICENSE_URL} target="_blank" rel="noopener noreferrer">
-            Mozilla Public License 2.0
+            <bdi>Mozilla Public License 2.0</bdi>
           </a>
-          , built on open-source packages whose notices ship with the app.
+          {copy.licenseAfter}
         </p>
         <ul className="about__credits">
           <li>
             <a href={mainUrl(PRIVACY_PATH)} target="_blank" rel="noopener noreferrer">
-              Privacy notice
+              {copy.privacyNotice}
             </a>
           </li>
           <li>
             <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
-              Source code
+              {copy.sourceCode}
             </a>
           </li>
           <li>
             <a href={NOTICES_PATH} target="_blank" rel="noopener noreferrer">
-              Open-source notices
+              {copy.notices}
             </a>
           </li>
           <li>
             <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
-              Report a problem
+              {copy.report}
             </a>
           </li>
           <li>
             <a href={SECURITY_URL} target="_blank" rel="noopener noreferrer">
-              Security policy
+              {copy.securityPolicy}
             </a>
           </li>
         </ul>
       </section>
 
-      <p className="about__fine">{copyrightLine(build.builtAt)}</p>
+      <p className="about__fine">
+        <bdi>{copyrightLine(build.builtAt)}</bdi>
+      </p>
 
       <ButtonRow className="sheet__actions">
-        <Button ref={closeRef} icon="close" label="Close" onClick={onClose} />
+        <Button ref={closeRef} icon="close" label={copy.close} onClick={onClose} />
       </ButtonRow>
     </Sheet>
   );

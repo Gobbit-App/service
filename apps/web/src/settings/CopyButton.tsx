@@ -1,5 +1,7 @@
 import { useState, type ReactElement } from 'react';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
+import { SETTINGS_COPY } from './settings-copy';
 
 type Clipboard = { writeText: (text: string) => Promise<void> };
 
@@ -13,6 +15,7 @@ export function CopyButton({
   label: string;
   clipboard?: Clipboard;
 }): ReactElement {
+  const copy = SETTINGS_COPY[useFrameLanguage()].copy;
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   const handleCopy = async () => {
@@ -29,7 +32,7 @@ export function CopyButton({
   return (
     <Button
       icon={state === 'copied' ? 'check' : 'copy'}
-      label={state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : 'Copy'}
+      label={copy[state]}
       variant="ghost"
       aria-label={label}
       onClick={() => void handleCopy()}

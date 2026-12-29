@@ -23,6 +23,8 @@ const en = {
   shares: 'Shares',
   notFound: 'Page not found',
   goHome: 'Go home',
+  review: 'Review',
+  reviewCount: (n: number) => `Review · ${n}`,
 };
 
 export type AppCopy = typeof en;
@@ -52,5 +54,7 @@ export const APP_COPY: Record<Language, AppCopy> = {
     shares: 'שיתופים',
     notFound: 'הדף לא נמצא',
     goHome: 'לדף הבית',
+    review: 'לבדיקה',
+    reviewCount: (n) => `לבדיקה · ${n}`,
   },
 };

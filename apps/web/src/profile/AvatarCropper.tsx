@@ -7,16 +7,18 @@ import {
   type PointerEvent,
   type ReactElement,
 } from 'react';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
 import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
+import { PROFILE_COPY } from './profile-copy';
 
 /** The circle's box on screen (px, a measure) and the stored photo's side. */
 export const CROP_VIEW = 256;
 export const CROP_OUTPUT = 512;
 const MAX_ZOOM = 3;
 const KEY_STEP = 16;
-export const CROP_UNREADABLE = "Couldn't read this photo";
+export const CROP_UNREADABLE = PROFILE_COPY.en.cropUnreadable;
 
 type Source = CanvasImageSource & { width: number; height: number };
 /** `x`,`y`: the centre of the visible square, in source pixels. */
@@ -71,6 +73,7 @@ export default function AvatarCropper({
   onCancel: () => void;
   onError: (message: string) => void;
 }): ReactElement {
+  const copy = PROFILE_COPY[useFrameLanguage()];
   const titleId = useId();
   const canvas = useRef<HTMLCanvasElement>(null);
   const source = useRef<Source | null>(null);
@@ -86,18 +89,18 @@ export default function AvatarCropper({
     decode(file).then(
       (src) => {
         if (!live) return;
-        if (!(src.width > 0 && src.height > 0)) return latestError.current(CROP_UNREADABLE);
+        if (!(src.width > 0 && src.height > 0)) return latestError.current(copy.cropUnreadable);
         source.current = src;
         setView({ x: src.width / 2, y: src.height / 2, zoom: 1 });
       },
       () => {
-        if (live) latestError.current(CROP_UNREADABLE);
+        if (live) latestError.current(copy.cropUnreadable);
       },
     );
     return () => {
       live = false;
     };
-  }, [file]);
+  }, [file, copy]);
 
   useEffect(() => {
     if (view && source.current && canvas.current) {
@@ -149,21 +152,25 @@ export default function AvatarCropper({
     if (!src || !view) return;
     const out = document.createElement('canvas');
     out.width = out.height = CROP_OUTPUT;
-    if (!paint(out, src, view, CROP_OUTPUT)) return onError(CROP_UNREADABLE);
-    out.toBlob((blob) => (blob ? onConfirm(blob) : onError(CROP_UNREADABLE)), 'image/jpeg', 0.9);
+    if (!paint(out, src, view, CROP_OUTPUT)) return onError(copy.cropUnreadable);
+    out.toBlob(
+      (blob) => (blob ? onConfirm(blob) : onError(copy.cropUnreadable)),
+      'image/jpeg',
+      0.9,
+    );
   };
 
   return (
     <Sheet labelledBy={titleId} onClose={onCancel}>
       <h2 id={titleId} className="sheet__title">
-        Crop your photo
+        {copy.cropTitle}
       </h2>
       <div className="avatar-cropper">
         <div
           className="avatar-cropper__stage"
           tabIndex={0}
           role="group"
-          aria-label="Photo position. Drag, or use the arrow keys, to move the photo."
+          aria-label={copy.cropPosition}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={() => (drag.current = null)}
@@ -178,7 +185,7 @@ export default function AvatarCropper({
           />
         </div>
         <label className="field avatar-cropper__zoom">
-          <span className="field__label">Zoom</span>
+          <span className="field__label">{copy.zoom}</span>
           <input
             type="range"
             min={1}
@@ -191,8 +198,8 @@ export default function AvatarCropper({
         </label>
       </div>
       <ButtonRow className="sheet__actions">
-        <Button icon="check" label="Use photo" onClick={confirm} disabled={!view} />
-        <Button icon="close" label="Cancel" variant="ghost" onClick={onCancel} />
+        <Button icon="check" label={copy.usePhoto} onClick={confirm} disabled={!view} />
+        <Button icon="close" label={copy.cancel} variant="ghost" onClick={onCancel} />
       </ButtonRow>
     </Sheet>
   );

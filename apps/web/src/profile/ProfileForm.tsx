@@ -6,6 +6,7 @@ import {
   PROFILE_LOCATION_MAX,
   PROFILE_NAME_MAX,
 } from '@gobbit/shared/card-limits';
+import type { Language } from '@gobbit/shared/i18n';
 import { isApiError } from '../api/api-error';
 import { api, unwrap } from '../api/client';
 import { useOnline } from '../api/offline';
@@ -14,9 +15,11 @@ import { idbDraftsKv } from '../editor/drafts-store';
 import { LimitMeter } from '../editor/fields/LimitMeter';
 import { TextInput } from '../editor/fields/TextInput';
 import { useLeaveGuard } from '../editor/use-leave-guard';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
 import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { PhotoField, type ProfilePhoto } from './PhotoField';
+import { PROFILE_COPY as COPY } from './profile-copy';
 import { usernameMessage, useUsernameCheck } from './use-username-check';
 
 export type ProfileValues = {
@@ -39,16 +42,7 @@ export type SavedProfile = {
 /** D145: the unsaved form lives under this key; sign-out clears the whole store. */
 export const PROFILE_DRAFT_KEY = 'profile';
 
-export const PROFILE_COPY = {
-  usernameHint: 'Others can currently find you only by email.',
-  available: 'Available',
-  checking: 'Checking…',
-  saved: 'Saved.',
-  restored: 'Restored your unsaved changes.',
-  offline: "You're offline. Saving needs a connection.",
-  failed: "Couldn't save your profile. Try again.",
-  limit: (max: number) => `Use at most ${max} characters.`,
-} as const;
+export const PROFILE_COPY = COPY.en;
 
 const FIELDS = ['username', 'firstName', 'lastName', 'location'] as const;
 type Field = (typeof FIELDS)[number];
@@ -65,20 +59,25 @@ const toValues = (p: SavedProfile): ProfileValues => ({
 });
 
 /** The server's field messages (`errors[].path/message`), usernames in human words. */
-function serverErrors(err: unknown): Errors {
+function serverErrors(err: unknown, language: Language): Errors {
+  const copy = COPY[language];
   const list = isApiError(err) && err.status === 422 ? err.problem?.errors : null;
   const fields: FieldErrors = {};
   if (Array.isArray(list)) {
     for (const e of list as { path?: unknown; message?: unknown }[]) {
       const field = FIELDS.find((f) => f === e?.path);
       if (field && typeof e.message === 'string' && !fields[field]) {
-        fields[field] = field === 'username' ? usernameMessage(e.message) : e.message;
+        // Outside English the web words it (D592): a name or location is only ever refused for length.
+        fields[field] =
+          field === 'username'
+            ? usernameMessage(e.message, language)
+            : language === 'en'
+              ? e.message
+              : copy.limit(field === 'location' ? PROFILE_LOCATION_MAX : PROFILE_NAME_MAX);
       }
     }
   }
-  return Object.keys(fields).length
-    ? { fields, form: null }
-    : { fields, form: PROFILE_COPY.failed };
+  return Object.keys(fields).length ? { fields, form: null } : { fields, form: copy.failed };
 }
 
 /** The draft keeps only the uploaded photo's publicId (never image data). */
@@ -110,6 +109,8 @@ export function ProfileForm({
 }): ReactElement {
   const qc = useQueryClient();
   const online = useOnline();
+  const language = useFrameLanguage();
+  const copy = COPY[language];
   const [saved, setSaved] = useState(() => toValues(profile));
   const savedRef = useRef(saved);
   useEffect(() => {
@@ -172,7 +173,7 @@ export function ProfileForm({
 
   const guard = useLeaveGuard({
     when: dirty,
-    subject: 'your profile',
+    copy: copy.discard,
     onDiscard: () => idbDraftsKv().del(PROFILE_DRAFT_KEY),
   });
 
@@ -212,7 +213,7 @@ export function ProfileForm({
         void qc.invalidateQueries({ queryKey: key });
       }
     },
-    onError: (err) => setErrors(serverErrors(err)),
+    onError: (err) => setErrors(serverErrors(err, language)),
   });
 
   const setAvatar = (avatar: ProfilePhoto | null) => {
@@ -227,7 +228,7 @@ export function ProfileForm({
   };
 
   const limitError = (field: 'firstName' | 'lastName' | 'location', max: number) =>
-    codePointLength(values[field].trim()) > max ? PROFILE_COPY.limit(max) : undefined;
+    codePointLength(values[field].trim()) > max ? copy.limit(max) : undefined;
   const local = {
     firstName: limitError('firstName', PROFILE_NAME_MAX),
     lastName: limitError('lastName', PROFILE_NAME_MAX),
@@ -235,7 +236,7 @@ export function ProfileForm({
   };
   const usernameError =
     errors.fields.username ??
-    (check.status === 'unavailable' ? usernameMessage(check.reason) : undefined);
+    (check.status === 'unavailable' ? usernameMessage(check.reason, language) : undefined);
   // Only what the client can be sure of blocks; availability stays the server's call.
   const blocked =
     Boolean(local.firstName || local.lastName || local.location) ||
@@ -251,12 +252,12 @@ export function ProfileForm({
   );
   const usernameHint =
     check.status === 'checking'
-      ? PROFILE_COPY.checking
+      ? copy.checking
       : check.status === 'available'
-        ? PROFILE_COPY.available
+        ? copy.available
         : username
           ? ''
-          : PROFILE_COPY.usernameHint;
+          : copy.usernameHint;
 
   return (
     <form
@@ -285,46 +286,46 @@ export function ProfileForm({
       />
       <div className="field-group">
         <TextInput
-          label="First name"
+          label={copy.firstName}
           value={values.firstName}
           onChange={edit('firstName')}
           error={errors.fields.firstName ?? local.firstName}
           hint={meter('firstName', PROFILE_NAME_MAX)}
         />
         <TextInput
-          label="Last name"
+          label={copy.lastName}
           value={values.lastName}
           onChange={edit('lastName')}
           error={errors.fields.lastName ?? local.lastName}
           hint={meter('lastName', PROFILE_NAME_MAX)}
         />
         <TextInput
-          label="Username"
+          label={copy.username}
           value={values.username}
           onChange={edit('username')}
           error={usernameError}
           hint={<span role="status">{usernameHint}</span>}
         />
         <TextInput
-          label="Location"
+          label={copy.location}
           value={values.location}
           onChange={edit('location')}
           error={errors.fields.location ?? local.location}
           hint={meter('location', PROFILE_LOCATION_MAX)}
         />
       </div>
-      {restored && dirty && <p className="muted">{PROFILE_COPY.restored}</p>}
+      {restored && dirty && <p className="muted">{copy.restored}</p>}
       <ButtonRow>
         <Button
           type="submit"
           icon="check"
-          label="Save"
+          label={copy.save}
           disabled={!dirty || save.isPending || uploading}
-          disabledReason={dirty && !online ? PROFILE_COPY.offline : null}
+          disabledReason={dirty && !online ? copy.offline : null}
         />
         <Button
           icon="undo"
-          label="Reset"
+          label={copy.reset}
           variant="ghost"
           disabled={!dirty || save.isPending}
           onClick={() => {
@@ -341,7 +342,7 @@ export function ProfileForm({
         </p>
       )}
       <p className="muted" role="status">
-        {save.isSuccess && !dirty ? PROFILE_COPY.saved : ''}
+        {save.isSuccess && !dirty ? copy.saved : ''}
       </p>
       {guard}
     </form>
