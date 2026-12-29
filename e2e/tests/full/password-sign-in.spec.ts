@@ -39,7 +39,7 @@ async function signIn(page: Page, identifier: string, password: string) {
 
 const meStatus = async (page: Page) => (await page.request.get('/api/me')).status();
 
-test('a reset from Settings signs the other browser out and retires the old password @full', async ({
+test('a reset from Profile signs the other browser out and retires the old password @full', async ({
   playwright,
   browser,
   newUser,
@@ -59,7 +59,7 @@ test('a reset from Settings signs the other browser out and retires the old pass
     await expect(page).not.toHaveURL(/\/sign-in/);
     expect(await meStatus(other)).toBe(200);
 
-    await page.goto('/settings');
+    await page.goto('/settings/profile');
     const section = page.getByRole('region', { name: 'Password' });
     await section.getByRole('button', { name: 'Send password link' }).click();
     await expect(section.getByRole('status')).toContainText(email);
@@ -67,11 +67,11 @@ test('a reset from Settings signs the other browser out and retires the old pass
     await page.goto(await waitForSetPasswordLink(stack.mailboxUrl, email));
     await page.getByLabel('New password', { exact: true }).fill(NEW);
     await page.getByRole('button', { name: 'Set password' }).click();
-    await expect(page).toHaveURL(/\/settings$/);
+    await expect(page).toHaveURL(/\/settings\/profile$/);
     expect(await meStatus(page)).toBe(200);
 
     expect(await meStatus(other)).toBe(401);
-    await other.goto('/settings');
+    await other.goto('/settings/profile');
     await expect(other).toHaveURL(/\/sign-in/);
 
     await signIn(other, email, OLD);
