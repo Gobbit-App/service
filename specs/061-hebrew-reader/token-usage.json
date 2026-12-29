@@ -165,7 +165,7 @@
       "id": "3885a21e-dba8-4e91-83e9-8001548b3741#3",
       "step": "converge",
       "startedAt": "2026-12-29T16:26:00.234Z",
-      "endedAt": "2026-12-29T16:26:42.096Z",
+      "endedAt": "2026-12-29T21:04:55.062Z",
       "sessionId": "3885a21e-dba8-4e91-83e9-8001548b3741",
       "machine": "K4VH9MVNCF",
       "account": {
@@ -174,35 +174,43 @@
       },
       "models": {
         "claude-opus-5-6": {
-          "input": 9,
-          "output": 2643,
-          "cacheWrite5m": 0,
-          "cacheWrite1h": 28169,
-          "cacheRead": 462333,
-          "costUSD": 0.579
+          "input": 237,
+          "output": 133580,
+          "cacheWrite5m": 1413,
+          "cacheWrite1h": 1649396,
+          "cacheRead": 12109452,
+          "costUSD": 25.8982
+        },
+        "claude-sonnet-5-6": {
+          "input": 222,
+          "output": 123661,
+          "cacheWrite5m": 855286,
+          "cacheWrite1h": 0,
+          "cacheRead": 7845739,
+          "costUSD": 4.9444
         }
       },
       "tokens": {
-        "input": 9,
-        "output": 2643,
-        "cacheWrite": 28169,
-        "cacheRead": 462333,
-        "total": 493154
+        "input": 459,
+        "output": 257241,
+        "cacheWrite": 2506095,
+        "cacheRead": 19955191,
+        "total": 22718986
       },
-      "costUSD": 0.579
+      "costUSD": 30.8426
     }
   ],
   "totals": {
     "entries": 6,
     "sessions": 4,
     "tokens": {
-      "input": 1026,
-      "output": 396855,
-      "cacheWrite": 2758765,
-      "cacheRead": 45448077,
-      "total": 48604723
+      "input": 1476,
+      "output": 651453,
+      "cacheWrite": 5236691,
+      "cacheRead": 64940935,
+      "total": 70830555
     },
-    "costUSD": 26.5513,
+    "costUSD": 56.8149,
     "byStep": {
       "implement": {
         "tokens": 37670125,
@@ -217,8 +225,8 @@
         "costUSD": 0.8795
       },
       "converge": {
-        "tokens": 493154,
-        "costUSD": 0.579
+        "tokens": 22718986,
+        "costUSD": 30.8426
       }
     },
     "byModel": {
@@ -239,20 +247,20 @@
         "costUSD": 6.8257
       },
       "claude-sonnet-5-6": {
-        "input": 167,
-        "output": 85829,
-        "cacheWrite5m": 493211,
+        "input": 389,
+        "output": 209490,
+        "cacheWrite5m": 1348497,
         "cacheWrite1h": 91000,
-        "cacheRead": 5508360,
-        "costUSD": 3.5573
+        "cacheRead": 13354099,
+        "costUSD": 8.5017
       },
       "claude-opus-5-6": {
-        "input": 88,
-        "output": 41560,
-        "cacheWrite5m": 0,
-        "cacheWrite1h": 388239,
-        "cacheRead": 4833223,
-        "costUSD": 7.3385
+        "input": 316,
+        "output": 172497,
+        "cacheWrite5m": 1413,
+        "cacheWrite1h": 2009466,
+        "cacheRead": 16480342,
+        "costUSD": 32.6577
       }
     },
     "byMachine": {
@@ -261,8 +269,8 @@
         "costUSD": 9.4632
       },
       "K4VH9MVNCF": {
-        "tokens": 19198696,
-        "costUSD": 17.0881
+        "tokens": 41424528,
+        "costUSD": 47.3517
       }
     }
   }

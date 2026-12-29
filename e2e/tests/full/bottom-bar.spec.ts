@@ -90,7 +90,7 @@ test('the ⋯ menu leads to Activity and Settings, whose back returns to the dec
   await expect(page).toHaveURL(new RegExp(`/d/${webDeck.slug}/log$`));
 
   await menu.click();
-  await page.getByRole('menuitem', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Deck settings' }).click();
   await expect(page).toHaveURL(new RegExp(`/d/${webDeck.slug}/settings$`));
   await page.getByRole('link', { name: 'Back' }).click();
   await expect(page).toHaveURL(new RegExp(`/d/${webDeck.slug}$`));
