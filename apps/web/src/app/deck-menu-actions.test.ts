@@ -10,13 +10,15 @@ describe('menuActions (D276)', () => {
     const actions = menuActions({ ...base, deck: { slug: 'family', role: 'owner' } });
     expect(actions.map((a) => a.label)).toEqual([
       'Profile',
+      'Deck settings',
       'Settings',
       'Saved',
       'Upcoming',
       'Activity',
       'About',
     ]);
-    expect(byKey(actions, 'settings')?.href).toBe('/d/family/settings');
+    expect(byKey(actions, 'deck-settings')?.href).toBe('/d/family/settings');
+    expect(byKey(actions, 'settings')?.href).toBe('/settings');
     expect(byKey(actions, 'saved')).toMatchObject({ href: '/saved', icon: 'star' });
     expect(byKey(actions, 'upcoming')?.href).toBe('/d/family/upcoming');
     expect(byKey(actions, 'activity')?.href).toBe('/d/family/log');
@@ -26,19 +28,20 @@ describe('menuActions (D276)', () => {
     const labels = menuActions({ ...base, deck: { slug: 'family', role: 'editor' } }).map(
       (a) => a.label,
     );
-    expect(labels).toEqual(['Profile', 'Settings', 'Saved', 'Upcoming', 'About']);
+    expect(labels).toEqual(['Profile', 'Deck settings', 'Settings', 'Saved', 'Upcoming', 'About']);
   });
 
   it('hides Upcoming and Activity from readers', () => {
     const labels = menuActions({ ...base, deck: { slug: 'family', role: 'reader' } }).map(
       (a) => a.label,
     );
-    expect(labels).toEqual(['Profile', 'Settings', 'Saved', 'About']);
+    expect(labels).toEqual(['Profile', 'Deck settings', 'Settings', 'Saved', 'About']);
   });
 
   it('opens account settings off a deck', () => {
     const actions = menuActions(base);
     expect(byKey(actions, 'settings')?.href).toBe('/settings');
+    expect(byKey(actions, 'deck-settings')).toBeUndefined();
     expect(byKey(actions, 'saved')?.href).toBe('/saved');
   });
 

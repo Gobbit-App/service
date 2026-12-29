@@ -20,7 +20,6 @@ const tsx = import.meta.glob<string>(['./**/*.tsx', '!./**/*.test.tsx'], {
 /** Class names in use today with no CSS rule (test hooks, legacy). New ones need a rule. */
 const UNSTYLED_BASELINE = new Set<string>([
   'about',
-  'account-settings',
   'bottom-bar__menu',
   'browse-button',
   'browse-page--state',

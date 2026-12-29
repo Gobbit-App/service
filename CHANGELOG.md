@@ -10,6 +10,10 @@ here in the same PR. Mark entries that stop a deploy from starting without actio
 
 ## Unreleased
 
+### 2026-12-29 — Production deploy removes unused images sooner
+
+- A production deploy now removes unused Docker images built more than 48 hours ago (was 7 days). To apply it, reinstall the deploy script on the production server (`infra/README.md` → *Production*); until then the old limit stays.
+
 ### 2026-12-28 — Monitoring push with the production deploy (071)
 
 - New optional secrets `GRAFANA_URL` and `GRAFANA_PUSH_TOKEN` in the GitHub `Production` environment (not app variables): with both set, **Deploy production** applies the dashboard and alert rules of the deployed commit; with neither, it skips; with only one, the push job fails. Not a deploy blocker. Setup: [`infra/README.md` § Production monitoring](infra/README.md#production-monitoring-068-adr-101).

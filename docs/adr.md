@@ -582,6 +582,8 @@ Unavailable actions use `aria-disabled` with a reason in the tooltip, never a si
 
 **Rationale**: the header and the inline action row mixed navigation, creation and account actions, and two Settings icons were hard to tell apart. Family members on phones need the main actions within thumb reach on every scroll position. Reusing `MoreMenu` keeps one accessible menu pattern; a hand-written long press follows ADR-065 (no gesture library). Alternatives considered: a hide-on-scroll bar, a floating action button with a speed dial, and keeping separate Settings pages with distinct icons (D274–D278). Details: [`docs/design/web-pwa.md`](design/web-pwa.md#bottom-bar-and-one-settings-page-036-d274d280-adr-067).
 
+**Amended (D717)**: the merged Settings page put app and account settings under every deck, so people read them as the deck's. Deck, app and profile settings are separate pages again, told apart in the ⋯ menu by name and icon (Deck settings: list; Settings: gear).
+
 ## ADR-068: Analytics consent replaces Do Not Track: on unless declined (D259–D266)
 
 **Decision**: Whether analytics sends anything is an explicit choice, not the browser's Do Not Track or Global Privacy Control signals (no longer consulted; `data-do-not-track` is removed from every tag). It is on unless declined. This amends ADR-062's and ADR-066's "Do Not Track honoured" and supersedes the DNT parts of 031 FR-004 and 033 FR-008/FR-013.

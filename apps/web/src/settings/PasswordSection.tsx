@@ -24,7 +24,7 @@ export function PasswordSection({ email }: { email: string | undefined }): React
     mutationFn: (to: string) =>
       unwrap(
         api.POST('/auth/magic-link', {
-          body: { email: to, setPassword: true, next: '/settings' },
+          body: { email: to, setPassword: true, next: '/settings/profile' },
         }),
       ),
   });

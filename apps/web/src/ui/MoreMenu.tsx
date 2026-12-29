@@ -1,3 +1,4 @@
+import { hostHref } from '../app/host';
 import {
   useEffect,
   useLayoutEffect,
@@ -174,8 +175,11 @@ export function MoreMenu({
   const select = (action: MenuAction) => {
     if (action.disabledReason) return;
     close(true);
-    if (action.href) navigate(action.href);
-    else action.onSelect?.();
+    if (!action.href) return action.onSelect?.();
+    const target = hostHref(action.href);
+    // An account page seen from a deck host lives on the main site: a full load.
+    if (target.document) window.location.assign(target.href);
+    else navigate(target.href);
   };
 
   return (
@@ -261,7 +265,7 @@ export function MoreMenu({
                   {action.href ? (
                     <a
                       {...common}
-                      href={action.href}
+                      href={hostHref(action.href).href}
                       onClick={(event) => {
                         if (!isPlainClick(event)) return;
                         event.preventDefault();
