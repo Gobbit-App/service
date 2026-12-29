@@ -34,11 +34,11 @@ test('deleting the account keeps the card as "Member" and ends every session @sm
     storageState: await a.api.storageState(),
   });
   const oldPage = await oldContext.newPage();
-  await oldPage.goto(webUrl('/settings'));
+  await oldPage.goto(webUrl('/settings/profile'));
   await expect(oldPage.getByRole('button', { name: 'Download my data' })).toBeVisible();
 
   const aPage = await a.page();
-  await aPage.goto(webUrl('/settings'));
+  await aPage.goto(webUrl('/settings/profile'));
   const download = aPage.waitForEvent('download');
   await aPage.getByRole('button', { name: 'Download my data' }).click();
   const doc = JSON.parse(await readFile(await (await download).path(), 'utf8')) as {
@@ -61,7 +61,7 @@ test('deleting the account keeps the card as "Member" and ends every session @sm
   await expect(card.getByRole('img', { name: 'Added by Member' })).toBeVisible();
 
   // A's old session is dead.
-  await oldPage.goto(webUrl('/settings'));
+  await oldPage.goto(webUrl('/settings/profile'));
   await expect(oldPage).toHaveURL(/\/sign-in/);
   await oldContext.close();
 
