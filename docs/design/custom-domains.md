@@ -222,7 +222,7 @@ terminates TLS); the API's `/host` refuses unknown hosts with 421.
 | `/config` | `host` computed per request |
 | Response headers | the Caddy block applies to every host: CSP with `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy strict-origin-when-cross-origin` |
 | HSTS | not added; if ever added on a deck host, never `includeSubDomains` or `preload` |
-| Edge cache | Cloudflare caches neither HTML nor JSON by default; no cache rule may change that (runbook) |
+| Edge cache | Cloudflare caches neither HTML nor JSON by default; a cache rule for HTML must skip requests with a session cookie, and `/api` gets none (runbook) |
 | Browser storage | cleared on sign-out; otherwise readable by whoever serves the hostname later (residual risk) |
 | Redirects from main | pages 301 with a 1-day private cache; share and invite links 302 `no-store` |
 
@@ -239,8 +239,12 @@ fallback origin (the CNAME target the community points at; the admin screen show
 token scoped to that zone only, with "SSL and Certificates: Edit", and set it as `CLOUDFLARE_API_TOKEN`
 with `CLOUDFLARE_ZONE_ID` in that environment's Dokploy variables. One zone and one token per
 environment: staging gets its own, and a token never leaves its environment's secrets (no repository
-`.env`, no local copy, no CI secret outside the deploy job). Do not add a zone cache rule for `/api` or
-for HTML: a deck host's `/` differs by cookie.
+`.env`, no local copy, no CI secret outside the deploy job). Never add a cache rule
+for `/api`. A cache rule for HTML must skip any request whose cookie contains `gobbit_session` (this also
+matches `__Host-gobbit_session`): a deck host's `/`, `/c/*`, `/i/*` and `/search` are the public page
+without the cookie and the app with it. The main host's `/p/*` rule is in `infra/README.md` § Edge cache.
+Deck hosts have no rule yet; add one, with the same cookie check, only after this feature's demos pass
+on a real domain.
 
 **Tunnel.** `cloudflared` needs a catch-all ingress rule as its last entry, to `web`, so a custom host
 reaches Traefik with its `Host` intact (a rule for the main host alone returns 404 for deck hosts).
