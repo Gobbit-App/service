@@ -266,6 +266,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-28 | K5 | done | The runbook, the design section and ADR-101 are merged. | #292, `infra/README.md`, `docs/adr.md` |
 | 2026-12-28 | K2, K3, E8 | progress | 068 merged and in production. Not ticked: no record yet of the Grafana Cloud setup or of firing each alert (068 T021, T022). | #292 |
 | 2026-12-28 | K3 | progress | 071 merged and on staging, not yet in production. Not ticked: the maintainer's steps (071 T025) are open. | #305 |
+| 2026-12-29 | L1 | deviation | The rule covers the app host's `/p/*` only for now; a rule for custom hostnames waits for 062's demos on a real domain. 062's "no HTML cache rule" is narrowed to "none that ignores the session cookie". Not ticked: the maintainer adds the rule in Cloudflare and runs the check. | `infra/README.md` § Edge cache, `docs/design/custom-domains.md` |
 
 ## Goal and definition of done
 

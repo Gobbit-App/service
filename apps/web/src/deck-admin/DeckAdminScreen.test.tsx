@@ -31,14 +31,14 @@ describe('DeckAdminScreen (D184)', () => {
   it('an owner gets Deck, Categories and Members with the public switch', async () => {
     setup();
     expect(await screen.findByRole('switch', { name: 'Public' })).toBeEnabled();
-    expect(headings()).toEqual(['This deck', 'Deck', 'Categories', 'Members']);
+    expect(headings()).toEqual(['Deck settings', 'Deck', 'Categories', 'Members']);
     expect(await screen.findByRole('button', { name: 'Send invite' })).toBeInTheDocument();
   });
 
   it('a maintainer gets the same sections, a disabled switch and no invite form', async () => {
     setup({ role: 'maintainer' });
     expect(await screen.findByRole('switch', { name: 'Public' })).toBeDisabled();
-    expect(headings()).toEqual(['This deck', 'Deck', 'Categories', 'Members']);
+    expect(headings()).toEqual(['Deck settings', 'Deck', 'Categories', 'Members']);
     expect(screen.queryByRole('button', { name: 'Send invite' })).toBeNull();
   });
 
@@ -47,7 +47,7 @@ describe('DeckAdminScreen (D184)', () => {
     async (role) => {
       setup({ role });
       expect(await screen.findByText('Only admins can change this deck.')).toBeInTheDocument();
-      expect(headings()).toEqual(['This deck', 'Members']);
+      expect(headings()).toEqual(['Deck settings', 'Members']);
       expect(screen.queryByRole('switch')).toBeNull();
       expect(screen.queryByRole('textbox')).toBeNull();
     },
@@ -67,7 +67,7 @@ describe('DeckAdminScreen (D184)', () => {
   it('the personal deck shows its name only', async () => {
     setup({ isDefault: true, slug: 'me' });
     expect(await screen.findByLabelText('Name')).toBeInTheDocument();
-    expect(headings()).toEqual(['This deck', 'Deck']);
+    expect(headings()).toEqual(['Deck settings', 'Deck']);
     expect(screen.queryByRole('switch', { name: 'Public' })).toBeNull();
     expect(
       screen.getByRole('switch', { name: 'Publish shares from publishers directly' }),

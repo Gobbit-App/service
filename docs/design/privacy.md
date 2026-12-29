@@ -3,7 +3,7 @@
 Plan: [`specs/060-export-and-delete`](../../specs/060-export-and-delete/plan.md) · Decisions D570–D584 ·
 [ADR-093](../adr.md)
 
-A member downloads everything Gobbit holds about them (Settings → Your data) and can delete their
+A member downloads everything Gobbit holds about them (Profile → Your data) and can delete their
 account. Deleting **closes** the account at once and a daily job **erases** it after the undo window.
 Deck ownership moves, or waits, instead of vanishing.
 

@@ -23,7 +23,8 @@ export interface MenuActionsInput {
 
 /**
  * D276: the bottom bar's ⋯ menu, in order: Profile (avatar + email; Sign out lives on the
- * profile page), Settings (one page, D278), Saved (067), Upcoming reminders (`item.update`,
+ * profile page), Deck settings (on a deck),
+ * Settings (the app, D717), Saved (067), Upcoming reminders (`item.update`,
  * 037), Activity (`event.list`, D188), Waitlist (platform admins, 032), About (D354), and last,
  * on an accent fill, Update Gobbit (only while a new version waits).
  */
@@ -46,12 +47,15 @@ export function menuActions({
     detail: email,
     href: '/settings/profile',
   });
-  actions.push({
-    key: 'settings',
-    label: copy.settings,
-    icon: 'settings',
-    href: deck ? deckHref(deck.slug, 'settings') : '/settings',
-  });
+  if (deck) {
+    actions.push({
+      key: 'deck-settings',
+      label: copy.deckSettings,
+      icon: 'list',
+      href: deckHref(deck.slug, 'settings'),
+    });
+  }
+  actions.push({ key: 'settings', label: copy.settings, icon: 'settings', href: '/settings' });
   actions.push({ key: 'saved', label: copy.saved, icon: 'star', href: '/saved' });
   if (deck && can(deck.role, 'item.update')) {
     actions.push({

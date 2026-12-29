@@ -39,5 +39,5 @@ if grep -Eq "^GRAFANA_CLOUD_TOKEN=[\"']?[^\"'[:space:]]" "$GOBBIT_HOME/.env"; th
   limit='timeout 120' compose --profile monitoring up -d --no-deps --force-recreate alloy ||
     echo 'warning: monitoring did not start' >&2
 fi
-docker image prune -af --filter until=168h >/dev/null
+docker image prune -af --filter until=48h >/dev/null
 echo "deployed $sha"

@@ -13,7 +13,7 @@ import { DomainSection } from './DomainSection';
 import { OwnershipSection } from './OwnershipSection';
 
 /**
- * D184/D278: the "This deck" half of Settings (`/d/$slug/settings`). Admins (`deck.update`) get Deck, Categories and
+ * D184/D717: deck settings (`/d/$slug/settings`), nothing about the person or the app. Admins (`deck.update`) get Deck, Categories and
  * Members; other roles see the member list only; the personal deck has its name only.
  * Offline, everything is read-only.
  */
@@ -39,7 +39,7 @@ export function DeckAdminScreen({ deckSlug }: { deckSlug: string }): ReactElemen
   return (
     <div className="deck-admin">
       <div className="deck-admin__heading">
-        <h2 className="deck-admin__title">This deck</h2>
+        <h2 className="deck-admin__title">Deck settings</h2>
         {deck.data.kind === 'communal' && (
           <span className="deck-admin__kind">{UI_COPY.en.communal}</span>
         )}

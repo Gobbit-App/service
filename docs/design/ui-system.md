@@ -80,7 +80,7 @@ A new primitive belongs in `ui/` and needs an entry in this page.
 
 ### Communal mark
 
-Not a badge or a control. In the deck header the accent `community` icon leads the deck name and a quiet "Communal" follows it behind a hairline (icon only below 480 px). Beside "This deck" in Settings it is quiet text at the heading's size.
+Not a badge or a control. In the deck header the accent `community` icon leads the deck name and a quiet "Communal" follows it behind a hairline (icon only below 480 px). Beside the "Deck settings" heading it is quiet text at the heading's size.
 
 ### Type art (`ui/icons/TypeArt`)
 
