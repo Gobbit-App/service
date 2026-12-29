@@ -5,12 +5,12 @@ import { useCallback, useState, type ReactElement } from 'react';
 import { decksQuery } from '../api/queries';
 import { IconButton } from '../ui/buttons/IconButton';
 import { IconLink } from '../ui/buttons/IconLink';
-import { CommunalBadge } from '../ui/CommunalBadge';
 import { deckHref, type ChipView } from '../ui/chip-order';
 import { viewLabel } from '../ui/deck-views';
 import { Icon } from '../ui/icons/Icon';
 import { MoreMenu } from '../ui/MoreMenu';
 import { NavLink } from '../ui/NavLink';
+import { UI_COPY } from '../ui/ui-copy';
 import { DeckWelcome, useWelcomeRetry } from './DeckWelcome';
 import { SearchSheet } from './SearchSheet';
 import { useConsentPending } from './use-consent-pending';
@@ -69,10 +69,15 @@ export function DeckHeader({
           <li className="deck-crumbs__item deck-crumbs__item--deck">
             <h1 className="deck-crumbs__title">
               <NavLink href={deckHref(deck.slug)} className="deck-crumbs__deck">
+                {deck.kind === 'communal' && (
+                  <Icon name="community" className="deck-crumbs__mark" />
+                )}
                 <span className="deck-crumbs__name" dir="auto">
                   {deck.name}
                 </span>
-                {deck.kind === 'communal' && <CommunalBadge language={deck.language} />}
+                {deck.kind === 'communal' && (
+                  <span className="deck-crumbs__kind">{UI_COPY[deck.language].communal}</span>
+                )}
               </NavLink>
             </h1>
             <MoreMenu

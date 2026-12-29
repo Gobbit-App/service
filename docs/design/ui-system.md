@@ -33,9 +33,20 @@ If nothing in the app is close, say so on the plan's UI reference line ("none: <
   - 8 px between a control and its own actions (`.field-group`)
   - 24 px between separate fields and sections (`.editor__fields`, `.composer-section__body`)
   - `--gap` between repeating items
-- **Actions that belong together form one row** under the thing they act on. Use `display: flex; flex-wrap: wrap; align-items: center; gap`, as in `.image-fields__pick` and `.link-tools`. The row is left-aligned (start), with the primary action first and the destructive one last. Never stack separate full-width buttons.
+- **System elements never wrap.** Headers, bars, toolbars, crumbs, action rows, badges and button labels stay on one line at every width. When room runs out, in this order: drop the visible label and keep the icon (the accessible name stays, D211), then truncate the user's own text (names, titles) with an ellipsis. Never stack or wrap them to make space. Content (body text, card grids) may wrap. An exception needs a good reason, recorded in Complexity Tracking.
+- **Neighbours align.** Elements side by side share a height or a text size and a baseline or centre line: text beside a heading matches its size, a mark in a bar matches the bar's controls. Fit a new element into the existing layout rather than adding a box beside it; if the placement is not obvious, show options and ask.
+- **Actions that belong together form one row** under the thing they act on. Use `display: flex; align-items: center; gap`, as in `.image-fields__pick` and `.link-tools`. The row is left-aligned (start), with the primary action first and the destructive one last. Never stack separate full-width buttons.
 - **Media is capped**: in forms by the sibling's max width; in reading views by `CloudImage` with its box taken from the stored dimensions (D161).
 - **One column on phones.** A second column appears only at a listed breakpoint, and only if the sibling has one.
+
+### The house style for marking and labelling
+
+This is the reference for any new indicator across the app (a deck's kind, a state, a count, a flag); the communal mark is the worked example.
+
+- **Part of the line, not an add-on.** It joins the text or bar it describes. No filled box, pill or outline unless it is a control.
+- **Icon carries the accent; words stay quiet** (`--color-muted`, weight 500), set off by a hairline or `·`.
+- **The host's size wins.** Nothing gets taller or gains a second line to fit it.
+- **Narrow screens keep the icon** and hide the word visually, so it is still read out.
 
 ## 3. Tokens only
 
@@ -67,9 +78,9 @@ These are the only ways to render:
 
 A new primitive belongs in `ui/` and needs an entry in this page.
 
-### Communal mark (`ui/CommunalBadge`)
+### Communal mark
 
-Icon + short label on the soft accent, not a control. Shown only for a communal deck: under the name in the deck header and beside "This deck" in Settings.
+Not a badge or a control. In the deck header the accent `community` icon leads the deck name and a quiet "Communal" follows it behind a hairline (icon only below 480 px). Beside "This deck" in Settings it is quiet text at the heading's size.
 
 ### Type art (`ui/icons/TypeArt`)
 
