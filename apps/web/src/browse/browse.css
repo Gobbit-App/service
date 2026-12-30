@@ -320,25 +320,7 @@
 .browse-section__categories {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 4px;
-}
-
-/* D336: each category browses it; the name always shows. */
-.browse-section__category.button--icon {
-  min-height: 32px;
-  padding-inline: 8px 12px;
-}
-
-.browse-section__category.button--icon .button__label {
-  position: static;
-  width: auto;
-  height: auto;
-  overflow: visible;
-  clip-path: none;
-}
-
-.browse-section__category.button--icon[data-tip]:not([aria-disabled='true'])::after {
-  display: none;
+  gap: var(--space-2);
 }
 
 /* ---------- End page (D248) ---------- */
@@ -358,12 +340,6 @@
 .browse-end__title {
   margin: 0;
   font-size: 1.5rem;
-}
-
-.browse-end__actions {
-  display: grid;
-  gap: 10px;
-  min-width: min(280px, 100%);
 }
 
 /* These buttons keep their words on narrow screens (they are the page's only content). */

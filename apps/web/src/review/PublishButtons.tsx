@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import type { PublishRequest } from '@gobbit/shared';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import type { ReviewMode } from './review-mode';
 
 /**
@@ -29,7 +30,7 @@ export function PublishButtons({
     );
   }
   return (
-    <>
+    <ButtonRow>
       <Button
         icon="check"
         label="Apply update"
@@ -43,7 +44,7 @@ export function PublishButtons({
         disabled={busy}
         onClick={() => onPublish({ mode: 'new', ...extra })}
       />
-    </>
+    </ButtonRow>
   );
 }
 

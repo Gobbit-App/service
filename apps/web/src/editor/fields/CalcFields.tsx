@@ -18,6 +18,7 @@ import { LimitMeter } from './LimitMeter';
 import { TextInput } from './TextInput';
 import type { FieldsProps } from './types';
 import { Button } from '../../ui/buttons/Button';
+import { ButtonRow } from '../../ui/buttons/ButtonRow';
 import { IconButton } from '../../ui/buttons/IconButton';
 
 export const CALC_CLEARED = 'Calculation cleared';
@@ -95,7 +96,7 @@ export function CalcFields({
           </fieldset>
         );
       })}
-      <div className="calc-fields__tools">
+      <ButtonRow>
         <Button
           icon="plus"
           label="Add field"
@@ -112,7 +113,7 @@ export function CalcFields({
             onClick={clear}
           />
         )}
-      </div>
+      </ButtonRow>
       {errors['payload.fields'] && <p className="field__error">{errors['payload.fields']}</p>}
       <TextInput
         label="Expression"

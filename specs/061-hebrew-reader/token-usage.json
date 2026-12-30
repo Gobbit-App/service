@@ -160,7 +160,7 @@
       "id": "3885a21e-dba8-4e91-83e9-8001548b3741#3",
       "step": "converge",
       "startedAt": "2026-12-29T16:26:00.234Z",
-      "endedAt": "2026-12-29T21:04:55.062Z",
+      "endedAt": "2026-12-29T23:03:40.805Z",
       "sessionId": "3885a21e-dba8-4e91-83e9-8001548b3741",
       "machine": "K4VH9MVNCF",
       "account": {
@@ -168,73 +168,43 @@
       },
       "models": {
         "claude-opus-5-6": {
-          "input": 364,
-          "output": 188644,
-          "cacheWrite5m": 2719,
-          "cacheWrite1h": 2238656,
-          "cacheRead": 18986135,
-          "costUSD": 36.6145
+          "input": 697,
+          "output": 315285,
+          "cacheWrite5m": 3743,
+          "cacheWrite1h": 3727621,
+          "cacheRead": 37611669,
+          "costUSD": 63.991
         },
         "claude-sonnet-5-6": {
-          "input": 400,
-          "output": 232225,
-          "cacheWrite5m": 1429129,
+          "input": 866,
+          "output": 442750,
+          "cacheWrite5m": 3041522,
           "cacheWrite1h": 0,
-          "cacheRead": 14087207,
-          "costUSD": 8.7133
+          "cacheRead": 27497754,
+          "costUSD": 17.5326
         }
       },
       "tokens": {
-        "input": 764,
-        "output": 420869,
-        "cacheWrite": 3670504,
-        "cacheRead": 33073342,
-        "total": 37165479
+        "input": 1563,
+        "output": 758035,
+        "cacheWrite": 6772886,
+        "cacheRead": 65109423,
+        "total": 72641907
       },
-      "costUSD": 45.3279
-    },
-    {
-      "id": "ae75296b-c908-4677-956c-212b4c5e4b9d#0",
-      "step": "converge",
-      "continued": true,
-      "startedAt": "2026-12-30T16:56:15.789Z",
-      "endedAt": "2026-12-30T16:58:39.252Z",
-      "sessionId": "ae75296b-c908-4677-956c-212b4c5e4b9d",
-      "machine": "yoav-mini",
-      "account": {
-        "name": "yoav-mini"
-      },
-      "models": {
-        "claude-sonnet-5-6": {
-          "input": 23,
-          "output": 9085,
-          "cacheWrite5m": 1833,
-          "cacheWrite1h": 62120,
-          "cacheRead": 743611,
-          "costUSD": 0.4927
-        }
-      },
-      "tokens": {
-        "input": 23,
-        "output": 9085,
-        "cacheWrite": 63953,
-        "cacheRead": 743611,
-        "total": 816672
-      },
-      "costUSD": 0.4927
+      "costUSD": 81.5236
     }
   ],
   "totals": {
-    "entries": 7,
-    "sessions": 5,
+    "entries": 6,
+    "sessions": 4,
     "tokens": {
-      "input": 1804,
-      "output": 824166,
-      "cacheWrite": 6465053,
-      "cacheRead": 78802697,
-      "total": 86093720
+      "input": 2580,
+      "output": 1152247,
+      "cacheWrite": 9503482,
+      "cacheRead": 110095167,
+      "total": 120753476
     },
-    "costUSD": 71.7928,
+    "costUSD": 107.4959,
     "byStep": {
       "implement": {
         "tokens": 37670125,
@@ -249,8 +219,8 @@
         "costUSD": 0.8795
       },
       "converge": {
-        "tokens": 37982151,
-        "costUSD": 45.8205
+        "tokens": 72641907,
+        "costUSD": 81.5236
       }
     },
     "byModel": {
@@ -271,30 +241,30 @@
         "costUSD": 6.8257
       },
       "claude-sonnet-5-6": {
-        "input": 590,
-        "output": 327139,
-        "cacheWrite5m": 1924173,
-        "cacheWrite1h": 153120,
-        "cacheRead": 20339178,
-        "costUSD": 12.7633
+        "input": 1033,
+        "output": 528579,
+        "cacheWrite5m": 3534733,
+        "cacheWrite1h": 91000,
+        "cacheRead": 33006114,
+        "costUSD": 21.0899
       },
       "claude-opus-5-6": {
-        "input": 443,
-        "output": 227561,
-        "cacheWrite5m": 2719,
-        "cacheWrite1h": 2598726,
-        "cacheRead": 23357025,
-        "costUSD": 43.374
+        "input": 776,
+        "output": 354202,
+        "cacheWrite5m": 3743,
+        "cacheWrite1h": 4087691,
+        "cacheRead": 41982559,
+        "costUSD": 70.7505
       }
     },
     "byMachine": {
       "yoav-mini": {
-        "tokens": 30222699,
-        "costUSD": 9.9559
+        "tokens": 29406027,
+        "costUSD": 9.4632
       },
       "K4VH9MVNCF": {
-        "tokens": 55871021,
-        "costUSD": 61.8369
+        "tokens": 91347449,
+        "costUSD": 98.0327
       }
     }
   }

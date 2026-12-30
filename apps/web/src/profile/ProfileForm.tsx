@@ -15,6 +15,7 @@ import { LimitMeter } from '../editor/fields/LimitMeter';
 import { TextInput } from '../editor/fields/TextInput';
 import { useLeaveGuard } from '../editor/use-leave-guard';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { PhotoField, type ProfilePhoto } from './PhotoField';
 import { usernameMessage, useUsernameCheck } from './use-username-check';
 
@@ -313,7 +314,7 @@ export function ProfileForm({
         />
       </div>
       {restored && dirty && <p className="muted">{PROFILE_COPY.restored}</p>}
-      <div className="settings-actions">
+      <ButtonRow>
         <Button
           type="submit"
           icon="check"
@@ -333,7 +334,7 @@ export function ProfileForm({
             save.reset();
           }}
         />
-      </div>
+      </ButtonRow>
       {errors.form && (
         <p className="form-error" role="alert">
           {errors.form}

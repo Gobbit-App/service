@@ -306,7 +306,12 @@
 
   .composer[data-keyboard='open'] .composer__body .rich-editor:focus-within .rich-editor__toolbar,
   .composer[data-keyboard='open'] .composer__body .rich-editor:focus-within .rich-editor__group {
-    flex-wrap: nowrap;
+    display: flex;
+  }
+
+  .composer[data-keyboard='open'] .composer__body .rich-editor:focus-within .rich-editor__divider {
+    display: block;
+    flex: none;
   }
 
   /* The caret never sits under the dock. */

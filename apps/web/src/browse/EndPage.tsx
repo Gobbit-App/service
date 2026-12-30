@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import type { Language } from '@gobbit/shared/i18n';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { BROWSE_COPY } from './browse-copy';
 import { ALL_CATEGORIES } from './browse-params';
 import type { CycleEntry } from './category-cycle';
@@ -48,7 +49,7 @@ export function EndPage({
         <h2 className="browse-end__title" id={END_TITLE_ID} dir="auto">
           {endTitle(current, frame)}
         </h2>
-        <div className="browse-end__actions">
+        <ButtonRow>
           {nextCategory && (
             <Button
               icon="forward"
@@ -57,7 +58,7 @@ export function EndPage({
             />
           )}
           <Button icon="list" label={copy.backToList} variant="ghost" onClick={onClose} />
-        </div>
+        </ButtonRow>
       </div>
     </section>
   );

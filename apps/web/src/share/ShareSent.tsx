@@ -9,6 +9,7 @@ import { shareQuery } from '../shares/shares-queries';
 import { deckHref } from '../ui/chip-order';
 import { EmptyState } from '../ui/StatusViews';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 
 /**
  * D108/D198: after "Send to Gobbit". Shows the share's live status (polled until it leaves
@@ -24,7 +25,7 @@ export function ShareSent({ deck, shareId }: { deck: Deck; shareId: string }): R
     <EmptyState
       title="Sent"
       action={
-        <div className="share-sent__links">
+        <ButtonRow>
           <ButtonLink href={deckHref(deck.slug, 'shares')} icon="send" label="Your shares" />
           <ButtonLink
             href={deckHref(deck.slug)}
@@ -32,7 +33,7 @@ export function ShareSent({ deck, shareId }: { deck: Deck; shareId: string }): R
             label={`Back to ${deck.name}`}
             variant="ghost"
           />
-        </div>
+        </ButtonRow>
       }
     >
       <p className="share-row__state" aria-live="polite">

@@ -5,6 +5,7 @@ import { ImageCard } from '../../cards/ImageCard';
 import { useCloudName } from '../../cards/use-cloud-name';
 import type { MediaImagesPayload, MediaPayload } from '../../cards/payload-guards';
 import { Button } from '../../ui/buttons/Button';
+import { ButtonRow } from '../../ui/buttons/ButtonRow';
 import { IconButton } from '../../ui/buttons/IconButton';
 import { checkMediaFile, kindOfFile, titleFromFileName, FILE_ACCEPT } from '../media-file';
 import {
@@ -195,20 +196,22 @@ export function GalleryFields({
               {entry.status === 'failed' ? (
                 <div className="image-fields__failed" role="alert">
                   <p className="field__error">{entry.message}</p>
-                  {entry.canRetry && (
+                  <ButtonRow>
+                    {entry.canRetry && (
+                      <Button
+                        icon="refresh"
+                        label="Retry upload"
+                        onClick={() => uploads.retry(entry.id)}
+                        disabled={pickDisabled}
+                      />
+                    )}
                     <Button
-                      icon="refresh"
-                      label="Retry upload"
-                      onClick={() => uploads.retry(entry.id)}
-                      disabled={pickDisabled}
+                      icon="trash"
+                      label="Remove"
+                      variant="ghost"
+                      onClick={() => uploads.remove(entry.id)}
                     />
-                  )}
-                  <Button
-                    icon="trash"
-                    label="Remove"
-                    variant="ghost"
-                    onClick={() => uploads.remove(entry.id)}
-                  />
+                  </ButtonRow>
                 </div>
               ) : (
                 <div className="image-fields__progress" role="status">
@@ -232,7 +235,7 @@ export function GalleryFields({
       )}
 
       {room > 0 && (
-        <div className="image-fields__pick">
+        <ButtonRow>
           <PickButton label="Take photo" capture disabled={pickDisabled} onPick={pick} />
           <PickButton
             label={photos.length > 0 ? 'Add photos' : 'Choose photos'}
@@ -249,9 +252,9 @@ export function GalleryFields({
               onPick={onPickFile}
             />
           )}
-          {!pickDisabled && <p className="muted">Or paste a photo.</p>}
-        </div>
+        </ButtonRow>
       )}
+      {room > 0 && !pickDisabled && <p className="muted">Or paste a photo.</p>}
       {photos.length > 0 && (
         <p className="muted gallery-fields__count">
           {photos.length} of {MEDIA_GALLERY_MAX} photos

@@ -6,6 +6,7 @@ import { useOnline } from '../api/offline';
 import { REPORT_COPY } from '../cards/report-copy';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { UI_COPY } from '../ui/ui-copy';
 import { REMINDER_COPY } from './reminder-copy';
 import { dismissErrorMessage, useDismiss } from './use-dismiss';
@@ -71,69 +72,71 @@ export function DismissDialog({
 
   return (
     <dialog ref={ref} className="dismiss-dialog" aria-labelledby={titleId} onCancel={onCancel}>
-      <h2 id={titleId} className="dismiss-dialog__title">
-        {titleBefore}
-        <bdi>{item.title}</bdi>
-        {titleAfter}
-      </h2>
-      <label className="switch dismiss-dialog__done">
-        <input
-          ref={switchRef}
-          type="checkbox"
-          role="switch"
-          checked={done}
-          disabled={busy}
-          onChange={(event) => setDone(event.currentTarget.checked)}
-        />
-        <span>{copy.done}</span>
-      </label>
-      <div className="field">
-        <label htmlFor={`${titleId}-resolution`}>{copy.whatHappened}</label>
-        <textarea
-          id={`${titleId}-resolution`}
-          rows={3}
-          value={resolution}
-          disabled={busy}
-          aria-invalid={tooLong ? true : undefined}
-          aria-describedby={counterId}
-          onChange={(event) => setResolution(event.currentTarget.value)}
-        />
-        <p id={counterId} className={tooLong ? 'field__error' : 'field__hint'}>
-          {length}/{REMINDER_RESOLUTION_MAX}
-        </p>
-      </div>
-      {!online && (
-        <p id={noteId} className="muted">
-          {copy.offline}
-        </p>
-      )}
-      {dismiss.isError && (
-        <p className="form-error" role="alert">
-          {dismissErrorMessage(dismiss.error, language)}
-        </p>
-      )}
-      <div className="dismiss-dialog__buttons">
-        <Button
-          icon="check"
-          label={copy.markDone}
-          disabledReason={offline ?? (done ? null : copy.doneOffReason)}
-          disabled={busy || tooLong}
-          onClick={() => submit(true)}
-        />
-        <Button
-          icon="bell-off"
-          label={copy.dismissOnly}
-          variant="ghost"
-          disabledReason={offline}
-          disabled={busy || tooLong}
-          onClick={() => submit(false)}
-        />
-        <Button
-          icon="close"
-          label={REPORT_COPY[language].cancel}
-          variant="ghost"
-          onClick={onClose}
-        />
+      <div className="dismiss-dialog__body">
+        <h2 id={titleId} className="dismiss-dialog__title">
+          {titleBefore}
+          <bdi>{item.title}</bdi>
+          {titleAfter}
+        </h2>
+        <label className="switch dismiss-dialog__done">
+          <input
+            ref={switchRef}
+            type="checkbox"
+            role="switch"
+            checked={done}
+            disabled={busy}
+            onChange={(event) => setDone(event.currentTarget.checked)}
+          />
+          <span>{copy.done}</span>
+        </label>
+        <div className="field">
+          <label htmlFor={`${titleId}-resolution`}>{copy.whatHappened}</label>
+          <textarea
+            id={`${titleId}-resolution`}
+            rows={3}
+            value={resolution}
+            disabled={busy}
+            aria-invalid={tooLong ? true : undefined}
+            aria-describedby={counterId}
+            onChange={(event) => setResolution(event.currentTarget.value)}
+          />
+          <p id={counterId} className={tooLong ? 'field__error' : 'field__hint'}>
+            {length}/{REMINDER_RESOLUTION_MAX}
+          </p>
+        </div>
+        {!online && (
+          <p id={noteId} className="muted">
+            {copy.offline}
+          </p>
+        )}
+        {dismiss.isError && (
+          <p className="form-error" role="alert">
+            {dismissErrorMessage(dismiss.error, language)}
+          </p>
+        )}
+        <ButtonRow>
+          <Button
+            icon="check"
+            label={copy.markDone}
+            disabledReason={offline ?? (done ? null : copy.doneOffReason)}
+            disabled={busy || tooLong}
+            onClick={() => submit(true)}
+          />
+          <Button
+            icon="bell-off"
+            label={copy.dismissOnly}
+            variant="ghost"
+            disabledReason={offline}
+            disabled={busy || tooLong}
+            onClick={() => submit(false)}
+          />
+          <Button
+            icon="close"
+            label={REPORT_COPY[language].cancel}
+            variant="link"
+            onClick={onClose}
+          />
+        </ButtonRow>
       </div>
     </dialog>
   );

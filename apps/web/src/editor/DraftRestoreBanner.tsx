@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 
 /** D145: the offer to bring back an unsaved draft (contracts/editor-ui.md). */
 export function DraftRestoreBanner({
@@ -19,10 +20,10 @@ export function DraftRestoreBanner({
           This card has changed since — restoring will overwrite those changes when you save.
         </p>
       )}
-      <div className="draft-restore__actions">
+      <ButtonRow>
         <Button icon="restore" label="Restore" onClick={onRestore} />
         <Button icon="trash" label="Discard" variant="ghost" onClick={onDiscard} />
-      </div>
+      </ButtonRow>
     </div>
   );
 }

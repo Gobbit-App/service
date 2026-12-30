@@ -14,6 +14,7 @@ import { isApiError } from '../api/api-error';
 import { useOnline } from '../api/offline';
 import { myReportQuery, useSubmitReport, useWithdrawReport } from '../api/reports';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { showToast } from '../ui/toast-store';
 import { REPORT_COPY, type ReportCopy } from './report-copy';
 // The dialog shell (and its phone button labels) is DismissDialog's.
@@ -70,7 +71,7 @@ export default function ReportSheet({
   return (
     <dialog
       ref={ref}
-      className="dismiss-dialog report-dialog"
+      className="dismiss-dialog"
       aria-labelledby={titleId}
       lang={lang}
       dir={dir}
@@ -103,9 +104,9 @@ export default function ReportSheet({
               {online ? copy.loading : copy.offline}
             </p>
           )}
-          <div className="dismiss-dialog__buttons">
+          <ButtonRow>
             <Button icon="close" label={copy.cancel} variant="ghost" onClick={onClose} />
-          </div>
+          </ButtonRow>
         </>
       )}
     </dialog>
@@ -211,7 +212,7 @@ function ReportForm({
             {errorMessage(error, copy)}
           </p>
         )}
-        <div className="dismiss-dialog__buttons">
+        <ButtonRow>
           <Button
             icon="send"
             label={report ? copy.update : copy.send}
@@ -230,7 +231,7 @@ function ReportForm({
               onClick={remove}
             />
           )}
-        </div>
+        </ButtonRow>
       </div>
     </div>
   );

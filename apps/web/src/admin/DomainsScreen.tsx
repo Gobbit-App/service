@@ -7,6 +7,7 @@ import { useOnline } from '../api/offline';
 import { problemMessages } from '../api/problem-messages';
 import { relativeTime } from '../lib/relative-time';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
 import { EmptyState, ErrorState, LoadingState } from '../ui/StatusViews';
 import { domainsQuery, useDomainActions, useDomainDecks } from './domains-queries';
@@ -84,7 +85,7 @@ function DomainRow({
           </span>
         )}
       </div>
-      <div className="waitlist-row__actions">
+      <ButtonRow>
         {domain.status === 'failed' && (
           <Button
             icon="refresh"
@@ -114,7 +115,7 @@ function DomainRow({
           disabledReason={offline}
           onClick={() => setConfirm(true)}
         />
-      </div>
+      </ButtonRow>
       {confirm && (
         <Sheet labelledBy={titleId} onClose={() => setConfirm(false)} initialFocus={keepRef}>
           <h2 id={titleId} className="sheet__title">
@@ -124,7 +125,7 @@ function DomainRow({
             The deck goes back to its Gobbit address and everyone signed in on this domain is signed
             out.
           </p>
-          <div className="sheet__actions">
+          <ButtonRow className="sheet__actions">
             <Button
               ref={keepRef}
               icon="close"
@@ -139,7 +140,7 @@ function DomainRow({
               disabled={busy}
               onClick={() => remove.mutate(domain.id, { onSettled: () => setConfirm(false) })}
             />
-          </div>
+          </ButtonRow>
         </Sheet>
       )}
       <ErrorLines error={check.error ?? restore.error ?? remove.error} />

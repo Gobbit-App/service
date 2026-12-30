@@ -6,6 +6,7 @@ import { useOnline } from '../api/offline';
 import { getDeckHost } from '../app/host';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { SIGN_IN_COPY } from '../ui/sign-in-copy';
 import { PASSWORD_COPY } from './password-copy';
 import { SettingsSection } from './SettingsSection';
@@ -41,7 +42,7 @@ export function PasswordSection({ email }: { email: string | undefined }): React
       ) : (
         <>
           <p className="settings-notice">{copy.intro}</p>
-          <div className="settings-actions">
+          <ButtonRow>
             <Button
               className="settings-password"
               icon="key"
@@ -51,7 +52,7 @@ export function PasswordSection({ email }: { email: string | undefined }): React
               disabledReason={online ? null : copy.offline}
               onClick={() => send.mutate(email)}
             />
-          </div>
+          </ButtonRow>
           {send.isError && (
             <p className="form-error" role="alert">
               {isApiError(send.error) && send.error.status === 429 ? signIn.tooMany : signIn.failed}

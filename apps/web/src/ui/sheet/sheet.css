@@ -60,13 +60,9 @@
 }
 
 /* Actions sit at thumb height: full width on phones, the safe answer last (nearest the thumb). */
-.sheet__actions {
+.button-row.sheet__actions {
   display: flex;
   flex-direction: column-reverse;
-  gap: var(--space-2);
-}
-
-.sheet__actions > .button {
   width: 100%;
 }
 
@@ -110,14 +106,10 @@
     padding-inline-end: var(--tap);
   }
 
-  .sheet__actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-
-  .sheet__actions > .button {
-    width: auto;
+  .button-row.sheet__actions:not(.button-row--tight) {
+    display: grid;
+    width: fit-content;
+    margin-inline-start: auto;
   }
 }
 

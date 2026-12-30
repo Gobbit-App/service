@@ -3,6 +3,7 @@ import type { ImportRunResult } from '@gobbit/shared/import';
 import type { PreviewRow } from './preview-rows';
 import { Button } from '../ui/buttons/Button';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 
 /** The API's detail may end in an ISO time ("…try again after <ISO>"); show it in local time. */
 function localised(text: string): string {
@@ -67,10 +68,10 @@ export function ImportResult({
           .
         </p>
       )}
-      <div className="import-preview__actions">
+      <ButtonRow>
         {result.imported > 0 && <ButtonLink href={reviewHref} icon="inbox" label="Review them" />}
         <Button icon="file-import" label="Import more" variant="ghost" onClick={onAgain} />
-      </div>
+      </ButtonRow>
     </section>
   );
 }

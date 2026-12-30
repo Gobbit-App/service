@@ -13,7 +13,7 @@ Every new screen, field or control names an **existing sibling** it copies: a sc
 | Building… | Copy |
 | --- | --- |
 | A form field (label + control) | `.field` (`editor/fields/TextInput.tsx`) |
-| A control with its own actions (pick/replace/remove, fetch) | `.field-group` around the control and its action row (`editor/fields/LinkFields.tsx`: URL + `.link-tools`) |
+| A control with its own actions (pick/replace/remove, fetch) | `.field-group` around the control and a `ButtonRow` (`editor/fields/LinkEditorFields.tsx`: the URL and its tools) |
 | An image preview in a form | `.image-fields__photo` (max 360 px) |
 | Upload progress / failure | `.image-fields__progress`, `.image-fields__failed` with `useImageUpload` |
 | A list of repeating items | the deck list rows / `.gallery-fields__list` (grid, `--gap`, no borders, D383) |
@@ -33,9 +33,11 @@ If nothing in the app is close, say so on the plan's UI reference line ("none: <
   - 8 px between a control and its own actions (`.field-group`)
   - 24 px between separate fields and sections (`.editor__fields`, `.composer-section__body`)
   - `--gap` between repeating items
-- **System elements never wrap.** Headers, bars, toolbars, crumbs, action rows, badges and button labels stay on one line at every width. When room runs out, in this order: drop the visible label and keep the icon (the accessible name stays, D211), then truncate the user's own text (names, titles) with an ellipsis. Never stack or wrap them to make space. Content (body text, card grids) may wrap. An exception needs a good reason, recorded in Complexity Tracking.
+- **System elements never wrap.** Headers, bars, toolbars, crumbs, badges and button labels stay on one line at every width. When room runs out, in this order: drop the visible label and keep the icon (the accessible name stays, D211), then truncate the user's own text (names, titles) with an ellipsis. Never stack or wrap them to make space. Content (body text, card grids) may wrap. An exception needs a good reason, recorded in Complexity Tracking.
 - **Neighbours align.** Elements side by side share a height or a text size and a baseline or centre line: text beside a heading matches its size, a mark in a bar matches the bar's controls. Fit a new element into the existing layout rather than adding a box beside it; if the placement is not obvious, show options and ask.
-- **Actions that belong together form one row** under the thing they act on. Use `display: flex; align-items: center; gap`, as in `.image-fields__pick` and `.link-tools`. The row is left-aligned (start), with the primary action first and the destructive one last. Never stack separate full-width buttons.
+- **Controls never wrap.** A line of buttons, tabs, segments or tools keeps to one line, or changes to a layout made for the narrow width (one column, an even grid, icons only). It never spills one item onto a second line, and a label never breaks inside a tab or segment.
+- **Two or more text buttons go in a `ButtonRow`** (`ui/buttons/ButtonRow`), under the thing they act on: start-aligned, the primary action first and the destructive one last. It makes every button as wide as the widest and keeps one line; when that doesn't fit, it becomes one column of equal buttons. Don't write a flex container for buttons, set widths on them, or put text or fields in the row.
+- **Only content may wrap**: text, facts, content chips, thumbnails, a field beside its own button, and a list text beside its one `ButtonRow` (which moves under the text whole). Each such selector is listed in `MAY_WRAP` in `ui-system.test.ts`; adding one is a claim that it holds no group of controls.
 - **Media is capped**: in forms by the sibling's max width; in reading views by `CloudImage` with its box taken from the stored dimensions (D161).
 - **One column on phones.** A second column appears only at a listed breakpoint, and only if the sibling has one.
 
@@ -60,7 +62,9 @@ The values live in [web-pwa.md › App palette and themes](web-pwa.md#app-palett
 - **Breakpoints**: 480 px (`max-width: 479.98px` collapses `Button` labels, D211), 600 px (gutter, sheets as dialogs), 768 px (editor side by side). Other values in today's CSS (400, 760, 767) are legacy. Don't add new ones.
 - **Touch**: every new control is at least `--tap` (44 px); `.chip--small` (28 px) is the one compact exception and stays inside a larger tap row.
 
-`ui-system.test.ts` counts raw px spacing, raw font sizes and off-list breakpoints across `apps/web/src/**/*.css`. It fails if any count rises above its committed baseline. Lower the baseline when you remove some; never raise it.
+`ui-system.test.ts` also fails on two text buttons outside a `ButtonRow`, on anything but buttons inside one, and on a `flex-wrap` selector missing from `MAY_WRAP`. These have no baseline: they are always errors.
+
+It counts raw px spacing, raw font sizes and off-list breakpoints across `apps/web/src/**/*.css`. It fails if any count rises above its committed baseline. Lower the baseline when you remove some; never raise it.
 
 ## 4. Components
 
@@ -69,6 +73,7 @@ These are the only ways to render:
 | What | Through |
 | --- | --- |
 | An action | `ui/buttons` (`Button`, `IconButton`, `ButtonLink`, `IconLink`) with an icon from `ui/icons` (ADR-059) |
+| Two or more text buttons together | `ui/buttons/ButtonRow` |
 | A file pick | `editor/fields/PickButton` |
 | A stored image | `cards/CloudImage` |
 | A body | `@gobbit/shared/rich-text` |
@@ -105,7 +110,8 @@ A member's round picture: a photo (through `CloudImage`, `alt=""`), else initial
 
 Unit tests run in jsdom, which renders no CSS. "The tests pass" therefore says nothing about layout.
 
-- A task that changes `.tsx` or `.css` ends with screenshots of the changed screen at **phone width (412 px)** and **desktop width (1280 px)**, in light and dark, from the running app. Compare them side by side with the sibling. Spacing, alignment and label length should match.
+- A task that changes `.tsx` or `.css` ends with screenshots of the changed screen at **phone width (412 px)** and **desktop width (1280 px)**, in light and dark, from the running app. Compare them side by side with the sibling. Spacing, alignment and label length should match. Then judge the screen on its own: matching a sibling that looks bad is not a pass.
+- Take a dialog, form or row of controls in its **longest language** (Hebrew or English) too, and look at 320 px for wrapping or cut labels.
 - How: run the app (`pnpm compose:up`, or Postgres + `pnpm dev`), then take Playwright `page.screenshot()` shots of the screen with `devices['Pixel 7']` (as the e2e `smoke` project does) and a 1280 × 800 viewport, with `colorScheme` `light` and `dark`. Save them under the job's tmp dir, not the repo.
 - If the screenshots can't be taken (no browser, no app), the task is **blocked**, not done. Never report it done without them.
 - The reviewer of a UI PR checks the screenshots against this page before merging.

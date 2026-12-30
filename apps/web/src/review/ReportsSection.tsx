@@ -9,6 +9,7 @@ import { CardBar } from '../cards/CardBar';
 import { REPORT_COPY } from '../cards/report-copy';
 import { relativeTime } from '../lib/relative-time';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { IconLink } from '../ui/buttons/IconLink';
 import { ErrorState } from '../ui/StatusViews';
 
@@ -84,22 +85,24 @@ export function ReportsSection({ deckSlug }: { deckSlug: string }): ReactElement
             ))}
           </ul>
           <CardBar>
-            {(['fixed', 'dismissed'] as const).map((outcome) => {
-              const label = outcome === 'fixed' ? 'Fixed' : 'Dismissed';
-              return (
-                <Button
-                  key={outcome}
-                  icon={outcome === 'fixed' ? 'check' : 'close'}
-                  label={label}
-                  aria-label={`${label}: ${item.title}`}
-                  variant={outcome === 'fixed' ? 'primary' : 'ghost'}
-                  className="report-card__close"
-                  disabled={close.isPending}
-                  disabledReason={offline}
-                  onClick={() => close.mutate({ itemId: item.id, outcome })}
-                />
-              );
-            })}
+            <ButtonRow>
+              {(['fixed', 'dismissed'] as const).map((outcome) => {
+                const label = outcome === 'fixed' ? 'Fixed' : 'Dismissed';
+                return (
+                  <Button
+                    key={outcome}
+                    icon={outcome === 'fixed' ? 'check' : 'close'}
+                    label={label}
+                    aria-label={`${label}: ${item.title}`}
+                    variant={outcome === 'fixed' ? 'primary' : 'ghost'}
+                    className="report-card__close"
+                    disabled={close.isPending}
+                    disabledReason={offline}
+                    onClick={() => close.mutate({ itemId: item.id, outcome })}
+                  />
+                );
+              })}
+            </ButtonRow>
             <IconLink
               href={item.href}
               icon="external"

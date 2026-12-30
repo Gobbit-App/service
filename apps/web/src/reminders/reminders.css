@@ -28,8 +28,18 @@
   background: light-dark(rgb(22 27 33 / 30%), rgb(5 11 21 / 62%));
 }
 
+.dismiss-dialog__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.dismiss-dialog__body p {
+  margin: 0;
+}
+
 .dismiss-dialog__title {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 1.1rem;
   overflow-wrap: anywhere;
 }
@@ -40,13 +50,12 @@
 
 .dismiss-dialog textarea {
   width: 100%;
-}
-
-.dismiss-dialog__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: var(--gap);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
 }
 
 .reminder-fields__row {

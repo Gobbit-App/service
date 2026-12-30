@@ -3,6 +3,7 @@ import type { AdminWaitlistEntry } from '@gobbit/shared';
 import { WAITLIST_KIND_LABELS } from '@gobbit/shared/waitlist-constants';
 import { ROLE_LABELS } from '@gobbit/shared/authz';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { useAdminDecks, useInviteEntry, useRemoveEntry } from './waitlist-queries';
 import {
   DECK_SKIPPED_COPY,
@@ -73,7 +74,7 @@ export function WaitlistRow({
           </p>
         )}
       </div>
-      <div className="waitlist-row__actions">
+      <ButtonRow>
         {canInvite && !choosing && (
           <Button
             icon="send"
@@ -109,7 +110,8 @@ export function WaitlistRow({
             <>
               <Button
                 icon="user-minus"
-                label={`Remove ${entry.email}`}
+                label="Remove"
+                aria-label={`Remove ${entry.email}`}
                 variant="danger"
                 disabled={busy}
                 disabledReason={offline}
@@ -133,7 +135,7 @@ export function WaitlistRow({
               onClick={() => setConfirming(true)}
             />
           ))}
-      </div>
+      </ButtonRow>
       {choosing && decks.isSuccess && (
         <div className="waitlist-row__invite field-group">
           <label className="field" htmlFor={`${baseId}-deck`}>

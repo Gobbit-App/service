@@ -6,10 +6,13 @@ import { usePasteImage } from '../use-paste-image';
 import type { LinkPreview, LinkPreviewSlotContext } from './LinkFields';
 import { PickButton } from './PickButton';
 import { Button } from '../../ui/buttons/Button';
+import { ButtonRow } from '../../ui/buttons/ButtonRow';
 
 export type LinkPhotoProps = LinkPreviewSlotContext & {
   deckId: string;
   disabled: boolean;
+  /** A button that shares the row, before the photo's own. */
+  lead?: ReactElement;
   /** Tests inject a fake signer/uploader. */
   uploadDeps?: Pick<UseImageUploadOptions, 'signer' | 'upload' | 'confirm'>;
 };
@@ -25,7 +28,13 @@ export function withoutLinkPhoto(preview: LinkPreview): LinkPreview {
  * pages the server can't read. Same signed upload as image cards (D133); the editor preview
  * shows the result.
  */
-export function LinkPhoto({ deckId, disabled, uploadDeps, ...ctx }: LinkPhotoProps): ReactElement {
+export function LinkPhoto({
+  deckId,
+  disabled,
+  lead,
+  uploadDeps,
+  ...ctx
+}: LinkPhotoProps): ReactElement {
   const online = useOnline();
   const [localUrl, setLocalUrl] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -85,29 +94,32 @@ export function LinkPhoto({ deckId, disabled, uploadDeps, ...ctx }: LinkPhotoPro
     <div className="link-photo">
       {localUrl && upload.busy && <img className="link-photo__thumb" src={localUrl} alt="" />}
 
-      {upload.busy ? (
-        <div className="image-fields__progress" role="status">
-          <span>
-            {state.status === 'uploading' ? `Uploading… ${state.percent}%` : 'Adding photo…'}
-          </span>
-          <Button icon="close" label="Cancel upload" variant="ghost" onClick={cancel} />
-        </div>
-      ) : (
-        <div className="image-fields__pick">
+      <ButtonRow>
+        {lead}
+        {!upload.busy && (
           <PickButton
             label={hasPhoto ? 'Replace photo' : 'Add photo'}
             disabled={pickDisabled}
             onPick={pick}
           />
-          {hasPhoto && (
-            <Button
-              icon="trash"
-              label="Remove photo"
-              variant="ghost"
-              onClick={remove}
-              disabled={disabled}
-            />
-          )}
+        )}
+        {!upload.busy && hasPhoto && (
+          <Button
+            icon="trash"
+            label="Remove photo"
+            variant="ghost"
+            onClick={remove}
+            disabled={disabled}
+          />
+        )}
+      </ButtonRow>
+
+      {upload.busy && (
+        <div className="image-fields__progress" role="status">
+          <span>
+            {state.status === 'uploading' ? `Uploading… ${state.percent}%` : 'Adding photo…'}
+          </span>
+          <Button icon="close" label="Cancel upload" variant="ghost" onClick={cancel} />
         </div>
       )}
 

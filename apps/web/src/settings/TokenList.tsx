@@ -4,6 +4,7 @@ import { useRevokeIngestToken } from '../api/ingest-tokens';
 import { problemMessages } from '../api/problem-messages';
 import { lastUsedLabel, tokenScope } from './ingest-token-view';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 
 /** Live tokens; revoking asks once more, since a revoked token can't be restored. */
 export function TokenList({
@@ -30,7 +31,7 @@ export function TokenList({
               </p>
             </div>
             {confirming === token.id ? (
-              <div className="token-list__actions">
+              <ButtonRow>
                 <Button
                   icon="trash"
                   label="Revoke for good"
@@ -44,7 +45,7 @@ export function TokenList({
                   variant="ghost"
                   onClick={() => setConfirming(null)}
                 />
-              </div>
+              </ButtonRow>
             ) : (
               <Button
                 icon="trash"

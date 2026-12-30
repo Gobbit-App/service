@@ -4,6 +4,7 @@ import type { Deck } from '@gobbit/shared';
 import type { Language } from '@gobbit/shared/i18n';
 import { SettingsSection } from '../settings/SettingsSection';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
 import { AdminError } from './AdminError';
 import { membersQuery, useHandOver } from './deck-admin-queries';
@@ -117,7 +118,7 @@ export function OwnershipSection({
                 i < all.length - 1 ? [part, <bdi key={i}>{chosen.displayName}</bdi>] : [part],
               )}
           </p>
-          <div className="sheet__actions">
+          <ButtonRow className="sheet__actions">
             <Button ref={keepRef} icon="close" label={copy.keep} onClick={() => setAsking(false)} />
             <Button
               icon="user"
@@ -131,7 +132,7 @@ export function OwnershipSection({
                 })
               }
             />
-          </div>
+          </ButtonRow>
         </Sheet>
       )}
     </SettingsSection>

@@ -5,6 +5,7 @@ import { ingestTokensQuery } from '../api/ingest-tokens';
 import { isNetworkError } from '../api/network-state';
 import { configQuery, decksQuery, meQuery } from '../api/queries';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
 import { AppearanceSection } from './AppearanceSection';
 import { NotificationsSection } from './NotificationsSection';
@@ -61,14 +62,16 @@ export function SettingsScreen(): ReactElement {
       </SettingsSection>
       {me.data?.isPlatformAdmin && (
         <SettingsSection title="Platform">
-          <ButtonLink href="/admin/waitlist" icon="list" label="Waitlist" variant="ghost" />
-          <ButtonLink href="/admin/decks" icon="key" label="Waiting decks" variant="ghost" />
-          <ButtonLink
-            href="/admin/domains"
-            icon="link"
-            label={DOMAINS_LINK_LABEL}
-            variant="ghost"
-          />
+          <ButtonRow>
+            <ButtonLink href="/admin/waitlist" icon="list" label="Waitlist" variant="ghost" />
+            <ButtonLink href="/admin/decks" icon="key" label="Waiting decks" variant="ghost" />
+            <ButtonLink
+              href="/admin/domains"
+              icon="link"
+              label={DOMAINS_LINK_LABEL}
+              variant="ghost"
+            />
+          </ButtonRow>
         </SettingsSection>
       )}
       {!ingest.enabled && (

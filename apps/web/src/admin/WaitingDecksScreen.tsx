@@ -6,6 +6,7 @@ import { isNetworkError } from '../api/network-state';
 import { useOnline } from '../api/offline';
 import { relativeTime } from '../lib/relative-time';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
 import { EmptyState, ErrorState, LoadingState } from '../ui/StatusViews';
 import { waitlistErrorMessages } from './waitlist-copy';
@@ -45,7 +46,7 @@ function WaitingDeckRow({
           Waiting for an owner since {relativeTime(new Date(deck.waitingSince), now)}
         </span>
       </div>
-      <div className="waitlist-row__actions">
+      <ButtonRow>
         <Button
           icon="trash"
           label="Delete deck"
@@ -55,7 +56,7 @@ function WaitingDeckRow({
           disabledReason={offline}
           onClick={() => setConfirm('delete')}
         />
-      </div>
+      </ButtonRow>
       <div className="waitlist-row__invite field-group">
         <label className="field" htmlFor={`${baseId}-member`}>
           Member
@@ -92,7 +93,7 @@ function WaitingDeckRow({
               ? `${member?.name} becomes the owner of ${deck.name}.`
               : 'The deck and its images are deleted.'}
           </p>
-          <div className="sheet__actions">
+          <ButtonRow className="sheet__actions">
             <Button ref={keepRef} icon="close" label="Keep" variant="ghost" onClick={close} />
             <Button
               icon={confirm === 'owner' ? 'key' : 'trash'}
@@ -105,7 +106,7 @@ function WaitingDeckRow({
                   : remove.mutate(deck.deckId, { onSettled: close })
               }
             />
-          </div>
+          </ButtonRow>
         </Sheet>
       )}
       {error && (

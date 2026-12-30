@@ -1,5 +1,5 @@
-/* 038 (D290, FR-015): the rich body editor. Looks like the textarea it replaces; the toolbar wraps
-   on narrow screens and stays under the app header while the body scrolls. */
+/* 038 (D290, FR-015): the rich body editor. Looks like the textarea it replaces; the toolbar is
+   an even grid of icons and stays under the app header while the body scrolls. */
 
 .rich-editor {
   border: 1px solid var(--color-border);
@@ -29,19 +29,19 @@
 }
 
 .rich-editor__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tap), 1fr));
+  justify-items: center;
   padding: 2px;
 }
 
 .rich-editor__group {
-  display: flex;
-  flex-wrap: wrap;
+  display: contents;
 }
 
+/* Shown only in the one-line keyboard dock (composer.css); in the grid it would take a cell. */
 .rich-editor__divider {
+  display: none;
   align-self: stretch;
   width: 1px;
   margin: 8px 2px;

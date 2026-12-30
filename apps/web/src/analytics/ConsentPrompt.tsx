@@ -8,6 +8,7 @@ import { useOnline } from '../api/offline';
 import { useDeckLanguage } from '../i18n/use-deck-language';
 import { configQuery, meQuery } from '../api/queries';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { promptAllowedOn } from './prompt-routes';
 
 /**
@@ -76,7 +77,7 @@ function ConsentDialog({ language }: { language: Language }): ReactElement {
           {copy.failed}
         </p>
       )}
-      <div className="consent-prompt__actions">
+      <ButtonRow>
         <Button
           icon="check"
           label={copy.allow}
@@ -90,7 +91,7 @@ function ConsentDialog({ language }: { language: Language }): ReactElement {
           disabledReason={saving}
           onClick={() => answer('declined')}
         />
-      </div>
+      </ButtonRow>
     </dialog>
   );
 }

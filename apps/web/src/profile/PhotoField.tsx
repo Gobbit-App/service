@@ -7,6 +7,7 @@ import { useDropImage } from '../editor/use-drop-image';
 import { useImageUpload, type UseImageUploadOptions } from '../editor/use-image-upload';
 import { Avatar, type AvatarMember } from '../ui/Avatar';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 
 // The crop sheet is only needed once a photo is picked: keep it out of the main chunk.
 const AvatarCropper = lazy(() => import('./AvatarCropper'));
@@ -88,7 +89,7 @@ export function PhotoField({
             <Button icon="close" label="Cancel upload" variant="ghost" onClick={upload.cancel} />
           </div>
         ) : (
-          <div className="image-fields__pick">
+          <ButtonRow>
             <PickButton
               label={photo ? 'Replace photo' : 'Add photo'}
               disabled={pickDisabled}
@@ -110,7 +111,7 @@ export function PhotoField({
                 disabled={disabled}
               />
             )}
-          </div>
+          </ButtonRow>
         ))}
 
       {state.status === 'failed' && (

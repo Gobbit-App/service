@@ -5,6 +5,7 @@ import { useOnline } from '../api/offline';
 import { usePush, type PushNotice, type PushState } from '../push/use-push';
 import type { PushSupport } from '../push/push-support';
 import { Button } from '../ui/buttons/Button';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { SettingsSection } from './SettingsSection';
 
 export const NOTIFICATION_COPY = {
@@ -97,7 +98,7 @@ export function PushBlock({ push }: { push: PushState }): ReactElement {
       <p className="settings-notice">
         {push.subscribed ? NOTIFICATION_COPY.on : NOTIFICATION_COPY.pushIntro}
       </p>
-      <div className="settings-actions">
+      <ButtonRow>
         {push.subscribed ? (
           <>
             <Button
@@ -126,7 +127,7 @@ export function PushBlock({ push }: { push: PushState }): ReactElement {
             onClick={push.enable}
           />
         )}
-      </div>
+      </ButtonRow>
       {push.notice && (
         <p className={push.notice === 'failed' ? 'form-error' : 'muted'} role="status">
           {noticeText(push.notice)}

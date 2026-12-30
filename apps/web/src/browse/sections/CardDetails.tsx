@@ -3,7 +3,6 @@ import type { Category, Item } from '@gobbit/shared';
 import { itemCategories } from '../../cards/Card';
 import { EntityChips } from '../../cards/EntityChips';
 import { useFrameLanguage } from '../../i18n/reader-frame';
-import { Button } from '../../ui/buttons/Button';
 import { BROWSE_COPY } from '../browse-copy';
 import { itemTypeLabel } from '../source-kind';
 import { SectionFrame } from './SectionFrame';
@@ -27,15 +26,15 @@ function CategoryNames({
   return (
     <span className="browse-section__categories">
       {names.map((category) => (
-        <Button
+        <button
           key={category.id}
-          icon="browse"
-          label={category.name}
+          type="button"
+          className="chip chip--small"
           aria-label={copy.browseCategory(category.name)}
-          variant="ghost"
-          className="browse-section__category"
           onClick={() => onCategory(category.slug)}
-        />
+        >
+          {category.name}
+        </button>
       ))}
     </span>
   );

@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { useOnline } from '../api/offline';
 import { Button } from '../ui/buttons/Button';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { downloadExport, EXPORT_LABEL, exportErrorMessage } from './export';
 import { SettingsSection } from './SettingsSection';
 
@@ -13,7 +14,7 @@ export function DataSection(): ReactElement {
   return (
     <SettingsSection title="Your data">
       <p className="settings-notice">Download everything you have in Gobbit as one file.</p>
-      <div className="settings-actions">
+      <ButtonRow>
         <Button
           icon="file"
           label={EXPORT_LABEL}
@@ -28,7 +29,7 @@ export function DataSection(): ReactElement {
           label="Delete my account"
           variant="ghost"
         />
-      </div>
+      </ButtonRow>
       {download.isError && (
         <p className="form-error" role="alert">
           {exportErrorMessage(download.error)}

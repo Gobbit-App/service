@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import type { MediaFilePayload } from '../../cards/payload-guards';
 import { formatDuration, pageCount } from '../../cards/media/format';
 import { Button } from '../../ui/buttons/Button';
+import { ButtonRow } from '../../ui/buttons/ButtonRow';
 import { Icon } from '../../ui/icons/Icon';
 import { FILE_ACCEPT } from '../media-file';
 import type { ImageUploadState } from '../use-image-upload';
@@ -98,7 +99,7 @@ export function FileFields({
       )}
 
       {!busy && (
-        <div className="image-fields__pick">
+        <ButtonRow>
           <PickButton
             label={file ? 'Replace file' : 'Choose another file'}
             icon="file"
@@ -113,7 +114,7 @@ export function FileFields({
             onClick={onRemove}
             disabled={disabled}
           />
-        </div>
+        </ButtonRow>
       )}
 
       {!online && <p className="muted">Files can be added once you are back online.</p>}

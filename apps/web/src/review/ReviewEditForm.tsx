@@ -14,6 +14,7 @@ import { useLeaveGuard } from '../editor/use-leave-guard';
 import { errorCount, validateDraft, type FieldErrors } from '../editor/validate';
 import { Button } from '../ui/buttons/Button';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
+import { ButtonRow } from '../ui/buttons/ButtonRow';
 
 const FORM_FIELDS = new Set(['title', 'body', 'categoryIds']);
 
@@ -127,7 +128,7 @@ export function ReviewEditForm({
         </div>
       )}
 
-      <div className="review-card__buttons">
+      <ButtonRow>
         <Button
           type="submit"
           icon="check"
@@ -142,7 +143,7 @@ export function ReviewEditForm({
           label="Edit fully"
           variant="ghost"
         />
-      </div>
+      </ButtonRow>
       {leaveDialog}
       {askingCancel && (
         <DiscardChangesDialog onKeep={() => setAskingCancel(false)} onDiscard={onCancel} />

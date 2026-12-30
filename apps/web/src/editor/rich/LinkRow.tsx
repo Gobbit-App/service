@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { normalizeUrlInput } from '../../lib/url-input';
 import { Button } from '../../ui/buttons/Button';
+import { ButtonRow } from '../../ui/buttons/ButtonRow';
 import { useUrlInput } from '../../ui/use-url-input';
 
 /**
@@ -61,15 +62,17 @@ export function LinkRow({
         value={value}
         {...url}
       />
-      <Button
-        icon="check"
-        label="Apply"
-        disabledReason={normalized ? null : 'Enter an address'}
-        onClick={apply}
-      />
-      {href !== null && (
-        <Button icon="close" label="Remove link" variant="ghost" onClick={onRemove} />
-      )}
+      <ButtonRow>
+        <Button
+          icon="check"
+          label="Apply"
+          disabledReason={normalized ? null : 'Enter an address'}
+          onClick={apply}
+        />
+        {href !== null && (
+          <Button icon="close" label="Remove link" variant="ghost" onClick={onRemove} />
+        )}
+      </ButtonRow>
     </div>
   );
 }
