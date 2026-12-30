@@ -185,7 +185,10 @@ test('the canvas never scrolls sideways from 320 px to 1280 px (US3) @full', asy
     await expect(page.getByLabel('Title', { exact: true })).toBeVisible();
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 800 });
-      expect(await sidewaysOverflow(page), `${type} at ${width}px`).toBeLessThanOrEqual(0);
+      // A button row stacks in a ResizeObserver: after layout, before the next paint.
+      await expect
+        .poll(() => sidewaysOverflow(page), { message: `${type} at ${width}px` })
+        .toBeLessThanOrEqual(0);
     }
   }
 });
