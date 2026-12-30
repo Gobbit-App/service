@@ -5,6 +5,7 @@ import { useOnline } from '../api/offline';
 import { categoriesQuery, deckQuery, meQuery } from '../api/queries';
 import { accessErrorCopy, isRetryable } from '../lib/access-copy';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
+import { UI_COPY } from '../ui/ui-copy';
 import { CategoriesSection } from './CategoriesSection';
 import { DeckSection } from './DeckSection';
 import { MembersSection } from './MembersSection';
@@ -37,7 +38,12 @@ export function DeckAdminScreen({ deckSlug }: { deckSlug: string }): ReactElemen
 
   return (
     <div className="deck-admin">
-      <h2 className="deck-admin__title">Deck settings</h2>
+      <div className="deck-admin__heading">
+        <h2 className="deck-admin__title">Deck settings</h2>
+        {deck.data.kind === 'communal' && (
+          <span className="deck-admin__kind">{UI_COPY.en.communal}</span>
+        )}
+      </div>
       {!online && (
         <p className="settings-notice" role="status">
           You’re offline. Settings are read-only until you reconnect.

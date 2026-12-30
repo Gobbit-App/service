@@ -3047,8 +3047,30 @@ input[type='checkbox']:disabled {
   padding-block: var(--gap);
 }
 
+.deck-admin__heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--gap);
+}
+
+/* Reads as part of the heading: same size, same baseline, quieter. */
+.deck-admin__kind {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.deck-admin__kind::before {
+  content: '·';
+  margin-inline-end: var(--space-2);
+}
+
 .deck-admin__title {
-  margin: 0 0 var(--gap);
+  margin: 0;
+}
+
+.deck-admin__title,
+.deck-admin__kind {
   font-size: 1.25rem;
 }
 

@@ -183,6 +183,8 @@ describe('relatedPrs', () => {
   });
 });
 
+const ASSET = 'https://github.com/user-attachments/assets/35362993-3975-4391-ae1a-e1904b3e8724';
+
 describe('main', () => {
   const roots: string[] = [];
   afterAll(async () => {
@@ -223,6 +225,12 @@ describe('main', () => {
         if (args[0] === 'repo') return { stdout: JSON.stringify({ nameWithOwner: 'o/r' }) };
         if (args[0] === 'pr-artifact' && args[1] === '--help' && helpFails) {
           throw new Error('unknown command');
+        }
+        if (args[0] === 'pr-artifact' && args[1] === 'publish') {
+          return { stdout: `created\t7\t${args[args.indexOf('--name') + 1]}\tx.md\n` };
+        }
+        if (args[0] === 'pr-artifact' && args[1] === 'view') {
+          return { stdout: `![a phone](${ASSET})\n\n[b.mp4](${ASSET})\n` };
         }
         return { stdout: '' };
       },
@@ -270,6 +278,21 @@ describe('main', () => {
       all.push(...attached);
     }
     expect(all).toEqual(shots.map((f) => `./screenshots/${f}`));
+  });
+
+  it('gives published images a link GitHub does not turn into one that expires', async () => {
+    const root = await fixture();
+    const shotsDir = path.join(root, 'specs', '063-demo', '.artifacts', 'screenshots');
+    await mkdir(shotsDir, { recursive: true });
+    await writeFile(path.join(shotsDir, 'a--phone.png'), '');
+    const { deps, calls } = fakeDeps(root);
+    expect(await main([], deps)).toBe(0);
+
+    const edits = calls.filter((c) => c.args[1] === 'edit').map((c) => c.args);
+    expect(edits).toHaveLength(1);
+    expect(edits[0].slice(2, 4)).toEqual(['255', '7']);
+    const body = await readFile(edits[0][edits[0].indexOf('--body-file') + 1], 'utf8');
+    expect(body.trim()).toBe(`![a phone](${ASSET}?v=1)\n\n[b.mp4](${ASSET})`);
   });
 
   it('returns 2 for an unknown feature folder', async () => {
