@@ -40,6 +40,7 @@ describe('route classes (D599, SC-002)', () => {
       'scoped-ok': [
         'GET /me',
         'PUT /me/analytics-consent',
+        'PUT /me/reader-language',
         'GET /me/pending',
         'POST /me/push-subscriptions',
         'DELETE /me/push-subscriptions',

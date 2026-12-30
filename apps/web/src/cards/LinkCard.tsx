@@ -109,7 +109,11 @@ export function LinkCard({
       ) : (
         domain && <p className="link-card__domain">{domain}</p>
       )}
-      {!preview?.title && <p className="link-card__url">{payload.url}</p>}
+      {!preview?.title && (
+        <p className="link-card__url">
+          <bdi dir="ltr">{payload.url}</bdi>
+        </p>
+      )}
       {isWebUrl && (
         <ButtonLink
           className="link-card__open"

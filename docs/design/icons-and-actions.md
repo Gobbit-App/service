@@ -7,7 +7,7 @@ Every action in the web app is an icon control from one hand-drawn set. A card's
 **Icons (D210)**:
 - `ui/icons/icon-paths.ts` holds SVG path data for the whole set: 24 × 24 grid, content kept inside 2–22. `Icon` draws them with `stroke="currentColor"`, a 1.75 stroke, round caps and joins, `aria-hidden` and `focusable="false"`.
 - No icon library, sprite or Unicode glyph. `icon-paths.test.ts` checks the grid of every path, and `no-glyphs.test.ts` fails on the old glyphs in any component.
-- Directional icons (`back`, `forward`) carry `icon--directional` and mirror under `[dir='rtl']`. No other icon flips.
+- Directional icons (`back`, `forward`, `send`, `sign-out`) carry `icon--directional` and mirror where the text runs right to left (`:dir(rtl)`). No other icon flips: `external` and `undo` keep the shape people know them by.
 - A new icon is a path string added to the same file. It follows the same grid and stroke.
 - One exception, decorative only: `ui/icons/TypeArt.tsx` holds the duotone 28 px drawings of the card-type tiles. Controls still use `Icon`.
 

@@ -46,7 +46,7 @@ export function EndPage({
       inert={!active}
     >
       <div className="browse-end">
-        <h2 className="browse-end__title" id={END_TITLE_ID} dir="auto">
+        <h2 className="browse-end__title" id={END_TITLE_ID}>
           {endTitle(current, frame)}
         </h2>
         <ButtonRow>

@@ -288,7 +288,7 @@ describe('BrowseScreen: categories (sideways)', () => {
     renderScreen();
     await screen.findByRole('heading', { name: 'Card 1' });
     await waitFor(() => expect(categoryPage('school')).toBeInTheDocument());
-    expect(categoryTrack()).toHaveAttribute('dir', 'ltr');
+    expect(categoryTrack()).not.toHaveAttribute('dir');
     expect(categoryPage('all')).not.toHaveAttribute('inert');
     expect(categoryPage('food')).toHaveAttribute('inert');
     expect(categoryPage('food').querySelector('.browse__track')).not.toBeNull();

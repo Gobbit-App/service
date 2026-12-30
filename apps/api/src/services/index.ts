@@ -351,6 +351,7 @@ export function buildServices({
     deckOrigin,
     decks,
     users,
+    usersService,
     memberships,
     links: createInviteLinksRepo(db),
     transaction: (fn) => db.transaction(fn),

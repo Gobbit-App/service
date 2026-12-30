@@ -28,6 +28,7 @@ const me: Me = {
   isPlatformAdmin: false,
   smartShare: false,
   analyticsConsent: { value: 'unanswered', at: null, source: null },
+  readerLanguage: 'en',
 };
 
 function setup() {

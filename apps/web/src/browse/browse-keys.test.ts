@@ -65,3 +65,23 @@ describe('browseKeyAction', () => {
     expect(press('ArrowDown', null)).toBe('next-card');
   });
 });
+
+describe('browseKeyAction and the track direction (D593)', () => {
+  const track = (direction: 'ltr' | 'rtl') => {
+    document.body.innerHTML = `<div class="browse__categories" style="direction: ${direction}"></div>`;
+  };
+
+  it('rtl: ← is next, → is previous', () => {
+    track('rtl');
+    expect(press('ArrowLeft')).toBe('next-category');
+    expect(press('ArrowRight')).toBe('prev-category');
+    expect(press('ArrowDown')).toBe('next-card');
+    expect(press('ArrowUp')).toBe('prev-card');
+  });
+
+  it('ltr: → is next, ← is previous', () => {
+    track('ltr');
+    expect(press('ArrowRight')).toBe('next-category');
+    expect(press('ArrowLeft')).toBe('prev-category');
+  });
+});

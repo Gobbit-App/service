@@ -7,8 +7,7 @@ export const CATEGORY_ATTR = 'data-category';
 /**
  * D325/D328: the sideways snap track, one page per cycle entry. Only the shown category and
  * its neighbours render their cards; the rest are empty pages that keep the track's width.
- * Every page but the shown one is `inert`. The track is always `ltr`, so "next" is to the
- * right whatever the text direction.
+ * Every page but the shown one is `inert`. The track follows the frame's direction (D593).
  */
 export function CategoryTrack({
   track,
@@ -23,10 +22,8 @@ export function CategoryTrack({
   renderPage: (entry: CycleEntry, active: boolean) => ReactNode;
 }): ReactElement {
   const index = entries.findIndex((entry) => entry.slug === shown);
-  // The pages read in the document's direction; only the track's order is fixed.
-  const pageDir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
   return (
-    <div className="browse__categories" ref={track} dir="ltr">
+    <div className="browse__categories" ref={track}>
       {entries.map((entry, i) => {
         const active = i === index;
         const mounted = index >= 0 && Math.abs(i - index) <= 1;
@@ -36,7 +33,6 @@ export function CategoryTrack({
             className="browse-cat"
             {...{ [CATEGORY_ATTR]: entry.slug }}
             aria-label={entry.name}
-            dir={pageDir}
             aria-hidden={active ? undefined : true}
             inert={!active}
           >

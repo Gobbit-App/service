@@ -24,7 +24,7 @@ describe('CardDetails', () => {
   it('shows the category names and the type', () => {
     const item = makeItem({ type: 'link', categoryIds: ['c-school', 'c-food', 'c-hidden'] });
     render(<CardDetails item={item} categories={[food, school]} />);
-    expect(screen.getByText('School, Food')).toBeInTheDocument();
+    expect(screen.getByText('Categories').nextElementSibling).toHaveTextContent('School, Food');
     expect(screen.getByText('Link')).toBeInTheDocument();
   });
 

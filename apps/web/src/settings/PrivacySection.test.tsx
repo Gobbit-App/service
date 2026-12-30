@@ -33,6 +33,7 @@ function setup(consent: AnalyticsConsent | undefined, configured = true) {
       isPlatformAdmin: false,
       smartShare: false,
       analyticsConsent: consent,
+      readerLanguage: 'en',
     });
   }
   renderWithClient(<PrivacySection configured={configured} consent={consent} />, { queryClient });

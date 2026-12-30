@@ -40,6 +40,6 @@ export const EMPTY_COPY: Record<Language, EmptyCopy> = {
 };
 
 /** What an empty list says, per view. */
-export function emptyListCopy(filter: ItemFilter, language: Language = 'en'): Entry {
+export function emptyListCopy(filter: ItemFilter, language: Language): Entry {
   return EMPTY_COPY[language][filter.kind];
 }

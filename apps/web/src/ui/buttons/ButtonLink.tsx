@@ -33,7 +33,9 @@ export function ButtonLink({
   const content = (
     <>
       <Icon name={icon} />
-      <span className="button__label">{label}</span>
+      <span className="button__label" dir="auto">
+        {label}
+      </span>
     </>
   );
   if (external) {

@@ -100,8 +100,8 @@ export function DeckWelcome({
       labelledBy={titleId}
       onClose={close}
       initialFocus={start}
-      lang={deck.language === 'en' ? undefined : frame.lang}
-      dir={deck.language === 'en' ? undefined : frame.dir}
+      lang={frame.lang}
+      dir={frame.dir}
     >
       <h2 className="sheet__title" id={titleId}>
         {withName(copy.title, deck.name)}

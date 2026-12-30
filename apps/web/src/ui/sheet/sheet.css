@@ -48,6 +48,11 @@
   padding-inline: calc(var(--gutter) + var(--safe-left)) calc(var(--gutter) + var(--safe-right));
 }
 
+/* The notch insets are physical: they stay on their side. */
+.sheet__body:dir(rtl) {
+  padding-inline: calc(var(--gutter) + var(--safe-right)) calc(var(--gutter) + var(--safe-left));
+}
+
 .sheet__title {
   margin: 0 0 var(--space-2);
   font-size: var(--text-lg);

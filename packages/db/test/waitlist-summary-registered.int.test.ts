@@ -7,12 +7,13 @@ const t = withTestDb({ template: false });
 
 it('0045 keeps people who already have a session as joined, and rolls back', async () => {
   await runMigrations(t.pool);
-  expect(await rollbackLatest(t.pool)).toBe('0046_item_last_checked');
-  expect(await rollbackLatest(t.pool)).toBe('0045_waitlist_summary_registered');
-
+  // before rolling back: the factories write every column of the current schema
   const joined = await createAccountUser(t.db);
   const invited = await createAccountUser(t.db);
   const { session } = await openSession(t.db, joined);
+  expect(await rollbackLatest(t.pool)).toBe('0047_reader_language');
+  expect(await rollbackLatest(t.pool)).toBe('0046_item_last_checked');
+  expect(await rollbackLatest(t.pool)).toBe('0045_waitlist_summary_registered');
   for (const user of [joined, invited]) {
     await t.pool.query(
       `INSERT INTO waitlist_entries (email, kind, source, status, confirmed_at, invited_at, user_id)

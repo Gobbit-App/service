@@ -35,6 +35,7 @@ test('the owner makes the deck public and invites a co-owner from Settings @full
   const dialog = page.getByRole('dialog', { name: 'Make this deck public?' });
   await expect(dialog).toContainText(SMOKE_CATEGORY.name);
   await dialog.getByRole('button', { name: 'Make public' }).click();
+  await expect(dialog).toBeHidden();
   await expect(page.getByRole('switch', { name: 'Public' })).toBeChecked();
   await expect(page.getByText(`/p/${webDeck.slug}`)).toBeVisible();
 

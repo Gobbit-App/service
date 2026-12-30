@@ -8,7 +8,9 @@ import {
   ownDeckNoteActionSchema,
   profilePatchSchema,
   profileSchema,
+  readerLanguageSchema,
   setAnalyticsConsentSchema,
+  setReaderLanguageSchema,
   usernameCheckRequest,
   usernameCheckResponse,
 } from '@gobbit/shared';
@@ -27,7 +29,7 @@ export function registerMeRoutes(app: OpenAPIHono<AppEnv>, services: Services): 
       200: {
         content: { 'application/json': { schema: meSchema } },
         description:
-          'The signed-in user and every deck they have a role on; `isPlatformAdmin` shows the admin entry (032); `analyticsConsent` is their analytics choice (035)',
+          'The signed-in user and every deck they have a role on; `isPlatformAdmin` shows the admin entry (032); `analyticsConsent` is their analytics choice (035); `readerLanguage` is `en` until they choose (061)',
       },
       ...problems('unauthorized'),
     },
@@ -35,11 +37,12 @@ export function registerMeRoutes(app: OpenAPIHono<AppEnv>, services: Services): 
 
   app.openapi(meRoute, async (c) => {
     const user = getUser(c);
-    const [decks, analyticsConsent, profile, smartShare] = await Promise.all([
+    const [decks, analyticsConsent, profile, smartShare, readerLanguage] = await Promise.all([
       services.decks.list(user),
       services.analyticsConsent.get(user),
       services.profile.get(user),
       services.canSmartShare(user),
+      services.users.findReaderLanguage(user.id),
     ]);
     return c.json(
       {
@@ -48,6 +51,7 @@ export function registerMeRoutes(app: OpenAPIHono<AppEnv>, services: Services): 
         decks,
         isPlatformAdmin: !user.scope && services.platformAdmins.is(user),
         analyticsConsent,
+        readerLanguage: readerLanguage ?? 'en',
         smartShare,
       },
       200,
@@ -80,6 +84,33 @@ export function registerMeRoutes(app: OpenAPIHono<AppEnv>, services: Services): 
       requestId: c.get('requestId'),
     });
     return c.json(consent, 200);
+  });
+
+  const readerLanguageRoute = createRoute({
+    method: 'put',
+    path: '/me/reader-language',
+    tags: ['auth'],
+    security: AUTH_SECURITY,
+    request: {
+      body: {
+        content: { 'application/json': { schema: setReaderLanguageSchema } },
+        required: true,
+      },
+    },
+    responses: {
+      200: {
+        content: { 'application/json': { schema: readerLanguageSchema } },
+        description:
+          "The caller's reader language after saving (D586); the same answer when it was already that value",
+      },
+      ...problems('bad-request', 'unauthorized'),
+    },
+  });
+
+  app.openapi(readerLanguageRoute, async (c) => {
+    const { language } = c.req.valid('json');
+    await services.users.setReaderLanguage(getActor(c), language);
+    return c.json({ language }, 200);
   });
 
   const ownDeckNoteRoute = createRoute({

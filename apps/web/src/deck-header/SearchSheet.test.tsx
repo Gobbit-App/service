@@ -41,6 +41,13 @@ describe('SearchSheet (D382)', () => {
     expect(box).toHaveValue('soup');
   });
 
+  it('gives typed text its own direction and leaves the placeholder to the frame', async () => {
+    const { box } = renderSheet();
+    expect(box).not.toHaveAttribute('dir');
+    await userEvent.type(box, 'ocean 7?');
+    expect(box).toHaveAttribute('dir', 'auto');
+  });
+
   it('ignores a blank submit', async () => {
     const { onSearch, box } = renderSheet();
     await userEvent.type(box, '   {Enter}');

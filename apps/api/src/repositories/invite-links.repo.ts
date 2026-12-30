@@ -23,16 +23,18 @@ export interface AcceptUser {
   accountId: string;
 }
 
+type InviteDeck = { id: string; slug: string; name: string; language: string };
+
 export type InviteAcceptResult =
   | {
       result: 'accepted';
       link: DeckInviteLinkRow;
-      deck: { id: string; slug: string; name: string };
+      deck: InviteDeck;
     }
   | {
       result: 'already_member';
       link: DeckInviteLinkRow;
-      deck: { id: string; slug: string; name: string };
+      deck: InviteDeck;
     }
   | { result: InviteGone; link: DeckInviteLinkRow | null };
 
@@ -183,7 +185,7 @@ export function createInviteLinksRepo(db: DbExecutor) {
         const same = typeof v.user !== 'function' && link.acceptedBy === v.user.id;
         if (!same) return { result: 'used', link };
         const [d] = await tx
-          .select({ id: decks.id, slug: decks.slug, name: decks.name })
+          .select({ id: decks.id, slug: decks.slug, name: decks.name, language: decks.language })
           .from(decks)
           .where(eq(decks.id, link.deckId))
           .limit(1);
@@ -197,6 +199,7 @@ export function createInviteLinksRepo(db: DbExecutor) {
           id: decks.id,
           slug: decks.slug,
           name: decks.name,
+          language: decks.language,
           kind: decks.kind,
           deletedAt: decks.deletedAt,
           ownerAccountId: decks.ownerAccountId,
@@ -226,7 +229,7 @@ export function createInviteLinksRepo(db: DbExecutor) {
         deck.ownerAccountId === user.accountId
           ? null
           : await memberRepo.findActive(deck.id, user.id);
-      const info = { id: deck.id, slug: deck.slug, name: deck.name };
+      const info = { id: deck.id, slug: deck.slug, name: deck.name, language: deck.language };
       if (resolveRole(user, deck, existing)) return { result: 'already_member', link, deck: info };
 
       if (existing) {

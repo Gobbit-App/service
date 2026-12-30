@@ -33,6 +33,7 @@ export function SearchBox({
         ref={inputRef}
         type="search"
         className="search-box__input"
+        dir={value ? 'auto' : undefined}
         aria-label={SEARCH_COPY[language].searchThisDeck}
         placeholder={DECK_HEADER_COPY[language].searchPlaceholder}
         enterKeyHint="search"

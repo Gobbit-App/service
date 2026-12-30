@@ -15,6 +15,7 @@ import { classNames, tipText } from './buttons/button-props';
 import { Icon, type IconName } from './icons/Icon';
 import { isPlainClick, useNavigateHref } from './NavLink';
 import { useLongPress } from './use-long-press';
+import { frameOf } from '@gobbit/shared/i18n';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { UI_COPY } from './ui-copy';
 
@@ -292,6 +293,8 @@ export function MoreMenu({
             className={classNames('menu', system.length > 0 && 'menu--sectioned')}
             role="menu"
             aria-label={label}
+            // Outside `.app`, so it cannot inherit the frame.
+            {...frameOf(frame)}
             onKeyDown={onMenuKeyDown}
           >
             {actions.filter((a) => !a.group).map(renderItem)}

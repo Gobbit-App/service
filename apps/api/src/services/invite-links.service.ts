@@ -11,10 +11,11 @@ import type { DecisionLogger } from '../lib/decision-event';
 import { resolveDeck } from '../lib/resolve-deck';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { InviteLinksRepo } from '../repositories/invite-links.repo';
-import type { UsersRepo } from '../repositories/users.repo';
+import { createUsersRepo, type UsersRepo } from '../repositories/users.repo';
 import type { Actor, CurrentUser } from '../types';
 import type { InviteLinkDecisions } from './invite-links.events';
 import type { MemberSummaries } from './member-summaries';
+import type { UsersService } from './users.service';
 
 export type InviteLinksEnv = Pick<Env, 'INVITE_TTL_DAYS' | 'INVITE_LINKS_WAITING_MAX'>;
 
@@ -36,6 +37,7 @@ export function createInviteLinksService(deps: {
   deckOrigin?: DeckOriginOf;
   decks: DecksRepo;
   users: Pick<UsersRepo, 'findById'>;
+  usersService: Pick<UsersService, 'adoptInviteLanguage' | 'recordLanguageAdopted'>;
   memberships: MembershipLookup;
   links: InviteLinksRepo;
   transaction: <T>(fn: (tx: DbTx) => Promise<T>) => Promise<T>;
@@ -217,12 +219,33 @@ export function createInviteLinksService(deps: {
         );
         throw notFound('Invite not found');
       }
-      const r = await deps.transaction((tx) =>
-        links.accept(tx, { by: { token }, user, now: now() }),
-      );
+      const { r, adopted } = await deps.transaction(async (tx) => {
+        const r = await links.accept(tx, { by: { token }, user, now: now() });
+        // D587: only a join adopts, not an already_member retry.
+        const adopted =
+          r.result === 'accepted' && r.deck.language === 'he'
+            ? {
+                outcome: await deps.usersService.adoptInviteLanguage(
+                  { users: createUsersRepo(tx) },
+                  user.id,
+                ),
+                deckId: r.deck.id,
+              }
+            : null;
+        return { r, adopted };
+      });
       this.recordJoin(r, { userId: user.id, requestId: requestId!, via: 'join' });
+      if (adopted) {
+        deps.usersService.recordLanguageAdopted(adopted.outcome, {
+          userId: user.id,
+          deckId: adopted.deckId,
+          door: 'link_invite',
+          requestId: requestId!,
+        });
+      }
       if (r.result === 'accepted') {
-        return { deck: r.deck };
+        const { id, slug, name } = r.deck;
+        return { deck: { id, slug, name } };
       }
       if (r.result === 'already_member') {
         throw new HttpError(

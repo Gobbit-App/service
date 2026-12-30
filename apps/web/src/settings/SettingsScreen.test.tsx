@@ -62,6 +62,7 @@ function setup({
         decks: [],
         isPlatformAdmin,
         analyticsConsent: { value: 'unanswered', at: null, source: null },
+        readerLanguage: 'en',
       };
     }
     if (request === 'GET /me/ingest-tokens') return { data: tokens };

@@ -66,7 +66,6 @@ export function TopBar({
           aria-label={copy.categoryChoose(current.name)}
           variant="ghost"
           className="browse-top__category"
-          dir="auto"
           onClick={onOpenList}
         />
         <span className="browse-top__counter" aria-hidden="true">

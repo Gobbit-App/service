@@ -862,6 +862,16 @@ Revises D167/D168 (015's locked-host rules).
 
 **Rationale**: reads already treat `deleted_at` users as gone, so closing is one column and undo is clearing it; deleting the account row lets the schema's FKs define what goes and what stays; "no owner" stated as null cannot be faked by code, where a placeholder platform account would make every admin an implicit owner. Details: `docs/design/privacy.md`, `specs/060-export-and-delete/research.md`.
 
+## ADR-094: A person's reader language for the signed-in app (D585, D587, D588)
+
+**Decision**: the signed-in reading screens and Settings follow a language chosen by the person, not the deck's. This amends ADR-087, which keeps deciding the way in (invite, Join, sign-in, mails, consent, welcome) and public pages.
+
+- **Column** (D585): `users.reader_language`, null, `en` or `he`. Null means never set and reads as English, so nobody was switched when it shipped.
+- **Set by the person or by an invite** (D587): Settings writes it. Joining a Hebrew deck through an invite sets Hebrew only while the value is null, in the same transaction as the membership; a choice is never overwritten, and a deck changing its language later changes nobody.
+- **One language per screen** (D588): `reader-frame.ts` lists every route as reader or English, and a test fails on a route in neither list. The app root sets `lang` and `dir` from it, so an English screen (editor, review, deck settings, admin) is English as a whole.
+
+**Rationale**: a member of a Hebrew and an English deck would otherwise see the app's own bars and menus change language, and the layout change direction, when moving between decks. Null against set is all the "never overwrite a choice" rule needs. The browser's language is still not used for words, only for dates (D591). Details: `docs/design/i18n.md`, `specs/061-hebrew-reader/research.md`
+
 ## ADR-095: Custom deck domains: host resolved first, sessions and sign-in links bound to a domain, deny-by-default route scopes, Cloudflare decides, one zone per environment (D597–D601, D603, D614–D616)
 
 **Decision**: an admin can give a deck its own hostname, served by the same API and SPA, without letting that host reach anything beyond its deck.

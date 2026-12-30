@@ -53,6 +53,8 @@ export const users = pgTable(
     avatar: jsonb().$type<{ publicId: string; width?: number; height?: number }>(),
     /** D534: set once on the first action on the own-deck note; never reset or backfilled. */
     ownDeckNoteDoneAt: tstz(),
+    /** D585: the reader's language; null = never set, read as `en`. */
+    readerLanguage: text(),
     ...timestamps,
   },
   (t) => [
@@ -63,6 +65,7 @@ export const users = pgTable(
       'users_analytics_consent_complete',
       sql`(${t.analyticsConsent} IS NULL AND ${t.analyticsConsentAt} IS NULL AND ${t.analyticsConsentSource} IS NULL) OR (${t.analyticsConsent} IS NOT NULL AND ${t.analyticsConsentAt} IS NOT NULL AND ${t.analyticsConsentSource} IS NOT NULL)`,
     ),
+    check('users_reader_language_known', sql`${t.readerLanguage} IN ('en','he')`),
     check('users_username_format_chk', sql`${t.username} ~ '^[A-Za-z0-9][A-Za-z0-9._-]{2,29}$'`),
     uniqueIndex('users_username_lower_uq').on(sql`lower(${t.username})`),
     check(
