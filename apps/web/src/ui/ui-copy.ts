@@ -16,6 +16,7 @@ const en = {
   linkCopied: 'Link copied',
   shareFailed: "Couldn't share this card",
   offlineReason: 'needs a connection',
+  communal: 'Communal',
 };
 
 export type UiCopy = typeof en;
@@ -38,5 +39,6 @@ export const UI_COPY: Record<Language, UiCopy> = {
     linkCopied: 'הקישור הועתק',
     shareFailed: 'לא הצלחנו לשתף את הכרטיס',
     offlineReason: 'נדרש חיבור לאינטרנט',
+    communal: 'קהילתי',
   },
 };
