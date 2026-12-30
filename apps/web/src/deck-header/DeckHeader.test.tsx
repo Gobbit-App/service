@@ -63,6 +63,19 @@ describe('DeckHeader (D380)', () => {
     expect(screen.queryByRole('searchbox')).toBeNull();
   });
 
+  it.each([
+    ['en', 'Communal'],
+    ['he', 'קהילתי'],
+  ] as const)('marks a communal deck under its name (%s)', (language, label) => {
+    renderHeader({ deck: { ...deck, kind: 'communal', language } });
+    expect(within(crumbs()).getByRole('link', { name: /Family/ })).toHaveTextContent(label);
+  });
+
+  it('leaves a shared deck unmarked', () => {
+    renderHeader();
+    expect(screen.queryByText('Communal')).toBeNull();
+  });
+
   it('shows only the deck crumb off the card lists (no view, no Search)', () => {
     renderHeader({ list: null });
     expect(screen.getByRole('button', { name: 'Switch deck' })).toBeInTheDocument();
