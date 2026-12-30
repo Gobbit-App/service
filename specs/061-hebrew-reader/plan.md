@@ -10,7 +10,7 @@ Each person gets a reader language (English or Hebrew), stored on `users`, read 
 
 ## Starting point
 
-- main @ `5b10f2b`; latest migration `0039_mail_sends`.
+- main @ `5b10f2b` when planned; amended 2026-12-29 against `516b67cb` (latest migration `0046_item_last_checked`), see [Amendment](#amendment-2026-12-29).
 - Builds on 054-hebrew-chrome: `decks.language`, `@gobbit/shared/i18n` (`frameOf`), per-surface copy modules, D498 frames on surface roots, `useDeckLanguage()` (D499), `FormatOptions.locale` (D500). Design detail is in `docs/design/i18n.md`; ADR-087 is the deck-language rule.
 - Per-person setting siblings: `PUT /me/analytics-consent` (D260) and `PUT /me/own-deck-note` (057). Device setting sibling: Settings → Appearance (`theme.ts`, D383).
 - Deployed. 054's T063–T065 (Hebrew walkthrough, curator review) should close before this feature's walkthrough.
@@ -47,7 +47,7 @@ Each person gets a reader language (English or Hebrew), stored on `users`, read 
 |-----------|-----------------------------------|
 | I. Layered API | Route `PUT /me/reader-language` parses; `users.service` holds the set and adoption rules; `users.repo` holds the conditional update. Adoption is a service call at each door (D587), not a trigger. |
 | II. One source of truth for contracts | `readerLanguageSchema`, `setReaderLanguageSchema` and `meSchema.readerLanguage` in `@gobbit/shared`; `pnpm api:openapi`. |
-| III. Invariants live in the database | CHECK `reader_language IN ('en','he')`; migration `0040_reader_language` plus a down file, round-trip tested. The adoption rule is a decision, not an invariant (it needs a decision event), so it lives in the service (D587). |
+| III. Invariants live in the database | CHECK `reader_language IN ('en','he')`; migration `<next>_reader_language` plus a down file, round-trip tested. The adoption rule is a decision, not an invariant (it needs a decision event), so it lives in the service (D587). |
 | IV. Private by default | The setting is the caller's own; nothing new is visible to others; no language in any public DTO or page. |
 | V. Tests at the right tier | Unit tests for copy completeness, route classification, the copy ratchet, direction maths and date labels. Integration tests for the route, the CHECK and each of the five doors. One `@full` journey (D596). |
 | VI. Lean, offline-first web | No library; copy lives in route chunks where the surface does; the reader language comes from the persisted `me` cache plus the device value (works offline); bundle checked with `pnpm budget` per PR. |
@@ -62,7 +62,7 @@ Full reasoning in [research.md](research.md).
 
 | ID | Decision | ADR? |
 |----|----------|------|
-| D585 | `users.reader_language text NULL`, CHECK in (`en`,`he`); null = never set = English; no backfill; `0040_reader_language` | yes → ADR-094 |
+| D585 | `users.reader_language text NULL`, CHECK in (`en`,`he`); null = never set = English; no backfill; `<next>_reader_language` | yes → ADR-094 |
 | D586 | `GET /me` → `readerLanguage` (effective); `PUT /me/reader-language {language}` → `200 {language}`; event `me.reader_language` | no |
 | D587 | At the five invite doors, when the deck they hold is Hebrew, `usersService.adoptInviteLanguage` sets null → `he` in the transaction; `users.reader_language_adopted` is recorded after commit | yes → ADR-094 |
 | D588 | One frame per screen by route (`reader-frame.ts`: reader vs english lists, every route classified, tested); `lang`/`dir` on `.app`; 054 frames nest inside | yes → ADR-094 |
@@ -100,7 +100,7 @@ specs/061-hebrew-reader/
 ```text
 packages/db/
 ├── src/schema/users.ts                     # readerLanguage + CHECK
-└── migrations/0040_reader_language.sql (+ down/)
+└── migrations/<next>_reader_language.sql (+ down/)
 packages/shared/src/
 ├── schemas/auth.ts                         # meSchema.readerLanguage
 ├── schemas/reader-language.ts              # new: readerLanguageSchema, setReaderLanguageSchema
@@ -120,7 +120,7 @@ apps/web/src/
 ├── api/problem-messages.ts                 # frame-language wording
 ├── settings/LanguageSection.tsx (+ test)   # new
 ├── reader-copy.test.ts                     # new: ratchet
-├── app/ ui/ lib/ browse/ cards/ items/ events/ event-cards/ reminders/ surveys/
+├── app/ ui/ lib/ browse/ cards/ items/ event-cards/ reminders/ surveys/
 │   search/ notifications/ decks/ deck-header/ settings/ profile/   # <surface>-copy.ts beside each surface
 └── browse/{browse-keys,use-end-pull,motion,use-category-track,CategoryTrack}.ts(x)  # direction
 e2e/tests/full/hebrew-reader.spec.ts        # new
@@ -164,7 +164,7 @@ No analytics events (spec). No new limits, so no operator controls.
 
 ## Rollout
 
-- **Migrations**: `0040_reader_language` adds a nullable column with a CHECK. It's reversible (the down file drops it), with no backfill. It ships in the switch PR.
+- **Migrations**: `<next>_reader_language` (the next free number when the switch PR is built (`0047` on 2026-12-29)) adds a nullable column with a CHECK. It's reversible (the down file drops it), with no backfill. It ships in the switch PR.
 - **Env / config**: none.
 - **API client**: `pnpm api:openapi` in the switch PR.
 - **Deploy order / flags**: copy PRs (behaviour-neutral, frame pinned to `en`) in any order, then the switch PR. No flag. The docs (ADR-094, architecture row, `i18n.md`, the `CLAUDE.md` rule) ship with the switch PR.
@@ -188,3 +188,17 @@ No analytics events (spec). No new limits, so no operator controls.
 ## Complexity Tracking
 
 None.
+
+## Amendment (2026-12-29)
+
+PR A and PRs 1–2 are merged. Main moved on before the rest was built, so these facts replace the original ones; the design (D585–D596) is unchanged.
+
+| Was | Now | Why |
+| --- | --- | --- |
+| Migration `0040_reader_language` | The next free number when the switch PR is built (`0047` today) | `0040`–`0046` were taken by later features |
+| Personal deck routes (`/browse`, `/new`, …) in both route lists | Removed; `/d/$slug/to-check`, `/admin/decks`, `/admin/domains`, `/account/reopen`, `/set-password` added | The contract now lists the ids that exist |
+| `/settings_/delete` English | Reader route (T031) | Spec Edge Cases: 060's Settings sections ship in both languages |
+| `/saved` English | Reader route (T067) | 067 added a reading screen after this plan; a Hebrew reader would otherwise get an English page from the menu |
+| T021 translates the activity log | Dropped, and `events/` leaves the reader ratchet | `EventLog` renders only on `/d/$slug/log`, which FR-010 keeps English; Hebrew there would never show |
+| Some reader components had no task | T066 (cards, browse, ui leftovers), T026 and T027 extended | FR-014 cannot reach 0 without an owner for each |
+| The ratchet counts text with a regular expression | T033 replaces it with a TypeScript-parser scan asserting 0 | The regex misses single words ("All") and strings in expressions |

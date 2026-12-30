@@ -13,7 +13,7 @@ Starting facts (main @ `5b10f2b`):
 
 ## D585 — Reader language column
 
-**Decision**: `users.reader_language text NULL`, `CHECK (reader_language IN ('en','he'))`. Null means "never set" and reads as English. No backfill: every existing person stays null, so they keep English (FR-006). Migration `0040_reader_language` plus a hand-written down file.
+**Decision**: `users.reader_language text NULL`, `CHECK (reader_language IN ('en','he'))`. Null means "never set" and reads as English. No backfill: every existing person stays null, so they keep English (FR-006). Migration `<next>_reader_language` plus a hand-written down file.
 
 **Rationale**: The only automatic change (D587) is from "never set" to Hebrew, so null versus set is all the rule needs. A person who chose English is `'en'` and is never switched. One column, no default, no source column.
 

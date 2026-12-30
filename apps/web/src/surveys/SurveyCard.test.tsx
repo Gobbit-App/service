@@ -92,13 +92,13 @@ describe('SurveyCard answer states (056 FR-014, FR-015)', () => {
 
   it('maps problem types to copy', () => {
     const err = (type: string) => new ApiError(409, { type });
-    expect(surveyResponseErrorMessage(err('/problems/survey-closed'))).toBe(
+    expect(surveyResponseErrorMessage(err('/problems/survey-closed'), 'en')).toBe(
       'This survey has closed.',
     );
-    expect(surveyResponseErrorMessage(err('/problems/survey-already-answered'))).toBe(
+    expect(surveyResponseErrorMessage(err('/problems/survey-already-answered'), 'en')).toBe(
       'You already answered this survey.',
     );
-    expect(surveyResponseErrorMessage(new Error('x'))).toContain('Check your connection');
+    expect(surveyResponseErrorMessage(new Error('x'), 'en')).toContain('Check your connection');
   });
 });
 

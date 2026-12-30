@@ -2,15 +2,15 @@ import { useEffect, useId, useRef, type ReactElement, type SyntheticEvent } from
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Item } from '@gobbit/shared';
 import { api, unwrap } from '../api/client';
-import { isApiError } from '../api/api-error';
 import { useOnline } from '../api/offline';
+import { lifecycleErrorMessage } from '../api/problem-messages';
 import { queryKeys } from '../api/query-keys';
+import { REPORT_COPY } from '../cards/report-copy';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
+import { UI_COPY } from '../ui/ui-copy';
+import { SURVEY_COPY } from './survey-copy';
 import '../reminders/reminders.css';
-
-export const REVEAL_CONFIRM = "Show results to everyone now? This can't be undone.";
-export const REVEAL_FAILED = "Couldn't show the results.";
-export const SHOW_RESULTS_LABEL = 'Show results now';
 
 /** 056 (D522): the reveal is a payload PATCH, resultsOpen false to true. Closed with the deadline still ahead. */
 export function canRevealResults(item: Item, now: Date = new Date()): boolean {
@@ -41,6 +41,8 @@ export function RevealDialog({
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const online = useOnline();
+  const language = useFrameLanguage();
+  const copy = SURVEY_COPY[language];
   const qc = useQueryClient();
   const reveal = useMutation({
     mutationFn: async () => {
@@ -76,24 +78,27 @@ export function RevealDialog({
   return (
     <dialog ref={ref} className="dismiss-dialog" aria-labelledby={titleId} onCancel={onCancel}>
       <h2 id={titleId} className="dismiss-dialog__title">
-        {REVEAL_CONFIRM}
+        {copy.revealConfirm}
       </h2>
       {reveal.isError && (
         <p className="form-error" role="alert">
-          {isApiError(reveal.error)
-            ? (reveal.error.problem?.detail ?? REVEAL_FAILED)
-            : REVEAL_FAILED}
+          {lifecycleErrorMessage(reveal.error, copy.revealFailed, language)}
         </p>
       )}
       <div className="dismiss-dialog__buttons">
         <Button
           icon="check"
-          label={SHOW_RESULTS_LABEL}
-          disabledReason={online ? null : 'needs a connection'}
+          label={copy.showResults}
+          disabledReason={online ? null : UI_COPY[language].offlineReason}
           disabled={reveal.isPending}
           onClick={() => reveal.mutate()}
         />
-        <Button icon="close" label="Cancel" variant="ghost" onClick={onClose} />
+        <Button
+          icon="close"
+          label={REPORT_COPY[language].cancel}
+          variant="ghost"
+          onClick={onClose}
+        />
       </div>
     </dialog>
   );

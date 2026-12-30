@@ -16,7 +16,8 @@ import { CardBar, ReaderActions } from './CardBar';
 import { EditLink } from './EditLink';
 import { DismissDialog } from '../reminders/DismissDialog';
 import { canAddToCalendar, downloadEventIcs } from '../event-cards/add-to-calendar';
-import { canRevealResults, RevealDialog, SHOW_RESULTS_LABEL } from '../surveys/RevealDialog';
+import { canRevealResults, RevealDialog } from '../surveys/RevealDialog';
+import { SURVEY_COPY } from '../surveys/survey-copy';
 import { showToast } from '../ui/toast-store';
 import { useEventMuteToggle } from '../event-cards/use-event-mute-toggle';
 import { useFrameLanguage } from '../i18n/reader-frame';
@@ -133,7 +134,7 @@ export function CardActionBar({
   if (can(role, 'survey.manage') && canRevealResults(item)) {
     menu.push({
       key: 'reveal',
-      label: SHOW_RESULTS_LABEL,
+      label: SURVEY_COPY[frame].showResults,
       icon: 'eye',
       disabledReason: offline,
       onSelect: () => setRevealing(true),

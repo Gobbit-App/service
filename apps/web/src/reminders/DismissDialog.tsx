@@ -3,13 +3,15 @@ import type { Item } from '@gobbit/shared';
 import { codePointLength } from '@gobbit/shared/card-limits';
 import { REMINDER_RESOLUTION_MAX } from '@gobbit/shared/reminder-constants';
 import { useOnline } from '../api/offline';
+import { REPORT_COPY } from '../cards/report-copy';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
+import { UI_COPY } from '../ui/ui-copy';
+import { REMINDER_COPY } from './reminder-copy';
 import { dismissErrorMessage, useDismiss } from './use-dismiss';
 import './reminders.css';
 
-export const DISMISS_OFFLINE = 'Dismissing needs a connection.';
-export const DONE_OFF_REASON = 'turn on Done first';
-const OFFLINE_REASON = 'needs a connection';
+export const DISMISS_OFFLINE = REMINDER_COPY.en.offline;
 
 /**
  * contracts/web-ui.md: dismiss a reminder. "Done" starts off, so marking it done is a deliberate
@@ -31,6 +33,9 @@ export function DismissDialog({
   const counterId = useId();
   const noteId = useId();
   const online = useOnline();
+  const language = useFrameLanguage();
+  const copy = REMINDER_COPY[language];
+  const [titleBefore, titleAfter] = copy.title.split('{name}');
   const dismiss = useDismiss(item, deckSlug);
   const [done, setDone] = useState(false);
   const [resolution, setResolution] = useState('');
@@ -56,7 +61,7 @@ export function DismissDialog({
 
   const length = codePointLength(resolution.trim());
   const tooLong = length > REMINDER_RESOLUTION_MAX;
-  const offline = online ? null : OFFLINE_REASON;
+  const offline = online ? null : UI_COPY[language].offlineReason;
   const busy = dismiss.isPending;
 
   const submit = (asDone: boolean) => {
@@ -67,7 +72,9 @@ export function DismissDialog({
   return (
     <dialog ref={ref} className="dismiss-dialog" aria-labelledby={titleId} onCancel={onCancel}>
       <h2 id={titleId} className="dismiss-dialog__title">
-        Dismiss “{item.title}”
+        {titleBefore}
+        <bdi>{item.title}</bdi>
+        {titleAfter}
       </h2>
       <label className="switch dismiss-dialog__done">
         <input
@@ -78,10 +85,10 @@ export function DismissDialog({
           disabled={busy}
           onChange={(event) => setDone(event.currentTarget.checked)}
         />
-        <span>Done</span>
+        <span>{copy.done}</span>
       </label>
       <div className="field">
-        <label htmlFor={`${titleId}-resolution`}>What happened? (optional)</label>
+        <label htmlFor={`${titleId}-resolution`}>{copy.whatHappened}</label>
         <textarea
           id={`${titleId}-resolution`}
           rows={3}
@@ -97,31 +104,36 @@ export function DismissDialog({
       </div>
       {!online && (
         <p id={noteId} className="muted">
-          {DISMISS_OFFLINE}
+          {copy.offline}
         </p>
       )}
       {dismiss.isError && (
         <p className="form-error" role="alert">
-          {dismissErrorMessage(dismiss.error)}
+          {dismissErrorMessage(dismiss.error, language)}
         </p>
       )}
       <div className="dismiss-dialog__buttons">
         <Button
           icon="check"
-          label="Mark done"
-          disabledReason={offline ?? (done ? null : DONE_OFF_REASON)}
+          label={copy.markDone}
+          disabledReason={offline ?? (done ? null : copy.doneOffReason)}
           disabled={busy || tooLong}
           onClick={() => submit(true)}
         />
         <Button
           icon="bell-off"
-          label="Dismiss without marking done"
+          label={copy.dismissOnly}
           variant="ghost"
           disabledReason={offline}
           disabled={busy || tooLong}
           onClick={() => submit(false)}
         />
-        <Button icon="close" label="Cancel" variant="ghost" onClick={onClose} />
+        <Button
+          icon="close"
+          label={REPORT_COPY[language].cancel}
+          variant="ghost"
+          onClick={onClose}
+        />
       </div>
     </dialog>
   );

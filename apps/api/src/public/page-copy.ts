@@ -138,7 +138,7 @@ const HE: typeof EN = {
     openUntil: (p) => `פתוח · נסגר ב-${p.when}`,
     closed: 'סגור',
     answered: (p) => (p.count === 1 ? 'אדם אחד ענה' : `${p.count} אנשים ענו`),
-    join: 'מצטרפים לחבילה כדי להשתתף',
+    join: 'מצטרפים לדק כדי להשתתף',
   },
 };
 

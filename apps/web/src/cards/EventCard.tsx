@@ -8,6 +8,7 @@ import { deviceTimeZone } from '../lib/device-time-zone';
 import { useMinuteClock } from '../lib/use-minute-clock';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { CARD_COPY } from './card-copy';
+import { EVENT_CARD_COPY } from '../event-cards/event-card-copy';
 import { Icon } from '../ui/icons/Icon';
 import '../event-cards/event-cards.css';
 
@@ -36,7 +37,14 @@ export function EventCard({
   // D402: a yearly event shows its next occurrence even when the stored one has ended.
   const current = nextOccurrence(payload, now);
   const span = { ...eventSpan(current), allDay: current.allDay, timeZone: current.timeZone };
-  const options = { now, hasEnd: current.end !== undefined };
+  const copy = EVENT_CARD_COPY[frame];
+  const options = {
+    now,
+    hasEnd: current.end !== undefined,
+    locale: Intl.DateTimeFormat().resolvedOptions().locale,
+    labels: copy.status,
+    zoneSuffix: copy.zoneSuffix,
+  };
   const ended = eventPhase(span, now, viewerTimeZone).phase === 'ended';
   const when = formatEventWhen(span, viewerTimeZone, options);
 

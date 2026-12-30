@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { formatEventAbsolute, formatEventStatus, formatEventWhen, zoneCity } from './format';
+import {
+  formatEventAbsolute,
+  formatEventStatus,
+  formatEventWhen,
+  zoneCity,
+  type EventStatusLabels,
+} from './format';
 import type { EventSpan } from './phase';
 
 const TZ = 'Asia/Jerusalem';
@@ -72,6 +78,60 @@ describe('formatEventStatus', () => {
     ['2026-11-09T10:00:00Z', 'Thu 3 Dec, 18:00'],
   ])('at %s → %s', (at, text) => {
     expect(formatEventStatus(timed, new Date(at), TZ)).toBe(text);
+  });
+
+  it('says only "Happening now" when there is no end to show', () => {
+    const at = new Date('2026-12-03T17:00:00Z');
+    expect(formatEventStatus(timed, at, TZ, { hasEnd: false })).toBe('Happening now');
+  });
+
+  const labels: EventStatusLabels = {
+    ended: (date) => `הסתיים · ${date}`,
+    now: 'מתקיים עכשיו',
+    nowUntil: (until) => `מתקיים עכשיו · עד ${until}`,
+    today: (when) => `היום · ${when}`,
+    tomorrow: (when) => `מחר · ${when}`,
+    inDays: (days, when) => `בעוד ${days} ימים · ${when}`,
+  };
+  const he = { locale: 'he-IL', labels };
+
+  it.each([
+    ['2026-11-30T10:00:00Z', 'בעוד 3 ימים · יום ה׳ 3 בדצמ׳, 18:00'],
+    ['2026-12-02T10:00:00Z', 'מחר · 18:00'],
+    ['2026-12-03T08:00:00Z', 'היום · 18:00'],
+    ['2026-12-03T17:00:00Z', 'מתקיים עכשיו · עד 20:00'],
+    ['2026-12-04T08:00:00Z', 'הסתיים · יום ה׳ 3 בדצמ׳'],
+    ['2026-11-09T10:00:00Z', 'יום ה׳ 3 בדצמ׳, 18:00'],
+  ])('at %s → %s with Hebrew labels', (at, text) => {
+    expect(formatEventStatus(timed, new Date(at), TZ, he)).toBe(text);
+  });
+
+  it('uses the labels for a bare "now" and for all-day events', () => {
+    const during = new Date('2026-12-03T17:00:00Z');
+    expect(formatEventStatus(timed, during, TZ, { ...he, hasEnd: false })).toBe('מתקיים עכשיו');
+    const status = (at: string) => formatEventStatus(oneDay, new Date(at), TZ, he);
+    expect(status('2026-11-30T10:00:00Z')).toBe('בעוד 3 ימים · יום ה׳ 3 בדצמ׳');
+    expect(status('2026-12-02T10:00:00Z')).toBe('מחר · יום ה׳ 3 בדצמ׳');
+  });
+});
+
+describe('formatEventWhen all-day range in one month', () => {
+  const span: EventSpan = {
+    allDay: true,
+    startsAt: '2026-12-02T22:00:00Z',
+    endsAt: '2026-12-05T22:00:00Z',
+    timeZone: TZ,
+  };
+
+  it.each([
+    ['en-GB', undefined, 'Thu 3 – Sat 5 Dec'],
+    ['en-GB', '2027-01-01T00:00:00Z', 'Thu 3 – Sat 5 Dec 2026'],
+    ['en-US', undefined, 'Thu Dec 3 – Sat Dec 5'],
+    ['en-US', '2027-01-01T00:00:00Z', 'Thu Dec 3 – Sat Dec 5 2026'],
+    ['he-IL', undefined, 'יום ה׳ 3 – שבת 5 בדצמ׳'],
+  ])('%s (now %s) → %s', (locale, now, range) => {
+    const options = { locale, ...(now ? { now: new Date(now) } : {}) };
+    expect(formatEventWhen(span, TZ, options).range).toBe(range);
   });
 });
 

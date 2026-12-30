@@ -34,11 +34,7 @@ export function problemMessages(err: unknown, language: Language = 'en'): string
 }
 
 /** The line a failed lifecycle action shows: known problem copy, else the generic fallbacks. */
-export function lifecycleErrorMessage(
-  err: unknown,
-  fallback: string,
-  language: Language = 'en',
-): string {
+export function lifecycleErrorMessage(err: unknown, fallback: string, language: Language): string {
   const copy = PROBLEM_COPY[language];
   if (!isApiError(err)) return `${fallback} ${copy.connection}`;
   const known = err.problem?.type ? copy.types[err.problem.type] : undefined;

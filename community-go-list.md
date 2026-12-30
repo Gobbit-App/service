@@ -267,6 +267,8 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-28 | K2, K3, E8 | progress | 068 merged and in production. Not ticked: no record yet of the Grafana Cloud setup or of firing each alert (068 T021, T022). | #292 |
 | 2026-12-28 | K3 | progress | 071 merged and on staging, not yet in production. Not ticked: the maintainer's steps (071 T025) are open. | #305 |
 | 2026-12-29 | L1 | deviation | The rule covers the app host's `/p/*` only for now; a rule for custom hostnames waits for 062's demos on a real domain. 062's "no HTML cache rule" is narrowed to "none that ignores the session cookie". Not ticked: the maintainer adds the rule in Cloudflare and runs the check. | `infra/README.md` § Edge cache, `docs/design/custom-domains.md` |
+| 2026-12-29 | E2b | deviation | 061 amended to match today's code (route list, migration number). Added: the Saved screen and the delete-account page in Hebrew, and an owner for each leftover string. Dropped: Hebrew for the activity log, which stays an English screen. PRs 3 to 6 follow. | [`061` plan](specs/061-hebrew-reader/plan.md#amendment-2026-12-29) |
+| 2026-12-29 | E2b | progress | 061 PR 3 (event, reminder and survey cards) opened, still pinned to English. PR 4 (search, notifications, deck list, Saved), PR 5 (settings, profile) and PR 6 (the switch) follow; PR 6 waits for a native read of the Hebrew. | [`061` tasks](specs/061-hebrew-reader/tasks.md) |
 
 ## Goal and definition of done
 

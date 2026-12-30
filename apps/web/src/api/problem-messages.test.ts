@@ -17,22 +17,24 @@ describe('lifecycleErrorMessage', () => {
     ['/problems/item-needs-category', 'categories'],
   ])('maps %s to its copy', (type, fragment) => {
     const err = new ApiError(409, { type, title: 'Conflict' });
-    expect(lifecycleErrorMessage(err, "Couldn't archive the card.")).toContain(fragment);
+    expect(lifecycleErrorMessage(err, "Couldn't archive the card.", 'en')).toContain(fragment);
   });
 
   it('uses role and availability copy for 403 and 404', () => {
-    expect(lifecycleErrorMessage(new ApiError(403, { title: 'Forbidden' }), 'x')).toMatch(
+    expect(lifecycleErrorMessage(new ApiError(403, { title: 'Forbidden' }), 'x', 'en')).toMatch(
       /permission/,
     );
-    expect(lifecycleErrorMessage(new ApiError(404, { title: 'Not found' }), 'x')).toMatch(
+    expect(lifecycleErrorMessage(new ApiError(404, { title: 'Not found' }), 'x', 'en')).toMatch(
       /no longer available/,
     );
   });
 
   it('falls back to the detail, then the given line; network errors mention the connection', () => {
-    expect(lifecycleErrorMessage(new ApiError(500, { detail: 'Boom' }), 'Failed.')).toBe('Boom');
-    expect(lifecycleErrorMessage(new ApiError(500, null), 'Failed.')).toBe('Failed.');
-    expect(lifecycleErrorMessage(new TypeError('Failed to fetch'), 'Failed.')).toMatch(
+    expect(lifecycleErrorMessage(new ApiError(500, { detail: 'Boom' }), 'Failed.', 'en')).toBe(
+      'Boom',
+    );
+    expect(lifecycleErrorMessage(new ApiError(500, null), 'Failed.', 'en')).toBe('Failed.');
+    expect(lifecycleErrorMessage(new TypeError('Failed to fetch'), 'Failed.', 'en')).toMatch(
       /connection/,
     );
   });
@@ -77,7 +79,7 @@ describe('problemMessages', () => {
 
 // D592: the web words every problem in the frame language; server detail/title never shows in Hebrew.
 // Expected API (T010): PROBLEM_COPY: Record<Language, { generic; connection; forbidden; notFound; types: Record<string, string> }>,
-// problemMessages(err, language = 'en'), lifecycleErrorMessage(err, fallback, language = 'en').
+// problemMessages(err, language = 'en'), lifecycleErrorMessage(err, fallback, language).
 const HEBREW = /[\u0590-\u05FF]/;
 const KNOWN_TYPES = [
   ...Object.keys(LIFECYCLE_PROBLEM_COPY),
