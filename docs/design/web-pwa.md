@@ -197,7 +197,7 @@ The "house of know-how" mark: two leaning roof cards on an upright card carrying
 
 ## Deck header (043, D380–D382)
 
-- **Header** (`deck-header/DeckHeader.tsx`, rendered by `routes/d.$slug.tsx`): one row: Back, a breadcrumb `nav` (deck name as the `h1`, linking to the deck; on the card lists a `/` and the current view), then Search on the card lists. Names truncate; it stays one row at 360 px.
+- **Header** (`deck-header/DeckHeader.tsx`, rendered by `routes/d.$slug.tsx`): one row: Back, a breadcrumb `nav` (deck name as the `h1`, linking to the deck; on the card lists a `/` and the current view), then Search on the card lists. Names truncate; it stays one row at 360 px. A communal deck has the `community` icon before its name and "Communal" (Hebrew by deck language) after it (icon only below 480 px), and "· Communal" beside "Deck settings" for every role.
 - **Switchers** (D381): carets open `MoreMenu`s aligned to their start edge. Deck: the member's decks (`decksQuery`, current checked) and "All decks". View: `ui/deck-views.ts` (All, categories, then the system views Favorites, Archived `item.archive`, Links to check `item.update` and Cards to check `item.publish`), current checked, none on search. System views sit below a divider with an icon; only the categories scroll (on viewports under 30rem tall the whole menu does). Checked items are `menuitemradio`.
 - **Search** (D382): a sheet (`SearchSheet`) with the box (prefilled on results) and recent searches; `/` opens it outside text fields and dialogs.
 - Replaces `ChipRow`, `SearchBox` and `useDebounced`. Deviations and limits (iOS keyboard over the sheet): `specs/043-deck-header/implementation-notes.md`.
