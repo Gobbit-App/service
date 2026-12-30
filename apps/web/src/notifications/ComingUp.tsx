@@ -35,8 +35,8 @@ function Entry({
           {NOTIFICATIONS_COPY[language].withDeck(entry.deck.name, when)}
         </span>
         {entry.location && (
-          <span className="notifications-entry__meta" dir="auto">
-            {entry.location}
+          <span className="notifications-entry__meta">
+            <bdi>{entry.location}</bdi>
           </span>
         )}
       </NavLink>

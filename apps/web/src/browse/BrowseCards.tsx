@@ -63,7 +63,8 @@ export function BrowseCards({
   active: boolean;
   keysEnabled: boolean;
 }): ReactElement {
-  const copy = BROWSE_COPY[useFrameLanguage()];
+  const language = useFrameLanguage();
+  const copy = BROWSE_COPY[language];
   const { query, items, seeking, notFound, total } = useBrowseItems(deckSlug, filter, targetId);
   const settle = useCallback((itemId: string) => onSettle(category, itemId), [onSettle, category]);
   const state = (body: ReactNode) => (
@@ -84,7 +85,7 @@ export function BrowseCards({
   const first = items[0];
   if (!first) {
     if (deckSlug === 'me' && filter.kind === 'all') return state(<PersonalDeckEmpty />);
-    const empty = emptyListCopy(filter);
+    const empty = emptyListCopy(filter, language);
     return state(<EmptyState title={empty.title}>{empty.body}</EmptyState>);
   }
 

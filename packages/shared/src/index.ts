@@ -36,6 +36,7 @@ export * from './waitlist/constants';
 export * from './auth';
 export * from './analytics/consent';
 export * from './schemas/analytics-consent';
+export * from './schemas/reader-language';
 export * from './schemas/own-deck-note';
 export * from './schemas/deck-owner';
 export * from './reminders';

@@ -1,4 +1,5 @@
-import type { ReactElement } from 'react';
+import { Fragment } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import type { Category, Item } from '@gobbit/shared';
 import { itemCategories } from '../../cards/Card';
 import { EntityChips } from '../../cards/EntityChips';
@@ -19,10 +20,17 @@ function CategoryNames({
 }: {
   names: readonly Category[];
   onCategory?: (slug: string) => void;
-}): ReactElement {
+}): ReactNode {
   const copy = BROWSE_COPY[useFrameLanguage()];
   if (names.length === 0) return <>{copy.none}</>;
-  if (!onCategory) return <>{names.map((category) => category.name).join(', ')}</>;
+  if (!onCategory) {
+    return names.map((category, index) => (
+      <Fragment key={category.id}>
+        {index > 0 && ', '}
+        <bdi>{category.name}</bdi>
+      </Fragment>
+    ));
+  }
   return (
     <span className="browse-section__categories">
       {names.map((category) => (
@@ -33,7 +41,7 @@ function CategoryNames({
           aria-label={copy.browseCategory(category.name)}
           onClick={() => onCategory(category.slug)}
         >
-          {category.name}
+          <bdi>{category.name}</bdi>
         </button>
       ))}
     </span>
@@ -65,7 +73,7 @@ export function CardDetails({
       )}
       <dl className="browse-section__facts">
         <dt>{copy.categories}</dt>
-        <dd dir="auto">
+        <dd>
           <CategoryNames names={names} onCategory={onCategory} />
         </dd>
         <dt>{copy.type}</dt>

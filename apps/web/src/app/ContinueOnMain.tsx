@@ -28,10 +28,7 @@ export function ContinueOnMain({ mainUrl }: { mainUrl: string }): ReactElement {
   const copy = CONTINUE_ON_MAIN_COPY[language];
   const frame = frameOf(language);
   return (
-    <main
-      className="page page--narrow"
-      {...(language === 'he' ? { lang: frame.lang, dir: frame.dir } : {})}
-    >
+    <main className="page page--narrow" lang={frame.lang} dir={frame.dir}>
       <section className="error-state">
         <p>{copy.message}</p>
         <ButtonLink document href={mainUrl} icon="forward" label={copy.continue} />

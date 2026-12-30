@@ -40,6 +40,7 @@ export const ROUTE_CLASSES: Record<string, RouteClass> = {
   'POST /auth/logout': 'scoped-ok',
   'GET /me': 'scoped-ok',
   'PUT /me/analytics-consent': 'scoped-ok',
+  'PUT /me/reader-language': 'scoped-ok',
   'GET /me/pending': 'scoped-ok',
   'GET /me/saved': 'scoped-ok',
   'POST /me/push-subscriptions': 'scoped-ok',

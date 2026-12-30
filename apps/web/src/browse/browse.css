@@ -62,6 +62,10 @@
   padding: 0 calc(8px + var(--safe-right)) 0 calc(4px + var(--safe-left));
 }
 
+[dir='rtl'] .browse-top__row {
+  padding: 0 calc(var(--space-1) + var(--safe-right)) 0 calc(var(--space-2) + var(--safe-left));
+}
+
 .browse-top__row > .icon-button {
   color: var(--color-text);
 }
@@ -124,7 +128,7 @@
 
 /* ---------- Tracks and pages (D325–D327) ---------- */
 
-/* Categories, side by side; always left to right, whatever the text direction (D325). */
+/* Categories, side by side, in the frame's direction (D593). */
 .browse__categories {
   position: relative;
   display: flex;

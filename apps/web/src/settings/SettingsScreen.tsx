@@ -8,6 +8,7 @@ import { ButtonLink } from '../ui/buttons/ButtonLink';
 import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
 import { AppearanceSection } from './AppearanceSection';
+import { LanguageSection } from './LanguageSection';
 import { NotificationsSection } from './NotificationsSection';
 import { PrivacySection } from './PrivacySection';
 import { SendInSection } from './SendInSection';
@@ -18,8 +19,8 @@ import { TokensSection } from './TokensSection';
 /**
  * D99/D104: what ingest tokens are for and how to use them, then the tokens themselves; platform
  * admins also get the waitlist link (032); Notifications holds the reminder email switch and
- * this device's push (037, D297); Appearance holds this device's theme (D383); Privacy holds
- * the analytics switch (035, D266).
+ * this device's push (037, D297); Language holds the person's reader language (D594); Appearance
+ * holds this device's theme (D383); Privacy holds the analytics switch (035, D266).
  * `/me` never blocks the screen.
  */
 export function SettingsScreen(): ReactElement {
@@ -89,6 +90,7 @@ export function SettingsScreen(): ReactElement {
         decks={decks.data}
         emailDomain={ingest.emailDomain}
       />
+      <LanguageSection />
       <AppearanceSection />
       <NotificationsSection pushKey={config.data.push?.publicKey ?? null} />
       <PrivacySection

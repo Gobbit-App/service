@@ -9,6 +9,9 @@ import { PASSWORD_COPY } from './password-copy';
 const isolate = (value: string) => `\u2068${value}\u2069`;
 const heDays = (n: number) => (n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : `${n} ימים`);
 
+/** Each language in its own words, the same whatever the reader language (D594). */
+export const LANGUAGE_NAMES: Record<Language, string> = { en: 'English', he: 'עברית' };
+
 const en = {
   title: APP_COPY.en.settings,
   loading: 'Loading settings…',
@@ -68,6 +71,7 @@ const en = {
     done: 'Done',
   },
   copy: { idle: 'Copy', copied: 'Copied', failed: 'Copy failed' },
+  language: { title: 'Language', note: 'Saved for you on every device.' },
   appearance: {
     title: 'Appearance',
     theme: 'Theme',
@@ -202,6 +206,7 @@ const he: typeof en = {
     done: 'סיום',
   },
   copy: { idle: 'העתקה', copied: 'הועתק', failed: 'ההעתקה נכשלה' },
+  language: { title: 'שפה', note: 'נשמר בשבילכם בכל המכשירים.' },
   appearance: {
     title: 'מראה',
     theme: 'ערכת נושא',

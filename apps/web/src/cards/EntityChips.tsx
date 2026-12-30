@@ -42,8 +42,8 @@ export function EntityChips({
   return (
     <ul className="entity-chips" aria-label={copy.extractedDetails}>
       {chips.map((chip) => (
-        <li key={chip.key} className="chip chip--small entity-chips__chip" dir="auto">
-          <span className="entity-chips__kind">{chip.label}</span> {chip.value}
+        <li key={chip.key} className="chip chip--small entity-chips__chip">
+          <span className="entity-chips__kind">{chip.label}</span> <bdi>{chip.value}</bdi>
           {onRemove && (
             <button
               type="button"

@@ -105,9 +105,9 @@ Time zones are unchanged. Public pages and 054's surfaces keep their deck locale
 **Decision**:
 
 - `CategoryTrack` drops its forced `dir="ltr"` and follows the frame.
-- Browse's key, swipe and scroll code reads the direction once (`getComputedStyle(track).direction`): in right to left, → is previous, a right swipe is next, and scroll offsets use the absolute value (RTL `scrollLeft` is ≤ 0). This touches `browse-keys.ts`, `use-end-pull.ts`, `motion.ts` and `use-category-track.ts`.
+- Browse's key, swipe and scroll code reads the direction once (`getComputedStyle(track).direction`): in right to left, → is previous, a right swipe is next, and scroll offsets stay signed (in RTL `offsetLeft` and `scrollLeft` are both ≤ 0, so `scrollTo({ left: offsetLeft })` is already right; an absolute value would clamp to the first page, checked in Chromium). This touches `browse-keys.ts` and `use-end-pull.ts`.
 - `CategoryTrack`'s render-time read of `document.documentElement.dir` goes.
-- Icons: `back` / `forward` already mirror (`icon-paths.ts`, `styles.css`); the reader uses no other direction-bearing icon. Physical CSS on reader screens becomes logical as each area is converted (the 054 practice).
+- Icons: `back` / `forward` already mirror (`icon-paths.ts`, `styles.css`); `send` and `sign-out` point along the reading direction too and join them (T056). Physical CSS on reader screens becomes logical as each area is converted (the 054 practice).
 
 **Rationale**: Native scroll-snap already lays out right to left; only the code that turns gestures into "next" assumes left to right (ADR-065 stays: no gesture library).
 

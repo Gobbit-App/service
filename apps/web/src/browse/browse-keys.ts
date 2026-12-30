@@ -47,5 +47,12 @@ export function browseKeyAction(
   ) {
     return null;
   }
+  // D593: in right to left the next category is on the left.
+  if (action === 'next-category' || action === 'prev-category') {
+    const track = document.querySelector('.browse__categories');
+    if (track && getComputedStyle(track).direction === 'rtl') {
+      return action === 'next-category' ? 'prev-category' : 'next-category';
+    }
+  }
   return action;
 }

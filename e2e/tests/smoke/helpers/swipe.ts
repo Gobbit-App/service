@@ -73,16 +73,21 @@ export async function swipeCard(page: Page, step: 'next' | 'prev'): Promise<void
 
 /**
  * 040 (D325): a sideways swipe across the middle of the screen, clear of the edge strips
- * (D327): leftward = next category, rightward = previous. The categories sit on a native
- * horizontal scroll-snap track, always left to right.
+ * (D327). The categories sit on a native horizontal scroll-snap track that follows the frame
+ * (061, D593): left to right, a leftward swipe is the next category; right to left, a rightward one.
  */
-export async function swipeCategory(page: Page, step: 'next' | 'prev'): Promise<void> {
+export async function swipeCategory(
+  page: Page,
+  step: 'next' | 'prev',
+  direction: 'ltr' | 'rtl' = 'ltr',
+): Promise<void> {
   const { width, height } = viewport(page);
+  const leftward = (step === 'next') === (direction === 'ltr');
   const distance = Math.round(width * 0.6);
   await swipe(page, {
-    x: Math.round(width * (step === 'next' ? 0.8 : 0.2)),
+    x: Math.round(width * (leftward ? 0.8 : 0.2)),
     y: Math.round(height / 2),
-    dx: step === 'next' ? -distance : distance,
+    dx: leftward ? -distance : distance,
     dy: 0,
     durationMs: 150,
   });

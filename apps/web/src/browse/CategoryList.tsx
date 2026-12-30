@@ -84,7 +84,6 @@ export function CategoryList({
                 aria-current={isCurrent ? 'true' : undefined}
                 variant="ghost"
                 className="browse-list__pick"
-                dir="auto"
                 onClick={() => onPick(entry.slug)}
               />
               {count !== null && (

@@ -271,6 +271,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-29 | E2b | progress | 061 PR 3 (event, reminder and survey cards) opened, still pinned to English. PR 4 (search, notifications, deck list, Saved), PR 5 (settings, profile) and PR 6 (the switch) follow; PR 6 waits for a native read of the Hebrew. | [`061` tasks](specs/061-hebrew-reader/tasks.md) |
 | 2026-12-29 | E2b | progress | 061 PR 4 (search and Ask, notifications, deck list and header, Saved, leftovers) opened, still pinned to English. Found: a deck with an all-Hebrew name can't be created, because its address comes from the name; to fix before the switch. | [`061` notes](specs/061-hebrew-reader/implementation-notes.md#deviations) |
 | 2026-12-30 | E2b | progress | 061 PR 5 (settings, profile, delete account, analytics choice) opened, still pinned to English. Added: the About sheet and the Review button, which no task covered. An automated check now fails on any English left in the reader's screens. PR 6 (the switch) follows and waits for a native read of the Hebrew. | [`061` notes](specs/061-hebrew-reader/implementation-notes.md#deviations) |
+| 2026-12-30 | E2b | progress | 061 PR 6 (the switch: a language choice in Settings, Hebrew after joining a Hebrew deck by invite, right to left everywhere in the reader) opened as a draft. It waits for PRs 3 to 5 and a native read of the Hebrew; E2b is ticked when it merges. | [`061` tasks](specs/061-hebrew-reader/tasks.md) |
 
 ## Goal and definition of done
 

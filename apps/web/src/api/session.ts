@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
+import { forgetReaderLanguage } from '../i18n/reader-language';
 import { clearLastDeck } from '../lib/last-deck';
 import { api, unwrap } from './client';
 import { signInHref } from './session-redirect';
@@ -59,7 +60,7 @@ const PUSH_OFF_FAILED = '[session] could not turn off notifications on this devi
 const logError = (message: string, err: unknown) => console.error(message, err);
 
 /**
- * Forgets what the last user of this device saw (cache, last deck, drafts). Never rejects.
+ * Forgets what the last user of this device saw (cache, last deck, language, drafts). Never rejects.
  * Also run after a password sign-in, which stays inside the app (065 FR-015).
  */
 export async function forgetDevice({
@@ -78,6 +79,7 @@ export async function forgetDevice({
   }
   queryClient.clear();
   clearLastDeck();
+  forgetReaderLanguage();
   try {
     await removePersisted();
   } catch (err) {
@@ -91,7 +93,7 @@ export async function forgetDevice({
 }
 
 /**
- * D66 / D145 / 037: drop this device's push subscription, end the session, then forget everything this user saw (cache, last deck, drafts). Local data is cleared even
+ * D66 / D145 / 037: drop this device's push subscription, end the session, then forget everything this user saw (cache, last deck, language, drafts). Local data is cleared even
  * when the logout call fails (offline), so a shared phone never keeps the previous user's cards.
  */
 export async function signOut({

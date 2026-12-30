@@ -115,8 +115,8 @@ export function SurveyCard({
               const count = state.results?.counts[i] ?? 0;
               return (
                 <li key={i} className="survey-bar">
-                  <span className="survey-bar__label" dir="auto">
-                    {answer}
+                  <span className="survey-bar__label">
+                    <bdi>{answer}</bdi>
                   </span>
                   <span className="survey-bar__count">
                     {count} · {state.total ? Math.round((count / state.total) * 100) : 0}%

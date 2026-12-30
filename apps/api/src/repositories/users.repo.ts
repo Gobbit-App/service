@@ -12,6 +12,7 @@ import {
 import type { Db, DbExecutor } from '@gobbit/db';
 import type { RegistrationReason } from '@gobbit/shared/auth';
 import type { AnalyticsConsentChoice, AnalyticsConsentSource } from '@gobbit/shared/analytics';
+import type { Language } from '@gobbit/shared/i18n';
 import type { CurrentUser } from '../types';
 
 const currentUserColumns = {
@@ -213,6 +214,42 @@ export function createUsersRepo(db: DbExecutor) {
         .where(and(eq(users.id, userId), isNull(users.deletedAt)))
         .limit(1);
       return row ?? null;
+    },
+
+    /** D585: null when never set (or the user is gone). */
+    async findReaderLanguage(userId: string): Promise<Language | null> {
+      const [row] = await db
+        .select({ readerLanguage: users.readerLanguage })
+        .from(users)
+        .where(and(eq(users.id, userId), isNull(users.deletedAt)))
+        .limit(1);
+      return (row?.readerLanguage ?? null) as Language | null;
+    },
+
+    /** D586: true only if the stored value changed; choosing `en` over null is a change. */
+    async setReaderLanguage(userId: string, language: Language): Promise<boolean> {
+      const rows = await db
+        .update(users)
+        .set({ readerLanguage: language })
+        .where(
+          and(
+            eq(users.id, userId),
+            isNull(users.deletedAt),
+            sql`${users.readerLanguage} IS DISTINCT FROM ${language}`,
+          ),
+        )
+        .returning({ id: users.id });
+      return rows.length > 0;
+    },
+
+    /** D587: never overwrites a set value. */
+    async adoptIfUnset(userId: string): Promise<boolean> {
+      const rows = await db
+        .update(users)
+        .set({ readerLanguage: 'he' })
+        .where(and(eq(users.id, userId), isNull(users.readerLanguage)))
+        .returning({ id: users.id });
+      return rows.length > 0;
     },
 
     /** D297: whether the member gets reminder emails; null when the user is gone. */

@@ -148,12 +148,14 @@ export function createMembershipsRepo(db: DbExecutor) {
       return row;
     },
 
-    /** Sets `accepted_at` once; a second call keeps the first acceptance time. */
-    async accept(id: string, now: Date): Promise<void> {
-      await db
+    /** Sets `accepted_at` once; true only when this call set it. */
+    async accept(id: string, now: Date): Promise<boolean> {
+      const rows = await db
         .update(memberships)
         .set({ acceptedAt: now })
-        .where(and(eq(memberships.id, id), isNull(memberships.acceptedAt)));
+        .where(and(eq(memberships.id, id), isNull(memberships.acceptedAt)))
+        .returning({ id: memberships.id });
+      return rows.length > 0;
     },
 
     /**

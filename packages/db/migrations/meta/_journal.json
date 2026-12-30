@@ -330,6 +330,13 @@
       "when": 1798449103035,
       "tag": "0046_item_last_checked",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798585537193,
+      "tag": "0047_reader_language",
+      "breakpoints": true
     }
   ]
 }

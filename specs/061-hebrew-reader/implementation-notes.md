@@ -602,6 +602,15 @@ Curator notes: "Ask" is שאלה (the mode and the messages); "Thinking…" and 
 
 Curator notes: a token is אסימון; a draft that waits for review is הצעה, as on the review screens; the iPhone Shortcut is קיצור דרך; an owner is בעלים משותף in the new-owner menu; "Goes to {name}, who becomes its owner" avoids a gendered verb (הבעלות תעבור אל {name}). "Email" is אימייל everywhere in the reader now (two PR 2 and PR 4 rows were changed to match the sign-in and password screens); only 054's reviewed analytics prompt still says דוא״ל.
 
+### PR 6
+
+#### T053: Settings, Language
+
+| File | Key | English | Hebrew |
+| --- | --- | --- | --- |
+| `settings/settings-copy.ts` | `language.title` | Language | שפה |
+| `settings/settings-copy.ts` | `language.note` | Saved for you on every device. | נשמר בשבילכם בכל המכשירים. |
+
 ## Deviations
 
 - T003 (a): the contract lists the personal deck's top-level ids (`/browse`, `/c/$category`, `/favorites`, `/upcoming`, `/archived`, `/search`, `/new`, `/shares`, `/review`, `/import`, `/links`, `/log`), but they are not in `FileRoutesById`; left out of both lists.
@@ -646,3 +655,20 @@ Curator notes: a token is אסימון; a draft that waits for review is הצע�
 - T033 (1): `reader-copy.test.ts` parses the TypeScript instead of matching text, and has no baselines any more: zero offenders and a short list of exact strings nobody reads (this replaces the ratchet described in D590). It covers the listed folders and routes only, and does not flag a lone lower-case word outside JSX and spoken attributes.
 - T033 (2): spec gap, not changed: a publisher who opens a proposed card on `/i/$itemId` sees the review panel (`review/ProposalReview.tsx`) in English on a Hebrew screen, because review is excluded (FR-010). PR 6 should mark the panel `lang="en" dir="ltr"`.
 - T068: added while implementing. The About sheet and the Review button in the bottom bar are in FR-008 but no task owned them. The staging suffix after the name stays English (not shown in production).
+- T041 (1): D593 asked for absolute scroll offsets in right to left. Checked in Chromium: `offsetLeft` of the second page is -300 and `scrollTo` needs that signed value; the absolute value stays on the first page. D593, the plan's risk row, T041 and T055 are corrected in place and `motion.ts` is unchanged; Safari is still to be checked by hand.
+- T041 (2): the RTL swipe cases are in `use-end-pull.direction.test.ts`, because a `use-end-pull.test.ts` beside the existing `.test.tsx` would drop the latter from the typecheck.
+- T049: `memberships.repo.accept` now says whether this call accepted the membership, and the sign-in doors adopt the invite's language only then. Without it, a member opening a second invite link to a deck they are already in would have been switched to Hebrew (FR-012).
+- T051: `useReaderLanguageReady` runs its own `me` query, so the root asks for `/me` on every route, public ones included. A 401 there does not redirect.
+- T052: the device value is removed in `forgetDevice`, so a password sign-in inside the app clears it too, not only `signOut`. A save still in flight at sign-out no longer settles the next person's pending choice.
+- T053: `.segmented--even` is new: the two language options are equally wide, which `.segmented` alone does not do.
+- T055: Browse's empty category still said "No cards here yet" in Hebrew: `BrowseCards` left out the language and `emptyListCopy` fell back to English. The language is now required there. Every other helper with an English default was checked the same way (defaults removed, typecheck run); the callers that rely on it are all English on purpose.
+- T055: the "1 / 14" counter in Browse reads right to left in Hebrew (1 is on the right). Left as is for the curator to judge.
+- T054 (1): the mirrored icons, the card bar's tooltip side and the sheet's notch insets use `:dir(rtl)`, so an English panel inside a Hebrew frame keeps its own direction. It needs Chrome or Edge 120 and Safari 16.4; an older browser loses only those three details. The bottom bar's notch insets are physical now, which closes T013 (4).
+- T054 (2): `app/ContinueOnMain.tsx` sets its own direction for English decks too, like `DeckWelcome`; the task named only the welcome.
+- T054 (3): when `/me` fails on a new device the reader opens in English instead of staying on "Loading" (`useReaderLanguageReady` counts a finished request, not only a successful one).
+- T054 (4): the review panel on a card page is marked `lang="en" dir="ltr"` (T033 (2)).
+- T056: `send` and `sign-out` now mirror with `back` and `forward`; `external` and `undo` do not.
+- T064 (1): a row or control follows the frame and only the name inside it takes its own direction. `dir="auto"` moved from whole rows (Browse's category list, category button, banner and end title, card details, entity chips, event location, "Coming up", the page title) to the text inside; every `Button` label is `dir="auto"`; a bare link address is always left to right. This also changes English screens that show Hebrew names (SC-003): the icon of a Hebrew category no longer jumps to the right end of the row, and a Hebrew page title starts beside the back button.
+- T064 (2): the search box gives typed text its own direction (the empty box keeps the frame's, for the placeholder), so "ocean 7?" no longer shows its question mark in front; a survey answer in the other language stays at the start of its row instead of moving next to the count.
+- T064 (3): the page header's deck name now really starts beside Back when its language differs from the frame's. The first fix used `text-align: match-parent`, which Chromium ignores, so the name sat at the far end; the box now takes its text's width. Measured in both frames, and the Hebrew e2e checks the distance (jsdom has no layout).
+- Left as is (T064): a table cell with digits only ("9–17") counts as left to right, so in a Hebrew table it sits across the column from its heading. This is card content and was so before 061.

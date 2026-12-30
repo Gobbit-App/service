@@ -52,6 +52,7 @@ describe('Button (D211)', () => {
     const button = screen.getByRole('button', { name: 'Save card' });
     expect(button.querySelector('svg')).not.toBeNull();
     expect(button.querySelector('.button__label')).toHaveTextContent('Save card');
+    expect(button.querySelector('.button__label')).toHaveAttribute('dir', 'auto');
     await userEvent.click(button);
     expect(onClick).toHaveBeenCalledOnce();
   });

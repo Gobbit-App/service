@@ -46,6 +46,7 @@ import {
   RegistrationClosed,
   type UsersService,
 } from './users.service';
+import type { ReaderLanguageDoor } from './reader-language.events';
 import type { RateLimitService } from './rate-limit.service';
 import type { WaitlistService } from './waitlist.service';
 import { lineSink } from '../lib/logger';
@@ -108,6 +109,9 @@ export class GoogleSignInFailure extends Error {
 
 type WaitlistRefusal = 'expired' | 'removed' | 'inviter_gone';
 type DeckInviteOpenReason = Extract<DeckInviteDecisions['deck_invite.open']['reason'], string>;
+
+/** D587: a door's adoption, recorded once its transaction commits. */
+type Adoption = { outcome: 'set' | 'kept'; deckId: string; door: ReaderLanguageDoor };
 
 /**
  * Why `consume` returned nothing, from the row it couldn't update (D23). D505: an expired link
@@ -174,7 +178,7 @@ export function createAuthService(deps: {
   };
   rateLimits: RateLimitService;
   /** D222: the request-time gate looks users up and lists unknown emails. */
-  usersService: Pick<UsersService, 'findExisting' | 'isClosed'>;
+  usersService: Pick<UsersService, 'findExisting' | 'isClosed' | 'recordLanguageAdopted'>;
   waitlist: Pick<WaitlistService, 'join'>;
   /** 052: tells whether an invite token still waits (D472). */
   deckInvites: Pick<DeckInvitesRepo, 'waitingFor'>;
@@ -245,11 +249,31 @@ export function createAuthService(deps: {
     throw new MagicLinkFailure(reason, open);
   };
 
+  /** D587: joining a Hebrew deck by invite; call only when this sign-in accepted the membership. */
+  async function adopt(
+    r: CallbackRepos,
+    deck: { id: string; language: string },
+    userId: string,
+    door: ReaderLanguageDoor,
+  ): Promise<Adoption | undefined> {
+    if (deck.language !== 'he') return undefined;
+    const outcome = await r.usersService.adoptInviteLanguage(r, userId);
+    return { outcome, deckId: deck.id, door };
+  }
+
+  function recordAdoption(
+    { outcome, ...adoption }: Adoption,
+    userId: string,
+    requestId: string,
+  ): void {
+    deps.usersService.recordLanguageAdopted(outcome, { ...adoption, userId, requestId });
+  }
+
   /** D533: a membership-bound invite signs in the person it was made for and accepts it. */
   async function inviteUser(
     r: CallbackRepos,
     membershipId: string,
-  ): Promise<{ user: CurrentUser; membershipId: string }> {
+  ): Promise<{ user: CurrentUser; membershipId: string; adopted?: Adoption }> {
     const membership = await r.memberships.findById(membershipId);
     if (!membership || membership.deletedAt) return refuse('invite_gone', 'cancelled');
     const deck = await r.decks.findById(membership.deckId);
@@ -260,8 +284,9 @@ export function createAuthService(deps: {
     }
     const user = await r.users.findById(membership.userId);
     if (!user) throw new MagicLinkFailure('invalid');
-    await r.memberships.accept(membership.id, now());
-    return { user, membershipId };
+    const joined = await r.memberships.accept(membership.id, now());
+    const adopted = joined ? await adopt(r, deck, user.id, 'membership_invite') : undefined;
+    return { user, membershipId, adopted };
   }
 
   /** D505 steps 2-5 for a link that still points at its invite; the address lock is already held. */
@@ -275,6 +300,7 @@ export function createAuthService(deps: {
     next: string;
     inviteId: string;
     converted: Awaited<ReturnType<DeckInvitesRepo['convertForAddress']>>;
+    adopted?: Adoption;
   }> {
     const invite = await r.deckInvites.lockById(r.tx, row.deckInviteId!);
     // A converted invite skipped as already_member (no membership id) still lands the member.
@@ -317,8 +343,9 @@ export function createAuthService(deps: {
       if (invite.convertedAt) return refuse('invite_gone', 'cancelled');
       throw new MagicLinkFailure('invalid');
     }
-    await r.memberships.accept(membershipId, now());
-    return { user, created, next: `/d/${deck.slug}`, inviteId: invite.id, converted };
+    const joined = await r.memberships.accept(membershipId, now());
+    const adopted = joined ? await adopt(r, deck, user.id, 'deck_invite') : undefined;
+    return { user, created, next: `/d/${deck.slug}`, inviteId: invite.id, converted, adopted };
   }
 
   /** D510: a waitlist invite link registers (or signs in) its address and takes the ride-along. */
@@ -326,7 +353,13 @@ export function createAuthService(deps: {
     r: CallbackRepos,
     row: MagicLinkRow,
     requestId: string,
-  ): Promise<{ user: CurrentUser; created: boolean; next: string; entryId: string }> {
+  ): Promise<{
+    user: CurrentUser;
+    created: boolean;
+    next: string;
+    entryId: string;
+    adopted?: Adoption;
+  }> {
     const entryId = row.waitlistEntryId!;
     const refuseEntry = (reason: MagicLinkFailureReason, why: WaitlistRefusal): never => {
       throw new MagicLinkFailure(reason, undefined, { entryId, reason: why });
@@ -370,14 +403,16 @@ export function createAuthService(deps: {
       membership && !membership.deletedAt ? await r.decks.findById(membership.deckId) : null;
     await r.usersService.ensurePersonalDeck(user);
     let slug = 'me';
+    let adopted: Adoption | undefined;
     if (membership && deck && !deck.deletedAt) {
-      await r.memberships.accept(membership.id, now());
+      const joined = await r.memberships.accept(membership.id, now());
       slug = deck.slug;
+      if (joined) adopted = await adopt(r, deck, user.id, 'waitlist_invite');
     }
     const markedId = created
       ? null
       : await r.waitlist.markRegistered(r.tx, { email: row.email, now: now() });
-    return { user, created, next: `/d/${slug}`, entryId: markedId ?? '' };
+    return { user, created, next: `/d/${slug}`, entryId: markedId ?? '', adopted };
   }
 
   /**
@@ -454,6 +489,7 @@ export function createAuthService(deps: {
     created: boolean;
     next: string | null;
     join: InviteAcceptResult;
+    adopted?: Adoption;
   }> {
     let registered: { user: CurrentUser; created: boolean } | undefined;
     // D505: the address lock comes before the link row is locked, like the deck-invite door.
@@ -482,7 +518,11 @@ export function createAuthService(deps: {
     });
     if (registered) {
       const slug = 'deck' in res ? res.deck.slug : null;
-      return { ...registered, next: slug && `/d/${slug}`, join: res };
+      const adopted =
+        res.result === 'accepted'
+          ? await adopt(r, res.deck, registered.user.id, 'link_invite')
+          : undefined;
+      return { ...registered, next: slug && `/d/${slug}`, join: res, adopted };
     }
     if ('deck' in res) {
       const user = (await r.usersService.findExisting(row.email))!;
@@ -524,11 +564,13 @@ export function createAuthService(deps: {
     let opened: { inviteId?: string; membershipId?: string; registered: boolean } | undefined;
     let converted: Awaited<ReturnType<DeckInvitesRepo['convertForAddress']>> = [];
     let waitlistMarked: string | undefined;
+    let adopted: Adoption | undefined;
     const out = await transaction(async (r) => {
       join = undefined;
       opened = undefined;
       converted = [];
       waitlistMarked = undefined;
+      adopted = undefined;
       // D505: the address lock comes before the link is touched, so a concurrent conversion
       // (which re-points unused links) never waits on a row we hold while we wait on the lock.
       let peek = await r.magicLinks.findByTokenHash(tokenHash);
@@ -583,12 +625,14 @@ export function createAuthService(deps: {
       if (row.purpose === 'invite' && row.membershipId) {
         const res = await inviteUser(r, row.membershipId);
         resolved = { user: res.user, created: false };
+        adopted = res.adopted;
         opened = { membershipId: res.membershipId, registered: false };
       } else if (row.purpose === 'invite' && row.deckInviteId) {
         const res = await deckInviteUser(r, row, input.requestId);
         resolved = res;
         next = res.next;
         converted = res.converted;
+        adopted = res.adopted;
         opened = { inviteId: res.inviteId, registered: res.created };
       } else if (row.purpose === 'invite') {
         resolved = { user: null, created: false };
@@ -609,11 +653,13 @@ export function createAuthService(deps: {
         resolved = res;
         next = res.next;
         if (res.entryId) waitlistMarked = res.entryId;
+        adopted = res.adopted;
       } else if (row.inviteLinkId) {
         const res = await inviteLinkUser(r, row, input.requestId);
         resolved = res;
         next = res.next;
         join = res.join;
+        adopted = res.adopted;
       } else {
         resolved = await signInUser(r, row.email, input.requestId);
       }
@@ -693,6 +739,7 @@ export function createAuthService(deps: {
         via: 'sign_in',
       });
     }
+    if (adopted) recordAdoption(adopted, out.user.id, input.requestId);
     return out;
   }
 
@@ -756,9 +803,11 @@ export function createAuthService(deps: {
 
       let identity: (typeof GOOGLE_IDENTITY_RESULTS)[number] = 'matched';
       let join: InviteAcceptResult | undefined;
+      let adopted: Adoption | undefined;
       const out = await transaction(async (r) => {
         identity = 'matched';
         join = undefined;
+        adopted = undefined;
         let user: CurrentUser | null = null;
         const bySub = await r.google.findIdentityBySubject(claims.sub);
         if (bySub) {
@@ -797,6 +846,7 @@ export function createAuthService(deps: {
           created = reg.created;
           if ('join' in reg) {
             join = reg.join;
+            adopted = reg.adopted;
             next = reg.next;
             via = created ? 'link_invite' : undefined;
           } else via = reg.via;
@@ -850,6 +900,7 @@ export function createAuthService(deps: {
           via: 'sign_in',
         });
       }
+      if (adopted) recordAdoption(adopted, out.user.id, input.requestId);
       return out;
     } catch (err) {
       if (err instanceof GoogleSignInFailure && err.reason !== 'unknown_address') {

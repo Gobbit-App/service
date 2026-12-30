@@ -153,8 +153,11 @@ test('an event proposal is edited fully from review, keeps its notify time and p
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page).toHaveURL(new RegExp(`/d/${webDeck.slug}/review$`));
 
+  // The card leaves the queue before the server answers.
+  const published = page.waitForResponse((r) => r.url().endsWith(`/items/${id}/publish`));
   await page.getByRole('article', { name: title }).getByRole('button', { name: 'Publish' }).click();
   await expect(page.getByRole('article', { name: title })).toHaveCount(0);
+  expect((await published).ok(), 'publish').toBe(true);
 
   const item = await api.get(`items/${id}`);
   expect(item.status(), 'read item').toBe(200);

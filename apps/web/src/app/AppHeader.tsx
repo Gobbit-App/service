@@ -29,8 +29,10 @@ export function AppHeader({
       ) : (
         <IconLink href={back} icon="back" label={copy.back} className="app-header__back" />
       )}
-      <h1 className="app-header__title" dir="auto">
-        {title}
+      <h1 className="app-header__title">
+        <span className="app-header__title-text" dir="auto">
+          {title}
+        </span>
       </h1>
       {actions}
     </header>

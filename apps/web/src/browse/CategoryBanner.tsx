@@ -80,7 +80,6 @@ export function CategoryBanner({
       aria-hidden="true"
       data-testid="browse-banner"
       onClick={banner.kind === 'category' ? onOpenList : undefined}
-      dir="auto"
     >
       {bannerText(banner, frame)}
     </div>

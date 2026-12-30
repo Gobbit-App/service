@@ -175,7 +175,7 @@ No analytics events (spec). No new limits, so no operator controls.
 |------|---------------------|------------|
 | A copy PR changes English wording by accident | M / M | `en` entries are today's literals moved verbatim; existing component tests assert visible text unchanged; `@smoke` runs per PR |
 | An invite door misses adoption | L / M | one int case per door; a new door has to accept a membership through the same repos, and a reviewer sees the missing call next to `accept` |
-| RTL Browse maths differ across browsers (`scrollLeft` sign) | M / M | absolute offsets plus `direction` read; e2e swipe in Chromium; manual check on iOS Safari in the walkthrough |
+| RTL Browse maths differ across browsers (`scrollLeft` sign) | M / M | signed offsets passed through plus `direction` read; e2e swipe in Chromium; manual check on iOS Safari in the walkthrough |
 | A Hebrew reader opens an English-only screen (mixed frame) | expected / L | whole screen English by route (D588); edge case in the spec |
 | Bundle growth | L / L | `pnpm budget` per PR; 21 KB of headroom |
 | Hebrew wording quality | M / M | curator review per copy PR batch, the string list in `implementation-notes.md`; 054's terms (`docs/design/i18n.md`) |

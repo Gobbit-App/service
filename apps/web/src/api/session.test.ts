@@ -72,6 +72,19 @@ describe('signOut', () => {
     expect(clearDrafts).toHaveBeenCalled();
   });
 
+  it('forgets the last reader language', async () => {
+    localStorage.setItem('gobbit:reader-language', 'he');
+
+    await signOut({
+      queryClient: new QueryClient(),
+      removePersisted: vi.fn().mockResolvedValue(undefined),
+      clearDrafts: vi.fn().mockResolvedValue(undefined),
+      logout: vi.fn().mockResolvedValue(undefined),
+    });
+
+    expect(localStorage.getItem('gobbit:reader-language')).toBeNull();
+  });
+
   it('still clears local data when logout fails', async () => {
     const queryClient = new QueryClient();
     queryClient.setQueryData(['me'], { user: { id: 'u' } });

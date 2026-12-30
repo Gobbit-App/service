@@ -65,7 +65,13 @@ export function ProposalReview({ item, deck }: { item: Item; deck: Deck }): Reac
     discard.mutate({ itemId: item.id }, { onSuccess: () => navigate(deckHref(deckSlug)) });
 
   return (
-    <section className="card review-card proposal-review" aria-labelledby={titleId}>
+    // English only (FR-010), also on the Hebrew card page.
+    <section
+      className="card review-card proposal-review"
+      aria-labelledby={titleId}
+      lang="en"
+      dir="ltr"
+    >
       <h2 className="proposal-review__title" id={titleId}>
         Waiting for review
       </h2>

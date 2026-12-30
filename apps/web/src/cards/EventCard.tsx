@@ -57,9 +57,9 @@ export function EventCard({
       <p className="event-when">{when.range}</p>
       {when.zoneNote && <p className="event-zone">{when.zoneNote}</p>}
       {payload.location && (
-        <p className="event-location" dir="auto">
+        <p className="event-location">
           <Icon name="map-pin" />
-          <span>{payload.location}</span>
+          <span dir="auto">{payload.location}</span>
         </p>
       )}
       {payload.link && (

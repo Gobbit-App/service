@@ -23,7 +23,7 @@ export type SheetProps = {
   className?: string;
   /** Accessible name of the corner close button shown on the centred dialog (phones swipe the sheet down instead). */
   closeLabel?: string;
-  /** Language and direction of the sheet's content, set on the dialog (D498); omitted for English. */
+  /** Language and direction of the sheet's content, set on the dialog (D498); omitted to inherit. */
   lang?: string;
   dir?: 'rtl' | 'ltr';
   children: ReactNode;

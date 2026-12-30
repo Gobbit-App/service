@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { deckSchema } from './deck';
 import { analyticsConsentSchema } from './analytics-consent';
 import { profileSchema } from './profile';
+import { LANGUAGES } from '../i18n';
 import { PASSWORD_MAX, PASSWORD_MIN, PASSWORD_RAW_MAX, passwordLength } from '../password';
 
 /** Maximum length of an email address (RFC 5321 path limit). */
@@ -81,6 +82,8 @@ export const meSchema = z.object({
   isPlatformAdmin: z.boolean(),
   /** 035 (D260): the member's analytics choice; follows them across devices. */
   analyticsConsent: analyticsConsentSchema,
+  /** 061: the language of the member's reader screens; `en` when never set. */
+  readerLanguage: z.enum(LANGUAGES),
   /** The member can have shares processed by AI (their smart-share flag, or a platform admin). */
   smartShare: z.boolean(),
 });

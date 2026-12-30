@@ -63,6 +63,7 @@ function setup({
     isPlatformAdmin: false,
     smartShare: false,
     analyticsConsent: consent,
+    readerLanguage: 'en',
   });
   if (deck) queryClient.setQueryData(queryKeys.deck(deck.slug), deck);
   renderWithClient(<ConsentPrompt />, { queryClient });

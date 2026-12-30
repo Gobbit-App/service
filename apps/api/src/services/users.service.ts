@@ -1,5 +1,6 @@
 import { PERSONAL_DECK_NAME, type OwnDeckNoteAction } from '@gobbit/shared';
 import type { RegistrationMode, RegistrationReason } from '@gobbit/shared/auth';
+import type { Language } from '@gobbit/shared/i18n';
 import type { DeckRow } from '@gobbit/db';
 import type { UsersRepo } from '../repositories/users.repo';
 import type { DecksRepo } from '../repositories/decks.repo';
@@ -11,6 +12,7 @@ import { decisionLogger, type DecisionLogger } from '../lib/decision-event';
 import { AUTH_DECISION_LEVELS, type AuthDecisions } from './auth.events';
 import { DECK_INVITE_DECISION_LEVELS, type DeckInviteDecisions } from './deck-invites.events';
 import { OWN_DECK_NOTE_DECISION_LEVELS, type OwnDeckNoteDecisions } from './own-deck-note.events';
+import type { ReaderLanguageDecisions, ReaderLanguageDoor } from './reader-language.events';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -54,7 +56,9 @@ export function createUsersService({
   waitlist,
   mode,
   logHash,
-  decisions = decisionLogger<AuthDecisions & DeckInviteDecisions & OwnDeckNoteDecisions>('users', {
+  decisions = decisionLogger<
+    AuthDecisions & DeckInviteDecisions & OwnDeckNoteDecisions & ReaderLanguageDecisions
+  >('users', {
     levels: {
       ...AUTH_DECISION_LEVELS,
       ...DECK_INVITE_DECISION_LEVELS,
@@ -70,13 +74,17 @@ export function createUsersService({
     | 'transaction'
     | 'lockAddress'
     | 'markOwnDeckNoteDone'
+    | 'findReaderLanguage'
+    | 'setReaderLanguage'
   >;
   decks: Pick<DecksRepo, 'ensureDefault'>;
   deckInvites: Pick<DeckInvitesRepo, 'convertForAddress'>;
   waitlist: Pick<WaitlistRepo, 'markRegistered'>;
   mode: RegistrationMode;
   logHash: LogHash;
-  decisions?: DecisionLogger<AuthDecisions & DeckInviteDecisions & OwnDeckNoteDecisions>;
+  decisions?: DecisionLogger<
+    AuthDecisions & DeckInviteDecisions & OwnDeckNoteDecisions & ReaderLanguageDecisions
+  >;
 }) {
   const findByEmail = (email: string) => users.findByEmail(normalizeEmail(email));
 
@@ -97,6 +105,42 @@ export function createUsersService({
         outcome: changed ? action : 'already_done',
         userId: actor.user.id,
         requestId: actor.requestId ?? 'internal',
+      });
+    },
+
+    /** 061 (D586): null when never set. */
+    findReaderLanguage: (userId: string) => users.findReaderLanguage(userId),
+
+    async setReaderLanguage(actor: Actor, language: Language): Promise<void> {
+      const changed = await users.setReaderLanguage(actor.user.id, language);
+      decisions.record('me.reader_language', {
+        outcome: changed ? 'changed' : 'unchanged',
+        reason: changed ? 'own_choice' : undefined,
+        language,
+        userId: actor.user.id,
+        requestId: actor.requestId ?? 'internal',
+      });
+    },
+
+    /** D587: runs on the door's transaction; record only after it commits. */
+    async adoptInviteLanguage(
+      r: { users: Pick<UsersRepo, 'adoptIfUnset'> },
+      userId: string,
+    ): Promise<'set' | 'kept'> {
+      return (await r.users.adoptIfUnset(userId)) ? 'set' : 'kept';
+    },
+
+    recordLanguageAdopted(
+      outcome: 'set' | 'kept',
+      {
+        door,
+        ...fields
+      }: { userId: string; deckId: string; door: ReaderLanguageDoor; requestId: string },
+    ): void {
+      decisions.record('users.reader_language_adopted', {
+        outcome,
+        reason: outcome === 'set' ? door : 'already_set',
+        ...fields,
       });
     },
 

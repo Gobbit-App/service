@@ -24,5 +24,7 @@ describe('icon set (D210)', () => {
   it('only marks known icons as fillable or directional', () => {
     for (const name of [...FILLABLE, ...DIRECTIONAL]) expect(names).toContain(name);
     expect(DIRECTIONAL.has('edit')).toBe(false);
+    for (const name of ['back', 'forward', 'send', 'sign-out'] as const)
+      expect(DIRECTIONAL.has(name)).toBe(true);
   });
 });

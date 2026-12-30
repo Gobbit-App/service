@@ -65,7 +65,9 @@ describe('ItemList', () => {
     it('keeps the plain empty copy on an empty shared deck', async () => {
       unwrap.mockResolvedValue({ data: [], nextCursor: null });
       renderWithClient(<ItemList deckSlug="family" filter={{ kind: 'all' }} categories={[]} />);
-      expect(await screen.findByText(emptyListCopy({ kind: 'all' }).title)).toBeInTheDocument();
+      expect(
+        await screen.findByText(emptyListCopy({ kind: 'all' }, 'en').title),
+      ).toBeInTheDocument();
       expect(screen.queryByRole('heading', { name: 'Your own deck' })).not.toBeInTheDocument();
     });
 

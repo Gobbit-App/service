@@ -94,6 +94,8 @@ test('icon labels hide on narrow screens and show on wide ones @full', async ({
 
   // every icon-only control keeps a 44 px hit area
   await page.goto(webUrl(`/i/${textCard(webDeck).id}`));
+  // The bar is rebuilt once the deck (and so the role) arrives.
+  await expect(moreActions(page)).toBeVisible();
   for (const control of await page.locator('.card__bar .icon-button').all()) {
     const box = await control.boundingBox();
     expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);

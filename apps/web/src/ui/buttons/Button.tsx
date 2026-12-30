@@ -11,10 +11,11 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
   link: 'button button--link',
 };
 
-/** `aria-label` is allowed for a name that says more than the visible label (e.g. "Revoke Phone"). */
+/** No `dir`: the row follows the frame and only the label takes its own direction (061).
+ *  `aria-label` is allowed for a name that says more than the visible label (e.g. "Revoke Phone"). */
 export interface ButtonProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
-  'children' | 'aria-pressed'
+  'children' | 'aria-pressed' | 'dir'
 > {
   icon: IconName;
   /** Visible label (hidden below 480 px) and the accessible name unless `aria-label` is given. */
@@ -55,7 +56,9 @@ export function Button({
       onClick={guardClick(disabledReason, onClick, onBlockedClick)}
     >
       <Icon name={icon} filled={pressed} />
-      <span className="button__label">{label}</span>
+      <span className="button__label" dir="auto">
+        {label}
+      </span>
       {count > 0 && (
         <>
           {' '}

@@ -91,6 +91,62 @@ describe('createUsersService', () => {
     });
   });
 
+  describe('setReaderLanguage (061, D586)', () => {
+    const actor = { user, via: 'session' as const, requestId: 'req-1' };
+
+    it.each([
+      [true, 'he', 'changed', 'own_choice'],
+      [false, 'en', 'unchanged', undefined],
+    ] as const)('changed=%s records %s as %s', async (changed, language, outcome, reason) => {
+      repo.setReaderLanguage = vi.fn().mockResolvedValue(changed);
+
+      await service.setReaderLanguage(actor, language);
+
+      expect(repo.setReaderLanguage).toHaveBeenCalledWith('u1', language);
+      await capture.flush();
+      const line = expectDecision(capture.lines, 'me.reader_language', { outcome, reason });
+      expect(line).toMatchObject({ userId: 'u1', requestId: 'req-1', language });
+      expect(JSON.stringify(line)).not.toContain(user.email);
+    });
+  });
+
+  describe('adoptInviteLanguage (061, D587)', () => {
+    it.each([
+      [true, 'set'],
+      [false, 'kept'],
+    ])(
+      'row changed=%s returns %s on the transaction repo, recording nothing',
+      async (changed, outcome) => {
+        const r = { users: { adoptIfUnset: vi.fn().mockResolvedValue(changed) } };
+
+        await expect(service.adoptInviteLanguage(r, 'u1')).resolves.toBe(outcome);
+
+        expect(r.users.adoptIfUnset).toHaveBeenCalledWith('u1');
+        await capture.flush();
+        expect(capture.lines).toEqual([]);
+      },
+    );
+  });
+
+  describe('recordLanguageAdopted (061, D587)', () => {
+    const fields = { userId: 'u1', deckId: 'd1', requestId: 'req-1' };
+
+    it.each([
+      ['set', 'membership_invite', 'membership_invite'],
+      ['set', 'deck_invite', 'deck_invite'],
+      ['set', 'waitlist_invite', 'waitlist_invite'],
+      ['set', 'link_invite', 'link_invite'],
+      ['kept', 'link_invite', 'already_set'],
+    ] as const)('%s through %s records reason %s', async (outcome, door, reason) => {
+      service.recordLanguageAdopted(outcome, { ...fields, door });
+
+      await capture.flush();
+      expect(
+        expectDecision(capture.lines, 'users.reader_language_adopted', { outcome, reason }),
+      ).toMatchObject(fields);
+    });
+  });
+
   describe('register method (058, T036)', () => {
     const created = () => {
       repo.findByEmail.mockResolvedValue(null);

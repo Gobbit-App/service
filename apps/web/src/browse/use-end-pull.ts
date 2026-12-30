@@ -9,8 +9,8 @@ export type PullDirection = 'next' | 'prev';
 const NOT_A_PULL = '.table-card, .browse-edge';
 
 /**
- * The category a horizontal pull asks for, or null for a short or mostly vertical move. The
- * category track is always `ltr` (D325): a pull to the left asks for the next category.
+ * The category a horizontal pull asks for, or null for a short or mostly vertical move. On a
+ * left-to-right track a pull to the left asks for the next category (`useEndPull` flips it).
  */
 export function pullDirection(dx: number, dy: number): PullDirection | null {
   if (Math.abs(dx) < END_PULL_PX || Math.abs(dx) <= Math.abs(dy)) return null;
@@ -38,6 +38,7 @@ export function useEndPull(
     const root = track.current;
     if (!root) return;
     let start: { x: number; y: number } | null = null;
+    const forward = getComputedStyle(root).direction === 'rtl' ? -1 : 1;
 
     const onStart = (event: TouchEvent) => {
       const touch = event.touches[0];
@@ -50,7 +51,7 @@ export function useEndPull(
     const onEndTouch = (event: TouchEvent) => {
       const touch = event.changedTouches[0];
       if (!start || !touch) return;
-      const direction = pullDirection(touch.clientX - start.x, touch.clientY - start.y);
+      const direction = pullDirection(forward * (touch.clientX - start.x), touch.clientY - start.y);
       start = null;
       const { hasPrev: prev, hasNext: next, onEnd: report } = latest.current;
       if (direction === 'next' && !next) report('next');

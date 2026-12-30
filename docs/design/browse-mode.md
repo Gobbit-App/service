@@ -61,7 +61,7 @@ Browse shows one card per screen, full page. Readers swipe sideways between card
 Cards move up and down, categories move sideways, and the details live in a full view on top. Nothing changes in the API or the DB, and there is still no gesture library: both axes are native scroll-snap.
 
 **Two tracks (D325–D328)**:
-- The outer track `.browse__categories` snaps on x; each category is a `section.browse-cat` holding an inner y track `.browse__track` of `section.browse-page`s. The outer track's settle, `jumpTo(slug, itemId?)` and `step(direction)` live in `use-category-track.ts`.
+- The outer track `.browse__categories` follows the frame's direction (D593): in right to left, ← and a right swipe are next and scroll offsets are negative. It snaps on x; each category is a `section.browse-cat` holding an inner y track `.browse__track` of `section.browse-page`s. The outer track's settle, `jumpTo(slug, itemId?)` and `step(direction)` live in `use-category-track.ts`.
 - A card taller than the screen is one oversized snap area (D326): it scrolls freely inside and snaps only at its edges.
 - 24 px edge strips (`.browse-edge`, `touch-action: pan-y`) on both sides keep the OS back gestures from changing category (D327).
 - Only the current category ±1 mount their tracks; inactive categories are `inert` + `aria-hidden`. Each category keeps the card the reader was on.

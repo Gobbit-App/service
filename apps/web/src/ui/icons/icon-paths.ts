@@ -109,4 +109,9 @@ export type IconName = keyof typeof ICON_PATHS;
 export const FILLABLE: ReadonlySet<IconName> = new Set<IconName>(['star', 'thumb-up', 'lightbulb']);
 
 /** Icons that point along the reading direction and mirror in RTL; all others never flip. */
-export const DIRECTIONAL: ReadonlySet<IconName> = new Set<IconName>(['back', 'forward']);
+export const DIRECTIONAL: ReadonlySet<IconName> = new Set<IconName>([
+  'back',
+  'forward',
+  'send',
+  'sign-out',
+]);
