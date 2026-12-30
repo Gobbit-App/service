@@ -1,9 +1,12 @@
 import { useId, type ReactElement } from 'react';
 import { formatEventStatus } from '@gobbit/shared/event-time';
 import type { ComingUpEntry } from '@gobbit/shared/reminders';
+import { EVENT_CARD_COPY } from '../event-cards/event-card-copy';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { deviceTimeZone } from '../lib/device-time-zone';
 import { useMinuteClock } from '../lib/use-minute-clock';
 import { NavLink } from '../ui/NavLink';
+import { NOTIFICATIONS_COPY } from './notifications-copy';
 
 function Entry({
   entry,
@@ -14,12 +17,23 @@ function Entry({
   now: Date;
   viewerTimeZone: string;
 }): ReactElement {
-  const when = formatEventStatus(entry, now, viewerTimeZone, { now });
+  const language = useFrameLanguage();
+  const eventCopy = EVENT_CARD_COPY[language];
+  const when = formatEventStatus(entry, now, viewerTimeZone, {
+    now,
+    locale: Intl.DateTimeFormat().resolvedOptions().locale,
+    labels: eventCopy.status,
+    zoneSuffix: eventCopy.zoneSuffix,
+  });
   return (
     <li>
       <NavLink href={`/i/${encodeURIComponent(entry.itemId)}`} className="notifications-entry">
-        <span className="notifications-entry__title">{entry.title}</span>
-        <span className="notifications-entry__meta">{`${entry.deck.name} · ${when}`}</span>
+        <span className="notifications-entry__title">
+          <bdi>{entry.title}</bdi>
+        </span>
+        <span className="notifications-entry__meta">
+          {NOTIFICATIONS_COPY[language].withDeck(entry.deck.name, when)}
+        </span>
         {entry.location && (
           <span className="notifications-entry__meta" dir="auto">
             {entry.location}
@@ -43,11 +57,12 @@ export function ComingUp({
   viewerTimeZone?: string;
 }): ReactElement | null {
   const headingId = useId();
+  const copy = NOTIFICATIONS_COPY[useFrameLanguage()];
   const now = useMinuteClock();
   if (entries.length === 0) return null;
   return (
     <section className="notifications-section" aria-labelledby={headingId}>
-      <h2 id={headingId}>Coming up</h2>
+      <h2 id={headingId}>{copy.comingUp}</h2>
       <ul className="notifications-list">
         {entries.map((entry) => (
           <Entry key={entry.itemId} entry={entry} now={now} viewerTimeZone={viewerTimeZone} />

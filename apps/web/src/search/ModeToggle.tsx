@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
-import type { SearchMode } from '@gobbit/shared/search';
-
-const LABELS: Record<SearchMode, string> = { search: 'Search', ask: 'Ask' };
+import { searchModes, type SearchMode } from '@gobbit/shared/search';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { SEARCH_COPY } from './search-copy';
 
 /** Search ↔ Ask switch on the search screen; only rendered when Ask is configured (D79). */
 export function ModeToggle({
@@ -11,9 +11,10 @@ export function ModeToggle({
   mode: SearchMode;
   onChange: (mode: SearchMode) => void;
 }): ReactElement {
+  const copy = SEARCH_COPY[useFrameLanguage()];
   return (
-    <div className="mode-toggle" role="group" aria-label="Search mode">
-      {(Object.keys(LABELS) as SearchMode[]).map((m) => (
+    <div className="mode-toggle" role="group" aria-label={copy.searchMode}>
+      {searchModes.map((m) => (
         <button
           key={m}
           type="button"
@@ -23,7 +24,7 @@ export function ModeToggle({
             if (m !== mode) onChange(m);
           }}
         >
-          {LABELS[m]}
+          {copy[m]}
         </button>
       ))}
     </div>

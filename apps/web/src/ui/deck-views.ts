@@ -1,4 +1,5 @@
 import type { Category } from '@gobbit/shared';
+import type { Language } from '@gobbit/shared/i18n';
 import { orderChips, type ChipView } from './chip-order';
 import { VIEW_LABELS } from './deck-views-copy';
 
@@ -29,7 +30,11 @@ export function deckViews(
 }
 
 /** The name a view goes by; a category not (yet) loaded falls back to its slug. */
-export function viewLabel(view: ChipView, categories: readonly Category[]): string {
-  if (view.kind !== 'category') return VIEW_LABELS[view.kind];
+export function viewLabel(
+  view: ChipView,
+  categories: readonly Category[],
+  language: Language,
+): string {
+  if (view.kind !== 'category') return VIEW_LABELS[language][view.kind];
   return categories.find((c) => c.slug === view.slug)?.name ?? view.slug;
 }

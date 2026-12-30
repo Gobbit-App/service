@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../api/api-error';
-import { askErrorCopy } from './ask-copy';
+import { ASK_COPY, askErrorCopy } from './ask-copy';
 
 describe('askErrorCopy', () => {
   it('maps 429 to the rate-limit copy', () => {
@@ -31,5 +31,16 @@ describe('askErrorCopy', () => {
 
   it('maps a plain Error to the generic copy', () => {
     expect(askErrorCopy(new Error('boom'))).toBe('Something went wrong asking that.');
+  });
+});
+
+describe('ASK_COPY', () => {
+  it('has the same keys in both languages, all Hebrew ones in Hebrew', () => {
+    expect(Object.keys(ASK_COPY.he)).toEqual(Object.keys(ASK_COPY.en));
+    for (const value of Object.values(ASK_COPY.he)) expect(value).toMatch(/[א-ת]/);
+  });
+
+  it('answers errors in the asked language', () => {
+    expect(askErrorCopy(new ApiError(503, null), 'he')).toBe(ASK_COPY.he.unavailable);
   });
 });

@@ -11,13 +11,18 @@ describe('BROWSE_COPY', () => {
       typeof value === 'string'
         ? [value]
         : typeof value === 'function'
-          ? [value('Food', 2)]
+          ? [value('אוכל', 2)]
           : Array.isArray(value)
             ? value.flatMap(strings)
             : Object.values(value as object).flatMap(strings);
     for (const value of Object.values(he)) {
       for (const text of strings(value)) expect(text).toMatch(HEBREW);
     }
+  });
+
+  it('has Hebrew singular and dual card counts', () => {
+    const { cardCount } = BROWSE_COPY.he;
+    expect([1, 2, 5].map(cardCount)).toEqual(['כרטיס אחד', 'שני כרטיסים', '5 כרטיסים']);
   });
 
   it('keeps names inside the sentence', () => {

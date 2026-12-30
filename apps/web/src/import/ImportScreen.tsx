@@ -56,7 +56,7 @@ export function ImportScreen({ deckSlug }: { deckSlug: string }): ReactElement {
   if (!deck.data) {
     return (
       <ErrorState
-        message={accessErrorCopy(deck.error, 'deck')}
+        message={accessErrorCopy(deck.error, 'deck', 'en')}
         onRetry={isRetryable(deck.error) ? () => void deck.refetch() : undefined}
       />
     );

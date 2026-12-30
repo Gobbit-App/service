@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
+import { useFrameLanguage } from '../../i18n/reader-frame';
 import { classNames } from '../../ui/buttons/button-props';
+import { UI_COPY } from '../../ui/ui-copy';
 import { shouldShowCount } from './limit-meter';
 
 /** Above this share of the limit the meter is announced (contracts/editor-ui.md). */
@@ -21,6 +23,7 @@ export function LimitMeter({
   max: number;
   unit?: 'characters' | 'bytes';
 }): ReactElement {
+  const copy = UI_COPY[useFrameLanguage()];
   const near = used > max * ANNOUNCE_FROM;
   const over = used > max;
   const className = classNames(
@@ -30,7 +33,7 @@ export function LimitMeter({
   );
   return (
     <span id={id} className={className} aria-live={near ? 'polite' : undefined}>
-      {shouldShowCount(used, max) ? `${used} / ${max} ${unit}` : null}
+      {shouldShowCount(used, max) ? copy[unit](used, max) : null}
     </span>
   );
 }

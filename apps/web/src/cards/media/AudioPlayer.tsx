@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useFrameLanguage } from '../../i18n/reader-frame';
+import { CARD_COPY } from '../card-copy';
 import { mediaUrls } from '../cloudinary';
 import type { PlayerProps } from './VideoPlayer';
 
@@ -8,6 +10,7 @@ import type { PlayerProps } from './VideoPlayer';
  */
 export function AudioPlayer({ cloudName, publicId, label }: PlayerProps): ReactElement {
   const ref = useRef<HTMLAudioElement>(null);
+  const copy = CARD_COPY[useFrameLanguage()];
   const [problem, setProblem] = useState<string | null>(null);
 
   useLayoutEffect(() => {
@@ -31,11 +34,7 @@ export function AudioPlayer({ cloudName, publicId, label }: PlayerProps): ReactE
         preload="none"
         aria-label={label}
         onError={() =>
-          setProblem(
-            navigator.onLine
-              ? 'Still processing. Try again shortly.'
-              : 'Playing needs a connection.',
-          )
+          setProblem(navigator.onLine ? copy.stillProcessing : copy.playingNeedsConnection)
         }
       />
       {problem && (

@@ -17,6 +17,10 @@ const en = {
   shareFailed: "Couldn't share this card",
   offlineReason: 'needs a connection',
   communal: 'Communal',
+  member: 'Member',
+  addedBy: (name: string) => `Added by ${name}`,
+  characters: (used: number, max: number) => `${used} / ${max} characters`,
+  bytes: (used: number, max: number) => `${used} / ${max} bytes`,
 };
 
 export type UiCopy = typeof en;
@@ -40,5 +44,9 @@ export const UI_COPY: Record<Language, UiCopy> = {
     shareFailed: 'לא הצלחנו לשתף את הכרטיס',
     offlineReason: 'נדרש חיבור לאינטרנט',
     communal: 'קהילתי',
+    member: 'חבר/ה',
+    addedBy: (name) => `נוסף על ידי \u2068${name}\u2069`,
+    characters: (used, max) => `${used} מתוך ${max} תווים`,
+    bytes: (used, max) => `${used} מתוך ${max} בתים`,
   },
 };

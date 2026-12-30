@@ -81,7 +81,7 @@ export function CardActionBar({
   deckSlug: string;
   role: Deck['role'];
   /** 064: without it (deleted lists) there is no "Report a problem". */
-  deck?: Pick<Deck, 'kind' | 'language'>;
+  deck?: Pick<Deck, 'kind'>;
   onDone?: (action: LifecycleAction) => void;
 }): ReactElement {
   const online = useOnline();
@@ -219,7 +219,7 @@ export function CardActionBar({
       )}
       {reporting && deck && (
         <Suspense fallback={null}>
-          <ReportSheet item={item} language={deck.language} onClose={() => setReporting(false)} />
+          <ReportSheet item={item} language={frame} onClose={() => setReporting(false)} />
         </Suspense>
       )}
       {barAction && (

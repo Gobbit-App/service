@@ -27,7 +27,7 @@ export function DeckAdminScreen({ deckSlug }: { deckSlug: string }): ReactElemen
   if (!deck.data) {
     return (
       <ErrorState
-        message={accessErrorCopy(deck.error, 'deck')}
+        message={accessErrorCopy(deck.error, 'deck', 'en')}
         onRetry={isRetryable(deck.error) ? () => void deck.refetch() : undefined}
       />
     );

@@ -59,8 +59,8 @@ function liveText(
 ): string {
   if (banner) {
     return banner.kind === 'category'
-      ? categoryAnnouncement(banner.entry, banner.count)
-      : bannerText(banner);
+      ? categoryAnnouncement(banner.entry, banner.count, language)
+      : bannerText(banner, language);
   }
   if (!current) return '';
   return current.atEnd

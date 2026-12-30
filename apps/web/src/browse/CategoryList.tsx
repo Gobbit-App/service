@@ -1,6 +1,8 @@
 import { useId, useRef, type KeyboardEvent, type ReactElement } from 'react';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
 import { Sheet } from '../ui/sheet/Sheet';
+import { BROWSE_COPY } from './browse-copy';
 import type { CycleEntry } from './category-cycle';
 import { cardCountLabel } from './category-counts';
 
@@ -39,6 +41,8 @@ export function CategoryList({
   onPick: (slug: string) => void;
   onClose: () => void;
 }): ReactElement {
+  const frame = useFrameLanguage();
+  const copy = BROWSE_COPY[frame];
   const titleId = useId();
   const currentRow = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -57,10 +61,10 @@ export function CategoryList({
       labelledBy={titleId}
       onClose={onClose}
       initialFocus={currentRow}
-      closeLabel="Close categories"
+      closeLabel={copy.closeCategories}
     >
       <h2 className="sheet__title" id={titleId}>
-        Categories
+        {copy.categories}
       </h2>
       <ul className="browse-list__rows" ref={list} onKeyDown={onKeyDown}>
         {entries.map((entry) => {
@@ -72,7 +76,11 @@ export function CategoryList({
                 ref={isCurrent ? currentRow : undefined}
                 icon={isCurrent ? 'check' : 'browse'}
                 label={entry.name}
-                aria-label={count === null ? entry.name : `${entry.name}, ${cardCountLabel(count)}`}
+                aria-label={
+                  count === null
+                    ? entry.name
+                    : copy.categoryWithCount(entry.name, cardCountLabel(count, frame))
+                }
                 aria-current={isCurrent ? 'true' : undefined}
                 variant="ghost"
                 className="browse-list__pick"

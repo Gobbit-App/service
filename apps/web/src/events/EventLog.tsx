@@ -24,7 +24,7 @@ export function EventLog({
   if (query.isError && events.length === 0) {
     return (
       <ErrorState
-        message={accessErrorCopy(query.error, 'deck')}
+        message={accessErrorCopy(query.error, 'deck', 'en')}
         onRetry={isRetryable(query.error) ? () => void query.refetch() : undefined}
       />
     );

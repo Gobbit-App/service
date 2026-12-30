@@ -25,7 +25,7 @@ export interface ReportCopy {
   gone: string;
   failed: string;
   loadFailed: string;
-  /** The reporter's notice on /notifications; the heading is screen chrome, shown in English. */
+  /** The reporter's notice on /notifications. */
   fixedHeading: string;
   fixedNotice: string;
 }
@@ -77,8 +77,8 @@ const he: ReportCopy = {
   noteOptional: 'הערה (לא חובה)',
   noteRequired: 'הערה (חובה)',
   noteTooLong: (max) => `ההערה יכולה להכיל עד ${max} תווים.`,
-  privacy: 'רק בעלי החפיסה ומנהלי התוכן רואים את הדיווח.',
-  alreadyReported: 'כבר דיווחת על הכרטיס הזה.',
+  privacy: 'רק בעלי הדק ומנהלי התוכן רואים את הדיווח.',
+  alreadyReported: 'כבר דיווחתם על הכרטיס הזה.',
   send: 'שליחה',
   update: 'עדכון',
   withdraw: 'הסרת הדיווח',
@@ -86,18 +86,18 @@ const he: ReportCopy = {
   loading: 'בטעינה…',
   addNote: 'יש להוסיף הערה',
   offline: 'לדיווח נדרש חיבור לאינטרנט.',
-  sent: 'הדיווח נשלח. רק בעלי החפיסה ומנהלי התוכן רואים אותו.',
-  updated: 'הדיווח עודכן. רק בעלי החפיסה ומנהלי התוכן רואים אותו.',
+  sent: 'הדיווח נשלח. רק בעלי הדק ומנהלי התוכן רואים אותו.',
+  updated: 'הדיווח עודכן. רק בעלי הדק ומנהלי התוכן רואים אותו.',
   withdrawn: 'הדיווח הוסר.',
   limit: (hours) =>
     hours <= 1
-      ? 'הגעת למגבלת הדיווחים היומית. אפשר לדווח שוב תוך שעה.'
-      : `הגעת למגבלת הדיווחים היומית. אפשר לדווח שוב בעוד ${hours === 2 ? 'שעתיים' : `${hours} שעות`} בערך.`,
+      ? 'הגעתם למגבלת הדיווחים היומית. אפשר לדווח שוב תוך שעה.'
+      : `הגעתם למגבלת הדיווחים היומית. אפשר לדווח שוב בעוד ${hours === 2 ? 'שעתיים' : `${hours} שעות`} בערך.`,
   gone: 'הכרטיס או הדיווח כבר לא זמינים.',
   failed: 'לא הצלחנו לשמור את הדיווח. כדאי לבדוק את החיבור ולנסות שוב.',
   loadFailed: 'לא הצלחנו לטעון את הדיווח. כדאי לבדוק את החיבור ולנסות שוב.',
-  fixedHeading: 'הדיווחים שלך',
-  fixedNotice: 'הדיווח שלך טופל',
+  fixedHeading: 'הדיווחים שלכם',
+  fixedNotice: 'הדיווח שלכם טופל',
 };
 
 export const REPORT_COPY: Record<Language, ReportCopy> = { en, he };

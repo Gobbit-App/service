@@ -3,6 +3,9 @@ import { avatarColorIndex } from '@gobbit/shared/avatar';
 import { CloudImage } from '../cards/CloudImage';
 import { useCloudName } from '../cards/use-cloud-name';
 import { Icon } from './icons/Icon';
+import type { Language } from '@gobbit/shared/i18n';
+import { useFrameLanguage } from '../i18n/reader-frame';
+import { UI_COPY } from './ui-copy';
 
 export interface AvatarMember {
   id: string | null;
@@ -13,8 +16,11 @@ export interface AvatarMember {
 }
 
 /** D422: username, else profile name, else "Member"; never the email-derived name. */
-export function avatarLabel(member: Pick<AvatarMember, 'name' | 'username'>): string {
-  return member.username || member.name || 'Member';
+export function avatarLabel(
+  member: Pick<AvatarMember, 'name' | 'username'>,
+  language: Language = 'en',
+): string {
+  return member.username || member.name || UI_COPY[language].member;
 }
 
 /**
@@ -40,7 +46,8 @@ export function Avatar({
 }): ReactElement {
   const cloudName = useCloudName();
   const [failed, setFailed] = useState<string | null>(null);
-  const text = label ?? avatarLabel(member);
+  const frame = useFrameLanguage();
+  const text = label ?? avatarLabel(member, frame);
   const photo = member.photo && member.photo.publicId !== failed ? member.photo : null;
   const palette = member.id === null ? null : avatarColorIndex(member.id) + 1;
   const style =
@@ -57,7 +64,7 @@ export function Avatar({
         : {
             role: 'img',
             tabIndex: 0,
-            'aria-label': ariaLabel ?? `Added by ${text}`,
+            'aria-label': ariaLabel ?? UI_COPY[frame].addedBy(text),
             'data-tip': text,
             'data-tip-tap': '',
           })}

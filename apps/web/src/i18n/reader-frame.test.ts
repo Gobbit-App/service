@@ -23,13 +23,13 @@ const READER = [
   '/d/$slug/search',
   '/i/$itemId',
   '/notifications',
+  '/saved',
   '/settings',
   '/settings_/profile',
 ];
 const ENGLISH = [
   '/d/$slug/new',
   '/i/$itemId_/edit',
-  '/saved',
   '/share',
   '/d/$slug/shares',
   '/d/$slug/review',

@@ -1,6 +1,9 @@
 import { useId, useState, type FormEvent, type ReactElement } from 'react';
 import { useCreateDeck } from '../api/create-deck';
+import { APP_COPY } from '../app/app-copy';
 import { AdminError } from '../deck-admin/AdminError';
+import { DECK_HEADER_COPY } from '../deck-header/deck-header-copy';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { Button } from '../ui/buttons/Button';
 import { deckHref } from '../ui/chip-order';
 import { useNavigateHref } from '../ui/NavLink';
@@ -14,6 +17,8 @@ export function NewDeckForm({ onClose }: { onClose: () => void }): ReactElement 
   const create = useCreateDeck();
   const navigate = useNavigateHref();
   const [name, setName] = useState('');
+  const language = useFrameLanguage();
+  const copy = DECK_HEADER_COPY[language];
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -29,8 +34,12 @@ export function NewDeckForm({ onClose }: { onClose: () => void }): ReactElement 
   };
 
   return (
-    <form className="card-editor new-deck" onSubmit={handleSubmit} aria-label="New deck">
-      <label htmlFor={`${baseId}-name`}>Deck name</label>
+    <form
+      className="card-editor new-deck"
+      onSubmit={handleSubmit}
+      aria-label={APP_COPY[language].newDeck}
+    >
+      <label htmlFor={`${baseId}-name`}>{copy.deckName}</label>
       <input
         id={`${baseId}-name`}
         value={name}
@@ -40,17 +49,26 @@ export function NewDeckForm({ onClose }: { onClose: () => void }): ReactElement 
         aria-invalid={create.isError || undefined}
         onChange={(event) => setName(event.currentTarget.value)}
       />
-      <AdminError error={create.error} />
+      {/* D592: AdminError is English; other languages get our own sentence */}
+      {language === 'en' ? (
+        <AdminError error={create.error} />
+      ) : (
+        create.isError && (
+          <div className="form-error" role="alert">
+            <p>{copy.createFailed}</p>
+          </div>
+        )
+      )}
       <div className="new-deck__actions">
         <Button
           type="submit"
           icon="plus"
-          label={create.isPending ? 'Creating…' : 'Create deck'}
+          label={create.isPending ? copy.creating : copy.createDeck}
           disabled={create.isPending || name.trim() === ''}
         />
         <Button
           icon="close"
-          label="Cancel"
+          label={copy.cancel}
           variant="ghost"
           disabled={create.isPending}
           onClick={handleCancel}

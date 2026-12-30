@@ -1,4 +1,5 @@
 import type { Category, Deck } from '@gobbit/shared';
+import type { Language } from '@gobbit/shared/i18n';
 import { getDeckHost } from '../app/host';
 import { decksHere, followHandoff, handoffUrl } from '../app/handoff';
 import { DECK_LIST_HREF } from '../app/back-target';
@@ -6,6 +7,7 @@ import { chipHref, deckHref, sameView, type ChipView } from '../ui/chip-order';
 import { deckViews, viewLabel, type DeckViewOptions } from '../ui/deck-views';
 import type { IconName } from '../ui/icons/Icon';
 import type { MenuAction } from '../ui/MoreMenu';
+import { DECK_HEADER_COPY } from './deck-header-copy';
 
 const SYSTEM_VIEW_ICONS: Partial<Record<ChipView['kind'], IconName>> = {
   favorites: 'star',
@@ -21,6 +23,7 @@ const SYSTEM_VIEW_ICONS: Partial<Record<ChipView['kind'], IconName>> = {
 export function deckSwitchActions(
   decks: readonly Pick<Deck, 'id' | 'slug' | 'name' | 'domain'>[],
   currentSlug: string,
+  language: Language,
 ): MenuAction[] {
   const rows = decksHere(decks).map((deck) => {
     const target = handoffUrl(deck);
@@ -34,7 +37,15 @@ export function deckSwitchActions(
   // FR-024: a deck host has no deck list to go back to.
   return getDeckHost()
     ? rows
-    : [...rows, { key: 'all-decks', label: 'All decks', icon: 'list', href: DECK_LIST_HREF }];
+    : [
+        ...rows,
+        {
+          key: 'all-decks',
+          label: DECK_HEADER_COPY[language].allDecks,
+          icon: 'list',
+          href: DECK_LIST_HREF,
+        },
+      ];
 }
 
 /**
@@ -46,10 +57,11 @@ export function categorySwitchActions(
   categories: readonly Category[],
   active: ChipView | null,
   options: DeckViewOptions,
+  language: Language,
 ): MenuAction[] {
   return deckViews(categories, options).map((view) => ({
     key: view.kind === 'category' ? `category-${view.slug}` : view.kind,
-    label: viewLabel(view, categories),
+    label: viewLabel(view, categories, language),
     href: chipHref(deckSlug, view),
     checked: active !== null && sameView(view, active),
     ...(view.kind === 'category'

@@ -32,7 +32,7 @@ export function SharesScreen({
   if (query.isError && !query.data) {
     return (
       <ErrorState
-        message={accessErrorCopy(query.error, 'deck')}
+        message={accessErrorCopy(query.error, 'deck', 'en')}
         onRetry={isRetryable(query.error) ? () => void query.refetch() : undefined}
       />
     );

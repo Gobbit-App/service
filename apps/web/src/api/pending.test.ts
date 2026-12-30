@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PendingItem } from '@gobbit/shared/reminders';
+import { NOTIFICATIONS_COPY } from '../notifications/notifications-copy';
 import { bellState } from './pending';
 
 const entry = (overdue: boolean): PendingItem => ({
@@ -13,6 +14,11 @@ const entry = (overdue: boolean): PendingItem => ({
 });
 
 describe('bellState (037, D298)', () => {
+  it('names the bell in the language it is given, with a Hebrew singular (061)', () => {
+    const list = { items: [entry(true)], upcoming: [], comingUp: [], reportsFixed: [] };
+    expect(bellState(list, NOTIFICATIONS_COPY.he).label).toBe('התראות, אחת ממתינה, אחת באיחור');
+  });
+
   it('is plain "Notifications" with no light while nothing waits (or before loading)', () => {
     expect(bellState(undefined)).toEqual({ light: 'none', label: 'Notifications' });
     expect(

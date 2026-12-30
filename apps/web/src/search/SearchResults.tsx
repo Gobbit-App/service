@@ -3,10 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import type { Category } from '@gobbit/shared';
 import { isNetworkError } from '../api/network-state';
 import { searchQuery } from '../api/queries';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { Card } from '../cards/Card';
 import { EmptyState, ErrorState, LoadingState } from '../ui/StatusViews';
 import { RecentSearches } from './RecentSearches';
 import { ResultTag } from './ResultTag';
+import { SEARCH_COPY } from './search-copy';
 
 /** D79: deck search results with recent searches, offline and error states. */
 export function SearchResults({
@@ -24,12 +26,13 @@ export function SearchResults({
   recent: readonly string[];
   onPickRecent: (q: string) => void;
 }): ReactElement {
+  const copy = SEARCH_COPY[useFrameLanguage()];
   const query = useQuery(searchQuery(deckSlug, q));
   const { data, error, isError, isPending, isPlaceholderData, refetch } = query;
 
   if (q.trim().length === 0) {
     if (recent.length === 0) {
-      return <EmptyState title="Search this deck">Type a word, a name or a number.</EmptyState>;
+      return <EmptyState title={copy.searchThisDeck}>{copy.typeHint}</EmptyState>;
     }
     return <RecentSearches items={recent} onPick={onPickRecent} />;
   }
@@ -37,25 +40,23 @@ export function SearchResults({
   if (!online || (isError && isNetworkError(error))) {
     return (
       <>
-        <EmptyState title="Search needs a connection">
-          Recent searches are below; results appear when you're back online.
-        </EmptyState>
+        <EmptyState title={copy.needsConnection}>{copy.offlineHint}</EmptyState>
         <RecentSearches items={recent} onPick={onPickRecent} />
       </>
     );
   }
 
   if (isPending) {
-    return <LoadingState label="Searching…" />;
+    return <LoadingState label={copy.searching} />;
   }
 
   if (isError && !data) {
-    return <ErrorState message="Something went wrong searching." onRetry={() => void refetch()} />;
+    return <ErrorState message={copy.searchFailed} onRetry={() => void refetch()} />;
   }
 
   const hits = data?.data ?? [];
   if (hits.length === 0) {
-    return <EmptyState title={`No cards match “${q}”`}>Try fewer or different words.</EmptyState>;
+    return <EmptyState title={copy.noMatch(q)}>{copy.noMatchHint}</EmptyState>;
   }
 
   return (

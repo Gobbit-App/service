@@ -35,8 +35,3 @@ export function cardAge(
   }
   return { kind: 'added', relative: relativeTime(created, now, locale), at: created };
 }
-
-/** The English sentence; Hebrew callers build theirs from copy. */
-export function cardAgeLabel(age: CardAge): string {
-  return `${age.kind === 'added' ? 'Added' : 'Edited'} ${age.relative}`;
-}

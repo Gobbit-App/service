@@ -1,7 +1,10 @@
 import { useId, useRef, useState, type FormEvent, type ReactElement, type Ref } from 'react';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { readRecentSearches } from '../search/recent-searches';
 import { RecentSearches } from '../search/RecentSearches';
+import { SEARCH_COPY } from '../search/search-copy';
 import { Sheet } from '../ui/sheet/Sheet';
+import { DECK_HEADER_COPY } from './deck-header-copy';
 
 /** The search field shared by the sheet and the search page: Enter runs a non-blank, trimmed query. */
 export function SearchBox({
@@ -16,6 +19,7 @@ export function SearchBox({
   autoFocus?: boolean;
 }): ReactElement {
   const [value, setValue] = useState(initialQuery);
+  const language = useFrameLanguage();
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -29,8 +33,8 @@ export function SearchBox({
         ref={inputRef}
         type="search"
         className="search-box__input"
-        aria-label="Search this deck"
-        placeholder="Search cards…"
+        aria-label={SEARCH_COPY[language].searchThisDeck}
+        placeholder={DECK_HEADER_COPY[language].searchPlaceholder}
         enterKeyHint="search"
         autoFocus={autoFocus}
         value={value}
@@ -58,6 +62,7 @@ export function SearchSheet({
   onClose: () => void;
 }): ReactElement {
   const titleId = useId();
+  const language = useFrameLanguage();
   const input = useRef<HTMLInputElement>(null);
   // Read once per opening: the list only changes when a search runs, which closes the sheet.
   const [recent] = useState(() => readRecentSearches(deckSlug));
@@ -68,10 +73,10 @@ export function SearchSheet({
       onClose={onClose}
       initialFocus={input}
       className="search-sheet"
-      closeLabel="Close search"
+      closeLabel={DECK_HEADER_COPY[language].closeSearch}
     >
       <h2 id={titleId} className="sheet__title">
-        Search
+        {SEARCH_COPY[language].search}
       </h2>
       <SearchBox initialQuery={initialQuery} onSearch={onSearch} inputRef={input} />
       <RecentSearches items={recent} onPick={onSearch} />

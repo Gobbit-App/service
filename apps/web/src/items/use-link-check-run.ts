@@ -2,7 +2,7 @@ import type { Item } from '@gobbit/shared';
 import type { Language } from '@gobbit/shared/i18n';
 import { useLinkCheck, type LinkCheckAction } from '../api/link-checks';
 import { lifecycleErrorMessage } from '../api/problem-messages';
-import { LINK_HEALTH_COPY } from '../cards/LinkHealthBadge';
+import { linkHealthText } from '../cards/LinkHealthBadge';
 import { ITEMS_COPY } from './items-copy';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { showToast } from '../ui/toast-store';
@@ -14,7 +14,7 @@ export const LINK_CHECK_LABEL: Record<LinkCheckAction, string> = ITEMS_COPY.en.l
 export function checkedMessage(item: Item, language: Language = 'en'): string {
   const copy = ITEMS_COPY[language];
   return item.linkHealth
-    ? copy.stillFlagged(LINK_HEALTH_COPY[item.linkHealth.status])
+    ? copy.stillFlagged(linkHealthText(item.linkHealth.status, language))
     : copy.linkFine;
 }
 

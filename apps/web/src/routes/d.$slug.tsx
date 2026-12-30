@@ -19,12 +19,14 @@ import { accessErrorCopy, isRetryable } from '../lib/access-copy';
 import { writeLastDeck } from '../lib/last-deck';
 import { categoryFromFilter, isBrowsePath } from '../browse/browse-params';
 import { shouldShowHint } from '../browse/hint-store';
+import { DECK_HEADER_COPY } from '../deck-header/deck-header-copy';
 import { DeckHeader } from '../deck-header/DeckHeader';
 import { OwnDeckNote } from '../deck-header/OwnDeckNote';
 import { OwnDeckNoteSlot } from '../deck-header/own-deck-note-slot';
 import { useConsentPending } from '../deck-header/use-consent-pending';
 import { useOwnDeckNote } from '../deck-header/use-own-deck-note';
 import { readPendingDismissals } from '../deck-header/welcome-store';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { parseSearchParams } from '../search/search-params';
 import { viewFromPath } from '../ui/chip-order';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
@@ -47,6 +49,8 @@ const sendOwnDeckNoteDone = (action: 'opened' | 'dismissed') =>
 
 function DeckLayout() {
   const { slug } = Route.useParams();
+  const language = useFrameLanguage();
+  const copy = DECK_HEADER_COPY[language];
   const deck = useQuery(deckQuery(slug));
   const categories = useQuery(categoriesQuery(slug));
   const { pathname } = useLocation();
@@ -117,13 +121,13 @@ function DeckLayout() {
   }, [target, known, pathname]);
 
   if (deck.isPending || target || (lookup && listed.isPending))
-    return <LoadingState label="Loading deck…" />;
+    return <LoadingState label={copy.loadingDeck} />;
   if (deck.isError && !deck.data) {
     return (
       <main className="page">
         <ErrorState
-          title="Deck unavailable"
-          message={accessErrorCopy(deck.error, 'deck')}
+          title={copy.deckUnavailable}
+          message={accessErrorCopy(deck.error, 'deck', language)}
           onRetry={isRetryable(deck.error) ? () => void deck.refetch() : undefined}
         />
       </main>
