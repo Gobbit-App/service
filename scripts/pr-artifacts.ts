@@ -31,6 +31,9 @@ const MEDIA_RE = /\.(png|jpe?g|webp|gif|mp4|mov)$/i;
 const VIDEO_RE = /\.(mp4|mov)$/i;
 // `gh pr-artifact publish` takes at most this many `--attach` per command.
 const MAX_ATTACH = 50;
+// GitHub swaps a bare attachment link for a signed one that expires in 5 minutes; a query prevents that.
+const ATTACHED_IMAGE_RE =
+  /(!\[[^\]]*\]\(https:\/\/github\.com\/user-attachments\/assets\/[\w-]+)\)/g;
 const TASK_RE = /^- \[([ xX])\] T\d+/;
 /** READY.md headings the overview opens with; the readiness prompt in workflow.yml asks for them. */
 export const DECISIONS_HEADING = 'Decisions to check';
@@ -509,7 +512,7 @@ export async function main(argv: string[], deps: Deps): Promise<number> {
     }
     for (const doc of docs) {
       const attach = doc.attach.flatMap((f) => ['--attach', `./screenshots/${f}`]);
-      await deps.run(
+      const { stdout } = await deps.run(
         'gh',
         [
           'pr-artifact',
@@ -526,6 +529,18 @@ export async function main(argv: string[], deps: Deps): Promise<number> {
         ],
         { cwd: artifactsDir },
       );
+      if (attach.length > 0) {
+        // Prints `created|updated <number> <name> <file>`, tab separated.
+        const number = stdout.split('\t')[1];
+        const ref = [String(pr.number), number];
+        const view = ['pr-artifact', 'view', ...ref, '--json', 'body', '--jq', '.body'];
+        const { stdout: body } = await deps.run('gh', view, { cwd: deps.cwd });
+        const published = path.join(artifactsDir, `published-${doc.file}`);
+        await writeFile(published, body.replace(ATTACHED_IMAGE_RE, '$1?v=1)'));
+        await deps.run('gh', ['pr-artifact', 'edit', ...ref, '--body-file', published], {
+          cwd: deps.cwd,
+        });
+      }
       deps.out(`published ${doc.name} to #${pr.number}`);
     }
     return 0;
