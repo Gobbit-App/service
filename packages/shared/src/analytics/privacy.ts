@@ -78,3 +78,17 @@ export const ANALYTICS_PROMPT_COPY: Record<
     saving: 'שומרים…',
   },
 };
+
+/** 061 / D493: Settings → Privacy per language. */
+export const ANALYTICS_SETTINGS_COPY: Record<Language, Strings<typeof ANALYTICS_SETTINGS>> = {
+  en: ANALYTICS_SETTINGS,
+  he: {
+    text: 'אנחנו סופרים את המסכים שאתם פותחים ואת הכרטיסים שאתם מוסיפים, עורכים, משתפים או מוחקים, בקישור לחשבון שלכם. לעולם לא את התוכן, החיפושים או כתובת האימייל. כבוי כל עוד לא אישרתם.',
+    switchLabel: 'ניתוח שימוש',
+    unanswered: 'עדיין לא עניתם (כבוי)',
+    since: 'מאז {date}',
+    offline: 'שינוי הבחירה דורש חיבור לאינטרנט',
+    failed: 'לא הצלחנו לשמור את הבחירה. נסו שוב.',
+    unconfigured: 'השרת הזה לא מודד שימוש.',
+  },
+};

@@ -125,7 +125,7 @@ export const BROWSE_COPY: Record<Language, BrowseCopy> = {
     noNextCategory: 'אין קטגוריה הבאה',
     noPreviousCategory: 'אין קטגוריה קודמת',
     detected: {
-      email: (text) => `שליחת דוא״ל אל \u2068${text}\u2069`,
+      email: (text) => `שליחת אימייל אל \u2068${text}\u2069`,
       phone: (text) => `התקשרות אל \u2068${text}\u2069`,
       url: (text) => `פתיחת \u2068${text}\u2069`,
       number: (text) => `העתקת \u2068${text}\u2069`,
@@ -136,7 +136,7 @@ export const BROWSE_COPY: Record<Language, BrowseCopy> = {
       manual: 'נוסף ידנית',
       link: 'נשמר מקישור',
       share: 'שותף מאפליקציה אחרת',
-      email: 'נשלח בדוא״ל',
+      email: 'נשלח באימייל',
       telegram: 'נשלח מטלגרם',
       import: 'יובא',
       mcp: 'נוסף על ידי עוזר',

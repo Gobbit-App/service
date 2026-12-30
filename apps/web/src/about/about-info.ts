@@ -1,4 +1,6 @@
 import type { AppConfig } from '@gobbit/shared';
+import type { Language } from '@gobbit/shared/i18n';
+import { ABOUT_COPY } from './about-copy';
 
 /** D354: where the code, its license and its issue tracker live (the repository is public). */
 export const SOURCE_URL = 'https://github.com/Gobbit-App/service';
@@ -20,10 +22,11 @@ export interface VersionLabel {
   href: string | null;
 }
 
-/** A short commit linked to its source, or "Development build" for a local one. */
-export function versionLabel(commit: string): VersionLabel {
+/** A short commit linked to its source, or the development-build name for a local one. */
+export function versionLabel(commit: string, language: Language): VersionLabel {
   const sha = commit.trim();
-  if (sha === '' || sha === LOCAL_COMMIT) return { label: 'Development build', href: null };
+  if (sha === '' || sha === LOCAL_COMMIT)
+    return { label: ABOUT_COPY[language].developmentBuild, href: null };
   return { label: sha.slice(0, SHORT_SHA), href: `${SOURCE_URL}/commit/${sha}` };
 }
 
@@ -31,9 +34,10 @@ export function versionLabel(commit: string): VersionLabel {
 export function serverVersion(
   appCommit: string,
   serverCommit: string | undefined,
+  language: Language,
 ): VersionLabel | null {
   if (!serverCommit || serverCommit === appCommit) return null;
-  return versionLabel(serverCommit);
+  return versionLabel(serverCommit, language);
 }
 
 function parseDate(iso: string): Date | null {
@@ -71,35 +75,36 @@ type CreditConfig = Pick<
  * D354: the outside services this server actually uses, read from `/config`, so a deployment
  * without a provider never claims it. Video lookups (041, D345) run whenever a link is saved.
  */
-export function serviceCredits(config: CreditConfig): Credit[] {
+export function serviceCredits(config: CreditConfig, language: Language): Credit[] {
+  const copy = ABOUT_COPY[language];
   const credits: Credit[] = [];
   if (config.cloudinaryCloudName) {
     credits.push({
       key: 'cloudinary',
       name: 'Cloudinary',
-      purpose: 'stores and delivers card photos',
+      purpose: copy.purposes.cloudinary,
       href: 'https://cloudinary.com',
     });
   }
   if (config.search.semantic || config.search.ask || config.ingest.enabled) {
     credits.push({
       key: 'ai',
-      name: 'AI language models',
-      purpose: 'search by meaning, Ask and turning shared links into proposed cards',
+      name: copy.aiName,
+      purpose: copy.purposes.ai,
       href: null,
     });
   }
   credits.push({
     key: 'video',
-    name: 'YouTube, TikTok and Vimeo',
-    purpose: 'titles and thumbnails for links to their videos',
+    name: copy.videoName,
+    purpose: copy.purposes.video,
     href: null,
   });
   if (config.push) {
     credits.push({
       key: 'push',
-      name: "Your browser's push service",
-      purpose: 'delivers notifications you turn on',
+      name: copy.pushName,
+      purpose: copy.purposes.push,
       href: null,
     });
   }
@@ -107,7 +112,7 @@ export function serviceCredits(config: CreditConfig): Credit[] {
     credits.push({
       key: 'umami',
       name: 'Umami',
-      purpose: 'self-hosted usage statistics, only after you allow them',
+      purpose: copy.purposes.umami,
       href: 'https://umami.is',
     });
   }

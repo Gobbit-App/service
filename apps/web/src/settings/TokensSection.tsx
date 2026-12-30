@@ -1,9 +1,11 @@
 import { useState, type ReactElement } from 'react';
 import type { Deck, IngestToken, IngestTokenCreated } from '@gobbit/shared';
 import { INGEST_TOKENS_MAX } from '@gobbit/shared/ingest-constants';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { bindableDecks } from './ingest-token-view';
 import { NewTokenForm } from './NewTokenForm';
 import { SettingsSection } from './SettingsSection';
+import { SETTINGS_COPY } from './settings-copy';
 import { TokenList } from './TokenList';
 import { TokenSecret } from './TokenSecret';
 
@@ -17,20 +19,17 @@ export function TokensSection({
   decks: readonly Deck[];
   emailDomain: string | null;
 }): ReactElement {
+  const copy = SETTINGS_COPY[useFrameLanguage()].tokens;
   const [created, setCreated] = useState<IngestTokenCreated | null>(null);
   const atMax = tokens.length >= INGEST_TOKENS_MAX;
 
   return (
-    <SettingsSection title="Your tokens">
+    <SettingsSection title={copy.title}>
       {created && (
         <TokenSecret created={created} emailDomain={emailDomain} onDone={() => setCreated(null)} />
       )}
       <TokenList tokens={tokens} decks={decks} />
-      {atMax && (
-        <p className="muted">
-          You have {INGEST_TOKENS_MAX} tokens, the most allowed. Revoke one to create another.
-        </p>
-      )}
+      {atMax && <p className="muted">{copy.atMax(INGEST_TOKENS_MAX)}</p>}
       <NewTokenForm decks={bindableDecks(decks)} disabled={atMax} onCreated={setCreated} />
     </SettingsSection>
   );

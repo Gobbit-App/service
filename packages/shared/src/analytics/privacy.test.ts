@@ -4,6 +4,7 @@ import {
   ANALYTICS_PRIVACY_NOTE,
   ANALYTICS_PROMPT,
   ANALYTICS_SETTINGS,
+  ANALYTICS_SETTINGS_COPY,
 } from './privacy';
 
 const ALL = [
@@ -49,5 +50,18 @@ describe('analytics copy (FR-012, D266)', () => {
       expect(choice.allow).toBe('Allow');
       expect(choice.decline).toBe('No thanks');
     }
+  });
+});
+
+describe('settings copy per language (D493)', () => {
+  it('keeps English as the existing constant', () => {
+    expect(ANALYTICS_SETTINGS_COPY.en).toBe(ANALYTICS_SETTINGS);
+  });
+
+  it('has Hebrew for every string and keeps the date slot', () => {
+    const { he } = ANALYTICS_SETTINGS_COPY;
+    expect(Object.keys(he)).toEqual(Object.keys(ANALYTICS_SETTINGS));
+    for (const v of Object.values(he)) expect(v).toMatch(/[א-ת]/);
+    expect(he.since).toContain('{date}');
   });
 });

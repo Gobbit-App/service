@@ -1,13 +1,16 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactElement } from 'react';
+import { MEDIA_IMAGE_MAX_BYTES } from '@gobbit/shared/media-constants';
 import { useOnline } from '../api/offline';
 import { useCloudName } from '../cards/use-cloud-name';
 import { checkImageFile } from '../editor/image-file';
 import { PickButton } from '../editor/fields/PickButton';
 import { useDropImage } from '../editor/use-drop-image';
 import { useImageUpload, type UseImageUploadOptions } from '../editor/use-image-upload';
+import { useFrameLanguage } from '../i18n/reader-frame';
 import { Avatar, type AvatarMember } from '../ui/Avatar';
 import { Button } from '../ui/buttons/Button';
 import { ButtonRow } from '../ui/buttons/ButtonRow';
+import { PROFILE_COPY } from './profile-copy';
 
 // The crop sheet is only needed once a photo is picked: keep it out of the main chunk.
 const AvatarCropper = lazy(() => import('./AvatarCropper'));
@@ -43,6 +46,8 @@ export function PhotoField({
   /** Tests inject a fake signer/uploader. */
   uploadDeps?: Pick<UseImageUploadOptions, 'signer' | 'upload' | 'confirm'>;
 }): ReactElement {
+  const language = useFrameLanguage();
+  const copy = PROFILE_COPY[language];
   const online = useOnline();
   const cloudName = useCloudName();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -67,8 +72,20 @@ export function PhotoField({
   const pick = (file: File) => {
     if (pickDisabled || upload.busy) return;
     const refused = checkImageFile(file);
-    setFileError(refused);
-    if (!refused) setCropping(file);
+    if (!refused) {
+      setFileError(null);
+      setCropping(file);
+    } else if (language === 'en') {
+      setFileError(refused);
+    } else {
+      // Size 0 leaves only the type check, which tells the two refusals apart.
+      const { name, type } = file;
+      setFileError(
+        checkImageFile({ name, type, size: 0 })
+          ? copy.badPhotoType
+          : copy.photoTooBig(Math.round(MEDIA_IMAGE_MAX_BYTES / (1024 * 1024))),
+      );
+    }
   };
   useDropImage(rootRef, pick);
 
@@ -76,32 +93,42 @@ export function PhotoField({
   return (
     <div className="field-group photo-field" ref={rootRef}>
       <div className="profile-preview">
-        <Avatar size="md" member={{ ...member, photo }} ariaLabel="Your avatar, as others see it" />
-        <p className="muted">How others see you</p>
+        <Avatar size="md" member={{ ...member, photo }} ariaLabel={copy.avatarLabel} />
+        <p className="muted">{copy.preview}</p>
       </div>
 
       {cloudName &&
         (upload.busy ? (
           <div className="image-fields__progress" role="status">
             <span>
-              {state.status === 'uploading' ? `Uploading… ${state.percent}%` : 'Adding photo…'}
+              {state.status === 'uploading' ? copy.uploading(state.percent) : copy.adding}
             </span>
-            <Button icon="close" label="Cancel upload" variant="ghost" onClick={upload.cancel} />
+            <Button
+              icon="close"
+              label={copy.cancelUpload}
+              variant="ghost"
+              onClick={upload.cancel}
+            />
           </div>
         ) : (
           <ButtonRow>
             <PickButton
-              label={photo ? 'Replace photo' : 'Add photo'}
+              label={photo ? copy.replacePhoto : copy.addPhoto}
               disabled={pickDisabled}
               onPick={pick}
             />
             {hasCamera() && (
-              <PickButton label="Take photo" capture="user" disabled={pickDisabled} onPick={pick} />
+              <PickButton
+                label={copy.takePhoto}
+                capture="user"
+                disabled={pickDisabled}
+                onPick={pick}
+              />
             )}
             {photo && (
               <Button
                 icon="trash"
-                label="Remove photo"
+                label={copy.removePhoto}
                 variant="ghost"
                 onClick={() => {
                   upload.reset();
@@ -116,11 +143,17 @@ export function PhotoField({
 
       {state.status === 'failed' && (
         <div className="image-fields__failed" role="alert">
-          <p className="field__error">{state.message}</p>
+          <p className="field__error">
+            {language === 'en'
+              ? state.message
+              : state.canRetry
+                ? copy.uploadFailed
+                : copy.uploadUnavailable}
+          </p>
           {state.canRetry && (
             <Button
               icon="refresh"
-              label="Retry upload"
+              label={copy.retryUpload}
               onClick={upload.retry}
               disabled={pickDisabled}
             />

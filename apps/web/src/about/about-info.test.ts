@@ -24,23 +24,26 @@ const config: Omit<AppConfig, 'commit'> = {
 
 describe('versionLabel (D354)', () => {
   it('shortens a commit and links it to the source', () => {
-    expect(versionLabel(SHA)).toEqual({ label: '4553f42', href: `${SOURCE_URL}/commit/${SHA}` });
+    expect(versionLabel(SHA, 'en')).toEqual({
+      label: '4553f42',
+      href: `${SOURCE_URL}/commit/${SHA}`,
+    });
   });
 
   it('names a local build without a link', () => {
-    expect(versionLabel('dev')).toEqual({ label: 'Development build', href: null });
-    expect(versionLabel('  ')).toEqual({ label: 'Development build', href: null });
+    expect(versionLabel('dev', 'en')).toEqual({ label: 'Development build', href: null });
+    expect(versionLabel('  ', 'en')).toEqual({ label: 'Development build', href: null });
   });
 });
 
 describe('serverVersion (D354)', () => {
   it('is null while the server runs the same commit or is unknown', () => {
-    expect(serverVersion(SHA, SHA)).toBeNull();
-    expect(serverVersion(SHA, undefined)).toBeNull();
+    expect(serverVersion(SHA, SHA, 'en')).toBeNull();
+    expect(serverVersion(SHA, undefined, 'en')).toBeNull();
   });
 
   it('shows the server commit when it differs', () => {
-    expect(serverVersion('dev', SHA)?.label).toBe('4553f42');
+    expect(serverVersion('dev', SHA, 'en')?.label).toBe('4553f42');
   });
 });
 
@@ -60,7 +63,8 @@ describe('releasedLabel and copyrightLine (D354)', () => {
 });
 
 describe('serviceCredits (D354)', () => {
-  const keys = (c: Omit<AppConfig, 'commit'>) => serviceCredits(c).map((credit) => credit.key);
+  const keys = (c: Omit<AppConfig, 'commit'>) =>
+    serviceCredits(c, 'en').map((credit) => credit.key);
 
   it('always credits the video hosts, and nothing a bare server lacks', () => {
     expect(keys(config)).toEqual(['video']);

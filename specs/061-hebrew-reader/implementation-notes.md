@@ -96,7 +96,7 @@ This is the curator batch list of Hebrew strings to review, appended per PR.
 | browse/browse-copy.ts | sourceKinds.manual | Added by hand | נוסף ידנית |
 | browse/browse-copy.ts | sourceKinds.link | Saved from a link | נשמר מקישור |
 | browse/browse-copy.ts | sourceKinds.share | Shared from another app | שותף מאפליקציה אחרת |
-| browse/browse-copy.ts | sourceKinds.email | Sent by email | נשלח בדוא״ל |
+| browse/browse-copy.ts | sourceKinds.email | Sent by email | נשלח באימייל |
 | browse/browse-copy.ts | sourceKinds.telegram | Sent from Telegram | נשלח מטלגרם |
 | browse/browse-copy.ts | sourceKinds.import | Imported | יובא |
 | browse/browse-copy.ts | sourceKinds.mcp | Added by an assistant | נוסף על ידי עוזר |
@@ -286,7 +286,7 @@ Curator notes: check the action terms together, since they now come from one tab
 | browse/browse-copy.ts | categoryWithCount | {name}, {count} | {name}, {count} |
 | browse/browse-copy.ts | noNextCategory | No next category | אין קטגוריה הבאה |
 | browse/browse-copy.ts | noPreviousCategory | No previous category | אין קטגוריה קודמת |
-| browse/browse-copy.ts | detected.email | Email {text} | שליחת דוא״ל אל {text} |
+| browse/browse-copy.ts | detected.email | Email {text} | שליחת אימייל אל {text} |
 | browse/browse-copy.ts | detected.phone | Call {text} | התקשרות אל {text} |
 | browse/browse-copy.ts | detected.url | Open {text} | פתיחת {text} |
 | browse/browse-copy.ts | detected.number | Copy {text} | העתקת {text} |
@@ -406,6 +406,202 @@ Curator notes: check the action terms together, since they now come from one tab
 
 Curator notes: "Ask" is שאלה (the mode and the messages); "Thinking…" and "Searching…" use the "ב…" form (בחשיבה…, בחיפוש…); the bell reads "{pending} ממתינות" for one as well, as the English does; the `report-copy.ts` rows are 064 strings reworded to the plural address and to "דק", and the same "חפיסה" → "דק" change was made in `lib/auth-error-host-copy.ts` and in the API's `middleware/host-resolve.ts` and `public/page-copy.ts`.
 
+### PR 5
+
+| File | Key | English | Hebrew |
+| --- | --- | --- | --- |
+| profile/profile-copy.ts | loading | Loading your profile… | בטעינת הפרופיל… |
+| profile/profile-copy.ts | offlineLoad | You're offline. Your profile needs a connection. | אין חיבור לרשת. כדי לראות את הפרופיל צריך חיבור. |
+| profile/profile-copy.ts | loadFailed | Couldn't load your profile. | לא הצלחנו לטעון את הפרופיל. |
+| profile/profile-copy.ts | account | Account | חשבון |
+| profile/profile-copy.ts | signOut | Sign out | התנתקות |
+| profile/profile-copy.ts | firstName | First name | שם פרטי |
+| profile/profile-copy.ts | lastName | Last name | שם משפחה |
+| profile/profile-copy.ts | username | Username | שם משתמש |
+| profile/profile-copy.ts | location | Location | מיקום |
+| profile/profile-copy.ts | usernameHint | Others can currently find you only by email. | כרגע אפשר למצוא אתכם רק לפי כתובת האימייל. |
+| profile/profile-copy.ts | available | Available | השם פנוי |
+| profile/profile-copy.ts | checking | Checking… | בבדיקה… |
+| profile/profile-copy.ts | usernameShape | Use 3–30 letters, digits, ., _ or - | בין 3 ל-30 תווים: אותיות באנגלית, ספרות, נקודה, קו תחתון או מקף |
+| profile/profile-copy.ts | usernameTaken | That name isn't available | השם הזה לא זמין |
+| profile/profile-copy.ts | save | Save | שמירה |
+| profile/profile-copy.ts | reset | Reset | איפוס |
+| profile/profile-copy.ts | saved | Saved. | נשמר. |
+| profile/profile-copy.ts | restored | Restored your unsaved changes. | שחזרנו את השינויים שלא נשמרו. |
+| profile/profile-copy.ts | offline | You're offline. Saving needs a connection. | אין חיבור לרשת. כדי לשמור צריך חיבור. |
+| profile/profile-copy.ts | failed | Couldn't save your profile. Try again. | לא הצלחנו לשמור את הפרופיל. נסו שוב. |
+| profile/profile-copy.ts | limit | Use at most {max} characters. | אפשר להשתמש בתו אחד לכל היותר. / אפשר להשתמש ב-2 תווים לכל היותר. / אפשר להשתמש ב-5 תווים לכל היותר. |
+| profile/profile-copy.ts | discard.title | Discard changes? | לוותר על השינויים? |
+| profile/profile-copy.ts | discard.text | Your changes to your profile haven't been saved. | השינויים בפרופיל לא נשמרו. |
+| profile/profile-copy.ts | discard.keep | Keep editing | המשך עריכה |
+| profile/profile-copy.ts | discard.discard | Discard | ויתור |
+| profile/profile-copy.ts | avatarLabel | Your avatar, as others see it | התמונה שלכם, כפי שאחרים רואים אותה |
+| profile/profile-copy.ts | preview | How others see you | כך אחרים רואים אתכם |
+| profile/profile-copy.ts | uploading | Uploading… {percent}% | בהעלאה… {percent}% |
+| profile/profile-copy.ts | adding | Adding photo… | התמונה בהוספה… |
+| profile/profile-copy.ts | cancelUpload | Cancel upload | ביטול ההעלאה |
+| profile/profile-copy.ts | addPhoto | Add photo | הוספת תמונה |
+| profile/profile-copy.ts | replacePhoto | Replace photo | החלפת תמונה |
+| profile/profile-copy.ts | takePhoto | Take photo | צילום תמונה |
+| profile/profile-copy.ts | removePhoto | Remove photo | הסרת התמונה |
+| profile/profile-copy.ts | retryUpload | Retry upload | ניסיון נוסף |
+| profile/profile-copy.ts | uploadFailed | Couldn't upload the photo. Try again. | לא הצלחנו להעלות את התמונה. נסו שוב. |
+| profile/profile-copy.ts | uploadUnavailable | Photos can't be uploaded here. | אי אפשר להעלות כאן תמונות. |
+| profile/profile-copy.ts | badPhotoType | Choose a JPEG, PNG, WebP or HEIC photo. | בחרו תמונה מסוג JPEG, PNG, WebP או HEIC. |
+| profile/profile-copy.ts | photoTooBig | The photo must be at most {mb} MB. | התמונה יכולה לשקול עד {mb} MB. |
+| profile/profile-copy.ts | cropTitle | Crop your photo | חיתוך התמונה |
+| profile/profile-copy.ts | cropPosition | Photo position. Drag, or use the arrow keys, to move the photo. | מיקום התמונה. גררו, או השתמשו במקשי החיצים, כדי להזיז את התמונה. |
+| profile/profile-copy.ts | zoom | Zoom | הגדלה |
+| profile/profile-copy.ts | usePhoto | Use photo | שימוש בתמונה |
+| profile/profile-copy.ts | cancel | Cancel | ביטול |
+| profile/profile-copy.ts | cropUnreadable | Couldn't read this photo | לא הצלחנו לקרוא את התמונה |
+| settings/settings-copy.ts | title | Settings | הגדרות |
+| settings/settings-copy.ts | loading | Loading settings… | ההגדרות בטעינה… |
+| settings/settings-copy.ts | offline | You're offline. Settings need a connection. | אין חיבור לרשת. ההגדרות זמינות רק עם חיבור. |
+| settings/settings-copy.ts | loadFailed | Couldn't load your settings. | לא הצלחנו לטעון את ההגדרות. |
+| settings/settings-copy.ts | profileTitle | Profile | פרופיל |
+| settings/settings-copy.ts | editProfile | Edit your profile | עריכת הפרופיל |
+| settings/settings-copy.ts | platform.title | Platform | פלטפורמה |
+| settings/settings-copy.ts | platform.waitlist | Waitlist | רשימת המתנה |
+| settings/settings-copy.ts | platform.waitingDecks | Waiting decks | דקים ממתינים |
+| settings/settings-copy.ts | platform.domains | Domains | דומיינים |
+| settings/settings-copy.ts | ingestOff | Sharing into Gobbit is turned off on this server, so tokens won’t create cards yet. | השיתוף אל Gobbit כבוי בשרת הזה, ולכן אסימונים עדיין לא ייצרו כרטיסים. |
+| settings/settings-copy.ts | sendIn.title | Add cards from other apps | הוספת כרטיסים מאפליקציות אחרות |
+| settings/settings-copy.ts | sendIn.intro | A token lets another app, device or email account send links, text and photos to Gobbit. Each one arrives as a draft for review before it becomes a card. Create one token per place you send from, so you can revoke it on its own. | אסימון מאפשר לאפליקציה, למכשיר או לחשבון אימייל לשלוח אל Gobbit קישורים, טקסט ותמונות. כל פריט מגיע כהצעה לסקירה לפני שהוא הופך לכרטיס. צרו אסימון נפרד לכל מקום שממנו אתם שולחים, כדי שתוכלו לבטל כל אחד בנפרד. |
+| settings/settings-copy.ts | sendIn.ways | Ways to use a token | דרכים להשתמש באסימון |
+| settings/settings-copy.ts | sendIn.iphone | iPhone or iPad: | iPhone או iPad: |
+| settings/settings-copy.ts | sendIn.shortcut | {link} and paste a token when it asks. Gobbit then shows up in the share sheet. | {link} והדביקו אסימון כשתתבקשו. מאז Gobbit יופיע בתפריט השיתוף. |
+| settings/settings-copy.ts | sendIn.shortcutLink | add the “Share to Gobbit” Shortcut | הוסיפו את קיצור הדרך “Share to Gobbit” |
+| settings/settings-copy.ts | sendIn.emailLabel | Email: | אימייל: |
+| settings/settings-copy.ts | sendIn.email | each token has its own address at {domain}, shown when you create it. Forward anything to it. | לכל אסימון יש כתובת משלו תחת {domain}, והיא מוצגת כשיוצרים אותו. העבירו אליה כל דבר. |
+| settings/settings-copy.ts | sendIn.scripts | Scripts and other tools: | סקריפטים וכלים אחרים: |
+| settings/settings-copy.ts | sendIn.send | send a {post} to {url} with the header {header} and a {urlField}, {textField} or {filesField} field. | שלחו בקשת {post} אל {url} עם הכותרת {header} ועם אחד השדות {urlField}, {textField} או {filesField}. |
+| settings/settings-copy.ts | tokens.title | Your tokens | האסימונים שלכם |
+| settings/settings-copy.ts | tokens.empty | No tokens yet. Create one below. | אין עדיין אסימונים. אפשר ליצור אחד למטה. |
+| settings/settings-copy.ts | tokens.atMax | You have {n} tokens, the most allowed. Revoke one to create another. | יש לכם אסימון אחד, וזה המרב המותר. בטלו אחד כדי ליצור חדש. / יש לכם שני אסימונים, וזה המרב המותר. בטלו אחד כדי ליצור חדש. / יש לכם 5 אסימונים, וזה המרב המותר. בטלו אחד כדי ליצור חדש. |
+| settings/settings-copy.ts | tokens.revoke | Revoke | ביטול אסימון |
+| settings/settings-copy.ts | tokens.revokeNamed | Revoke {name} | ביטול האסימון {name} |
+| settings/settings-copy.ts | tokens.revokeForGood | Revoke for good | ביטול לצמיתות |
+| settings/settings-copy.ts | tokens.keep | Keep | להשאיר |
+| settings/settings-copy.ts | tokens.unbound | My personal deck (default) | הדק האישי שלי (ברירת מחדל) |
+| settings/settings-copy.ts | tokens.leftDeck | A deck you left | דק שעזבתם |
+| settings/settings-copy.ts | tokens.deckName | {name} | {name} |
+| settings/settings-copy.ts | tokens.neverUsed | Never used | לא היה בשימוש |
+| settings/settings-copy.ts | tokens.lastUsed | Last used {date} | שימוש אחרון: {date} |
+| settings/settings-copy.ts | tokens.name | Name | שם |
+| settings/settings-copy.ts | tokens.namePlaceholder | e.g. iPhone Shortcut, work email | למשל: קיצור דרך ב-iPhone, אימייל של העבודה |
+| settings/settings-copy.ts | tokens.sharesGoTo | Shares go to | השיתופים יגיעו אל |
+| settings/settings-copy.ts | tokens.create | Create token | יצירת אסימון |
+| settings/settings-copy.ts | tokens.creating | Creating… | יוצרים… |
+| settings/settings-copy.ts | tokens.createFailed | Couldn't create the token. Try again. | לא הצלחנו ליצור את האסימון. נסו שוב. |
+| settings/settings-copy.ts | tokens.revokeFailed | Couldn't revoke the token. Try again. | לא הצלחנו לבטל את האסימון. נסו שוב. |
+| settings/settings-copy.ts | secret.copyNow | Copy “{name}” now. | העתיקו עכשיו את “{name}”. |
+| settings/settings-copy.ts | secret.once | It won’t be shown again. Paste it into the Shortcut or tool you’re connecting. | האסימון לא יוצג שוב. הדביקו אותו בקיצור הדרך או בכלי שאתם מחברים. |
+| settings/settings-copy.ts | secret.forward | Or forward emails to this address: | או העבירו הודעות אימייל לכתובת הזאת: |
+| settings/settings-copy.ts | secret.copyToken | Copy token | העתקת האסימון |
+| settings/settings-copy.ts | secret.copyEmail | Copy email address | העתקת כתובת האימייל |
+| settings/settings-copy.ts | secret.done | Done | סיום |
+| settings/settings-copy.ts | copy.idle | Copy | העתקה |
+| settings/settings-copy.ts | copy.copied | Copied | הועתק |
+| settings/settings-copy.ts | copy.failed | Copy failed | ההעתקה נכשלה |
+| settings/settings-copy.ts | appearance.title | Appearance | מראה |
+| settings/settings-copy.ts | appearance.theme | Theme | ערכת נושא |
+| settings/settings-copy.ts | appearance.themes.system | Match device | לפי המכשיר |
+| settings/settings-copy.ts | appearance.themes.light | Light | בהירה |
+| settings/settings-copy.ts | appearance.themes.dark | Dark | כהה |
+| settings/settings-copy.ts | appearance.order | Category order | סדר הקטגוריות |
+| settings/settings-copy.ts | appearance.orders.name | A–Z | א–ת |
+| settings/settings-copy.ts | appearance.orders.oldest | Oldest first | מהישנה |
+| settings/settings-copy.ts | appearance.orders.newest | Newest first | מהחדשה |
+| settings/settings-copy.ts | appearance.note | Saved on this device. | נשמר במכשיר הזה. |
+| settings/settings-copy.ts | notifications.title | Notifications | התראות |
+| settings/settings-copy.ts | notifications.emailSwitch | Email me when a reminder is due | שלחו לי אימייל כשמגיע מועד תזכורת |
+| settings/settings-copy.ts | notifications.emailOffline | You’re offline. Changes need a connection. | אין חיבור לרשת. שינויים דורשים חיבור. |
+| settings/settings-copy.ts | notifications.emailFailed | Couldn’t save. Try again. | לא הצלחנו לשמור. נסו שוב. |
+| settings/settings-copy.ts | notifications.pushIntro | Get a notification on this device when a reminder is due. | קבלו התראה במכשיר הזה כשמגיע מועד תזכורת. |
+| settings/settings-copy.ts | notifications.enable | Turn on notifications on this device | הפעלת התראות במכשיר הזה |
+| settings/settings-copy.ts | notifications.disable | Turn off | כיבוי |
+| settings/settings-copy.ts | notifications.test | Send a test notification | שליחת התראת ניסיון |
+| settings/settings-copy.ts | notifications.on | Notifications are on for this device. | ההתראות פועלות במכשיר הזה. |
+| settings/settings-copy.ts | notifications.support.denied | Notifications are blocked for Gobbit in this browser. Allow them in the browser’s site settings, then come back. | ההתראות של Gobbit חסומות בדפדפן הזה. אשרו אותן בהגדרות האתר בדפדפן, ואז חזרו לכאן. |
+| settings/settings-copy.ts | notifications.support.unsupported | This browser can’t receive notifications. Reminder emails still work. | הדפדפן הזה לא יכול לקבל התראות. תזכורות באימייל עדיין פועלות. |
+| settings/settings-copy.ts | notifications.support.ios-not-installed | On iPhone and iPad, add Gobbit to your Home Screen (Share, then Add to Home Screen) and open it from there to turn on notifications. | ב-iPhone וב-iPad, הוסיפו את Gobbit למסך הבית (שיתוף, ואז הוספה למסך הבית) ופתחו אותו משם כדי להפעיל התראות. |
+| settings/settings-copy.ts | notifications.notice.enabled | Notifications are on. | ההתראות פועלות. |
+| settings/settings-copy.ts | notifications.notice.disabled | Notifications are off for this device. | ההתראות כבויות במכשיר הזה. |
+| settings/settings-copy.ts | notifications.notice.denied | Notifications weren’t allowed. | ההתראות לא אושרו. |
+| settings/settings-copy.ts | notifications.notice.failed | Something went wrong. Try again. | משהו השתבש. נסו שוב. |
+| settings/settings-copy.ts | notifications.sent | Sent to 1 device. / Sent to 2 devices. / Sent to 5 devices. | נשלח למכשיר אחד. / נשלח לשני מכשירים. / נשלח ל-5 מכשירים. |
+| settings/settings-copy.ts | privacyTitle | Privacy | פרטיות |
+| settings/settings-copy.ts | data.title | Your data | המידע שלכם |
+| settings/settings-copy.ts | data.intro | Download everything you have in Gobbit as one file. | הורידו את כל מה שיש לכם ב-Gobbit כקובץ אחד. |
+| settings/settings-copy.ts | data.download | Download my data | הורדת המידע שלי |
+| settings/settings-copy.ts | data.deleteAccount | Delete my account | מחיקת החשבון שלי |
+| settings/settings-copy.ts | data.offline | You’re offline | אין חיבור לרשת |
+| settings/settings-copy.ts | data.rateLimited | Try again later | נסו שוב מאוחר יותר |
+| settings/settings-copy.ts | data.exportFailed | Couldn't download your data. Check your connection and try again. | לא הצלחנו להוריד את המידע. בדקו את החיבור ונסו שוב. |
+| settings/settings-copy.ts | deletion.pageTitle | Delete account | מחיקת חשבון |
+| settings/settings-copy.ts | deletion.loading | Loading what happens to your decks… | בודקים מה יקרה לדקים שלכם… |
+| settings/settings-copy.ts | deletion.offline | You're offline. Deleting your account needs a connection. | אין חיבור לרשת. מחיקת החשבון דורשת חיבור. |
+| settings/settings-copy.ts | deletion.loadFailed | Couldn't load what deleting your account does. | לא הצלחנו לטעון מה קורה כשמוחקים את החשבון. |
+| settings/settings-copy.ts | deletion.mailFailed | We couldn't send the closing email, so nothing changed. Try again. | לא הצלחנו לשלוח את הודעת הסגירה, ולכן שום דבר לא השתנה. נסו שוב. |
+| settings/settings-copy.ts | deletion.changed | Your decks changed while you were here. Check what happens to them now. | הדקים שלכם השתנו בזמן שהייתם כאן. בדקו מה יקרה להם עכשיו. |
+| settings/settings-copy.ts | deletion.failed | Couldn't delete your account. Try again. | לא הצלחנו למחוק את החשבון. נסו שוב. |
+| settings/settings-copy.ts | deletion.blocked | You are a Gobbit platform admin, so your account can't be deleted here. The admin list is set in the deployment config. | אתם מנהלי פלטפורמה של Gobbit, ולכן אי אפשר למחוק את החשבון כאן. רשימת המנהלים נקבעת בהגדרות הפריסה. |
+| settings/settings-copy.ts | deletion.goes | Goes: your profile, your personal deck and its cards, your sign-in, your send-in tokens and your place in every deck. | יימחקו: הפרופיל, הדק האישי והכרטיסים שבו, ההתחברות, אסימוני השליחה והחברות שלכם בכל דק. |
+| settings/settings-copy.ts | deletion.stays | Stays: the cards you made in shared decks, shown with a placeholder name instead of yours. You have {days} days to undo from the link in the email we send. | יישארו: הכרטיסים שיצרתם בדקים משותפים, עם שם כללי במקום שמכם. יש לכם {days} ימים לבטל את המחיקה דרך הקישור באימייל שנשלח. |
+| settings/settings-copy.ts | deletion.decksTitle | Your decks | הדקים שלכם |
+| settings/settings-copy.ts | deletion.decksList | Decks you own | דקים בבעלותכם |
+| settings/settings-copy.ts | deletion.handover | Goes to {name}, who becomes its owner. | הבעלות תעבור אל {name}. |
+| settings/settings-copy.ts | deletion.handoverUnknown | Goes to its new owner, who becomes its owner. | הבעלות תעבור למישהו אחר. |
+| settings/settings-copy.ts | deletion.waiting | Waits for the Gobbit admins to choose an owner among its members. | ימתין עד שמנהלי Gobbit יבחרו בעלים מבין החברים בדק. |
+| settings/settings-copy.ts | deletion.removed | Goes offline now and is deleted after {days} days, unless you undo. | יורד מהרשת עכשיו ויימחק בעוד {days} ימים, אלא אם תבטלו את המחיקה. |
+| settings/settings-copy.ts | deletion.newOwner | New owner of {deck} | בעלים חדשים לדק {deck} |
+| settings/settings-copy.ts | deletion.noOne | No one — wait for an admin | אף אחד — להמתין למנהלים |
+| settings/settings-copy.ts | deletion.member | {name} — {role} | {name} — {role} |
+| settings/settings-copy.ts | deletion.confirmTitle | Confirm | אישור |
+| settings/settings-copy.ts | deletion.understood | I understand what happens to these decks | ברור לי מה יקרה לדקים האלה |
+| settings/settings-copy.ts | deletion.sheetTitle | Delete your account? | למחוק את החשבון? |
+| settings/settings-copy.ts | deletion.sheetText | You will be signed out everywhere now. You have {days} days to undo it. | תנותקו עכשיו מכל המכשירים. יש לכם {days} ימים לבטל את המחיקה. |
+| settings/settings-copy.ts | deletion.keepAccount | Keep my account | להשאיר את החשבון |
+| settings/settings-copy.ts | deletion.delete | Delete | מחיקה |
+| packages/shared/src/analytics/privacy.ts | text | We count the screens you open and the cards you add, edit, share or delete, linked to your account. Never your content, searches or email. Off unless you allow it. | אנחנו סופרים את המסכים שאתם פותחים ואת הכרטיסים שאתם מוסיפים, עורכים, משתפים או מוחקים, בקישור לחשבון שלכם. לעולם לא את התוכן, החיפושים או כתובת האימייל. כבוי כל עוד לא אישרתם. |
+| packages/shared/src/analytics/privacy.ts | switchLabel | Usage analytics | ניתוח שימוש |
+| packages/shared/src/analytics/privacy.ts | unanswered | Not answered yet (off) | עדיין לא עניתם (כבוי) |
+| packages/shared/src/analytics/privacy.ts | since | Since {date} | מאז {date} |
+| packages/shared/src/analytics/privacy.ts | offline | Changing this needs a connection | שינוי הבחירה דורש חיבור לאינטרנט |
+| packages/shared/src/analytics/privacy.ts | failed | Couldn’t save your choice. Try again. | לא הצלחנו לשמור את הבחירה. נסו שוב. |
+| packages/shared/src/analytics/privacy.ts | unconfigured | This server doesn’t measure usage. | השרת הזה לא מודד שימוש. |
+| about/about-copy.ts | tagline | Your deck of useful cards | הדק שלכם לכרטיסים שימושיים |
+| about/about-copy.ts | version | Version | גרסה |
+| about/about-copy.ts | developmentBuild | Development build | גרסת פיתוח |
+| about/about-copy.ts | released | Released | תאריך הפצה |
+| about/about-copy.ts | server | Server | שרת |
+| about/about-copy.ts | updateReady | A new version of Gobbit is ready. | גרסה חדשה של Gobbit מוכנה. |
+| about/about-copy.ts | reload | Reload | טעינה מחדש |
+| about/about-copy.ts | services | Services we use | שירותים שבשימוש |
+| about/about-copy.ts | trademarks | Product names and logos are trademarks of their owners; Gobbit isn't endorsed by them. | שמות המוצרים והלוגואים הם סימני מסחר של בעליהם; Gobbit אינה פועלת בחסותם. |
+| about/about-copy.ts | openSource | Open source | קוד פתוח |
+| about/about-copy.ts | licenseBefore | Gobbit is free software under the  | Gobbit היא תוכנה חופשית ברישיון  |
+| about/about-copy.ts | licenseAfter | , built on open-source packages whose notices ship with the app. | , ובנויה על חבילות קוד פתוח שההודעות המשפטיות שלהן מצורפות לאפליקציה. |
+| about/about-copy.ts | privacyNotice | Privacy notice | הודעת פרטיות |
+| about/about-copy.ts | sourceCode | Source code | קוד המקור |
+| about/about-copy.ts | notices | Open-source notices | הודעות קוד פתוח |
+| about/about-copy.ts | report | Report a problem | דיווח על בעיה |
+| about/about-copy.ts | securityPolicy | Security policy | מדיניות אבטחה |
+| about/about-copy.ts | close | Close | סגירה |
+| about/about-copy.ts | aiName | AI language models | מודלי שפה של בינה מלאכותית |
+| about/about-copy.ts | videoName | YouTube, TikTok and Vimeo | YouTube, TikTok ו-Vimeo |
+| about/about-copy.ts | pushName | Your browser's push service | שירות ההתראות של הדפדפן שלכם |
+| about/about-copy.ts | purposes.cloudinary | stores and delivers card photos | לאחסון ולהצגה של תמונות בכרטיסים |
+| about/about-copy.ts | purposes.ai | search by meaning, Ask and turning shared links into proposed cards | לחיפוש לפי משמעות, למענה על שאלות ולהפיכת קישורים ששותפו לכרטיסים מוצעים |
+| about/about-copy.ts | purposes.video | titles and thumbnails for links to their videos | לכותרות ולתמונות ממוזערות של קישורים לסרטונים שלהם |
+| about/about-copy.ts | purposes.push | delivers notifications you turn on | לשליחת התראות שהפעלתם |
+| about/about-copy.ts | purposes.umami | self-hosted usage statistics, only after you allow them | לנתוני שימוש בשרת שלנו, רק אחרי שאישרתם |
+| app/app-copy.ts | review | Review | לבדיקה |
+| app/app-copy.ts | reviewCount | Review · {n} | לבדיקה · {n} |
+
+Curator notes: a token is אסימון; a draft that waits for review is הצעה, as on the review screens; the iPhone Shortcut is קיצור דרך; an owner is בעלים משותף in the new-owner menu; "Goes to {name}, who becomes its owner" avoids a gendered verb (הבעלות תעבור אל {name}). "Email" is אימייל everywhere in the reader now (two PR 2 and PR 4 rows were changed to match the sign-in and password screens); only 054's reviewed analytics prompt still says דוא״ל.
+
 ## Deviations
 
 - T003 (a): the contract lists the personal deck's top-level ids (`/browse`, `/c/$category`, `/favorites`, `/upcoming`, `/archived`, `/search`, `/new`, `/shares`, `/review`, `/import`, `/links`, `/log`), but they are not in `FileRoutesById`; left out of both lists.
@@ -443,3 +639,10 @@ Curator notes: "Ask" is שאלה (the mode and the messages); "Thinking…" and 
 - T027 (2): found, not fixed (predates 061): a deck whose name has no Latin letters or digits can't be created. `decks.service.ts` `create` derives the slug from the name, gets an empty one and answers 400; categories have a fallback (D445). To fix before Hebrew is switched on.
 - T028: what the ratchet still counts in `ui`, `lib`, `api`, `items`, `event-cards`, `cards` and `browse` is code (selectors, log lines, templates, `Promise`) or used only by the editor (`pageCount`), not reader words; T033's parser scan replaces it. The two `routes` are the settings and profile titles (PR 5).
 - PR 4 screenshots, for T064: in the right-to-left frame a Latin category name ("General") sits on the left of the category list, because the row button is `dir="auto"`, and a bare URL on a link card shows its last slash on the wrong side.
+- T031 (1): `/settings_/delete` moved to the Reader list; `settings/DataSection.tsx` (split out of `SettingsScreen` by the button-row fix) is part of the task.
+- T031 (2): in Hebrew, a refused token request (the limit, no access) reads "couldn't … try again" like any failure, although trying again won't help; the English shows the server's reason (D592).
+- T032 (1): `editor/DiscardChangesDialog` and `use-leave-guard` take an optional `copy` instead of the `subject` prop, because the profile form shares them and a sentence can't be glued from a subject in Hebrew. The editor passes nothing and stays English.
+- T032 (2): `account/UsernameStep.tsx` sits on the English `/set-password` route and stays English.
+- T033 (1): `reader-copy.test.ts` parses the TypeScript instead of matching text, and has no baselines any more: zero offenders and a short list of exact strings nobody reads (this replaces the ratchet described in D590). It covers the listed folders and routes only, and does not flag a lone lower-case word outside JSX and spoken attributes.
+- T033 (2): spec gap, not changed: a publisher who opens a proposed card on `/i/$itemId` sees the review panel (`review/ProposalReview.tsx`) in English on a Hebrew screen, because review is excluded (FR-010). PR 6 should mark the panel `lang="en" dir="ltr"`.
+- T068: added while implementing. The About sheet and the Review button in the bottom bar are in FR-008 but no task owned them. The staging suffix after the name stays English (not shown in production).
