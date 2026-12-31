@@ -121,6 +121,8 @@ The maintainer approved `SENSITIVE_SECOND_CHECK_WINDOW`, default four hours, and
 |----|-----|---------|-----|
 | W1 | MEDIUM | The name has no unit, so a value meant as minutes or seconds would have made the window days long without a sign | Whole hours, 1 to 24; anything else stops the start (T006) |
 
+Also corrected: T006 no longer edits `infra/docker-compose.production.yml`. That file is layered on `docker-compose.yml`, whose shared environment passes both variables. T006 is no longer parallel, since it uses the default from T005.
+
 Skipped: none.
 
 Final check: 55 tasks, FR-001 to FR-036 all have tasks, D718 to D734 are all recorded.

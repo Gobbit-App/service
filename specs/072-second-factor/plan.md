@@ -238,5 +238,5 @@ e2e/tests/smoke/second-step.spec.ts, e2e/tests/full/second-step-*.spec.ts, e2e/f
 
 | Exception | Why needed | Simpler alternative rejected because |
 |-----------|------------|--------------------------------------|
-| Limits other than the window for sensitive changes are constants, not variables (VIII) | they are security limits nobody should tune per server, and each variable needs approval | precedent 065 |
+| Limits other than the window for sensitive changes are constants, not variables (VIII) | the maintainer asked for this one; nobody asked to tune the others per server, and each variable needs approval | precedent 065 |
 | `heldRole` beside `resolveRole` | six places ask who a person is, not what they may do | one function would either expose power or break invites |
