@@ -60,6 +60,11 @@
 - [ ] CHK029 Is it defined from when the four hours count, and what happens in sessions that cannot renew them? [Clarity, Spec §Clarifications, §Edge Cases]
 - [ ] CHK030 Do the rules for platform administrators separate the administration from the decks they maintain or own? [Consistency, Spec §FR-036]
 
+## Share tokens and notices (added 2026-12-31)
+
+- [ ] CHK031 Is it defined which share tokens and mail addresses count as confirmed, and when they stop counting? [Clarity, Spec §FR-023, §FR-024]
+- [ ] CHK032 Is it stated what a lowered person still learns from notices, and what happens when nobody may be notified? [Coverage, Spec §FR-017, §Edge Cases]
+
 ## Notes
 
 - `/speckit-implement` reads the state of these boxes and does not change them.

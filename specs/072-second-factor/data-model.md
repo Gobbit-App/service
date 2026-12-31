@@ -63,7 +63,9 @@ One row per browser and address where a person ticked "Remember this device" (D7
 |--------|--------|
 | `sessions.second_step_at` | new, timestamp, null. When this session passed (D719) |
 | `magic_links.second_step_at` | new, timestamp, null. CHECK: null unless the purpose is `handoff` (D728) |
+| `ingest_tokens.second_step_at` | new, timestamp, null. Copied from the session that made the token; null for every token that exists today (D729) |
 | `ingest_jobs.auto_publish` | CHECK gains `held_second_step` (D729) |
+| `ingest_jobs.raw` | no column change: the stored share gains `stepPassed`, only ever `true`, written by the server (D729) |
 
 No backfill. The down file moves `held_second_step` to `held_not_publisher`, restores the CHECK, then drops the columns and tables.
 
@@ -105,8 +107,8 @@ A set timestamp always means passed. Set without a method happens only for seede
 | Pending cookie session with the cookie of a remembered device: same person, same `domain_id`, not expired | `second_step_at` = `passed_at` of the device, so the session is passed and as old as the real pass |
 | Wrong app code at the second step (not while setting up) | `wrong_in_a_row` + 1, up to 50; the one that reaches 50 mails the person |
 | Any method removed | the person's remembered devices deleted |
-| Last method removed | codes deleted, unused hand-off links voided, `second_step_at` cleared on all sessions |
-| Reset by an administrator | methods and codes deleted, unused hand-off links voided, push subscriptions deleted, all sessions ended |
+| Last method removed | codes deleted, unused hand-off links voided, `second_step_at` cleared on all sessions and share tokens |
+| Reset by an administrator | methods and codes deleted, unused hand-off links voided, push subscriptions deleted, `second_step_at` cleared on all share tokens, all sessions ended |
 | All sessions of a person ended (password set, sign out everywhere, closing, reset) | the person's remembered devices deleted |
 | Deck domain fails or is removed | the domain's remembered devices deleted |
 | "Forget remembered devices" | the person's remembered devices deleted; open sessions stay |

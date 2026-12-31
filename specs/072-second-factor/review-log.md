@@ -96,3 +96,18 @@ The maintainer asked that platform administrators changing communal deck setting
 Skipped: none. Left out on purpose: a separate time for administrators, a server setting for the four hours, repeating the refused change by itself.
 
 Final check: 55 tasks, FR-001 to FR-036 all have tasks, D718 to D734 are all recorded.
+
+## Stage: automated review of the pull request, 2026-12-31 (1 pass)
+
+Four findings of the automated review on the pull request, each checked against the code. The fixes were read by a second reviewer before they were written.
+
+| ID | Sev | Finding | Fix |
+|----|-----|---------|-----|
+| P1 | HIGH | A share token made before the first method counted as passed as soon as the person had one | The token remembers whether its session had passed; the stored share carries it to the worker (D729, FR-023, FR-024, T034, T039) |
+| P2 | HIGH | Notices went out by the stored role, with the titles of private cards | The audience uses the role in force; the owner fallback is defined (D721, FR-017, T033, T037) |
+| P3 | MEDIUM | A new category could be made public with an old pass | `visibility` in the body is asked (contracts/api.md, FR-035, T054) |
+| P4 | LOW | Handing over would have asked a co-owner for the second step before refusing them | The helper runs after the check of the account (D734, T054, T055) |
+
+Skipped: none.
+
+Final check: 55 tasks, FR-001 to FR-036 all have tasks, D718 to D734 are all recorded.

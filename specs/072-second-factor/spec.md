@@ -41,11 +41,11 @@ Words used here: the **second step** is the check itself; a **method** is an aut
 - Q: Can a deck owner reset a member's second step? → A: No. It belongs to the account, not to the deck, and the account may be in other decks (assumed).
 - Q: Can someone turn the second step off? → A: Yes, by removing the last method. A maintainer or owner then has an editor's abilities again (assumed).
 - Q: Does a passkey replace the first step? → A: Not in this feature (assumed).
-- Q: What about things a maintainer sends in without signing in, such as the iPhone Shortcut or mail? → A: Direct publishing keeps working only for a sharer who has a second step set up. Otherwise the share waits for review like an editor's (assumed).
+- Q: What about things a maintainer sends in without signing in, such as the iPhone Shortcut or mail? → A: Direct publishing keeps working only for a sharer who has a second step, and only through a Shortcut or mail address made after passing it. Otherwise the share waits for review like an editor's (assumed).
 - Q: Does it work on a deck's own domain? → A: The app code and recovery codes do. A passkey belongs to the main address, so a person who has only passkeys is sent there to continue (assumed).
 - Q: Which abilities remain for a lowered owner outside the deck tools? → A: Exactly an editor's, with no exceptions list. Leaving a deck and changing one's own settings are not deck tools and stay (assumed).
 - Q: Does the notice tell other members that a maintainer has no second step? → A: No. Only the person sees it; the members list shows the stored role (assumed).
-- Q: Does a lowered maintainer still get mails and notices meant for maintainers? → A: Yes, they still hold the role; opening what the notice is about needs the second step (assumed).
+- Q: Does a lowered maintainer still get mails and notices meant for maintainers? → A: Only about cards an editor may see. A notice shows the title of a card, so one about a private category would tell them what the deck hides (assumed).
 - Q: Is a recovery code a method? Does having only recovery codes count? → A: No. Codes exist only beside a method and are deleted with the last one (assumed).
 - Q: How long is a confirmed session good for? → A: As long as the session itself. Sessions already end by themselves after a time without use, and signing out everywhere ends them all (assumed). Sensitive changes need a more recent one, see below.
 - Q: Can a device be remembered, so that the second step is not asked for there at each sign-in? → A: Yes, for 14 days (decided by the maintainer).
@@ -125,7 +125,7 @@ Avi owns a family deck and has no second step. When he opens the deck he can rea
 
 1. **Given** Avi is an owner or maintainer of a shared deck with no method, **When** he opens it, **Then** he sees what an editor sees plus a notice that says why the deck tools are off and leads to the setup.
 2. **Given** the same, **When** a deck tool is used without going through the page, **Then** the server refuses it.
-3. **Given** the same, **When** he looks for cards in private categories in the deck, search, Ask, Saved, the review list or his data export, **Then** he does not find them, except those an editor would.
+3. **Given** the same, **When** he looks for cards in private categories in the deck, search, Ask, Saved, the review list or his data export, **Then** he does not find them, except those an editor would, and no reminder or event notice tells him about them.
 4. **Given** he finishes the setup, **When** he returns to the deck, **Then** all deck tools are back on this device at once.
 5. **Given** Avi owns a personal deck, **When** he has no method, **Then** everything in that deck works as before and no notice is shown.
 6. **Given** Yael is an editor, **When** Avi makes her a maintainer, **Then** the change is accepted, and Yael gets the deck tools once she has a second step.
@@ -138,6 +138,7 @@ Avi owns a family deck and has no second step. When he opens the deck he can rea
 13. **Given** he passed it five hours ago, **When** he renames the deck, publishes a card or adds a category, **Then** he is not asked.
 14. **Given** a platform administrator who also owns a communal deck and passed it five hours ago, **When** they change any setting of that deck or anything in the administration, **Then** they are asked again; looking around does not ask.
 15. **Given** an owner without a second step, **When** they try to hand over a shared deck, **Then** it is refused until they set one up.
+16. **Given** Avi made his iPhone Shortcut before he had a second step, **When** he sets one up and shares a page, **Then** the share still waits for review and says that a new Shortcut token is needed; with a new one it is published directly.
 
 ---
 
@@ -188,6 +189,7 @@ Noa's community deck has its own address. She signs in there and enters the code
 - A remembered laptop is lost: whoever has it still needs the first step. The person forgets all remembered devices in the settings, or sets a new password, which does the same.
 - A device is remembered at the same moment as all sessions are ended or the last method is removed: it does not stay remembered.
 - An invite sent by an owner who has not set up a second step keeps working, since they are still an owner.
+- A reminder on a card that is only in private categories comes due while no owner has a second step, and nobody else may dismiss it: nobody is notified and it is not sent later; it stays in the list of what is due for the first owner who sets one up.
 - A passkey is copied or its use counter goes backwards: the attempt is refused.
 - The last administrator loses every method: the people who run the server have a written procedure.
 - An account that is closing keeps its methods for the 30 days in which it can be reopened; reopening asks for the second step.
@@ -228,19 +230,19 @@ Noa's community deck has its own address. She signs in there and enters the code
 
 **Requiring it**
 
-- **FR-017**: In a shared or communal deck, a maintainer or owner whose session has not passed a second step MUST have exactly an editor's abilities, for actions and for what they can see. This MUST hold for every current and future action and list, and be enforced on the server.
+- **FR-017**: In a shared or communal deck, a maintainer or owner whose session has not passed a second step MUST have exactly an editor's abilities, for actions and for what they can see, reminders and event notices included. This MUST hold for every current and future action and list, and be enforced on the server.
 - **FR-018**: The stored role MUST NOT change because of FR-017. Promotions, invites and hand-overs MUST work as before whether or not the person receiving the role has a second step.
 - **FR-019**: Where a person's abilities are lowered, the deck MUST show a notice that says so, says why, and leads to the setup. The notice MUST NOT be shown in personal decks, to editors and readers, or once the second step is passed.
 - **FR-020**: Personal decks MUST NOT be affected.
 - **FR-021**: Platform administration MUST require a passed second step. A person who is not an administrator MUST still get "not found"; someone who has yet to pass their second step gets the answer of FR-008 there as everywhere.
 - **FR-022**: Closing an account that owns a shared or communal deck MUST require a second step passed within the last four hours, as deleting the deck does.
-- **FR-023**: Direct publishing of something sent in without a session (Shortcut, mail) MUST only happen for a sharer who has a method. Otherwise it MUST wait for review, and the share MUST show that reason.
-- **FR-035**: In a shared or communal deck, these changes MUST require a second step passed within the last four hours: deleting the deck; handing it over; inviting, changing the role of or removing a member; cancelling an invite; making or revoking an invite link; changing its address, whether it is public, whether visitors see surveys, whether shares publish directly, or who sees a category. A person without a second step MUST be refused them, handing over included.
+- **FR-023**: Direct publishing of something sent in without a session (Shortcut, mail) MUST only happen for a sharer who has a method, through a token or mail address made in a session that had passed a second step. Otherwise it MUST wait for review and be prepared with only what an editor may see, and the share MUST show that reason. The mail about the first method MUST say that older tokens and addresses need to be made again to publish directly.
+- **FR-035**: In a shared or communal deck, these changes MUST require a second step passed within the last four hours: deleting the deck; handing it over; inviting, changing the role of or removing a member; cancelling an invite; making or revoking an invite link; changing its address, whether it is public, whether visitors see surveys, whether shares publish directly, or who sees a category, also when a new category is made with that choice. A person without a second step MUST be refused them, handing over included.
 - **FR-036**: For a platform administrator, every change in the administration, and every change to the settings or categories of a communal deck they maintain or own, MUST require a second step passed within the last four hours. Reading MUST need only a passed one. The reset of FR-024 keeps its ten minutes.
 
 **Getting back in**
 
-- **FR-024**: A platform administrator with a second step passed within the last ten minutes MUST be able to reset a person by address: methods and recovery codes deleted, all sessions ended, remembered devices forgotten, unused moves to a deck's domain voided, notifications to their devices stopped, the person told by mail. Their share tokens stay but can only propose, and the mail MUST say so.
+- **FR-024**: A platform administrator with a second step passed within the last ten minutes MUST be able to reset a person by address: methods and recovery codes deleted, all sessions ended, remembered devices forgotten, unused moves to a deck's domain voided, notifications to their devices stopped, the person told by mail. Their share tokens stay but can only propose, also after a new setup, and the mail MUST say so.
 - **FR-025**: The people who run the server MUST have a written procedure for resetting an administrator when no other administrator can.
 
 **Deck domains**

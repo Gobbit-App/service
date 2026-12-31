@@ -78,7 +78,7 @@ Re-checked after design: passes. Checked again after remembering a device was ad
 | D726 | Ten tries per hour, pause at 50 wrong in a row, constants | no |
 | D727 | Changes need a step passed within ten minutes; lock order; mail | no |
 | D728 | Bearer and hand-off sessions inherit the timestamp | no |
-| D729 | `held_second_step` for shares without a session | no |
+| D729 | `held_second_step` for shares; a share token remembers whether its session had passed | no |
 | D730 | Administrators need it; reset by address; closing an account with a shared deck | ADR-104 |
 | D731 | One web redirect; `heldRole` in the deck DTO; QR drawn in the browser | no |
 | D732 | No switch and no grace period | no |
@@ -104,11 +104,13 @@ specs/072-second-factor/
 packages/shared/src/
 ├── schemas/second-step.ts            # new: DTOs
 ├── schemas/deck.ts                   # heldRole
+├── schemas/ingest.ts                 # stepPassed in the stored share
+├── reminders/dismissers.ts           # owner fallback
 ├── ingest/constants.ts               # held_second_step
 └── limits.ts                         # constants
 packages/db/
 ├── src/schema/second-step.ts         # new: five tables
-├── src/schema/{sessions,magic-links,ingest-jobs}.ts
+├── src/schema/{sessions,magic-links,ingest-jobs,ingest-tokens}.ts
 └── migrations/0048_second_step.sql + down/
 apps/api/src/
 ├── env.ts                            # SECOND_STEP_KEY
@@ -118,8 +120,8 @@ apps/api/src/
 ├── routes/second-step.ts, routes/admin-second-step.ts        # new
 ├── middleware/second-step-gate.ts    # new, beside route-scope.ts
 ├── access/{authorize,recent-step,route-scope,platform-admin,inviter}.ts   # recent-step is new
-├── repositories/{sessions,decks,account-export,invite-links,magic-links,ingest-tokens}.repo.ts
-├── services/{auth,account,decks,memberships,invite-links,categories,saved,pending,ingest,public-pages,export}.service.ts
+├── repositories/{sessions,decks,account-export,invite-links,magic-links,ingest-tokens,reminders}.repo.ts
+├── services/{auth,account,decks,memberships,invite-links,categories,saved,pending,ingest,ingest-tokens,notify,public-pages,export}.service.ts
 ├── lib/cookies.ts, middleware/session-auth.ts, jobs/prune-sign-ins.ts   # remembered device
 ├── ingest/{sharer-role,auto-publish}.ts, jobs/ingest.ts, worker.ts, routes/decks.ts
 ├── mail/{copy,templates}.ts, privacy/personal-data.ts, errors/http-errors.ts, types.ts
@@ -149,14 +151,14 @@ e2e/tests/smoke/second-step.spec.ts, e2e/tests/full/second-step-*.spec.ts, e2e/f
 | FR-009, FR-012 one answer for every bad code | service | `second-step.int.test.ts` |
 | FR-013 limits and pause; a refusal is still counted | service, repo | `second-step.int.test.ts` |
 | FR-014, FR-015, FR-016 every way of signing in | service | `second-step-sign-in.int.test.ts` |
-| FR-017 role lowered for every permission and list | `resolveRole` | `authorize.test.ts`: the whole matrix, unit; `second-step-role.int.test.ts`: deck, search, Ask, Saved, pending, job view, export |
+| FR-017 role lowered for every permission and list | `resolveRole` | `authorize.test.ts`: the whole matrix, unit; `second-step-role.int.test.ts`: deck, search, Ask, Saved, pending, job view, export, notices; `packages/shared/src/reminders/dismissers.test.ts`, unit |
 | D721 callers of `heldRole` | – | `held-role.test.ts`, unit: allow-list |
 | FR-018 roles are still given and kept | – | `second-step-role.int.test.ts` |
 | FR-019, FR-020 notice | web | `SecondStepNote.test.tsx`, component |
 | FR-021, FR-024 administrators | `platform-admin.ts`, service | `platform-admin.test.ts`, unit; `admin-second-step.int.test.ts` |
 | FR-022 closing an account | `account.service` | `account.service.test.ts`, unit |
 | FR-035, FR-036 four hours for sensitive changes | `recent-step.ts`, `platform-admin.ts`, services | `recent-step.test.ts`, unit; `second-step-sensitive.int.test.ts` |
-| FR-023 shares | `auto-publish.ts` | `auto-publish.test.ts`, unit; `ingest-auto-publish.int.test.ts` |
+| FR-023 shares | `ingest-tokens` service and repo, `ingest.service`, `sharer-role.ts`, `auto-publish.ts` | `auto-publish.test.ts`, unit; `ingest-auto-publish.int.test.ts` |
 | FR-026 deck domains | route classes, hand-off | `second-step-sign-in.int.test.ts`; `second-step-domain.spec.ts`, full |
 | FR-027 sealed keys, bound to the person | `seal.ts` | `seal.test.ts`, unit |
 | FR-033 remembered for the same person, browser and address, 14 days, not extended | `session-auth`, service, repo | `second-step-remember.int.test.ts`; `cookies.test.ts`, unit; `second-step-methods.spec.ts`, full |

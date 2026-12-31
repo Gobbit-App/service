@@ -51,7 +51,7 @@ Every `/admin/*` route: 403 `not_set_up` for an administrator without a passed s
 
 ## Sensitive changes (four hours, D734)
 
-The closed list. It applies in shared and communal decks, never in a personal one. "Everyone": whoever the permission allows. "Administrator": only a platform administrator who maintains or owns the deck, and only when it is communal. Order of answers: 404, the permission, `not_set_up`, `not_fresh`. Nothing is written on a refusal.
+The closed list. It applies in shared and communal decks, never in a personal one. "Everyone": whoever the permission allows. "Administrator": only a platform administrator who maintains or owns the deck, and only when it is communal. Order of answers: 404, the permission (for `PUT /decks/{id}/owner` also that the caller's account owns the deck), `not_set_up`, `not_fresh`. Nothing is written on a refusal.
 
 | Route | What | Asked of |
 |-------|------|----------|
@@ -64,12 +64,14 @@ The closed list. It applies in shared and communal decks, never in a personal on
 | `POST /decks/{id}/invite-links`, `DELETE /decks/{id}/invite-links/{linkId}` | all | everyone |
 | `PATCH /decks/{id}/categories/{categoryId}` | `visibility` in the body | everyone |
 | `PATCH /decks/{id}/categories/{categoryId}` | only `name` | administrator |
-| `POST /decks/{id}/categories` | all | administrator |
+| `POST /decks/{id}/categories` | `visibility` in the body | everyone |
+| `POST /decks/{id}/categories` | without `visibility` | administrator |
 
 ## Changed
 
 - Deck DTO: `role` is the role in force; optional `heldRole: 'maintainer' | 'owner'` only when lowered.
 - Every deck route: 403 `second-step-required` (`not_set_up`) in place of the generic 403 when only the second step is missing.
 - `POST /me/deletion`: when the account owns a deck that is not personal, 403 `not_set_up` without a passed step and `not_fresh` when it is older than four hours.
-- `autoPublish` outcomes gain `held_second_step`.
+- `autoPublish` outcomes gain `held_second_step`. Its text names both causes: the sharer has no second step, or the Shortcut or mail address was made before it and a new one is needed.
+- `POST /me/ingest-tokens`: same answer; the token remembers whether the session had passed. `POST /ingest` ignores a `stepPassed` sent by a client.
 - Account export: a `secondStep` section with dates only.
