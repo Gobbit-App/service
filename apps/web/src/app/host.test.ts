@@ -38,6 +38,14 @@ describe('deck host rewrite (D605)', () => {
     expect(hostHref('/saved?label=like')).toEqual({ href: '/saved?label=like', document: false });
   });
 
+  it('keeps notifications and the deck root on the deck host', () => {
+    setDeckHost(host);
+    expect(run(hostRewrite.input, '/notifications')).toBeUndefined();
+    expect(hostHref('/notifications')).toEqual({ href: '/notifications', document: false });
+    expect(hostHref('/?all=true')).toEqual({ href: '/', document: false });
+    expect(hostHref('/')).toEqual({ href: '/', document: false });
+  });
+
   it('sends account destinations to the main site as document links', () => {
     setDeckHost(host);
     expect(hostHref('/settings')).toEqual({ href: 'https://gobbit.app/settings', document: true });

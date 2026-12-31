@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState, type ReactElement } from 'react';
 import { decksQuery } from '../api/queries';
 import { APP_COPY } from '../app/app-copy';
+import { getDeckHost } from '../app/host';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { SEARCH_COPY } from '../search/search-copy';
 import { IconButton } from '../ui/buttons/IconButton';
@@ -45,11 +46,14 @@ export function DeckHeader({
   list,
 }: {
   deck: DeckDetail;
-  /** D200: one level up (`backTarget(screen)`). */
-  back: string;
+  /** D200: one level up (`backTarget(screen)`); null on a deck host's main page. */
+  back: string | null;
   list?: DeckHeaderList | null;
 }): ReactElement {
-  const decks = useQuery(decksQuery());
+  // On its own domain the deck is the whole site: nothing to switch to, no kind to tell apart.
+  const onHost = getDeckHost() !== null;
+  const communal = deck.kind === 'communal' && !onHost;
+  const decks = useQuery({ ...decksQuery(), enabled: !onHost });
   const language = useFrameLanguage();
   const copy = DECK_HEADER_COPY[language];
   const [searchOpen, setSearchOpen] = useState(false);
@@ -69,35 +73,37 @@ export function DeckHeader({
 
   return (
     <header className="app-header deck-header">
-      <IconLink
-        href={back}
-        icon="back"
-        label={APP_COPY[language].back}
-        className="app-header__back"
-      />
+      {back !== null && (
+        <IconLink
+          href={back}
+          icon="back"
+          label={APP_COPY[language].back}
+          className="app-header__back"
+        />
+      )}
       <nav className="deck-crumbs" aria-label={copy.breadcrumb}>
         <ol className="deck-crumbs__list">
           <li className="deck-crumbs__item deck-crumbs__item--deck">
             <h1 className="deck-crumbs__title">
               <NavLink href={deckHref(deck.slug)} className="deck-crumbs__deck">
-                {deck.kind === 'communal' && (
-                  <Icon name="community" className="deck-crumbs__mark" />
-                )}
+                {communal && <Icon name="community" className="deck-crumbs__mark" />}
                 <span className="deck-crumbs__name" dir="auto">
                   {deck.name}
                 </span>
-                {deck.kind === 'communal' && (
+                {communal && (
                   <span className="deck-crumbs__kind">{UI_COPY[deck.language].communal}</span>
                 )}
               </NavLink>
             </h1>
-            <MoreMenu
-              actions={deckSwitchActions(decks.data ?? [], deck.slug, language)}
-              label={copy.switchDeck}
-              icon="caret-down"
-              align="start"
-              triggerClassName="deck-crumbs__caret"
-            />
+            {!onHost && (
+              <MoreMenu
+                actions={deckSwitchActions(decks.data ?? [], deck.slug, language)}
+                label={copy.switchDeck}
+                icon="caret-down"
+                align="start"
+                triggerClassName="deck-crumbs__caret"
+              />
+            )}
           </li>
           {list && (
             <li className="deck-crumbs__item deck-crumbs__item--view">

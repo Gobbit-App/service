@@ -1,6 +1,5 @@
 import type { Category, Deck } from '@gobbit/shared';
 import type { Language } from '@gobbit/shared/i18n';
-import { getDeckHost } from '../app/host';
 import { decksHere, followHandoff, handoffUrl } from '../app/handoff';
 import { DECK_LIST_HREF } from '../app/back-target';
 import { chipHref, deckHref, sameView, type ChipView } from '../ui/chip-order';
@@ -18,7 +17,7 @@ const SYSTEM_VIEW_ICONS: Partial<Record<ChipView['kind'], IconName>> = {
 
 /**
  * D381: the deck switcher. Every deck the user is in (API order), the current one checked, each
- * opening on its main page; then the deck list itself.
+ * opening on its main page; then the deck list itself. Main host only: a deck host has no switcher.
  */
 export function deckSwitchActions(
   decks: readonly Pick<Deck, 'id' | 'slug' | 'name' | 'domain'>[],
@@ -34,18 +33,15 @@ export function deckSwitchActions(
       ...(target ? { onSelect: () => followHandoff(deck, target) } : { href: deckHref(deck.slug) }),
     };
   });
-  // FR-024: a deck host has no deck list to go back to.
-  return getDeckHost()
-    ? rows
-    : [
-        ...rows,
-        {
-          key: 'all-decks',
-          label: DECK_HEADER_COPY[language].allDecks,
-          icon: 'list',
-          href: DECK_LIST_HREF,
-        },
-      ];
+  return [
+    ...rows,
+    {
+      key: 'all-decks',
+      label: DECK_HEADER_COPY[language].allDecks,
+      icon: 'list',
+      href: DECK_LIST_HREF,
+    },
+  ];
 }
 
 /**

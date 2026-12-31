@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent, type ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { Deck } from '@gobbit/shared';
 import { isApiError } from '../api/api-error';
+import { getDeckHost } from '../app/host';
 import { useSubmitShare } from '../api/ingest';
 import { problemMessages } from '../api/problem-messages';
 import { meQuery } from '../api/queries';
@@ -69,7 +70,7 @@ export function ShareForm({
 
   return (
     <form className="card-editor share-form" onSubmit={handleSubmit} noValidate>
-      <DeckPicker decks={decks} value={deck.slug} onChange={setDeckSlug} />
+      {!getDeckHost() && <DeckPicker decks={decks} value={deck.slug} onChange={setDeckSlug} />}
 
       {canUseAi && (
         <label className="admin-public__switch">

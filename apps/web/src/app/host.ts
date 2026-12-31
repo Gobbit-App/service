@@ -4,7 +4,7 @@ import type { LocationRewrite } from '@tanstack/react-router';
 type DeckHost = NonNullable<AppConfig['host']>;
 
 // Routes that mean the same on every host.
-const PASS_THROUGH = ['/i', '/sign-in', '/share', '/auth', '/saved'];
+const PASS_THROUGH = ['/i', '/sign-in', '/share', '/auth', '/saved', '/notifications', '/join'];
 
 let current: DeckHost | null = null;
 
@@ -38,6 +38,8 @@ export function hostHref(href: string): { href: string; document: boolean } {
     return { href: `${path.slice(prefix.length) || '/'}${rest}`, document: false };
   }
   if (isPassThrough(path)) return { href, document: false };
+  // The root is the deck here: there is no deck list, and it never leaves the host.
+  if (path === '/') return { href: '/', document: false };
   return { href: mainUrl(href), document: true };
 }
 

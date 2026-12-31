@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
+import { hostHref } from '../../app/host';
 import { Icon, type IconName } from '../icons/Icon';
 import { isPlainClick, useNavigateHref } from '../NavLink';
 import { classNames, tipText } from './button-props';
@@ -23,16 +24,17 @@ export function IconLink({
   children?: ReactNode;
 }): ReactElement {
   const navigate = useNavigateHref();
+  const target = hostHref(href);
   return (
     <a
-      href={href}
+      href={target.href}
       className={classNames('icon-button', className)}
       aria-label={label}
       data-tip={tipText(label, tip)}
       onClick={(event) => {
-        if (!isPlainClick(event)) return;
+        if (target.document || !isPlainClick(event)) return;
         event.preventDefault();
-        navigate(href);
+        navigate(target.href);
       }}
     >
       <Icon name={icon} />
