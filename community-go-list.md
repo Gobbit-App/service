@@ -78,7 +78,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | **Stage 4 — Waitlist cohort** | | | | |
 | I | I11 | infra | Decommission the home-lab deployment | dropped |
 | I | I12 | docs | Infrastructure docs | no |
-| E | E2b | spec | Hebrew chrome, part 1: the surfaces new people meet first (054) | no |
+| E | E2b | spec | Hebrew chrome, part 1: the surfaces new people meet first (054) | yes |
 | H | H7 | plan | One registration flow, invites ride along (055) | no |
 | H | H8 | spec | Onboarding: invited people learn they are full users (057) | no |
 | L | L4 | spec | Sign-in without magic links, part 1: Google | yes |
@@ -280,10 +280,10 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-31 | B3, B6 | deviation | Location becomes a new field on cards, not a second category as recommended. New item B6 for its spec. | Track B |
 | 2026-12-31 | C6 | decision | No members-only category at launch; one is added later if needed. | Track C |
 | 2026-12-31 | E3a | deviation | No feedback link on cards, since "Report a problem" (064) covers them. What remains is a mail link in the app menu for general feedback. | #260 |
-| 2026-12-31 | I5, E5 | done | The maintainer confirms the nightly backup runs on the production server and uploads to R2 with an alert, with the home-lab copy as the second one. The recorded restore is the one of 2026-12-26, into an empty Postgres rather than a scratch VM. | Track I |
+| 2026-12-31 | I5, E5 | done | The maintainer confirms backups work, with R2 as the primary target. The recorded restore is the one of 2026-12-26, into an empty Postgres rather than a scratch VM. | Track I |
 | 2026-12-31 | I4 | done | The tunnel's catch-all rule for custom domains, the last open point, is confirmed: it routes `www.garimin.gr`. | ADR-099 |
 | 2026-12-31 | E7a | done | The maintainer has read and approved the wording of the privacy notice. | #288 |
-| 2026-12-31 | E2b | done | Part 2 (061) is merged and the native read of the Hebrew is done. Part 1 still waits for 054 T063–T065, so the item itself stays unticked. | #318 |
+| 2026-12-31 | E2b | done | Both parts are merged and the maintainer confirms the Hebrew. The closing converge run of 054 (T065) is not recorded. | #199, #318 |
 
 ## Goal and definition of done
 
@@ -395,7 +395,7 @@ Left out on purpose: table, calc, reminder and event cards on import (events hav
 
 - [ ] **E1. Phase 8 demos 1–6 against production** (`PLAN.md` Phase 8). The public pages are the product for strangers.
 - [ ] **E2a. Right to left reads right** (G9; small fixes, no spec). Hebrew titles, bodies (lists, quotes, tables, links), category names, the search box and results align right to left in the reader, the editor and the public pages, and mixed Hebrew, English and Greek lines keep their order. Found and checked in D7.
-- [ ] **E2b. Hebrew chrome** (G9; spec: a small translation layer; part 1 → [`054-hebrew-chrome`](specs/054-hebrew-chrome/spec.md), part 2 → [`061-hebrew-reader`](specs/061-hebrew-reader/spec.md)). Hebrew labels and a `lang="he" dir="rtl"` frame, first on the surfaces new people meet (public pages, invite page, sign-in, H8a first run), then the rest of the reader. Takes in Track F's "member app in Hebrew".
+- [x] **E2b. Hebrew chrome** (G9; spec: a small translation layer; part 1 → [`054-hebrew-chrome`](specs/054-hebrew-chrome/spec.md), part 2 → [`061-hebrew-reader`](specs/061-hebrew-reader/spec.md)). Hebrew labels and a `lang="he" dir="rtl"` frame, first on the surfaces new people meet (public pages, invite page, sign-in, H8a first run), then the rest of the reader. Takes in Track F's "member app in Hebrew".
 - [ ] **E3a. Feedback link** (G10; small fix). A "report a problem" link on every card and in the app menu that opens a prefilled mail or chat to the curators with the card link. Enough for alpha and the cohort. Narrowed to the app menu (log, 2026-12-31).
 - [x] **E3b. Report a problem** (064, #260) → [`064-report-a-problem`](specs/064-report-a-problem/spec.md) (G10, Phase 14.2; spec). Reports stored and routed to curators, never public; anonymous reports behind the rate limiter.
 - [x] **E4. "Last verified"** (G11; small fix → [`069-last-checked`](specs/069-last-checked/spec.md), see the log). `verifiedAt` shown on cards and public pages, so readers can judge how fresh a phone number or price is.
