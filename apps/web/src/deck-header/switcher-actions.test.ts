@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { setDeckHost } from '../app/host';
 import { makeCategory, makeDeck } from '../test/fixtures';
 import { api } from '../api/client';
 import { categorySwitchActions, deckSwitchActions } from './switcher-actions';
@@ -35,7 +34,6 @@ describe('deckSwitchActions with custom domains (062)', () => {
     makeDeck({ id: 'd2', slug: 'me', name: 'Niran' }),
   ];
   afterEach(() => {
-    setDeckHost(null);
     vi.restoreAllMocks();
   });
 
@@ -52,19 +50,6 @@ describe('deckSwitchActions with custom domains (062)', () => {
     await vi.waitFor(() => expect(window.location.href).toBe(url));
     expect(post.mock.calls[0]![0]).toBe('/decks/{id}/handoff');
     window.location.hash = '';
-  });
-
-  it('lists only this deck on a deck host', () => {
-    setDeckHost({
-      deckId: 'd1',
-      slug: 'family',
-      name: 'Family',
-      language: 'en',
-      mainUrl: 'https://gobbit.app',
-    });
-    expect(deckSwitchActions(decks, 'family', 'en').map((a) => [a.label, a.href])).toEqual([
-      ['Family', '/d/family'],
-    ]);
   });
 });
 

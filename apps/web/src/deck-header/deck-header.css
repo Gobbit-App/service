@@ -56,6 +56,11 @@
   text-decoration: none;
 }
 
+/* No caret on a deck host: the name still stands off the "/". */
+.deck-crumbs__title:last-child {
+  padding-inline-end: var(--space-1);
+}
+
 /* One line always: the name gives up room, never the communal mark. */
 .deck-crumbs__mark {
   flex: none;
