@@ -19,6 +19,7 @@ const { CardEditor } = await import('./CardEditor');
 const deck = makeDeck({ slug: 'family' });
 const categories = [makeCategory({ id: 'cat-general', slug: 'general', isDefault: true })];
 
+const instant = (local: string) => new Date(local).toISOString();
 const set = async (label: string, value: string) =>
   fireEvent.change(await screen.findByLabelText(label), { target: { value } });
 
@@ -58,7 +59,7 @@ describe('CardEditor: create by type', () => {
 
     expect(await savedBody()).toMatchObject({
       type: 'reminder',
-      payload: { showBefore: { amount: 2, unit: 'days' } },
+      payload: { deadline: instant('2030-06-15T10:30'), showBefore: { amount: 2, unit: 'days' } },
     });
   });
 
@@ -69,7 +70,7 @@ describe('CardEditor: create by type', () => {
 
     expect(await savedBody()).toMatchObject({
       type: 'event',
-      payload: { location: 'Town hall', allDay: false },
+      payload: { start: instant('2030-06-15T10:30'), location: 'Town hall', allDay: false },
     });
   });
 
@@ -81,7 +82,7 @@ describe('CardEditor: create by type', () => {
 
     expect(await savedBody()).toMatchObject({
       type: 'survey',
-      payload: { answers: ['Pizza', 'Falafel'] },
+      payload: { answers: ['Pizza', 'Falafel'], noDeadline: true, deadline: null },
     });
   });
 });

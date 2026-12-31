@@ -105,6 +105,11 @@ test('a reminder card: deadline and notice are edited @full', async ({ page, api
   expect(payload['deadline']).toContain(`${next.slice(0, 4)}-06-15`);
   const stored = (await (await api.get(`items/${id}`)).json()) as Saved;
   expect(stored.payload).toEqual(payload);
+
+  // Reopened the way a person does it, from the card the save lands on.
+  await expect(page).toHaveURL(new RegExp(`/i/${id}$`));
+  await page.getByRole('link', { name: 'Edit', exact: true }).click();
+  await expect(page.getByLabel('Deadline')).toHaveValue(next);
 });
 
 test('a survey card: answers and options are edited before anyone answers @full', async ({

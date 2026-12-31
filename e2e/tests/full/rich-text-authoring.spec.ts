@@ -237,6 +237,66 @@ test('Markdown typed by hand turns into the same formatting @full', async ({ pag
   );
 });
 
+/** Save the open card again after reopening it, as a person would. */
+async function reopen(page: Page, id: string): Promise<Locator> {
+  await page.goto(webUrl(`/i/${id}/edit`));
+  const body = bodyOf(page);
+  await body.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  return body;
+}
+
+async function applyLink(page: Page, address: string): Promise<void> {
+  await tool(page, 'Link').click();
+  await page.getByLabel('Link address').fill(address);
+  await page.keyboard.press('Enter');
+}
+
+test('a link on selected words can be added, changed and removed @full', async ({
+  page,
+  webDeck,
+}) => {
+  test.setTimeout(30_000);
+  await openNewCard(page, webDeck.slug, `Link ${webDeck.slug}`);
+  await page.keyboard.type('the plan');
+  await page.keyboard.press('ControlOrMeta+A');
+  await applyLink(page, 'example.com/plan');
+  const saved = await saveCard(page);
+  expect(saved.body).toBe('[the plan](https://example.com/plan)');
+
+  await reopen(page, saved.id);
+  await applyLink(page, 'example.com/new');
+  expect((await saveCard(page, 'PATCH')).body).toBe('[the plan](https://example.com/new)');
+
+  await reopen(page, saved.id);
+  await tool(page, 'Link').click();
+  await page.getByRole('button', { name: 'Remove link' }).click();
+  expect((await saveCard(page, 'PATCH')).body).toBe('the plan');
+});
+
+test('styles stack on selected words and Body text ends a heading @full', async ({
+  page,
+  webDeck,
+}) => {
+  test.setTimeout(30_000);
+  const body = await openNewCard(page, webDeck.slug, `Stacked ${webDeck.slug}`);
+  await tool(page, 'Heading 2').click();
+  await page.keyboard.type('all at once');
+  await tool(page, 'Body text').click();
+  await expect(body.locator('h2')).toHaveCount(0);
+
+  await page.keyboard.press('ControlOrMeta+A');
+  for (const style of ['Bold', 'Italic', 'Underline', 'Large text'])
+    await tool(page, style).click();
+  await pickColour(page, 'Red');
+
+  const saved = await saveCard(page);
+  expect(saved.body).toBe('***:u[:large[:color[all at once]{.red}]]***');
+  const card = await openSaved(page, saved.id);
+  for (const selector of ['strong', 'em', 'u', '.rt-large', '.rt-color--red'])
+    await expect(card.locator(selector), selector).toHaveText('all at once');
+});
+
 /** The stored form of one card using most of the grammar; reopening it must not rewrite it. */
 const EXISTING = [
   '## Plan',
