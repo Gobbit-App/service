@@ -141,6 +141,12 @@ export function PageViewer({
           onClick={() => setZoom((z) => Math.max(0, z - 1))}
         />
         <IconButton
+          icon="undo"
+          label={copy.zoomReset}
+          disabledReason={zoom === 0 ? copy.atFullWidth : null}
+          onClick={() => setZoom(0)}
+        />
+        <IconButton
           icon="zoom-in"
           label={copy.zoomIn}
           disabledReason={zoom === ZOOMS.length - 1 ? copy.atClosestZoom : null}
@@ -170,6 +176,11 @@ export function PageViewer({
               alt={page.alt}
               width={page.width}
               height={page.height}
+              style={
+                page.width && page.height
+                  ? { ['--page-ratio' as string]: String(page.width / page.height) }
+                  : undefined
+              }
               loading={Math.abs(index - current) <= 1 ? 'eager' : 'lazy'}
               decoding="async"
             />

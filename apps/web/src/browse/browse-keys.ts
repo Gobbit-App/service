@@ -14,9 +14,9 @@ const KEY_ACTIONS: Record<string, BrowseKeyAction> = {
   Escape: 'close',
 };
 
-/** Elements that own their keys: text entry and open menus. */
+/** Elements that own their keys: text entry, open menus and a zoomed picture (arrows pan it). */
 const OWNS_KEYS =
-  'input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="menu"]';
+  'input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="menu"], .zoomable__view--zoomed';
 
 /** Content that scrolls sideways on its own keeps ←/→ (a focused wide table, FR-009). */
 const OWNS_SIDEWAYS_KEYS = '.table-card';

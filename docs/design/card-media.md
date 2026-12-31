@@ -112,6 +112,15 @@ Text, reminder, event, table and calc cards take an optional cover image (`link`
 - **No PATCH type change**: a card's type never changes (D12), so "type change with a cover" cannot arise on PATCH; the switch-type warning (D412) applies to the new-card composer only.
 - **Covers sign as `image`** through `use-image-upload.ts`; `use-drop-image.ts` is new (no drop helper existed).
 
+## Zoom (mouse)
+
+A single-photo card and a PDF card's page preview are wrapped in `cards/Zoomable`: zoom out, reset
+and zoom in (1, 1.5, 2, 3×) over the top corner, shown only for a fine pointer with hover; touch
+devices pinch the page. The picture is scaled inside its own box, so the card (and Browse's snap)
+keeps its height, pans by scrolling, and asks for a file up to 2160 px wide while zoomed. A zoomed
+picture owns the arrow keys and long press in Browse. Gallery covers open the full-screen viewer,
+which has the same three controls.
+
 ## Profile photos (046, D423)
 
 A member's profile photo is an `assets` row with `scope = 'profile'`, `owner_user_id` set and no deck. It is signed and recorded through `POST /me/avatar/sign` and `/me/avatar/assets` (same limits and rate keys as deck uploads), in folder `<root>/profiles/<userId>` with tags `profile`, `user:<userId>`. `PATCH /me/profile` accepts only a profile asset owned by the caller and not rejected. The `media-sweep` predicate also counts `users.avatar->>'publicId'` (partial index `users_avatar_public_id_idx`), so a replaced or removed photo is deleted after the 7-day grace. Detail: [profile.md](profile.md).

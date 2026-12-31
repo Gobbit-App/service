@@ -4,6 +4,7 @@ import type { ImagePayload } from './payload-guards';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { CARD_COPY } from './card-copy';
 import { CloudImage } from './CloudImage';
+import { Zoomable } from './Zoomable';
 
 /** Image loading hints (D144): Browse gives the current card priority. */
 export interface ImageLoading {
@@ -34,15 +35,20 @@ export function ImageCard({
 
   return (
     <figure className="image-card">
-      <CloudImage
-        cloudName={cloudName}
-        publicId={payload.publicId}
-        alt={alt}
-        width={payload.width}
-        height={payload.height}
-        priority={priority}
-        onError={() => setHasError(true)}
-      />
+      <Zoomable>
+        {(zoom) => (
+          <CloudImage
+            cloudName={cloudName}
+            publicId={payload.publicId}
+            alt={alt}
+            width={payload.width}
+            height={payload.height}
+            priority={priority}
+            zoom={zoom}
+            onError={() => setHasError(true)}
+          />
+        )}
+      </Zoomable>
     </figure>
   );
 }
