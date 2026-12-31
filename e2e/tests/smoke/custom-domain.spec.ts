@@ -51,6 +51,21 @@ test('@smoke - a deck on its own domain: strangers read it, a member signs in th
     expect(me.decks).toHaveLength(1);
     expect(me.decks[0].slug).toBe(smokeDeck.slug);
 
+    // The deck is the whole site: no switcher, no deck list to go back to, the bell stays here.
+    await page.goto(hostUrl(hostname, `/d/${smokeDeck.slug}`));
+    const title = page.getByRole('heading', { level: 1, name: `Smoke ${smokeDeck.slug}` });
+    await expect(title).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Switch deck' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Back', exact: true })).toHaveCount(0);
+    await page.getByRole('link', { name: /Notifications/ }).click();
+    await page.waitForURL((url) => url.hostname === hostname && url.pathname === '/notifications');
+    await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible();
+
+    // Invite links redirect to /join, which is a page of the deck host too.
+    await page.goto(hostUrl(hostname, '/join'));
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toHaveCount(0);
+    await expect(page.locator('main h1, main h2').first()).toBeVisible();
+
     // An account action is refused here and points at the main site. The "Continue on the main site"
     // screen has no UI trigger on a deck host yet (the menu links leave the host), so the API answer is checked.
     const refused = await page.evaluate(async () => {

@@ -87,6 +87,25 @@ describe('scoped session route classes (062, D599)', () => {
     expect((await call('GET', `/items/${ID}`)).status).toBe(404);
   });
 
+  it('never offers the own-deck note: the personal deck is not on this host', async () => {
+    const { deck, domain } = await setup();
+    const invitee = await createAccountUser(ctx.t.db);
+    await addMember(ctx.t.db, deck, invitee, 'reader');
+    await ctx.t.pool.query(`UPDATE users SET registered_via = 'link_invite' WHERE id = $1`, [
+      invitee.id,
+    ]);
+    await ctx.t.pool.query(
+      'UPDATE memberships SET accepted_at = now(), welcome_dismissed_at = now() WHERE user_id = $1',
+      [invitee.id],
+    );
+    const { token } = await openSession(ctx.t.db, invitee, { kind: 'cookie', domainId: domain.id });
+    const res = await ctx.app.request(`/decks/${deck.id}`, {
+      headers: { host: HOST, Cookie: `__Host-gobbit_session=${token}` },
+    });
+    expect(res.status).toBe(200);
+    expect((await json(res)).ownDeckNote).toBeNull();
+  });
+
   const refused = Object.entries(ROUTE_CLASSES)
     .filter(([, cls]) => cls === 'account' || cls === 'admin')
     .map(([key]) => key);

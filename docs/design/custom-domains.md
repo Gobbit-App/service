@@ -174,6 +174,15 @@ Status: `pending` -> `active` -> `failed` (`services/domains.service.ts`, `nextS
   `/index.html` is the only offline fallback, so public HTML is never kept as the shell. The main host
   keeps its strategy and `/p/` denylist.
 
+## The deck is the whole site
+
+On a deck host the app shows nothing that only means something with several decks: no deck switcher,
+no deck-kind mark in the header, no Back to a deck list (`backTarget` answers null on the deck's main
+page), no deck picker when sharing, no deck name on Saved or notification rows, and no own-deck note (the API
+leaves it out for a scoped session). `hostHref` keeps `/`, `/notifications` and `/join` on the host
+(`host-routes.test.ts` places every top-level route); account pages still open on the main site
+(FR-011), and the "Powered by Gobbit" footer stays (FR-017).
+
 ## Keeping a native app possible
 
 Not planned yet. A later iOS/Android app fronts the main domain and also opens communities that have

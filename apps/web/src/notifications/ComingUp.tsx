@@ -1,6 +1,7 @@
 import { useId, type ReactElement } from 'react';
 import { formatEventStatus } from '@gobbit/shared/event-time';
 import type { ComingUpEntry } from '@gobbit/shared/reminders';
+import { getDeckHost } from '../app/host';
 import { EVENT_CARD_COPY } from '../event-cards/event-card-copy';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { deviceTimeZone } from '../lib/device-time-zone';
@@ -32,7 +33,7 @@ function Entry({
           <bdi>{entry.title}</bdi>
         </span>
         <span className="notifications-entry__meta">
-          {NOTIFICATIONS_COPY[language].withDeck(entry.deck.name, when)}
+          {getDeckHost() ? when : NOTIFICATIONS_COPY[language].withDeck(entry.deck.name, when)}
         </span>
         {entry.location && (
           <span className="notifications-entry__meta">

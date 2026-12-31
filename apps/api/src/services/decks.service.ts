@@ -138,7 +138,9 @@ export function createDecksService({
       if (!m?.acceptedAt) return closed;
       if (m.welcomeDismissedAt) {
         // D535/D539: the own-deck note follows the closed welcome, only for a shared deck
-        const due = deck.kind !== 'personal' && (await users.ownDeckNoteDue(user.id));
+        // Nor on a deck host: the note points at the personal deck, which isn't served there.
+        const due =
+          !user.scope && deck.kind !== 'personal' && (await users.ownDeckNoteDue(user.id));
         return {
           ...closed,
           ownDeckNote: due ? { welcomeClosedAt: m.welcomeDismissedAt.toISOString() } : null,
