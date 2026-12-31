@@ -11,7 +11,11 @@ import {
 } from '@milkdown/kit/core';
 import type { Ctx } from '@milkdown/kit/ctx';
 import { history } from '@milkdown/kit/plugin/history';
-import { commonmark, hardbreakFilterNodes } from '@milkdown/kit/preset/commonmark';
+import {
+  commonmark,
+  hardbreakFilterNodes,
+  inlineCodeSchema,
+} from '@milkdown/kit/preset/commonmark';
 import { toggleMark } from '@milkdown/kit/prose/commands';
 import { Fragment, Slice, type Node as ProseNode } from '@milkdown/kit/prose/model';
 import { EditorState, Plugin } from '@milkdown/kit/prose/state';
@@ -69,10 +73,21 @@ const unmarkBreaks = $prose(
     }),
 );
 
-const underlineKeymap = $useKeymap('underlineKeymap', {
+/** The preset's code mark stops after one typed character; ours carries on like every other style. */
+const inclusiveCode = inlineCodeSchema.extendSchema((prev) => (ctx) => ({
+  ...prev(ctx),
+  inclusive: true,
+}));
+
+const styleKeymap = $useKeymap('styleKeymap', {
   ToggleUnderline: {
     shortcuts: 'Mod-u',
     command: (ctx) => toggleMark(underlineSchema.type(ctx)),
+  },
+  // The preset's Mod-e declines an empty selection, so this one gets the bare cursor.
+  ToggleCodeAtCursor: {
+    shortcuts: 'Mod-e',
+    command: (ctx) => toggleMark(inlineCodeSchema.type(ctx)),
   },
 });
 
@@ -154,13 +169,14 @@ const stateObserver = (options: RichEditorOptions, silence: Silence) =>
 export function editorPlugins(options?: RichEditorOptions, silence: Silence = { on: false }) {
   return [
     commonmark,
+    inclusiveCode,
     history,
     directive,
     normalizeStyles,
     hardBreaks,
     unmarkBreaks,
     styleMarks,
-    underlineKeymap,
+    styleKeymap,
     pasteFilter,
     options ? stateObserver(options, silence) : [],
   ].flat();
