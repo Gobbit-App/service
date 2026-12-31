@@ -72,6 +72,6 @@ The closed list. It applies in shared and communal decks, never in a personal on
 - Deck DTO: `role` is the role in force; optional `heldRole: 'maintainer' | 'owner'` only when lowered.
 - Every deck route: 403 `second-step-required` (`not_set_up`) in place of the generic 403 when only the second step is missing.
 - `POST /me/deletion`: when the account owns a deck that is not personal, 403 `not_set_up` without a passed step and `not_fresh` when it is older than four hours.
-- `autoPublish` outcomes gain `held_second_step`. Its text names both causes: the sharer has no second step, or the Shortcut or mail address was made before it and a new one is needed.
+- `autoPublish` outcomes gain `held_second_step`. Its text names both causes (contracts/ui.md).
 - `POST /me/ingest-tokens`: same answer; the token remembers whether the session had passed. `POST /ingest` ignores a `stepPassed` sent by a client.
 - Account export: a `secondStep` section with dates only.

@@ -20,7 +20,7 @@ Spec, plan and tasks are complete, with no open blocking question. The new serve
 6. **A platform administrator can reset a person's second step.** This is the way back when the phone and the ten recovery codes are all lost. The administrator must check who the person is outside the app. The person is signed out everywhere and gets a mail. A deck owner cannot do this.
 7. **Shares sent from the iPhone Shortcut or by mail wait for review** when the maintainer who sends them has no second step. After setting one up, they need a new Shortcut token or mail address to publish directly again; the old ones keep working, but what they send waits for review. Otherwise a token made earlier by someone in the person's mailbox would publish without any second step. The mail about the setup says so.
 8. **Passkeys work only on the main address.** On a deck's own domain a person uses the app code or a recovery code; someone with only passkeys is sent to the main address to continue.
-9. **Personal access tokens made before a person turns on the second step stop working** and must be made again. Otherwise an old token would be a way around it.
+9. **Personal access tokens made before a person turns on the second step stop working** and must be made again. Otherwise an old token would be a way around it. Shortcut tokens and mail addresses are different (point 7).
 10. **Closing an account that owns a shared deck needs the second step**, from the last four hours, because it affects other people's deck.
 11. **Sensitive changes ask for the second step again when the last one is more than four hours old.** The maintainer asked for this and left open four or eight hours. Four is assumed: it covers one sitting, while eight covers a whole working day and would hardly ever ask. Changing it is one value. Using Gobbit does not extend the time.
     - **Maintainers and owners of shared and communal decks** are asked for: deleting the deck, handing it over, every change to members, invites and invite links, the deck's address, public or private, surveys for visitors, direct publishing, and who sees a category.
@@ -84,4 +84,4 @@ No review findings were skipped.
 | readiness | 2 | 2 | 2 | 0 |
 | remember a device (added 2026-12-31) | 2 | 5 | 5 | 0 |
 | recent second step for sensitive changes (added 2026-12-31) | 1 | 4 | 4 | 0 |
-| automated review of the pull request (2026-12-31) | 1 | 4 | 4 | 0 |
+| automated review of the pull request (2026-12-31) | 2 | 5 | 5 | 0 |

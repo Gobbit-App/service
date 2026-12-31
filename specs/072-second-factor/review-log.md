@@ -97,9 +97,9 @@ Skipped: none. Left out on purpose: a separate time for administrators, a server
 
 Final check: 55 tasks, FR-001 to FR-036 all have tasks, D718 to D734 are all recorded.
 
-## Stage: automated review of the pull request, 2026-12-31 (1 pass)
+## Stage: automated review of the pull request, 2026-12-31 (2 passes)
 
-Four findings of the automated review on the pull request, each checked against the code. The fixes were read by a second reviewer before they were written.
+Five findings of the automated review on the pull request, each checked against the code. P5 came from the review of the first four fixes. A second reader also found the text of a held share, the record of a notice not sent, and tests in the wrong tier missing from the plan and tasks; all three were added.
 
 | ID | Sev | Finding | Fix |
 |----|-----|---------|-----|
@@ -107,6 +107,7 @@ Four findings of the automated review on the pull request, each checked against 
 | P2 | HIGH | Notices went out by the stored role, with the titles of private cards | The audience uses the role in force; the owner fallback is defined (D721, FR-017, T033, T037) |
 | P3 | MEDIUM | A new category could be made public with an old pass | `visibility` in the body is asked (contracts/api.md, FR-035, T054) |
 | P4 | LOW | Handing over would have asked a co-owner for the second step before refusing them | The helper runs after the check of the account (D734, T054, T055) |
+| P5 | HIGH | A reminder already planned was sent without looking at the audience again | `reminderOutgoing` checks it again, as event notices do (D721, T033, T037) |
 
 Skipped: none.
 

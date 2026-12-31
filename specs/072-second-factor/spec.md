@@ -59,7 +59,7 @@ Words used here: the **second step** is the check itself; a **method** is an aut
 - Q: Does the person get a mail when a device is remembered? → A: No. It follows a second step they just passed, and the settings show how many devices are remembered (assumed).
 - Q: Do sensitive changes need a recent second step? → A: Yes, for platform administrators and for the maintainers and owners of a deck (maintainer, 2026-12-31).
 - Q: How recent, four or eight hours? → A: Four, for both groups. It covers one sitting; eight covers a whole working day, so a device left open would hardly ever be asked. The time counts from the second step itself and is not extended by use (assumed).
-- Q: Which changes to a deck are sensitive? → A: Those that decide who has the deck, who gets in and what outsiders see: deleting it, handing it over, every change to members, invites and invite links, its address, public or private, surveys for visitors, direct publishing, and who sees a category. Not the name, the language, category names, new categories, or anything done with cards (assumed).
+- Q: Which changes to a deck are sensitive? → A: Those that decide who has the deck, who gets in and what outsiders see: deleting it, handing it over, every change to members, invites and invite links, its address, public or private, surveys for visitors, direct publishing, and who sees a category, also when it is chosen for a new one. Not the name, the language, category names, other new categories, or anything done with cards (assumed).
 - Q: What does it mean for platform administrators? → A: They have no special power over the settings of a deck; they act in the administration, or as a maintainer or owner of the deck. So both count: every change in the administration, and every change to the settings of a communal deck they maintain or own, the name and language included (assumed).
 - Q: Is the change made by itself after the second step? → A: No. The person comes back to the same page and repeats it (assumed).
 
@@ -135,7 +135,7 @@ Avi owns a family deck and has no second step. When he opens the deck he can rea
 10. **Given** Avi removes his last method, **When** he opens the deck, **Then** he has an editor's abilities and sees the notice again, on every device.
 11. **Given** Avi passed the second step five hours ago, **When** he invites someone to his shared deck, **Then** he is asked for it again, nobody is invited yet, and he comes back to the same page to repeat it.
 12. **Given** he passed it an hour ago, **When** he makes several sensitive changes, **Then** he is not asked.
-13. **Given** he passed it five hours ago, **When** he renames the deck, publishes a card or adds a category, **Then** he is not asked.
+13. **Given** he passed it five hours ago, **When** he renames the deck, publishes a card or adds a category without choosing who sees it, **Then** he is not asked.
 14. **Given** a platform administrator who also owns a communal deck and passed it five hours ago, **When** they change any setting of that deck or anything in the administration, **Then** they are asked again; looking around does not ask.
 15. **Given** an owner without a second step, **When** they try to hand over a shared deck, **Then** it is refused until they set one up.
 16. **Given** Avi made his iPhone Shortcut before he had a second step, **When** he sets one up and shares a page, **Then** the share still waits for review and says that a new Shortcut token is needed; with a new one it is published directly.
@@ -184,12 +184,12 @@ Noa's community deck has its own address. She signs in there and enters the code
 - A code is guessed slowly over weeks: after 50 wrong codes in a row the app code stops being accepted until a passkey or recovery code is used or the person is reset.
 - A session opened before this ships: people have no method then, so they stay signed in; maintainers and owners get the notice.
 - A mailed link, or a move to a deck's domain, that was prepared before the second step was turned on, removed or reset cannot be used to skip it.
-- A personal access token made before the second step was turned on stops working, because it cannot answer the question; the person makes a new one from a confirmed session.
+- A personal access token made before the second step was turned on stops working, because it cannot answer the question; the person makes a new one from a confirmed session. A share token or mail address made before keeps working, but what it sends waits for review.
 - Someone without a second step is the only owner of a deck: the deck stays theirs; member requests, publishing and invites wait.
 - A remembered laptop is lost: whoever has it still needs the first step. The person forgets all remembered devices in the settings, or sets a new password, which does the same.
 - A device is remembered at the same moment as all sessions are ended or the last method is removed: it does not stay remembered.
 - An invite sent by an owner who has not set up a second step keeps working, since they are still an owner.
-- A reminder on a card that is only in private categories comes due while no owner has a second step, and nobody else may dismiss it: nobody is notified and it is not sent later; it stays in the list of what is due for the first owner who sets one up.
+- A reminder on a card that is only in private categories comes due while no owner has a second step, and nobody else may dismiss it: nobody is notified, that is recorded, and it is not sent later; it stays in the list of what is due for the first owner who sets one up.
 - A passkey is copied or its use counter goes backwards: the attempt is refused.
 - The last administrator loses every method: the people who run the server have a written procedure.
 - An account that is closing keeps its methods for the 30 days in which it can be reopened; reopening asks for the second step.
@@ -236,7 +236,7 @@ Noa's community deck has its own address. She signs in there and enters the code
 - **FR-020**: Personal decks MUST NOT be affected.
 - **FR-021**: Platform administration MUST require a passed second step. A person who is not an administrator MUST still get "not found"; someone who has yet to pass their second step gets the answer of FR-008 there as everywhere.
 - **FR-022**: Closing an account that owns a shared or communal deck MUST require a second step passed within the last four hours, as deleting the deck does.
-- **FR-023**: Direct publishing of something sent in without a session (Shortcut, mail) MUST only happen for a sharer who has a method, through a token or mail address made in a session that had passed a second step. Otherwise it MUST wait for review and be prepared with only what an editor may see, and the share MUST show that reason. The mail about the first method MUST say that older tokens and addresses need to be made again to publish directly.
+- **FR-023**: Direct publishing of something sent in without a session (Shortcut, mail) MUST only happen for a sharer who has a method, through a token or mail address made in a session that had passed a second step. Older ones MUST NOT start to count after a setup, and none counts any more once the last method is removed. Otherwise it MUST wait for review and be prepared with only what an editor may see, and the share MUST show that reason. The mail about the first method MUST say that older tokens and addresses need to be made again to publish directly.
 - **FR-035**: In a shared or communal deck, these changes MUST require a second step passed within the last four hours: deleting the deck; handing it over; inviting, changing the role of or removing a member; cancelling an invite; making or revoking an invite link; changing its address, whether it is public, whether visitors see surveys, whether shares publish directly, or who sees a category, also when a new category is made with that choice. A person without a second step MUST be refused them, handing over included.
 - **FR-036**: For a platform administrator, every change in the administration, and every change to the settings or categories of a communal deck they maintain or own, MUST require a second step passed within the last four hours. Reading MUST need only a passed one. The reset of FR-024 keeps its ten minutes.
 

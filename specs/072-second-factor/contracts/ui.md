@@ -11,6 +11,7 @@ English and Hebrew for settings and the notice (typed `Record<Language, T>`); `/
 | Remove, or new codes | `WaitingDecksScreen` confirm sheet | Says what follows; for the last method, that the second step turns off and, when `required`, that deck tools turn off |
 | Section on `/settings/profile` | `settings/PasswordSection` | One line, link "Second step". Not on a deck domain |
 | Notice in the deck | `deck-header/OwnDeckNote` | "Deck tools are off until you set up a second step." and the link "Set up". Cannot be dismissed. On a deck domain the link goes to the main address |
+| Reason of a held share | `review/held-line.ts`, `shares/share-state.ts` | In review: "publishing directly needs the sharer's second step, and a Shortcut or mail address made after it". For the sharer: "to publish directly, set up a second step, then make a new Shortcut token or mail address". English, like the other reasons |
 | `/admin/second-step` | `admin/WaitingDecksScreen`, waitlist form | Address field, "Reset", confirm sheet that names the address and reminds to check who is asking |
 
 Behaviour:

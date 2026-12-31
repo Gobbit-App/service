@@ -121,7 +121,7 @@ apps/api/src/
 ├── middleware/second-step-gate.ts    # new, beside route-scope.ts
 ├── access/{authorize,recent-step,route-scope,platform-admin,inviter}.ts   # recent-step is new
 ├── repositories/{sessions,decks,account-export,invite-links,magic-links,ingest-tokens,reminders}.repo.ts
-├── services/{auth,account,decks,memberships,invite-links,categories,saved,pending,ingest,ingest-tokens,notify,public-pages,export}.service.ts
+├── services/{auth,account,decks,memberships,invite-links,categories,saved,pending,ingest,ingest-tokens,notify,public-pages,export}.service.ts, notify.{outgoing,event-plan}.ts
 ├── lib/cookies.ts, middleware/session-auth.ts, jobs/prune-sign-ins.ts   # remembered device
 ├── ingest/{sharer-role,auto-publish}.ts, jobs/ingest.ts, worker.ts, routes/decks.ts
 ├── mail/{copy,templates}.ts, privacy/personal-data.ts, errors/http-errors.ts, types.ts
@@ -180,6 +180,7 @@ e2e/tests/smoke/second-step.spec.ts, e2e/tests/full/second-step-*.spec.ts, e2e/f
 | Role lowered when a deck is opened | `auth.second_step_gate` | `lowered` · `not_set_up` | requestId, userId, deckId, heldRole | info | distinct people per week (SC-006) | none | `second-step-role.int.test.ts` |
 | Reset by an administrator | `auth.second_step_reset` | `reset`; `refused` · `no_account`, `no_method` (a step that is not fresh is the gate event above) | requestId, actorId, userId when found, sessionsRevoked, devicesForgotten | warn | instance | any `reset` (new rule) | `admin-second-step.int.test.ts` |
 | Share held | `ingest_jobs.auto_publish` | `held_second_step` | on the job | – | aggregate by outcome | none | `auto-publish.test.ts` |
+| Notice not sent because the role is lowered | existing `reminder.notify`, `event.notice` | `skipped` · `ineligible` for each person the stored role would have included; `dropped` · `stale` for a delivery already planned | itemId, userId | info | aggregate by reason | none: expected until people set up | `second-step-role.int.test.ts` |
 | Mail about a change | existing `mail.send` and `mail_sends` | existing | existing | existing | existing | existing | existing |
 
 `lowered` is recorded by `GET /decks/{id}` only, not by every request. Two alert rules are added to `infra/monitoring/alerts.yml`: `SecondStepUnreadable` (page) and `SecondStepReset` (warn).
