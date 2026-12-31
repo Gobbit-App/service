@@ -61,6 +61,11 @@ test('@smoke - a deck on its own domain: strangers read it, a member signs in th
     await page.waitForURL((url) => url.hostname === hostname && url.pathname === '/notifications');
     await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible();
 
+    // Invite links redirect to /join, which is a page of the deck host too.
+    await page.goto(hostUrl(hostname, '/join'));
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toHaveCount(0);
+    await expect(page.locator('main h1, main h2').first()).toBeVisible();
+
     // An account action is refused here and points at the main site. The "Continue on the main site"
     // screen has no UI trigger on a deck host yet (the menu links leave the host), so the API answer is checked.
     const refused = await page.evaluate(async () => {

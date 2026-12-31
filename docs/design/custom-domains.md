@@ -178,8 +178,9 @@ Status: `pending` -> `active` -> `failed` (`services/domains.service.ts`, `nextS
 
 On a deck host the app shows nothing that only means something with several decks: no deck switcher,
 no deck-kind mark in the header, no Back to a deck list (`backTarget` answers null on the deck's main
-page), no deck picker when sharing, and no own-deck note (the API leaves it out for a scoped session).
-`hostHref` keeps `/` and `/notifications` on the host; account pages still open on the main site
+page), no deck picker when sharing, no deck name on Saved or notification rows, and no own-deck note (the API
+leaves it out for a scoped session). `hostHref` keeps `/`, `/notifications` and `/join` on the host
+(`host-routes.test.ts` places every top-level route); account pages still open on the main site
 (FR-011), and the "Powered by Gobbit" footer stays (FR-017).
 
 ## Keeping a native app possible

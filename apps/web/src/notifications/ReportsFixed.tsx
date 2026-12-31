@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, type ReactElement } from 'react';
 import type { ReportFixedEntry } from '@gobbit/shared/reminders';
 import { decksQuery } from '../api/queries';
+import { getDeckHost } from '../app/host';
 import { REPORT_COPY } from '../cards/report-copy';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { NavLink } from '../ui/NavLink';
@@ -27,7 +28,7 @@ export function ReportsFixed({ entries }: { entries: readonly ReportFixedEntry[]
                   <bdi>{entry.title}</bdi>
                 </span>
                 <span className="notifications-entry__meta">
-                  {deck && (
+                  {deck && !getDeckHost() && (
                     <>
                       <bdi>{deck.name}</bdi>
                       {' · '}
