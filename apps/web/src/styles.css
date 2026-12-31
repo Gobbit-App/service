@@ -1568,6 +1568,8 @@ dialog .button-row .button[data-tip]:not([aria-disabled='true'])::after,
 }
 
 .zoomable__view--zoomed {
+  /* The pinned picture must not widen the card. */
+  contain: inline-size;
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -1588,11 +1590,16 @@ dialog .button-row .button[data-tip]:not([aria-disabled='true'])::after,
     display: flex;
     color: #fff;
     background: rgb(0 0 0 / 0.6);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
   }
 
   .zoomable__tools .icon-button {
     color: inherit;
+  }
+
+  /* Clear of the vertical scrollbar. */
+  .zoomable__view--zoomed + .zoomable__tools {
+    margin-inline-end: var(--space-4);
   }
 }
 
@@ -1740,6 +1747,9 @@ dialog .button-row .button[data-tip]:not([aria-disabled='true'])::after,
 /* The box is the photo's own shape, so zooming never pans into empty bars. */
 .page-viewer--x .page-viewer__page img {
   width: calc(min(100%, (100dvh - 7rem) * var(--page-ratio, 100)) * var(--page-zoom, 1));
+  /* Only bites a photo of unknown shape. */
+  max-height: calc((100dvh - 7rem) * var(--page-zoom, 1));
+  object-fit: contain;
 }
 
 .page-viewer__page figcaption {

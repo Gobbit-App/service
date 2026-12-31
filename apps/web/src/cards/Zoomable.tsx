@@ -14,9 +14,17 @@ export function Zoomable({ children }: { children: (zoom: number) => ReactNode }
   const view = useRef<HTMLDivElement>(null);
   const previous = useRef(1);
   const [step, setStep] = useState(0);
+  const [box, setBox] = useState({ width: 0, height: 0 });
   const zoom = ZOOMS[step] ?? 1;
   const zoomed = step > 0;
   const atStart = zoomed ? null : copy.atFullWidth;
+
+  // Scrollbars take room: without the size from before, the picture and the card would shift.
+  const zoomIn = () => {
+    const el = view.current;
+    if (!zoomed && el) setBox({ width: el.offsetWidth, height: el.offsetHeight });
+    setStep((s) => Math.min(ZOOMS.length - 1, s + 1));
+  };
 
   // Keep the middle of what is on screen in the middle.
   useLayoutEffect(() => {
@@ -35,11 +43,17 @@ export function Zoomable({ children }: { children: (zoom: number) => ReactNode }
         className={`zoomable__view${zoomed ? ' zoomable__view--zoomed' : ''}`}
         // Scaling grows to the right, which an RTL scroller could never reach.
         dir="ltr"
+        style={zoomed && box.height ? { height: box.height } : undefined}
         tabIndex={zoomed ? 0 : undefined}
         role={zoomed ? 'group' : undefined}
         aria-label={zoomed ? copy.zoomedPicture : undefined}
       >
-        <div className="zoomable__stage" style={zoomed ? { transform: `scale(${zoom})` } : {}}>
+        <div
+          className="zoomable__stage"
+          style={
+            zoomed ? { transform: `scale(${zoom})`, width: box.width || undefined } : undefined
+          }
+        >
           {children(zoom)}
         </div>
       </div>
@@ -60,7 +74,7 @@ export function Zoomable({ children }: { children: (zoom: number) => ReactNode }
           icon="zoom-in"
           label={copy.zoomIn}
           disabledReason={step === ZOOMS.length - 1 ? copy.atClosestZoom : null}
-          onClick={() => setStep((s) => Math.min(ZOOMS.length - 1, s + 1))}
+          onClick={zoomIn}
         />
       </div>
     </div>

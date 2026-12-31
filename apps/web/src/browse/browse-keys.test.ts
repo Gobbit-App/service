@@ -61,6 +61,14 @@ describe('browseKeyAction', () => {
     expect(press('ArrowDown', table)).toBe('next-card');
   });
 
+  it('leaves every arrow to a zoomed picture, but not Escape', () => {
+    document.body.innerHTML = '<div class="zoomable__view--zoomed" tabindex="0" id="z"></div>';
+    const view = document.getElementById('z');
+    expect(press('ArrowDown', view)).toBeNull();
+    expect(press('ArrowLeft', view)).toBeNull();
+    expect(press('Escape', view)).toBe('close');
+  });
+
   it('acts without a target element', () => {
     expect(press('ArrowDown', null)).toBe('next-card');
   });

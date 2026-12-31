@@ -56,6 +56,9 @@ export function CloudImage({
   const wrapper = useRef<HTMLSpanElement>(null);
   const measured = useElementWidth(wrapper);
   const [state, setState] = useState<LoadState>('loading');
+  // Offline, the sharper file may not load: keep the one already on screen.
+  const [zoomFailed, setZoomFailed] = useState(false);
+  const sharp = zoom > 1 && !zoomFailed;
   const known = width !== undefined && height !== undefined;
   const loading = priority ? 'eager' : 'lazy';
 
@@ -89,13 +92,17 @@ export function CloudImage({
             : cloudinaryImageUrl(cloudName, publicId, 720)
         }
         srcSet={
-          zoom > 1
+          sharp
             ? renditionSrcSet(cloudName, publicId, rendition ?? MEDIA_DELIVERY.image, ZOOM_WIDTHS)
             : rendition
               ? renditionSrcSet(cloudName, publicId, rendition)
               : cloudinarySrcSet(cloudName, publicId)
         }
-        sizes={measured === null ? imageSizesFor(window.innerWidth) : `${measured * zoom}px`}
+        sizes={
+          measured === null
+            ? imageSizesFor(window.innerWidth)
+            : `${measured * (sharp ? zoom : 1)}px`
+        }
         width={known ? width : undefined}
         height={known ? height : undefined}
         loading={loading}
@@ -103,6 +110,7 @@ export function CloudImage({
         decoding="async"
         onLoad={() => setState('loaded')}
         onError={() => {
+          if (sharp) return setZoomFailed(true);
           setState('error');
           onError?.();
         }}
