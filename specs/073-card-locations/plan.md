@@ -10,7 +10,7 @@ Every card gets one nullable location: a text, who it comes from, what is known 
 
 ## Starting point
 
-main @ `f6c6976`, latest migration `0047_reader_language`. Builds on the card cover (one optional object per card with absent/`null` semantics), the last checked date (import field, merge rule, no "Edited"), event cards (their location text), the link preview, `safe-fetch`, the rate counters and the reminder sweep's schedule.
+main @ `e3df7d8`, latest migration `0047_reader_language`. Builds on the card cover (one optional object per card with absent/`null` semantics), the last checked date (import field, merge rule, no "Edited"), event cards (their location text), the link preview, `safe-fetch`, the rate counters and the reminder sweep's schedule.
 
 ## Technical Context
 

@@ -19,7 +19,7 @@
 |----|----------|---------|-----|
 | I3 | LOW | Plan and T037 named a CSV test file that doesn't exist; the CSV cases are in `parse-notes.test.ts` | Named the existing file |
 
-**Pass 3**: clean. All 32 requirements and 8 success criteria are in the traceability table, every constrained field is cited by an implementing task, and no task depends on a later one.
+**Pass 3** (mechanical coverage check only; the full re-read is under Readiness): clean. All 32 requirements and 8 success criteria are in the traceability table, every constrained field is cited by an implementing task, and no task depends on a later one.
 
 | Severity | Found | Fixed | Skipped |
 |----------|-------|-------|---------|
@@ -40,7 +40,7 @@ Assumed load: decks of hundreds to low thousands of cards, an import of several 
 | P3 | Should fix | T028 tests an address that is too long, but nothing said what should happen with it | It is left out, never cut, and the next source is tried (data model, T028) |
 | P4 | Nice to have | `Limits.searchText` was a second name for the length of `Location.text` | Removed |
 
-**Pass 2**: clean. The design adds no table, queue at the write paths, permission or package.
+**Pass 2**: nothing more found here; a side effect of the P2 fix was found later (F1, Readiness). The design adds no table, queue at the write paths, permission or package.
 
 | Severity | Found | Fixed | Skipped |
 |----------|-------|-------|---------|
