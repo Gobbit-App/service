@@ -8,7 +8,12 @@ const button = (name: string) => screen.getByRole('button', { name });
 describe('Zoomable', () => {
   it('keeps the picture when the sharper file cannot load', () => {
     render(
-      <ImageCard payload={{ publicId: 'a/b', width: 10, height: 10 }} alt="Cat" cloudName="demo" />,
+      <ImageCard
+        payload={{ publicId: 'a/b', width: 10, height: 10 }}
+        alt="Cat"
+        cloudName="demo"
+        zoomable
+      />,
     );
     const img = () => screen.getByRole('img', { name: 'Cat' });
     fireEvent.load(img());

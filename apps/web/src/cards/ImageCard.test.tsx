@@ -85,4 +85,9 @@ describe('ImageCard', () => {
       '',
     );
   });
+
+  it('has no zoom controls unless asked (the editor thumbnail)', () => {
+    render(<ImageCard payload={payload} alt="Test image alt text" cloudName="demo" />);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
 });

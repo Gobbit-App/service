@@ -21,10 +21,13 @@ export function ImageCard({
   alt,
   cloudName,
   priority = false,
+  zoomable = false,
 }: {
   payload: ImagePayload;
   alt: string;
   cloudName: string | null;
+  /** The reading card only: the editor's thumbnail is too small for the controls. */
+  zoomable?: boolean;
 } & ImageLoading): ReactElement {
   const [hasError, setHasError] = useState(false);
   const frame = useFrameLanguage();
@@ -33,22 +36,20 @@ export function ImageCard({
     return <p className="card-muted">{CARD_COPY[frame].imageUnavailable}</p>;
   }
 
+  const picture = (zoom?: number) => (
+    <CloudImage
+      cloudName={cloudName}
+      publicId={payload.publicId}
+      alt={alt}
+      width={payload.width}
+      height={payload.height}
+      priority={priority}
+      zoom={zoom}
+      onError={() => setHasError(true)}
+    />
+  );
+
   return (
-    <figure className="image-card">
-      <Zoomable>
-        {(zoom) => (
-          <CloudImage
-            cloudName={cloudName}
-            publicId={payload.publicId}
-            alt={alt}
-            width={payload.width}
-            height={payload.height}
-            priority={priority}
-            zoom={zoom}
-            onError={() => setHasError(true)}
-          />
-        )}
-      </Zoomable>
-    </figure>
+    <figure className="image-card">{zoomable ? <Zoomable>{picture}</Zoomable> : picture()}</figure>
   );
 }
