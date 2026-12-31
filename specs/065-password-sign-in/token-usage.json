@@ -212,7 +212,7 @@
       "step": "converge",
       "continued": true,
       "startedAt": "2026-12-23T21:38:33.136Z",
-      "endedAt": "2026-12-23T22:01:38.862Z",
+      "endedAt": "2026-12-23T22:27:26.277Z",
       "sessionId": "93c19091-c7d5-48a4-aa90-47e2d32d1f86",
       "machine": "yoav-mini",
       "account": {
@@ -220,22 +220,22 @@
       },
       "models": {
         "claude-sonnet-5-6": {
-          "input": 74,
-          "output": 24799,
+          "input": 93,
+          "output": 28388,
           "cacheWrite5m": 3520,
-          "cacheWrite1h": 129593,
-          "cacheRead": 3975679,
-          "costUSD": 1.5704
+          "cacheWrite1h": 138853,
+          "cacheRead": 5205793,
+          "costUSD": 1.8894
         }
       },
       "tokens": {
-        "input": 74,
-        "output": 24799,
-        "cacheWrite": 133113,
-        "cacheRead": 3975679,
-        "total": 4133665
+        "input": 93,
+        "output": 28388,
+        "cacheWrite": 142373,
+        "cacheRead": 5205793,
+        "total": 5376647
       },
-      "costUSD": 1.5704
+      "costUSD": 1.8894
     },
     {
       "id": "7e25643a-0f48-4912-8d12-297b01e63de9#0",
@@ -272,13 +272,13 @@
     "entries": 9,
     "sessions": 5,
     "tokens": {
-      "input": 665,
-      "output": 314974,
-      "cacheWrite": 4183888,
-      "cacheRead": 33730867,
-      "total": 38230394
+      "input": 684,
+      "output": 318563,
+      "cacheWrite": 4193148,
+      "cacheRead": 34960981,
+      "total": 39473376
     },
-    "costUSD": 26.6071,
+    "costUSD": 26.9261,
     "byStep": {
       "checklist": {
         "tokens": 123289,
@@ -297,8 +297,8 @@
         "costUSD": 15.5755
       },
       "converge": {
-        "tokens": 8728819,
-        "costUSD": 2.9358
+        "tokens": 9971801,
+        "costUSD": 3.2548
       }
     },
     "byModel": {
@@ -311,12 +311,12 @@
         "costUSD": 7.9564
       },
       "claude-sonnet-5-6": {
-        "input": 586,
-        "output": 269586,
+        "input": 605,
+        "output": 273175,
         "cacheWrite5m": 3197314,
-        "cacheWrite1h": 467285,
-        "cacheRead": 30456356,
-        "costUSD": 18.6507
+        "cacheWrite1h": 476545,
+        "cacheRead": 31686470,
+        "costUSD": 18.9697
       }
     },
     "byMachine": {
@@ -325,8 +325,18 @@
         "costUSD": 7.9564
       },
       "yoav-mini": {
-        "tokens": 34391127,
-        "costUSD": 18.6507
+        "tokens": 35634109,
+        "costUSD": 18.9697
+      }
+    },
+    "byAccount": {
+      "yoav-mac": {
+        "tokens": 3839267,
+        "costUSD": 7.9564
+      },
+      "yoav-mini": {
+        "tokens": 35634109,
+        "costUSD": 18.9697
       }
     }
   }
