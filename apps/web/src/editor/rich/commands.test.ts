@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { EditorView } from '@milkdown/kit/prose/view';
 import {
   activeColor,
   activeHref,
@@ -169,6 +170,31 @@ describe('rich editor commands (D290)', () => {
       expect(canRedo(view.state)).toBe(true);
       run(view, redoCommand);
       expect(md(markdown())).toBe('*a*');
+    });
+  });
+});
+
+/** docs/bugs/log/2026-12-31-inline-code-stops-after-one-letter.md */
+describe('inline code turned on before typing', () => {
+  const type = (view: EditorView, text: string) => {
+    for (const ch of text) view.dispatch(view.state.tr.insertText(ch));
+  };
+  const modE = (view: EditorView) =>
+    view.someProp('handleKeyDown', (handle) =>
+      handle(view, new KeyboardEvent('keydown', { key: 'e', ctrlKey: true })),
+    );
+
+  it.each([
+    ['the toolbar command', (view: EditorView) => run(view, toggleSimpleMark('code'))],
+    ['Ctrl+E', modE],
+  ])('covers everything typed until turned off: %s', async (_name, toggle) => {
+    await withRichEditor('', ({ view, markdown }) => {
+      toggle(view);
+      expect(isMarkActive(view.state, 'inlineCode')).toBe(true);
+      type(view, 'code');
+      toggle(view);
+      type(view, ' after');
+      expect(md(markdown())).toBe('`code` after');
     });
   });
 });
