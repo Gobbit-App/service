@@ -272,6 +272,9 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-29 | E2b | progress | 061 PR 4 (search and Ask, notifications, deck list and header, Saved, leftovers) opened, still pinned to English. Found: a deck with an all-Hebrew name can't be created, because its address comes from the name; to fix before the switch. | [`061` notes](specs/061-hebrew-reader/implementation-notes.md#deviations) |
 | 2026-12-30 | E2b | progress | 061 PR 5 (settings, profile, delete account, analytics choice) opened, still pinned to English. Added: the About sheet and the Review button, which no task covered. An automated check now fails on any English left in the reader's screens. PR 6 (the switch) follows and waits for a native read of the Hebrew. | [`061` notes](specs/061-hebrew-reader/implementation-notes.md#deviations) |
 | 2026-12-30 | E2b | progress | 061 PR 6 (the switch: a language choice in Settings, Hebrew after joining a Hebrew deck by invite, right to left everywhere in the reader) opened as a draft. It waits for PRs 3 to 5 and a native read of the Hebrew; E2b is ticked when it merges. | [`061` tasks](specs/061-hebrew-reader/tasks.md) |
+| 2026-12-31 | J3 | progress | The first communal deck is live in production on its own domain, `www.garimin.gr`, with a valid certificate; the apex `garimin.gr` answers 301 to it. Not ticked: demo 1's refusals (a non-admin, a personal deck) have not been run on production. | Track J |
+| 2026-12-31 | J4, J6, J7, J9 | progress | Seen on the live domain from outside: the deck's old public address on the main domain answers 301 to it, the install manifest carries the deck's name and is set to Hebrew, right to left, and robots and sitemap name the domain. Not ticked: the deck is not public yet, so a stranger gets the sign-in screen and the sitemap is empty; demos 2, 4 and 5 are open. | Track J |
+| 2026-12-31 | B1 | progress | The communal deck exists with a Latin slug and is not public. Not ticked: the owning user (H2) is not recorded. | Track B |
 
 ## Goal and definition of done
 
@@ -578,7 +581,7 @@ E2E tier: smoke — hosts, images and the deploy path change; no new journeys.
 
 Phase 12 in `PLAN.md`: the communal deck answers on its own domain, and every link for it works there. `PLAN.md` points to `docs/plans/custom-domains.md` and decisions D84–D91 for the detail, but that file is not in the repository; the feature goes through spec-kit before work starts. The rules below are the ones `PLAN.md` states.
 
-Started → [`062-custom-deck-domains`](specs/062-custom-deck-domains/spec.md) (J3–J9, merged: #240, #243, #244, #247; the demos on a deployed instance are open, see the log).
+Started → [`062-custom-deck-domains`](specs/062-custom-deck-domains/spec.md) (J3–J9, merged: #240, #243, #244, #247; live on `www.garimin.gr` as of 2026-12-31, the demos there are open, see the log).
 
 Depends on Track I (the hostnames route to the new origin, and the main domain must be final), Phase 8 public pages, and Phase 11 abuse controls.
 

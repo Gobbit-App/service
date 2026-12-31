@@ -264,6 +264,8 @@ Oct 12: planned (details, decisions D84–D91 and sequencing in `docs/plans/cust
 
 Dec 16: in progress as [`062-custom-deck-domains`](specs/062-custom-deck-domains/spec.md) in four PRs (#240, #243, #244, and PR 4 for install, offline, white-label and docs, open). No demo below has been run on the deployed instance, so none is ticked.
 
+Dec 31: all four PRs are merged (the last is #247), and the first communal deck is live in production on `www.garimin.gr`. The deck is not public yet and no demo has been run in full there, so none is ticked.
+
 Rules:
 - **One deck per domain.** `https://<host>/` is the deck. URLs drop the `/d/<slug>` prefix, and no other deck is reachable on that host. One domain per deck, subdomains only, never a personal deck.
 - **A platform operator assigns domains.** `PLATFORM_ADMINS` (env emails) gates `/admin/domains`. Deck owners see the domain and its status read-only.
