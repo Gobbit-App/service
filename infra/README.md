@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | `docker-compose.yml` | Dokploy (deployed, cloned from `main`) | `api` + `worker` + `web` (GHCR images; `worker` is the API image with the `worker` entrypoint), no database (the API uses the shared Postgres, D67) and no Umami (the shared one, D341), no host ports, rotated container logs, all non-secret deployed values as defaults; only `web` has Traefik labels and joins `dokploy-network` |
 | `docker-compose.production.yml` | `production-deploy.sh` (production server) | Overlay with production addresses, Postgres and `cloudflared` (profile `tunnel`); images by commit; the only host port is Postgres on `127.0.0.1`, for backups |
-| `production-deploy.sh` | `deploy-production.yml` over SSH | Deploys one commit of `main` on the production server |
+| `production-deploy.sh` | `deploy-production.yml` and `reload-production.yml` over SSH | Deploys one commit of `main` on the production server, or reloads the running one |
 | `docker-compose.local.yml` | `pnpm compose:{up,down}` | Adds the local `db` (pgvector/pg17), builds both images from source, publishes ports on `127.0.0.1` (web on 8080), plain-HTTP defaults, API in `development` mode; a local `umami` only with `--profile analytics` (port 3001, alias `gobbit-umami`) |
 | `docker-compose.e2e.yml` | `pnpm test:e2e` only (layered after the two above) | Throwaway e2e stack: `REGISTRATION_MODE=open`, `MAIL_PROVIDER=smtp` to a pinned Mailpit (healthchecked; the mailbox port is published on loopback), the real `umami` on the stack's Postgres with a dummy `ANALYTICS_SITE_ID`, dummy Cloudinary credentials, no host ports except web and the mailbox. No AI, push or email-in keys. Values come from the runner's generated `e2e/.stack/compose.env` (ports, URLs, commit) |
 | `db-init/` | local `db` first start | Creates the `vector` and `pg_trgm` extensions |
@@ -47,7 +47,9 @@ visitor ─HTTPS─▶ Cloudflare ─tunnel─▶ cloudflared ──▶ web:80 (
 Actions → Deploy production ─SSH (forced command)─▶ gobbit-deploy <commit> ──▶ docker compose pull, up --wait
 ```
 
-**Deploy or roll back:** Actions → **Deploy production** → **Run workflow** on `main`. Leave the commit empty to ship what staging runs now, or give the full SHA of a commit that ran on staging (any other is refused). Running it again for the same commit applies changes made to `/opt/gobbit/.env`. Going back to an older commit does not undo migrations.
+**Deploy or roll back:** Actions → **Deploy production** → **Run workflow** on `main`. Leave the commit empty to ship what staging runs now, or give the full SHA of a commit that ran on staging (any other is refused). Going back to an older commit does not undo migrations.
+
+**Apply a `.env` change:** edit `/opt/gobbit/.env`, then Actions → **Reload production** → **Run workflow** on `main` (or, on the server, `sudo gobbit-deploy reload`). It recreates the containers whose settings changed, on the commit already running: no pull, no new code, no deployment record.
 
 **Which version is where:** the repo's [Deployments page](https://github.com/Gobbit-App/service/deployments) lists the commit and history of `Staging` and `Production`; `/version.json` on each site is what it serves right now. CI records a staging deploy only after staging reports the commit.
 
@@ -384,7 +386,7 @@ Paste a Grafana service account token (Editor) that expires within a day. A seco
 
 **Turning off**: empty `GRAFANA_CLOUD_TOKEN` in `/opt/gobbit/.env` and `docker rm -f gobbit-alloy-1` (emptying the token alone leaves a running collector). Silence the rules in Grafana, or `MetricsMissing` rings.
 
-**Replacing a leaked token**: create a new token on the access policy, revoke the old one, put the new one in `/opt/gobbit/.env` and deploy the same commit again. A leaked push token: delete it in the pipeline's service account, create another, and update the `GRAFANA_PUSH_TOKEN` secret.
+**Replacing a leaked token**: create a new token on the access policy, revoke the old one, put the new one in `/opt/gobbit/.env` and run **Reload production**. A leaked push token: delete it in the pipeline's service account, create another, and update the `GRAFANA_PUSH_TOKEN` secret.
 
 **What to do first**, by alert:
 
