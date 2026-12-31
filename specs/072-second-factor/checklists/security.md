@@ -48,6 +48,12 @@
 - [ ] CHK023 Is the absence of a grace period agreed with those who must tell existing maintainers? [Assumption, Spec §Clarifications, §Assumptions]
 - [ ] CHK024 Is the approval of the new server key recorded before implementation? [Dependency, Plan §Needs approval]
 
+## Remembered devices (added 2026-12-31)
+
+- [ ] CHK025 Is it defined for whom, where and how long a device is remembered, and that the first step is still needed? [Clarity, Spec §FR-033]
+- [ ] CHK026 Are all events that must forget remembered devices listed, and is it stated which ones do not? [Completeness, Spec §FR-034, §Clarifications]
+- [ ] CHK027 Is the accepted risk of a lost remembered device written down with its answer? [Assumption, Spec §Assumptions, §Edge Cases]
+
 ## Notes
 
 - `/speckit-implement` reads the state of these boxes and does not change them.

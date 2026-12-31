@@ -13,17 +13,21 @@ All schemas in `packages/shared/src/schemas/second-step.ts`. Errors are `applica
 | Route | Body | Answer |
 |-------|------|--------|
 | `GET /auth/second-step` | – | 200 `{ app: boolean, passkey: boolean }`. The web knows from `app/host.ts` whether it is on a deck domain and where the main address is |
-| `POST /auth/second-step` | `{ code }` | 204. 422 `second-step-refused` for every wrong, used, expired or unusable code; 429 with `Retry-After` when the tries are used up |
+| `POST /auth/second-step` | `{ code, remember? }` | 204. 422 `second-step-refused` for every wrong, used, expired or unusable code; 429 with `Retry-After` when the tries are used up |
 | `POST /auth/second-step/passkey-options` (`account`) | – | 200 the browser's request options. 422 when there is no passkey |
-| `POST /auth/second-step/passkey` (`account`) | `{ credential }` | 204, or 422 `second-step-refused` |
+| `POST /auth/second-step/passkey` (`account`) | `{ credential, remember? }` | 204, or 422 `second-step-refused` |
 
 Cookie only. They also work in a passed session and then renew `second_step_at` (for `not_fresh`). In a session of a person without a method, both POSTs answer 422.
+
+With `remember: true`, a 204 also sets the device cookie: a random token, HttpOnly, SameSite=Lax, Path=/, 14 days, never with a Domain. It is `gobbit_device` on the main address (Secure as the session cookie) and `__Host-gobbit_device` (always Secure) on a deck domain. A new one replaces the one the browser sent. Without `remember`, no device cookie is set or changed. Signing out keeps it.
+
+On any request with a pending **cookie** session and the device cookie of the same person and address, the session becomes passed before the gate looks at it (D733). There is no route for this. A bearer session never uses the cookie.
 
 ## Settings (`route-scope`: `account`, cookie only)
 
 | Route | Body | Answer |
 |-------|------|--------|
-| `GET /me/second-step` | – | 200 `{ app: { addedAt, lastUsedAt, paused } \| null, passkeys: [{ id, addedAt, lastUsedAt }], recoveryCodesLeft, required: boolean }`. `required` = the person is a maintainer or owner of a deck that is not personal, or a platform administrator |
+| `GET /me/second-step` | – | 200 `{ app: { addedAt, lastUsedAt, paused } \| null, passkeys: [{ id, addedAt, lastUsedAt }], recoveryCodesLeft, rememberedDevices: number, required: boolean }`. `rememberedDevices` counts those not expired, on every address. `required` = the person is a maintainer or owner of a deck that is not personal, or a platform administrator |
 | `POST /me/second-step/app` † | – | 200 `{ key, uri }`. 409 when an app is already set up |
 | `POST /me/second-step/app/confirm` † | `{ code }` | 200 `{ recoveryCodes: string[] \| null }`; codes only for the first method. 422 wrong code, 409 no setup started, 429 |
 | `DELETE /me/second-step/app` † | – | 204, 404 |
@@ -31,6 +35,7 @@ Cookie only. They also work in a passed session and then renew `second_step_at` 
 | `POST /me/second-step/passkeys` † | `{ credential }` | 200 `{ recoveryCodes: string[] \| null }`. 422, 409 |
 | `DELETE /me/second-step/passkeys/{id}` † | – | 204, 404 (also for someone else's) |
 | `POST /me/second-step/recovery-codes` † | – | 200 `{ recoveryCodes }`. 409 without a method |
+| `DELETE /me/second-step/devices` | – | 204, also when there are none. Forgets all remembered devices; no fresh step needed, since it only makes the account ask more |
 
 † needs `second_step_at` within ten minutes when the person has a method, else 403 `not_fresh`.
 

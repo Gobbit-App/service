@@ -2,15 +2,21 @@ STATUS: READY
 
 # 072 second step at sign-in — readiness
 
-Spec, plan and tasks are complete, with no open blocking question. **One approval is needed before merging**: see the first decision.
+Spec, plan and tasks are complete, with no open blocking question. The new server secret was approved on 2026-12-31, and remembering a device for 14 days was added the same day.
 
 ## Decisions to check
 
-1. **A new required server secret needs the maintainer's approval.** `SECOND_STEP_KEY` protects the stored authenticator app keys, so a leaked copy of the database cannot make codes. Each server needs its own value before the release is deployed, or the app does not start. Merging this spec lets a machine start building it; the work stops at its first task until the approval date is written in the plan.
+1. **A new required server secret, approved on 2026-12-31.** `SECOND_STEP_KEY` protects the stored authenticator app keys, so a leaked copy of the database cannot make codes. Each server needs its own value before the release is deployed, or the app does not start. Merging this spec lets a machine start building it.
 2. **A maintainer or owner without a second step is lowered, not locked out.** They keep the role and can read and edit, but the maintainer and owner tools are closed until they set one up. A notice tells them, and only them.
 3. **It applies from the first deploy.** There is no grace period and no switch, because a grace period needs a date someone must remember. Maintainers, owners and administrators should be told beforehand; setting up takes about two minutes.
 4. **Who must have it**: maintainers and owners of shared and communal decks (including whoever owns a deck through the account it belongs to), and platform administrators. Owners of only a personal deck are not affected. Readers and editors may turn it on.
-5. **Whoever has a second step is asked at every new sign-in, on every device.** There is no "remember this device". They are not asked again while they stay signed in, except to change the second step itself.
+5. **Whoever has a second step is asked at every new sign-in, unless they had the device remembered.** Ticking "Remember this device for 14 days" skips the second step at later sign-ins in that browser. The mail link, password or Google is always still needed. The 14 days are the maintainer's decision; these details are assumed:
+   - It is off until ticked, and signing in again does not extend the 14 days.
+   - Everyone may use it, administrators too, also after a recovery code. No mail is sent about it.
+   - Changing the second step, or resetting someone else's, still asks unless it was passed in the last ten minutes.
+   - It counts for one browser on one address, so a deck's own domain is remembered separately.
+   - All devices are forgotten when a method is removed, a new password is set, the person signs out everywhere, closes the account or is reset, or chooses "Forget remembered devices" in the settings. An ordinary sign-out keeps the device remembered.
+   - Whoever holds a remembered device with the person's mailbox open on it can sign in during those days.
 6. **A platform administrator can reset a person's second step.** This is the way back when the phone and the ten recovery codes are all lost. The administrator must check who the person is outside the app. The person is signed out everywhere and gets a mail. A deck owner cannot do this.
 7. **Shares sent from the iPhone Shortcut or by mail wait for review** when the maintainer who sends them has no second step. With one, they publish directly as before.
 8. **Passkeys work only on the main address.** On a deck's own domain a person uses the app code or a recovery code; someone with only passkeys is sent to the main address to continue.
@@ -44,7 +50,7 @@ No review findings were skipped.
 - Passkeys in the automated browser tests on the local test stack: checked by task T003.
 - A real phone with a real authenticator app and passkey: checked by hand in task T052.
 - The latest versions of the two new libraries (passkeys and QR codes): looked up when they are added.
-- The security checklist has 24 open questions for the reviewer. They are not ticked by this run.
+- The security checklist has 27 open questions for the reviewer. They are not ticked by this run.
 
 ## Constrained-Field Coverage (final analyze)
 
@@ -54,10 +60,11 @@ No review findings were skipped.
 | `passkeys.id`, `user_id`, `credential_id`, `public_key`, `sign_count`, `transports`, `last_used_at`, `created_at` | T004 | covered |
 | `recovery_codes.user_id`, `code_hash`, `used_at`, `created_at` | T004 | covered |
 | `passkey_challenges.session_id`, `purpose`, `challenge`, `expires_at` | T004 | covered |
+| `remembered_devices.token_hash`, `user_id`, `domain_id`, `passed_at`, `expires_at` | T004 (also T009, T010, T028) | covered |
 | `sessions.second_step_at` | T004, T010 | covered |
 | `magic_links.second_step_at` | T004, T048 | covered |
 | `ingest_jobs.auto_publish` | T004, T039 | covered |
-| `SecondStepCode.code`, `PasskeyAnswer.credential` | T005 | covered |
+| `SecondStepCode.code`, `SecondStepCode.remember`, `PasskeyAnswer.credential`, `PasskeyAnswer.remember` | T005 | covered |
 | `SecondStepReset.email` | T005, T043 | covered |
 
 ## Review stages
@@ -68,3 +75,4 @@ No review findings were skipped.
 | ponytail-review | 1 | 2 | 2 | 0 |
 | security-audit | 1 | 6 | 6 | 0 |
 | readiness | 2 | 2 | 2 | 0 |
+| remember a device (added 2026-12-31) | 1 | 3 | 3 | 0 |

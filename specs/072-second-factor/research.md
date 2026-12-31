@@ -1,6 +1,6 @@
 # Research: Second step at sign-in
 
-Decisions continue the project series at D718. The durable ones become ADR-104 (one ADR: the role in force, the pending session, the key at rest). Code facts were read on `main` @ `5776ee5`.
+Decisions continue the project series at D718. The durable ones become ADR-104 (one ADR: the role in force, the pending session, the key at rest, the remembered device). Code facts were read on `main` @ `5776ee5`.
 
 ## D718 — Enforce at use, by lowering the role in force
 
@@ -61,7 +61,7 @@ Notifications sent by the worker keep using the stored role: the person still ha
 
 ## D723 — The app key is sealed with a new server key
 
-**Decision**: AES-256-GCM with a key derived (HKDF-SHA-256) from a new variable `SECOND_STEP_KEY`, a random 12-byte nonce, and the user id as additional data. At least 32 characters; required in production; a fixed development default as `LOG_HASH_KEY` has. **This needs the maintainer's approval (constitution VII); see the plan.**
+**Decision**: AES-256-GCM with a key derived (HKDF-SHA-256) from a new variable `SECOND_STEP_KEY`, a random 12-byte nonce, and the user id as additional data. At least 32 characters; required in production; a fixed development default as `LOG_HASH_KEY` has. The maintainer approved it on 2026-12-31 (constitution VII).
 
 **Rationale**: Unlike a password, an app key has to be read back, so it cannot be hashed. Database backups are kept away from the server; without this, one backup holds everything needed to make codes for every account (FR-027).
 
@@ -89,7 +89,7 @@ Notifications sent by the worker keep using the stored role: the person still ha
 
 ## D727 — Changing methods
 
-**Decision**: Adding or removing a method, or new recovery codes, needs `second_step_at` within ten minutes when a method exists; otherwise 403 `second-step-required` with `reason: "not_fresh"`. Second-step routes accept cookie sessions only. All writes take the address lock that `auth.service.consume` takes, then the user row `FOR UPDATE`, so no sign-in slips between. Removing the last method deletes recovery codes, voids unused hand-off links and clears `second_step_at` on all of the person's sessions. Every change mails the person after commit, with the existing mail kind `other`.
+**Decision**: Adding or removing a method, or new recovery codes, needs `second_step_at` within ten minutes when a method exists; otherwise 403 `second-step-required` with `reason: "not_fresh"`. Second-step routes accept cookie sessions only. All writes take the address lock that `auth.service.consume` takes, then the user row `FOR UPDATE`, so no sign-in slips between. Removing the last method deletes recovery codes, voids unused hand-off links and clears `second_step_at` on all of the person's sessions. Removing any method forgets the remembered devices (D733). Every change mails the person after commit, with the existing mail kind `other`.
 
 **Rationale**: `second_step_at` already says when the step was passed; no new state.
 
@@ -120,6 +120,20 @@ Notifications sent by the worker keep using the stored role: the person still ha
 **Decision**: The rule holds from the first deploy; there is no switch and no grace period. Operators write to maintainers and owners first.
 
 **Rationale**: A switch is a variable to approve, test in both states and remove. Nothing is lost in the meantime: people read and contribute, shares wait for review, and setup takes minutes.
+
+## D733 — Remembering a device for 14 days
+
+**Decision**: The maintainer asked for it, with 14 days. With `remember`, passing the second step makes a random 32-byte token: the cookie holds the token, `remembered_devices` its SHA-256 with the person, the address (`domain_id`, as in `sessions`), the time of the pass and the end, 14 days later and never moved. The row is written in the transaction of the pass.
+
+- **One check**: `session-auth`, after it has resolved a cookie session that is pending and only when a device cookie came along. Under the address lock and the user row lock of D727 it looks for a row with this hash, this person, this `domain_id` and an end in the future, checks that a method still exists, and sets `sessions.second_step_at` where it is null and the session is not revoked. Then the request goes on as passed. A parallel request that finds it set already reads the value again.
+- **The time of the real pass** is copied, not the current time. Changing methods and the administrator reset therefore still ask (`not_fresh`) with no extra state. Signing in again within ten minutes of the real pass counts as fresh, which is what the rule means.
+- **Forgetting** sits where sessions end: `sessions.repo.revokeAllForUser` and `revokeForDomain` end the sessions first and delete the rows second, in one transaction. They return both counts, so that each caller can record how many devices were forgotten. A pass that is under way updates its session row on the condition that it is not revoked, so either it finds the session ended and writes no device, or its device is there to be deleted. `auth.service.logoutAll` has no event today and gets one.
+- **Any method removed** forgets the devices: the usual reason is a lost phone or laptop, and there is no way to tell which device was which.
+- **The cookie** has no Domain on the main address, like `googleAttemptCookie`, and the `__Host-` prefix on a deck domain. A failed domain is no longer ours but still gets the cookie from browsers, so its rows go with its sessions.
+
+**Rationale**: The table makes forgetting possible, and a leaked database holds only hashes. A single check covers every way of signing in, the next one included (D720).
+
+**Alternatives considered**: A signed cookie without a table (cannot be forgotten, and would use `SECOND_STEP_KEY` for something it was not approved for). Extending the time at each sign-in (a device in use would never be asked again). Keeping the session at sign-out (signing out must end it). Setting the current time on the session (a stolen remembered device could then remove the methods). Main address only (people on a deck's domain would be asked every time).
 
 ## Past bugs that shaped this
 

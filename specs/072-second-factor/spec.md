@@ -22,7 +22,7 @@ What stays true:
 - **Reading and contributing never require it.** A reader or editor who does not want a second step never has to set one up.
 - **Personal decks are not affected.** Nobody else is in them, so nobody else is put at risk.
 - **Nobody is thrown out.** A maintainer or owner without a second step keeps the deck and the role; until the second step is set up they can do what an editor can.
-- **One account, one second step.** It covers every deck the person is in, on every device.
+- **One account, one second step.** It covers every deck the person is in, whichever device they use.
 
 Words used here: the **second step** is the check itself; a **method** is an authenticator app or a passkey; **recovery codes** are one-time codes for a lost device; a deck is **shared** when it is a shared or communal deck, not a personal one; **deck tools** are what maintainers and owners can do and editors cannot.
 
@@ -32,7 +32,7 @@ Words used here: the **second step** is the check itself; a **method** is an aut
 
 - Q: Which people does "maintainer level and above" cover? → A: Maintainers and owners of shared and communal decks, everyone who owns a deck through the account that owns it, and platform administrators. Not owners of personal decks (assumed).
 - Q: What happens to a maintainer or owner who has not set up a second step? → A: They keep the role but have an editor's abilities in that deck until they set one up, with a notice that says so. Blocking them from the whole app would punish reading; only asking would not be enforcement (assumed).
-- Q: When a person has a method, when is it asked for? → A: At every new sign-in, on every device, whatever their role, before anything of the account is shown. Not again during that session, except to change the second step itself (assumed).
+- Q: When a person has a method, when is it asked for? → A: At every new sign-in, whatever their role, before anything of the account is shown, unless they chose to have this device remembered. Not again during that session, except to change the second step itself (assumed).
 - Q: Can readers and editors turn it on? → A: Yes, it is offered to everyone and required only of the roles above (assumed).
 - Q: Is there a grace period when this ships? → A: No. The rule applies from the first deploy. Nothing is lost while waiting, setting up takes about two minutes, and a grace period would need a setting and a date that someone must remember to remove (assumed).
 - Q: Can a deck owner turn the rule off for a deck? → A: No. One rule for all shared decks (assumed).
@@ -48,6 +48,15 @@ Words used here: the **second step** is the check itself; a **method** is an aut
 - Q: Does a lowered maintainer still get mails and notices meant for maintainers? → A: Yes, they still hold the role; opening what the notice is about needs the second step (assumed).
 - Q: Is a recovery code a method? Does having only recovery codes count? → A: No. Codes exist only beside a method and are deleted with the last one (assumed).
 - Q: How long is a confirmed session good for? → A: As long as the session itself. Sessions already end by themselves after a time without use, and signing out everywhere ends them all (assumed).
+- Q: Can a device be remembered, so that the second step is not asked for there at each sign-in? → A: Yes, for 14 days (decided by the maintainer).
+- Q: Is a device remembered by itself? → A: No. The person ticks it each time, and it is off by default, because the device may be shared (assumed).
+- Q: When do the 14 days start? → A: When the second step is passed. Signing in on a remembered device does not extend them (assumed).
+- Q: Does remembering end a session after 14 days? → A: No. It only decides whether a new sign-in is asked (assumed).
+- Q: Does a remembered device also skip the second step for changing methods or resetting a person? → A: No. Those need one passed within the last ten minutes, everywhere (assumed).
+- Q: Who may have a device remembered, and after which method? → A: Everyone with a second step, administrators included, after any method or a recovery code (assumed).
+- Q: What is "a device" here? → A: One browser on one address. The main address and a deck's own domain are remembered separately, and for one person at a time (assumed).
+- Q: When is a device forgotten before the 14 days are over? → A: When any method is removed, on an administrator reset, when all sessions are ended (new password, signing out everywhere, closing the account), when the deck domain it was remembered on is lost, and when the person asks for it in the settings. Signing out does not forget it (assumed).
+- Q: Does the person get a mail when a device is remembered? → A: No. It follows a second step they just passed, and the settings show how many devices are remembered (assumed).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -69,6 +78,7 @@ Noa is a maintainer of her community's deck. In her settings she opens "Second s
 6. **Given** she already has a method and confirmed it more than ten minutes ago, **When** she adds or removes a method or asks for new recovery codes, **Then** she is asked for the second step again first.
 7. **Given** she asks for new recovery codes, **When** they are shown, **Then** none of the old ones work.
 8. **Given** any method is added or removed, **Then** she gets a mail that says what changed and what to do if it was not her.
+9. **Given** two of her devices are remembered, **When** she chooses "Forget remembered devices" in the settings, **Then** the next sign-in on each of them asks for the second step, and open sessions go on.
 
 ---
 
@@ -82,7 +92,7 @@ Noa signs in on a new computer with a mailed link. Before anything of her accoun
 
 **Acceptance Scenarios**:
 
-1. **Given** Noa has a method, **When** she signs in by mail link, password, Google or an invite, **Then** she is asked for the second step before she can see or change anything.
+1. **Given** Noa has a method and is on a device that is not remembered, **When** she signs in by mail link, password, Google or an invite, **Then** she is asked for the second step before she can see or change anything.
 2. **Given** she is asked, **When** she enters the current app code, uses a passkey or enters an unused recovery code, **Then** she continues to where she was heading.
 3. **Given** a wrong code, a code already used, or an expired one, **When** she submits it, **Then** she gets one message that says the code did not work and she stays on the page.
 4. **Given** ten codes were tried in an hour, **When** another comes, right or wrong, **Then** it is refused with a message that says when to try again; her passkey still works.
@@ -91,6 +101,10 @@ Noa signs in on a new computer with a mailed link. Before anything of her accoun
 7. **Given** she resets her password, **When** she opens the mailed link and chooses a new one, **Then** the second step is still asked for.
 8. **Given** Avi has no method, **When** he signs in, **Then** nothing about signing in is different.
 9. **Given** Noa was already signed in on her tablet when she turned the second step on from her laptop, **When** she next uses the tablet, **Then** it asks for the second step.
+10. **Given** she ticked "Remember this device for 14 days" when passing the second step, **When** she signs out and signs in again on that device within 14 days, **Then** she is not asked for the second step; after 14 days she is.
+11. **Given** she did not tick it, **When** she signs in again on that device, **Then** she is asked.
+12. **Given** her device is remembered, **When** Avi, who also has a method, signs in on it, **Then** he is asked for his second step.
+13. **Given** she signed in on a remembered device and passed the second step there yesterday, **When** she adds or removes a method, **Then** she is asked for the second step first.
 
 ---
 
@@ -160,6 +174,8 @@ Noa's community deck has its own address. She signs in there and enters the code
 - A mailed link, or a move to a deck's domain, that was prepared before the second step was turned on, removed or reset cannot be used to skip it.
 - A personal access token made before the second step was turned on stops working, because it cannot answer the question; the person makes a new one from a confirmed session.
 - Someone without a second step is the only owner of a deck: the deck stays theirs; member requests, publishing and invites wait.
+- A remembered laptop is lost: whoever has it still needs the first step. The person forgets all remembered devices in the settings, or sets a new password, which does the same.
+- A device is remembered at the same moment as all sessions are ended or the last method is removed: it does not stay remembered.
 - An invite sent by an owner who has not set up a second step keeps working, since they are still an owner.
 - A passkey is copied or its use counter goes backwards: the attempt is refused.
 - The last administrator loses every method: the people who run the server have a written procedure.
@@ -177,21 +193,24 @@ Noa's community deck has its own address. She signs in there and enters the code
 - **FR-002**: An authenticator app MUST only take effect after a correct code from it has been entered. The key MUST be offered as a picture to scan, as text to copy and as a link that opens an app on the same device.
 - **FR-003**: Setting up the first method MUST create ten one-time recovery codes, shown once, which can be copied. The person MUST be able to replace all of them at any time, and MUST see how many are left.
 - **FR-004**: The settings MUST list each method with the day it was added and the day it was last used, and allow removing each.
-- **FR-005**: Once a person has a method, adding or removing one, or replacing the recovery codes, MUST require a second step passed in this session within the last ten minutes.
-- **FR-006**: Removing the last method MUST turn the second step off: recovery codes are deleted, and no session of that person counts as confirmed any more.
+- **FR-005**: Once a person has a method, adding or removing one, or replacing the recovery codes, MUST require a second step passed on this device within the last ten minutes. Being on a remembered device is not enough.
+- **FR-006**: Removing the last method MUST turn the second step off: recovery codes are deleted, and no session of that person counts as confirmed any more. Removing any method MUST also forget all remembered devices.
 - **FR-007**: The person MUST get a mail when a method is added or removed, when recovery codes are replaced, when one is used, when app codes stop being accepted after too many wrong ones (FR-013) and when an administrator resets them. The mail MUST NOT contain a code or key. A mail that cannot be sent MUST NOT undo the change.
 
 **Asking for it**
 
-- **FR-008**: When a person with a method signs in by any way there is, the new session MUST NOT give access to anything of the account, except passing the second step and signing out, until it is passed. This MUST be enforced on the server for every action, including ones added later.
+- **FR-008**: When a person with a method signs in by any way there is, the new session MUST NOT give access to anything of the account, except passing the second step and signing out, until it is passed. The only exception is a device remembered for that person (FR-033). This MUST be enforced on the server for every action, including ones added later.
 - **FR-009**: The second step MUST be passed with any one of: the current app code, a passkey registered by that person, or an unused recovery code.
 - **FR-010**: An app code MUST be accepted once only, and only from the current 30-second step or the one before or after. A recovery code MUST be accepted once only.
 - **FR-011**: After passing, the person MUST arrive where they were heading, and text not yet saved on the device MUST be kept.
 - **FR-012**: Every wrong, used or expired code MUST give the same answer.
 - **FR-013**: Tries MUST be limited to ten app codes and, counted separately, ten recovery codes per person per hour, counted before the code is checked. After 50 wrong app codes in a row, app codes MUST stop being accepted until a passkey or recovery code succeeds or the person is reset. Neither limit may stop a passkey.
-- **FR-014**: Resetting a password or asking for a mailed link MUST NOT remove or skip the second step.
+- **FR-014**: Resetting a password or asking for a mailed link MUST NOT remove or skip the second step. Setting a new password MUST forget all remembered devices.
 - **FR-015**: Turning the second step on MUST apply to sessions already open on the person's other devices.
 - **FR-016**: A session made from a confirmed one, on a deck's domain or for a personal access token, MUST count as confirmed exactly when the session it came from does, and MUST stop counting when the second step is turned off or reset.
+
+- **FR-033**: When passing the second step, the person MUST be able to choose that this device is remembered; the choice MUST be off by default. For 14 days from that moment, a new sign-in of the same person in the same browser on the same address MUST NOT ask for the second step. The time MUST NOT be extended by signing in, and the first step MUST always be needed. What the device keeps MUST be stored by the service so that a copy of the database cannot be used in its place.
+- **FR-034**: The settings MUST show how many devices are remembered and allow forgetting all of them at once. All of them MUST also be forgotten when any method is removed, on a reset and whenever all sessions of the person are ended, and those of a deck's domain when that domain fails or is removed.
 
 **Requiring it**
 
@@ -205,7 +224,7 @@ Noa's community deck has its own address. She signs in there and enters the code
 
 **Getting back in**
 
-- **FR-024**: A platform administrator with a second step passed within the last ten minutes MUST be able to reset a person by address: methods and recovery codes deleted, all sessions ended, unused moves to a deck's domain voided, notifications to their devices stopped, the person told by mail. Their share tokens stay but can only propose, and the mail MUST say so.
+- **FR-024**: A platform administrator with a second step passed within the last ten minutes MUST be able to reset a person by address: methods and recovery codes deleted, all sessions ended, remembered devices forgotten, unused moves to a deck's domain voided, notifications to their devices stopped, the person told by mail. Their share tokens stay but can only propose, and the mail MUST say so.
 - **FR-025**: The people who run the server MUST have a written procedure for resetting an administrator when no other administrator can.
 
 **Deck domains**
@@ -215,13 +234,13 @@ Noa's community deck has its own address. She signs in there and enters the code
 **Privacy and language**
 
 - **FR-027**: Keys MUST be stored so that a copy of the database alone cannot be used to make app codes, and recovery codes so that they cannot be read back.
-- **FR-028**: The data export MUST list the methods and codes with their dates only, never a key or code. Erasing an account MUST erase them.
+- **FR-028**: The data export MUST list the methods, codes and remembered devices with their dates only, never a key or code. Erasing an account MUST erase them.
 - **FR-029**: The second step page at sign-in MUST be in English, like the sign-in page. The settings page and the notice MUST follow the language rules of the screens they are on.
 - **FR-030**: Every page of this feature MUST be usable with a keyboard and a screen reader; the code field MUST accept pasting and the phone's code suggestion.
 
 ### Accountability
 
-- **FR-031**: Every pass and refusal of the second step, every change of methods, every reset, every refusal because a second step is missing, every lowering of a role and every share held because of it MUST be recorded as a decision with its reason, using ids and never codes, keys or addresses.
+- **FR-031**: Every pass and refusal of the second step, every sign-in that skipped it on a remembered device, every remembering and forgetting of a device, every change of methods, every reset, every refusal because a second step is missing, every lowering of a role and every share held because of it MUST be recorded as a decision with its reason, using ids and never codes, keys or addresses.
 - **FR-032**: Operators MUST be alerted when code refusals are far above normal, when a stored key cannot be read, and on every administrator reset.
 
 ### Key Entities
@@ -230,6 +249,7 @@ Noa's community deck has its own address. She signs in there and enters the code
 - **Passkey**: a credential on a device or in a password manager; when it was added and last used. Up to ten for each person.
 - **Recovery code**: a one-time code; whether and when it was used. Ten at a time for each person.
 - **Passkey prompt**: the short-lived question a device answers when a passkey is added or used; belongs to one session, used once.
+- **Remembered device**: a browser on one address where one person need not repeat the second step; when the step was passed there and when remembering ends.
 - **Session**: gains the moment the second step was passed, if it was.
 
 ## Success Criteria *(mandatory)*
@@ -250,7 +270,8 @@ Noa's community deck has its own address. She signs in there and enters the code
 
 - Maintainers and owners have a phone or a computer that can hold an authenticator app or a passkey.
 - The first method is set up with an ordinary session. Someone who already controls the mailbox of a person without a second step, or finds their signed-in device open, could set up their own; the mail notice and the administrator reset are the answer to that.
+- On a remembered device the first step alone is enough for 14 days. Someone who has that device, unlocked, with the person's mailbox on it gets in; the choice being off by default, the fixed time and the ways to forget are the answer to that.
 - A platform administrator checks who a person is outside the app (for example by phone); the app does not guide that.
 - Operators tell the existing maintainers and owners before the release.
-- **E2E tier**: smoke for setting up an app, signing in with it and getting the deck tools; full for passkeys, recovery codes, reset, refusals and deck domains.
-- **Out of scope**: codes by text message or mail; a passkey instead of the first step; remembering a device; a prompt for each sensitive action; a switch for each deck; naming passkeys; passkeys on deck domains; a list of members without a second step; a grace period.
+- **E2E tier**: smoke for setting up an app, signing in with it and getting the deck tools; full for passkeys, recovery codes, remembering a device, reset, refusals and deck domains.
+- **Out of scope**: codes by text message or mail; a passkey instead of the first step; a list or names of single remembered devices; a prompt for each sensitive action; a switch for each deck; naming passkeys; passkeys on deck domains; a list of members without a second step; a grace period.

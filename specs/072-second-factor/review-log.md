@@ -64,4 +64,18 @@ Pass 1 findings: 2, both fixed. Pass 2: no findings.
 | R1 | HIGH | Six columns had no citation in a task: `created_at` of three tables, `last_used_at` of two, `passkeys.id` | Cited in T004 |
 | R2 | LOW | FR-024 did not say what happens to share tokens after a reset, though T041 tests it | Added to FR-024 |
 
-Final check: 52 tasks, FR-001 to FR-032 all have tasks, every column and input field of the data model is cited, D718 to D732 are all recorded, every existing file named by a task exists. T001 stops the build while the approval date is missing.
+Final check of this stage: 52 tasks, FR-001 to FR-032 all have tasks, every column and input field of the data model is cited, D718 to D732 are all recorded, every existing file named by a task exists.
+
+## Stage: remember a device, 2026-12-31 (1 pass)
+
+The maintainer asked for a device to be remembered for 14 days and approved `SECOND_STEP_KEY`. Added: FR-033, FR-034, D733, the table `remembered_devices`, T053, and parts of T004, T005, T009, T010, T012–T015, T017–T019, T021, T026–T031, T041, T043 and T046. The addition was reviewed for consistency, size and security by its author, in guidance mode; no separate reviewer and no full audit.
+
+| ID | Sev | Finding | Fix |
+|----|-----|---------|-----|
+| M1 | MEDIUM | A remembered session would count as fresh, so a stolen device could remove the methods | The time of the real pass is copied, not the current time (D733, T053) |
+| M2 | MEDIUM | A pass under way could leave a remembered device after all sessions were ended | Sessions end first, devices second; the pass writes only while its session is not revoked (D733, T010, T028, T053) |
+| M3 | LOW | Forgetting on a new password, a closed account, a lost domain or signing out everywhere was not recorded with a count | The functions that end sessions return both counts; the events carry it (plan Accountability, T010, T030) |
+
+Skipped: none. Left out on purpose: a list of single devices, a mail when a device is remembered, a time that extends itself.
+
+Final check: 53 tasks, FR-001 to FR-034 all have tasks, every column and input field of the data model is cited, D718 to D733 are all recorded. The approval date is in the plan.
