@@ -10,11 +10,12 @@ People can add an authenticator app, passkeys and recovery codes. Once they have
 
 ## Needs approval
 
-> **Approved by the maintainer on 2026-12-31 (constitution VII).** Task T001 checks the date below. Remembering a device needs no variable of its own.
+> **Both approved by the maintainer (constitution VII).** Task T001 checks the dates below. Remembering a device needs no variable of its own.
 
 | Name | Purpose | Default | Optional / required | Approved on |
 |------|---------|---------|---------------------|-------------|
 | `SECOND_STEP_KEY` | Seals authenticator app keys in the database, so that a copy of the database cannot make codes (FR-027, D723). ≥ 32 characters, a different one per environment | none in production; a fixed development value elsewhere, like `LOG_HASH_KEY` | **required** in production (staging included) | 2026-12-31 |
+| `SENSITIVE_SECOND_CHECK_WINDOW` | How long after a second step a sensitive change can be made without being asked again (FR-035, FR-036, D734). Whole hours, 1 to 24; any other value stops the start | `4` | optional | 2027-01-01 |
 
 ## Starting point
 
@@ -56,8 +57,8 @@ People can add an authenticator app, passkeys and recovery codes. Once they have
 | IV. Private by default | pending sessions refused by default; role lowered on every read, private categories included |
 | V. Tests at the right tier | table below; a test walks every classified route with a pending session and every permission with a lowered role |
 | VI. Lean, offline-first web | lazy pages; codes and keys never in the saved query cache |
-| VII. Simple, optional, deployable | two small dependencies justified; one variable, approved (above) |
-| VIII. Accountable by default | table below; limits are constants (Complexity Tracking) |
+| VII. Simple, optional, deployable | two small dependencies justified; two variables, approved (above), one of them optional |
+| VIII. Accountable by default | table below; the window for sensitive changes is a variable, the other limits are constants (Complexity Tracking) |
 | IX. Reuse before writing | `ROUTE_CLASSES`, `rateLimits`, address lock, hand-off void, `TokenSecret`, `SettingsSection`, mail kind `other`, native passkey helpers, `node:crypto` |
 | X. One UI system | siblings named; no new layout, colour or breakpoint; screenshots per UI task |
 
@@ -83,7 +84,7 @@ Re-checked after design: passes. Checked again after remembering a device was ad
 | D731 | One web redirect; `heldRole` in the deck DTO; QR drawn in the browser | no |
 | D732 | No switch and no grace period | no |
 | D733 | A device is remembered for 14 days by a stored random token; one check where the session is resolved; the time of the real pass is kept | ADR-104 |
-| D734 | Sensitive changes need a second step from the last four hours; one constant, one helper, one closed list | ADR-104 |
+| D734 | Sensitive changes need a recent second step, four hours by default; one variable, one helper, one closed list | ADR-104 |
 
 ## Project Structure
 
@@ -113,7 +114,7 @@ packages/db/
 ├── src/schema/{sessions,magic-links,ingest-jobs,ingest-tokens}.ts
 └── migrations/0048_second_step.sql + down/
 apps/api/src/
-├── env.ts                            # SECOND_STEP_KEY
+├── env.ts                            # SECOND_STEP_KEY, SENSITIVE_SECOND_CHECK_WINDOW
 ├── second-step/{totp,seal,recovery-codes,passkeys}.ts   # new: pure helpers
 ├── repositories/second-step.repo.ts  # new
 ├── services/second-step.service.ts, second-step.events.ts   # new
@@ -157,7 +158,7 @@ e2e/tests/smoke/second-step.spec.ts, e2e/tests/full/second-step-*.spec.ts, e2e/f
 | FR-019, FR-020 notice | web | `SecondStepNote.test.tsx`, component |
 | FR-021, FR-024 administrators | `platform-admin.ts`, service | `platform-admin.test.ts`, unit; `admin-second-step.int.test.ts` |
 | FR-022 closing an account | `account.service` | `account.service.test.ts`, unit |
-| FR-035, FR-036 four hours for sensitive changes | `recent-step.ts`, `platform-admin.ts`, services | `recent-step.test.ts`, unit; `second-step-sensitive.int.test.ts` |
+| FR-035, FR-036 recent step for sensitive changes | `env.ts`, `recent-step.ts`, `platform-admin.ts`, services | `env.test.ts`, `recent-step.test.ts`, unit; `second-step-sensitive.int.test.ts` |
 | FR-023 shares | `ingest-tokens` service and repo, `ingest.service`, `sharer-role.ts`, `auto-publish.ts` | `auto-publish.test.ts`, unit; `ingest-auto-publish.int.test.ts` |
 | FR-026 deck domains | route classes, hand-off | `second-step-sign-in.int.test.ts`; `second-step-domain.spec.ts`, full |
 | FR-027 sealed keys, bound to the person | `seal.ts` | `seal.test.ts`, unit |
@@ -185,14 +186,14 @@ e2e/tests/smoke/second-step.spec.ts, e2e/tests/full/second-step-*.spec.ts, e2e/f
 
 `lowered` is recorded by `GET /decks/{id}` only, not by every request. Two alert rules are added to `infra/monitoring/alerts.yml`: `SecondStepUnreadable` (page) and `SecondStepReset` (warn).
 
-**Operator controls**: none by variable. Runbook "Second step (072)" in `infra/README.md`: what to do about each alert, how to check who is asking before a reset, the SQL for the last administrator (FR-025), what happens when `SECOND_STEP_KEY` changes.
+**Operator controls**: `SENSITIVE_SECOND_CHECK_WINDOW`, read at the start; a new value counts at once for every open session. Runbook "Second step (072)" in `infra/README.md`: what to do about each alert, how to check who is asking before a reset, the SQL for the last administrator (FR-025), what happens when `SECOND_STEP_KEY` changes.
 
 ## Rollout
 
 - **Migrations**: `0048_second_step`, additive, reversible, no backfill
-- **Env / config**: `SECOND_STEP_KEY` in Compose `x-api-env`, the e2e stack, both README tables, `infra/README.md`; `CHANGELOG.md` entry marked **Action required**
+- **Env / config**: `SECOND_STEP_KEY` in Compose `x-api-env`, the e2e stack, both README tables, `infra/README.md`; `CHANGELOG.md` entry marked **Action required**. `SENSITIVE_SECOND_CHECK_WINDOW` in the same places except the e2e stack, with an ordinary `CHANGELOG.md` entry: without it the default applies
 - **API client**: `pnpm api:openapi`
-- **Deploy order**: set the variable on staging and production, write to maintainers and owners, deploy. Administrators set up their own second step first
+- **Deploy order**: set `SECOND_STEP_KEY` on staging and production, write to maintainers and owners, deploy. Administrators set up their own second step first
 - **Going back**: the previous image ignores the new tables and columns. Rolling back removes the protection and locks nobody out
 
 ## Risks
@@ -205,7 +206,7 @@ e2e/tests/smoke/second-step.spec.ts, e2e/tests/full/second-step-*.spec.ts, e2e/f
 | Someone tricks an administrator into a reset | L / H | reminder in the confirm sheet, mail to the person, alert on every reset |
 | Someone with the mailbox, or at an open signed-in device, sets up a second step before the person does | L / H | mail on setup; reset. Stated as accepted in the spec |
 | Someone has a remembered device and the mailbox on it | L / H | off by default; 14 days, not extended; the first step is still needed; forgotten from the settings or with a new password; changes to methods still ask. Stated as accepted in the spec |
-| Someone uses a session left open | M / H | sensitive changes ask after four hours, whatever the session or the remembered device; the ordinary tools stay open, stated in the spec |
+| Someone uses a session left open | M / H | sensitive changes ask after the window (four hours by default, never more than 24), whatever the session or the remembered device; the ordinary tools stay open, stated in the spec |
 | A later settings route is forgotten in the list | M / M | `second-step-sensitive.int.test.ts` fails on a deck settings route that is not in the table of contracts/api.md |
 | `SECOND_STEP_KEY` is lost or changed | L / M | passkeys and recovery codes work; alert; set the app up again |
 | Passkeys do not work on `http://*.localhost` in e2e | L / L | T003 tries it first; otherwise that spec uses the `localhost` host |
@@ -213,6 +214,7 @@ e2e/tests/smoke/second-step.spec.ts, e2e/tests/full/second-step-*.spec.ts, e2e/f
 ## Settle before starting
 
 - [x] Maintainer approves `SECOND_STEP_KEY` (2026-12-31)
+- [x] Maintainer approves `SENSITIVE_SECOND_CHECK_WINDOW` (2027-01-01)
 - [ ] Decision, ADR and migration numbers are still free on `origin/main`
 
 ## Pruned
@@ -220,7 +222,7 @@ e2e/tests/smoke/second-step.spec.ts, e2e/tests/full/second-step-*.spec.ts, e2e/f
 | Removed | Why |
 |---------|-----|
 | A list, names or single removal of remembered devices | one action forgets them all; a list would need to store what browser each one is |
-| A separate time for administrators, a setting for the four hours, repeating the refused change | one constant serves both groups; the person repeats the change |
+| A separate time for administrators, repeating the refused change | one window serves both groups; the person repeats the change |
 | A switch or list per deck, a grace period, a variable to turn it off | not asked for; two states to test |
 | Codes by text message or mail | mail is the first step already; text messages need a vendor |
 | A passkey instead of the first step | a separate feature |
@@ -229,12 +231,12 @@ e2e/tests/smoke/second-step.spec.ts, e2e/tests/full/second-step-*.spec.ts, e2e/f
 | Two seal keys at once | a recovery code covers the rare change |
 | A browser passkey library, an app code library | the platform does both |
 | A new mail kind | `other` serves, as for closing an account |
-| Variables for the limits | constants, as 065 |
+| Variables for the other limits | constants, as 065 |
 | A list of members without a second step | not asked for; tells others about a person's security |
 
 ## Complexity Tracking
 
 | Exception | Why needed | Simpler alternative rejected because |
 |-----------|------------|--------------------------------------|
-| Limits are constants, not variables (VIII) | they are security limits nobody should tune per server, and each variable needs approval | precedent 065 |
+| Limits other than the window for sensitive changes are constants, not variables (VIII) | they are security limits nobody should tune per server, and each variable needs approval | precedent 065 |
 | `heldRole` beside `resolveRole` | six places ask who a person is, not what they may do | one function would either expose power or break invites |

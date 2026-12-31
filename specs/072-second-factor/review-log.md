@@ -112,3 +112,15 @@ Five findings of the automated review on the pull request, each checked against 
 Skipped: none.
 
 Final check: 55 tasks, FR-001 to FR-036 all have tasks, D718 to D734 are all recorded.
+
+## Stage: setting for the time of sensitive changes, 2027-01-01 (1 pass)
+
+The maintainer approved `SENSITIVE_SECOND_CHECK_WINDOW`, default four hours, and with it settled the open choice between four and eight. It replaces the constant. The stage of 2026-12-31 had left such a setting out on purpose; that no longer holds. Changed: FR-022, FR-035, FR-036, SC-010, D734, "Needs approval", and T001, T006, T011, T032, T034, T047, T054 and T055. Checked by its author; no full audit.
+
+| ID | Sev | Finding | Fix |
+|----|-----|---------|-----|
+| W1 | MEDIUM | The name has no unit, so a value meant as minutes or seconds would have made the window days long without a sign | Whole hours, 1 to 24; anything else stops the start (T006) |
+
+Skipped: none.
+
+Final check: 55 tasks, FR-001 to FR-036 all have tasks, D718 to D734 are all recorded.

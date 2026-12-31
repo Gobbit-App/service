@@ -144,17 +144,18 @@ Whoever would be notified with the stored role and is not with the role in force
 
 ## D734 — A recent second step for sensitive changes
 
-**Decision**: The maintainer asked for it, with four or eight hours. `SECOND_STEP_SENSITIVE_HOURS` = 4, compared with `sessions.second_step_at`, for both groups. No new column, cookie, event or environment variable: an old pass answers the existing `not_fresh`, and the existing page renews it.
+**Decision**: The maintainer asked for it, and on 2027-01-01 for the time to be set by the variable `SENSITIVE_SECOND_CHECK_WINDOW`, with a default of four hours. It is compared with `sessions.second_step_at`, for both groups. No new column, cookie or event: an old pass answers the existing `not_fresh`, and the existing page renews it.
 
+- **The value** is a whole number of hours, 1 to 24, default 4 (`SENSITIVE_SECOND_CHECK_WINDOW_DEFAULT` in `@gobbit/shared/limits`). The name does not say the unit, so the upper bound matters: `240`, meant as minutes, stops the start instead of making the window ten days. An empty value means the default, as for the other optional variables. The ten minutes of D730 stay a constant.
 - **One helper**, `access/recent-step.ts`, called after the permission is settled: after `authorize`, and for handing over after the comparison of the account. It does nothing in a personal deck. It applies when the change is in the closed list of contracts/api.md, or when the deck is communal and the caller is a platform administrator. Then no pass answers `not_set_up` and an old one `not_fresh`. The order is therefore: 404, permission, second step.
 - **By field**: `PATCH` of a deck or a category is sensitive when a sensitive field is in the body, whether or not its value changes. The same goes for a new category: `visibility` in the body is asked, or a deck could show a new public category with an old pass. The app does not send it. The settings screen sends one field at a time. A mixed body is refused as a whole.
 - **Handing over** authorizes `deck.read` and then compares the account, so lowering the role (D721) did not stop an owner without a second step. The helper does.
 - **Members and invites**: every write, also removing and cancelling. An exception for the changes that take access away would need its own rule and saves one prompt.
 - **Administration**: `platformAdmins.require` asks for the recent pass on every method but GET, so a new route is covered by itself. The reset keeps the ten minutes of D730. Administrators have no power over a deck's settings through the administration, so the communal rule sits in the helper.
 - **Closing an account** that owns a deck that is not personal uses the same window, or it would be a way around "delete the deck".
-- **Sessions that cannot renew**: a bearer session copies the time (D728) and loses the sensitive changes after four hours; the import tool only makes cards. On a deck domain a person with only passkeys goes to the main address, whose page asks also in a passed session, and the hand-off brings the new time back.
+- **Sessions that cannot renew**: a bearer session copies the time (D728) and loses the sensitive changes when the window is over; the import tool only makes cards. On a deck domain a person with only passkeys goes to the main address, whose page asks also in a passed session, and the hand-off brings the new time back.
 
-**Rationale**: Four hours cover one sitting. Eight cover a working day, so the prompt would almost coincide with signing in and protect little against a session left open. Changing it is one value.
+**Rationale**: Four hours cover one sitting. Eight cover a working day, so the prompt would almost coincide with signing in and protect little against a session left open. An operator who sees it differently changes the variable.
 
 **Alternatives considered**: Ten minutes as for the methods (asks several times while someone sets up a deck). Different times for the two groups (two rules to explain, no gain). Everything a maintainer may do (publishing would ask every day). Extending the time with use (an open session would never be asked). A flag on each permission (`deck.update` covers both the name and the address).
 

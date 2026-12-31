@@ -84,7 +84,7 @@ No backfill. The down file moves `held_second_step` to `held_not_publisher`, res
 | `SECOND_STEP_TRIES_PER_HOUR` | 10, separately for app and recovery codes |
 | `SECOND_STEP_APP_PAUSE_AFTER` | 50 |
 | `SECOND_STEP_FRESH_MINUTES` | 10 |
-| `SECOND_STEP_SENSITIVE_HOURS` | 4 |
+| `SENSITIVE_SECOND_CHECK_WINDOW_DEFAULT` | 4, in hours; the default of the variable `SENSITIVE_SECOND_CHECK_WINDOW` (whole hours, 1–24) |
 | `PASSKEYS_PER_PERSON_MAX` | 10 |
 | `PASSKEY_PROMPT_MINUTES` | 5 |
 | `RECOVERY_CODES_COUNT` | 10 |
@@ -96,7 +96,7 @@ No backfill. The down file moves `held_second_step` to `held_not_publisher`, res
 |---------|------------------|---------------------|--------|
 | none | null | no | everything, with an editor's role at most in decks that are not personal |
 | pending | null | yes | pass the second step, sign out |
-| passed | set | yes | everything the stored role allows; sensitive changes only within `SECOND_STEP_SENSITIVE_HOURS` of `second_step_at`, changes of methods and the reset only within `SECOND_STEP_FRESH_MINUTES` |
+| passed | set | yes | everything the stored role allows; sensitive changes only within `SENSITIVE_SECOND_CHECK_WINDOW` of `second_step_at`, changes of methods and the reset only within `SECOND_STEP_FRESH_MINUTES` |
 
 A set timestamp always means passed. Set without a method happens only for seeded and test sessions, because removing the last method clears it.
 

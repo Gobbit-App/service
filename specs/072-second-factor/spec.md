@@ -32,7 +32,7 @@ Words used here: the **second step** is the check itself; a **method** is an aut
 
 - Q: Which people does "maintainer level and above" cover? → A: Maintainers and owners of shared and communal decks, everyone who owns a deck through the account that owns it, and platform administrators. Not owners of personal decks (assumed).
 - Q: What happens to a maintainer or owner who has not set up a second step? → A: They keep the role but have an editor's abilities in that deck until they set one up, with a notice that says so. Blocking them from the whole app would punish reading; only asking would not be enforcement (assumed).
-- Q: When a person has a method, when is it asked for? → A: At every new sign-in, whatever their role, before anything of the account is shown, unless they chose to have this device remembered. Not again during that session, except to change the second step itself and, when it was passed more than four hours ago, for a sensitive change (assumed).
+- Q: When a person has a method, when is it asked for? → A: At every new sign-in, whatever their role, before anything of the account is shown, unless they chose to have this device remembered. Not again during that session, except to change the second step itself and, when it was passed too long ago (four hours, unless the server sets another time), for a sensitive change (assumed).
 - Q: Can readers and editors turn it on? → A: Yes, it is offered to everyone and required only of the roles above (assumed).
 - Q: Is there a grace period when this ships? → A: No. The rule applies from the first deploy. Nothing is lost while waiting, setting up takes about two minutes, and a grace period would need a setting and a date that someone must remember to remove (assumed).
 - Q: Can a deck owner turn the rule off for a deck? → A: No. One rule for all shared decks (assumed).
@@ -58,7 +58,8 @@ Words used here: the **second step** is the check itself; a **method** is an aut
 - Q: When is a device forgotten before the 14 days are over? → A: When any method is removed, on an administrator reset, when all sessions are ended (new password, signing out everywhere, closing the account), when the deck domain it was remembered on is lost, and when the person asks for it in the settings. Signing out does not forget it (assumed).
 - Q: Does the person get a mail when a device is remembered? → A: No. It follows a second step they just passed, and the settings show how many devices are remembered (assumed).
 - Q: Do sensitive changes need a recent second step? → A: Yes, for platform administrators and for the maintainers and owners of a deck (maintainer, 2026-12-31).
-- Q: How recent, four or eight hours? → A: Four, for both groups. It covers one sitting; eight covers a whole working day, so a device left open would hardly ever be asked. The time counts from the second step itself and is not extended by use (assumed).
+- Q: How recent, four or eight hours? → A: Four by default, for both groups, and each server can set another time (maintainer, 2027-01-01). The time counts from the second step itself and is not extended by use (assumed).
+- Q: Which times can a server set? → A: Whole hours, from 1 to 24. With any other value the service does not start, so that a mistake cannot quietly turn the question off (assumed).
 - Q: Which changes to a deck are sensitive? → A: Those that decide who has the deck, who gets in and what outsiders see: deleting it, handing it over, every change to members, invites and invite links, its address, public or private, surveys for visitors, direct publishing, and who sees a category, also when it is chosen for a new one. Not the name, the language, category names, other new categories, or anything done with cards (assumed).
 - Q: What does it mean for platform administrators? → A: They have no special power over the settings of a deck; they act in the administration, or as a maintainer or owner of the deck. So both count: every change in the administration, and every change to the settings of a communal deck they maintain or own, the name and language included (assumed).
 - Q: Is the change made by itself after the second step? → A: No. The person comes back to the same page and repeats it (assumed).
@@ -197,7 +198,7 @@ Noa's community deck has its own address. She signs in there and enters the code
 - Offline: cards already saved on the device stay readable as today; the second step needs a connection.
 - A sensitive change is refused because the second step is too old: nothing of it is saved, also when the same request held a change that is not sensitive.
 - A session that skipped the second step on a remembered device keeps the time of the real one, so its first sensitive change usually asks.
-- An access token for tools keeps the time it was made with and cannot be asked. After four hours it can still work with cards but make no sensitive change; the person makes a new one.
+- An access token for tools keeps the time it was made with and cannot be asked. When the time of FR-035 is over it can still work with cards but make no sensitive change; the person makes a new one.
 
 ## Requirements *(mandatory)*
 
@@ -235,10 +236,10 @@ Noa's community deck has its own address. She signs in there and enters the code
 - **FR-019**: Where a person's abilities are lowered, the deck MUST show a notice that says so, says why, and leads to the setup. The notice MUST NOT be shown in personal decks, to editors and readers, or once the second step is passed.
 - **FR-020**: Personal decks MUST NOT be affected.
 - **FR-021**: Platform administration MUST require a passed second step. A person who is not an administrator MUST still get "not found"; someone who has yet to pass their second step gets the answer of FR-008 there as everywhere.
-- **FR-022**: Closing an account that owns a shared or communal deck MUST require a second step passed within the last four hours, as deleting the deck does.
+- **FR-022**: Closing an account that owns a shared or communal deck MUST require a second step passed within the time of FR-035, as deleting the deck does.
 - **FR-023**: Direct publishing of something sent in without a session (Shortcut, mail) MUST only happen for a sharer who has a method, through a token or mail address made in a session that had passed a second step. Older ones MUST NOT start to count after a setup, and none counts any more once the last method is removed. Otherwise it MUST wait for review and be prepared with only what an editor may see, and the share MUST show that reason. The mail about the first method MUST say that older tokens and addresses need to be made again to publish directly.
-- **FR-035**: In a shared or communal deck, these changes MUST require a second step passed within the last four hours: deleting the deck; handing it over; inviting, changing the role of or removing a member; cancelling an invite; making or revoking an invite link; changing its address, whether it is public, whether visitors see surveys, whether shares publish directly, or who sees a category, also when a new category is made with that choice. A person without a second step MUST be refused them, handing over included.
-- **FR-036**: For a platform administrator, every change in the administration, and every change to the settings or categories of a communal deck they maintain or own, MUST require a second step passed within the last four hours. Reading MUST need only a passed one. The reset of FR-024 keeps its ten minutes.
+- **FR-035**: In a shared or communal deck, these changes MUST require a second step passed recently, which means within the last four hours unless the server sets another time, in whole hours from 1 to 24: deleting the deck; handing it over; inviting, changing the role of or removing a member; cancelling an invite; making or revoking an invite link; changing its address, whether it is public, whether visitors see surveys, whether shares publish directly, or who sees a category, also when a new category is made with that choice. A person without a second step MUST be refused them, handing over included.
+- **FR-036**: For a platform administrator, every change in the administration, and every change to the settings or categories of a communal deck they maintain or own, MUST require a second step passed within the time of FR-035. Reading MUST need only a passed one. The reset of FR-024 keeps its ten minutes.
 
 **Getting back in**
 
@@ -283,7 +284,7 @@ Noa's community deck has its own address. She signs in there and enters the code
 - **SC-007**: A person who has a recovery code gets back in without help; a person without one is reset by an administrator in under two minutes of the administrator's time.
 - **SC-008**: Someone guessing app codes for one account has less than a 1 in 5,000 chance of ever succeeding before app codes stop being accepted, for each run of wrong codes.
 - **SC-009**: People without a method, who are not maintainers or owners of a shared deck, see no change in any existing screen other than the new settings entry.
-- **SC-010**: No change listed in FR-035 or FR-036 succeeds with a second step older than four hours, and nobody is asked twice within four hours for those changes.
+- **SC-010**: No change listed in FR-035 or FR-036 succeeds with a second step older than the time set (four hours by default), and nobody is asked twice within that time for those changes.
 
 ## Assumptions
 
@@ -292,5 +293,5 @@ Noa's community deck has its own address. She signs in there and enters the code
 - On a remembered device the first step alone is enough for 14 days. Someone who has that device, unlocked, with the person's mailbox on it gets in; the choice being off by default, the fixed time and the ways to forget are the answer to that.
 - A platform administrator checks who a person is outside the app (for example by phone); the app does not guide that.
 - Operators tell the existing maintainers and owners before the release.
-- **E2E tier**: smoke for setting up an app, signing in with it and getting the deck tools; full for passkeys, recovery codes, remembering a device, reset, refusals and deck domains. The four hours are checked below the browser, by moving the stored time back.
-- **Out of scope**: codes by text message or mail; a passkey instead of the first step; a list or names of single remembered devices; a prompt for every single sensitive change (once in four hours is enough); repeating a refused change by itself; a switch for each deck; naming passkeys; passkeys on deck domains; a list of members without a second step; a grace period.
+- **E2E tier**: smoke for setting up an app, signing in with it and getting the deck tools; full for passkeys, recovery codes, remembering a device, reset, refusals and deck domains. The time for sensitive changes is checked below the browser, by moving the stored time back.
+- **Out of scope**: codes by text message or mail; a passkey instead of the first step; a list or names of single remembered devices; a prompt for every single sensitive change (once in the time set is enough); repeating a refused change by itself; a switch for each deck; naming passkeys; passkeys on deck domains; a list of members without a second step; a grace period.

@@ -65,6 +65,10 @@
 - [ ] CHK031 Is it defined which share tokens and mail addresses count as confirmed, and when they stop counting? [Clarity, Spec §FR-023, §FR-024]
 - [ ] CHK032 Is it stated what a lowered person still learns from notices, and what happens when nobody may be notified? [Coverage, Spec §FR-017, §Edge Cases]
 
+## Time for sensitive changes (added 2027-01-01)
+
+- [ ] CHK033 Are the unit, the default, the bounds and the answer to a wrong value defined for the time a server can set? [Clarity, Spec §FR-035, §Clarifications]
+
 ## Notes
 
 - `/speckit-implement` reads the state of these boxes and does not change them.
