@@ -31,7 +31,7 @@ ENV GIT_SHA=${GIT_SHA}
 EXPOSE 3000
 
 # Healthcheck
-HEALTHCHECK CMD node -e "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+HEALTHCHECK --start-period=60s CMD node -e "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 # Use non-root user
 RUN chown -R node:node /app /opt/corepack

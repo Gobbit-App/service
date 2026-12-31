@@ -10,6 +10,10 @@ here in the same PR. Mark entries that stop a deploy from starting without actio
 
 ## Unreleased
 
+### 2026-12-31 — Reload production
+
+- New manual workflow **Reload production** applies a changed `/opt/gobbit/.env` without a deploy. To use it, reinstall the deploy script on the production server (`infra/README.md` → *Production*); until then the workflow fails with the script's usage message and changes nothing.
+
 ### 2026-12-29 — Production deploy removes unused images sooner
 
 - A production deploy now removes unused Docker images built more than 48 hours ago (was 7 days). To apply it, reinstall the deploy script on the production server (`infra/README.md` → *Production*); until then the old limit stays.

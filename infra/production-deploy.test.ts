@@ -30,6 +30,7 @@ describe('production-deploy.sh monitoring step', () => {
 shift
 exec "$@"`,
     docker: `${log}
+[[ $1 == inspect ]] && { echo "$RUNNING"; exit; }
 [[ $* == *" alloy" && $COLLECTOR == fail ]] && exit 1
 [[ $* == *"--wait-timeout"* && $APP == fail ]] && exit 1
 exit 0`,
@@ -37,7 +38,13 @@ exit 0`,
   let home: string;
   afterEach(() => rmSync(home, { recursive: true, force: true }));
 
-  function deploy({ token = 'glc_x', collector = 'ok', app = 'ok' } = {}) {
+  function deploy({
+    arg = 'a'.repeat(40),
+    running = '',
+    token = 'glc_x',
+    collector = 'ok',
+    app = 'ok',
+  } = {}) {
     home = mkdtempSync(join(tmpdir(), 'gobbit-deploy-'));
     mkdirSync(join(home, 'repo'));
     mkdirSync(join(home, 'bin'));
@@ -46,7 +53,7 @@ exit 0`,
       writeFileSync(join(home, 'bin', name), `#!/usr/bin/env bash\n${body}\n`, { mode: 0o755 });
     }
     const calls = join(home, 'calls');
-    const res = spawnSync('bash', [script, 'a'.repeat(40)], {
+    const res = spawnSync('bash', [script, arg], {
       input: 'ghcr-token',
       encoding: 'utf8',
       env: {
@@ -55,6 +62,7 @@ exit 0`,
         CALLS: calls,
         COLLECTOR: collector,
         APP: app,
+        RUNNING: running,
       },
     });
     const lines = readFileSync(calls, 'utf8').trim().split('\n');
@@ -97,5 +105,22 @@ exit 0`,
     expect(res.status).toBe(1);
     expect(res.app).toBeGreaterThan(-1);
     expect(res.collector).toBe(-1);
+  });
+
+  it('reloads the running commit without fetching, signing in or pulling', () => {
+    const running = `ghcr.io/gobbit-app/service/api:${'b'.repeat(40)}`;
+    const res = deploy({ arg: 'reload', running });
+    expect(res.status).toBe(0);
+    expect(res.app).toBeGreaterThan(-1);
+    expect(res.lines).toContain(`git checkout --quiet --force --detach ${'b'.repeat(40)}`);
+    expect(res.lines.filter((l) => /^git fetch|^docker login| pull /.test(l))).toEqual([]);
+    expect(res.stdout).toContain(`deployed ${'b'.repeat(40)}`);
+  });
+
+  it.each(['', 'ghcr.io/gobbit-app/service/api:latest'])('refuses to reload %j', (running) => {
+    const res = deploy({ arg: 'reload', running });
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('nothing to reload');
+    expect(res.app).toBe(-1);
   });
 });

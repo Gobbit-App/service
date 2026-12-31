@@ -33,4 +33,4 @@ COPY --from=build /app/apps/web/dist /srv
 
 EXPOSE 80
 
-HEALTHCHECK CMD wget -q -O /dev/null http://127.0.0.1/version.json || exit 1
+HEALTHCHECK --start-period=60s CMD wget -q -O /dev/null http://127.0.0.1/version.json || exit 1
