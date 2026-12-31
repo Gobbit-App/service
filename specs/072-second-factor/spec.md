@@ -205,7 +205,7 @@ Noa's community deck has its own address. She signs in there and enters the code
 
 **Getting back in**
 
-- **FR-024**: A platform administrator with a second step passed within the last ten minutes MUST be able to reset a person by address: methods and recovery codes deleted, all sessions ended, unused moves to a deck's domain voided, notifications to their devices stopped, the person told by mail.
+- **FR-024**: A platform administrator with a second step passed within the last ten minutes MUST be able to reset a person by address: methods and recovery codes deleted, all sessions ended, unused moves to a deck's domain voided, notifications to their devices stopped, the person told by mail. Their share tokens stay but can only propose, and the mail MUST say so.
 - **FR-025**: The people who run the server MUST have a written procedure for resetting an administrator when no other administrator can.
 
 **Deck domains**

@@ -51,9 +51,17 @@ Checked and not raised:
 - Replayed or parallel codes; the sealed key is bound to its person.
 - Codes and keys in events, mails or exports: none.
 - Existence of admin pages: still 404 for others.
+- A waiting session on a public page: it is ignored there, so the redirect for members cannot tell that the person is in the deck.
 
 Totals: 6 found, 6 fixed, 0 skipped.
 
 ## Stage: readiness
 
-Final check: 52 tasks, FR-001 to FR-032 all have tasks, every constrained field is cited, D718 to D732 are all recorded, every existing file named by a task exists. No new findings.
+Pass 1 findings: 2, both fixed. Pass 2: no findings.
+
+| ID | Sev | Finding | Fix |
+|----|-----|---------|-----|
+| R1 | HIGH | Six columns had no citation in a task: `created_at` of three tables, `last_used_at` of two, `passkeys.id` | Cited in T004 |
+| R2 | LOW | FR-024 did not say what happens to share tokens after a reset, though T041 tests it | Added to FR-024 |
+
+Final check: 52 tasks, FR-001 to FR-032 all have tasks, every column and input field of the data model is cited, D718 to D732 are all recorded, every existing file named by a task exists. T001 stops the build while the approval date is missing.

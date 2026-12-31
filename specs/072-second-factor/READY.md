@@ -9,7 +9,7 @@ Spec, plan and tasks are complete, with no open blocking question. **One approva
 1. **A new required server secret needs the maintainer's approval.** `SECOND_STEP_KEY` protects the stored authenticator app keys, so a leaked copy of the database cannot make codes. Each server needs its own value before the release is deployed, or the app does not start. Merging this spec lets a machine start building it; the work stops at its first task until the approval date is written in the plan.
 2. **A maintainer or owner without a second step is lowered, not locked out.** They keep the role and can read and edit, but the maintainer and owner tools are closed until they set one up. A notice tells them, and only them.
 3. **It applies from the first deploy.** There is no grace period and no switch, because a grace period needs a date someone must remember. Maintainers, owners and administrators should be told beforehand; setting up takes about two minutes.
-4. **Who must have it**: maintainers and owners of shared and communal decks, and platform administrators. Owners of only a personal deck are not affected. Readers and editors may turn it on.
+4. **Who must have it**: maintainers and owners of shared and communal decks (including whoever owns a deck through the account it belongs to), and platform administrators. Owners of only a personal deck are not affected. Readers and editors may turn it on.
 5. **Whoever has a second step is asked at every new sign-in, on every device.** There is no "remember this device". They are not asked again while they stay signed in, except to change the second step itself.
 6. **A platform administrator can reset a person's second step.** This is the way back when the phone and the ten recovery codes are all lost. The administrator must check who the person is outside the app. The person is signed out everywhere and gets a mail. A deck owner cannot do this.
 7. **Shares sent from the iPhone Shortcut or by mail wait for review** when the maintainer who sends them has no second step. With one, they publish directly as before.
@@ -50,9 +50,9 @@ No review findings were skipped.
 
 | Field | Tasks | Result |
 |-------|-------|--------|
-| `authenticator_apps.user_id`, `key_sealed`, `confirmed_at`, `last_step`, `wrong_in_a_row` | T004 | covered |
-| `passkeys.user_id`, `credential_id`, `public_key`, `sign_count`, `transports` | T004 | covered |
-| `recovery_codes.user_id`, `code_hash`, `used_at` | T004 | covered |
+| `authenticator_apps.user_id`, `key_sealed`, `confirmed_at`, `last_step`, `wrong_in_a_row`, `last_used_at`, `created_at` | T004 | covered |
+| `passkeys.id`, `user_id`, `credential_id`, `public_key`, `sign_count`, `transports`, `last_used_at`, `created_at` | T004 | covered |
+| `recovery_codes.user_id`, `code_hash`, `used_at`, `created_at` | T004 | covered |
 | `passkey_challenges.session_id`, `purpose`, `challenge`, `expires_at` | T004 | covered |
 | `sessions.second_step_at` | T004, T010 | covered |
 | `magic_links.second_step_at` | T004, T048 | covered |
@@ -67,4 +67,4 @@ No review findings were skipped.
 | analyze-and-fix | 2 | 12 | 12 | 0 |
 | ponytail-review | 1 | 2 | 2 | 0 |
 | security-audit | 1 | 6 | 6 | 0 |
-| readiness | 1 | 0 | 0 | 0 |
+| readiness | 2 | 2 | 2 | 0 |
