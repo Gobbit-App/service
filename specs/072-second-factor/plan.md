@@ -61,7 +61,7 @@ People can add an authenticator app, passkeys and recovery codes. Once they have
 | IX. Reuse before writing | `ROUTE_CLASSES`, `rateLimits`, address lock, hand-off void, `TokenSecret`, `SettingsSection`, mail kind `other`, native passkey helpers, `node:crypto` |
 | X. One UI system | siblings named; no new layout, colour or breakpoint; screenshots per UI task |
 
-Re-checked after design: passes. Checked again after remembering a device was added: passes.
+Re-checked after design: passes. Checked again after remembering a device was added, and after the recent step for sensitive changes: passes.
 
 ## Decisions this plan pins down
 
@@ -83,6 +83,7 @@ Re-checked after design: passes. Checked again after remembering a device was ad
 | D731 | One web redirect; `heldRole` in the deck DTO; QR drawn in the browser | no |
 | D732 | No switch and no grace period | no |
 | D733 | A device is remembered for 14 days by a stored random token; one check where the session is resolved; the time of the real pass is kept | ADR-104 |
+| D734 | Sensitive changes need a second step from the last four hours; one constant, one helper, one closed list | ADR-104 |
 
 ## Project Structure
 
@@ -116,9 +117,9 @@ apps/api/src/
 ├── services/second-step.service.ts, second-step.events.ts   # new
 ├── routes/second-step.ts, routes/admin-second-step.ts        # new
 ├── middleware/second-step-gate.ts    # new, beside route-scope.ts
-├── access/{authorize,route-scope,platform-admin,inviter}.ts
+├── access/{authorize,recent-step,route-scope,platform-admin,inviter}.ts   # recent-step is new
 ├── repositories/{sessions,decks,account-export,invite-links,magic-links,ingest-tokens}.repo.ts
-├── services/{auth,account,decks,saved,pending,ingest,public-pages,export}.service.ts
+├── services/{auth,account,decks,memberships,invite-links,categories,saved,pending,ingest,public-pages,export}.service.ts
 ├── lib/cookies.ts, middleware/session-auth.ts, jobs/prune-sign-ins.ts   # remembered device
 ├── ingest/{sharer-role,auto-publish}.ts, jobs/ingest.ts, worker.ts, routes/decks.ts
 ├── mail/{copy,templates}.ts, privacy/personal-data.ts, errors/http-errors.ts, types.ts
@@ -154,6 +155,7 @@ e2e/tests/smoke/second-step.spec.ts, e2e/tests/full/second-step-*.spec.ts, e2e/f
 | FR-019, FR-020 notice | web | `SecondStepNote.test.tsx`, component |
 | FR-021, FR-024 administrators | `platform-admin.ts`, service | `platform-admin.test.ts`, unit; `admin-second-step.int.test.ts` |
 | FR-022 closing an account | `account.service` | `account.service.test.ts`, unit |
+| FR-035, FR-036 four hours for sensitive changes | `recent-step.ts`, `platform-admin.ts`, services | `recent-step.test.ts`, unit; `second-step-sensitive.int.test.ts` |
 | FR-023 shares | `auto-publish.ts` | `auto-publish.test.ts`, unit; `ingest-auto-publish.int.test.ts` |
 | FR-026 deck domains | route classes, hand-off | `second-step-sign-in.int.test.ts`; `second-step-domain.spec.ts`, full |
 | FR-027 sealed keys, bound to the person | `seal.ts` | `seal.test.ts`, unit |
@@ -172,7 +174,7 @@ e2e/tests/smoke/second-step.spec.ts, e2e/tests/full/second-step-*.spec.ts, e2e/f
 | Second step passed or refused | `auth.second_step` | `passed` (method `remembered_device` when the prompt was skipped); `refused` · `wrong_code`, `replayed`, `app_paused`, `recovery_unknown`, `per_person`, `no_prompt`, `bad_passkey`, `no_method`; `unreadable` (stored key cannot be opened) | requestId, userId, sessionId, method, codesLeft, remembered (true when the device was remembered with it) | info; warn on `refused`; error on `unreadable` | refused ÷ all per hour | `refused` > 50/h (existing `RefusalsHigh`); any `unreadable` (new rule) | `second-step.service.test.ts` |
 | Method added or removed, codes replaced | `auth.second_step_change` | `app_added`, `app_removed`, `passkey_added`, `passkey_removed`, `codes_replaced`, `turned_off`; `refused` · `wrong_code`, `no_setup`, `per_person`, `no_prompt`, `bad_passkey`, `too_many`, `already_set_up` | requestId, userId, sessionId, devicesForgotten on a removal | info; warn on `refused` | instance on complaint | `refused` > 50/h (existing) | `second-step.service.test.ts` |
 | Remembered devices forgotten | `auth.second_step_change` | `devices_forgotten` · `asked`, `signed_out_everywhere`, only when there were any. For the other causes the event of the cause carries the count: a method removed (above), reset (below), and the existing `auth.password_set`, `account.delete` and `domain.sessions_ended`, which gain `devicesForgotten` | requestId, userId, devicesForgotten | info | instance on complaint | none | `second-step-remember.int.test.ts` |
-| Request refused because the step is missing | `auth.second_step_gate` | `required` · `pending`, `not_set_up`, `not_fresh`, `admin` | requestId, userId, sessionId, route pattern | info | aggregate by reason | none: normal at every sign-in, and therefore not `refused` | `second-step-gate.int.test.ts` |
+| Request refused because the step is missing or too old | `auth.second_step_gate` | `required` · `pending`, `not_set_up`, `not_fresh`, `admin` | requestId, userId, sessionId, route pattern | info | aggregate by reason | none: normal at every sign-in, and therefore not `refused` | `second-step-gate.int.test.ts` |
 | Role lowered when a deck is opened | `auth.second_step_gate` | `lowered` · `not_set_up` | requestId, userId, deckId, heldRole | info | distinct people per week (SC-006) | none | `second-step-role.int.test.ts` |
 | Reset by an administrator | `auth.second_step_reset` | `reset`; `refused` · `no_account`, `no_method` (a step that is not fresh is the gate event above) | requestId, actorId, userId when found, sessionsRevoked, devicesForgotten | warn | instance | any `reset` (new rule) | `admin-second-step.int.test.ts` |
 | Share held | `ingest_jobs.auto_publish` | `held_second_step` | on the job | – | aggregate by outcome | none | `auto-publish.test.ts` |
@@ -200,6 +202,8 @@ e2e/tests/smoke/second-step.spec.ts, e2e/tests/full/second-step-*.spec.ts, e2e/f
 | Someone tricks an administrator into a reset | L / H | reminder in the confirm sheet, mail to the person, alert on every reset |
 | Someone with the mailbox, or at an open signed-in device, sets up a second step before the person does | L / H | mail on setup; reset. Stated as accepted in the spec |
 | Someone has a remembered device and the mailbox on it | L / H | off by default; 14 days, not extended; the first step is still needed; forgotten from the settings or with a new password; changes to methods still ask. Stated as accepted in the spec |
+| Someone uses a session left open | M / H | sensitive changes ask after four hours, whatever the session or the remembered device; the ordinary tools stay open, stated in the spec |
+| A later settings route is forgotten in the list | M / M | `second-step-sensitive.int.test.ts` fails on a deck settings route that is not in the table of contracts/api.md |
 | `SECOND_STEP_KEY` is lost or changed | L / M | passkeys and recovery codes work; alert; set the app up again |
 | Passkeys do not work on `http://*.localhost` in e2e | L / L | T003 tries it first; otherwise that spec uses the `localhost` host |
 
@@ -213,6 +217,7 @@ e2e/tests/smoke/second-step.spec.ts, e2e/tests/full/second-step-*.spec.ts, e2e/f
 | Removed | Why |
 |---------|-----|
 | A list, names or single removal of remembered devices | one action forgets them all; a list would need to store what browser each one is |
+| A separate time for administrators, a setting for the four hours, repeating the refused change | one constant serves both groups; the person repeats the change |
 | A switch or list per deck, a grace period, a variable to turn it off | not asked for; two states to test |
 | Codes by text message or mail | mail is the first step already; text messages need a vendor |
 | A passkey instead of the first step | a separate feature |

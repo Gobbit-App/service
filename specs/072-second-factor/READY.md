@@ -2,7 +2,7 @@ STATUS: READY
 
 # 072 second step at sign-in — readiness
 
-Spec, plan and tasks are complete, with no open blocking question. The new server secret was approved on 2026-12-31, and remembering a device for 14 days was added the same day.
+Spec, plan and tasks are complete, with no open blocking question. The new server secret was approved on 2026-12-31, and remembering a device for 14 days and asking again for sensitive changes were added the same day.
 
 ## Decisions to check
 
@@ -13,7 +13,7 @@ Spec, plan and tasks are complete, with no open blocking question. The new serve
 5. **Whoever has a second step is asked at every new sign-in, unless they had the device remembered.** Ticking "Remember this device for 14 days" skips the second step at later sign-ins in that browser. The mail link, password or Google is always still needed. The 14 days are the maintainer's decision; these details are assumed:
    - It is off until ticked, and signing in again does not extend the 14 days.
    - Everyone may use it, administrators too, also after a recovery code. No mail is sent about it.
-   - Changing the second step, or resetting someone else's, still asks unless it was passed in the last ten minutes.
+   - Changing the second step, or resetting someone else's, still asks unless it was passed in the last ten minutes. Sensitive changes ask after four hours (point 11).
    - It counts for one browser on one address, so a deck's own domain is remembered separately.
    - All devices are forgotten when a method is removed, a new password is set, the person signs out everywhere, closes the account or is reset, or chooses "Forget remembered devices" in the settings. An ordinary sign-out keeps the device remembered.
    - Whoever holds a remembered device with the person's mailbox open on it can sign in during those days.
@@ -21,7 +21,13 @@ Spec, plan and tasks are complete, with no open blocking question. The new serve
 7. **Shares sent from the iPhone Shortcut or by mail wait for review** when the maintainer who sends them has no second step. With one, they publish directly as before.
 8. **Passkeys work only on the main address.** On a deck's own domain a person uses the app code or a recovery code; someone with only passkeys is sent to the main address to continue.
 9. **Personal access tokens made before a person turns on the second step stop working** and must be made again. Otherwise an old token would be a way around it.
-10. **Closing an account that owns a shared deck needs the second step**, because it affects other people's deck.
+10. **Closing an account that owns a shared deck needs the second step**, from the last four hours, because it affects other people's deck.
+11. **Sensitive changes ask for the second step again when the last one is more than four hours old.** The maintainer asked for this and left open four or eight hours. Four is assumed: it covers one sitting, while eight covers a whole working day and would hardly ever ask. Changing it is one value. Using Gobbit does not extend the time.
+    - **Maintainers and owners of shared and communal decks** are asked for: deleting the deck, handing it over, every change to members, invites and invite links, the deck's address, public or private, surveys for visitors, direct publishing, and who sees a category.
+    - **They are not asked for**: the deck's name and language, category names, new categories, and everything done with cards, publishing included.
+    - **Platform administrators** are asked for every change in the administration. That is wider than the request: it includes inviting people from the waitlist. Administration gives no power over a deck's own settings, so the request was also read as: an administrator who maintains or owns a communal deck is asked for every settings change there, even the name.
+    - The refused change is not made. After the second step the person is back on the same page and repeats it.
+    - Personal access tokens cannot be asked, so they stop making these changes four hours after the second step of the session they were made from. Working with cards goes on.
 
 ## Deviations
 
@@ -29,7 +35,7 @@ Spec, plan and tasks are complete, with no open blocking question. The new serve
 - **From the request**: recovery codes and the administrator reset were not asked for. Without them, a lost phone would mean a lost account.
 - **From the roadmap**: this is not an item of its own there. It answers only the second-step part of the open question in Phase 18; the rest stays open.
 - **From the password feature (065)**: that spec left the second step out, to be a separate feature. This is it.
-- **From the rule that limits can be tuned per server**: the limits here (tries, times, number of passkeys) are fixed in the code, as in 065. They are security limits, and each setting would need its own approval.
+- **From the rule that limits can be tuned per server**: the limits here (tries, times such as the four hours, number of passkeys) are fixed in the code, as in 065. They are security limits, and each setting would need its own approval.
 
 No review findings were skipped.
 
@@ -50,7 +56,7 @@ No review findings were skipped.
 - Passkeys in the automated browser tests on the local test stack: checked by task T003.
 - A real phone with a real authenticator app and passkey: checked by hand in task T052.
 - The latest versions of the two new libraries (passkeys and QR codes): looked up when they are added.
-- The security checklist has 27 open questions for the reviewer. They are not ticked by this run.
+- The security checklist has 30 open questions for the reviewer. They are not ticked by this run.
 
 ## Constrained-Field Coverage (final analyze)
 
@@ -76,3 +82,4 @@ No review findings were skipped.
 | security-audit | 1 | 6 | 6 | 0 |
 | readiness | 2 | 2 | 2 | 0 |
 | remember a device (added 2026-12-31) | 2 | 5 | 5 | 0 |
+| recent second step for sensitive changes (added 2026-12-31) | 1 | 4 | 4 | 0 |

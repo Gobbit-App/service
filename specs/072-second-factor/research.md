@@ -105,7 +105,7 @@ Notifications sent by the worker keep using the stored role: the person still ha
 
 ## D730 — Platform administrators
 
-**Decision**: `platformAdmins.require` also needs a passed second step, checked after the allow-list so others still get the 404. `POST /admin/second-step-reset` takes an address and needs `second_step_at` within ten minutes. It also deletes the person's push subscriptions, as `account-deletions.repo.ts` does, or a lost phone keeps getting notices. Share tokens stay: without a method they can only propose (D729), and the mail tells the person to look them over. Closing an account that owns a deck that is not personal needs a passed second step.
+**Decision**: `platformAdmins.require` also needs a passed second step, checked after the allow-list so others still get the 404. `POST /admin/second-step-reset` takes an address and needs `second_step_at` within ten minutes. It also deletes the person's push subscriptions, as `account-deletions.repo.ts` does, or a lost phone keeps getting notices. Share tokens stay: without a method they can only propose (D729), and the mail tells the person to look them over. Closing an account that owns a deck that is not personal needs a second step, a recent one since D734.
 
 **Rationale**: An administrator can take the second step off anyone; doing that with a mailbox alone would undo the feature. This settles the "second factor" part of the Phase 18 question; shorter sessions and the domain question stay open there.
 
@@ -134,6 +134,22 @@ Notifications sent by the worker keep using the stored role: the person still ha
 **Rationale**: The table makes forgetting possible, and a leaked database holds only hashes. A single check covers every way of signing in, the next one included (D720).
 
 **Alternatives considered**: A signed cookie without a table (cannot be forgotten, and would use `SECOND_STEP_KEY` for something it was not approved for). Extending the time at each sign-in (a device in use would never be asked again). Keeping the session at sign-out (signing out must end it). Setting the current time on the session (a stolen remembered device could then remove the methods). Main address only (people on a deck's domain would be asked every time).
+
+## D734 — A recent second step for sensitive changes
+
+**Decision**: The maintainer asked for it, with four or eight hours. `SECOND_STEP_SENSITIVE_HOURS` = 4, compared with `sessions.second_step_at`, for both groups. No new column, cookie, event or environment variable: an old pass answers the existing `not_fresh`, and the existing page renews it.
+
+- **One helper**, `access/recent-step.ts`, called after `authorize`. It does nothing in a personal deck. It applies when the change is in the closed list of contracts/api.md, or when the deck is communal and the caller is a platform administrator. Then no pass answers `not_set_up` and an old one `not_fresh`. The order is therefore: 404, permission, second step.
+- **By field**: `PATCH` of a deck or a category is sensitive when a sensitive field is in the body, whether or not its value changes. The settings screen sends one field at a time. A mixed body is refused as a whole.
+- **Handing over** authorizes `deck.read` and then compares the account, so lowering the role (D721) did not stop an owner without a second step. The helper does.
+- **Members and invites**: every write, also removing and cancelling. An exception for the changes that take access away would need its own rule and saves one prompt.
+- **Administration**: `platformAdmins.require` asks for the recent pass on every method but GET, so a new route is covered by itself. The reset keeps the ten minutes of D730. Administrators have no power over a deck's settings through the administration, so the communal rule sits in the helper.
+- **Closing an account** that owns a deck that is not personal uses the same window, or it would be a way around "delete the deck".
+- **Sessions that cannot renew**: a bearer session copies the time (D728) and loses the sensitive changes after four hours; the import tool only makes cards. On a deck domain a person with only passkeys goes to the main address, whose page asks also in a passed session, and the hand-off brings the new time back.
+
+**Rationale**: Four hours cover one sitting. Eight cover a working day, so the prompt would almost coincide with signing in and protect little against a session left open. Changing it is one value.
+
+**Alternatives considered**: Ten minutes as for the methods (asks several times while someone sets up a deck). Different times for the two groups (two rules to explain, no gain). Everything a maintainer may do (publishing would ask every day). Extending the time with use (an open session would never be asked). A flag on each permission (`deck.update` covers both the name and the address).
 
 ## Past bugs that shaped this
 

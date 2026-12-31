@@ -82,6 +82,7 @@ No backfill. The down file moves `held_second_step` to `held_not_publisher`, res
 | `SECOND_STEP_TRIES_PER_HOUR` | 10, separately for app and recovery codes |
 | `SECOND_STEP_APP_PAUSE_AFTER` | 50 |
 | `SECOND_STEP_FRESH_MINUTES` | 10 |
+| `SECOND_STEP_SENSITIVE_HOURS` | 4 |
 | `PASSKEYS_PER_PERSON_MAX` | 10 |
 | `PASSKEY_PROMPT_MINUTES` | 5 |
 | `RECOVERY_CODES_COUNT` | 10 |
@@ -93,7 +94,7 @@ No backfill. The down file moves `held_second_step` to `held_not_publisher`, res
 |---------|------------------|---------------------|--------|
 | none | null | no | everything, with an editor's role at most in decks that are not personal |
 | pending | null | yes | pass the second step, sign out |
-| passed | set | yes | everything the stored role allows |
+| passed | set | yes | everything the stored role allows; sensitive changes only within `SECOND_STEP_SENSITIVE_HOURS` of `second_step_at`, changes of methods and the reset only within `SECOND_STEP_FRESH_MINUTES` |
 
 A set timestamp always means passed. Set without a method happens only for seeded and test sessions, because removing the last method clears it.
 
@@ -101,7 +102,7 @@ A set timestamp always means passed. Set without a method happens only for seede
 |-------|--------|
 | First method saved | this session passed; ten codes made; other sessions become pending by themselves |
 | Second step passed | `second_step_at` = now; `wrong_in_a_row` = 0. With `remember`: the row of the token the browser sent, if any, is replaced by a new one |
-| Pending cookie session with the cookie of a remembered device: same person, same `domain_id`, not expired | `second_step_at` = `passed_at` of the device, so the session is passed and not fresh |
+| Pending cookie session with the cookie of a remembered device: same person, same `domain_id`, not expired | `second_step_at` = `passed_at` of the device, so the session is passed and as old as the real pass |
 | Wrong app code at the second step (not while setting up) | `wrong_in_a_row` + 1, up to 50; the one that reaches 50 mails the person |
 | Any method removed | the person's remembered devices deleted |
 | Last method removed | codes deleted, unused hand-off links voided, `second_step_at` cleared on all sessions |

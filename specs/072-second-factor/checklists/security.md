@@ -54,6 +54,12 @@
 - [ ] CHK026 Are all events that must forget remembered devices listed, and is it stated which ones do not? [Completeness, Spec §FR-034, §Clarifications]
 - [ ] CHK027 Is the accepted risk of a lost remembered device written down with its answer? [Assumption, Spec §Assumptions, §Edge Cases]
 
+## Recent second step for sensitive changes (added 2026-12-31)
+
+- [ ] CHK028 Is the list of sensitive changes closed, and is it stated which settings are not sensitive? [Completeness, Spec §FR-035, §Clarifications]
+- [ ] CHK029 Is it defined from when the four hours count, and what happens in sessions that cannot renew them? [Clarity, Spec §Clarifications, §Edge Cases]
+- [ ] CHK030 Do the rules for platform administrators separate the administration from the decks they maintain or own? [Consistency, Spec §FR-036]
+
 ## Notes
 
 - `/speckit-implement` reads the state of these boxes and does not change them.

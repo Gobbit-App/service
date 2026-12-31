@@ -12,5 +12,6 @@ Prerequisites: `pnpm install`, Docker, `pnpm compose:up` (or `pnpm dev`), migrat
 8. **Reset.** As a platform administrator with a passed second step, reset the person. Expect their sessions ended, a mail, and a sign-in without the second step.
 9. **Shares.** On a deck with direct publishing, send a share with the Shortcut token of an owner without a method. Expect it in review, with the second step as reason.
 10. **Deck domain.** On a connected domain, sign in with the app code. With passkeys only, follow the link to the main address and back.
+11. **Sensitive changes.** In the database set `second_step_at` of an owner's session back five hours. Rename the deck; expect no question. Invite someone; expect the second step, no invite, and the same page afterwards. Invite again; expect it to work. As a platform administrator who owns a communal deck, repeat with the rename; expect the question.
 
 Automated: `pnpm test:unit`, `pnpm test:int`, `pnpm test:e2e --grep second-step`, `pnpm typecheck`, `pnpm lint`.

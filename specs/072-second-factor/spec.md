@@ -32,7 +32,7 @@ Words used here: the **second step** is the check itself; a **method** is an aut
 
 - Q: Which people does "maintainer level and above" cover? → A: Maintainers and owners of shared and communal decks, everyone who owns a deck through the account that owns it, and platform administrators. Not owners of personal decks (assumed).
 - Q: What happens to a maintainer or owner who has not set up a second step? → A: They keep the role but have an editor's abilities in that deck until they set one up, with a notice that says so. Blocking them from the whole app would punish reading; only asking would not be enforcement (assumed).
-- Q: When a person has a method, when is it asked for? → A: At every new sign-in, whatever their role, before anything of the account is shown, unless they chose to have this device remembered. Not again during that session, except to change the second step itself (assumed).
+- Q: When a person has a method, when is it asked for? → A: At every new sign-in, whatever their role, before anything of the account is shown, unless they chose to have this device remembered. Not again during that session, except to change the second step itself and, when it was passed more than four hours ago, for a sensitive change (assumed).
 - Q: Can readers and editors turn it on? → A: Yes, it is offered to everyone and required only of the roles above (assumed).
 - Q: Is there a grace period when this ships? → A: No. The rule applies from the first deploy. Nothing is lost while waiting, setting up takes about two minutes, and a grace period would need a setting and a date that someone must remember to remove (assumed).
 - Q: Can a deck owner turn the rule off for a deck? → A: No. One rule for all shared decks (assumed).
@@ -47,7 +47,7 @@ Words used here: the **second step** is the check itself; a **method** is an aut
 - Q: Does the notice tell other members that a maintainer has no second step? → A: No. Only the person sees it; the members list shows the stored role (assumed).
 - Q: Does a lowered maintainer still get mails and notices meant for maintainers? → A: Yes, they still hold the role; opening what the notice is about needs the second step (assumed).
 - Q: Is a recovery code a method? Does having only recovery codes count? → A: No. Codes exist only beside a method and are deleted with the last one (assumed).
-- Q: How long is a confirmed session good for? → A: As long as the session itself. Sessions already end by themselves after a time without use, and signing out everywhere ends them all (assumed).
+- Q: How long is a confirmed session good for? → A: As long as the session itself. Sessions already end by themselves after a time without use, and signing out everywhere ends them all (assumed). Sensitive changes need a more recent one, see below.
 - Q: Can a device be remembered, so that the second step is not asked for there at each sign-in? → A: Yes, for 14 days (decided by the maintainer).
 - Q: Is a device remembered by itself? → A: No. The person ticks it each time, and it is off by default, because the device may be shared (assumed).
 - Q: When do the 14 days start? → A: When the second step is passed. Signing in on a remembered device does not extend them (assumed).
@@ -57,6 +57,11 @@ Words used here: the **second step** is the check itself; a **method** is an aut
 - Q: What is "a device" here? → A: One browser on one address. The main address and a deck's own domain are remembered separately, and for one person at a time (assumed).
 - Q: When is a device forgotten before the 14 days are over? → A: When any method is removed, on an administrator reset, when all sessions are ended (new password, signing out everywhere, closing the account), when the deck domain it was remembered on is lost, and when the person asks for it in the settings. Signing out does not forget it (assumed).
 - Q: Does the person get a mail when a device is remembered? → A: No. It follows a second step they just passed, and the settings show how many devices are remembered (assumed).
+- Q: Do sensitive changes need a recent second step? → A: Yes, for platform administrators and for the maintainers and owners of a deck (maintainer, 2026-12-31).
+- Q: How recent, four or eight hours? → A: Four, for both groups. It covers one sitting; eight covers a whole working day, so a device left open would hardly ever be asked. The time counts from the second step itself and is not extended by use (assumed).
+- Q: Which changes to a deck are sensitive? → A: Those that decide who has the deck, who gets in and what outsiders see: deleting it, handing it over, every change to members, invites and invite links, its address, public or private, surveys for visitors, direct publishing, and who sees a category. Not the name, the language, category names, new categories, or anything done with cards (assumed).
+- Q: What does it mean for platform administrators? → A: They have no special power over the settings of a deck; they act in the administration, or as a maintainer or owner of the deck. So both count: every change in the administration, and every change to the settings of a communal deck they maintain or own, the name and language included (assumed).
+- Q: Is the change made by itself after the second step? → A: No. The person comes back to the same page and repeats it (assumed).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -128,6 +133,11 @@ Avi owns a family deck and has no second step. When he opens the deck he can rea
 8. **Given** a platform administrator has not passed a second step, **When** they open an administration page or use an administration action, **Then** it is refused and leads to the setup or to the second step; someone who is not an administrator still sees only "not found".
 9. **Given** Avi wants to close his account and it owns a shared deck, **When** he has not passed a second step, **Then** he is asked to first, because closing can remove or hand over that deck.
 10. **Given** Avi removes his last method, **When** he opens the deck, **Then** he has an editor's abilities and sees the notice again, on every device.
+11. **Given** Avi passed the second step five hours ago, **When** he invites someone to his shared deck, **Then** he is asked for it again, nobody is invited yet, and he comes back to the same page to repeat it.
+12. **Given** he passed it an hour ago, **When** he makes several sensitive changes, **Then** he is not asked.
+13. **Given** he passed it five hours ago, **When** he renames the deck, publishes a card or adds a category, **Then** he is not asked.
+14. **Given** a platform administrator who also owns a communal deck and passed it five hours ago, **When** they change any setting of that deck or anything in the administration, **Then** they are asked again; looking around does not ask.
+15. **Given** an owner without a second step, **When** they try to hand over a shared deck, **Then** it is refused until they set one up.
 
 ---
 
@@ -162,6 +172,7 @@ Noa's community deck has its own address. She signs in there and enters the code
 2. **Given** she has only passkeys, **When** she is asked on a deck's domain, **Then** she is offered to continue on the main address and is told why.
 3. **Given** she already passed the second step on the main address, **When** she moves from there to the deck's domain, **Then** she is not asked again.
 4. **Given** she has no second step and is a maintainer, **When** she opens the deck on its domain, **Then** the notice leads to the setup on the main address.
+5. **Given** she has only passkeys and passed the second step five hours ago, **When** she makes a sensitive change on the deck's domain, **Then** she is led to the main address, is asked there even though she is signed in, and comes back able to make the change.
 
 ### Edge Cases
 
@@ -182,6 +193,9 @@ Noa's community deck has its own address. She signs in there and enters the code
 - An account that is closing keeps its methods for the 30 days in which it can be reopened; reopening asks for the second step.
 - The stored app key can no longer be read by the service: the app code is refused, passkeys and recovery codes work, and the operators are alerted.
 - Offline: cards already saved on the device stay readable as today; the second step needs a connection.
+- A sensitive change is refused because the second step is too old: nothing of it is saved, also when the same request held a change that is not sensitive.
+- A session that skipped the second step on a remembered device keeps the time of the real one, so its first sensitive change usually asks.
+- An access token for tools keeps the time it was made with and cannot be asked. After four hours it can still work with cards but make no sensitive change; the person makes a new one.
 
 ## Requirements *(mandatory)*
 
@@ -219,8 +233,10 @@ Noa's community deck has its own address. She signs in there and enters the code
 - **FR-019**: Where a person's abilities are lowered, the deck MUST show a notice that says so, says why, and leads to the setup. The notice MUST NOT be shown in personal decks, to editors and readers, or once the second step is passed.
 - **FR-020**: Personal decks MUST NOT be affected.
 - **FR-021**: Platform administration MUST require a passed second step. A person who is not an administrator MUST still get "not found"; someone who has yet to pass their second step gets the answer of FR-008 there as everywhere.
-- **FR-022**: Closing an account that owns a shared or communal deck MUST require a passed second step.
+- **FR-022**: Closing an account that owns a shared or communal deck MUST require a second step passed within the last four hours, as deleting the deck does.
 - **FR-023**: Direct publishing of something sent in without a session (Shortcut, mail) MUST only happen for a sharer who has a method. Otherwise it MUST wait for review, and the share MUST show that reason.
+- **FR-035**: In a shared or communal deck, these changes MUST require a second step passed within the last four hours: deleting the deck; handing it over; inviting, changing the role of or removing a member; cancelling an invite; making or revoking an invite link; changing its address, whether it is public, whether visitors see surveys, whether shares publish directly, or who sees a category. A person without a second step MUST be refused them, handing over included.
+- **FR-036**: For a platform administrator, every change in the administration, and every change to the settings or categories of a communal deck they maintain or own, MUST require a second step passed within the last four hours. Reading MUST need only a passed one. The reset of FR-024 keeps its ten minutes.
 
 **Getting back in**
 
@@ -240,7 +256,7 @@ Noa's community deck has its own address. She signs in there and enters the code
 
 ### Accountability
 
-- **FR-031**: Every pass and refusal of the second step, every sign-in that skipped it on a remembered device, every remembering and forgetting of a device, every change of methods, every reset, every refusal because a second step is missing, every lowering of a role and every share held because of it MUST be recorded as a decision with its reason, using ids and never codes, keys or addresses.
+- **FR-031**: Every pass and refusal of the second step, every sign-in that skipped it on a remembered device, every remembering and forgetting of a device, every change of methods, every reset, every refusal because a second step is missing or too old, every lowering of a role and every share held because of it MUST be recorded as a decision with its reason, using ids and never codes, keys or addresses.
 - **FR-032**: Operators MUST be alerted when code refusals are far above normal, when a stored key cannot be read, and on every administrator reset.
 
 ### Key Entities
@@ -265,6 +281,7 @@ Noa's community deck has its own address. She signs in there and enters the code
 - **SC-007**: A person who has a recovery code gets back in without help; a person without one is reset by an administrator in under two minutes of the administrator's time.
 - **SC-008**: Someone guessing app codes for one account has less than a 1 in 5,000 chance of ever succeeding before app codes stop being accepted, for each run of wrong codes.
 - **SC-009**: People without a method, who are not maintainers or owners of a shared deck, see no change in any existing screen other than the new settings entry.
+- **SC-010**: No change listed in FR-035 or FR-036 succeeds with a second step older than four hours, and nobody is asked twice within four hours for those changes.
 
 ## Assumptions
 
@@ -273,5 +290,5 @@ Noa's community deck has its own address. She signs in there and enters the code
 - On a remembered device the first step alone is enough for 14 days. Someone who has that device, unlocked, with the person's mailbox on it gets in; the choice being off by default, the fixed time and the ways to forget are the answer to that.
 - A platform administrator checks who a person is outside the app (for example by phone); the app does not guide that.
 - Operators tell the existing maintainers and owners before the release.
-- **E2E tier**: smoke for setting up an app, signing in with it and getting the deck tools; full for passkeys, recovery codes, remembering a device, reset, refusals and deck domains.
-- **Out of scope**: codes by text message or mail; a passkey instead of the first step; a list or names of single remembered devices; a prompt for each sensitive action; a switch for each deck; naming passkeys; passkeys on deck domains; a list of members without a second step; a grace period.
+- **E2E tier**: smoke for setting up an app, signing in with it and getting the deck tools; full for passkeys, recovery codes, remembering a device, reset, refusals and deck domains. The four hours are checked below the browser, by moving the stored time back.
+- **Out of scope**: codes by text message or mail; a passkey instead of the first step; a list or names of single remembered devices; a prompt for every single sensitive change (once in four hours is enough); repeating a refused change by itself; a switch for each deck; naming passkeys; passkeys on deck domains; a list of members without a second step; a grace period.

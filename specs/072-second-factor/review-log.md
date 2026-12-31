@@ -81,3 +81,18 @@ The maintainer asked for a device to be remembered for 14 days and approved `SEC
 Skipped: none. Left out on purpose: a list of single devices, a mail when a device is remembered, a time that extends itself.
 
 Final check: 53 tasks, FR-001 to FR-034 all have tasks, every column and input field of the data model is cited, D718 to D733 are all recorded. The approval date is in the plan.
+
+## Stage: recent second step for sensitive changes, 2026-12-31 (1 pass)
+
+The maintainer asked that platform administrators changing communal deck settings, and deck administrators making sensitive changes, need a recent second step, with four or eight hours open. Added: FR-035, FR-036, SC-010, D734, T054, T055, the table "Sensitive changes" in contracts/api.md, and parts of T002, T011, T026, T032–T034, T046, T047 and T049. The design was read by a second reviewer before it was written; no full audit.
+
+| ID | Sev | Finding | Fix |
+|----|-----|---------|-----|
+| N1 | HIGH | Handing over a deck checks only reading and the account, so an owner without a second step could still give the deck away; T033 even read as if that should work | The helper refuses it (D734, FR-035, T054); T033 reworded |
+| N2 | MEDIUM | Closing the account would have been a way around "delete the deck" with an old pass | The same four hours (FR-022, T055) |
+| N3 | MEDIUM | On a deck domain a person with only passkeys could have been sent back with the old time | The main address asks also in a passed session (US5 scenario 5, T046, T049) |
+| N4 | LOW | The seeded local session would stop working for sensitive changes after four hours | Its time is set on every seed run (T011) |
+
+Skipped: none. Left out on purpose: a separate time for administrators, a server setting for the four hours, repeating the refused change by itself.
+
+Final check: 55 tasks, FR-001 to FR-036 all have tasks, D718 to D734 are all recorded.

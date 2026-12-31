@@ -6,7 +6,7 @@ All schemas in `packages/shared/src/schemas/second-step.ts`. Errors are `applica
 
 | Field | Values |
 |-------|--------|
-| `reason` | `pending` (has a method, not passed), `not_set_up` (needs one to do this), `not_fresh` (passed more than ten minutes ago) |
+| `reason` | `pending` (has a method, not passed), `not_set_up` (needs one to do this), `not_fresh` (passed too long ago: ten minutes for †, four hours for "Sensitive changes") |
 
 ## At sign-in (`route-scope`: `scoped-ok` unless stated; all in `PENDING_ROUTES`)
 
@@ -47,12 +47,29 @@ Answers with a key or codes carry `Cache-Control: no-store`.
 |-------|------|--------|
 | `POST /admin/second-step-reset` | `{ email }` | 204. 404 `nothing-to-reset` for no account or no method. 403 `not_fresh` |
 
-Every `/admin/*` route: 403 `not_set_up` for an administrator without a passed second step; the 404 for everyone else is unchanged.
+Every `/admin/*` route: 403 `not_set_up` for an administrator without a passed second step; the 404 for everyone else is unchanged. Every method but GET: 403 `not_fresh` when the pass is older than four hours.
+
+## Sensitive changes (four hours, D734)
+
+The closed list. It applies in shared and communal decks, never in a personal one. "Everyone": whoever the permission allows. "Administrator": only a platform administrator who maintains or owns the deck, and only when it is communal. Order of answers: 404, the permission, `not_set_up`, `not_fresh`. Nothing is written on a refusal.
+
+| Route | What | Asked of |
+|-------|------|----------|
+| `DELETE /decks/{id}` | all | everyone |
+| `PUT /decks/{id}/owner` | all | everyone |
+| `PATCH /decks/{id}` | `slug`, `isPublic`, `surveysPublic` or `autoPublishShares` in the body | everyone |
+| `PATCH /decks/{id}` | only `name` or `language` | administrator |
+| `PATCH /decks/{id}/members/{userId}`, `DELETE /decks/{id}/members/{userId}` | all | everyone |
+| `POST /decks/{id}/invites`, `DELETE /decks/{id}/invites/{inviteId}` | all | everyone |
+| `POST /decks/{id}/invite-links`, `DELETE /decks/{id}/invite-links/{linkId}` | all | everyone |
+| `PATCH /decks/{id}/categories/{categoryId}` | `visibility` in the body | everyone |
+| `PATCH /decks/{id}/categories/{categoryId}` | only `name` | administrator |
+| `POST /decks/{id}/categories` | all | administrator |
 
 ## Changed
 
 - Deck DTO: `role` is the role in force; optional `heldRole: 'maintainer' | 'owner'` only when lowered.
 - Every deck route: 403 `second-step-required` (`not_set_up`) in place of the generic 403 when only the second step is missing.
-- `POST /me/deletion`: 403 `not_set_up` when the account owns a deck that is not personal and the step is not passed.
+- `POST /me/deletion`: when the account owns a deck that is not personal, 403 `not_set_up` without a passed step and `not_fresh` when it is older than four hours.
 - `autoPublish` outcomes gain `held_second_step`.
 - Account export: a `secondStep` section with dates only.
