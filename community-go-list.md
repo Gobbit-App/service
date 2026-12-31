@@ -11,15 +11,15 @@ Every work item in this file, in the order it is built (from the Order section b
 | Track | Item | Type | Description | Done |
 |---|---|---|---|---|
 | **Now, alongside everything** | | | | |
-| B | B2 | decision | Agree the taxonomy: 10–15 categories, Hebrew names, Latin slugs, visibility | no |
-| B | B3 | decision | Decide how location is expressed (second category on a card) | no |
+| B | B2 | decision | Agree the taxonomy: 10–15 categories, Hebrew names, Latin slugs, visibility | yes |
+| B | B3 | decision | Decide how location is expressed (second category on a card) | yes |
 | C | C1 | content | Authoring template for cards | no |
 | C | C2 | content | Remove personal data from the content | no |
 | C | C3 | content | Rights: link and summarise, own or cleared media only | no |
 | C | C4 | content | Convert raw chat exports to the template, by hand | no |
 | C | C5 | content | File layout: one Markdown file per category, media folders | no |
-| C | C6 | decision | Decide which categories stay members-only | no |
-| H | H1 | decision | Settle the open decisions (incl. whether deck invites skip the waitlist) | no |
+| C | C6 | decision | Decide which categories stay members-only | yes |
+| H | H1 | decision | Settle the open decisions (incl. whether deck invites skip the waitlist) | yes |
 | A | A7 | small fix | Bulk publish keeps going past a card it cannot publish | yes |
 | L | L1 | setup | Cache public HTML at Cloudflare | no |
 | L | L2 | small fix | Embedding sweep every 10 minutes | yes |
@@ -36,10 +36,11 @@ Every work item in this file, in the order it is built (from the Order section b
 | A | A10 | spec | Dry-run lint output | yes |
 | A | A4 | spec | Media from the CLI | yes |
 | A | A11 | spec | Import docs | yes |
-| B | B1 | setup | Create the communal deck | no |
+| B | B1 | setup | Create the communal deck | yes |
+| B | B6 | spec | Location field on cards | no |
 | B | B4 | setup | Roles: co-owner and curators as maintainers | no |
 | B | B5 | setup | Embeddings key set in production | no |
-| H | H2 | decision | Choose the owning user | no |
+| H | H2 | decision | Choose the owning user | yes |
 | H | H3 | setup | Curators as maintainers | no |
 | D | D1 | process | Rehearsal import on a throwaway deck | no |
 | D | D2 | process | Lint every file with `--dry-run` | no |
@@ -52,8 +53,8 @@ Every work item in this file, in the order it is built (from the Order section b
 | I | I1 | decision | Record the infrastructure target as an ADR | no |
 | I | I2 | setup | Register the product domain | yes |
 | I | I3 | check | Size the VM from production numbers | no |
-| I | I4 | infra | VM and Dokploy remote server, staging host | no |
-| I | I5 | infra | Nightly backups with a rehearsed restore | no |
+| I | I4 | infra | VM and Dokploy remote server, staging host | yes |
+| I | I5 | infra | Nightly backups with a rehearsed restore | yes |
 | I | I6 | setup | Move analytics to Umami Cloud | no |
 | I | I7 | setup | Host-bound settings for the new host | no |
 | I | I8 | check | Check launch estimates against free tiers | no |
@@ -68,11 +69,11 @@ Every work item in this file, in the order it is built (from the Order section b
 | H | H6 | spec | No email addresses in member data (051) | yes |
 | H | H12 | spec | Invite by link (052) | yes |
 | H | H8a | spec | First run for invited users (053) | yes |
-| E | E5 | infra | Backups that restore (via I5) | no |
+| E | E5 | infra | Backups that restore (via I5) | yes |
 | I | I13 | setup | Contact address on the product domain (Cloudflare Email Routing) | yes |
-| E | E7a | content | Privacy notice and requests by contact | no |
+| E | E7a | content | Privacy notice and requests by contact | yes |
 | E | E9 | process | Take-down path | yes |
-| E | E3a | small fix | Feedback link on cards and in the menu | no |
+| E | E3a | small fix | Feedback link in the app menu | no |
 | H | H4 | process | Invite the testers; later the cohort by hand | no |
 | **Stage 4 — Waitlist cohort** | | | | |
 | I | I11 | infra | Decommission the home-lab deployment | dropped |
@@ -87,7 +88,7 @@ Every work item in this file, in the order it is built (from the Order section b
 | E | E6 | check | Abuse controls on public routes | no |
 | D | D6 | check | Check the public pages on a phone | no |
 | E | E7b | tasks | Self-serve export and delete (060) | yes |
-| E | E2b | spec | Hebrew chrome, part 2: the rest of the reader (061) | no |
+| E | E2b | spec | Hebrew chrome, part 2: the rest of the reader (061) | yes |
 | J | J1 | spec | Custom domain: spec and plan (062) | yes |
 | J | J2 | decision | Choose and register the community domain | yes |
 | J | J3 | spec | Assign a domain to the deck (062) | no |
@@ -274,7 +275,15 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-30 | E2b | progress | 061 PR 6 (the switch: a language choice in Settings, Hebrew after joining a Hebrew deck by invite, right to left everywhere in the reader) opened as a draft. It waits for PRs 3 to 5 and a native read of the Hebrew; E2b is ticked when it merges. | [`061` tasks](specs/061-hebrew-reader/tasks.md) |
 | 2026-12-31 | J3 | progress | The first communal deck is live in production on its own domain, `www.garimin.gr`, with a valid certificate; the apex `garimin.gr` answers 301 to it. Not ticked: demo 1's refusals (a non-admin, a personal deck) have not been run on production. | Track J |
 | 2026-12-31 | J4, J6, J7, J9 | progress | Seen on the live domain from outside: the deck's old public address on the main domain answers 301 to it, the install manifest carries the deck's name and is set to Hebrew, right to left, and robots and sitemap name the domain. Not ticked: the deck is not public yet, so a stranger gets the sign-in screen and the sitemap is empty; demos 2, 4 and 5 are open. | Track J |
-| 2026-12-31 | B1 | progress | The communal deck exists with a Latin slug and is not public. Not ticked: the owning user (H2) is not recorded. | Track B |
+| 2026-12-31 | B1, H1, H2 | done | The communal deck exists and its owning user is settled. The open points are decided; the list under Open decisions says how. Who curates (H3) stays open. | Track B, Track H |
+| 2026-12-31 | B2 | decision | Twelve categories agreed: ויזות ותושבות `residency`, מסים ובנקים `tax-banking`, בריאות `health`, דיור `housing`, חינוך וילדים `education`, עבודה ועסקים `work-business`, תחבורה ורכב `transport`, קניות ואוכל `shopping-food`, שירותים ובעלי מקצוע `services`, שפה יוונית `greek-language`, קהילה, חגים ודת `community`, חירום `emergency`. | Track B |
+| 2026-12-31 | B3, B6 | deviation | Location becomes a new field on cards, not a second category as recommended. New item B6 for its spec. | Track B |
+| 2026-12-31 | C6 | decision | No members-only category at launch; one is added later if needed. | Track C |
+| 2026-12-31 | E3a | deviation | No feedback link on cards, since "Report a problem" (064) covers them. What remains is a mail link in the app menu for general feedback. | #260 |
+| 2026-12-31 | I5, E5 | done | The maintainer confirms the nightly backup runs on the production server and uploads to R2 with an alert, with the home-lab copy as the second one. The recorded restore is the one of 2026-12-26, into an empty Postgres rather than a scratch VM. | Track I |
+| 2026-12-31 | I4 | done | The tunnel's catch-all rule for custom domains, the last open point, is confirmed: it routes `www.garimin.gr`. | ADR-099 |
+| 2026-12-31 | E7a | done | The maintainer has read and approved the wording of the privacy notice. | #288 |
+| 2026-12-31 | E2b | done | Part 2 (061) is merged and the native read of the Hebrew is done. Part 1 still waits for 054 T063–T065, so the item itself stays unticked. | #318 |
 
 ## Goal and definition of done
 
@@ -356,11 +365,12 @@ Left out on purpose: table, calc, reminder and event cards on import (events hav
 
 ## Track B — Deck setup
 
-- [ ] **B1. Create the deck** from the account chosen in H2 as `communal` with an explicit Latin slug and `isPublic: false`. Today this is one API call; a kind choice in the web app is optional and small.
-- [ ] **B2. Taxonomy.** Agree 10–15 categories before any import: Hebrew display name, Latin slug, visibility. Slugs are public URLs (`/p/<deck>/c/<category>`), so choose them once.
-- [ ] **B3. Location axis.** Decide how city or region is expressed. Recommended: location categories used as a second category on a card (needs A3); no new data model.
+- [x] **B1. Create the deck** from the account chosen in H2 as `communal` with an explicit Latin slug and `isPublic: false`. Today this is one API call; a kind choice in the web app is optional and small.
+- [x] **B2. Taxonomy.** Agree 10–15 categories before any import: Hebrew display name, Latin slug, visibility. Slugs are public URLs (`/p/<deck>/c/<category>`), so choose them once.
+- [x] **B3. Location axis.** Decide how city or region is expressed. Recommended: location categories used as a second category on a card (needs A3); no new data model.
 - [ ] **B4. Roles.** Per H3: one co-owner, curators as maintainers. Keep `autoPublishShares` off.
 - [ ] **B5. Embeddings key in production.** Cross-script search depends on it; confirm `OPENROUTER_API_KEY` (or `OPENAI_API_KEY`) is set and the worker is embedding.
+- [ ] **B6. Location field.** A location field on cards, instead of location categories (B3). To design in its own spec, which also settles whether it comes before the import (D3) or is filled in afterwards.
 
 ## Track C — Content preparation (parallel to Track A)
 
@@ -369,7 +379,7 @@ Left out on purpose: table, calc, reminder and event cards on import (events hav
 - [ ] **C3. Rights.** Link to online sources and summarise in our own words; do not copy articles or images we do not own. Media files in `media/` are ours or cleared.
 - [ ] **C4. Raw-to-template pass.** Converting chat exports into the template happens on our machines, outside the app, and the output is edited by hand. No chat ingestion is built for this launch (Phase 10.3 covers the similar case later).
 - [ ] **C5. File layout.** One Markdown file per category, named after its slug; the file name becomes the import label and the review filter. Media under `media/<category>/`. The files live outside this public repo.
-- [ ] **C6. Sensitive topics.** Decide which categories stay members-only (`shared`) rather than `public`, for example anything about security or community-internal matters.
+- [x] **C6. Sensitive topics.** Decide which categories stay members-only (`shared`) rather than `public`, for example anything about security or community-internal matters.
 
 ## Track D — Seeding run
 
@@ -386,12 +396,12 @@ Left out on purpose: table, calc, reminder and event cards on import (events hav
 - [ ] **E1. Phase 8 demos 1–6 against production** (`PLAN.md` Phase 8). The public pages are the product for strangers.
 - [ ] **E2a. Right to left reads right** (G9; small fixes, no spec). Hebrew titles, bodies (lists, quotes, tables, links), category names, the search box and results align right to left in the reader, the editor and the public pages, and mixed Hebrew, English and Greek lines keep their order. Found and checked in D7.
 - [ ] **E2b. Hebrew chrome** (G9; spec: a small translation layer; part 1 → [`054-hebrew-chrome`](specs/054-hebrew-chrome/spec.md), part 2 → [`061-hebrew-reader`](specs/061-hebrew-reader/spec.md)). Hebrew labels and a `lang="he" dir="rtl"` frame, first on the surfaces new people meet (public pages, invite page, sign-in, H8a first run), then the rest of the reader. Takes in Track F's "member app in Hebrew".
-- [ ] **E3a. Feedback link** (G10; small fix). A "report a problem" link on every card and in the app menu that opens a prefilled mail or chat to the curators with the card link. Enough for alpha and the cohort.
+- [ ] **E3a. Feedback link** (G10; small fix). A "report a problem" link on every card and in the app menu that opens a prefilled mail or chat to the curators with the card link. Enough for alpha and the cohort. Narrowed to the app menu (log, 2026-12-31).
 - [x] **E3b. Report a problem** (064, #260) → [`064-report-a-problem`](specs/064-report-a-problem/spec.md) (G10, Phase 14.2; spec). Reports stored and routed to curators, never public; anonymous reports behind the rate limiter.
 - [x] **E4. "Last verified"** (G11; small fix → [`069-last-checked`](specs/069-last-checked/spec.md), see the log). `verifiedAt` shown on cards and public pages, so readers can judge how fresh a phone number or price is.
-- [ ] **E5. Backups that restore** (Phase 11.1; delivered by I5). Hundreds of hand-reviewed cards.
+- [x] **E5. Backups that restore** (Phase 11.1; delivered by I5). Hundreds of hand-reviewed cards.
 - [ ] **E6. Abuse controls on public routes** (Phase 11.3). Run the demo against the `anon-rate-limiter` and the Cloudflare rule; a failure becomes a small fix.
-- [ ] **E7a. Privacy notice and requests by contact** (Phase 11.4; no spec). A privacy notice linked from the landing page, sign-in, the app menu and public pages, naming a contact for export, correction and deletion; requests handled by hand within the legal deadline, with a runbook in `infra/README.md`. Enough for alpha and the cohort. Once 065 ships, the notice names the stored protected form of the password.
+- [x] **E7a. Privacy notice and requests by contact** (Phase 11.4; no spec). A privacy notice linked from the landing page, sign-in, the app menu and public pages, naming a contact for export, correction and deletion; requests handled by hand within the legal deadline, with a runbook in `infra/README.md`. Enough for alpha and the cohort. Once 065 ships, the notice names the stored protected form of the password.
 - [x] **E7b. Self-serve export and delete** (060, #225) → [`060-export-and-delete`](specs/060-export-and-delete/spec.md) (Phase 11.4 demo; plan). Before the deck goes public.
 - [ ] **E8. Monitoring thresholds on decision events** (Phase 11.2; delivered by Track K).
 - [x] **E9. Take-down path** (process). A named contact and a same-day way to unpublish a card; archive already unpublishes, and with L1 a Cloudflare purge clears the cached page.
@@ -446,8 +456,8 @@ How people get into the communal deck at each stage, what the code does today an
 
 ### Steps
 
-- [ ] **H1. Decide the open points below** before B1.
-- [ ] **H2. Owning user.** Either your own user or a dedicated community user with a mailbox more than one person can recover. A dedicated one keeps the community deck apart from your personal decks and survives a change of hands; it is a choice, not a safety need (G15 withdrawn). If dedicated: the platform admin invites it from the waitlist screen, it signs in and creates the deck, and your own user gets an `owner` membership. Verify: `GET /decks/<slug>/members` lists exactly the people invited.
+- [x] **H1. Decide the open points below** before B1.
+- [x] **H2. Owning user.** Either your own user or a dedicated community user with a mailbox more than one person can recover. A dedicated one keeps the community deck apart from your personal decks and survives a change of hands; it is a choice, not a safety need (G15 withdrawn). If dedicated: the platform admin invites it from the waitlist screen, it signs in and creates the deck, and your own user gets an `owner` membership. Verify: `GET /decks/<slug>/members` lists exactly the people invited.
 - [ ] **H3. Curators.** `maintainer` for people who review and publish; `owner` only for whoever also manages members. Avoid `editor` on this deck: it publishes without review.
 - [ ] **H4. Soft launch and cohort, with no new code.** Invite readers from deck settings one address at a time (by WhatsApp once H12 exists). For the waitlist cohort, read confirmed `community` entries in `/admin/waitlist` and send each a deck invite instead of a waitlist invite; the cap is counted by hand and the entries stay `confirmed`. Good for tens of people, not hundreds.
 - [ ] **H5. Suggesting on communal decks** → [`063-communal-suggestions`](specs/063-communal-suggestions/spec.md) (closes G16; to implement, spec-kit). A deck setting, communal decks only, off by default, switched by owners only. When on, readers can suggest: the share and paste paths and a short "suggest a card" form, always `proposed`, never published by the suggester, own proposals visible to them, daily caps, a decision event per accepted and refused suggestion. Model use on a suggestion follows H11. Roles are unchanged; shared and personal decks never have the setting. After the launch basics (see Order).
@@ -564,8 +574,8 @@ Not used: Cloudflare Web Analytics (no custom events, does not follow our consen
 - [ ] **I1. Record the target** above as the next ADR, superseding the relevant parts of ADR-038, ADR-039 and ADR-073. Verify: ADR merged with the provider and prices checked on the provider's page.
 - [x] **I2. Product domain.** Register it, put the zone on Cloudflare, decide the app hostname. Verify: DNS resolves; nothing points at it yet.
 - [ ] **I3. Sizing.** Read database size, memory per container and connection count in production, to pick the VM size and pool sizes. Verify: numbers written in `infra/README.md`.
-- [ ] **I4. VM and remote server.** Create the VM and its firewall; add it to Dokploy as a remote server; add Postgres and `cloudflared` to the Compose project with a staging hostname. If the host is `arm64`, add it to the CI image build. Check that `dokploy-network` exists on the remote server **(verify)**; if the remote server does not work out, switch to the SSH deploy job instead. Verify: e2e smoke green against staging.
-- [ ] **I5. Backups.** Nightly `pg_dump` to R2 with retention, either through Dokploy's scheduled database backups (if they run on a remote server, **(verify)**) or a cron container; a Healthchecks ping on each run; a pull copy on the NAS. Rehearse the restore on a scratch VM and write the date in `infra/README.md`. Verify: Phase 11.1 and 11.6 demos (this rehearsal is also the escape hatch).
+- [x] **I4. VM and remote server.** Create the VM and its firewall; add it to Dokploy as a remote server; add Postgres and `cloudflared` to the Compose project with a staging hostname. If the host is `arm64`, add it to the CI image build. Check that `dokploy-network` exists on the remote server **(verify)**; if the remote server does not work out, switch to the SSH deploy job instead. Verify: e2e smoke green against staging.
+- [x] **I5. Backups.** Nightly `pg_dump` to R2 with retention, either through Dokploy's scheduled database backups (if they run on a remote server, **(verify)**) or a cron container; a Healthchecks ping on each run; a pull copy on the NAS. Rehearse the restore on a scratch VM and write the date in `infra/README.md`. Verify: Phase 11.1 and 11.6 demos (this rehearsal is also the escape hatch).
 - [ ] **I6. Analytics.** Create the site in Umami Cloud, point `ANALYTICS_UPSTREAM` at it, check visitor IP and country still arrive through the proxy. Old history stays behind unless exported. Verify: a landing view shows up; the `landing.render` versus Umami check still holds.
 - [ ] **I7. Host-bound settings.** `API_URL`, `APP_URL`, `CORS_ORIGINS`, `PUBLIC_HOST`, `MAIL_FROM` and the Resend sending domain (SPF, DKIM), `INGEST_EMAIL_DOMAIN` and the inbound webhook, the iPhone Shortcut URL, Healthchecks names, Umami website host. Keep a copy of the env file outside Dokploy. Add a `CHANGELOG.md` entry marked **Action required**.
 - [ ] **I8. Limits check.** Compare launch estimates with the free tiers kept: Resend sends, Cloudinary credits, Healthchecks checks, R2 storage, embedding spend. From then on the Track K headroom row tracks them.
@@ -732,20 +742,20 @@ H5 suggesting (spec), E3b report a problem (spec), password sign-in (L4, second 
 
 ## Open decisions
 
-- A5: transliterate Hebrew slugs or require an explicit slug.
-- A8: env-tunable cap or an owner exemption.
-- B3: location as categories or something new.
+- A5: transliterate Hebrew slugs or require an explicit slug (decided Nov 19: automatic address, a typed one wins; D445).
+- A8: env-tunable cap or an owner exemption (decided Nov 19: a tunable daily cap, no exemption; D447).
+- B3: location as categories or something new (decided Dec 31: a new location field, B6).
 - E: Hebrew chrome (decided Nov 16: right to left correct for alpha (E2a); Hebrew labels before the cohort, the surfaces new people meet first; the rest of the reader before public (E2b)).
 - F: "suggest a card" (decided Nov 16: after the launch basics, see Order; Dec 23: moved to the very end of the list).
-- Whether the import can target an existing card later (G14), should the seed file need a second pass.
+- Whether the import can target an existing card later (G14), should the seed file need a second pass (decided Dec 31: no; edit cards in the app, or discard the import and run it again).
 - I1: Hetzner or another VM provider (decided: one small paid VM, Postgres on it, deployed by Dokploy as a remote server).
-- I2 and J2: the product domain and the community domain.
+- I2 and J2: the product domain and the community domain (decided: both are live).
 - Track J: custom domain (decided Nov 16: required before public, not for alpha or the cohort).
-- H2: your own user or a dedicated community user as the deck's owner; who holds its mailbox.
+- H2: your own user or a dedicated community user as the deck's owner; who holds its mailbox (decided Dec 31).
 - Members-only categories on a public deck: stub in `PLAN.md` Phase 17, not urgent.
 - H7: whether a deck invite skips waitlist approval (decided Nov 29: yes, as today; 055 Clarifications).
-- H12: whether a reusable deck join link is ever wanted (not now), and the cap on open invite links per deck.
-- L4: Google first, passwords second (recommended), or both together; whether existing users keep a mail-me-a-link fallback; what happens when an invite is accepted with a Google address other than the invited one.
+- H12: whether a reusable deck join link is ever wanted (not now), and the cap on open invite links per deck (decided: 10 by default, `INVITE_LINKS_WAITING_MAX`).
+- L4: Google first, passwords second (recommended), or both together; whether existing users keep a mail-me-a-link fallback; what happens when an invite is accepted with a Google address other than the invited one (decided in 058 and 065, both merged).
 
 ## To verify
 
