@@ -1,0 +1,168 @@
+# Tasks: Second step at sign-in
+
+**Input**: Design documents from `/specs/072-second-factor/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/api.md, contracts/ui.md
+
+**Tests**: written first in each phase. Tiers: `[unit]`, `[int]`, `[e2e:smoke]`, `[e2e:full]`.
+
+**Organization**: by user story. US1, US2 and US3 ship together (one PR): each alone would either protect nothing or lock people out of their tools.
+
+## Format: `[ID] [P?] [Story] [tier] Description`
+
+- **[P]**: different files, no open dependency
+- Field rules are cited as data-model.md `table.column` and not repeated here
+- UI tasks copy the sibling named in contracts/ui.md and end with screenshots: phone 412 px + desktop 1280 px, light + dark, compared with the sibling
+
+---
+
+## Phase 1: Setup
+
+- [ ] T001 **Gate.** Read "Needs approval" in `specs/072-second-factor/plan.md`. If `SECOND_STEP_KEY` has no date in "Approved on", report STATUS: blocked and halt the whole run (constitution VII). Nothing else may start before this
+- [ ] T002 Check on `origin/main` that D718–D732, ADR-104 and migration `0048` are still free; renumber in `specs/072-second-factor/` and `specs/README.md` if not
+- [ ] T003 Add `@simplewebauthn/server` to `apps/api/package.json` and `uqr` to `apps/web/package.json` with pnpm. Try Chrome's virtual authenticator against the e2e stack's main address over http (`e2e/`); if the browser refuses, record in `specs/072-second-factor/implementation-notes.md` which host the passkey e2e uses instead
+
+---
+
+## Phase 2: Foundational (blocks all stories)
+
+- [ ] T004 Create `packages/db/src/schema/second-step.ts` (four tables) and change `packages/db/src/schema/sessions.ts`, `magic-links.ts`, `ingest-jobs.ts`; generate `packages/db/migrations/0048_second_step.sql` and write `packages/db/migrations/down/0048_second_step.sql`. Constraints from data-model.md: `authenticator_apps.user_id`, data-model.md `authenticator_apps.key_sealed`, data-model.md `authenticator_apps.confirmed_at`, data-model.md `authenticator_apps.last_step`, data-model.md `authenticator_apps.wrong_in_a_row`, data-model.md `passkeys.user_id`, data-model.md `passkeys.credential_id`, data-model.md `passkeys.public_key`, data-model.md `passkeys.sign_count`, data-model.md `passkeys.transports`, data-model.md `recovery_codes.user_id`, data-model.md `recovery_codes.code_hash`, data-model.md `recovery_codes.used_at`, data-model.md `passkey_challenges.session_id`, data-model.md `passkey_challenges.purpose`, data-model.md `passkey_challenges.challenge`, data-model.md `passkey_challenges.expires_at`, data-model.md `sessions.second_step_at`, data-model.md `magic_links.second_step_at`, data-model.md `ingest_jobs.auto_publish`
+- [ ] T005 [P] Add the constants of data-model.md "Input limits" to `packages/shared/src/limits.ts` and create `packages/shared/src/schemas/second-step.ts` with every body and answer in contracts/api.md: data-model.md `SecondStepCode.code`, data-model.md `PasskeyAnswer.credential`, data-model.md `SecondStepReset.email`; the problem type in the shared problem list
+- [ ] T006 [P] Add `SECOND_STEP_KEY` to `apps/api/src/env.ts` with a case in its test (sibling `LOG_HASH_KEY`), to `infra/docker-compose.yml`, `infra/docker-compose.production.yml`, `infra/docker-compose.e2e.yml`, both env tables in `README.md`, `infra/README.md`, and `CHANGELOG.md` (**Action required**)
+- [ ] T007 [P] [unit] `apps/api/src/second-step/totp.test.ts` (RFC 6238 vectors, one step either side, a step not greater than the last is refused), `seal.test.ts` (round trip; another user id, another key or a changed byte fails), `recovery-codes.test.ts` (count, form, spaces, dashes and case ignored)
+- [ ] T008 Create `apps/api/src/second-step/totp.ts`, `seal.ts`, `recovery-codes.ts` (D722, D723, D725; data-model.md `authenticator_apps.key_sealed`)
+- [ ] T009 Create `apps/api/src/repositories/second-step.repo.ts`: methods, codes, prompts, conditional updates (data-model.md `recovery_codes.used_at`, data-model.md `authenticator_apps.last_step`, data-model.md `passkey_challenges.expires_at`)
+- [ ] T010 Extend `findActiveByTokenHash` in `apps/api/src/repositories/sessions.repo.ts`, `apps/api/src/middleware/session-auth.ts` and `CurrentUser` in `apps/api/src/types.ts` with `secondStepAt`, `hasMethod` and `stepPassed` (= `secondStepAt` is set) (D719; data-model.md `sessions.second_step_at`); update the `CurrentUser` literals in the existing unit tests (typecheck lists them)
+- [ ] T011 Let test sessions count as passed unless a test asks otherwise: factories in `apps/api/test/helpers.ts` and the smoke session in `packages/db/seed/owner.ts` (local only)
+
+**Checkpoint**: typecheck, unit and int pass; nothing has changed for anyone.
+
+---
+
+## Phase 3: User Story 1 — Set up a second step (P1)
+
+**Goal**: add and remove an app and passkeys, get recovery codes.
+
+**Independent Test**: with a fresh account set up both, see them listed, remove one.
+
+### Tests first
+
+- [ ] T012 [P] [US1] [unit] `apps/api/src/services/second-step.service.test.ts`: every outcome and reason of `auth.second_step_change`; ten-minute rule with and without a method; a failed mail does not undo the change; no code, key or address in any event
+- [ ] T013 [P] [US1] [int] `apps/api/test/second-step.int.test.ts`: app setup, wrong code turns nothing on, a second start replaces the first; passkey added with a software authenticator in `apps/api/test/`; ten at most, also in parallel; codes only for the first method; replacing codes ends the old ones; removing someone else's passkey is 404; removing the last method clears codes, all confirmed sessions and unused hand-off links; `Cache-Control: no-store`; bearer refused; setup confirmations count towards the hourly limit
+- [ ] T014 [P] [US1] [int] Add the `secondStep` section to `apps/api/test/account-export.int.test.ts`: dates only, never a key or code
+- [ ] T015 [P] [US1] [unit] `apps/web/src/settings/SecondStepPage.test.tsx`: the three sections, setup, codes shown once and not in the saved query cache, wrong code, no passkey support, offline, confirm text for the last method with and without `required`, axe
+
+### Implementation
+
+- [ ] T016 [US1] Create `apps/api/src/second-step/passkeys.ts` over `@simplewebauthn/server` (D724; data-model.md `passkey_challenges.challenge`, data-model.md `passkeys.credential_id`)
+- [ ] T017 [US1] Create `apps/api/src/services/second-step.service.ts` and `second-step.events.ts`: status, set up, remove, replace codes; address lock then user row lock, limits, mail after commit (D725–D727; data-model.md `passkeys.user_id` for the limit of ten, data-model.md `authenticator_apps.confirmed_at`); mail texts in `apps/api/src/mail/copy.ts` and `templates.ts`
+- [ ] T018 [US1] Create `apps/api/src/routes/second-step.ts` with the `/me/second-step` routes, classify them in `apps/api/src/access/route-scope.ts`, wire them, run `pnpm api:openapi`
+- [ ] T019 [US1] Classify the four tables in `apps/api/src/privacy/personal-data.ts`; add `secondStep` to the export schema in `packages/shared`, `apps/api/src/repositories/account-export.repo.ts` and `apps/api/src/services/export.service.ts`
+- [ ] T020 [P] [US1] Create `apps/web/src/lib/passkey.ts` with its test: support check, create, get, with the browser's JSON helpers (D724)
+- [ ] T021 [US1] Create `apps/web/src/routes/settings_.second-step.tsx` and `apps/web/src/settings/SecondStepPage.tsx` (contracts/ui.md rows 2–5; QR from `uqr`, D731), English and Hebrew; add the path to `apps/web/src/i18n/reader-frame.ts` and `apps/web/src/analytics/catalogue.ts` with their tests. Screenshots compared with `/settings/profile`: no method, app setup, codes, both methods, confirm sheet
+- [ ] T022 [US1] Create `apps/web/src/settings/SecondStepSection.tsx` and place it in `apps/web/src/profile/ProfilePage.tsx`; not on a deck domain. Screenshots compared with `PasswordSection`
+
+**Checkpoint**: methods can be managed. Do not deploy without US2.
+
+---
+
+## Phase 4: User Story 2 — Pass the second step when signing in (P1)
+
+**Goal**: a session of a person with a method reaches nothing until the step is passed.
+
+**Independent Test**: sign in by link, password and Google with a method; nothing opens before the code, and `next` is kept.
+
+### Tests first
+
+- [ ] T023 [P] [US2] [int] `apps/api/test/second-step-gate.int.test.ts`: with a pending session walk every entry of `ROUTE_CLASSES`: refused with `pending`, or answered as signed out on `anon`, `auth` and `main-only`, or on `PENDING_ROUTES`; an unclassified route is refused; a pending member on a public page is treated as a stranger; an `ing_` token on `POST /ingest` is not a session and is never pending; the gate event has outcome `required`
+- [ ] T024 [P] [US2] [int] `apps/api/test/second-step-sign-in.int.test.ts`: mail link, password, password reset, Google, invite and reopening each open a pending session; an open session on another device becomes pending; a token made from a confirmed session is confirmed and stops when the step is turned off; an older token becomes pending; an exchange that races with removing the last method leaves no confirmed token
+- [ ] T025 [P] [US2] [int] Add to `apps/api/test/second-step.int.test.ts`: each method passes; a code or recovery code used twice, also in parallel, passes once; one answer for every bad code; ten an hour for each kind and the count survives the refusal; pause at 50, one mail about it and what lifts it; a passkey works in both cases; someone else's passkey and an answer made for another origin or relying party are refused; a counter that goes back is refused, 0 after 0 is not; a prompt works once, for five minutes, in its own session and for its purpose only; an unreadable key gives `unreadable` and the common answer
+- [ ] T026 [P] [US2] [unit] `apps/web/src/account/SecondStepScreen.test.tsx`: each combination of methods, wrong code, 429, sign out, unsafe `next` ignored, `next` never `/second-step` itself, axe; and `apps/web/src/api/query-client.test.ts`: `pending` and `not_fresh` go to the page once, also when the first `GET /me` answers `pending`; drafts are kept; a token in the hash never reaches `next`
+- [ ] T027 [P] [US2] [e2e:full] `e2e/tests/full/second-step-methods.spec.ts`: passkey set up and used through Chrome's virtual authenticator; recovery code sign-in and replacing the app; sign-in by password with `next` kept
+
+### Implementation
+
+- [ ] T028 [US2] Add verify, passkey options, passkey answer and the mail at the pause to `apps/api/src/services/second-step.service.ts` (D722, D724–D726; data-model.md `authenticator_apps.wrong_in_a_row`, data-model.md `passkeys.sign_count`, data-model.md `passkey_challenges.purpose`), and their routes to `apps/api/src/routes/second-step.ts`; run `pnpm api:openapi`
+- [ ] T029 [US2] Create `apps/api/src/middleware/second-step-gate.ts` with `PENDING_ROUTES` (D720) after `session-auth` in the app wiring; the problem and its reason in `apps/api/src/errors/http-errors.ts`, recorded in one place (sibling `scopeReason`)
+- [ ] T030 [US2] In `exchangeForBearer` in `apps/api/src/services/auth.service.ts`, read the session's timestamp again and open the bearer session in one transaction under the address lock (D728)
+- [ ] T031 [US2] Create `apps/web/src/routes/second-step.tsx` and `apps/web/src/account/SecondStepScreen.tsx`; the redirect in `apps/web/src/api/query-client.ts`, also for a `pending` answer to the first `GET /me` (D731, contracts/ui.md "Behaviour"); the path in `apps/web/src/api/session.ts`, `apps/web/src/i18n/reader-frame.ts` and `apps/web/src/analytics/catalogue.ts` with their tests. Screenshots compared with `SetPasswordScreen`: app and passkey, app only, wrong code
+
+**Checkpoint**: SC-003 holds: the walk over all routes passes.
+
+---
+
+## Phase 5: User Story 3 — Deck tools need a second step (P1)
+
+**Goal**: without the step, a maintainer or owner of a deck that is not personal is an editor there.
+
+**Independent Test**: every deck tool is refused for an owner without a method; all are back after setup.
+
+### Tests first
+
+- [ ] T032 [P] [US3] [unit] `apps/api/src/access/authorize.test.ts`: every permission × stored role × deck kind × passed or not equals the editor's row when lowered; `apps/api/src/access/held-role.test.ts`: only the callers listed in D721 use `heldRole`; `apps/api/src/access/platform-admin.test.ts`: 404 for others, 403 `not_set_up` for an administrator
+- [ ] T033 [P] [US3] [int] `apps/api/test/second-step-role.int.test.ts`: private-category cards missing from the deck, search, Ask, Saved, pending, coming up, an ingest job and the account export; the categories offered to the extraction of a lowered sharer's share are an editor's; `heldRole` only when lowered; deck create answers with the role in force; promotion, link invite, hand-over and an invite by a lowered owner still work; `lowered` recorded when the deck is opened; a personal deck is unaffected
+- [ ] T034 [P] [US3] [unit] Add to `apps/api/src/ingest/auto-publish.test.ts` and `apps/api/src/services/account.service.test.ts`: `held_second_step` only when the stored role could publish; closing with a shared deck needs the step, closing without one does not
+- [ ] T035 [P] [US3] [unit] `apps/web/src/deck-header/SecondStepNote.test.tsx`: shown on `heldRole` only, link to the main address on a deck domain, axe; the new reason in the tests of `apps/web/src/review/held-line.ts` and `apps/web/src/shares/share-state.ts`
+- [ ] T036 [US3] [e2e:smoke] `e2e/tests/smoke/second-step.spec.ts` with a code helper in `e2e/lib/`: an owner sees the notice, sets up the app, gets the deck tools, signs out, signs in with a code and lands on the card. The other specs' people pass the step through `e2e/fixtures/identity.ts`
+
+### Implementation
+
+- [ ] T037 [US3] Split `resolveRole` and `heldRole` in `apps/api/src/access/authorize.ts` and convert every caller (D721): `access/visibility.ts`, `access/inviter.ts`, `ingest/sharer-role.ts`, `repositories/decks.repo.ts`, `repositories/invite-links.repo.ts`, `repositories/account-export.repo.ts`, `services/decks.service.ts`, `saved.service.ts`, `pending.service.ts`, `pending.coming-up.ts`, `ingest.service.ts`, `public-pages.service.ts`, `auth.service.ts`; `reminders.repo.ts` keeps the stored role for recipients; `ingest/sharer-role.ts` returns both roles, `stepPassed` = has a method there and in `repositories/ingest-tokens.repo.ts`, and `jobs/ingest.ts` reads categories with the role in force (D729); add `heldRole` to `packages/shared/src/schemas/deck.ts`; run `pnpm api:openapi`
+- [ ] T038 [US3] Require the step in `apps/api/src/access/platform-admin.ts` and, for an account that owns a deck that is not personal, in `apps/api/src/services/account.service.ts` (D730)
+- [ ] T039 [US3] Add `held_second_step` to `packages/shared/src/ingest/constants.ts`, `apps/api/src/ingest/auto-publish.ts`, `apps/api/src/jobs/ingest.ts` and `apps/api/src/services/ingest-wiring.ts` (D729; data-model.md `ingest_jobs.auto_publish`)
+- [ ] T040 [US3] Create `apps/web/src/deck-header/SecondStepNote.tsx`, English and Hebrew, and place it beside `OwnDeckNote`; the message for `not_set_up` and the deck refetch in `apps/web/src/api/query-client.ts`; the hold texts in `apps/web/src/review/held-line.ts` and `apps/web/src/shares/share-state.ts`; administration and closing an account lead to the setup. Screenshots of the deck in both languages compared with `OwnDeckNote`
+
+**Checkpoint**: smoke passes. US1–US3 can ship.
+
+---
+
+## Phase 6: User Story 4 — Get back in after losing a device (P2)
+
+**Goal**: an administrator can reset a person. (Recovery codes work since US2.)
+
+**Independent Test**: reset another person; they sign in without a second step and got a mail.
+
+- [ ] T041 [P] [US4] [int] `apps/api/test/admin-second-step.int.test.ts`: reset deletes methods and codes, ends all sessions, voids unused hand-off links, deletes push subscriptions, mails the person (share tokens named); a share after it is held; nothing to reset; the ten-minute rule; 404 for others; every outcome of `auth.second_step_reset`
+- [ ] T042 [P] [US4] [unit] `apps/web/src/admin/SecondStepResetScreen.test.tsx`: confirm sheet names the address and the reminder, both answers, axe
+- [ ] T043 [US4] Add `reset` to `apps/api/src/services/second-step.service.ts` and create `apps/api/src/routes/admin-second-step.ts` (D730; data-model.md `SecondStepReset.email`); classify it; run `pnpm api:openapi`
+- [ ] T044 [US4] Create `apps/web/src/routes/admin.second-step.tsx` and `apps/web/src/admin/SecondStepResetScreen.tsx`, the link beside the other administration links in `apps/web/src/settings/SettingsScreen.tsx`, the path in the two catalogues. Screenshots compared with `WaitingDecksScreen`
+- [ ] T045 [US4] Add the rules `SecondStepUnreadable` and `SecondStepReset` to `infra/monitoring/alerts.yml` and its tests; the runbook "Second step (072)" in `infra/README.md`: each alert, checking who asks, the SQL for the last administrator (FR-025), a changed key
+
+---
+
+## Phase 7: User Story 5 — Use it on a deck's own domain (P3)
+
+**Goal**: codes work on the deck's address; passkeys lead to the main one.
+
+**Independent Test**: sign in on a deck domain with a code, then with passkeys only.
+
+- [ ] T046 [P] [US5] [int] Add to `apps/api/test/second-step-sign-in.int.test.ts`: a hand-off from a confirmed session is confirmed, from any other is not; a hand-off made before the step was turned on, removed or reset gives nothing; code accepted and passkey routes refused on a deck domain
+- [ ] T047 [P] [US5] [e2e:full] `e2e/tests/full/second-step-domain.spec.ts` (sibling `custom-domain-handoff.spec.ts`): code on the domain; passkeys only through the main address and back to the same card; the notice leads to the main address
+- [ ] T048 [US5] Carry the timestamp through `createHandoff`, which now gets the session from `apps/api/src/routes/decks.ts` and issues under the address lock, and `consume` in `apps/api/src/services/auth.service.ts` and `apps/api/src/repositories/magic-links.repo.ts` (D728; data-model.md `magic_links.second_step_at`)
+- [ ] T049 [US5] Add the deck-domain view to `apps/web/src/account/SecondStepScreen.tsx`: no passkey button there but the way to the main address (`getDeckHost` and `mainUrl` in `apps/web/src/app/host.ts`), covered in `SecondStepScreen.test.tsx`; `followHandoff` (`apps/web/src/app/handoff.ts`) for the way back. Screenshots compared with `ContinueOnMain`
+
+---
+
+## Phase 8: Polish
+
+- [ ] T050 [P] Docs: "Second step (072, ADR-104)" and Deviations in `docs/design/auth.md`; ADR-104 in `docs/adr.md` and its row in `docs/architecture.md`; `docs/design/privacy.md`, `docs/design/metrics.md`, `docs/design/ingestion.md` (`held_second_step`); a "Second step" line in `CLAUDE.md`; `README.md` (tokens for the import tool come from a confirmed session); the Phase 18 line in `PLAN.md`; spec 072 in `specs/README.md`
+- [ ] T051 Run `pnpm typecheck`, `lint`, `format`, `test:unit`, `test:int`, `test:e2e`, `build:web`, `budget`; record decisions and deviations in `specs/072-second-factor/implementation-notes.md`
+- [ ] T052 (maintainer, manual: skip in `/speckit-implement`) Run `quickstart.md` by hand with a real phone and a real passkey
+
+---
+
+## Dependencies & Execution Order
+
+- T001 blocks everything. Phase 1 → Phase 2 → US1 → US2 → US3 → US4, US5 → Polish.
+- In Phase 2: T004 before T009 and T010; T006 and T007 before T008; T010 before T011.
+- US2 needs US1 (a method to ask for). US3 needs US1 for the way back to the tools. US4 and US5 need US2 and can run side by side, except `second-step.service.ts` (US4) and `auth.service.ts` (US5) are each touched by one of them only.
+- Shared files, in this order: `second-step.service.ts` T017, T028, T043; `routes/second-step.ts` T018, T028; `query-client.ts` T031, T040; `auth.service.ts` T030, T037, T048; `SecondStepScreen.tsx` T031, T049; `second-step.int.test.ts` T013, T025; `second-step-sign-in.int.test.ts` T024, T046.
+- Within a story: tests, shared schema, service, route, web.
+
+### Parallel examples
+
+- Phase 2: T005, T006, T007. US1: T012–T015, then T020 beside T017. US2: T023–T027. US3: T032–T035. US4 beside US5: T041, T042, T046, T047.
+
+## Implementation Strategy
+
+First release is US1 + US2 + US3 in one PR. US4 follows in the same PR if possible: without it, a person who lost everything needs the written procedure (T045). US5 is last; until then a deck domain accepts codes, and a move between addresses asks again.

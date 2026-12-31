@@ -1,0 +1,53 @@
+# API contract: Second step
+
+All schemas in `packages/shared/src/schemas/second-step.ts`. Errors are `application/problem+json`. "Cookie" = a cookie session; a bearer session gets the existing `cookie-session-required` refusal.
+
+## Problem `/problems/second-step-required` (403)
+
+| Field | Values |
+|-------|--------|
+| `reason` | `pending` (has a method, not passed), `not_set_up` (needs one to do this), `not_fresh` (passed more than ten minutes ago) |
+
+## At sign-in (`route-scope`: `scoped-ok` unless stated; all in `PENDING_ROUTES`)
+
+| Route | Body | Answer |
+|-------|------|--------|
+| `GET /auth/second-step` | – | 200 `{ app: boolean, passkey: boolean }`. The web knows from `app/host.ts` whether it is on a deck domain and where the main address is |
+| `POST /auth/second-step` | `{ code }` | 204. 422 `second-step-refused` for every wrong, used, expired or unusable code; 429 with `Retry-After` when the tries are used up |
+| `POST /auth/second-step/passkey-options` (`account`) | – | 200 the browser's request options. 422 when there is no passkey |
+| `POST /auth/second-step/passkey` (`account`) | `{ credential }` | 204, or 422 `second-step-refused` |
+
+Cookie only. They also work in a passed session and then renew `second_step_at` (for `not_fresh`). In a session of a person without a method, both POSTs answer 422.
+
+## Settings (`route-scope`: `account`, cookie only)
+
+| Route | Body | Answer |
+|-------|------|--------|
+| `GET /me/second-step` | – | 200 `{ app: { addedAt, lastUsedAt, paused } \| null, passkeys: [{ id, addedAt, lastUsedAt }], recoveryCodesLeft, required: boolean }`. `required` = the person is a maintainer or owner of a deck that is not personal, or a platform administrator |
+| `POST /me/second-step/app` † | – | 200 `{ key, uri }`. 409 when an app is already set up |
+| `POST /me/second-step/app/confirm` † | `{ code }` | 200 `{ recoveryCodes: string[] \| null }`; codes only for the first method. 422 wrong code, 409 no setup started, 429 |
+| `DELETE /me/second-step/app` † | – | 204, 404 |
+| `POST /me/second-step/passkeys/options` † | – | 200 the browser's creation options. 409 at ten |
+| `POST /me/second-step/passkeys` † | `{ credential }` | 200 `{ recoveryCodes: string[] \| null }`. 422, 409 |
+| `DELETE /me/second-step/passkeys/{id}` † | – | 204, 404 (also for someone else's) |
+| `POST /me/second-step/recovery-codes` † | – | 200 `{ recoveryCodes }`. 409 without a method |
+
+† needs `second_step_at` within ten minutes when the person has a method, else 403 `not_fresh`.
+
+Answers with a key or codes carry `Cache-Control: no-store`.
+
+## Administration (`route-scope`: `admin`)
+
+| Route | Body | Answer |
+|-------|------|--------|
+| `POST /admin/second-step-reset` | `{ email }` | 204. 404 `nothing-to-reset` for no account or no method. 403 `not_fresh` |
+
+Every `/admin/*` route: 403 `not_set_up` for an administrator without a passed second step; the 404 for everyone else is unchanged.
+
+## Changed
+
+- Deck DTO: `role` is the role in force; optional `heldRole: 'maintainer' | 'owner'` only when lowered.
+- Every deck route: 403 `second-step-required` (`not_set_up`) in place of the generic 403 when only the second step is missing.
+- `POST /me/deletion`: 403 `not_set_up` when the account owns a deck that is not personal and the step is not passed.
+- `autoPublish` outcomes gain `held_second_step`.
+- Account export: a `secondStep` section with dates only.

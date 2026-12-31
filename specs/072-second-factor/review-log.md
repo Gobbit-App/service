@@ -1,0 +1,59 @@
+# Review log: 072 second step at sign-in
+
+## Stage: analyze-and-fix (2 passes)
+
+Pass 1 findings: CRITICAL 0 · HIGH 2 · MEDIUM 2 · LOW 8. All fixed. Pass 2: no findings.
+
+| ID | Sev | Finding | Fix |
+|----|-----|---------|-----|
+| C1 | HIGH | T004 did not cite every constrained field | Each field cited with `data-model.md` and `table.column` |
+| F1 | HIGH | Extraction of a share would read a lowered sharer's private categories | The worker uses the role in force of the sharer |
+| F2 | MEDIUM | `not_fresh` was counted in two decision events | Counted only by the gate event |
+| F3 | MEDIUM | Race between a token exchange or domain hand-off and removing the last method | Both work under the address lock and read the value again |
+| U1 | LOW | Return address, hash and invite rules after the prompt were unclear | Spelled out in the contracts |
+| U2 | LOW | FR-021 did not say what a waiting session may do | Stated |
+| U3 | LOW | Unclear which mark wins when a session has a passed time | A set time always wins |
+| U4 | LOW | Setup confirmations and `wrong_in_a_row` | Stated whether a wrong setup code counts |
+| U5 | LOW | How the web app starts when `GET /me` is refused as waiting | Added to the UI contract |
+| T1 | LOW | The variable name used another word than the feature | Now `SECOND_STEP_KEY` everywhere |
+| U6 | LOW | T010, T011 and T037 missed files they must change | Files named |
+| U7 | LOW | The gate did not say how it treats `ing_` share tokens | Stated |
+
+Skipped: none.
+
+## Stage: ponytail-review (1 pass)
+
+Must fix 1 · Should fix 1 · Nice to have 0. Both fixed.
+
+| # | Finding | Fix |
+|---|---------|-----|
+| 1 | No task told the share token path whether its person has a second step, so direct publishing would stop for everyone or for no one | T037, D729 and the plan name the repository and the function that set it |
+| 2 | `mainUrl` and `passkeyHere` in the answers repeated what the web app already knows | Removed from the contracts; the web app uses its own host helper |
+
+## Stage: security-audit (1 pass)
+
+Focused design review of the spec, plan, contracts and tasks (guidance mode, no full audit). No code exists yet to test.
+
+| ID | Severity | Finding | Fix |
+|----|----------|---------|-----|
+| S1 | MEDIUM | A person was not told when someone used up their code tries and app codes paused; that means someone else is past the first step | A mail at the pause (FR-007, D726, T025, T028) |
+| S2 | LOW | The accepted risk of setting up the first method with an ordinary session did not name a signed-in device left open | Named in the assumptions and the plan's risks |
+| S3 | LOW | No test for a passkey of another person, or an answer from another origin | Added to T025 |
+| S4 | LOW | The sign counter rule did not cover passkeys that always send 0 | 0 after 0 is accepted, any other non-increase is refused (D724, T025) |
+| S5 | LOW | An administrator reset left push subscriptions of the person's devices | The reset deletes them (FR-024, D730, T041) |
+| S6 | LOW | Share tokens after a reset were not mentioned | They can only propose; the reset mail names them (FR-024, T041) |
+
+Checked and not raised:
+
+- Session fixation: the session token is random and stored hashed.
+- Locking a person out by wrong codes: needs the first step, and passkeys keep working.
+- A new route that nobody classified: the gate refuses it.
+- Replayed or parallel codes; the sealed key is bound to its person.
+- Codes and keys in events, mails or exports: none.
+- Existence of admin pages: still 404 for others.
+
+Totals: 6 found, 6 fixed, 0 skipped.
+
+## Stage: readiness
+
+Final check: 52 tasks, FR-001 to FR-032 all have tasks, every constrained field is cited, D718 to D732 are all recorded, every existing file named by a task exists. No new findings.
