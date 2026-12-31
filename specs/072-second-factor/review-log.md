@@ -66,15 +66,17 @@ Pass 1 findings: 2, both fixed. Pass 2: no findings.
 
 Final check of this stage: 52 tasks, FR-001 to FR-032 all have tasks, every column and input field of the data model is cited, D718 to D732 are all recorded, every existing file named by a task exists.
 
-## Stage: remember a device, 2026-12-31 (1 pass)
+## Stage: remember a device, 2026-12-31 (2 passes)
 
-The maintainer asked for a device to be remembered for 14 days and approved `SECOND_STEP_KEY`. Added: FR-033, FR-034, D733, the table `remembered_devices`, T053, and parts of T004, T005, T009, T010, T012–T015, T017–T019, T021, T026–T031, T041, T043 and T046. The addition was reviewed for consistency, size and security by its author, in guidance mode; no separate reviewer and no full audit.
+The maintainer asked for a device to be remembered for 14 days and approved `SECOND_STEP_KEY`. Added: FR-033, FR-034, D733, the table `remembered_devices`, T053, and parts of T004, T005, T009, T010, T012–T015, T017–T019, T021, T026–T031, T041, T043 and T046. The addition was reviewed for consistency, size and security by its author, in guidance mode; then by a second reviewer (M4, M5); no full audit.
 
 | ID | Sev | Finding | Fix |
 |----|-----|---------|-----|
 | M1 | MEDIUM | A remembered session would count as fresh, so a stolen device could remove the methods | The time of the real pass is copied, not the current time (D733, T053) |
 | M2 | MEDIUM | A pass under way could leave a remembered device after all sessions were ended | Sessions end first, devices second; the pass writes only while its session is not revoked (D733, T010, T028, T053) |
 | M3 | LOW | Forgetting on a new password, a closed account, a lost domain or signing out everywhere was not recorded with a count | The functions that end sessions return both counts; the events carry it (plan Accountability, T010, T030) |
+| M4 | MEDIUM | SC-003 still promised that a mailbox alone never gets in, against FR-033 | SC-003 excepts a remembered device |
+| M5 | LOW | T010 did not name the callers to change; the race of a remembered sign-in with ending the sessions had no test; FR-031 and FR-032 had no row in the plan's table | Files named, race added to T053, rows added |
 
 Skipped: none. Left out on purpose: a list of single devices, a mail when a device is remembered, a time that extends itself.
 

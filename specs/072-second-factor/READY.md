@@ -75,4 +75,4 @@ No review findings were skipped.
 | ponytail-review | 1 | 2 | 2 | 0 |
 | security-audit | 1 | 6 | 6 | 0 |
 | readiness | 2 | 2 | 2 | 0 |
-| remember a device (added 2026-12-31) | 1 | 3 | 3 | 0 |
+| remember a device (added 2026-12-31) | 2 | 5 | 5 | 0 |

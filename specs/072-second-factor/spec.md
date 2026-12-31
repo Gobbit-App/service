@@ -258,7 +258,7 @@ Noa's community deck has its own address. She signs in there and enters the code
 
 - **SC-001**: A person sets up an authenticator app, from opening the settings to having saved recovery codes, in under three minutes.
 - **SC-002**: Passing the second step adds no more than 15 seconds to a sign-in with an app code, and 5 seconds with a passkey.
-- **SC-003**: With only a person's mailbox, password or Google account, nothing of an account that has a second step can be read or changed: zero successful attempts across every action the service offers.
+- **SC-003**: With only a person's mailbox, password or Google account, and no device remembered for that person, nothing of an account that has a second step can be read or changed: zero successful attempts across every action the service offers.
 - **SC-004**: In shared decks, zero deck tools work for a maintainer or owner without a second step, checked for every deck tool there is; all editor abilities work.
 - **SC-005**: After setup, all deck tools are back within one page load, without signing in again.
 - **SC-006**: Four weeks after release, at least 90% of maintainers and owners who opened a shared deck in that time have a second step.

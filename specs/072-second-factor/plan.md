@@ -161,6 +161,8 @@ e2e/tests/smoke/second-step.spec.ts, e2e/tests/full/second-step-*.spec.ts, e2e/f
 | FR-005, FR-024 a remembered device is not a fresh step | service | `second-step-remember.int.test.ts` |
 | FR-034 forgotten by each cause, also in parallel with remembering | `sessions.repo`, service | `second-step-remember.int.test.ts` |
 | FR-028 export and erase | `personal-data.ts` | existing classification test; `account-export` int test |
+| FR-031 decisions recorded | the events under Accountability | the tests named there |
+| FR-032 alerts | `infra/monitoring/alerts.yml` | the tests of the alert rules |
 | FR-001, FR-004, FR-011, FR-029, FR-030 screens | web | component tests; `second-step.spec.ts`, smoke; `second-step-*.spec.ts`, full |
 
 ## Accountability
