@@ -5,6 +5,7 @@ import { isNetworkError } from '../api/network-state';
 import { useOnline } from '../api/offline';
 import { savedQuery } from '../api/saved';
 import { followHandoff, handoffUrl } from '../app/handoff';
+import { getDeckHost } from '../app/host';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { ITEMS_COPY } from '../items/items-copy';
 import { Button } from '../ui/buttons/Button';
@@ -27,7 +28,13 @@ function Row({ card, back }: { card: SavedCard; back: CardBack }): ReactElement 
         <bdi>{card.title}</bdi>
       </span>
       <span className="notifications-entry__meta">
-        {copy.types[card.type]} · <bdi>{card.deck.name}</bdi>
+        {copy.types[card.type]}
+        {!getDeckHost() && (
+          <>
+            {' · '}
+            <bdi>{card.deck.name}</bdi>
+          </>
+        )}
       </span>
       <span className="saved-entry__labels">
         {card.labels.map((label) => (

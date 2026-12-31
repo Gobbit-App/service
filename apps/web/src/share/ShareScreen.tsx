@@ -3,6 +3,7 @@ import { useState, type ReactElement } from 'react';
 import type { Deck } from '@gobbit/shared';
 import { isNetworkError } from '../api/network-state';
 import { decksQuery } from '../api/queries';
+import { getDeckHost } from '../app/host';
 import { readLastDeck } from '../lib/last-deck';
 import { EmptyState, ErrorState, LoadingState } from '../ui/StatusViews';
 import { defaultShareDeck, shareableDecks } from './share-deck';
@@ -39,7 +40,9 @@ export function ShareScreen({
         message={
           isNetworkError(decks.error)
             ? "You're offline. Sharing needs a connection."
-            : "Couldn't load your decks."
+            : getDeckHost()
+              ? "Couldn't load this page."
+              : "Couldn't load your decks."
         }
         onRetry={() => void decks.refetch()}
       />
@@ -51,7 +54,8 @@ export function ShareScreen({
   if (!initialDeck) {
     return (
       <EmptyState title="Nowhere to share to">
-        You can only read the decks you're in. Ask an owner to make you an editor.
+        {getDeckHost() ? 'You can only read here.' : "You can only read the decks you're in."} Ask
+        an owner to make you an editor.
       </EmptyState>
     );
   }

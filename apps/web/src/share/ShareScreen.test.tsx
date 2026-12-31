@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Deck } from '@gobbit/shared';
 import { ApiError } from '../api/api-error';
+import { setDeckHost } from '../app/host';
 import { makeDeck, makeShare } from '../test/fixtures';
 import { renderWithClient } from '../test/render';
 import type { SharedPayload } from './share-payload';
@@ -59,6 +60,22 @@ describe('ShareScreen', () => {
     readPending.mockReset();
     clearPending.mockClear();
     localStorage.clear();
+  });
+
+  it('offers no deck choice on a deck host', async () => {
+    setDeckHost({
+      deckId: 'd-family',
+      slug: 'family',
+      name: 'Family',
+      language: 'en',
+      mainUrl: 'https://main.example',
+    });
+    answer([family]);
+    renderWithClient(<ShareScreen />);
+
+    expect(await screen.findByRole('button', { name: 'Send to Gobbit' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Deck')).toBeNull();
+    setDeckHost(null);
   });
 
   it('lets a member with AI turn it off, which needs a title', async () => {
