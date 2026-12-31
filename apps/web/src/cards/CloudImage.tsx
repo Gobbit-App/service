@@ -1,9 +1,10 @@
 import { useRef, useState, type ReactElement } from 'react';
-import { mediaDeliveryUrl } from '@gobbit/shared/media-constants';
+import { MEDIA_DELIVERY, mediaDeliveryUrl } from '@gobbit/shared/media-constants';
 import {
   cloudinaryImageUrl,
   cloudinaryPlaceholderUrl,
   cloudinarySrcSet,
+  IMAGE_WIDTHS,
   renditionSrcSet,
   type RenditionAt,
 } from './cloudinary';
@@ -26,9 +27,13 @@ export interface CloudImageProps {
    * blurred placeholder (one more derivation per file).
    */
   rendition?: RenditionAt;
+  /** The box is scaled up on screen: ask for a sharper file. */
+  zoom?: number;
   /** The caller swaps in its fallback copy. */
   onError?: () => void;
 }
+
+const ZOOM_WIDTHS = [...IMAGE_WIDTHS, 2160];
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
@@ -45,11 +50,15 @@ export function CloudImage({
   priority = false,
   className,
   rendition,
+  zoom = 1,
   onError,
 }: CloudImageProps): ReactElement {
   const wrapper = useRef<HTMLSpanElement>(null);
   const measured = useElementWidth(wrapper);
   const [state, setState] = useState<LoadState>('loading');
+  // Offline, the sharper file may not load: keep the one already on screen.
+  const [zoomFailed, setZoomFailed] = useState(false);
+  const sharp = zoom > 1 && !zoomFailed;
   const known = width !== undefined && height !== undefined;
   const loading = priority ? 'eager' : 'lazy';
 
@@ -83,11 +92,17 @@ export function CloudImage({
             : cloudinaryImageUrl(cloudName, publicId, 720)
         }
         srcSet={
-          rendition
-            ? renditionSrcSet(cloudName, publicId, rendition)
-            : cloudinarySrcSet(cloudName, publicId)
+          sharp
+            ? renditionSrcSet(cloudName, publicId, rendition ?? MEDIA_DELIVERY.image, ZOOM_WIDTHS)
+            : rendition
+              ? renditionSrcSet(cloudName, publicId, rendition)
+              : cloudinarySrcSet(cloudName, publicId)
         }
-        sizes={measured === null ? imageSizesFor(window.innerWidth) : `${measured}px`}
+        sizes={
+          measured === null
+            ? imageSizesFor(window.innerWidth)
+            : `${measured * (sharp ? zoom : 1)}px`
+        }
         width={known ? width : undefined}
         height={known ? height : undefined}
         loading={loading}
@@ -95,6 +110,7 @@ export function CloudImage({
         decoding="async"
         onLoad={() => setState('loaded')}
         onError={() => {
+          if (sharp) return setZoomFailed(true);
           setState('error');
           onError?.();
         }}

@@ -26,7 +26,8 @@ describe('GalleryCard (D398, D399)', () => {
       <GalleryCard title="Bread" payload={{ kind: 'image', images: photos(1) }} cloudName="demo" />,
     );
     expect(screen.queryByText(/photos/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    // Only the zoom buttons: nothing that opens a viewer.
+    expect(screen.queryByRole('button', { name: /Open/ })).not.toBeInTheDocument();
   });
 
   it('shows the cover with the count and opens the viewer at photo 1 of N', async () => {

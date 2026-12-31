@@ -16,7 +16,7 @@ export interface BrowsePageProps {
 }
 
 /** A press on a control or a detected value is that control's, never a long press (D334). */
-const OWN_PRESS = 'a, button, input, textarea, select, [data-detect]';
+const OWN_PRESS = 'a, button, input, textarea, select, [data-detect], .zoomable__view--zoomed';
 
 /**
  * D325/D327: one page of the vertical track — the card surface only (no chips or age row, no bar, only the creator avatar; its

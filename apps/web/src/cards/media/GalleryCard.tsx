@@ -46,6 +46,7 @@ export function GalleryCard({
         alt={imageAlt({ alt: cover.alt, title, titleAdjacent: true })}
         cloudName={cloudName}
         priority={priority}
+        zoomable
       />
     );
   }

@@ -2,6 +2,7 @@ import { useRef, useState, type ReactElement } from 'react';
 import { MEDIA_DELIVERY } from '@gobbit/shared/media-constants';
 import { Button } from '../../ui/buttons/Button';
 import { CloudImage } from '../CloudImage';
+import { Zoomable } from '../Zoomable';
 import { mediaDeliveryUrlFor, mediaUrls } from '../cloudinary';
 import type { MediaFilePayload } from '../payload-guards';
 import { formatDuration } from './format';
@@ -86,7 +87,7 @@ export function MediaFacade({
       />
     );
   } else if (!playing) {
-    picture = (
+    const still = (zoom?: number) => (
       <CloudImage
         cloudName={cloudName}
         publicId={payload.publicId}
@@ -94,6 +95,7 @@ export function MediaFacade({
         width={sized ? payload.width : undefined}
         height={sized ? payload.height : undefined}
         priority={priority}
+        zoom={zoom}
         rendition={
           payload.kind === 'video'
             ? MEDIA_DELIVERY.videoStill
@@ -101,6 +103,7 @@ export function MediaFacade({
         }
       />
     );
+    picture = payload.kind === 'pdf' ? <Zoomable>{still}</Zoomable> : still();
   } else {
     picture = <></>;
   }

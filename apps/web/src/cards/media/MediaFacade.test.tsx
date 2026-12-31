@@ -34,6 +34,18 @@ afterEach(() => {
 });
 
 describe('MediaFacade (D400)', () => {
+  it("zooms a PDF card's page preview", () => {
+    render(
+      <MediaFacade
+        itemId="p"
+        title="Manual"
+        payload={{ kind: 'pdf', publicId: 'gobbit/items/d/m', pages: 2 }}
+        cloudName="demo"
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Zoom in' })).toBeInTheDocument();
+  });
+
   it('renders 20 video cards with no media element and their badges', () => {
     const { container } = render(
       <>
@@ -49,6 +61,7 @@ describe('MediaFacade (D400)', () => {
       </>,
     );
     expect(container.querySelectorAll('video, audio')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: 'Zoom in' })).not.toBeInTheDocument();
     expect(screen.getAllByText('1:05')).toHaveLength(20);
     const still = container.querySelector('img.cloud-image__img');
     expect(still?.getAttribute('src')).toContain('/video/upload/so_auto,');

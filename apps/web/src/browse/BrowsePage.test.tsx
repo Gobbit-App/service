@@ -1,5 +1,5 @@
-import { screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Item } from '@gobbit/shared';
 import { makeItem } from '../test/fixtures';
 import { renderWithClient } from '../test/render';
@@ -41,5 +41,37 @@ describe('BrowsePage creator avatar (FR-004)', () => {
     const { container } = renderPage(makeItem({ creator: null }));
     expect(container.querySelector('.avatar')).toBeNull();
     expect(container.querySelector('footer')).toBeNull();
+  });
+});
+
+describe('BrowsePage long press (D334)', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('opens the full view from the card, but not from a zoomed picture', () => {
+    respond.mockReturnValue(new Promise(() => undefined));
+    const onOpenFull = vi.fn();
+    const item = makeItem({ title: 'Cat' });
+    const { container } = renderWithClient(
+      <BrowsePage
+        item={item}
+        deckSlug="family"
+        categories={[]}
+        current
+        mounted
+        onOpenFull={onOpenFull}
+      />,
+    );
+    vi.useFakeTimers();
+    // A stand-in: the handler only looks at where the press landed.
+    const zoomed = document.createElement('div');
+    zoomed.className = 'zoomable__view--zoomed';
+    container.querySelector('.browse-card')!.append(zoomed);
+    fireEvent.pointerDown(zoomed, { button: 0 });
+    vi.advanceTimersByTime(1000);
+    expect(onOpenFull).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(screen.getByRole('article'), { button: 0 });
+    vi.advanceTimersByTime(1000);
+    expect(onOpenFull).toHaveBeenCalledOnce();
   });
 });
