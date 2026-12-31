@@ -29,11 +29,11 @@ Depth: standard. Reader: reviewer of the spec PR. Focus: readability and look; r
 
 - [ ] CHK010 Do the "active domain only" rule and the share-picture rule agree? [Consistency, Spec §FR-001, §FR-020]
 - [ ] CHK011 Are the remaining mentions of Gobbit the same in the background, the scope and the success criteria? [Consistency, Spec §Background, §SC-002]
-- [ ] CHK012 Is the change to the earlier "icon stays" decision recorded where a reader of that decision will find it? [Consistency, Spec §Assumptions, Plan D747]
+- [ ] CHK012 Is the change to the earlier "icon stays" decision recorded where a reader of that decision will find it? [Consistency, Spec §Assumptions, Plan D773]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Can "for every possible brand colour" be measured with a stated method? [Measurability, Spec §SC-003, Plan D737]
+- [ ] CHK013 Can "for every possible brand colour" be measured with a stated method? [Measurability, Spec §SC-003, Plan D763]
 - [ ] CHK014 Is the delay before a change shows a number, with the moment it is counted from? [Measurability, Spec §FR-026, §SC-005]
 
 ## Scenario and Edge Case Coverage

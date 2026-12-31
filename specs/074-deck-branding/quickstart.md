@@ -27,5 +27,5 @@ Connect a deck to a local host name as described in `docs/design/custom-domains.
 ## After a deploy, on real devices
 
 - Android Chrome: install the site; check icon, opening screen and frame colour.
-- iPhone Safari: Add to Home Screen; check the icon. This confirms the one belief of D743 that no test covers. If the icon is Gobbit's, record it and serve the touch icon from the API on deck hosts.
+- iPhone Safari: Add to Home Screen; check the icon. This confirms the one belief of D769 that no test covers. If the icon is Gobbit's, record it and serve the touch icon from the API on deck hosts.
 - Share a public card in two chat apps, change the logo, share it again.

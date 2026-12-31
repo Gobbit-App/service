@@ -1,4 +1,4 @@
-# Review log: 073 deck branding
+# Review log: 074 deck branding
 
 ## Stage: analyze-and-fix (3 passes)
 
@@ -6,20 +6,20 @@ Pass 1: CRITICAL 0 · HIGH 2 · MEDIUM 4 · LOW 2. Pass 2: HIGH 1 · MEDIUM 2 ·
 
 | ID | Sev | Finding | Fix |
 |----|-----|---------|-----|
-| F1 | HIGH | A branded deck without a logo would still show Gobbit's mark | The deck's name takes its place (FR-015, D735) |
+| F1 | HIGH | A branded deck without a logo would still show Gobbit's mark | The deck's name takes its place (FR-015, D761) |
 | F2 | HIGH | T001 did not cite every constrained field | Each field cited with `data-model.md` and `table.column` |
 | F3 | MEDIUM | The plan put a logo in `AppHeader`, which has no mark on a deck's domain | Only `DeckHeader` shows it |
 | F4 | MEDIUM | The reset dialog named the wrong sibling | `PublicSwitchDialog.tsx` |
 | F5 | MEDIUM | The baseline ignored PR #327 | Named as merged and used as the baseline |
 | F6 | MEDIUM | FR-022 and FR-025 were unclear about a deck with no domain | Reworded; the API stores branding without a domain |
-| F7 | LOW | The icon address form differed between files | One form, D743 |
+| F7 | LOW | The icon address form differed between files | One form, D769 |
 | F8 | LOW | The sign-in test had the wrong file name | `-sign-in.test.tsx` |
-| P2-A | HIGH | The offline copy could be used when a failed domain answers 503, against FR-002 | Used only when the request itself fails (D741, T034) |
+| P2-A | HIGH | The offline copy could be used when a failed domain answers 503, against FR-002 | Used only when the request itself fails (D767, T034) |
 | P2-B | MEDIUM | No test for the `bad_image` refusal event | T020 |
-| P2-C | MEDIUM | "Every page is branded" also covered the rate limiter's page, which must do no extra work | Exception in FR-001, FR-003, SC-002, D740; T018 names the pages that need branding passed in |
+| P2-C | MEDIUM | "Every page is branded" also covered the rate limiter's page, which must do no extra work | Exception in FR-001, FR-003, SC-002, D766; T018 names the pages that need branding passed in |
 | P2-D | LOW | FR-015 read as if it covered the tab icon | Limited to the places of FR-014 |
 | P2-E | LOW | Nothing end to end checked a deck with colours only | T035 |
-| P2-F | LOW | Broken list in D735 | Fixed |
+| P2-F | LOW | Broken list in D761 | Fixed |
 
 Skipped: none.
 
@@ -29,8 +29,8 @@ Must fix 0 · Should fix 2 · Nice to have 0. Both fixed. Second pass: clean.
 
 | # | Finding | Fix |
 |---|---------|-----|
-| 1 | Two owners saving at once could record the wrong changed parts, and a first save has no branding row to lock | The save locks the deck row first (D745, T014), tested in T010 |
-| 2 | After a domain fails, cached main-site pages can name a branded preview picture for up to 5 minutes, which FR-002 forbade | The limit is stated in FR-002 and D749; no new purge for a rare case |
+| 1 | Two owners saving at once could record the wrong changed parts, and a first save has no branding row to lock | The save locks the deck row first (D771, T014), tested in T010 |
+| 2 | After a domain fails, cached main-site pages can name a branded preview picture for up to 5 minutes, which FR-002 forbade | The limit is stated in FR-002 and D775; no new purge for a rare case |
 
 ## Stage: security-audit (2 passes)
 

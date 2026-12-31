@@ -33,7 +33,7 @@ None.
 - In the app the logo stands beside the deck's name; on public pages and at sign-in it replaces Gobbit's mark.
 - A separate icon picture is optional. Without one the logo is used on a square.
 - Pictures shown when a public deck or category page itself is shared stay as they are.
-- `072-second-factor` takes migration `0048` first; this feature takes `0049`.
+- `072-second-factor` and `073-card-locations` ship first and take migrations `0048` and `0049`; this feature takes `0050`, or the next free number.
 
 ## Constrained-Field Coverage
 

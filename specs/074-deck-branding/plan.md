@@ -1,8 +1,8 @@
 # Implementation Plan: Deck branding
 
-**Branch**: `073-deck-branding` | **Date**: 2027-01-01 | **Spec**: [spec.md](./spec.md) | **Roadmap**: `PLAN.md` (after 062, custom deck domains)
+**Branch**: `074-deck-branding` | **Date**: 2027-01-01 | **Spec**: [spec.md](./spec.md) | **Roadmap**: `PLAN.md` (after 062, custom deck domains)
 
-**Input**: Feature specification from `/specs/073-deck-branding/spec.md`
+**Input**: Feature specification from `/specs/074-deck-branding/spec.md`
 
 ## Summary
 
@@ -76,28 +76,28 @@ main @ `f6c6976`, latest migration `0047_reader_language`, deployed. Builds on `
 
 | ID | Decision | ADR? |
 |----|----------|------|
-| D735 | One `deck_branding` row per branded deck, pictures as foreign keys | ADR-105 |
-| D736 | One pure module derives the palette; the server resolves it for the site | ADR-105 |
-| D737 | Derivation: mix toward black or white until the contrast rules hold | no |
-| D738 | Overrides are checked against the theme's fixed backgrounds and refused when unreadable | ADR-105 |
-| D739 | The outline carries the button's visibility; state fills use it too | no |
-| D740 | One read function, with the active domain in its query | ADR-105 |
-| D741 | The app is branded before its first render, and offline from the existing cache | no |
-| D742 | Logo and icon are ordinary deck images; no SVG | no |
-| D743 | Icons are delivery transformations | no |
-| D744 | Share pictures: colour and name drawn, logo laid over at delivery | no |
-| D745 | Owner-only permission `deck.brand`; full replace | no |
-| D746 | Append-only change record plus `deck.branding` events | no |
-| D747 | The installed icon follows the deck (changes D610) | ADR-105 |
-| D748 | Browser bar in the button's colour | no |
-| D749 | Changes show within five minutes | no |
+| D761 | One `deck_branding` row per branded deck, pictures as foreign keys | ADR-106 |
+| D762 | One pure module derives the palette; the server resolves it for the site | ADR-106 |
+| D763 | Derivation: mix toward black or white until the contrast rules hold | no |
+| D764 | Overrides are checked against the theme's fixed backgrounds and refused when unreadable | ADR-106 |
+| D765 | The outline carries the button's visibility; state fills use it too | no |
+| D766 | One read function, with the active domain in its query | ADR-106 |
+| D767 | The app is branded before its first render, and offline from the existing cache | no |
+| D768 | Logo and icon are ordinary deck images; no SVG | no |
+| D769 | Icons are delivery transformations | no |
+| D770 | Share pictures: colour and name drawn, logo laid over at delivery | no |
+| D771 | Owner-only permission `deck.brand`; full replace | no |
+| D772 | Append-only change record plus `deck.branding` events | no |
+| D773 | The installed icon follows the deck (changes D610) | ADR-106 |
+| D774 | Browser bar in the button's colour | no |
+| D775 | Changes show within five minutes | no |
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/073-deck-branding/
+specs/074-deck-branding/
 ├── spec.md
 ├── plan.md
 ├── research.md
@@ -119,7 +119,7 @@ packages/shared/src/
 └── authz/{permissions,can}.ts   # deck.brand
 packages/db/
 ├── src/schema/deck-branding.ts  # new: both tables
-└── migrations/0049_deck_branding.sql + down/
+└── migrations/0050_deck_branding.sql + down/
 
 apps/api/src/
 ├── routes/{deck-branding,config,manifest}.ts     # first one new
@@ -148,11 +148,11 @@ docs/design/custom-domains.md, docs/adr.md, docs/architecture.md, CLAUDE.md
 
 | Invariant / rule | Enforced in | Test (file, tier) |
 |------------------|-------------|-------------------|
-| FR-001, FR-002 active domain only, kept otherwise | repo query (D740) | `deck-branding.int.test.ts`, int; `custom-domain-branding.spec.ts`, full |
+| FR-001, FR-002 active domain only, kept otherwise | repo query (D766) | `deck-branding.int.test.ts`, int; `custom-domain-branding.spec.ts`, full |
 | FR-003 not-connected and "too many requests" pages unchanged | no code path | existing `custom-domain-hosts.spec.ts`, full; `layout.test.ts`, unit (exact output without branding) |
 | FR-004, FR-006 colour format; overrides need a brand colour | CHECKs, schema | `deck-branding.int.test.ts`, int; `schemas/deck-branding.test.ts`, unit |
 | FR-005, FR-007, FR-008, FR-009, SC-003 readable for every brand colour | derivation | `branding/index.test.ts`, unit (a grid over all colours) |
-| D737 backgrounds equal the CSS tokens | test only | `apps/web/src/styles.test.ts` and `apps/api/src/public/layout.test.ts`, unit |
+| D763 backgrounds equal the CSS tokens | test only | `apps/web/src/styles.test.ts` and `apps/api/src/public/layout.test.ts`, unit |
 | FR-010, SC-004 unreadable override refused | service | `branding.service.test.ts`, unit; `deck-branding.int.test.ts`, int |
 | FR-011 browser bar, kept on theme change | `brand.ts`, `theme/theme.ts`, layout, manifest | `brand.test.ts`, `theme.test.ts`, unit; `manifest.int.test.ts`, int |
 | FR-012, FR-013 pictures checked | service | `deck-branding.int.test.ts`, int |
@@ -166,7 +166,7 @@ docs/design/custom-domains.md, docs/adr.md, docs/architecture.md, CLAUDE.md
 | FR-027 no Gobbit colours first | `main.tsx`, `styles.css` | `custom-domain-branding.spec.ts`, full |
 | FR-028 offline; FR-002 an error answer never uses the kept look | cached `/config` | `custom-domain-branding.spec.ts`, full; unit test of T034 |
 | FR-029 record of changes | same transaction | `deck-branding.int.test.ts`, int |
-| SC-006 main site unchanged | D740 | `custom-domain-branding.spec.ts`, full |
+| SC-006 main site unchanged | D766 | `custom-domain-branding.spec.ts`, full |
 
 ## Accountability
 
@@ -185,7 +185,7 @@ Nothing: no env var, no dependency, no external account.
 
 ## Rollout
 
-- **Migrations**: `0049_deck_branding`, additive, reversible, no backfill. The down file drops both tables.
+- **Migrations**: `0050_deck_branding`, additive, reversible, no backfill. The down file drops both tables.
 - **Env / config**: none
 - **API client**: `pnpm api:openapi` yes
 - **Deploy order / flags**: normal flow. An old app with a new API ignores `host.branding`; a new app with an old API treats a missing value as no branding.
@@ -202,7 +202,7 @@ Nothing: no env var, no dependency, no external account.
 
 ## Settle before starting
 
-- [ ] D735–D749, ADR-105 and migration number `0049` are still free on `origin/main`
+- [ ] D761–D775, ADR-106 and migration number `0050` are still free on `origin/main`
 
 ## Complexity Tracking
 

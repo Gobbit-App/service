@@ -48,7 +48,7 @@ Uploads use the existing `POST /decks/{id}/media/sign` and `POST /decks/{id}/med
 
 ## `GET /manifest.webmanifest` on a deck host
 
-With a palette: `theme_color` = `fill`, `background_color` = `iconBackground`. With an icon: `icons` holds 192 and 512 px `any` and 512 px `maskable` addresses (D743), and `background_color` = `icon.background`. Otherwise as today.
+With a palette: `theme_color` = `fill`, `background_color` = `iconBackground`. With an icon: `icons` holds 192 and 512 px `any` and 512 px `maskable` addresses (D769), and `background_color` = `icon.background`. Otherwise as today.
 
 ## Public pages on a deck host
 

@@ -1,6 +1,6 @@
 # Feature Specification: Deck branding
 
-**Feature Branch**: `073-deck-branding`
+**Feature Branch**: `074-deck-branding`
 **Created**: 2027-01-01
 **Status**: Draft
 **Input**: User description: "First phase of visual white-labeling. On a deck's own custom domain the deck shows its own logo and colours in place of Gobbit's. One brand colour is calculated into several separate colours (accent, button, etc.) as a recommendation the owner can override. Own domain only. The logo also reaches the browser tab icon, the install icon and share previews. Emails are out of phase 1."

@@ -1,6 +1,6 @@
 # Data model: Deck branding
 
-Migration `0049_deck_branding.sql` with a hand-written down file. Additive: two new tables, no backfill. This file is the only place where field constraints are defined.
+Migration `0050_deck_branding.sql` with a hand-written down file. Additive: two new tables, no backfill. This file is the only place where field constraints are defined.
 
 ## `deck_branding`
 
