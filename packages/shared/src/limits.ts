@@ -106,6 +106,17 @@ export const RATE_CALLBACK_PER_IP_DEFAULT = 30;
 /** Password sign-in tries allowed per identifier per hour (D652). */
 export const RATE_PASSWORD_PER_IDENTIFIER = 10;
 
+/** Cards one person may create per minute and per hour, across all decks. */
+export const ITEM_CREATE_PER_USER_PER_MINUTE = 2;
+export const ITEM_CREATE_PER_USER_PER_HOUR = 50;
+
+/** The same for platform admins, and for owners and maintainers of a communal deck. */
+export const ITEM_CREATE_PER_ADMIN_PER_MINUTE = 30;
+export const ITEM_CREATE_PER_ADMIN_PER_HOUR = 500;
+
+/** Every other signed-in write (edit, archive, favorite, upload…) per person per minute. */
+export const WRITE_PER_USER_PER_MINUTE = 30;
+
 /** Random bytes in a magic-link or session token. */
 export const TOKEN_BYTES = 32;
 

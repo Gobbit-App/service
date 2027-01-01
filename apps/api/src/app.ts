@@ -71,7 +71,9 @@ import { LANDING_JOINED_PATH, LANDING_PATH, PRIVACY_PATH } from './public/public
 import { registerAdminWaitlistRoutes } from './routes/admin-waitlist';
 import { registerAdminDeckRoutes } from './routes/admin-decks';
 import { registerAdminDomainRoutes } from './routes/admin-domains';
-import { rateLimitRefusal } from './middleware/rate-limit-refused';
+import { rateLimitDecisions, rateLimitRefusal } from './middleware/rate-limit-refused';
+import { userWriteLimit } from './middleware/user-write-limit';
+import { MINUTE_MS } from './lib/rate-window';
 import { decisionLogger } from './lib/decision-event';
 import type { SessionScopeDecisions } from './services/domains.events';
 import type { GoogleClient } from './google/client';
@@ -142,18 +144,26 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   );
   app.use('*', routeScope(env, scopeDecisions));
 
+  const limitDecisions = rateLimitDecisions(deps.logger);
+  app.use(
+    '*',
+    userWriteLimit({
+      limiter: createAnonRateLimiter({
+        limit: env.WRITE_PER_USER_PER_MINUTE,
+        windowMs: MINUTE_MS,
+      }),
+      now: deps.now ?? (() => new Date()),
+      decisions: limitDecisions,
+    }),
+  );
+
   // D240: every per-IP refusal records `rate_limit.refused` with its bucket.
   const refusal = (bucket: string) =>
     rateLimitRefusal({
       bucket,
       logHash: services.logHash,
       ipHeader: env.CLIENT_IP_HEADER,
-      decisions: deps.logger
-        ? decisionLogger('rate-limit', {
-            parent: deps.logger,
-            levels: { 'rate_limit.refused': 'warn' },
-          })
-        : undefined,
+      decisions: limitDecisions,
     });
 
   // D175: anonymous reads (JSON and pages share one budget) are counted per IP in memory,

@@ -10,8 +10,11 @@ export interface AnonLimitResult {
 }
 
 export interface AnonRateLimiter {
-  /** Counts one request for `key` (an IP, or `bucket:ip`) and says whether it is within the limit. */
-  hit(key: string, now: Date): AnonLimitResult;
+  /**
+   * Counts one request for `key` (an IP, `bucket:ip` or a user id) and says whether it is within the
+   * limit: the limiter's own, or `limit` when the caller's limit depends on who asks.
+   */
+  hit(key: string, now: Date, limit?: number): AnonLimitResult;
 }
 
 interface WindowCount {
@@ -35,12 +38,12 @@ export function createAnonRateLimiter({
   const windows = new LRUCache<string, WindowCount>({ max, ttl: windowMs });
 
   return {
-    hit(key, now) {
+    hit(key, now, hitLimit = limit) {
       const start = windowStart(now, windowMs).getTime();
       const current = windows.get(key);
       const count = current && current.start === start ? current.count + 1 : 1;
       windows.set(key, { start, count });
-      return { allowed: count <= limit, retryAfterSeconds: retryAfterSeconds(now, windowMs) };
+      return { allowed: count <= hitLimit, retryAfterSeconds: retryAfterSeconds(now, windowMs) };
     },
   };
 }

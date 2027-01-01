@@ -68,6 +68,12 @@ export function testEnv(overrides: Record<string, string> = {}): Env {
     NODE_ENV: 'test',
     COOKIE_SECURE: 'false',
     API_URL: TEST_API_URL,
+    // Tests write far faster than a person; `write-limits.int.test.ts` sets low limits.
+    ITEM_CREATE_PER_USER_PER_MINUTE: '100000',
+    ITEM_CREATE_PER_USER_PER_HOUR: '100000',
+    ITEM_CREATE_PER_ADMIN_PER_MINUTE: '100000',
+    ITEM_CREATE_PER_ADMIN_PER_HOUR: '100000',
+    WRITE_PER_USER_PER_MINUTE: '100000',
     ...overrides,
   });
 }

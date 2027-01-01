@@ -194,3 +194,16 @@ Supersedes D25's "no deck is auto-created": every account gets exactly one perso
 ## Rate limits (D39–D40)
 
 Postgres table `rate_limit_counters`, fixed one-hour windows, `INSERT … ON CONFLICT DO UPDATE SET count = count + 1 RETURNING count`. Keys and limits (from `@gobbit/shared`): `magic-link:email:<sha256>` 5, `magic-link:ip:<ip>` 20, `callback:ip:<ip>` 30; Phase 6 adds `media-sign:user:<id>` 60 and `link-preview:user:<id>` 30 (008). Password sign-in (065) adds `password-sign-in:ip:<ip>` and `password-set:ip:<ip>` (both `CALLBACK_PER_IP_PER_HOUR`, counted apart from the callback) and `password-sign-in:id:<keyed hash>` 10 (`RATE_PASSWORD_PER_IDENTIFIER`, known and unknown alike). The email counter is checked before any user lookup, so a `429 /problems/rate-limited` (with `Retry-After`) reveals nothing. Rows older than two windows are purged on ~1% of increments. The client IP is the socket address unless `CLIENT_IP_HEADER` names a trusted header; `X-Forwarded-For` is never trusted implicitly.
+
+**Writes per person.** Two limits for signed-in people, all env-tunable:
+
+| What | Limit | Where |
+|---|---|---|
+| Creating a card (`POST /decks/{id}/items`) | 2 a minute and 50 an hour; admins 30 and 500 | `services/item-create-limit.ts`, after `authorize`: the minute in memory, then `item-create:user:<id>` in Postgres |
+| Every other write | 30 a minute | `middleware/user-write-limit.ts`, in memory, before the route |
+
+- *Admin* means a platform admin anywhere, or an owner or maintainer in a communal deck. Each person has one count across all decks; the deck being written to only picks the limit.
+- Attempts count, including ones that then fail validation.
+- The second limit skips card creates, `/auth/*` (sign-out always works) and the two lookups sent while typing (`/me/username/check`, `/members/lookup`), which have hourly limits of their own. Bulk import is one write; shares and import rows keep their daily caps.
+- Each refusal records `rate_limit.refused` with reason `per_user`, the bucket (`item_create_minute`, `item_create_hour`, `user_write`) and the person's id, and counts toward the `RefusalsHigh` alert.
+- The API scripts (`import:notes`, `search:load`) wait out a `429` that lifts within a minute.

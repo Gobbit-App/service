@@ -10,6 +10,10 @@ here in the same PR. Mark entries that stop a deploy from starting without actio
 
 ## Unreleased
 
+### 2027-01-01 — Write limits per person
+
+- New optional variables, all with defaults: `ITEM_CREATE_PER_USER_PER_MINUTE` (2), `ITEM_CREATE_PER_USER_PER_HOUR` (50), `ITEM_CREATE_PER_ADMIN_PER_MINUTE` (30), `ITEM_CREATE_PER_ADMIN_PER_HOUR` (500) and `WRITE_PER_USER_PER_MINUTE` (30). The admin limits are for `PLATFORM_ADMINS`, and for owners and maintainers of a communal deck. Not a deploy blocker; raise them in the server env if real members get "Too many requests".
+
 ### 2026-12-31 — Reload production
 
 - New manual workflow **Reload production** applies a changed `/opt/gobbit/.env` without a deploy. To use it, reinstall the deploy script on the production server (`infra/README.md` → *Production*); until then the workflow fails with the script's usage message and changes nothing.

@@ -1,4 +1,5 @@
 export const RATE_WINDOW_MS = 3_600_000;
+export const MINUTE_MS = 60_000;
 
 /** Start of the fixed window containing `now` (floor of epoch ms to windowMs). */
 export function windowStart(now: Date, windowMs = RATE_WINDOW_MS): Date {
@@ -46,6 +47,7 @@ export const rateKeys = {
   /** D219: waitlist joins per address (sha256 of the normalized email). */
   profileUpdateUser: (userId: string) => `profile-update:user:${userId}`,
   profileLookupUser: (userId: string) => `profile-lookup:user:${userId}`,
+  itemCreateUser: (userId: string) => `item-create:user:${userId}`,
   /** 060: one export budget per person per clock hour. */
   exportUser: (userId: string) => `export:user:${userId}`,
   waitlistEmail: (emailHash: string) => `waitlist:email:${emailHash}`,

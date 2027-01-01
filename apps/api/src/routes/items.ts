@@ -87,7 +87,7 @@ export function registerItemsRoutes(app: OpenAPIHono<AppEnv>, services: Services
       },
     },
     responses: {
-      ...problems('forbidden'),
+      ...problems('forbidden', 'rate-limited'),
       201: {
         content: {
           'application/json': {

@@ -61,6 +61,7 @@ import type { MemberSummaries } from './member-summaries';
 import type { LinkChecksService } from './link-checks.service';
 import type { LinkPreviewFields } from './link-preview-fields';
 import type { RateLimitService } from './rate-limit.service';
+import type { ItemCreateLimit } from './item-create-limit';
 import type { Actor, CurrentUser } from '../types';
 import type { SurveyPayload } from '@gobbit/shared/surveys';
 import { assertPublishable, checkPayload as checkSurvey, SurveyRefusal } from './surveys.service';
@@ -121,6 +122,8 @@ export function createItemsService(deps: {
   /** D387: `item.type_alias` (tests inject a capture). */
   decisions?: DecisionLogger<ItemDecisions>;
   links: ItemLinkDeps;
+  /** Per-person create limits; throws 429. */
+  createLimit: ItemCreateLimit;
   /** 037: reminder payload rules, dismiss and the `reminder` DTO field (D291–D294). */
   reminders: RemindersService;
   /** D636: a card leaving reading closes its open reports in the same transaction. */
@@ -150,6 +153,7 @@ export function createItemsService(deps: {
     mediaReference,
     coverReference,
     links,
+    createLimit,
     reminders,
     reports,
     eventCards,
@@ -628,6 +632,7 @@ export function createItemsService(deps: {
       const { user } = actor;
       const deck = await resolveDeck(decks, idOrSlug, user);
       const role = await authorize(user, deck, 'item.create', memberships);
+      await createLimit(actor, deck, role);
       const input = normalizeCreate(actor, deck.id, body);
 
       // Determine category IDs (D6)

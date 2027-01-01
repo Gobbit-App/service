@@ -119,6 +119,7 @@ Decisions the plan did not make:
 - `e2e/fixtures/api.ts` and `web.ts` were deleted rather than updated; `fixtures/cloudinary.ts` stays, env-free.
 - Playwright keeps traces on failure (`retain-on-failure`).
 - The overlay also raises `WAITLIST_JOIN_PER_IP_PER_HOUR` to 100000: every e2e request comes from one loopback address and the 4-worker x 3-repeat stress run got 429 on waitlist joins (I9).
+- It raises the per-person write limits (`ITEM_CREATE_PER_*`, `WRITE_PER_USER_PER_MINUTE`) the same way, because specs build decks card by card; `testEnv` does so for integration tests, and `write-limits.int.test.ts` sets low ones.
 
 Coverage changes and known issues:
 
