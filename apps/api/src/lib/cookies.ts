@@ -1,3 +1,4 @@
+import { REMEMBER_DEVICE_DAYS } from '@gobbit/shared/limits';
 import { serialize } from 'hono/utils/cookie';
 
 export const SESSION_COOKIE = 'gobbit_session';
@@ -49,6 +50,20 @@ export function clearGoogleAttemptCookie(opts: { secure: boolean }): string {
     path: '/',
     secure: opts.secure,
     maxAge: 0,
+  });
+}
+
+export const deviceCookieName = (deckHost: boolean | undefined) =>
+  deckHost ? '__Host-gobbit_device' : 'gobbit_device';
+
+/** Set-Cookie header value for the remembered device (D733): never with a Domain. */
+export function deviceCookie(token: string, opts: { secure: boolean; deckHost?: boolean }): string {
+  return serialize(deviceCookieName(opts.deckHost), token, {
+    httpOnly: true,
+    sameSite: 'Lax',
+    path: '/',
+    secure: opts.secure || !!opts.deckHost,
+    maxAge: REMEMBER_DEVICE_DAYS * 86_400,
   });
 }
 

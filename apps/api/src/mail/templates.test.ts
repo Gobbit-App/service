@@ -379,4 +379,12 @@ describe('secondStepChangeEmail', () => {
     expect(secondStepChangeEmail({ change: 'app_added', first: true }).text).toMatch(line);
     expect(secondStepChangeEmail({ change: 'app_added' }).text).not.toMatch(line);
   });
+
+  it('says how many recovery codes are left after one was used', () => {
+    const left = (codesLeft: number) =>
+      secondStepChangeEmail({ change: 'recovery_used', codesLeft }).text;
+    expect(left(9)).toContain('You have 9 recovery codes left.');
+    expect(left(1)).toContain('You have 1 recovery code left.');
+    expect(left(0)).toContain('You have 0 recovery codes left.');
+  });
 });

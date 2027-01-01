@@ -2,6 +2,19 @@ import type { DecisionLevel } from '../lib/decision-event';
 
 /** 072 plan "Accountability". */
 export type SecondStepDecisions = {
+  'auth.second_step': {
+    outcome: 'passed' | 'refused' | 'unreadable';
+    reason?:
+      | 'wrong_code'
+      | 'replayed'
+      | 'app_paused'
+      | 'recovery_unknown'
+      | 'per_person'
+      | 'no_prompt'
+      | 'bad_passkey'
+      | 'no_method'
+      | 'session_ended';
+  };
   'auth.second_step_change': {
     outcome:
       | 'app_added'
@@ -28,5 +41,7 @@ export type SecondStepDecisions = {
 };
 
 export const SECOND_STEP_DECISION_LEVELS: Partial<Record<string, DecisionLevel>> = {
+  'auth.second_step:refused': 'warn',
+  'auth.second_step:unreadable': 'error',
   'auth.second_step_change:refused': 'warn',
 };

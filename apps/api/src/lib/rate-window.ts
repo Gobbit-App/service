@@ -50,5 +50,6 @@ export const rateKeys = {
   exportUser: (userId: string) => `export:user:${userId}`,
   /** D726: app codes per person, setup confirmations included. */
   secondStepApp: (userId: string) => `second-step:app:${userId}`,
+  secondStepRecovery: (userId: string) => `second-step:recovery:${userId}`,
   waitlistEmail: (emailHash: string) => `waitlist:email:${emailHash}`,
 };

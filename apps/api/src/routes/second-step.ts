@@ -1,20 +1,26 @@
 import { createRoute, z, type OpenAPIHono } from '@hono/zod-openapi';
 import {
+  passkeyAnswerSchema,
   passkeyCreateSchema,
   passkeyOptionsSchema,
   secondStepAppConfirmSchema,
   secondStepAppSetupSchema,
+  secondStepCodeSchema,
+  secondStepMethodsSchema,
   secondStepMethodAddedSchema,
   secondStepRecoveryCodesSchema,
   secondStepStatusSchema,
 } from '@gobbit/shared';
 import type { Context } from 'hono';
+import { getCookie } from 'hono/cookie';
 import { routePath } from 'hono/route';
+import type { Env } from '../env';
 import type { AppEnv } from '../types';
 import type { Services } from '../services';
 import type { SecondStepActor } from '../services/second-step.service';
 import { cookieSessionRequired, unauthorized } from '../errors/http-errors';
 import { problems } from '../lib/openapi';
+import { deviceCookie, deviceCookieName } from '../lib/cookies';
 
 /** 072: the settings are for a person at a browser, never a bearer token. */
 function cookieActor(c: Context<AppEnv>): SecondStepActor {
@@ -27,6 +33,7 @@ function cookieActor(c: Context<AppEnv>): SecondStepActor {
     email: auth.user.email,
     secondStepAt: auth.user.secondStepAt,
     requestId: c.get('requestId'),
+    domainId: auth.session.domainId ?? null,
     route: routePath(c),
   };
 }
@@ -44,8 +51,87 @@ const base = {
   security: [{ SessionCookie: [] as string[] }],
 };
 
-export function registerSecondStepRoutes(app: OpenAPIHono<AppEnv>, services: Services): void {
+export function registerSecondStepRoutes(
+  app: OpenAPIHono<AppEnv>,
+  services: Services,
+  env: Pick<Env, 'COOKIE_SECURE'>,
+): void {
   const { secondStep } = services;
+
+  const choice = (c: Context<AppEnv>, remember: boolean) => ({
+    remember,
+    deviceToken: getCookie(c, deviceCookieName(c.get('host').kind === 'deck')),
+  });
+  /** 204, with the device cookie only when the device was remembered. */
+  const passed = (c: Context<AppEnv>, { deviceToken }: { deviceToken: string | null }) => {
+    if (deviceToken) {
+      const deckHost = c.get('host').kind === 'deck';
+      c.header('Set-Cookie', deviceCookie(deviceToken, { secure: env.COOKIE_SECURE, deckHost }));
+    }
+    return c.body(null, 204);
+  };
+
+  app.openapi(
+    createRoute({
+      ...base,
+      method: 'get',
+      path: '/auth/second-step',
+      responses: {
+        200: json(secondStepMethodsSchema, 'Which methods can pass the second step'),
+        ...problems('unauthorized', 'forbidden'),
+      },
+    }),
+    async (c) => c.json(await secondStep.methods(cookieActor(c)), 200),
+  );
+
+  app.openapi(
+    createRoute({
+      ...base,
+      method: 'post',
+      path: '/auth/second-step',
+      request: body(secondStepCodeSchema),
+      responses: {
+        204: { description: 'Passed; with `remember`, the device cookie is set' },
+        ...problems('validation', 'unauthorized', 'forbidden', 'unprocessable', 'rate-limited'),
+      },
+    }),
+    async (c) => {
+      const actor = cookieActor(c);
+      const { code, remember } = c.req.valid('json');
+      return passed(c, await secondStep.verify(actor, code, choice(c, remember)));
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      ...base,
+      method: 'post',
+      path: '/auth/second-step/passkey-options',
+      responses: {
+        200: json(passkeyOptionsSchema, "The browser's request options"),
+        ...problems('unauthorized', 'forbidden', 'unprocessable'),
+      },
+    }),
+    async (c) => c.json(await secondStep.verifyPasskeyOptions(cookieActor(c)), 200),
+  );
+
+  app.openapi(
+    createRoute({
+      ...base,
+      method: 'post',
+      path: '/auth/second-step/passkey',
+      request: body(passkeyAnswerSchema),
+      responses: {
+        204: { description: 'Passed; with `remember`, the device cookie is set' },
+        ...problems('validation', 'unauthorized', 'forbidden', 'unprocessable'),
+      },
+    }),
+    async (c) => {
+      const actor = cookieActor(c);
+      const { credential, remember } = c.req.valid('json');
+      return passed(c, await secondStep.verifyPasskey(actor, credential, choice(c, remember)));
+    },
+  );
 
   app.openapi(
     createRoute({

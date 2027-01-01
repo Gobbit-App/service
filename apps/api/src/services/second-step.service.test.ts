@@ -7,6 +7,7 @@ import {
 } from '@gobbit/shared';
 import { captureLogger, expectDecision } from '../../test/capture-logger';
 import { decisionLogger } from '../lib/decision-event';
+import { hashToken } from '../lib/tokens';
 import type { MailMessage } from '../mail/mailer';
 import { hashRecoveryCode } from '../second-step/recovery-codes';
 import { openSealed } from '../second-step/seal';
@@ -50,6 +51,11 @@ describe('second-step.service method changes', () => {
   /** Never to appear in a log line. */
   let secrets: string[];
   const markSessionPassed = vi.fn();
+  const markSessionRemembered = vi.fn();
+  const sessionPassedAt = vi.fn();
+  const verifyAuthentication = vi.fn();
+  let device: { passedAt: Date } | null;
+  const addDevice = vi.fn();
   const endConfirmations = vi.fn();
   const check = vi.fn();
   const send = vi.fn();
@@ -57,6 +63,22 @@ describe('second-step.service method changes', () => {
 
   const repo = {
     lockUser: async () => {},
+    acceptAppStep: async (_u: string, step: number) => {
+      app!.lastStep = step;
+      return true;
+    },
+    countWrongCode: async () => ++app!.wrongInARow,
+    clearWrongCodes: async () => {},
+    useRecoveryCode: async (_u: string, hash: string) => {
+      const had = codeHashes.includes(hash);
+      codeHashes = codeHashes.filter((h) => h !== hash);
+      return had;
+    },
+    findPasskey: async (_u: string, id: string) => keys.find((k) => k.credentialId === id) ?? null,
+    usePasskey: async () => true,
+    findDevice: async () => device,
+    addDevice,
+    deleteDevice: async () => {},
     findApp: async () => app,
     startApp: async (_u: string, keySealed: string) => {
       if (app?.confirmedAt) return false;
@@ -113,7 +135,13 @@ describe('second-step.service method changes', () => {
       transaction: async (_email, fn) => {
         inTransaction = true;
         try {
-          return await fn({ repo: repo as never, markSessionPassed, endConfirmations });
+          return await fn({
+            repo: repo as never,
+            markSessionPassed,
+            markSessionRemembered,
+            sessionPassedAt,
+            endConfirmations,
+          });
         } finally {
           inTransaction = false;
         }
@@ -122,6 +150,8 @@ describe('second-step.service method changes', () => {
       passkeys: {
         registrationOptions: async () => ({ challenge: 'the-challenge' }),
         verifyRegistration,
+        authenticationOptions: async () => ({ challenge: 'verify-challenge' }),
+        verifyAuthentication,
       },
       mailer: { send },
       decisions: decisionLogger<SecondStepDecisions>('second-step', {
@@ -148,6 +178,8 @@ describe('second-step.service method changes', () => {
     devices = 0;
     challenge = null;
     sent = [];
+    device = null;
+    markSessionPassed.mockResolvedValue(true);
     inTransaction = false;
     secrets = [EMAIL, SERVER_KEY];
     check.mockResolvedValue({ allowed: true, retryAfterSeconds: 0 });
@@ -472,6 +504,131 @@ describe('second-step.service method changes', () => {
       await expect(addApp(actor(null))).resolves.toBeDefined();
       app = null;
       await expect(addPasskey(actor(old))).resolves.toBeDefined();
+    });
+  });
+
+  describe('passing the step at sign-in', () => {
+    const choice = { remember: false };
+    const step = async (outcome: string, reason?: string) => {
+      await capture.flush();
+      return expectDecision(capture.lines, 'auth.second_step', { outcome, reason });
+    };
+    /** An app whose setup step is behind the current one. */
+    async function enrolled() {
+      const key = await start();
+      await confirm(key);
+      app!.lastStep! -= 5;
+      sent = [];
+      return key;
+    }
+
+    it('passes with an app code and records it; the same code again is replayed', async () => {
+      const code = appCode(await enrolled());
+      secrets.push(`"${code}"`);
+
+      await service().verify(actor(null), code, choice);
+
+      expect(await step('passed')).toMatchObject({ method: 'app', remembered: false });
+      await expect(service().verify(actor(null), code, choice)).rejects.toMatchObject(REFUSED);
+      await step('refused', 'replayed');
+      expect(app!.wrongInARow).toBe(0);
+    });
+
+    it('records a wrong code, mails once at the pause and then refuses as paused', async () => {
+      const key = await enrolled();
+      app!.wrongInARow = 49;
+      const code = wrongCode(key);
+
+      await expect(service().verify(actor(null), code, choice)).rejects.toMatchObject(REFUSED);
+      expect((await step('refused', 'wrong_code')).level).toBe('warn');
+      await expect(service().verify(actor(null), appCode(key), choice)).rejects.toMatchObject(
+        REFUSED,
+      );
+      await step('refused', 'app_paused');
+      expect(sent).toHaveLength(1);
+    });
+
+    it('records an unknown recovery code, the hourly limit and a person without a method', async () => {
+      await expect(service().verify(actor(null), 'unknown-code', choice)).rejects.toMatchObject(
+        REFUSED,
+      );
+      await step('refused', 'no_method');
+      await expect(service().verifyPasskeyOptions(actor(null))).rejects.toMatchObject(REFUSED);
+      await enrolled();
+      await expect(service().verify(actor(null), 'unknown-code', choice)).rejects.toMatchObject(
+        REFUSED,
+      );
+      await step('refused', 'recovery_unknown');
+      check.mockResolvedValue({ allowed: false, retryAfterSeconds: 60 });
+      await expect(service().verify(actor(null), 'unknown-code', choice)).rejects.toMatchObject({
+        status: 429,
+      });
+      await step('refused', 'per_person');
+    });
+
+    it('refuses and remembers nothing when the session has ended', async () => {
+      const key = await enrolled();
+      markSessionPassed.mockResolvedValue(false);
+
+      await expect(
+        service().verify(actor(null), appCode(key), { remember: true }),
+      ).rejects.toMatchObject({ status: 401 });
+      await step('refused', 'session_ended');
+      expect(addDevice).not.toHaveBeenCalled();
+    });
+
+    it('remembers the device for 14 days, keeping only the hash of the token', async () => {
+      const key = await enrolled();
+
+      const { deviceToken } = await service().verify(actor(null), appCode(key), {
+        remember: true,
+      });
+      secrets.push(deviceToken!);
+
+      expect(addDevice).toHaveBeenCalledWith({
+        tokenHash: hashToken(deviceToken!),
+        userId: 'u1',
+        domainId: null,
+        passedAt: NOW,
+        expiresAt: new Date(NOW.getTime() + 14 * 86_400_000),
+      });
+    });
+
+    it('passes with a recovery code and mails how many are left', async () => {
+      const { recoveryCodes } = await addApp();
+      sent = [];
+
+      await service().verify(actor(null), recoveryCodes![0], choice);
+
+      expect(await step('passed')).toMatchObject({ method: 'recovery', codesLeft: 9 });
+      expect(sent).toHaveLength(1);
+      expect(sent[0].text).toContain('You have 9 recovery codes left.');
+      expect(JSON.stringify(sent[0])).not.toContain(recoveryCodes![0]);
+    });
+
+    it('passes a remembered device once, with the time of the real pass', async () => {
+      await addPasskey();
+      device = { passedAt: minutesAgo(60) };
+      markSessionRemembered.mockResolvedValueOnce(true).mockResolvedValue(false);
+      sessionPassedAt.mockResolvedValue(device.passedAt);
+
+      await expect(service().passRemembered(actor(null), 'token')).resolves.toEqual(
+        device.passedAt,
+      );
+      await expect(service().passRemembered(actor(null), 'token')).resolves.toEqual(
+        device.passedAt,
+      );
+
+      expect(markSessionRemembered).toHaveBeenCalledWith('s1', device.passedAt);
+      expect(await step('passed')).toMatchObject({ method: 'remembered_device' });
+      expect(capture.lines.filter((l) => l.event === 'auth.second_step')).toHaveLength(1);
+    });
+
+    it('leaves the session pending without a device or without a method', async () => {
+      await expect(service().passRemembered(actor(null), 'token')).resolves.toBeNull();
+      device = { passedAt: NOW };
+      await expect(service().passRemembered(actor(null), 'token')).resolves.toBeNull();
+      expect(markSessionRemembered).not.toHaveBeenCalled();
     });
   });
 

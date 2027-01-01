@@ -38,6 +38,8 @@ export const ROUTE_CLASSES: Record<string, RouteClass> = {
   'GET /auth/callback': 'auth',
 
   'POST /auth/logout': 'scoped-ok',
+  'GET /auth/second-step': 'scoped-ok',
+  'POST /auth/second-step': 'scoped-ok',
   'GET /me': 'scoped-ok',
   'PUT /me/analytics-consent': 'scoped-ok',
   'PUT /me/reader-language': 'scoped-ok',
@@ -71,6 +73,8 @@ export const ROUTE_CLASSES: Record<string, RouteClass> = {
   'GET /me/ingest-tokens': 'account',
   'POST /me/ingest-tokens': 'account',
   'DELETE /me/ingest-tokens/:id': 'account',
+  'POST /auth/second-step/passkey-options': 'account',
+  'POST /auth/second-step/passkey': 'account',
   'GET /me/second-step': 'account',
   'POST /me/second-step/app': 'account',
   'POST /me/second-step/app/confirm': 'account',

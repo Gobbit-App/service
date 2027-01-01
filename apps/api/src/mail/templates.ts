@@ -228,19 +228,28 @@ export function reminderDueEmail(p: {
 }
 
 export type SecondStepChange =
-  'app_added' | 'app_removed' | 'passkey_added' | 'passkey_removed' | 'codes_replaced';
+  | 'app_added'
+  | 'app_removed'
+  | 'passkey_added'
+  | 'passkey_removed'
+  | 'codes_replaced'
+  | 'app_paused'
+  | 'recovery_used';
 
-/** 072: a method or the recovery codes changed (D727). */
+/** 072 FR-007: a method or the codes changed, a code was used, or app codes are paused. */
 export function secondStepChangeEmail(p: {
   change: SecondStepChange;
   /** The first method was just added. */
   first?: boolean;
   /** The last method was just removed. */
   off?: boolean;
+  /** After a recovery code was used. */
+  codesLeft?: number;
 }): RenderedMail {
   const c = SECOND_STEP_COPY;
   const lines = [
     c[p.change].intro,
+    ...(p.codesLeft === undefined ? [] : [c.codesLeft(p.codesLeft)]),
     ...(p.first ? [c.olderTokens] : []),
     ...(p.off ? [c.turnedOff] : []),
     c.notYou,

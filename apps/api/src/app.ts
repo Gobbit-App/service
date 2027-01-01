@@ -220,7 +220,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerMeRoutes(app, services);
   registerMeExportRoutes(app, services);
   registerMeDeletionRoutes(app, services, env);
-  registerSecondStepRoutes(app, services);
+  registerSecondStepRoutes(app, services, env);
   registerNotificationRoutes(app, services);
   registerDecksRoutes(app, services);
   registerMembersRoutes(app, services);

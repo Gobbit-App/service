@@ -82,6 +82,16 @@ export const SECOND_STEP_COPY = {
     subject: 'Your Gobbit recovery codes were replaced',
     intro: 'New recovery codes were made for your Gobbit account. The old ones no longer work.',
   },
+  app_paused: {
+    subject: 'Authenticator app codes are paused on your Gobbit account',
+    intro:
+      'Too many wrong codes were entered in a row at sign-in, so codes from your authenticator app are no longer accepted. Use a passkey or a recovery code; after that, app codes work again.',
+  },
+  recovery_used: {
+    subject: 'A recovery code was used on your Gobbit account',
+    intro: 'A recovery code was used to pass the second step at sign-in to your Gobbit account.',
+  },
+  codesLeft: (n: number) => `You have ${plural(n, 'recovery code', 'recovery codes')} left.`,
   /** FR-023, the first method only. */
   olderTokens:
     'Share tokens and email-in addresses made before this no longer publish directly; what they send waits for review. To publish directly again, make them again.',

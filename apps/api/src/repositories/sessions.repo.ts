@@ -126,12 +126,33 @@ export function createSessionsRepo(db: DbExecutor) {
         .where(and(eq(sessions.id, id), isNull(sessions.revokedAt)));
     },
 
-    /** D727: a revoked session is left alone. */
-    async markSecondStep(id: string, at: Date): Promise<void> {
-      await db
+    /** D727: a revoked session is left alone, and false says so. */
+    async markSecondStep(id: string, at: Date): Promise<boolean> {
+      const rows = await db
         .update(sessions)
         .set({ secondStepAt: at })
+        .where(and(eq(sessions.id, id), isNull(sessions.revokedAt)))
+        .returning({ id: sessions.id });
+      return rows.length > 0;
+    },
+
+    /** D733: never moves an existing time; false when there is one or the session is revoked. */
+    async markSecondStepIfNone(id: string, at: Date): Promise<boolean> {
+      const rows = await db
+        .update(sessions)
+        .set({ secondStepAt: at })
+        .where(and(eq(sessions.id, id), isNull(sessions.revokedAt), isNull(sessions.secondStepAt)))
+        .returning({ id: sessions.id });
+      return rows.length > 0;
+    },
+
+    /** Null for a pending or revoked session. */
+    async findSecondStepAt(id: string): Promise<Date | null> {
+      const [row] = await db
+        .select({ at: sessions.secondStepAt })
+        .from(sessions)
         .where(and(eq(sessions.id, id), isNull(sessions.revokedAt)));
+      return row?.at ?? null;
     },
 
     /** No session of the person counts as confirmed any more (FR-006). */

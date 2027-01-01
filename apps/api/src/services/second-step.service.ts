@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import {
   PASSKEY_PROMPT_MINUTES,
   PASSKEYS_PER_PERSON_MAX,
+  REMEMBER_DEVICE_DAYS,
   SECOND_STEP_APP_PAUSE_AFTER,
   SECOND_STEP_FRESH_MINUTES,
   SECOND_STEP_REFUSED_PROBLEM,
@@ -15,11 +16,13 @@ import {
   notFound,
   rateLimited,
   secondStepRequired,
+  sessionInvalid,
   unprocessable,
 } from '../errors/http-errors';
 import type { DecisionLogger } from '../lib/decision-event';
 import { lineSink } from '../lib/logger';
 import { rateKeys } from '../lib/rate-window';
+import { generateToken, hashToken } from '../lib/tokens';
 import type { Mailer } from '../mail/mailer';
 import { secondStepChangeEmail, type SecondStepChange } from '../mail/templates';
 import type { SecondStepRepo } from '../repositories/second-step.repo';
@@ -39,19 +42,46 @@ export interface SecondStepActor {
   email: string;
   secondStepAt: Date | null;
   requestId: string;
+  /** The address the session is bound to; null or absent is the main one. */
+  domainId?: string | null;
   /** Route pattern, for the gate event. */
   route?: string;
 }
 
 export interface SecondStepTx {
   repo: SecondStepRepo;
-  markSessionPassed(sessionId: string, at: Date): Promise<void>;
+  /** False when the session is revoked. */
+  markSessionPassed(sessionId: string, at: Date): Promise<boolean>;
+  /** Only a pending, live session; false otherwise. */
+  markSessionRemembered(sessionId: string, at: Date): Promise<boolean>;
+  sessionPassedAt(sessionId: string): Promise<Date | null>;
   /** The last method is gone: no session, share token or hand-off link stays confirmed. */
   endConfirmations(userId: string, now: Date): Promise<void>;
 }
 
 type ChangeReason = NonNullable<SecondStepDecisions['auth.second_step_change']['reason']>;
 type Refusal = { refused: ChangeReason; retryAfter?: number };
+
+type StepReason = NonNullable<SecondStepDecisions['auth.second_step']['reason']>;
+type StepMethod = 'app' | 'recovery' | 'passkey';
+type Attempt =
+  | { passed: true; codesLeft: number; deviceToken: string | null }
+  | { refused: StepReason; retryAfter?: number; paused?: boolean }
+  | { unreadable: true };
+
+/** What "Remember this device" needs from the request (D733). */
+export interface RememberChoice {
+  remember: boolean;
+  /** The token in the browser's device cookie, if it sent one. */
+  deviceToken?: string;
+}
+
+/** FR-012: one answer for every code that does not pass, whatever the reason. */
+const stepRefusal = (method: StepMethod) =>
+  unprocessable(
+    method === 'passkey' ? 'That passkey did not work' : 'That code did not work',
+    SECOND_STEP_REFUSED_PROBLEM,
+  );
 
 const REFUSALS = {
   wrong_code: () => unprocessable('That code did not work', SECOND_STEP_REFUSED_PROBLEM),
@@ -80,6 +110,10 @@ export function createSecondStepService(deps: {
       input: Parameters<ReturnType<typeof createPasskeys>['registrationOptions']>[0],
     ): Promise<{ challenge: string }>;
     verifyRegistration: ReturnType<typeof createPasskeys>['verifyRegistration'];
+    authenticationOptions(
+      input: Parameters<ReturnType<typeof createPasskeys>['authenticationOptions']>[0],
+    ): Promise<{ challenge: string }>;
+    verifyAuthentication: ReturnType<typeof createPasskeys>['verifyAuthentication'];
   };
   mailer: Mailer;
   decisions: DecisionLogger<SecondStepDecisions>;
@@ -107,15 +141,23 @@ export function createSecondStepService(deps: {
     });
   }
 
+  /** One transaction under the address lock and the user row lock (D727). */
+  function underLock<R>(
+    actor: Pick<SecondStepActor, 'userId' | 'email'>,
+    fn: (tx: SecondStepTx) => Promise<R>,
+  ): Promise<R> {
+    return transaction(actor.email, async (tx) => {
+      await tx.repo.lockUser(actor.userId);
+      return fn(tx);
+    });
+  }
+
   /** One locked transaction; a refusal is returned so that what it used up stays used. */
   async function locked<R extends object>(
     actor: SecondStepActor,
     fn: (tx: SecondStepTx) => Promise<R>,
   ): Promise<Exclude<R, Refusal>> {
-    const result = await transaction(actor.email, async (tx) => {
-      await tx.repo.lockUser(actor.userId);
-      return fn(tx);
-    });
+    const result = await underLock(actor, fn);
     if ('refused' in result && result.refused) return refuse(actor, result as unknown as Refusal);
     return result as Exclude<R, Refusal>;
   }
@@ -124,6 +166,126 @@ export function createSecondStepService(deps: {
     record(actor, 'refused', { reason: refused });
     if (refused === 'per_person') throw rateLimited(retryAfter!);
     throw REFUSALS[refused as keyof typeof REFUSALS]();
+  }
+
+  function recordStep(
+    actor: Pick<SecondStepActor, 'userId' | 'sessionId' | 'requestId'>,
+    method: StepMethod | 'remembered_device',
+    outcome: SecondStepDecisions['auth.second_step']['outcome'],
+    fields: { reason?: StepReason; codesLeft?: number; remembered?: boolean } = {},
+  ) {
+    const { requestId, userId, sessionId } = actor;
+    decisions.record('auth.second_step', {
+      outcome,
+      requestId,
+      userId,
+      sessionId,
+      method,
+      ...fields,
+    });
+  }
+
+  /** Passes the session and, if asked, remembers the device, all in the caller's transaction. */
+  async function passSession(
+    tx: SecondStepTx,
+    actor: SecondStepActor,
+    method: StepMethod,
+    { remember, deviceToken }: RememberChoice,
+  ): Promise<Attempt> {
+    const at = now();
+    // Session first: an ending under way then finds the device to delete, or we write none (D733).
+    if (!(await tx.markSessionPassed(actor.sessionId, at))) {
+      recordStep(actor, method, 'refused', { reason: 'session_ended' });
+      throw sessionInvalid(); // rolls back, so nothing is used up
+    }
+    let token: string | null = null;
+    if (remember) {
+      if (deviceToken) await tx.repo.deleteDevice(hashToken(deviceToken));
+      token = generateToken();
+      await tx.repo.addDevice({
+        tokenHash: hashToken(token),
+        userId: actor.userId,
+        domainId: actor.domainId ?? null,
+        passedAt: at,
+        expiresAt: new Date(at.getTime() + REMEMBER_DEVICE_DAYS * 86_400_000),
+      });
+    }
+    const codesLeft = await tx.repo.countRecoveryCodesLeft(actor.userId);
+    return { passed: true, codesLeft, deviceToken: token };
+  }
+
+  /** After commit: the record, the mail, then the answer. */
+  async function settle(actor: SecondStepActor, method: StepMethod, result: Attempt) {
+    if ('unreadable' in result) {
+      recordStep(actor, method, 'unreadable');
+      throw stepRefusal(method);
+    }
+    if ('refused' in result) {
+      recordStep(actor, method, 'refused', { reason: result.refused });
+      if (result.paused) await mail(actor, 'app_paused');
+      if (result.refused === 'per_person') throw rateLimited(result.retryAfter!);
+      throw stepRefusal(method);
+    }
+    const { codesLeft, deviceToken } = result;
+    recordStep(actor, method, 'passed', { codesLeft, remembered: deviceToken !== null });
+    if (method === 'recovery') await mail(actor, 'recovery_used', { codesLeft });
+    return { deviceToken };
+  }
+
+  async function tryAppCode(
+    tx: SecondStepTx,
+    actor: SecondStepActor,
+    code: string,
+    choice: RememberChoice,
+  ): Promise<Attempt> {
+    const { confirmed } = await methodsOf(tx.repo, actor.userId);
+    if (!confirmed) return { refused: 'no_method' };
+    if (confirmed.wrongInARow >= SECOND_STEP_APP_PAUSE_AFTER) return { refused: 'app_paused' };
+    const key = openSealed(confirmed.keySealed, actor.userId, env.SECOND_STEP_KEY);
+    if (!key) return { unreadable: true };
+    const checked = checkTotp(key, code, confirmed.lastStep, now().getTime());
+    if (!checked.ok) {
+      if (checked.reason === 'replayed') return { refused: 'replayed' };
+      const wrong = await tx.repo.countWrongCode(actor.userId);
+      return { refused: 'wrong_code', paused: wrong === SECOND_STEP_APP_PAUSE_AFTER };
+    }
+    if (!(await tx.repo.acceptAppStep(actor.userId, checked.step, now()))) {
+      return { refused: 'replayed' };
+    }
+    return passSession(tx, actor, 'app', choice);
+  }
+
+  async function tryRecoveryCode(
+    tx: SecondStepTx,
+    actor: SecondStepActor,
+    code: string,
+    choice: RememberChoice,
+  ): Promise<Attempt> {
+    if (!(await methodsOf(tx.repo, actor.userId)).any) return { refused: 'no_method' };
+    if (!(await tx.repo.useRecoveryCode(actor.userId, hashRecoveryCode(code), now()))) {
+      return { refused: 'recovery_unknown' };
+    }
+    await tx.repo.clearWrongCodes(actor.userId);
+    return passSession(tx, actor, 'recovery', choice);
+  }
+
+  async function tryPasskey(
+    tx: SecondStepTx,
+    actor: SecondStepActor,
+    credential: { id: string },
+    choice: RememberChoice,
+  ): Promise<Attempt> {
+    if (!(await methodsOf(tx.repo, actor.userId)).any) return { refused: 'no_method' };
+    const challenge = await tx.repo.takeChallenge(actor.sessionId, 'verify', now());
+    if (!challenge) return { refused: 'no_prompt' };
+    const passkey = await tx.repo.findPasskey(actor.userId, credential.id);
+    const verified =
+      passkey && (await passkeys.verifyAuthentication({ credential, challenge, passkey }));
+    if (!verified || !(await tx.repo.usePasskey(passkey.id, verified.signCount, now()))) {
+      return { refused: 'bad_passkey' };
+    }
+    await tx.repo.clearWrongCodes(actor.userId);
+    return passSession(tx, actor, 'passkey', choice);
   }
 
   /** D727: with a method in place, a change needs a pass from the last ten minutes. */
@@ -147,7 +309,7 @@ export function createSecondStepService(deps: {
   async function mail(
     actor: SecondStepActor,
     change: SecondStepChange,
-    extra: { first?: boolean; off?: boolean } = {},
+    extra: { first?: boolean; off?: boolean; codesLeft?: number } = {},
   ) {
     try {
       await mailer.send({
@@ -203,6 +365,88 @@ export function createSecondStepService(deps: {
   }
 
   return {
+    /** Which methods can pass the second step. */
+    async methods(actor: SecondStepActor): Promise<{ app: boolean; passkey: boolean }> {
+      return transaction(actor.email, async ({ repo }) => {
+        const { confirmed, keys } = await methodsOf(repo, actor.userId);
+        return { app: confirmed !== null, passkey: keys.length > 0 };
+      });
+    },
+
+    /** An app or recovery code at sign-in (D722, D725, D726). */
+    async verify(actor: SecondStepActor, code: string, choice: RememberChoice) {
+      const isApp = /^\d{6}$/.test(code);
+      // Counted on its own connection before the code is looked at (D726).
+      const limit = await rateLimits.check(
+        (isApp ? rateKeys.secondStepApp : rateKeys.secondStepRecovery)(actor.userId),
+        SECOND_STEP_TRIES_PER_HOUR,
+      );
+      const method = isApp ? 'app' : 'recovery';
+      const result = await underLock(actor, async (tx): Promise<Attempt> => {
+        if (!limit.allowed) return { refused: 'per_person', retryAfter: limit.retryAfterSeconds };
+        return (isApp ? tryAppCode : tryRecoveryCode)(tx, actor, code, choice);
+      });
+      return settle(actor, method, result);
+    },
+
+    async verifyPasskeyOptions(actor: SecondStepActor) {
+      const options = await underLock(actor, async ({ repo }) => {
+        const { keys } = await methodsOf(repo, actor.userId);
+        if (keys.length === 0) return null;
+        const options = await passkeys.authenticationOptions({ allow: keys });
+        await repo.putChallenge({
+          sessionId: actor.sessionId,
+          purpose: 'verify',
+          challenge: options.challenge,
+          expiresAt: new Date(now().getTime() + PASSKEY_PROMPT_MINUTES * MINUTE_MS),
+        });
+        return options;
+      });
+      if (!options) {
+        recordStep(actor, 'passkey', 'refused', { reason: 'no_method' });
+        throw stepRefusal('passkey');
+      }
+      return options;
+    },
+
+    async verifyPasskey(
+      actor: SecondStepActor,
+      credential: { id: string },
+      choice: RememberChoice,
+    ) {
+      const result = await underLock(actor, (tx) => tryPasskey(tx, actor, credential, choice));
+      return settle(actor, 'passkey', result);
+    },
+
+    /**
+     * D733: passes a pending cookie session that came with a remembered device. Answers the
+     * session's time of the pass, or null when it stays pending.
+     */
+    async passRemembered(
+      actor: Pick<SecondStepActor, 'userId' | 'sessionId' | 'email' | 'requestId' | 'domainId'>,
+      deviceToken: string,
+    ): Promise<Date | null> {
+      const result = await underLock(actor, async (tx) => {
+        const device = await tx.repo.findDevice({
+          tokenHash: hashToken(deviceToken),
+          userId: actor.userId,
+          domainId: actor.domainId ?? null,
+          now: now(),
+        });
+        if (!device || !(await methodsOf(tx.repo, actor.userId)).any) return null;
+        if (await tx.markSessionRemembered(actor.sessionId, device.passedAt)) {
+          const codesLeft = await tx.repo.countRecoveryCodesLeft(actor.userId);
+          return { at: device.passedAt, codesLeft };
+        }
+        // a parallel request got there first, or the session has ended
+        return { at: await tx.sessionPassedAt(actor.sessionId) };
+      });
+      if (result && 'codesLeft' in result) {
+        recordStep(actor, 'remembered_device', 'passed', { codesLeft: result.codesLeft });
+      }
+      return result?.at ?? null;
+    },
+
     async status(actor: SecondStepActor): Promise<SecondStepStatus> {
       // reads only: no user row lock
       return transaction(actor.email, async ({ repo }) => {

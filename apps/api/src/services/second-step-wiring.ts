@@ -40,6 +40,9 @@ export function buildSecondStepService(deps: {
           repo: createSecondStepRepo(tx),
           markSessionPassed: (sessionId, at) =>
             createSessionsRepo(tx).markSecondStep(sessionId, at),
+          markSessionRemembered: (sessionId, at) =>
+            createSessionsRepo(tx).markSecondStepIfNone(sessionId, at),
+          sessionPassedAt: (sessionId) => createSessionsRepo(tx).findSecondStepAt(sessionId),
           async endConfirmations(userId, at) {
             await createSessionsRepo(tx).clearSecondStep(userId);
             await createIngestTokensRepo(tx).clearSecondStep(userId);
