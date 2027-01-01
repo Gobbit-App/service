@@ -1,7 +1,7 @@
 import { MEMBER_NAME } from '@gobbit/shared';
 import { ROLE_COPY } from '@gobbit/shared/authz';
 import { frameOf, type Language } from '@gobbit/shared/i18n';
-import { ACCOUNT_CLOSED_COPY, DECK_WAITING_COPY, MAIL_COPY } from './copy';
+import { ACCOUNT_CLOSED_COPY, DECK_WAITING_COPY, MAIL_COPY, SECOND_STEP_COPY } from './copy';
 
 export interface RenderedMail {
   subject: string;
@@ -224,5 +224,30 @@ export function reminderDueEmail(p: {
     subject: `Reminder: ${p.title}`,
     text: `${line}\n\n${p.link}\n\n${footer}\n${p.settingsLink}`,
     html: `<p>${escapeHtml(line)}</p>\n<p><a href="${escapeHtml(p.link)}">Open the reminder</a></p>\n<p><small>${escapeHtml(footer)} <a href="${escapeHtml(p.settingsLink)}">Settings</a></small></p>`,
+  };
+}
+
+export type SecondStepChange =
+  'app_added' | 'app_removed' | 'passkey_added' | 'passkey_removed' | 'codes_replaced';
+
+/** 072: a method or the recovery codes changed (D727). */
+export function secondStepChangeEmail(p: {
+  change: SecondStepChange;
+  /** The first method was just added. */
+  first?: boolean;
+  /** The last method was just removed. */
+  off?: boolean;
+}): RenderedMail {
+  const c = SECOND_STEP_COPY;
+  const lines = [
+    c[p.change].intro,
+    ...(p.first ? [c.olderTokens] : []),
+    ...(p.off ? [c.turnedOff] : []),
+    c.notYou,
+  ];
+  return {
+    subject: c[p.change].subject,
+    text: lines.join('\n\n'),
+    html: lines.map((l) => `<p>${escapeHtml(l)}</p>`).join('\n'),
   };
 }

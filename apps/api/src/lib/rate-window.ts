@@ -48,5 +48,7 @@ export const rateKeys = {
   profileLookupUser: (userId: string) => `profile-lookup:user:${userId}`,
   /** 060: one export budget per person per clock hour. */
   exportUser: (userId: string) => `export:user:${userId}`,
+  /** D726: app codes per person, setup confirmations included. */
+  secondStepApp: (userId: string) => `second-step:app:${userId}`,
   waitlistEmail: (emailHash: string) => `waitlist:email:${emailHash}`,
 };

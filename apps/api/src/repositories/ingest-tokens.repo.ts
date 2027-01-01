@@ -56,6 +56,14 @@ export function createIngestTokensRepo(db: DbExecutor) {
       return rows.length > 0;
     },
 
+    /** D729: none of the person's tokens publishes directly any more. */
+    async clearSecondStep(userId: string): Promise<void> {
+      await db
+        .update(ingestTokens)
+        .set({ secondStepAt: null })
+        .where(eq(ingestTokens.userId, userId));
+    },
+
     /** A live token whose user still exists. */
     async findLiveByHash(
       tokenHash: string,

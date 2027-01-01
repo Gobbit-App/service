@@ -1,0 +1,32 @@
+import type { DecisionLevel } from '../lib/decision-event';
+
+/** 072 plan "Accountability". */
+export type SecondStepDecisions = {
+  'auth.second_step_change': {
+    outcome:
+      | 'app_added'
+      | 'app_removed'
+      | 'passkey_added'
+      | 'passkey_removed'
+      | 'codes_replaced'
+      | 'turned_off'
+      | 'devices_forgotten'
+      | 'refused';
+    reason?:
+      | 'wrong_code'
+      | 'no_setup'
+      | 'per_person'
+      | 'no_prompt'
+      | 'bad_passkey'
+      | 'too_many'
+      | 'already_set_up'
+      | 'asked'
+      | 'signed_out_everywhere';
+  };
+  /** A change of methods asked for with a pass older than ten minutes (FR-005). */
+  'auth.second_step_gate': { outcome: 'required'; reason: 'not_fresh' };
+};
+
+export const SECOND_STEP_DECISION_LEVELS: Partial<Record<string, DecisionLevel>> = {
+  'auth.second_step_change:refused': 'warn',
+};

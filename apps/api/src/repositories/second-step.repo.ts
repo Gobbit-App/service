@@ -1,7 +1,9 @@
-import { and, eq, gt, isNull, lt, lte, or, sql } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, isNull, lt, lte, ne, or, sql } from 'drizzle-orm';
 import { SECOND_STEP_APP_PAUSE_AFTER } from '@gobbit/shared';
 import {
   authenticatorApps,
+  decks,
+  memberships,
   passkeyChallenges,
   passkeys,
   recoveryCodes,
@@ -22,6 +24,41 @@ export function createSecondStepRepo(db: DbExecutor) {
     /** Serialises a person's method changes until the caller's transaction ends (D727). */
     async lockUser(userId: string): Promise<void> {
       await db.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('update');
+    },
+
+    /** True for a maintainer or owner (account owner included) of a deck that is not personal. */
+    async managesSharedDeck(userId: string): Promise<boolean> {
+      const [row] = await db
+        .select({ id: decks.id })
+        .from(decks)
+        .innerJoin(users, eq(users.id, userId))
+        .leftJoin(
+          memberships,
+          and(
+            eq(memberships.deckId, decks.id),
+            eq(memberships.userId, users.id),
+            inArray(memberships.role, ['owner', 'maintainer']),
+            isNotNull(memberships.acceptedAt),
+            isNull(memberships.deletedAt),
+          ),
+        )
+        .where(
+          and(
+            ne(decks.kind, 'personal'),
+            isNull(decks.deletedAt),
+            or(eq(decks.ownerAccountId, users.accountId), isNotNull(memberships.id)),
+          ),
+        )
+        .limit(1);
+      return !!row;
+    },
+
+    async findUsername(userId: string): Promise<string | null> {
+      const [row] = await db
+        .select({ username: users.username })
+        .from(users)
+        .where(eq(users.id, userId));
+      return row?.username ?? null;
     },
 
     async findApp(userId: string) {

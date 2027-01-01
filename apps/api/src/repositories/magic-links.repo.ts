@@ -105,6 +105,22 @@ export function createMagicLinksRepo(db: DbExecutor) {
         );
     },
 
+    /** D727: voids the address's unused hand-off links. */
+    async voidHandoffs(email: string, now: Date): Promise<void> {
+      await db
+        .update(magicLinks)
+        // Spent, and expired at the epoch so a consume already waiting on the row fails.
+        .set({ usedAt: now, expiresAt: new Date(0) })
+        .where(
+          and(
+            eq(magicLinks.email, email),
+            eq(magicLinks.purpose, 'handoff'),
+            isNull(magicLinks.usedAt),
+            gt(magicLinks.expiresAt, now),
+          ),
+        );
+    },
+
     /** D37 for an address invite: only the newest link of the invite stays usable. */
     async expireUnusedForDeckInvite(deckInviteId: string, now: Date): Promise<void> {
       await db

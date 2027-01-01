@@ -88,6 +88,7 @@ import { createRateLimitService } from './rate-limit.service';
 import { createGoogleSignInRepo } from '../repositories/google-sign-in.repo';
 import { createPasswordService } from './password.service';
 import { createPasswordCredentialsRepo } from '../repositories/password-credentials.repo';
+import { buildSecondStepService } from './second-step-wiring';
 import { createAuthService, type CallbackRepos, type CallbackTransaction } from './auth.service';
 import { createMembershipsService } from './memberships.service';
 import { buildShareService, type ShareWiring } from '../share/wiring';
@@ -590,6 +591,15 @@ export function buildServices({
     }),
     auth: authService,
     password: passwordService,
+    secondStep: buildSecondStepService({
+      db,
+      env,
+      mailer,
+      rateLimits,
+      platformAdmins: adminServices.platformAdmins,
+      logger,
+      now,
+    }),
     members: createMembershipsService({
       env,
       now,

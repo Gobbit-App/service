@@ -126,6 +126,19 @@ export function createSessionsRepo(db: DbExecutor) {
         .where(and(eq(sessions.id, id), isNull(sessions.revokedAt)));
     },
 
+    /** D727: a revoked session is left alone. */
+    async markSecondStep(id: string, at: Date): Promise<void> {
+      await db
+        .update(sessions)
+        .set({ secondStepAt: at })
+        .where(and(eq(sessions.id, id), isNull(sessions.revokedAt)));
+    },
+
+    /** No session of the person counts as confirmed any more (FR-006). */
+    async clearSecondStep(userId: string): Promise<void> {
+      await db.update(sessions).set({ secondStepAt: null }).where(eq(sessions.userId, userId));
+    },
+
     /** D598: ends every live session bound to a domain and forgets its devices (D733). */
     async revokeForDomain(domainId: string, now: Date): Promise<EndedSessions> {
       // Sessions first: a pass under way then writes no device, or its device is deleted here.

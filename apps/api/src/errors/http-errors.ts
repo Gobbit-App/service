@@ -1,3 +1,4 @@
+import { SECOND_STEP_REQUIRED_PROBLEM, type SecondStepRequiredReason } from '@gobbit/shared';
 import type { Context } from 'hono';
 import type { MemberRole, Permission, Problem, ProblemFieldError } from '@gobbit/shared';
 
@@ -95,6 +96,18 @@ export function cookieSessionRequired(): HttpError {
     '/problems/cookie-session-required',
     'Cookie session required',
     'Token exchange requires a cookie-authenticated request',
+  );
+}
+
+/** 072: the step is missing or older than the action allows. */
+export function secondStepRequired(reason: SecondStepRequiredReason): HttpError {
+  return new HttpError(
+    403,
+    SECOND_STEP_REQUIRED_PROBLEM,
+    'Second step required',
+    undefined,
+    undefined,
+    { extensions: { reason } },
   );
 }
 
