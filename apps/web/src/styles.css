@@ -1997,7 +1997,8 @@ dialog .button-row .button[data-tip]:not([aria-disabled='true'])::after,
   color: var(--color-muted);
 }
 
-.sign-in-form input {
+/* A toggle in the form keeps its own look; `:where` keeps `[readonly]` above winning. */
+.sign-in-form input:where(:not([type='checkbox'])) {
   min-height: var(--tap);
   padding: 0 12px;
   border: 1px solid var(--color-border);

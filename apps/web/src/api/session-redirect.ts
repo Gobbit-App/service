@@ -20,7 +20,11 @@ export function safeNext(next: unknown): string | null {
     }
   }
 
-  if (next.startsWith('/sign-in') || next.startsWith('/auth/')) {
+  if (
+    next.startsWith('/sign-in') ||
+    next.startsWith('/auth/') ||
+    /^\/second-step($|[?#/])/.test(next)
+  ) {
     return null;
   }
 

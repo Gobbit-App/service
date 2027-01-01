@@ -44,6 +44,7 @@ const ENGLISH = [
   '/admin/domains',
   '/account/reopen',
   '/set-password',
+  '/second-step',
   '/sign-in',
   '/auth/error',
   '/join',

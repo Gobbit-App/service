@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { startAnalytics } from './analytics/analytics';
 import { createIdbPersister, revalidateRestored, shouldPersistQuery } from './api/persist';
 import { CACHE_MAX_AGE_MS, createAppQueryClient } from './api/query-client';
-import { forgetDevice, signOut, unauthorizedRedirect } from './api/session';
+import { forgetDevice, secondStepRedirect, signOut, unauthorizedRedirect } from './api/session';
 import { setDeckHost } from './app/host';
 import { historyNavigate } from './app/history-navigate';
 import { createAppRouter } from './app/router';
@@ -20,12 +20,18 @@ function start(): void {
   const persister = createIdbPersister();
 
   /** D66 / D227: a 401 sends the user to sign-in with the current path as `next`, or from the home to the landing page. */
-  const queryClient = createAppQueryClient(() => {
-    const target = unauthorizedRedirect(window.location);
-    if (!target) return;
-    if (target.full) window.location.replace(target.href);
-    else router.history.replace(target.href);
-  });
+  const queryClient = createAppQueryClient(
+    () => {
+      const target = unauthorizedRedirect(window.location);
+      if (!target) return;
+      if (target.full) window.location.replace(target.href);
+      else router.history.replace(target.href);
+    },
+    (reason) => {
+      const href = secondStepRedirect(window.location, reason);
+      if (href) router.history.replace(href);
+    },
+  );
 
   const local = {
     queryClient,

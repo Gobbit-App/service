@@ -14,6 +14,7 @@ describe('screen catalogue (D252)', () => {
     expect(screenFor('/sign-in')).toBeNull();
     expect(screenFor('/auth/error')).toBeNull();
     expect(screenFor('/set-password')).toBeNull();
+    expect(screenFor('/second-step')).toBeNull();
     expect(screenFor('__root__')).toBeNull();
     expect(screenFor(undefined)).toBeNull();
   });
