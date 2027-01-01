@@ -17,7 +17,12 @@ import { requestLog } from './middleware/request-log';
 import { bodyLimits } from './middleware/body-limit';
 import { csrf, csrfOrigins } from './middleware/csrf';
 import { sessionAuth } from './middleware/session-auth';
+import { secondStepGate } from './middleware/second-step-gate';
 import { routeScope } from './middleware/route-scope';
+import {
+  SECOND_STEP_DECISION_LEVELS,
+  type SecondStepDecisions,
+} from './services/second-step.events';
 import { mainDomainRedirect } from './middleware/main-domain-redirect';
 import { deckHostScope } from './middleware/deck-host-scope';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
@@ -119,7 +124,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
     },
   });
 
-  // D32: cors → csrf → bodyLimits (D101) → requestId → sessionAuth → routes (requestLog wraps them all, off in tests)
+  // D32: cors → csrf → bodyLimits (D101) → requestId → sessionAuth → secondStepGate → routes (requestLog wraps them all, off in tests)
   app.use('*', hostResolve(env, deps.db));
   const metrics = getMetrics();
   if (metrics) app.use('*', metricsMiddleware(metrics.registry));
@@ -139,7 +144,17 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
       authenticate: services.auth.authenticate,
       cookie: { secure: env.COOKIE_SECURE, domain: env.COOKIE_DOMAIN },
       decisions: scopeDecisions,
+      passRemembered: services.secondStep.passRemembered,
     }),
+  );
+  app.use(
+    '*',
+    secondStepGate(
+      decisionLogger<SecondStepDecisions>('second-step', {
+        parent: deps.logger,
+        levels: SECOND_STEP_DECISION_LEVELS,
+      }),
+    ),
   );
   app.use('*', routeScope(env, scopeDecisions));
 

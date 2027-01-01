@@ -1,3 +1,4 @@
+import type { SecondStepRequiredReason } from '@gobbit/shared';
 import type { DecisionLevel } from '../lib/decision-event';
 
 /** 072 plan "Accountability". */
@@ -36,8 +37,8 @@ export type SecondStepDecisions = {
       | 'asked'
       | 'signed_out_everywhere';
   };
-  /** A change of methods asked for with a pass older than ten minutes (FR-005). */
-  'auth.second_step_gate': { outcome: 'required'; reason: 'not_fresh' };
+  /** Recorded by `second-step-gate`, whoever threw the refusal. */
+  'auth.second_step_gate': { outcome: 'required'; reason: SecondStepRequiredReason };
 };
 
 export const SECOND_STEP_DECISION_LEVELS: Partial<Record<string, DecisionLevel>> = {

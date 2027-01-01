@@ -2,9 +2,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { authenticatorApps } from '@gobbit/db';
 import {
   createAccountUser,
+  createCategory,
   createDeck,
   createItem,
-  defaultCategory,
   openSession,
 } from '@gobbit/db/test';
 import { ROUTE_CLASSES } from '../src/access/route-scope';
@@ -51,8 +51,9 @@ describe('second step gate', () => {
     const db = ctx.t.db;
     const user = await createAccountUser(db);
     const deck = await createDeck(db, user, { kind: 'communal', isPublic: true });
-    const category = await defaultCategory(db, deck);
-    const item = await createItem(db, deck, { createdBy: user.id });
+    // The default category is not public, and the public pages only show cards in one that is.
+    const category = await createCategory(db, deck, { visibility: 'public' });
+    const item = await createItem(db, deck, { createdBy: user.id, categoryIds: [category.id] });
     // Made before the method, so its sessions are pending afterwards (FR-015).
     await ctx.sessionFor(user, { secondStepAt: null });
     const created = await ctx.app.request('/me/ingest-tokens', {
@@ -117,8 +118,11 @@ describe('second step gate', () => {
     });
   }
 
+  // The invite preview never reads credentials (D174), so it answers a pending person as a stranger.
   const ignores = (key: string) =>
-    ['anon', 'auth', 'main-only'].includes(ROUTE_CLASSES[key]!) || key === 'POST /auth/reopen';
+    ['anon', 'auth', 'main-only'].includes(ROUTE_CLASSES[key]!) ||
+    key === 'POST /auth/reopen' ||
+    key === 'GET /invites/preview';
   const keys = Object.keys(ROUTE_CLASSES).filter((key) => !PENDING_ROUTES.includes(key));
 
   it('refuses a pending session on every other classified route', async () => {
@@ -160,6 +164,29 @@ describe('second step gate', () => {
     const res = await ctx.app.request('/me', { headers: ctx.as(user.email) });
     expect(res.status).toBe(403);
     expect(await json(res)).toMatchObject({ type: PROBLEM, reason: 'pending' });
+  });
+
+  it('records a refusal thrown further down, once', async () => {
+    const { user } = await setup();
+    const { token, session } = await openSession(ctx.t.db, user, {
+      kind: 'cookie',
+      secondStepAt: new Date(ctx.clock.now().getTime() - 60 * 60_000),
+    });
+    capture.lines.length = 0;
+    const res = await send('POST', '/me/second-step/recovery-codes', {
+      Cookie: `${SESSION_COOKIE}=${token}`,
+    });
+    expect(await json(res)).toMatchObject({ type: PROBLEM, reason: 'not_fresh' });
+    await capture.flush();
+    expect(capture.lines.filter((l) => l.event === 'auth.second_step_gate')).toMatchObject([
+      {
+        outcome: 'required',
+        reason: 'not_fresh',
+        userId: user.id,
+        sessionId: session.id,
+        route: '/me/second-step/recovery-codes',
+      },
+    ]);
   });
 
   it('refuses a route without a class', async () => {

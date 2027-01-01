@@ -370,8 +370,10 @@ describe('second step: remembered devices', () => {
       .insert(passkeys)
       .values({ userId: person.user.id, credentialId: 'walk', publicKey: Buffer.from('k') });
 
+    // The invite preview never reads credentials (D174), so no cookie makes a session pass there.
     const routes = Object.entries(ROUTE_CLASSES).filter(
-      ([, cls]) => !['anon', 'auth', 'main-only'].includes(cls),
+      ([key, cls]) =>
+        !['anon', 'auth', 'main-only'].includes(cls) && key !== 'GET /invites/preview',
     );
     for (const [route] of routes) {
       const [method, pattern] = route.split(' ');

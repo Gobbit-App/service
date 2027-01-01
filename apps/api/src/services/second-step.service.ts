@@ -44,8 +44,6 @@ export interface SecondStepActor {
   requestId: string;
   /** The address the session is bound to; null or absent is the main one. */
   domainId?: string | null;
-  /** Route pattern, for the gate event. */
-  route?: string;
 }
 
 export interface SecondStepTx {
@@ -293,15 +291,6 @@ export function createSecondStepService(deps: {
     const at = actor.secondStepAt;
     if (!hasMethod) return;
     if (at && now().getTime() - at.getTime() <= SECOND_STEP_FRESH_MINUTES * MINUTE_MS) return;
-    const { requestId, userId, sessionId, route } = actor;
-    decisions.record('auth.second_step_gate', {
-      outcome: 'required',
-      reason: 'not_fresh',
-      requestId,
-      userId,
-      sessionId,
-      route,
-    });
     throw secondStepRequired('not_fresh');
   }
 

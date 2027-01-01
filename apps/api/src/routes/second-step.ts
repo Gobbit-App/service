@@ -13,7 +13,6 @@ import {
 } from '@gobbit/shared';
 import type { Context } from 'hono';
 import { getCookie } from 'hono/cookie';
-import { routePath } from 'hono/route';
 import type { Env } from '../env';
 import type { AppEnv } from '../types';
 import type { Services } from '../services';
@@ -34,7 +33,6 @@ function cookieActor(c: Context<AppEnv>): SecondStepActor {
     secondStepAt: auth.user.secondStepAt,
     requestId: c.get('requestId'),
     domainId: auth.session.domainId ?? null,
-    route: routePath(c),
   };
 }
 
