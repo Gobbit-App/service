@@ -102,6 +102,7 @@ import { initMetrics, getMetrics } from './metrics/registry';
 import { startMetricsServer } from './metrics/server';
 import { createUsageRepo } from './repositories/usage.repo';
 import { createMagicLinksRepo } from './repositories/magic-links.repo';
+import { createSecondStepRepo } from './repositories/second-step.repo';
 import { createSessionsRepo } from './repositories/sessions.repo';
 import { createMailSendsRepo } from './repositories/mail-sends.repo';
 import { createUsagePollService } from './services/usage-poll.service';
@@ -198,10 +199,11 @@ async function main() {
     await pruneWaitlist(job?.id ?? 'unknown');
   });
 
-  // Old sign-in links and ended sessions are deleted daily
+  // Old sign-in links, ended sessions and expired remembered devices are deleted daily
   const pruneSignIns = createPruneSignIns({
     links: createMagicLinksRepo(db),
     sessions: createSessionsRepo(db),
+    devices: createSecondStepRepo(db),
   });
   await boss.schedule(QUEUES.pruneSignIns, SIGN_IN_PRUNE_CRON);
   await boss.work(QUEUES.pruneSignIns, SCHEDULED_WORK_OPTIONS, async ([job]: Job[]) => {

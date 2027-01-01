@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { magicLinks, sessions } from '@gobbit/db';
+import { magicLinks, rememberedDevices, sessions } from '@gobbit/db';
 import { createAccountUser, openSession } from '@gobbit/db/test';
 import { createPruneSignIns } from '../src/jobs/prune-sign-ins';
 import { createMagicLinksRepo } from '../src/repositories/magic-links.repo';
+import { createSecondStepRepo } from '../src/repositories/second-step.repo';
 import { createSessionsRepo } from '../src/repositories/sessions.repo';
 import { setupApiTest, tokenFromMail } from './helpers';
 
@@ -17,12 +18,14 @@ describe('daily prune of sign-in links and sessions', () => {
     createPruneSignIns({
       links: createMagicLinksRepo(ctx.t.db),
       sessions: createSessionsRepo(ctx.t.db),
+      devices: createSecondStepRepo(ctx.t.db),
       now: () => now,
     })('job-1');
 
   beforeEach(async () => {
     await ctx.t.db.delete(magicLinks);
     await ctx.t.db.delete(sessions);
+    await ctx.t.db.delete(rememberedDevices);
   });
 
   it('deletes links 3 days after the later of expiry and creation', async () => {
@@ -47,7 +50,7 @@ describe('daily prune of sign-in links and sessions', () => {
         link('live-used', inDays(-10), inDays(1), inDays(-9)),
       ]);
 
-    expect(await prune()).toEqual({ linksDeleted: 3, sessionsDeleted: 0 });
+    expect(await prune()).toEqual({ linksDeleted: 3, sessionsDeleted: 0, devicesDeleted: 0 });
     const left = await ctx.t.db.select({ hash: magicLinks.tokenHash }).from(magicLinks);
     expect(left.map((r) => r.hash).sort()).toEqual([
       'epoch-recent',
@@ -71,11 +74,26 @@ describe('daily prune of sign-in links and sessions', () => {
     await add('expired-recent', inDays(-0.9));
     const live = await add('live', inDays(80));
 
-    expect(await prune()).toEqual({ linksDeleted: 0, sessionsDeleted: 2 });
+    expect(await prune()).toEqual({ linksDeleted: 0, sessionsDeleted: 2, devicesDeleted: 0 });
     const left = await ctx.t.db.select({ name: sessions.userAgent }).from(sessions);
     expect(left.map((r) => r.name).sort()).toEqual(['expired-recent', 'live', 'revoked-recent']);
     const me = await ctx.app.request('/me', { headers: { Authorization: `Bearer ${live}` } });
     expect(me.status).toBe(200);
+  });
+
+  it('deletes remembered devices once they expire', async () => {
+    const user = await createAccountUser(ctx.t.db);
+    const repo = createSecondStepRepo(ctx.t.db);
+    const add = (tokenHash: string, expiresAt: Date) =>
+      repo.addDevice({ tokenHash, userId: user.id, passedAt: inDays(-14), expiresAt });
+    await add('a'.repeat(64), NOW);
+    await add('b'.repeat(64), inDays(0.1));
+
+    expect(await prune()).toEqual({ linksDeleted: 0, sessionsDeleted: 0, devicesDeleted: 1 });
+    const left = await ctx.t.db
+      .select({ hash: rememberedDevices.tokenHash })
+      .from(rememberedDevices);
+    expect(left).toEqual([{ hash: 'b'.repeat(64) }]);
   });
 
   it('waitlist_summary still says joined once the session is gone', async () => {
@@ -100,7 +118,11 @@ describe('daily prune of sign-in links and sessions', () => {
     expect((await ctx.app.request(`/auth/callback?token=${token}`)).status).toBe(303);
     expect(await summary()).toEqual([{ status: 'joined', entries: 1 }]);
 
-    expect(await prune(inDays(365))).toEqual({ linksDeleted: 1, sessionsDeleted: 1 });
+    expect(await prune(inDays(365))).toEqual({
+      linksDeleted: 1,
+      sessionsDeleted: 1,
+      devicesDeleted: 0,
+    });
     expect(await summary()).toEqual([{ status: 'joined', entries: 1 }]);
   });
 });
