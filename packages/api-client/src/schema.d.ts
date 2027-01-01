@@ -1182,6 +1182,8 @@ export interface paths {
                                 updatedAt: string;
                                 /** @enum {string} */
                                 role: "owner" | "maintainer" | "editor" | "reader";
+                                /** @enum {string} */
+                                heldRole?: "maintainer" | "owner";
                             }[];
                             isPlatformAdmin: boolean;
                             analyticsConsent: {
@@ -5200,6 +5202,8 @@ export interface paths {
                                 updatedAt: string;
                                 /** @enum {string} */
                                 role: "owner" | "maintainer" | "editor" | "reader";
+                                /** @enum {string} */
+                                heldRole?: "maintainer" | "owner";
                             }[];
                         };
                     };
@@ -5282,6 +5286,8 @@ export interface paths {
                             updatedAt: string;
                             /** @enum {string} */
                             role: "owner" | "maintainer" | "editor" | "reader";
+                            /** @enum {string} */
+                            heldRole?: "maintainer" | "owner";
                             categories: {
                                 id: string;
                                 deckId: string;
@@ -5433,6 +5439,8 @@ export interface paths {
                             updatedAt: string;
                             /** @enum {string} */
                             role: "owner" | "maintainer" | "editor" | "reader";
+                            /** @enum {string} */
+                            heldRole?: "maintainer" | "owner";
                             welcome: {
                                 membershipId: string;
                                 inviter: {
@@ -5668,6 +5676,8 @@ export interface paths {
                             updatedAt: string;
                             /** @enum {string} */
                             role: "owner" | "maintainer" | "editor" | "reader";
+                            /** @enum {string} */
+                            heldRole?: "maintainer" | "owner";
                         };
                     };
                 };

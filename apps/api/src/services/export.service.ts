@@ -76,7 +76,7 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
       const at = now();
       const [profile, deckRows] = await Promise.all([
         repo.profile(user.id),
-        repo.decks(user.id, user.accountId),
+        repo.decks(user.id, user.accountId, user.stepPassed),
       ]);
       const [
         cards,

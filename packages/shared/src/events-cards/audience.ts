@@ -5,6 +5,8 @@ import type { EventAudienceMode } from './constants';
 export interface AudienceMember {
   userId: string;
   role: MemberRole;
+  /** D721: the stored role, present only when `role` is lowered. */
+  heldRole?: MemberRole;
 }
 
 export interface EventAudienceInput {

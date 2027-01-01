@@ -18,7 +18,7 @@ import type { PublishProposal } from '../review/publish-proposal';
 export interface AutoPublishDeps {
   decks: Pick<DecksRepo, 'findById'>;
   /** D33: the sharer's role now (it may have changed since the share). */
-  roleOf: (deckId: string, userId: string) => Promise<MemberRole | null>;
+  roleOf: (deckId: string, userId: string) => Promise<{ role: MemberRole | null }>;
   publishProposal: PublishProposal;
   jobs: Pick<IngestJobsRepo, 'update'>;
   embedQueue: EmbedQueue;
@@ -83,7 +83,7 @@ export async function autoPublish(
     const deck = await deps.decks.findById(job.deckId);
     if (!deck?.autoPublishShares) return null;
 
-    const role = await deps.roleOf(job.deckId, job.userId);
+    const { role } = await deps.roleOf(job.deckId, job.userId);
     const hold = autoPublishHold({
       role,
       categoryIds: input.categoryIds,

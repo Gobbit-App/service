@@ -126,11 +126,14 @@ export function createDecksRepo(db: DbExecutor) {
       return [...byDeck.values()];
     },
 
-    /** D33: decks the user's account owns (implicit owner) ∪ decks with an accepted membership. */
+    /**
+     * D33: decks the user's account owns (implicit owner) ∪ decks with an accepted membership.
+     * `heldRole` is the stored role: pass it through `roleInForce` before using it (D721).
+     */
     async listForUser(
       userId: string,
       accountId: string,
-    ): Promise<{ deck: DeckWithDomain; role: MemberRole }[]> {
+    ): Promise<{ deck: DeckWithDomain; heldRole: MemberRole }[]> {
       const owned = await listByOwner(accountId);
       const sharedRows = await db
         .select({ deck: decks, domain: deckDomains, role: memberships.role })
@@ -146,8 +149,8 @@ export function createDecksRepo(db: DbExecutor) {
             or(isNull(decks.ownerAccountId), ne(decks.ownerAccountId, accountId)),
           ),
         );
-      const shared = sharedRows.map((r) => ({ deck: withDomain(r), role: r.role }));
-      return [...owned.map((deck) => ({ deck, role: 'owner' as const })), ...shared].sort(
+      const shared = sharedRows.map((r) => ({ deck: withDomain(r), heldRole: r.role }));
+      return [...owned.map((deck) => ({ deck, heldRole: 'owner' as const })), ...shared].sort(
         (a, b) =>
           a.deck.createdAt.getTime() - b.deck.createdAt.getTime() ||
           a.deck.id.localeCompare(b.deck.id),

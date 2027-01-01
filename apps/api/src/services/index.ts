@@ -66,6 +66,7 @@ import { createDecksService } from './decks.service';
 import { createAdminDecksService } from './admin-decks.service';
 import { DECK_DECISION_LEVELS, type DeckDecisions } from './decks.events';
 import { createCategoriesService } from './categories.service';
+import type { SecondStepDecisions } from './second-step.events';
 import type { CategoryDecisions } from './categories.events';
 import { createReactionsService } from './reactions.service';
 import type { ReactionDecisions } from './reactions.events';
@@ -441,6 +442,7 @@ export function buildServices({
     users,
     summaries: memberSummaries,
     now,
+    gateDecisions: decisionLogger<SecondStepDecisions>('second-step', { parent: logger }),
     decisions: decisionLogger<DeckDecisions>('deck', {
       parent: logger,
       levels: DECK_DECISION_LEVELS,

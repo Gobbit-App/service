@@ -3,7 +3,7 @@ import { can } from '@gobbit/shared';
 import { deckInvites, decks, type DeckRow, type UserRow } from '@gobbit/db';
 import { addMember, createAccountUser, createDeck, createItem } from '@gobbit/db/test';
 import { eq } from 'drizzle-orm';
-import { resolveRole } from '../src/access/authorize';
+import { heldRole } from '../src/access/authorize';
 import { HttpError } from '../src/errors/http-errors';
 import { createMembershipsRepo } from '../src/repositories/memberships.repo';
 import { buildServices } from '../src/services';
@@ -61,7 +61,7 @@ describe('deck hand-over (060)', () => {
   const roleOf = async (deck: DeckRow, user: CurrentUser | UserRow) => {
     const [d] = await ctx.t.db.select().from(decks).where(eq(decks.id, deck.id));
     const m = await createMembershipsRepo(ctx.t.db).findActive(deck.id, user.id);
-    return resolveRole(user, d, m);
+    return heldRole(user, d, m);
   };
   const members = (deck: DeckRow) =>
     q(

@@ -1,5 +1,6 @@
 import { decodeCursor, encodeCursor } from '@gobbit/shared';
 import type { SavedPage, SavedQuery } from '@gobbit/shared/saved';
+import { roleInForce } from '../access/authorize';
 import { toDeckDto } from '../lib/mappers';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { SavedRepo } from '../repositories/saved.repo';
@@ -15,9 +16,12 @@ export function createSavedService(deps: {
   return {
     /** The caller's saved cards in the decks this session reaches (`Saved.reach`). */
     async list(user: CurrentUser, q: SavedQuery): Promise<SavedPage> {
-      const memberOf = (await decks.listForUser(user.id, user.accountId)).filter(
-        (d) => !user.scope || d.deck.id === user.scope.deckId,
-      );
+      const memberOf = (await decks.listForUser(user.id, user.accountId))
+        .filter((d) => !user.scope || d.deck.id === user.scope.deckId)
+        .map(({ deck, heldRole }) => ({
+          deck,
+          role: roleInForce(heldRole, deck.kind, user.stepPassed),
+        }));
       const rows = await saved.list(
         user.id,
         memberOf.map((d) => ({ id: d.deck.id, role: d.role })),

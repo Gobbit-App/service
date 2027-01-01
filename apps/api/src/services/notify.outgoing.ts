@@ -1,9 +1,11 @@
 import type { PushMessage } from '@gobbit/shared';
+import { reminderDismissers } from '@gobbit/shared/reminders';
 import type { DeckOriginOf } from '../domains/deck-origin';
 import type { RenderedMail } from '../mail/templates';
 import type { ClaimedDelivery, NotificationsRepo } from '../repositories/notifications.repo';
 import { audienceOf } from './notify.event-plan';
 import { eventPushMessage, reminderEmail, reminderPushMessage } from './notify.message';
+import { storedPayload } from './reminders.service';
 
 /** What one claimed delivery sends, once it is known to be still due. */
 export interface Outgoing {
@@ -18,7 +20,10 @@ type Reads = Pick<
   'context' | 'eventFacts' | 'deckContext' | 'categoryVisibilities'
 >;
 
-/** D295: a reminder delivery's message, or null once it is no longer due. */
+/**
+ * D295: a reminder delivery's message, or null once it is no longer due or the person may no longer
+ * dismiss the reminder (D721).
+ */
 export async function reminderOutgoing(
   reads: Reads,
   d: ClaimedDelivery,
@@ -27,6 +32,20 @@ export async function reminderOutgoing(
 ): Promise<Outgoing | null> {
   const ctx = await reads.context(d);
   if (!ctx?.stillDue) return null;
+  const [deck, visibilities] = await Promise.all([
+    reads.deckContext(ctx.deckId),
+    reads.categoryVisibilities([d.itemId]),
+  ]);
+  const { dismiss } = storedPayload(ctx);
+  const dismissers = reminderDismissers({
+    mode: dismiss.mode,
+    userIds: dismiss.userIds,
+    createdBy: ctx.createdBy,
+    members: deck.members,
+    categoryVisibilities: visibilities.get(d.itemId) ?? [],
+    personalDeck: deck.personal,
+  });
+  if (!dismissers.includes(d.userId)) return null;
   const timeZone = typeof ctx.payload.timeZone === 'string' ? ctx.payload.timeZone : 'UTC';
   const notice = {
     itemId: d.itemId,

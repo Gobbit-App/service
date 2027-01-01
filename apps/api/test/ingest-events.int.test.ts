@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { LINK_ARTICLE_IMAGE_MIN_PX } from '@gobbit/shared';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { eventCards, ingestJobs, items, type DeckRow } from '@gobbit/db';
+import { authenticatorApps, eventCards, ingestJobs, items, type DeckRow } from '@gobbit/db';
 import { createDeck } from '@gobbit/db/test';
 import { createFakeExtractor } from '../src/ai/fake-extractor';
 import { buildLinkPreview } from '../src/fetch/build-preview';
@@ -49,6 +49,16 @@ const fakeFetch: SafeFetch = async (url) => ({
 describe('ingest events (D370, D374–D376)', () => {
   const ctx = setupApiTest();
   const silent = { info: () => undefined, warn: () => undefined, error: () => undefined };
+
+  // 072: the sharer has set up the second step, so their role is not lowered.
+  beforeAll(async () => {
+    await ctx.t.db.insert(authenticatorApps).values({
+      userId: ctx.world.owner.id,
+      keySealed: 'sealed',
+      confirmedAt: new Date(),
+      lastStep: 1,
+    });
+  });
 
   function handler() {
     const db = ctx.t.db;
@@ -134,7 +144,7 @@ describe('ingest events (D370, D374–D376)', () => {
   }
 
   async function share(d: DeckRow, url: string, timeZone?: string): Promise<string> {
-    const raw = { url, images: [], ...(timeZone ? { timeZone } : {}) };
+    const raw = { url, images: [], stepPassed: true, ...(timeZone ? { timeZone } : {}) };
     const [job] = await ctx.t.db
       .insert(ingestJobs)
       .values({ userId: ctx.world.owner.id, deckId: d.id, channel: 'pwa', raw: raw as never })

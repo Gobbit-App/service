@@ -56,7 +56,7 @@ export interface IngestHandlerDeps {
   categories: Pick<CategoriesRepo, 'listByDeck' | 'findDefault'>;
   items: Pick<ItemsRepo, 'list' | 'create'>;
   /** D33: the sharer's current role on the deck (null → no longer a member). */
-  roleOf: (deckId: string, userId: string) => Promise<MemberRole | null>;
+  roleOf: (deckId: string, userId: string) => Promise<{ role: MemberRole | null }>;
   normalize: (raw: IngestRaw, ctx: NormalizeContext) => Promise<NormalizedSource>;
   extraction: RunExtractionDeps;
   /** D103: the dedup verdict for the new proposal (bound `runDedup`); omitted → no verdict. */
@@ -410,7 +410,7 @@ export function createIngestHandler(deps: IngestHandlerDeps) {
       channel: job.channel,
     };
     try {
-      const role = await deps.roleOf(job.deckId, job.userId);
+      const { role } = await deps.roleOf(job.deckId, job.userId);
       if (!role) return await fail(job, 'sharer_not_member');
 
       // D395: a PDF, audio or video share is proposed as is: no fetch, no model call.

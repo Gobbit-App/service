@@ -12,8 +12,10 @@ import {
   type DbTx,
   type ItemRow,
 } from '@gobbit/db';
-import type { CategoryVisibility, MemberRole, ReminderOutcome } from '@gobbit/shared';
+import type { CategoryVisibility, ReminderOutcome } from '@gobbit/shared';
 import type { DismisserMember } from '@gobbit/shared/reminders';
+import { roleInForce } from '../access/authorize';
+import { hasSecondStepMethod } from './sessions.repo';
 import type { ItemEventInput } from '../events/item-event';
 import { insertItemEvents } from './item-events.repo';
 import type { InTx } from './items.repo';
@@ -84,18 +86,29 @@ export function createRemindersRepo(db: DbExecutor) {
 
     /**
      * D293: live, accepted members of the deck with their role; users of the deck's owner account
-     * are its owners. Deleted users are left out.
+     * are its owners. Deleted users are left out. `role` is the role in force: with no session to
+     * ask, it counts when the person has a method or the deck is personal (D721).
      */
     async deckMembers(deckId: string): Promise<DismisserMember[]> {
       const accountUsers = await db
-        .select({ userId: users.id })
+        .select({
+          userId: users.id,
+          kind: decks.kind,
+          hasMethod: sql<boolean>`${hasSecondStepMethod(db)}`,
+        })
         .from(users)
         .innerJoin(decks, eq(decks.ownerAccountId, users.accountId))
         .where(and(eq(decks.id, deckId), isNull(users.deletedAt)));
       const members = await db
-        .select({ userId: memberships.userId, role: memberships.role })
+        .select({
+          userId: memberships.userId,
+          role: memberships.role,
+          kind: decks.kind,
+          hasMethod: sql<boolean>`${hasSecondStepMethod(db)}`,
+        })
         .from(memberships)
         .innerJoin(users, eq(users.id, memberships.userId))
+        .innerJoin(decks, eq(decks.id, memberships.deckId))
         .where(
           and(
             eq(memberships.deckId, deckId),
@@ -104,9 +117,12 @@ export function createRemindersRepo(db: DbExecutor) {
             isNull(users.deletedAt),
           ),
         );
-      const byId = new Map<string, MemberRole>(members.map((m) => [m.userId, m.role]));
-      for (const u of accountUsers) byId.set(u.userId, 'owner');
-      return [...byId].map(([userId, role]) => ({ userId, role }));
+      const byId = new Map(members.map((m) => [m.userId, m]));
+      for (const u of accountUsers) byId.set(u.userId, { ...u, role: 'owner' });
+      return [...byId.values()].map(({ userId, role: held, kind, hasMethod }) => {
+        const role = roleInForce(held, kind, hasMethod);
+        return role === held ? { userId, role } : { userId, role, heldRole: held };
+      });
     },
 
     /** D293: whether the deck is personal (rule forced to `me`) and its live members. */

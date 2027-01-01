@@ -1,4 +1,4 @@
-import type { ItemRow } from '@gobbit/db';
+import type { DeckRow, ItemRow } from '@gobbit/db';
 import { isCheckable, checkCutoff } from '@gobbit/shared/last-checked';
 import { isLinkBearing, lockedHostOf } from '@gobbit/shared/links';
 import type { CategoriesRepo } from '../repositories/categories.repo';
@@ -32,7 +32,7 @@ import {
 } from '@gobbit/shared';
 import { decisionLogger, type DecisionLogger } from '../lib/decision-event';
 import type { ItemDecisions } from './items.events';
-import { assertPermission, authorize, type MembershipLookup } from '../access/authorize';
+import { authorize, type MembershipLookup } from '../access/authorize';
 import { canSeePrivate } from '../access/visibility';
 import {
   badRequest,
@@ -175,9 +175,16 @@ export function createItemsService(deps: {
   }
 
   /** FR-008: only owners and maintainers write surveys (403, logged). */
-  function assertSurveyManage(actor: Actor, role: MemberRole, deckId: string, itemId?: string) {
+  async function assertSurveyManage(
+    actor: Actor,
+    role: MemberRole,
+    deck: DeckRow,
+    itemId?: string,
+  ) {
     if (can(role, 'survey.manage')) return;
-    surveyRefused(actor, 'role', deckId, itemId);
+    surveyRefused(actor, 'role', deck.id, itemId);
+    // D721: answers `not_set_up` when only the second step is missing.
+    await authorize(actor.user, deck, 'survey.manage', memberships);
     throw forbidden('survey.manage', role);
   }
 
@@ -475,9 +482,7 @@ export function createItemsService(deps: {
       const role = await authorize(user, deck, 'item.read', memberships);
 
       // D96: listing proposals is a reviewer action
-      if (q.status === 'proposed' && !can(role, 'item.publish')) {
-        throw forbidden('item.publish', role);
-      }
+      if (q.status === 'proposed') await authorize(user, deck, 'item.publish', memberships);
 
       // Fetch limit+1 to check if there are more
       const rows = await items.list({
@@ -502,8 +507,7 @@ export function createItemsService(deps: {
     async listDeleted(actor: Actor, idOrSlug: string, q: ItemListQuery): Promise<ItemPage> {
       const { user } = actor;
       const deck = await resolveDeck(decks, idOrSlug, user);
-      const role = await authorize(user, deck, 'item.read', memberships);
-      assertPermission(role, 'item.delete');
+      const role = await authorize(user, deck, 'item.delete', memberships);
 
       // The shared cursor format carries the sort timestamp in `createdAt`.
       const cursor = q.cursor ? decodeCursor(q.cursor) : undefined;
@@ -570,8 +574,7 @@ export function createItemsService(deps: {
 
       const { user } = actor;
       const deck = await resolveDeck(decks, idOrSlug, user);
-      const role = await authorize(user, deck, 'item.read', memberships);
-      assertPermission(role, 'item.update');
+      const role = await authorize(user, deck, 'item.update', memberships);
 
       // The shared cursor format carries the sort timestamp in `createdAt`.
       const cursor = q.cursor ? decodeCursor(q.cursor) : undefined;
@@ -601,8 +604,7 @@ export function createItemsService(deps: {
 
       const { user } = actor;
       const deck = await resolveDeck(decks, idOrSlug, user);
-      const role = await authorize(user, deck, 'item.read', memberships);
-      assertPermission(role, 'item.publish');
+      const role = await authorize(user, deck, 'item.publish', memberships);
 
       // The shared cursor format carries the sort timestamp in `createdAt`.
       const cursor = q.cursor ? decodeCursor(q.cursor) : undefined;
@@ -647,7 +649,7 @@ export function createItemsService(deps: {
       const sourceKind = input.type === 'link' || input.sourceUrl ? 'link' : 'manual';
       let payload: Record<string, unknown>;
       if (input.type === 'survey') {
-        assertSurveyManage(actor, role, deck.id);
+        await assertSurveyManage(actor, role, deck);
         if (deck.kind === 'personal') {
           surveyRefused(actor, 'personal_deck', deck.id);
           throw unprocessable(
@@ -718,12 +720,12 @@ export function createItemsService(deps: {
       // D131: moving to 'archived' follows the archive rules (permission, no proposals)
       if (patch.status === 'archived' && item.status !== 'archived') {
         assertNotProposal(item, 'archived');
-        assertPermission(role, 'item.archive');
+        await authorize(user, deck, 'item.archive', memberships);
       }
 
       // § 4: publishing a proposal is a reviewer action
       if (item.status === 'proposed' && patch.status === 'published') {
-        assertPermission(role, 'item.publish');
+        await authorize(user, deck, 'item.publish', memberships);
         try {
           assertPublishable({ type: item.type, payload: patch.payload ?? item.payload }, now());
         } catch (err) {
@@ -746,7 +748,7 @@ export function createItemsService(deps: {
         };
       }
       const patchType = patch.type && canonicalType(patch.type);
-      if (item.type === 'survey') assertSurveyManage(actor, role, item.deckId, item.id);
+      if (item.type === 'survey') await assertSurveyManage(actor, role, deck, item.id);
 
       // D12: the type never changes; naming the same type is harmless
       if (patchType !== undefined && patchType !== item.type) {
@@ -897,9 +899,15 @@ export function createItemsService(deps: {
      * D293: editors may also delete reminders they created.
      */
     async remove(actor: Actor, itemId: string): Promise<void> {
-      const { item, role } = await loadItem(actor.user, itemId, 'item.read');
-      if (item.type === 'survey') assertSurveyManage(actor, role, item.deckId, item.id);
-      reminders.assertCanDelete(actor, item, role);
+      const { user } = actor;
+      const { item, role, deck } = await loadItem(user, itemId, 'item.read');
+      if (item.type === 'survey') await assertSurveyManage(actor, role, deck, item.id);
+      try {
+        reminders.assertCanDelete(actor, item, role);
+      } catch (err) {
+        await authorize(user, deck, 'item.delete', memberships);
+        throw err;
+      }
       await items.softDelete(item.id, now(), [eventFrom(actor, 'deleted')], (tx) =>
         reports.closeForRemoval(tx, item.id, actor),
       );
@@ -909,8 +917,8 @@ export function createItemsService(deps: {
     /** D131: published → archived; idempotent; 409 on a proposal. */
     async archive(actor: Actor, itemId: string): Promise<Item> {
       const { user } = actor;
-      const { item, role } = await loadItem(user, itemId, 'item.archive');
-      if (item.type === 'survey') assertSurveyManage(actor, role, item.deckId, item.id);
+      const { item, role, deck } = await loadItem(user, itemId, 'item.archive');
+      if (item.type === 'survey') await assertSurveyManage(actor, role, deck, item.id);
       assertNotProposal(item, 'archived');
 
       if (item.status === 'archived') return toDto(user, item, role);
@@ -929,8 +937,8 @@ export function createItemsService(deps: {
     /** D131: archived → published keeping `verifiedAt`; idempotent; 409 on a proposal. */
     async restore(actor: Actor, itemId: string): Promise<Item> {
       const { user } = actor;
-      const { item, role } = await loadItem(user, itemId, 'item.archive');
-      if (item.type === 'survey') assertSurveyManage(actor, role, item.deckId, item.id);
+      const { item, role, deck } = await loadItem(user, itemId, 'item.archive');
+      if (item.type === 'survey') await assertSurveyManage(actor, role, deck, item.id);
       assertNotProposal(item, 'restored');
 
       if (item.status === 'published') return toDto(user, item, role);
@@ -956,12 +964,12 @@ export function createItemsService(deps: {
      */
     async undelete(actor: Actor, itemId: string): Promise<Item> {
       const { user } = actor;
-      const { item, role } = await loadItem(user, itemId, 'item.read', {
+      const { item, role, deck } = await loadItem(user, itemId, 'item.read', {
         includeDeleted: true,
       });
 
-      if (item.type === 'survey') assertSurveyManage(actor, role, item.deckId, item.id);
-      else if (!can(role, 'item.delete')) throw forbidden('item.delete', role);
+      if (item.type === 'survey') await assertSurveyManage(actor, role, deck, item.id);
+      else if (!can(role, 'item.delete')) await authorize(user, deck, 'item.delete', memberships);
       if (!item.deletedAt) return toDto(user, item, role);
       if (item.status === 'proposed') throw notFound(ITEM_NOT_FOUND);
 

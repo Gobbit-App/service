@@ -3037,6 +3037,13 @@
                               "editor",
                               "reader"
                             ]
+                          },
+                          "heldRole": {
+                            "type": "string",
+                            "enum": [
+                              "maintainer",
+                              "owner"
+                            ]
                           }
                         },
                         "required": [
@@ -15070,6 +15077,13 @@
                               "editor",
                               "reader"
                             ]
+                          },
+                          "heldRole": {
+                            "type": "string",
+                            "enum": [
+                              "maintainer",
+                              "owner"
+                            ]
                           }
                         },
                         "required": [
@@ -15336,6 +15350,13 @@
                         "maintainer",
                         "editor",
                         "reader"
+                      ]
+                    },
+                    "heldRole": {
+                      "type": "string",
+                      "enum": [
+                        "maintainer",
+                        "owner"
                       ]
                     },
                     "categories": {
@@ -15820,6 +15841,13 @@
                         "reader"
                       ]
                     },
+                    "heldRole": {
+                      "type": "string",
+                      "enum": [
+                        "maintainer",
+                        "owner"
+                      ]
+                    },
                     "welcome": {
                       "type": [
                         "object",
@@ -16275,6 +16303,13 @@
                         "maintainer",
                         "editor",
                         "reader"
+                      ]
+                    },
+                    "heldRole": {
+                      "type": "string",
+                      "enum": [
+                        "maintainer",
+                        "owner"
                       ]
                     }
                   },

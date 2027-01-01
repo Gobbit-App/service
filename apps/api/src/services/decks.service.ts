@@ -10,6 +10,7 @@ import type { DecisionLogger } from '../lib/decision-event';
 import type { Mailer } from '../mail/mailer';
 import { deckOwnerEmail } from '../mail/templates';
 import type { MemberSummaries } from './member-summaries';
+import type { SecondStepDecisions } from './second-step.events';
 import type { DeckDecisions, DECK_OWNER_CHANGE_REASONS, DECK_OWNER_REFUSALS } from './decks.events';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { CategoriesRepo } from '../repositories/categories.repo';
@@ -26,13 +27,14 @@ import type { Language } from '@gobbit/shared/i18n';
 import { toDeckDto, toCategoryDto } from '../lib/mappers';
 import { toSlug } from '../lib/slug';
 import { resolveDeck } from '../lib/resolve-deck';
-import { authorize } from '../access/authorize';
+import { authorize, loweredFrom, roleInForce } from '../access/authorize';
 import {
   accountOwnerRequired,
   badRequest,
   conflict,
   notFound,
   ownerRequired,
+  secondStepRequired,
   PERSONAL_DECK_PROBLEM,
   unprocessable,
   HttpError,
@@ -51,6 +53,7 @@ export function createDecksService({
   users,
   decisions,
   summaries,
+  gateDecisions,
   now = () => new Date(),
   deleteMedia = async () => undefined,
   purgeDeck = () => {},
@@ -66,6 +69,8 @@ export function createDecksService({
   users: Pick<UsersRepo, 'ownDeckNoteDue' | 'findById'>;
   decisions: DecisionLogger<DeckDecisions>;
   summaries?: Pick<MemberSummaries, 'summaries'>;
+  /** D721: records a deck opened with a lowered role; unset in the worker, which opens none. */
+  gateDecisions?: DecisionLogger<Pick<SecondStepDecisions, 'auth.second_step_gate'>>;
   now?: () => Date;
   /** D158: drops the deck's stored images once the delete has committed; never throws. */
   deleteMedia?: (deckId: string) => Promise<void>;
@@ -91,7 +96,9 @@ export function createDecksService({
       const rows = await decks.listForUser(user.id, user.accountId);
       return rows
         .filter(({ deck }) => !user.scope || deck.id === user.scope.deckId)
-        .map(({ deck, role }) => toDeckDto(deck, role, origin));
+        .map(({ deck, heldRole }) =>
+          toDeckDto(deck, roleInForce(heldRole, deck.kind, user.stepPassed), origin, heldRole),
+        );
     },
 
     async create(user: CurrentUser, input: DeckCreate): Promise<DeckWithCategories> {
@@ -119,22 +126,36 @@ export function createDecksService({
         ownerAccountId: user.accountId,
       });
 
-      const cats = await categories.listByDeck(created.id, 'owner');
+      const role = roleInForce('owner', created.kind, user.stepPassed);
+      const cats = await categories.listByDeck(created.id, role);
 
       return {
-        ...toDeckDto(created, 'owner', origin),
+        ...toDeckDto(created, role, origin, 'owner'),
         categories: cats.map(toCategoryDto),
       };
     },
 
     /** D479: `welcome` is set only for an accepted, undismissed member outside the owning account. */
-    async get(user: CurrentUser, idOrSlug: string): Promise<DeckDetail> {
+    async get(user: CurrentUser, idOrSlug: string, requestId = 'unknown'): Promise<DeckDetail> {
       const deck = await resolveDeck(decks, idOrSlug, user);
       const role = await authorize(user, deck, 'deck.read', memberships);
-      const dto = toDeckDto(deck, role, origin);
+      const m =
+        deck.ownerAccountId === user.accountId
+          ? null
+          : await memberships.findActive(deck.id, user.id);
+      const held = loweredFrom(user, deck, m);
+      if (held) {
+        gateDecisions?.record('auth.second_step_gate', {
+          outcome: 'lowered',
+          reason: 'not_set_up',
+          requestId,
+          userId: user.id,
+          deckId: deck.id,
+          heldRole: held,
+        });
+      }
+      const dto = toDeckDto(deck, role, origin, held);
       const closed = { ...dto, welcome: null, ownDeckNote: null };
-      if (deck.ownerAccountId === user.accountId) return closed;
-      const m = await memberships.findActive(deck.id, user.id);
       if (!m?.acceptedAt) return closed;
       if (m.welcomeDismissedAt) {
         // D535/D539: the own-deck note follows the closed welcome, only for a shared deck
@@ -340,7 +361,7 @@ export function createDecksService({
     async changeOwner(actor: Actor, idOrSlug: string, toUserId: string): Promise<void> {
       const { user } = actor;
       const deck = await resolveDeck(decks, idOrSlug, user);
-      await authorize(user, deck, 'deck.read', memberships);
+      const role = await authorize(user, deck, 'deck.read', memberships);
       const requestId = actor.requestId ?? 'unknown';
       const base = { deckId: deck.id, userId: user.id, requestId };
       const refuse = (reason: (typeof DECK_OWNER_REFUSALS)[number], err: unknown): never => {
@@ -350,6 +371,8 @@ export function createDecksService({
       if (deck.ownerAccountId !== user.accountId) {
         refuse('not_account_owner', accountOwnerRequired('deck.delete'));
       }
+      // D721: only a lowered role gets here as anything but owner.
+      if (role !== 'owner') throw secondStepRequired('not_set_up');
       try {
         await transaction!((tx) =>
           this.handOver(tx, {

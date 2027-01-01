@@ -6,7 +6,7 @@ import { conflict, notFound } from '../errors/http-errors';
 import { findPgError } from '../errors/pg-error-map';
 import type { DecisionLogger } from '../lib/decision-event';
 import type { CategoryDecisions } from './categories.events';
-import { assertPermission, authorize, type MembershipLookup } from '../access/authorize';
+import { authorize, type MembershipLookup } from '../access/authorize';
 import { toCategoryDto } from '../lib/mappers';
 import { toCategorySlug, toSlug } from '../lib/slug';
 import { resolveDeck } from '../lib/resolve-deck';
@@ -41,7 +41,7 @@ export function createCategoriesService({
       ctx: { requestId: string },
     ): Promise<Category> {
       const deck = await resolveDeck(decks, idOrSlug, user);
-      const role = await authorize(user, deck, 'category.create', memberships);
+      await authorize(user, deck, 'category.create', memberships);
 
       const slug = input.slug ?? toCategorySlug(input.name);
       // D445: only the hash fallback is "derived"; a Latin name keeps its readable slug silently.
@@ -51,7 +51,7 @@ export function createCategoriesService({
       if (visibility !== 'shared') {
         // D38 / § 4: roles that cannot see private categories (editors) create `shared` only —
         // neither `private` nor `public` (a public category would expose its cards in Phase 8).
-        assertPermission(role, 'category.read_private');
+        await authorize(user, deck, 'category.read_private', memberships);
       }
       const maxPos = await categories.maxPosition(deck.id);
       const position = input.position ?? maxPos + 1;

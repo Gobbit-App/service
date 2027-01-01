@@ -101,7 +101,7 @@ function service(
   ];
   const pendingIn = vi.fn(async () => rows);
   const svc = createPendingService({
-    decks: { listForUser: async () => [{ deck: DECK_ROW, role }] },
+    decks: { listForUser: async () => [{ deck: DECK_ROW, heldRole: role }] },
     reminders: {
       pendingIn,
       deckContext: async () => ({ personal: false, members }),

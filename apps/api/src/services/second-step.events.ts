@@ -37,8 +37,11 @@ export type SecondStepDecisions = {
       | 'asked'
       | 'signed_out_everywhere';
   };
-  /** Recorded by `second-step-gate`, whoever threw the refusal. */
-  'auth.second_step_gate': { outcome: 'required'; reason: SecondStepRequiredReason };
+  /**
+   * `required` is recorded by `second-step-gate`, whoever threw the refusal; `lowered` (D721) by
+   * `GET /decks/{id}`.
+   */
+  'auth.second_step_gate': { outcome: 'required' | 'lowered'; reason: SecondStepRequiredReason };
 };
 
 export const SECOND_STEP_DECISION_LEVELS: Partial<Record<string, DecisionLevel>> = {

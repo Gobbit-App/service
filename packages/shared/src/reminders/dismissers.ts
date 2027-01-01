@@ -4,7 +4,10 @@ import type { DismissMode } from './constants';
 
 export interface DismisserMember {
   userId: string;
+  /** The role in force. */
   role: MemberRole;
+  /** D721: the stored role, present only when `role` is lowered. */
+  heldRole?: MemberRole;
 }
 
 export interface DismissersInput {
@@ -49,7 +52,16 @@ export function reminderDismissers(input: DismissersInput): string[] {
     return m !== undefined && canStillAct(m, input.categoryVisibilities);
   });
   if (eligible.length > 0) return eligible;
-  return input.members.filter((m) => m.role === 'owner').map((m) => m.userId);
+  // D721: the owners as stored, as far as they can still act at their role in force.
+  return input.members
+    .filter((m) => (m.heldRole ?? m.role) === 'owner')
+    .filter((m) => m.role === 'owner' || canStillAct(m, input.categoryVisibilities))
+    .map((m) => m.userId);
+}
+
+/** D721: every member at the stored role, to find who a lowered role leaves out. */
+export function atHeldRoles<T extends DismisserMember>(members: readonly T[]): T[] {
+  return members.map((m) => (m.heldRole ? { ...m, role: m.heldRole } : m));
 }
 
 /** D293: the creator changes who can dismiss; once the creator is no longer a member, owners may. */

@@ -33,6 +33,26 @@ export interface NewSession {
   secondStepAt?: Date | null;
 }
 
+/** D719: a confirmed authenticator app or any passkey, for the `users` row of the outer query. */
+export function hasSecondStepMethod(db: DbExecutor) {
+  return or(
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(authenticatorApps)
+        .where(
+          and(eq(authenticatorApps.userId, users.id), isNotNull(authenticatorApps.confirmedAt)),
+        ),
+    ),
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(passkeys)
+        .where(eq(passkeys.userId, users.id)),
+    ),
+  )!;
+}
+
 export function createSessionsRepo(db: DbExecutor) {
   return {
     async create(v: NewSession): Promise<SessionRow> {
@@ -57,23 +77,6 @@ export function createSessionsRepo(db: DbExecutor) {
       tokenHash: string,
       now: Date,
     ): Promise<{ session: SessionRow; user: CurrentUser } | null> {
-      // D719: a confirmed authenticator app or any passkey.
-      const hasMethod = or(
-        exists(
-          db
-            .select({ one: sql`1` })
-            .from(authenticatorApps)
-            .where(
-              and(eq(authenticatorApps.userId, users.id), isNotNull(authenticatorApps.confirmedAt)),
-            ),
-        ),
-        exists(
-          db
-            .select({ one: sql`1` })
-            .from(passkeys)
-            .where(eq(passkeys.userId, users.id)),
-        ),
-      );
       const [row] = await db
         .select({
           session: sessions,
@@ -84,7 +87,7 @@ export function createSessionsRepo(db: DbExecutor) {
             displayName: displayNameSql(),
           },
           scopeDeckId: deckDomains.deckId,
-          hasMethod: sql<boolean>`${hasMethod}`,
+          hasMethod: sql<boolean>`${hasSecondStepMethod(db)}`,
         })
         .from(sessions)
         .innerJoin(users, eq(users.id, sessions.userId))

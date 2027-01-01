@@ -1,7 +1,7 @@
-import { can, type MemberRole, type Permission } from '@gobbit/shared';
+import { can, type DeckKind, type MemberRole, type Permission } from '@gobbit/shared';
 import type { MembershipRow } from '@gobbit/db';
 import type { CurrentUser } from '../types';
-import { forbidden, notFound } from '../errors/http-errors';
+import { forbidden, notFound, secondStepRequired } from '../errors/http-errors';
 
 type RoleMembership = Pick<MembershipRow, 'role' | 'acceptedAt'> & {
   deletedAt?: Date | null;
@@ -10,8 +10,9 @@ type RoleMembership = Pick<MembershipRow, 'role' | 'acceptedAt'> & {
 /**
  * D33: users of the deck's owner account are its implicit owner (a stray membership row
  * doesn't change that); otherwise the accepted, live membership's role; else no role.
+ * The stored role (D721): it grants nothing by itself, access goes by `resolveRole`.
  */
-export function resolveRole(
+export function heldRole(
   user: Pick<CurrentUser, 'accountId'>,
   deck: { ownerAccountId: string | null },
   membership: RoleMembership | null,
@@ -23,6 +24,33 @@ export function resolveRole(
     return null;
   }
   return membership.role;
+}
+
+/** D718: without a passed second step a maintainer or owner of a shared or communal deck is an editor. */
+export function roleInForce(held: MemberRole, kind: DeckKind, stepPassed: boolean): MemberRole {
+  const lowered = !stepPassed && kind !== 'personal' && (held === 'owner' || held === 'maintainer');
+  return lowered ? 'editor' : held;
+}
+
+/** D721: the role in force, the one every access check goes by. */
+export function resolveRole(
+  user: Pick<CurrentUser, 'accountId' | 'stepPassed'>,
+  deck: { ownerAccountId: string | null; kind: DeckKind },
+  membership: RoleMembership | null,
+): MemberRole | null {
+  const held = heldRole(user, deck, membership);
+  return held && roleInForce(held, deck.kind, user.stepPassed);
+}
+
+/** The deck DTO's `heldRole`: the stored role, only when it is lowered. */
+export function loweredFrom(
+  user: Pick<CurrentUser, 'accountId' | 'stepPassed'>,
+  deck: { ownerAccountId: string | null; kind: DeckKind },
+  membership: RoleMembership | null,
+): 'owner' | 'maintainer' | undefined {
+  const held = heldRole(user, deck, membership);
+  if (held !== 'owner' && held !== 'maintainer') return undefined;
+  return roleInForce(held, deck.kind, user.stepPassed) === held ? undefined : held;
 }
 
 /** D35: no role → 404 (existence isn't leaked); a role without `permission` → 403. */
@@ -57,7 +85,7 @@ export interface AuthorizeOptions {
  */
 export async function authorize(
   user: CurrentUser,
-  deck: { id: string; ownerAccountId: string | null },
+  deck: { id: string; ownerAccountId: string | null; kind: DeckKind },
   permission: Permission,
   memberships: MembershipLookup,
   notFoundDetail?: string,
@@ -72,5 +100,10 @@ export async function authorize(
     user.scope || opts.notASession ? false : memberships.hasActiveDomain(deck.id),
   ]);
   if (onDomain) throw notFound(absent, 'deck_on_domain');
-  return assertPermission(resolveRole(user, deck, membership), permission, notFoundDetail);
+  const held = heldRole(user, deck, membership);
+  const role = held && roleInForce(held, deck.kind, user.stepPassed);
+  if (role && !can(role, permission) && can(held!, permission)) {
+    throw secondStepRequired('not_set_up');
+  }
+  return assertPermission(role, permission, notFoundDetail);
 }

@@ -392,6 +392,68 @@ describe('second step: the role in force', () => {
     });
   });
 
+  describe('actions an editor may not take', () => {
+    /** Each is refused after a weaker `authorize`, so the answer needs its own check. */
+    const actions: Array<
+      [string, (user: UserRow, f: Fixture, card: string) => Promise<Response> | Response]
+    > = [
+      ['lists proposals', (u, f) => send(u, 'GET', `/decks/${f.deck.id}/items?status=proposed`)],
+      ['lists deleted cards', (u, f) => send(u, 'GET', `/decks/${f.deck.id}/items?status=deleted`)],
+      [
+        'lists cards to check',
+        (u, f) => send(u, 'GET', `/decks/${f.deck.id}/items?status=published&flag=to-check`),
+      ],
+      [
+        'creates a survey',
+        (u, f) =>
+          send(u, 'POST', `/decks/${f.deck.id}/items`, {
+            type: 'survey',
+            title: 'Bean or pea?',
+            payload: {
+              answers: ['Bean', 'Pea'],
+              multi: false,
+              allowOther: false,
+              deadline: new Date(Date.now() + 3 * DAY_MS).toISOString(),
+              noDeadline: false,
+              resultsOpen: false,
+              anonymous: true,
+              showToVisitors: false,
+            },
+            categoryIds: [f.open.id],
+          }),
+      ],
+      [
+        'creates a private category',
+        (u, f) =>
+          send(u, 'POST', `/decks/${f.deck.id}/categories`, {
+            name: 'Cellar',
+            visibility: 'private',
+          }),
+      ],
+      ['deletes a card', (u, _f, card) => send(u, 'DELETE', `/items/${card}`)],
+      ['undeletes a card', (u, _f, card) => send(u, 'POST', `/items/${card}/undelete`)],
+    ];
+
+    it.each(actions)('%s: not_set_up when lowered, forbidden for an editor', async (_n, act) => {
+      const m = await lowered();
+      const editor = await createAccountUser(ctx.t.db);
+      const f = await deckOf(keeper, [m, 'maintainer'], [editor, 'editor']);
+      const card = (await textCard(f.deck, f.open, 'Wombat', keeper)).id;
+
+      const mine = await act(m, f, card);
+      expect(mine.status).toBe(403);
+      expect(await json(mine)).toMatchObject({
+        type: '/problems/second-step-required',
+        reason: 'not_set_up',
+      });
+
+      await ctx.sessionFor(editor);
+      const theirs = await act(editor, f, card);
+      expect(theirs.status).toBe(403);
+      expect((await json(theirs)).type).toBe('/problems/forbidden');
+    });
+  });
+
   describe('roles are still given and kept', () => {
     const storedRole = async (deck: DeckRow, user: UserRow) =>
       (

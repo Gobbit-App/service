@@ -33,6 +33,8 @@ export const deckSchema = z.object({
   updatedAt: z.string(),
   /** D33: the caller's role on this deck. */
   role: z.enum(memberRoles),
+  /** D721: the stored role, present only while `role` is lowered for want of a second step. */
+  heldRole: z.enum(['maintainer', 'owner']).optional(),
 });
 
 export const deckWithCategoriesSchema = deckSchema.extend({

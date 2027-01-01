@@ -10,6 +10,7 @@ import {
   type PendingList,
 } from '@gobbit/shared/reminders';
 import { REPORT_NOTICE_DAYS } from '@gobbit/shared/reports';
+import { roleInForce } from '../access/authorize';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { EventCardsRepo } from '../repositories/event-cards.repo';
 import type { PendingReminderRow, RemindersRepo } from '../repositories/reminders.repo';
@@ -53,9 +54,12 @@ export function createPendingService(deps: {
 
   return {
     async list(user: CurrentUser): Promise<PendingList> {
-      const memberOf = (await decks.listForUser(user.id, user.accountId)).filter(
-        (d) => !user.scope || d.deck.id === user.scope.deckId,
-      );
+      const memberOf = (await decks.listForUser(user.id, user.accountId))
+        .filter((d) => !user.scope || d.deck.id === user.scope.deckId)
+        .map(({ deck, heldRole }) => ({
+          deck,
+          role: roleInForce(heldRole, deck.kind, user.stepPassed),
+        }));
       const deckById = new Map(memberOf.map((d) => [d.deck.id, d.deck]));
       const roleByDeck = new Map<string, MemberRole>(memberOf.map((d) => [d.deck.id, d.role]));
 

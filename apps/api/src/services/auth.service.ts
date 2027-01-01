@@ -28,7 +28,7 @@ import type { PlatformAdmins } from '../access/platform-admin';
 import { lockAddress, type UsersRepo } from '../repositories/users.repo';
 import type { Authenticated, CredentialSource, UserIdentity, ResolvedHost } from '../types';
 import { resolveDeck } from '../lib/resolve-deck';
-import { resolveRole } from '../access/authorize';
+import { heldRole } from '../access/authorize';
 import { generateToken, hashesEqual, hashToken } from '../lib/tokens';
 import { rateKeys } from '../lib/rate-window';
 import { safeNextPath } from '../lib/next-path';
@@ -649,7 +649,7 @@ export function createAuthService(deps: {
         const deck = hostDeck ? await r.decks.findById(hostDeck.deckId) : null;
         const role =
           user && deck && !deck.deletedAt
-            ? resolveRole(user, deck, await r.memberships.findActive(deck.id, user.id))
+            ? heldRole(user, deck, await r.memberships.findActive(deck.id, user.id))
             : null;
         if (!user || !role) throw new MagicLinkFailure('not_member');
         resolved = { user, created: false };
@@ -1024,7 +1024,7 @@ export function createAuthService(deps: {
         deck.ownerAccountId === user.accountId
           ? null
           : await deps.handoff.memberships.findActive(deck.id, user.id);
-      if (deck.deletedAt || !resolveRole(user, deck, membership)) refuse('not_member');
+      if (deck.deletedAt || !heldRole(user, deck, membership)) refuse('not_member');
       const domain = await deps.handoff.domains.findByDeck(deck.id);
       if (!domain || domain.status !== 'active') return refuse('no_domain');
 
