@@ -10,6 +10,9 @@ const PASSWORD = 'e2e only: long enough';
 const REMEMBER = 'Remember this device for 14 days';
 const CODE_FIELD = 'Code from your app or a recovery code';
 
+// These set the methods up themselves.
+test.use({ secondStep: false });
+
 /**
  * Asks for a mail link from the browser's own jar and follows it, so the device cookie counts.
  * `used` collects the links: until the new mail lands, the newest one may be the last one.
@@ -159,7 +162,7 @@ test('a password sign-in keeps the destination through the second step @full', a
   playwright,
   browser,
   user,
-  webDeck,
+  smokeDeck,
 }) => {
   test.setTimeout(60_000);
   // Setting a password ends every session, so it comes before the app.
@@ -178,11 +181,17 @@ test('a password sign-in keeps the destination through the second step @full', a
   } finally {
     await mail.dispose();
   }
+  // Setting the password ended `user.api`, so sign in again.
   const { api } = await signInByMagicLink(playwright, user.email);
+  const title = 'Behind the second step';
+  const made = await api.post(`decks/${smokeDeck.slug}/items`, {
+    data: { type: 'text', title, body: 'x' },
+  });
+  expect(made.status()).toBe(201);
+  const card = (await made.json()) as { id: string };
   const { code } = await setUpApp(api);
   await api.dispose();
 
-  const card = webDeck.items[0]!;
   const path = `/i/${card.id}`;
   const context = await browser.newContext({ baseURL: stack.webUrl });
   try {
@@ -197,7 +206,7 @@ test('a password sign-in keeps the destination through the second step @full', a
     await asked(page, path);
     await enterCode(page, await code());
     await at(page, path);
-    await expect(page.getByRole('heading', { name: card.title })).toBeVisible();
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
   } finally {
     await context.close();
   }

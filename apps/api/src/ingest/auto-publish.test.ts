@@ -7,7 +7,13 @@ const fresh: DedupVerdict = { action: 'new', itemId: null, similarity: null, via
 const proposal = { id: 'item1', deckId: 'd1', status: 'proposed' } as ItemRow;
 
 function makeDeps(
-  opts: { setting?: boolean; role?: MemberRole | null; publishError?: Error } = {},
+  opts: {
+    setting?: boolean;
+    role?: MemberRole | null;
+    /** The stored role; the same as the role in force unless the sharer is lowered. */
+    heldRole?: MemberRole | null;
+    publishError?: Error;
+  } = {},
 ) {
   const deps = {
     decks: {
@@ -15,7 +21,10 @@ function makeDeps(
         async () => ({ id: 'd1', autoPublishShares: opts.setting ?? true }) as DeckRow,
       ),
     },
-    roleOf: vi.fn(async () => (opts.role === undefined ? 'owner' : opts.role)),
+    roleOf: vi.fn(async () => {
+      const role = opts.role === undefined ? 'owner' : opts.role;
+      return { role, heldRole: opts.heldRole === undefined ? role : opts.heldRole };
+    }),
     publishProposal: vi.fn(async () => {
       if (opts.publishError) throw opts.publishError;
       return 'item1';
@@ -48,6 +57,26 @@ describe('autoPublishHold (D193)', () => {
 
   it.each(['editor', 'reader', null] as const)('holds a %s as not a publisher', (role) => {
     expect(autoPublishHold({ ...base, role })).toBe('held_not_publisher');
+  });
+
+  it.each(['owner', 'maintainer'] as const)(
+    'holds a %s without the second step as held_second_step (D729)',
+    (heldRole) => {
+      expect(autoPublishHold({ ...base, role: 'editor', heldRole })).toBe('held_second_step');
+    },
+  );
+
+  it('holds as not a publisher when the stored role could not publish either', () => {
+    expect(autoPublishHold({ ...base, role: 'editor', heldRole: 'editor' })).toBe(
+      'held_not_publisher',
+    );
+    expect(autoPublishHold({ ...base, role: null, heldRole: null })).toBe('held_not_publisher');
+  });
+
+  it('checks the second step before category and duplicates', () => {
+    expect(
+      autoPublishHold({ role: 'editor', heldRole: 'owner', categoryIds: [], verdict: null }),
+    ).toBe('held_second_step');
   });
 
   it('holds a share with no chosen category', () => {
@@ -145,6 +174,13 @@ describe('autoPublish (D193)', () => {
     const deps = makeDeps({ role: 'editor' });
     expect(await autoPublish(deps, input())).toBe('held_not_publisher');
     expect(deps.jobs.update).toHaveBeenCalledWith('job1', { autoPublish: 'held_not_publisher' });
+    expect(deps.publishProposal).not.toHaveBeenCalled();
+  });
+
+  it('records held_second_step for a lowered publisher', async () => {
+    const deps = makeDeps({ role: 'editor', heldRole: 'owner' });
+    expect(await autoPublish(deps, input())).toBe('held_second_step');
+    expect(deps.jobs.update).toHaveBeenCalledWith('job1', { autoPublish: 'held_second_step' });
     expect(deps.publishProposal).not.toHaveBeenCalled();
   });
 

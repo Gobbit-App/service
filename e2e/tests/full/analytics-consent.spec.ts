@@ -1,5 +1,5 @@
 import type { APIRequestContext, Browser, Page } from '@playwright/test';
-import { expect, test, type Identity } from '../../fixtures/identity';
+import { expect, test, type Identity, type IdentityOptions } from '../../fixtures/identity';
 import { stack, webUrl } from '../../lib/stack';
 
 /**
@@ -80,9 +80,9 @@ const QUESTION = 'Help improve Gobbit?';
 
 /** A member who has not answered (the fixture answers by default), with a deck of their own and a page on it. */
 async function unansweredMember(
-  newUser: (tag?: string, opts?: { consent?: 'unanswered' }) => Promise<Identity>,
+  newUser: (tag?: string, opts?: IdentityOptions) => Promise<Identity>,
 ) {
-  const u = await newUser('consent', { consent: 'unanswered' });
+  const u = await newUser('consent', { consent: 'unanswered', secondStep: true });
   const res = await u.api.post('decks', {
     data: { name: 'Consent', slug: `consent-${u.userId.slice(0, 8)}`, kind: 'shared' },
   });

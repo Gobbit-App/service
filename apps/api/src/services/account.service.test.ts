@@ -2,12 +2,16 @@ import { describe, it, expect, vi } from 'vitest';
 import type { DeletionConfirm } from '@gobbit/shared';
 import { createAccountService, type AccountDeps } from './account.service';
 
+const NOW = new Date('2026-12-09T00:00:00Z');
+const hoursAgo = (h: number) => new Date(NOW.getTime() - h * 3_600_000);
+/** Not the default, so a window written into the code fails. */
+const WINDOW_HOURS = 6;
 const user = {
   id: 'u1',
   accountId: 'a1',
   email: 'me@x.test',
   displayName: 'Me',
-  secondStepAt: new Date(),
+  secondStepAt: NOW,
   hasMethod: true,
   stepPassed: true,
 };
@@ -60,7 +64,8 @@ function setup(
     purgeDeck: vi.fn(),
     decisions,
     deckDecisions,
-    now: () => new Date('2026-12-09T00:00:00Z'),
+    sensitiveWindowHours: WINDOW_HOURS,
+    now: () => NOW,
   } as unknown as AccountDeps);
   return { svc, decisions, deckService, deletions, decks, mailer, deckDecisions };
 }
@@ -260,6 +265,45 @@ describe('account.service close', () => {
     await expect(
       s.svc.close(user, { confirm: true, acknowledged: true, decks: ok }, 'r'),
     ).rejects.toMatchObject({ status: 503 });
+  });
+});
+
+describe('account.service close and the second step (D730, D734)', () => {
+  const shared = { solo: [] };
+  const confirm: DeletionConfirm = {
+    confirm: true,
+    acknowledged: true,
+    decks: [{ deckId: 'solo', outcome: 'removed' }],
+  };
+
+  it.each([
+    ['not_set_up', { secondStepAt: null, hasMethod: false, stepPassed: false }],
+    ['not_fresh', { secondStepAt: hoursAgo(WINDOW_HOURS + 1) }],
+  ])('refuses closing with a shared deck as %s and writes nothing', async (reason, step) => {
+    const s = setup(shared);
+    await expect(s.svc.close({ ...user, ...step }, confirm, 'r')).rejects.toMatchObject({
+      status: 403,
+      extensions: { reason },
+    });
+    expect(s.deletions.insert).not.toHaveBeenCalled();
+    expect(s.decks.softDelete).not.toHaveBeenCalled();
+    expect(s.mailer.send).not.toHaveBeenCalled();
+  });
+
+  it('closes with a shared deck on a step within the window', async () => {
+    const s = setup(shared);
+    await s.svc.close({ ...user, secondStepAt: hoursAgo(WINDOW_HOURS - 1) }, confirm, 'r');
+    expect(s.deletions.markUserClosed).toHaveBeenCalled();
+  });
+
+  it('asks for no step when only the personal deck is owned', async () => {
+    const s = setup({});
+    await s.svc.close(
+      { ...user, secondStepAt: null, hasMethod: false, stepPassed: false },
+      { confirm: true, decks: [] },
+      'r',
+    );
+    expect(s.deletions.markUserClosed).toHaveBeenCalled();
   });
 });
 

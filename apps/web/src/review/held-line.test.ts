@@ -26,4 +26,10 @@ describe('heldLine (D193)', () => {
   it('asks for a deadline for a held survey', () => {
     expect(heldLine(job('held_survey'))).toBe('Not published directly: set a deadline first');
   });
+
+  it('names both causes of a held second step', () => {
+    expect(heldLine(job('held_second_step'))).toBe(
+      "Not published directly: publishing directly needs the sharer's second step, and a Shortcut or mail address made after it",
+    );
+  });
 });

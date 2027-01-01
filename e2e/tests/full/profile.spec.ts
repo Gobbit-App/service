@@ -190,7 +190,7 @@ test.describe('member lookup @full', () => {
 // A fresh member of its own: the test spends that member's whole hourly lookup budget
 // (PROFILE_LOOKUP_RATE_PER_HOUR, default 30; the loop stops at the first 429 within 40).
 test('the 31st lookup is limited quietly @full', async ({ newUser, tag }) => {
-  const limitedUser = await newUser('limit');
+  const limitedUser = await newUser('limit', { secondStep: true });
   const created = await limitedUser.api.post('decks', {
     data: { name: `Limit ${tag}`, slug: `smoke-lim-${tag}`, kind: 'shared' },
   });

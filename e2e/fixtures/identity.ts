@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import {
   test as base,
   expect,
@@ -9,6 +10,7 @@ import {
 } from '@playwright/test';
 import type { PlaywrightWorkerArgs } from '@playwright/test';
 import { waitForCallbackLink } from '../lib/mailbox';
+import { setUpApp } from '../lib/second-step';
 import { EMAIL_DOMAIN } from '../lib/stack-config';
 import { stack } from '../lib/stack';
 
@@ -23,18 +25,71 @@ export interface Identity {
   context: BrowserContext;
   /** A new page in `context`. */
   page(): Promise<Page>;
+  /** Set once the person has an authenticator app (072). */
+  secondStep?: SecondStep;
 }
 
+export type SecondStep = Awaited<ReturnType<typeof setUpApp>>;
+
+/** By address, so a later sign-in of the same person can pass. Admins are not here: see global-setup.ts. */
+const secondSteps = new Map<string, SecondStep>();
+
+/**
+ * 072: owners and maintainers of a shared or communal deck need a method, or they act as editors.
+ * Sets up the app over `api`, whose session (and any copy of its cookie) then counts as passed.
+ */
+export async function addSecondStep(identity: {
+  email: string;
+  api: APIRequestContext;
+}): Promise<SecondStep> {
+  const secondStep = await setUpApp(identity.api);
+  secondSteps.set(identity.email, secondStep);
+  return secondStep;
+}
+
+/** A recovery code of `email`: single use, and no 30 s step to wait for. */
+function recoveryCodeOf(email: string): string {
+  const code = secondSteps.get(email)?.recoveryCodes.pop();
+  expect(code, `a recovery code left for ${email}`).toBeDefined();
+  return code!;
+}
+
+/** Passes the `/second-step` screen that a UI sign-in of `email` landed on. */
+export async function passSecondStep(page: Page, email: string): Promise<void> {
+  await expect(page).toHaveURL(/\/second-step/);
+  await page.getByLabel('Code from your app or a recovery code').fill(recoveryCodeOf(email));
+  await page.getByRole('button', { name: 'Continue' }).click();
+}
+
+/** The passed session of a platform admin, saved by global-setup.ts for every worker. */
+export const adminStatePath = (email: string): string =>
+  fileURLToPath(new URL(`../.stack/admin-${email}.json`, import.meta.url));
+
+export const adminApiContext = (
+  playwright: Pick<Playwright, 'request'>,
+  email: string,
+): Promise<APIRequestContext> =>
+  playwright.request.newContext({
+    baseURL: `${stack.apiUrl}/`,
+    extraHTTPHeaders: { Origin: stack.webUrl },
+    storageState: adminStatePath(email),
+  });
+
 /** A request context on the API; writes carry the web origin (the CSRF middleware, D32). */
-export const newApiContext = (playwright: Playwright): Promise<APIRequestContext> =>
+export const newApiContext = (
+  playwright: Pick<Playwright, 'request'>,
+): Promise<APIRequestContext> =>
   playwright.request.newContext({
     baseURL: `${stack.apiUrl}/`,
     extraHTTPHeaders: { Origin: stack.webUrl },
   });
 
-/** Signs `email` in through the real magic link (mail read from the mailbox); returns the signed-in jar. */
+/**
+ * Signs `email` in through the real magic link (mail read from the mailbox); returns the signed-in jar,
+ * past the second step for someone set up with `addSecondStep`. Admins use `adminApiContext`.
+ */
 export async function signInByMagicLink(
-  playwright: Playwright,
+  playwright: Pick<Playwright, 'request'>,
   email: string,
 ): Promise<{ api: APIRequestContext; userId: string }> {
   const api = await newApiContext(playwright);
@@ -45,6 +100,10 @@ export async function signInByMagicLink(
     // The cookie is set on the 303; the redirect target (the web app) is not needed.
     const cb = await api.get(link, { maxRedirects: 0 });
     expect(cb.status(), 'magic link callback').toBe(303);
+    if (secondSteps.has(email)) {
+      const passed = await api.post('auth/second-step', { data: { code: recoveryCodeOf(email) } });
+      expect(passed.status(), 'second step after sign-in').toBe(204);
+    }
     const me = await api.get('me');
     expect(me.status(), 'GET /me after sign-in').toBe(200);
     const { user } = (await me.json()) as { user: { id: string } };
@@ -58,6 +117,8 @@ export async function signInByMagicLink(
 /** `unanswered` keeps the first-visit analytics wall ("Help improve Gobbit?"); the default answers No thanks. */
 export interface IdentityOptions {
   consent?: 'unanswered';
+  /** Sets up an authenticator app (072). Off by default, except for the `user` fixture. */
+  secondStep?: boolean;
 }
 
 /** Answers the analytics question as the settings toggle would (PUT /me/analytics-consent), so the wall never shows. */
@@ -79,11 +140,12 @@ export async function createIdentity(
   const email = `${tag}-${randomUUID().slice(0, 8)}@${EMAIL_DOMAIN}`;
   const { api, userId } = await signInByMagicLink(playwright, email);
   await declineAnalytics(api, opts);
+  const secondStep = opts?.secondStep ? await addSecondStep({ email, api }) : undefined;
   const context = await browser.newContext({
     baseURL: stack.webUrl,
     storageState: await api.storageState(),
   });
-  return { email, userId, api, context, page: () => context.newPage() };
+  return { email, userId, api, context, page: () => context.newPage(), secondStep };
 }
 
 export interface SmokeDeck {
@@ -143,6 +205,7 @@ export type InviteRole = 'maintainer' | 'editor' | 'reader';
 /**
  * A new address invited by `owner` with `role` (POST /decks/{id}/invites). The invitee follows the
  * invite mail's `/auth/callback` link in its own cookie jar, which signs it in and accepts the invite.
+ * A maintainer also sets up the second step unless `secondStep` is false.
  */
 export async function createMember(
   playwright: Playwright,
@@ -150,6 +213,7 @@ export async function createMember(
   owner: APIRequestContext,
   deck: { id: string },
   role: InviteRole,
+  secondStep = true,
 ): Promise<Identity> {
   const email = `${role}-${randomUUID().slice(0, 8)}@${EMAIL_DOMAIN}`;
   const invite = await owner.post(`decks/${deck.id}/invites`, { data: { email, role } });
@@ -165,11 +229,13 @@ export async function createMember(
     const welcome = await api.delete(`decks/${deck.id}/welcome`);
     expect(welcome.status(), 'dismiss the deck welcome').toBe(204);
     const { user } = (await me.json()) as { user: { id: string } };
+    const identity = { email, userId: user.id, api };
+    const step = secondStep && role === 'maintainer' ? await addSecondStep(identity) : undefined;
     const context = await browser.newContext({
       baseURL: stack.webUrl,
       storageState: await api.storageState(),
     });
-    return { email, userId: user.id, api, context, page: () => context.newPage() };
+    return { ...identity, context, page: () => context.newPage(), secondStep: step };
   } catch (err) {
     await api.dispose();
     throw err;
@@ -182,6 +248,8 @@ async function close(identity: Identity): Promise<void> {
 }
 
 export const test = base.extend<{
+  /** Whether `user` and maintainer members get a second step; `test.use({ secondStep: false })`. */
+  secondStep: boolean;
   user: Identity;
   api: APIRequestContext;
   anon: APIRequestContext;
@@ -190,8 +258,9 @@ export const test = base.extend<{
   smokeDeck: SmokeDeck;
   webDeck: WebDeck;
 }>({
-  user: async ({ playwright, browser }, use) => {
-    const identity = await createIdentity(playwright, browser);
+  secondStep: [true, { option: true }],
+  user: async ({ playwright, browser, secondStep }, use) => {
+    const identity = await createIdentity(playwright, browser, 'user', { secondStep });
     await use(identity);
     await close(identity);
   },
@@ -228,10 +297,10 @@ export const test = base.extend<{
     }
     await use({ ...smokeDeck, items });
   },
-  member: async ({ playwright, browser, api }, use) => {
+  member: async ({ playwright, browser, api, secondStep }, use) => {
     const made: Identity[] = [];
     await use(async (deck, role) => {
-      const identity = await createMember(playwright, browser, api, deck, role);
+      const identity = await createMember(playwright, browser, api, deck, role, secondStep);
       made.push(identity);
       return identity;
     });

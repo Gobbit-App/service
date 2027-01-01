@@ -2,32 +2,15 @@
 // control endpoint, and URLs on a deck host (`*.localhost` resolves to loopback in Chromium, D598).
 import type { APIRequestContext, Page } from '@playwright/test';
 import type { PlaywrightWorkerArgs } from '@playwright/test';
-import { expect, signInByMagicLink } from '../fixtures/identity';
+import { adminApiContext, expect } from '../fixtures/identity';
 import { waitForCallbackLink } from './mailbox';
 import { DOMAINS_ADMIN_EMAIL } from './stack-config';
 import { stack } from './stack';
 
 /** An API context signed in as the stack's platform admin (writes carry the web origin). */
-export async function adminApi(
+export const adminApi = (
   playwright: PlaywrightWorkerArgs['playwright'],
-): Promise<APIRequestContext> {
-  // One sign-in per worker: the specs dispose their context, the saved session outlives it.
-  state ??= (async () => {
-    const { api } = await signInByMagicLink(playwright, DOMAINS_ADMIN_EMAIL);
-    try {
-      return await api.storageState();
-    } finally {
-      await api.dispose();
-    }
-  })();
-  return playwright.request.newContext({
-    baseURL: `${stack.apiUrl}/`,
-    extraHTTPHeaders: { Origin: stack.webUrl },
-    storageState: await state,
-  });
-}
-
-let state: Promise<Awaited<ReturnType<APIRequestContext['storageState']>>> | undefined;
+): Promise<APIRequestContext> => adminApiContext(playwright, DOMAINS_ADMIN_EMAIL);
 
 /** `http://<hostname>:<web port>/path`, the origin a deck host answers on in the e2e stack. */
 export function hostUrl(hostname: string, path = '/'): string {
