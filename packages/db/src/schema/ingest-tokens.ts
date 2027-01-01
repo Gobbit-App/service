@@ -20,6 +20,8 @@ export const ingestTokens = pgTable(
     prefix: varchar({ length: 12 }).notNull(),
     lastUsedAt: tstz(),
     revokedAt: tstz(),
+    /** D729: copied from the session that made the token. */
+    secondStepAt: tstz(),
     createdAt: tstz().notNull().defaultNow(),
   },
   (t) => [index('ingest_tokens_user_idx').on(t.userId)],

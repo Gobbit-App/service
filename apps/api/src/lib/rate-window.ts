@@ -50,5 +50,8 @@ export const rateKeys = {
   itemCreateUser: (userId: string) => `item-create:user:${userId}`,
   /** 060: one export budget per person per clock hour. */
   exportUser: (userId: string) => `export:user:${userId}`,
+  /** D726: app codes per person, setup confirmations included. */
+  secondStepApp: (userId: string) => `second-step:app:${userId}`,
+  secondStepRecovery: (userId: string) => `second-step:recovery:${userId}`,
   waitlistEmail: (emailHash: string) => `waitlist:email:${emailHash}`,
 };

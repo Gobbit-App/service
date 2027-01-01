@@ -13,7 +13,7 @@ import { itemEventPageSchema, type ItemEvent } from '@gobbit/shared';
 import { createFakeEmbedder } from '../src/ai/fake-embedder';
 import { buildServices } from '../src/services';
 import { captureLogger, expectDecision } from './capture-logger';
-import { json, setupApiTest } from './helpers';
+import { json, setupApiTest, PASSED } from './helpers';
 
 const capture = captureLogger();
 const NO_COVER = 'This card type has no cover image';
@@ -204,7 +204,7 @@ describe('card cover image (044)', () => {
         search: { embedder: null },
       });
       await ingest.proposeDirect({
-        user: ctx.world.owner,
+        user: { ...ctx.world.owner, ...PASSED },
         deck: deck.id,
         draft: { type: 'text', title: 'From share', body: 'x', payload: {} },
         channel: 'pwa',

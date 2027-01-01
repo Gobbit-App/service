@@ -386,7 +386,7 @@ Nov 25: stub, not planned. Decisions are TBD and get D numbers when the feature 
 
 Open decisions (TBD):
 - **Shape:** a separate app (its own Vite entry or package, own host or path such as `admin.<domain>`) or a separate lazy area of the current one; whether it ships in the member bundle at all (the 150 KB budget says no).
-- **Access:** still `PLATFORM_ADMINS`, or a role in the database with its own audit; whether it needs a stronger sign-in than a magic link (second factor, shorter sessions, main domain only).
+- **Access:** still `PLATFORM_ADMINS`, or a role in the database with its own audit; whether it needs a stronger sign-in than a magic link (second factor, shorter sessions, main domain only). The second factor is settled: administrators need a passed [second step](specs/072-second-factor/spec.md) (072, ADR-104); shorter sessions and main domain only stay open.
 - **Scope:** waitlist (032) first, then custom domains (Phase 12), the smart share switch (H11, by hand in the database today), feature flags (Phase 15), usage and monitoring views (go-list Track K).
 - **Member app:** the Settings "Platform" section is removed once the back office has the waitlist; `/admin/*` API routes stay 404 to everyone else.
 - **Accountability:** every operator action is a decision event or audit row with the operator id (constitution VIII).

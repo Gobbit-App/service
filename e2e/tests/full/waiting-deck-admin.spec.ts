@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { APIRequestContext, Page } from '@playwright/test';
-import { expect, signInByMagicLink, test } from '../../fixtures/identity';
+import { addSecondStep, adminApiContext, expect, test } from '../../fixtures/identity';
 import { ADMIN_EMAIL } from '../../lib/stack-config';
 import { stack, webUrl } from '../../lib/stack';
 
@@ -44,6 +44,7 @@ test('heirs take over, a waiting deck is assigned by the admin @full', async ({
   }
   const c = await member(second, 'reader');
   const d = await member(third, 'reader');
+  await Promise.all([c, d].map(addSecondStep)); // both become owners below
 
   const page = await user.page();
   await page.goto(webUrl('/settings/delete'));
@@ -57,7 +58,7 @@ test('heirs take over, a waiting deck is assigned by the admin @full', async ({
   expect(await roleOf(b2.api, first.id, b2.userId), 'heir owns the first deck').toBe('owner');
   expect(await roleOf(d.api, third.id, d.userId), 'D owns the third deck').toBe('owner');
 
-  const { api: adminApi } = await signInByMagicLink(playwright, ADMIN_EMAIL);
+  const adminApi = await adminApiContext(playwright, ADMIN_EMAIL);
   await adminApi.put('me/analytics-consent', { data: { value: 'declined', source: 'settings' } });
   const context = await browser.newContext({
     baseURL: stack.webUrl,

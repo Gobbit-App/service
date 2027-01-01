@@ -13,6 +13,9 @@ const user: CurrentUser = {
   accountId: 'account-1',
   email: 'owner@example.test',
   displayName: 'owner',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
 };
 const og = (o: Partial<Record<'title' | 'description' | 'image' | 'siteName', string>> = {}) => ({
   title: o.title ?? null,

@@ -21,6 +21,10 @@ field outside the allow-list cannot leak. Field list: `specs/060-export-and-dele
   exported. `password_credentials` is `export`, `erase` in the registry: it stays with a closed account through the undo
   window (undo brings it back; sign-in refuses a closed account) and goes by FK cascade at erasure. The privacy
   notice names this stored protected form of the password.
+- `secondStep` (072) is dates only: the authenticator app, passkeys, recovery codes and remembered devices. The sealed key,
+  hashes and credential ids are never selected. The five tables are classified in the registry (`passkey_challenges` is
+  erase only). Methods stay with a closed account through the undo window and go by FK cascade at erasure; closing
+  ends sessions and forgets remembered devices.
 - `reactions` (066) lists the person's Likes and Useful marks (deck, card title, kind) on cards they can still read, their own cards included.
 - `reportsMade` (064) lists the person's own card reports: card id, deck slug, reason, note, state, created and closed
   times. Visitor reports are linked to nobody. Erasure nulls the reporter and closer of a report; curators then see
@@ -34,7 +38,8 @@ field outside the allow-list cannot leak. Field list: `specs/060-export-and-dele
 outcome and its members (any accepted member can be the heir). `POST /me/deletion` must match that plan, else
 409 `deletion-changed`. In one transaction `account.service.close`:
 
-1. refuses a platform admin (403 `platform-admin`);
+1. refuses a platform admin (403 `platform-admin`), and for an account that owns a non-personal deck requires a recent
+   [second step](auth.md#second-step-072-adr-104) (403 `second-step-required`);
 2. settles owned decks: **handover** (a co-owner takes it; a deck with a co-owner must be handed over), **waiting**
    (other members but no co-owner: no owner until an admin assigns one) or **removed** (no other member: soft-deleted,
    back on undo, hard-deleted at erasure). Waiting and removed need `acknowledged: true` (422 `not_acknowledged`);

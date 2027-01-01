@@ -18,6 +18,8 @@ export const sessions = pgTable(
     userAgent: text(),
     revokedAt: tstz(),
     domainId: uuid().references(() => deckDomains.id, { onDelete: 'cascade' }),
+    /** D719: when this session passed the second step. */
+    secondStepAt: tstz(),
     createdAt: tstz().notNull().defaultNow(),
   },
   (t) => [

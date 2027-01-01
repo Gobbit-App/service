@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { ingestJobs, items, type DeckRow, type UserRow } from '@gobbit/db';
+import { authenticatorApps, ingestJobs, items, type DeckRow, type UserRow } from '@gobbit/db';
 import { addMember, createAccountUser, createCategory, createDeck } from '@gobbit/db/test';
 import { createFakeExtractor } from '../src/ai/fake-extractor';
 import { autoPublish } from '../src/ingest/auto-publish';
@@ -63,6 +63,12 @@ describe('ingest surveys (D529)', () => {
     maintainer = await createAccountUser(ctx.t.db);
     editor = await createAccountUser(ctx.t.db);
     await ctx.sessionFor(maintainer);
+    // 072: whoever publishes has set up the second step.
+    for (const user of [maintainer, ctx.world.owner]) {
+      await ctx.t.db
+        .insert(authenticatorApps)
+        .values({ userId: user.id, keySealed: 'sealed', confirmedAt: new Date(), lastStep: 1 });
+    }
   });
 
   function handler(output: unknown) {
@@ -144,7 +150,11 @@ describe('ingest surveys (D529)', () => {
     user: UserRow,
     output: unknown = surveyOutput(),
   ): Promise<string> {
-    const raw = { text: 'Picnic: Saturday or Sunday? Vote by the 20th.', images: [] };
+    const raw = {
+      text: 'Picnic: Saturday or Sunday? Vote by the 20th.',
+      images: [],
+      stepPassed: true,
+    };
     const [job] = await ctx.t.db
       .insert(ingestJobs)
       .values({ userId: user.id, deckId: d.id, channel: 'pwa', raw: raw as never })

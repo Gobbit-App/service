@@ -12,6 +12,7 @@ import {
   waitlistConfirmEmail,
   waitlistExistingUserEmail,
   waitlistInviteEmail,
+  secondStepChangeEmail,
 } from './templates';
 
 describe('deckOwnerEmail (060)', () => {
@@ -369,5 +370,21 @@ describe('setPasswordEmail (065, D648)', () => {
     const mail = setPasswordEmail({ ...p, language: 'he' });
     expect(mail.subject).toMatch(/[\u{590}-\u{5FF}]/u);
     expect(mail.html.startsWith('<div lang="he" dir="rtl">')).toBe(true);
+  });
+});
+
+describe('secondStepChangeEmail', () => {
+  it('says that older share tokens stop publishing, for the first method only (FR-023)', () => {
+    const line = /made before this no longer publish directly/;
+    expect(secondStepChangeEmail({ change: 'app_added', first: true }).text).toMatch(line);
+    expect(secondStepChangeEmail({ change: 'app_added' }).text).not.toMatch(line);
+  });
+
+  it('says how many recovery codes are left after one was used', () => {
+    const left = (codesLeft: number) =>
+      secondStepChangeEmail({ change: 'recovery_used', codesLeft }).text;
+    expect(left(9)).toContain('You have 9 recovery codes left.');
+    expect(left(1)).toContain('You have 1 recovery code left.');
+    expect(left(0)).toContain('You have 0 recovery codes left.');
   });
 });

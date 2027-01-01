@@ -73,8 +73,10 @@ export function createDomainsService(deps: DomainsDeps) {
       row.status === 'active'
         ? await tx.inviteLinks.revokeOpenForDeckSince(row.deckId, row.statusChangedAt, at)
         : 0;
+    const ended = await tx.sessions.revokeForDomain(row.id, at);
     return {
-      sessionsEnded: await tx.sessions.revokeForDomain(row.id, at),
+      sessionsEnded: ended.sessions,
+      devicesForgotten: ended.devices,
       linksExpired: await tx.magicLinks.expireUnusedForDomain(row.id, at),
       inviteLinksRevoked,
     };

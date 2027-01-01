@@ -71,6 +71,11 @@ export function createPushSubscriptionsRepo(db: DbExecutor) {
       return rows.length > 0;
     },
 
+    /** Every device on every host; a lost phone must stop getting notices (D730). */
+    async removeAllForUser(userId: string): Promise<void> {
+      await db.delete(pushSubscriptions).where(eq(pushSubscriptions.userId, userId));
+    },
+
     async listForUser(
       userId: string,
       domainId: string | null = null,

@@ -75,6 +75,12 @@ export function SettingsScreen(): ReactElement {
               label={copy.platform.domains}
               variant="ghost"
             />
+            <ButtonLink
+              href="/admin/second-step"
+              icon="refresh"
+              label={copy.platform.secondStepReset}
+              variant="ghost"
+            />
           </ButtonRow>
         </SettingsSection>
       )}

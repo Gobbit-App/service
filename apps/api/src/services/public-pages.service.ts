@@ -8,7 +8,7 @@ import type { Language } from '@gobbit/shared/i18n';
 import type { CurrentUser } from '../types';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { SitemapRepo } from '../repositories/sitemap.repo';
-import { resolveRole, type MembershipLookup } from '../access/authorize';
+import { heldRole, type MembershipLookup } from '../access/authorize';
 import type { ShareService } from '../share/share.service';
 import type { AnalyticsConfig } from '../public/analytics';
 import type { PageCache } from '../public/page-cache';
@@ -88,7 +88,7 @@ export function createPublicPagesService({
       deck.ownerAccountId === user.accountId
         ? null
         : await memberships.findActive(deck.id, user.id);
-    if (!resolveRole(user, deck, membership)) return 'stranger';
+    if (!heldRole(user, deck, membership)) return 'stranger';
     return req.view === 'public' ? 'member-public-view' : 'member';
   }
 

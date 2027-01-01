@@ -2,14 +2,17 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState, type ReactElement } from 'react';
 import type { DeletionConfirm, DeletionPreview } from '@gobbit/shared';
 import { ACCOUNT_UNDO_DAYS } from '@gobbit/shared/limits';
-import { isApiError } from '../api/api-error';
+import { isApiError, isNotSetUp } from '../api/api-error';
 import { api, unwrap } from '../api/client';
 import { useOnline } from '../api/offline';
+import { PROBLEM_COPY } from '../api/problem-messages';
+import { SECOND_STEP_NOTE_COPY } from '../deck-header/second-step-note-copy';
 import { isNetworkError } from '../api/network-state';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { queryKeys } from '../api/query-keys';
 import { useSignOut } from '../app/use-sign-out';
 import { Button } from '../ui/buttons/Button';
+import { ButtonLink } from '../ui/buttons/ButtonLink';
 import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
@@ -59,7 +62,9 @@ export function DeleteAccountPage(): ReactElement {
   const [heirs, setHeirs] = useState<Record<string, string | null>>({});
   const [understood, setUnderstood] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [notice, setNotice] = useState<'changed' | 'mailFailed' | 'failed' | null>(null);
+  const [notice, setNotice] = useState<'changed' | 'mailFailed' | 'failed' | 'notSetUp' | null>(
+    null,
+  );
   const download = useMutation({ mutationFn: () => downloadExport() });
   const safeRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -76,7 +81,8 @@ export function DeleteAccountPage(): ReactElement {
         setUnderstood(false);
         setNotice('changed');
         void plan.refetch();
-      } else setNotice(isApiError(err) && err.status === 503 ? 'mailFailed' : 'failed');
+      } else if (isNotSetUp(err)) setNotice('notSetUp');
+      else setNotice(isApiError(err) && err.status === 503 ? 'mailFailed' : 'failed');
     },
   });
 
@@ -185,8 +191,17 @@ export function DeleteAccountPage(): ReactElement {
           )}
           {notice && (
             <p className="form-error" role="alert">
-              {copy[notice]}
+              {notice === 'notSetUp' ? PROBLEM_COPY[language].notSetUp : copy[notice]}
             </p>
+          )}
+          {notice === 'notSetUp' && (
+            <ButtonRow>
+              <ButtonLink
+                href="/settings/second-step"
+                icon="forward"
+                label={SECOND_STEP_NOTE_COPY[language].setUp}
+              />
+            </ButtonRow>
           )}
           <ButtonRow>
             <Button

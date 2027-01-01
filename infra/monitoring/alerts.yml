@@ -38,6 +38,20 @@ groups:
         labels: { severity: warn }
         annotations:
           summary: 'More than 50 refusals of {{ $labels.event }} in an hour: possible misuse or an attack.'
+      - alert: SecondStepUnreadable
+        expr: >-
+          sum(gobbit_decisions_total{event="auth.second_step",outcome="unreadable"})
+          - (sum(gobbit_decisions_total{event="auth.second_step",outcome="unreadable"} offset 10m) or vector(0)) > 0
+        labels: { severity: page }
+        annotations:
+          summary: A stored authenticator app key cannot be opened, so that person's app codes do not work.
+      - alert: SecondStepReset
+        expr: >-
+          sum(gobbit_decisions_total{event="auth.second_step_reset",outcome="reset"})
+          - (sum(gobbit_decisions_total{event="auth.second_step_reset",outcome="reset"} offset 10m) or vector(0)) > 0
+        labels: { severity: warn }
+        annotations:
+          summary: An administrator reset the second step of an account.
       - alert: MailRefused
         expr: >-
           sum(gobbit_decisions_total{event="mail.send",outcome="quota"})

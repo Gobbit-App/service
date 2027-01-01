@@ -43,7 +43,8 @@ function setup(opts: {
       title: 'Pay rent',
       deckId: 'deck-1',
       deckName: 'Home',
-      payload: { timeZone: 'UTC' },
+      payload: { timeZone: 'UTC', dismiss: { mode: 'me', userIds: [] } },
+      createdBy: 'u1',
       email: 'member@example.test',
       stillDue: opts.stillDue ?? true,
     }),
@@ -67,7 +68,7 @@ function setup(opts: {
       personal: false,
       members: [
         { userId: 'u0', role: 'owner' },
-        { userId: 'u1', role: 'reader' },
+        { userId: 'u1', role: 'editor' },
       ],
     }),
     categoryVisibilities: vi.fn().mockResolvedValue(new Map([['item-1', ['shared']]])),

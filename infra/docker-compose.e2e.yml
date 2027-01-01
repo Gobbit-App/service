@@ -45,6 +45,7 @@ services:
       CLOUDINARY_URL: ${CLOUDINARY_URL}
       PLATFORM_ADMINS: ${PLATFORM_ADMINS}
       LOG_HASH_KEY: ${LOG_HASH_KEY}
+      SECOND_STEP_KEY: ${SECOND_STEP_KEY}
       # A dummy Umami website id (a UUID) so the landing renders its tag and consent banner; the real
       # umami service below serves /stats/script.js (it has no such website, which a script fetch ignores).
       ANALYTICS_SITE_ID: 2f1c7a52-8f0e-4c3e-9b8a-0d6f2c4e1a90

@@ -6,7 +6,15 @@ import type { AccountExportRepo } from '../repositories/account-export.repo';
 import { HttpError } from '../errors/http-errors';
 
 const at = new Date('2026-12-06T10:00:00.000Z');
-const user = { id: 'u1', accountId: 'a1', email: 'me@example.com', displayName: 'Me' };
+const user = {
+  id: 'u1',
+  accountId: 'a1',
+  email: 'me@example.com',
+  displayName: 'Me',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 const deck = {
   id: 'd1',
   name: 'Home',
@@ -78,6 +86,12 @@ function setup(over: Record<string, unknown> = {}, allowed = true) {
     ingestTokens: async () => [{ label: 'phone', createdAt: at, lastUsedAt: null, hash: 'h' }],
     googleIdentity: async () => ({ linkedAt: at, sub: 'google-sub-123' }),
     passwordCredential: async () => ({ setAt: at, changedAt: at, passwordHash: '$argon2id$x' }),
+    secondStep: async () => ({
+      authenticatorApp: { createdAt: at, confirmedAt: null, lastUsedAt: null },
+      passkeys: [],
+      recoveryCodes: [],
+      rememberedDevices: [],
+    }),
     ...over,
   } as unknown as AccountExportRepo;
   const record = vi.fn();

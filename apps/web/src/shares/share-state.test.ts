@@ -165,6 +165,12 @@ describe('shareEventLine (D377)', () => {
       'check the date and time before publishing',
     );
   });
+
+  it('tells the sharer how to publish directly when the second step held a share', () => {
+    expect(autoPublishCopy('held_second_step')).toBe(
+      'to publish directly, set up a second step, then make a new Shortcut token or mail address',
+    );
+  });
 });
 
 describe('savedAsSentLine (FR-008)', () => {

@@ -5,7 +5,15 @@ import type { CurrentUser } from '../types';
 import type { CategoryDecisions } from './categories.events';
 import { createCategoriesService } from './categories.service';
 
-const user: CurrentUser = { id: 'u1', accountId: 'a1', email: 'a@b.co', displayName: 'A' };
+const user: CurrentUser = {
+  id: 'u1',
+  accountId: 'a1',
+  email: 'a@b.co',
+  displayName: 'A',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 const deck = { id: 'd1', slug: 'family', ownerAccountId: 'a1' };
 
 // D445: a name with no Latin letters gets the stable `c-<hash>` address and a decision event.
@@ -27,6 +35,7 @@ function setup() {
     })),
   };
   const service = createCategoriesService({
+    recentStep: { forDeck: () => {} },
     decks: decks as never,
     categories: categories as never,
     memberships: { findActive: vi.fn(), hasActiveDomain: vi.fn().mockResolvedValue(false) },

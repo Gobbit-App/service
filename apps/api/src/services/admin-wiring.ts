@@ -59,6 +59,8 @@ export function buildAdminServices(deps: {
   const { db, env, mailer, now, logger } = deps;
   const platformAdmins = createPlatformAdmins({
     admins: env.PLATFORM_ADMINS,
+    windowHours: env.SENSITIVE_SECOND_CHECK_WINDOW,
+    now,
     decisions: decisionLogger<AdminAccessDecisions>('admin', {
       parent: logger,
       levels: ADMIN_ACCESS_DECISION_LEVELS,

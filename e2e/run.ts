@@ -104,6 +104,7 @@ function writeEnv(
       ...COMMUNAL_ADMIN_EMAILS,
     ].join(','),
     LOG_HASH_KEY: randomBytes(32).toString('hex'),
+    SECOND_STEP_KEY: randomBytes(32).toString('hex'),
     GIT_SHA: commit,
   };
   writeFileSync(

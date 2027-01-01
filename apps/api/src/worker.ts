@@ -53,6 +53,7 @@ import { createItemsRepo } from './repositories/items.repo';
 import { createMembershipsRepo } from './repositories/memberships.repo';
 import { createUsersRepo } from './repositories/users.repo';
 import { createPlatformAdmins } from './access/platform-admin';
+import { createRecentStep } from './access/recent-step';
 import { createEmbedItemHandler } from './jobs/embed-item';
 import { withEmbedItemLog } from './jobs/embed-item-log';
 import { createEmbedSweep } from './jobs/embed-sweep';
@@ -102,6 +103,7 @@ import { initMetrics, getMetrics } from './metrics/registry';
 import { startMetricsServer } from './metrics/server';
 import { createUsageRepo } from './repositories/usage.repo';
 import { createMagicLinksRepo } from './repositories/magic-links.repo';
+import { createSecondStepRepo } from './repositories/second-step.repo';
 import { createSessionsRepo } from './repositories/sessions.repo';
 import { createMailSendsRepo } from './repositories/mail-sends.repo';
 import { createUsagePollService } from './services/usage-poll.service';
@@ -198,10 +200,11 @@ async function main() {
     await pruneWaitlist(job?.id ?? 'unknown');
   });
 
-  // Old sign-in links and ended sessions are deleted daily
+  // Old sign-in links, ended sessions and expired remembered devices are deleted daily
   const pruneSignIns = createPruneSignIns({
     links: createMagicLinksRepo(db),
     sessions: createSessionsRepo(db),
+    devices: createSecondStepRepo(db),
   });
   await boss.schedule(QUEUES.pruneSignIns, SIGN_IN_PRUNE_CRON);
   await boss.work(QUEUES.pruneSignIns, SCHEDULED_WORK_OPTIONS, async ([job]: Job[]) => {
@@ -227,6 +230,12 @@ async function main() {
           }),
         ),
       deckService: createDecksService({
+        // erasure only hands decks over or leaves them waiting, which asks nothing
+        recentStep: createRecentStep({
+          windowHours: env.SENSITIVE_SECOND_CHECK_WINDOW,
+          isAdmin: () => false,
+          now: () => new Date(),
+        }),
         decks: createDecksRepo(db),
         categories: createCategoriesRepo(db),
         memberships: createMembershipsRepo(db),
@@ -428,7 +437,10 @@ async function main() {
     const ingestJobs = createIngestJobsRepo(db);
     const decks = createDecksRepo(db);
     const usersRepo = createUsersRepo(db);
-    const admins = createPlatformAdmins({ admins: env.PLATFORM_ADMINS });
+    const admins = createPlatformAdmins({
+      admins: env.PLATFORM_ADMINS,
+      windowHours: env.SENSITIVE_SECOND_CHECK_WINDOW,
+    });
     const roleOf = createSharerRole({
       users: usersRepo,
       decks,

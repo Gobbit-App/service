@@ -1,14 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import type { APIRequestContext, Browser, Page } from '@playwright/test';
-import { expect, signInByMagicLink, test as base } from '../../fixtures/identity';
+import { adminApiContext, expect, test as base } from '../../fixtures/identity';
 import { webUrl, stack } from '../../lib/stack';
 import { latestMessage, waitForCallbackLink } from '../../lib/mailbox';
 import { EMAIL_DOMAIN, WAITLIST_ADMIN_EMAIL } from '../../lib/stack-config';
 
-/** A page signed in as the stack's platform admin (`WAITLIST_ADMIN_EMAIL`, same magic-link flow as any user). */
+/** A page signed in as the stack's platform admin (`WAITLIST_ADMIN_EMAIL`, signed in by global-setup.ts). */
 const test = base.extend<{ adminPage: Page }>({
   adminPage: async ({ playwright, browser }, use) => {
-    const { api } = await signInByMagicLink(playwright, WAITLIST_ADMIN_EMAIL);
+    const api = await adminApiContext(playwright, WAITLIST_ADMIN_EMAIL);
     // The overlay sets ANALYTICS_SITE_ID, so an unanswered member sees the consent wall.
     const consent = await api.put('me/analytics-consent', {
       data: { value: 'declined', source: 'settings' },
@@ -128,12 +128,12 @@ test('an entry invited with a communal deck lands on it with the welcome, then s
   playwright,
 }) => {
   const email = `waitlist-${randomUUID().slice(0, 8)}@${EMAIL_DOMAIN}`;
-  const admin = await signInByMagicLink(playwright, WAITLIST_ADMIN_EMAIL);
+  const admin = await adminApiContext(playwright, WAITLIST_ADMIN_EMAIL);
   const name = `Ride-along ${randomUUID().slice(0, 6)}`;
   const slug = `ride-${randomUUID().slice(0, 8)}`;
-  const deck = await admin.api.post('decks', { data: { name, slug, kind: 'communal' } });
+  const deck = await admin.post('decks', { data: { name, slug, kind: 'communal' } });
   expect(deck.status(), 'create communal deck').toBe(201);
-  await admin.api.dispose();
+  await admin.dispose();
 
   await confirmedEntry(anon, email);
   await inviteFromRow(page, email, name);

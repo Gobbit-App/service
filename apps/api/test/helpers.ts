@@ -29,6 +29,9 @@ export const TEST_API_URL = 'http://api.test';
 
 export const FAMILY_ID = fixtureId('deck/family');
 
+/** 072: a hand-built `CurrentUser` that has passed the second step. */
+export const PASSED = { secondStepAt: new Date(), hasMethod: true, stepPassed: true };
+
 /** A controllable clock handed to the app; `advance` moves time forward for expiry tests. */
 export interface TestClock {
   now(): Date;
@@ -119,7 +122,10 @@ export interface ApiTestContext {
   /** JSON headers with no credentials. */
   anon(): Record<string, string>;
   /** Opens bearer and cookie sessions for `user` so `as`/`asCookie` accept their email. */
-  sessionFor(user: Pick<UserRow, 'id' | 'email'>): Promise<void>;
+  sessionFor(
+    user: Pick<UserRow, 'id' | 'email'>,
+    opts?: { secondStepAt?: Date | null },
+  ): Promise<void>;
 }
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
@@ -134,9 +140,12 @@ export function setupApiTest(opts: SetupApiTestOptions = {}): ApiTestContext {
   let app: OpenAPIHono<AppEnv>;
   let world: SampleWorld;
 
-  async function sessionFor(user: Pick<UserRow, 'id' | 'email'>): Promise<void> {
-    const bearer = await openSession(t.db, user, { kind: 'bearer' });
-    const cookie = await openSession(t.db, user, { kind: 'cookie' });
+  async function sessionFor(
+    user: Pick<UserRow, 'id' | 'email'>,
+    { secondStepAt = clock.now() }: { secondStepAt?: Date | null } = {},
+  ): Promise<void> {
+    const bearer = await openSession(t.db, user, { kind: 'bearer', secondStepAt });
+    const cookie = await openSession(t.db, user, { kind: 'cookie', secondStepAt });
     bearers.set(user.email, bearer.token);
     cookies.set(user.email, cookie.token);
   }

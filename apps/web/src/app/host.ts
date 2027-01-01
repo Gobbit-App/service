@@ -4,7 +4,16 @@ import type { LocationRewrite } from '@tanstack/react-router';
 type DeckHost = NonNullable<AppConfig['host']>;
 
 // Routes that mean the same on every host.
-const PASS_THROUGH = ['/i', '/sign-in', '/share', '/auth', '/saved', '/notifications', '/join'];
+const PASS_THROUGH = [
+  '/i',
+  '/sign-in',
+  '/share',
+  '/auth',
+  '/saved',
+  '/notifications',
+  '/join',
+  '/second-step',
+];
 
 let current: DeckHost | null = null;
 

@@ -13,7 +13,8 @@ import type { Db, DbExecutor } from '@gobbit/db';
 import type { RegistrationReason } from '@gobbit/shared/auth';
 import type { AnalyticsConsentChoice, AnalyticsConsentSource } from '@gobbit/shared/analytics';
 import type { Language } from '@gobbit/shared/i18n';
-import type { CurrentUser } from '../types';
+import type { UserIdentity } from '../types';
+import { hasSecondStepMethod } from './sessions.repo';
 
 const currentUserColumns = {
   id: users.id,
@@ -80,7 +81,7 @@ export async function lockAddress(tx: DbExecutor, email: string): Promise<void> 
 export function createUsersRepo(db: DbExecutor) {
   return {
     /** `email` must already be normalised (trimmed, lowercased) — emails are stored that way. */
-    async findByEmail(email: string): Promise<CurrentUser | null> {
+    async findByEmail(email: string): Promise<UserIdentity | null> {
       const [row] = await db
         .select(currentUserColumns)
         .from(users)
@@ -126,13 +127,23 @@ export function createUsersRepo(db: DbExecutor) {
       return rows.length > 0;
     },
 
-    async findById(id: string): Promise<CurrentUser | null> {
+    async findById(id: string): Promise<UserIdentity | null> {
       const [row] = await db
         .select(currentUserColumns)
         .from(users)
         .where(and(eq(users.id, id), isNull(users.deletedAt)))
         .limit(1);
       return row ?? null;
+    },
+
+    /** D729: for the worker, which has only the stored share. */
+    async hasSecondStepMethod(id: string): Promise<boolean> {
+      const [row] = await db
+        .select({ has: sql<boolean>`${hasSecondStepMethod(db)}` })
+        .from(users)
+        .where(eq(users.id, id))
+        .limit(1);
+      return row?.has ?? false;
     },
 
     /** Worker-only: the smart-share setting plus the email for the admin check; never returned to clients. */
@@ -198,7 +209,7 @@ export function createUsersRepo(db: DbExecutor) {
     },
 
     /** Live users of an account — a deck's implicit owners (D33). */
-    async listByAccount(accountId: string): Promise<CurrentUser[]> {
+    async listByAccount(accountId: string): Promise<UserIdentity[]> {
       return db
         .select(currentUserColumns)
         .from(users)
@@ -334,7 +345,7 @@ export function createUsersRepo(db: DbExecutor) {
         releaseWaitlist?: boolean;
       },
       tx: DbExecutor,
-    ): Promise<{ user: CurrentUser; waitlistEntryId: string | null }> {
+    ): Promise<{ user: UserIdentity; waitlistEntryId: string | null }> {
       const [account] = await tx
         .insert(accounts)
         .values({ name: v.displayName })

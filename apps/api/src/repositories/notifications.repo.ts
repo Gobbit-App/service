@@ -61,6 +61,7 @@ export interface DeliveryContext {
   deckId: string;
   deckName: string;
   payload: Record<string, unknown>;
+  createdBy: string | null;
   email: string;
   /** False once the reminder was dismissed, unpublished, deleted or its deadline changed. */
   stillDue: boolean;
@@ -251,6 +252,7 @@ export function createNotificationsRepo(db: Db) {
         .select({
           title: items.title,
           payload: items.payload,
+          createdBy: items.createdBy,
           status: items.status,
           itemDeleted: items.deletedAt,
           deckId: decks.id,
@@ -271,6 +273,7 @@ export function createNotificationsRepo(db: Db) {
         title: row.title,
         deckId: row.deckId,
         deckName: row.deckName,
+        createdBy: row.createdBy,
         payload: row.payload,
         email: row.email,
         stillDue:

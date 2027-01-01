@@ -9,7 +9,7 @@ import {
   type DbTx,
   type DeckInviteLinkRow,
 } from '@gobbit/db';
-import { resolveRole } from '../access/authorize';
+import { heldRole } from '../access/authorize';
 import { generateToken } from '../lib/tokens';
 import { createMagicLinksRepo } from './magic-links.repo';
 import { createMembershipsRepo } from './memberships.repo';
@@ -214,7 +214,7 @@ export function createInviteLinksRepo(db: DbExecutor) {
       const [creator] = await tx.select().from(users).where(eq(users.id, link.createdBy)).limit(1);
       const creatorRole =
         creator && !creator.deletedAt
-          ? resolveRole(
+          ? heldRole(
               creator,
               deck,
               deck.ownerAccountId === creator.accountId
@@ -230,7 +230,7 @@ export function createInviteLinksRepo(db: DbExecutor) {
           ? null
           : await memberRepo.findActive(deck.id, user.id);
       const info = { id: deck.id, slug: deck.slug, name: deck.name, language: deck.language };
-      if (resolveRole(user, deck, existing)) return { result: 'already_member', link, deck: info };
+      if (heldRole(user, deck, existing)) return { result: 'already_member', link, deck: info };
 
       if (existing) {
         await tx

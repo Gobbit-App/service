@@ -17,7 +17,12 @@ import { requestLog } from './middleware/request-log';
 import { bodyLimits } from './middleware/body-limit';
 import { csrf, csrfOrigins } from './middleware/csrf';
 import { sessionAuth } from './middleware/session-auth';
+import { secondStepGate } from './middleware/second-step-gate';
 import { routeScope } from './middleware/route-scope';
+import {
+  SECOND_STEP_DECISION_LEVELS,
+  type SecondStepDecisions,
+} from './services/second-step.events';
 import { mainDomainRedirect } from './middleware/main-domain-redirect';
 import { deckHostScope } from './middleware/deck-host-scope';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
@@ -32,6 +37,7 @@ import { registerGoogleAuthRoutes } from './routes/auth-google';
 import { registerMeRoutes } from './routes/me';
 import { registerMeExportRoutes } from './routes/me-export';
 import { registerMeDeletionRoutes } from './routes/me-deletion';
+import { registerSecondStepRoutes } from './routes/second-step';
 import { registerNotificationRoutes } from './routes/notifications';
 import { registerDecksRoutes } from './routes/decks';
 import { registerMembersRoutes } from './routes/members';
@@ -75,6 +81,7 @@ import { LANDING_JOINED_PATH, LANDING_PATH, PRIVACY_PATH } from './public/public
 import { registerAdminWaitlistRoutes } from './routes/admin-waitlist';
 import { registerAdminDeckRoutes } from './routes/admin-decks';
 import { registerAdminDomainRoutes } from './routes/admin-domains';
+import { registerAdminSecondStepRoutes } from './routes/admin-second-step';
 import { rateLimitDecisions, rateLimitRefusal } from './middleware/rate-limit-refused';
 import { userRequestLimit } from './middleware/user-request-limit';
 import { MINUTE_MS } from './lib/rate-window';
@@ -126,7 +133,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
     },
   });
 
-  // D32: cors → csrf → bodyLimits (D101) → requestId → sessionAuth → routes (requestLog wraps them all, off in tests)
+  // D32: cors → csrf → bodyLimits (D101) → requestId → sessionAuth → secondStepGate → routes (requestLog wraps them all, off in tests)
   app.use('*', hostResolve(env, deps.db));
   const metrics = getMetrics();
   if (metrics) app.use('*', metricsMiddleware(metrics.registry));
@@ -146,7 +153,17 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
       authenticate: services.auth.authenticate,
       cookie: { secure: env.COOKIE_SECURE, domain: env.COOKIE_DOMAIN },
       decisions: scopeDecisions,
+      passRemembered: services.secondStep.passRemembered,
     }),
+  );
+  app.use(
+    '*',
+    secondStepGate(
+      decisionLogger<SecondStepDecisions>('second-step', {
+        parent: deps.logger,
+        levels: SECOND_STEP_DECISION_LEVELS,
+      }),
+    ),
   );
   app.use('*', routeScope(env, scopeDecisions));
 
@@ -238,6 +255,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerMeRoutes(app, services);
   registerMeExportRoutes(app, services);
   registerMeDeletionRoutes(app, services, env);
+  registerSecondStepRoutes(app, services, env);
   registerNotificationRoutes(app, services);
   registerDecksRoutes(app, services);
   registerMembersRoutes(app, services);
@@ -280,6 +298,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerAdminWaitlistRoutes(app, services);
   registerAdminDeckRoutes(app, services);
   registerAdminDomainRoutes(app, services);
+  registerAdminSecondStepRoutes(app, services);
 
   app.openAPIRegistry.registerComponent('securitySchemes', 'SessionCookie', {
     type: 'apiKey',

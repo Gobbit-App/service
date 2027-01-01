@@ -32,6 +32,7 @@ const EXPECTED: Record<string, string[]> = {
     `revoked_at:${TSTZ}:YES`,
     `created_at:${TSTZ}:NO`,
     'domain_id:uuid:YES',
+    `second_step_at:${TSTZ}:YES`,
   ],
   magic_links: [
     'id:uuid:NO',
@@ -49,6 +50,7 @@ const EXPECTED: Record<string, string[]> = {
     'waitlist_entry_id:uuid:YES',
     'domain_id:uuid:YES',
     'sets_password:boolean:NO',
+    `second_step_at:${TSTZ}:YES`,
   ],
   rate_limit_counters: ['key:text:NO', `window_start:${TSTZ}:NO`, 'count:integer:NO'],
 };

@@ -1,10 +1,19 @@
+import { can, deckKinds, memberRoles, permissions } from '@gobbit/shared';
 import { describe, it, expect, vi } from 'vitest';
 import { HttpError } from '../errors/http-errors';
-import { authorize, resolveRole } from './authorize';
+import { authorize, heldRole, resolveRole } from './authorize';
 
-const user = { id: 'u1', accountId: 'acc-1', email: 'a@b.c', displayName: 'A' };
-const deck = { id: 'd1', ownerAccountId: 'acc-2' };
-const ownDeck = { id: 'd2', ownerAccountId: 'acc-1' };
+const user = {
+  id: 'u1',
+  accountId: 'acc-1',
+  email: 'a@b.c',
+  displayName: 'A',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
+const deck = { id: 'd1', ownerAccountId: 'acc-2', kind: 'shared' as const };
+const ownDeck = { id: 'd2', ownerAccountId: 'acc-1', kind: 'shared' as const };
 
 describe('resolveRole', () => {
   it('returns owner for the owner account even with a stray membership row', () => {
@@ -97,5 +106,63 @@ describe('authorize', () => {
         authorize(user, deck, 'item.read', lookup(true), undefined, { notASession: true }),
       ).resolves.toBe('editor');
     });
+  });
+});
+
+describe('role in force without a passed second step (D718, D721)', () => {
+  const unpassed = { ...user, secondStepAt: null, hasMethod: false, stepPassed: false };
+  const cases = memberRoles.flatMap((stored) =>
+    deckKinds.flatMap((kind) => [true, false].map((passed) => ({ stored, kind, passed }))),
+  );
+
+  it.each(cases)('$stored in a $kind deck, passed: $passed', ({ stored, kind, passed }) => {
+    const lowered =
+      !passed && kind !== 'personal' && (stored === 'owner' || stored === 'maintainer');
+    const who = passed ? user : unpassed;
+    const membership = { role: stored, acceptedAt: new Date() };
+    const target = { ...deck, kind };
+    const inForce = resolveRole(who, target, membership);
+    expect(inForce).toBe(lowered ? 'editor' : stored);
+    for (const permission of permissions) {
+      expect(can(inForce!, permission), permission).toBe(
+        can(lowered ? 'editor' : stored, permission),
+      );
+    }
+    expect(heldRole(who, target, membership)).toBe(stored);
+  });
+
+  it('lowers the implicit owner of the owner account, except in a personal deck', () => {
+    expect(resolveRole(unpassed, ownDeck, null)).toBe('editor');
+    expect(resolveRole(unpassed, { ...ownDeck, kind: 'personal' }, null)).toBe('owner');
+    expect(heldRole(unpassed, ownDeck, null)).toBe('owner');
+  });
+
+  it('gives no role where there is none', () => {
+    expect(resolveRole(unpassed, deck, null)).toBeNull();
+    expect(heldRole(unpassed, deck, null)).toBeNull();
+    expect(heldRole(unpassed, deck, { role: 'owner', acceptedAt: null })).toBeNull();
+  });
+
+  const lookup = (role: 'owner' | 'maintainer') => ({
+    findActive: vi.fn().mockResolvedValue({ role, acceptedAt: new Date() }),
+    hasActiveDomain: vi.fn().mockResolvedValue(false),
+  });
+
+  it('answers not_set_up when only the second step is missing', async () => {
+    await expect(authorize(unpassed, deck, 'deck.delete', lookup('owner'))).rejects.toMatchObject({
+      status: 403,
+      type: '/problems/second-step-required',
+      extensions: { reason: 'not_set_up' },
+    });
+  });
+
+  it('answers the ordinary 403 when the stored role lacks the permission too', async () => {
+    await expect(
+      authorize(unpassed, deck, 'deck.delete', lookup('maintainer')),
+    ).rejects.toMatchObject({ status: 403, type: '/problems/forbidden' });
+  });
+
+  it('returns editor for what an editor may do', async () => {
+    await expect(authorize(unpassed, deck, 'item.create', lookup('owner'))).resolves.toBe('editor');
   });
 });

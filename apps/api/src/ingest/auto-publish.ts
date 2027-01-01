@@ -18,7 +18,11 @@ import type { PublishProposal } from '../review/publish-proposal';
 export interface AutoPublishDeps {
   decks: Pick<DecksRepo, 'findById'>;
   /** D33: the sharer's role now (it may have changed since the share). */
-  roleOf: (deckId: string, userId: string) => Promise<MemberRole | null>;
+  roleOf: (
+    deckId: string,
+    userId: string,
+    stepPassed?: boolean,
+  ) => Promise<{ role: MemberRole | null; heldRole: MemberRole | null }>;
   publishProposal: PublishProposal;
   jobs: Pick<IngestJobsRepo, 'update'>;
   embedQueue: EmbedQueue;
@@ -27,7 +31,14 @@ export interface AutoPublishDeps {
 }
 
 export interface AutoPublishInput {
-  job: { id: string; deckId: string; userId: string; channel: IngestChannel };
+  job: {
+    id: string;
+    deckId: string;
+    userId: string;
+    channel: IngestChannel;
+    /** D729: from the stored share. */
+    stepPassed?: boolean;
+  };
   proposal: ItemRow;
   /** The categories the extraction chose, before the default-category fallback. */
   categoryIds: readonly string[];
@@ -44,6 +55,8 @@ const SHARE_CHANNELS: readonly IngestChannel[] = shareChannels;
  */
 export function autoPublishHold(input: {
   role: MemberRole | null;
+  /** D729: the stored role, only to say why a lowered publisher is held. */
+  heldRole?: MemberRole | null;
   categoryIds: readonly string[];
   verdict: DedupVerdict | null;
   /** Set for an event proposal: its date and zone sources (none → unverified). */
@@ -51,7 +64,11 @@ export function autoPublishHold(input: {
   /** D529: a survey proposal always needs a person to set its deadline. */
   survey?: boolean;
 }): Exclude<AutoPublishOutcome, 'published' | 'held_publish_failed'> | null {
-  if (!input.role || !can(input.role, 'item.publish')) return 'held_not_publisher';
+  if (!input.role || !can(input.role, 'item.publish')) {
+    return input.heldRole && can(input.heldRole, 'item.publish')
+      ? 'held_second_step'
+      : 'held_not_publisher';
+  }
   if (input.categoryIds.length === 0) return 'held_needs_category';
   if (!input.verdict) return 'held_duplicate_check_failed';
   if (input.verdict.action !== 'new') return 'held_duplicate';
@@ -83,9 +100,10 @@ export async function autoPublish(
     const deck = await deps.decks.findById(job.deckId);
     if (!deck?.autoPublishShares) return null;
 
-    const role = await deps.roleOf(job.deckId, job.userId);
+    const { role, heldRole } = await deps.roleOf(job.deckId, job.userId, job.stepPassed);
     const hold = autoPublishHold({
       role,
+      heldRole,
       categoryIds: input.categoryIds,
       verdict: input.verdict,
       survey: proposal.type === 'survey',

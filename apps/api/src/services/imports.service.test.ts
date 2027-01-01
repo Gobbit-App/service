@@ -7,7 +7,15 @@ import { decisionLogger } from '../lib/decision-event';
 import type { CurrentUser } from '../types';
 import { createImportsService } from './imports.service';
 
-const user: CurrentUser = { id: 'u1', accountId: 'a1', email: 'a@b.co', displayName: 'A' };
+const user: CurrentUser = {
+  id: 'u1',
+  accountId: 'a1',
+  email: 'a@b.co',
+  displayName: 'A',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 const deck = { id: 'd1', slug: 'family', ownerAccountId: 'a1' };
 const UNMATCHED = '/problems/import-unmatched-category';
 const TOO_MANY = '/problems/import-too-many-new-categories';

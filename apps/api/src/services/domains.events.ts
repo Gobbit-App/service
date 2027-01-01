@@ -30,6 +30,7 @@ export type DomainDecisions = {
     domainId: string;
     deckId: string;
     sessionsEnded: number;
+    devicesForgotten: number;
     linksExpired: number;
     inviteLinksRevoked: number;
   };

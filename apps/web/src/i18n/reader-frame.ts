@@ -19,6 +19,7 @@ export const READER_ROUTES: readonly string[] = [
   '/settings',
   '/settings_/profile',
   '/settings_/delete',
+  '/settings_/second-step',
 ];
 
 export const ENGLISH_ROUTES: readonly string[] = [
@@ -34,8 +35,10 @@ export const ENGLISH_ROUTES: readonly string[] = [
   '/admin/waitlist',
   '/admin/decks',
   '/admin/domains',
+  '/admin/second-step',
   '/account/reopen',
   '/set-password',
+  '/second-step',
   '/sign-in',
   '/auth/error',
   '/join',

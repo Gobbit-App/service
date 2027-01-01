@@ -64,9 +64,13 @@ describe('seed (D49: owner only)', () => {
     const days = (first.expiresAt.getTime() - Date.now()) / 86_400_000;
     expect(days).toBeGreaterThan(364);
 
+    // D734: the same token again still renews the second step of the existing row.
+    await t.db.update(sessions).set({ secondStepAt: new Date(Date.now() - 86_400_000) });
     await runSeed(t.pool, { ...CONFIG, smokeToken: token });
     const again = await t.db.select().from(sessions);
-    expect(again).toEqual([first]);
+    expect(again).toHaveLength(1);
+    expect(again[0]).toMatchObject({ id: first.id, tokenHash: first.tokenHash });
+    expect(Date.now() - again[0].secondStepAt!.getTime()).toBeLessThan(60_000);
 
     await runSeed(t.pool, { ...CONFIG, smokeToken: 't'.repeat(40) });
     const [rotated] = await t.db.select().from(sessions);

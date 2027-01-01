@@ -95,6 +95,9 @@ Queues are the `QUEUES` constants; mail kinds are the `mail_sends.kind` set; mod
 
 `usage_poll.vendor` (`resource`), `usage_poll.run`, `mail.send` (`kind`).
 
+The second step (072) adds `auth.second_step`, `auth.second_step_change`, `auth.second_step_gate` and
+`auth.second_step_reset`, counted in `gobbit_decisions_total` with no new metric.
+
 ## Env (all optional)
 
 | Name | Purpose | Default |
@@ -122,6 +125,7 @@ Queues are the `QUEUES` constants; mail kinds are the `mail_sends.kind` set; mod
 - `METRICS_PORT` turns the listener on (Compose sets 9464 for `api` and `worker`); K2 needs it to scrape.
 - The mail count starts empty at deploy, so the mail gauges under-report for the first day.
 - Alerts (`infra/monitoring/alerts.yml`, 068): any `quota` mail outcome pages; the mail day, mail month and Cloudinary credits above 70 % warn and above 90 % page; no successful `usage-poll` for 3 h warns and 6 h pages. A warning on any rise of `gobbit_label_overflow_total` is still for K3.
+- Second step (072): any `auth.second_step` `unreadable` pages (`SecondStepUnreadable`); any `auth.second_step_reset` `reset` warns (`SecondStepReset`). Both are described in `infra/README.md` § Second step.
 
 ## Deviations from the plan
 

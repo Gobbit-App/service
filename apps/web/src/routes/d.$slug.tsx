@@ -23,6 +23,7 @@ import { DECK_HEADER_COPY } from '../deck-header/deck-header-copy';
 import { DeckHeader } from '../deck-header/DeckHeader';
 import { OwnDeckNote } from '../deck-header/OwnDeckNote';
 import { OwnDeckNoteSlot } from '../deck-header/own-deck-note-slot';
+import { SecondStepNote } from '../deck-header/SecondStepNote';
 import { useConsentPending } from '../deck-header/use-consent-pending';
 import { useOwnDeckNote } from '../deck-header/use-own-deck-note';
 import { readPendingDismissals } from '../deck-header/welcome-store';
@@ -85,10 +86,12 @@ function DeckLayout() {
     hintDue: shouldShowHint(),
     sendDone: sendOwnDeckNoteDone,
   });
-  const note =
-    showNote && me.data && deck.data ? (
-      <OwnDeckNote deck={deck.data} userId={me.data.user.id} contentRef={mainRef} />
-    ) : null;
+  // 072: one strip at a time; the missing second step goes first.
+  const note = deck.data?.heldRole ? (
+    <SecondStepNote deck={deck.data} />
+  ) : showNote && me.data && deck.data ? (
+    <OwnDeckNote deck={deck.data} userId={me.data.user.id} contentRef={mainRef} />
+  ) : null;
 
   // D382: a search from the sheet opens `/d/$slug/search?q=`, refining one replaces it.
   const onSearch = useCallback(

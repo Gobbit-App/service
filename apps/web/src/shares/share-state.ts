@@ -24,6 +24,8 @@ const AUTO_PUBLISH_COPY: Readonly<Record<AutoPublishOutcome, string>> = {
   held_publish_failed: "it couldn't be published directly",
   held_event_unverified: 'check the date and time before publishing',
   held_survey: 'set a deadline first',
+  held_second_step:
+    'to publish directly, set up a second step, then make a new Shortcut token or mail address',
 };
 
 export function autoPublishCopy(outcome: AutoPublishOutcome): string {

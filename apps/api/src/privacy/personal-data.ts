@@ -29,6 +29,23 @@ export const personalData: Record<string, PersonalDataEntry> = {
     fate: ['export', 'erase'],
     why: 'credential: described only, never the secret',
   },
+  authenticator_apps: {
+    fate: ['export', 'erase'],
+    why: 'credential: described only, never the secret',
+  },
+  passkeys: { fate: ['export', 'erase'], why: 'credential: described only, never the secret' },
+  recovery_codes: {
+    fate: ['export', 'erase'],
+    why: 'credential: described only, never the secret',
+  },
+  remembered_devices: {
+    fate: ['export', 'erase'],
+    why: 'credential: described only, never the secret',
+  },
+  passkey_challenges: {
+    fate: ['erase'],
+    why: 'gone within minutes of use, with the session at the latest',
+  },
   memberships: {
     fate: ['export', 'erase', 'unlink'],
     why: "their roles; invited_by on others' rows set null",

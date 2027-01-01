@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { APIRequestContext, Page } from '@playwright/test';
-import { expect, test, type Identity, type SmokeDeck } from '../../fixtures/identity';
+import {
+  addSecondStep,
+  expect,
+  test,
+  type Identity,
+  type SmokeDeck,
+} from '../../fixtures/identity';
 import { webUrl } from '../../lib/stack';
 import { createCard } from '../smoke/helpers/browse-deck';
 
@@ -134,6 +140,7 @@ test.describe('saved', () => {
     member,
   }) => {
     const me = await member(smokeDeck, 'reader');
+    await addSecondStep(me); // archives and deletes in a deck of their own
     const deck = await ownDeck(me.api);
     await marked(me.api, me, deck.slug, 'Staying card', ['useful']);
     await marked(me.api, me, deck.slug, 'Moving card', ['useful']);

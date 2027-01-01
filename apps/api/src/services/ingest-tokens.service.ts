@@ -53,6 +53,7 @@ export function createIngestTokensService(deps: {
         label: input.label,
         tokenHash: minted.hash,
         prefix: minted.prefix,
+        secondStepAt: user.secondStepAt,
       });
       return { ...toIngestTokenDto(row), token: minted.token };
     },

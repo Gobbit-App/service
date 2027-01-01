@@ -31,6 +31,7 @@
     "@mozilla/readability": "^0.6.0",
     "@node-rs/argon2": "^2.2.2",
     "@resvg/resvg-js": "^2.6.2",
+    "@simplewebauthn/server": "^14.2.1",
     "@sindresorhus/slugify": "^3.0.1",
     "cloudinary": "^2.11.0",
     "drizzle-orm": "^0.45.3",

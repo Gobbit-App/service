@@ -14,6 +14,9 @@ const USER: CurrentUser = {
   accountId: 'a1',
   email: 'dev@example.test',
   displayName: 'dev',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
 };
 
 /** D130: every service method takes the acting principal first. */

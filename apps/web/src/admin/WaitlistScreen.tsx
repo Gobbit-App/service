@@ -3,8 +3,10 @@ import { useState, type ReactElement } from 'react';
 import type { AdminWaitlistEntry, WaitlistKind, WaitlistStatus } from '@gobbit/shared';
 import { waitlistKinds, waitlistStatuses } from '@gobbit/shared/enums';
 import { WAITLIST_KIND_LABELS, WAITLIST_STATUS_LABELS } from '@gobbit/shared/waitlist-constants';
+import { isNotSetUp } from '../api/api-error';
 import { isNetworkError } from '../api/network-state';
 import { useOnline } from '../api/offline';
+import { SecondStepNeeded } from '../settings/SecondStepNeeded';
 import { Button } from '../ui/buttons/Button';
 import { EmptyState, ErrorState, LoadingState } from '../ui/StatusViews';
 import { adminWaitlistQuery } from './waitlist-queries';
@@ -92,6 +94,8 @@ export function WaitlistScreen(): ReactElement {
 
       {query.isPending ? (
         <LoadingState label="Loading the waitlist…" />
+      ) : isNotSetUp(query.error) ? (
+        <SecondStepNeeded />
       ) : query.isError && entries.length === 0 ? (
         <ErrorState
           message={

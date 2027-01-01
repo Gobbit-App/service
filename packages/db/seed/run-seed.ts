@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { sha256Hex } from '../src/token-hash';
 import { OWNER_ACCOUNT_ID, OWNER_USER_ID, SMOKE_SESSION_ID, type OwnerSeedConfig } from './owner';
 
-/** D43: the smoke bearer session lives for a year and is re-armed when the token changes. */
+/** D43: the smoke bearer session lives for a year. */
 const SMOKE_SESSION_TTL = '365 days';
 
 export interface SeedResult {
@@ -13,8 +13,9 @@ export interface SeedResult {
 
 /**
  * D49: upserts exactly one account and one user (the owner), plus the smoke bearer
- * session when `SMOKE_SESSION_TOKEN` is set (D43). Idempotent — rows are
- * only rewritten when a value differs, so `updated_at` is stable across re-runs.
+ * session when `SMOKE_SESSION_TOKEN` is set (D43). Idempotent — account and user are
+ * only rewritten when a value differs, so `updated_at` is stable across re-runs; the
+ * session is re-armed every run, as its second step goes stale (D734).
  */
 export async function runSeed(pool: pg.Pool, config: OwnerSeedConfig): Promise<SeedResult> {
   const client = await pool.connect();
@@ -41,15 +42,13 @@ export async function runSeed(pool: pg.Pool, config: OwnerSeedConfig): Promise<S
 
     if (config.smokeToken) {
       await client.query(
-        `INSERT INTO sessions AS t (id, user_id, token_hash, kind, expires_at, user_agent)
-         VALUES ($1, $2, $3, 'bearer', now() + $4::interval, 'smoke')
+        `INSERT INTO sessions (id, user_id, token_hash, kind, expires_at, user_agent, second_step_at)
+         VALUES ($1, $2, $3, 'bearer', now() + $4::interval, 'smoke', now())
          ON CONFLICT (id) DO UPDATE SET
            token_hash = EXCLUDED.token_hash,
            expires_at = EXCLUDED.expires_at,
-           revoked_at = NULL
-         WHERE t.token_hash IS DISTINCT FROM EXCLUDED.token_hash
-            OR t.revoked_at IS NOT NULL
-            OR t.expires_at <= now()`,
+           revoked_at = NULL,
+           second_step_at = EXCLUDED.second_step_at`,
         [SMOKE_SESSION_ID, OWNER_USER_ID, sha256Hex(config.smokeToken), SMOKE_SESSION_TTL],
       );
     }

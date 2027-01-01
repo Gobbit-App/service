@@ -13,7 +13,15 @@ import {
   RegistrationClosed,
 } from './users.service';
 
-const user = { id: 'u1', accountId: 'a1', email: 'jane@example.com', displayName: 'jane' };
+const user = {
+  id: 'u1',
+  accountId: 'a1',
+  email: 'jane@example.com',
+  displayName: 'jane',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 
 describe('normalizeEmail', () => {
   it('trims and lowercases', () => {

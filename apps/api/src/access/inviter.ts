@@ -1,5 +1,5 @@
 import type { MembershipLookup } from './authorize';
-import { resolveRole } from './authorize';
+import { heldRole } from './authorize';
 import type { UsersRepo } from '../repositories/users.repo';
 
 /** D473/D531: an invite works only while its inviter is a live user who still resolves to owner of the deck. */
@@ -14,5 +14,5 @@ export async function inviterStillOwner(
     deck.ownerAccountId === inviter.accountId
       ? null
       : await deps.memberships.findActive(deck.id, inviter.id);
-  return resolveRole(inviter, deck, m) === 'owner';
+  return heldRole(inviter, deck, m) === 'owner';
 }

@@ -27,7 +27,7 @@ import {
 import { createIngestJobsRepo } from '../src/repositories/ingest-jobs.repo';
 import { buildServices } from '../src/services';
 import { captureLogger, expectDecision } from './capture-logger';
-import { json, setupApiTest } from './helpers';
+import { json, setupApiTest, PASSED } from './helpers';
 
 const IMPORT_CAP = INGEST_CHANNEL_DAILY_CAPS.import!;
 const LABEL = 'Street notes.md';
@@ -301,7 +301,7 @@ describe('POST /decks/{id}/imports (D190)', () => {
       search: { embedQueue: { enqueueIfStale: async () => undefined }, embedder: null },
     });
     const share = await ingest.proposeDirect({
-      user: owner,
+      user: { ...owner, ...PASSED },
       deck: deck.id,
       draft: { type: 'text', title: 'A share', body: '', payload: {} },
       channel: 'pwa',

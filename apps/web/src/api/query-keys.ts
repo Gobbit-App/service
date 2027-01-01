@@ -39,6 +39,10 @@ export const queryKeys = {
   me: ['me'] as const,
   config: ['config'] as const,
   ingestTokens: ['me', 'ingest-tokens'] as const,
+  /** 072: the second step methods; no secret in it. */
+  secondStep: ['me', 'second-step'] as const,
+  /** 072: what `/second-step` can offer; not under `me`, which a pending session is refused. */
+  secondStepOffer: ['second-step-offer'] as const,
   /** 037 (D297): the member's reminder email switch. */
   notificationPreferences: ['me', 'notification-preferences'] as const,
   /** 037 (D298): what is waiting on the member across their decks (bell + /notifications). */

@@ -24,6 +24,7 @@ export const magicLinks = pgTable(
     setsPassword: boolean().notNull().default(false),
     expiresAt: tstz().notNull(),
     usedAt: tstz(),
+    secondStepAt: tstz(),
     requestedIp: text(),
     createdAt: tstz().notNull().defaultNow(),
   },
@@ -35,6 +36,10 @@ export const magicLinks = pgTable(
     ),
     uniqueIndex('magic_links_token_hash_uq').on(t.tokenHash),
     index('magic_links_email_created_at_idx').on(t.email, t.createdAt),
+    check(
+      'magic_links_second_step_handoff',
+      sql`${t.secondStepAt} is null or ${t.purpose}::text = 'handoff'`,
+    ),
     check(
       'magic_links_invite_link_sign_in',
       sql`${t.inviteLinkId} is null or ${t.purpose} = 'sign_in'`,

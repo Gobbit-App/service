@@ -11,6 +11,8 @@ const HELD_REASON: Readonly<Record<HeldOutcome, string>> = {
   held_publish_failed: 'publishing failed',
   held_event_unverified: 'check the date and time',
   held_survey: 'set a deadline first',
+  held_second_step:
+    "publishing directly needs the sharer's second step, and a Shortcut or mail address made after it",
 };
 
 /** FR-011: "Not published directly: <reason>" for a held share; null otherwise. */

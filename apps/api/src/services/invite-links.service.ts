@@ -5,6 +5,7 @@ import type { Language } from '@gobbit/shared/i18n';
 import type { DbTx, DeckInviteLinkRow, DeckRow } from '@gobbit/db';
 import { authorize, type MembershipLookup } from '../access/authorize';
 import { inviterStillOwner } from '../access/inviter';
+import type { RecentStep } from '../access/recent-step';
 import { conflict, HttpError, notFound } from '../errors/http-errors';
 import type { Env } from '../env';
 import type { DecisionLogger } from '../lib/decision-event';
@@ -39,6 +40,7 @@ export function createInviteLinksService(deps: {
   users: Pick<UsersRepo, 'findById'>;
   usersService: Pick<UsersService, 'adoptInviteLanguage' | 'recordLanguageAdopted'>;
   memberships: MembershipLookup;
+  recentStep: Pick<RecentStep, 'forDeck'>;
   links: InviteLinksRepo;
   transaction: <T>(fn: (tx: DbTx) => Promise<T>) => Promise<T>;
   summaries: Pick<MemberSummaries, 'summaries'>;
@@ -99,6 +101,7 @@ export function createInviteLinksService(deps: {
       const { user, requestId } = actor;
       const deck = await resolveDeck(decks, idOrSlug, user);
       await authorize(user, deck, 'member.invite', memberships);
+      deps.recentStep.forDeck(user, deck, true);
       const base = { deckId: deck.id, userId: user.id, requestId: requestId! };
       if (deck.kind === 'personal') {
         decisions.record('invite_link.create', { ...base, outcome: 'refused', reason: 'personal' });
@@ -135,6 +138,7 @@ export function createInviteLinksService(deps: {
       const { user, requestId } = actor;
       const deck = await resolveDeck(decks, idOrSlug, user);
       await authorize(user, deck, 'member.invite', memberships);
+      deps.recentStep.forDeck(user, deck, true);
       const base = { deckId: deck.id, userId: user.id, linkId, requestId: requestId! };
       const row = await links.revoke(linkId, deck.id, user.id, now());
       if (row) {

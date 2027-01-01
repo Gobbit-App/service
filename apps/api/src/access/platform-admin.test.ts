@@ -1,21 +1,29 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { captureLogger, expectDecision } from '../../test/capture-logger';
 import { decisionLogger } from '../lib/decision-event';
 import type { CurrentUser } from '../types';
 import { adminRouteLabel, createPlatformAdmins, recordAdminConfig } from './platform-admin';
 import type { AdminAccessDecisions } from '../services/waitlist-admin.events';
 
+const HOUR = 3_600_000;
+/** Not the default, so a number of the guard's own would show. */
+const WINDOW_HOURS = 2;
+
 const user = (email: string): CurrentUser => ({
   id: `u-${email.split('@')[0]}`,
   accountId: 'a1',
   email,
   displayName: 'Someone',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
 });
 
 function setup(admins: string[]) {
   const capture = captureLogger();
   const guard = createPlatformAdmins({
     admins,
+    windowHours: WINDOW_HOURS,
     decisions: decisionLogger<AdminAccessDecisions>('admin', {
       parent: capture.logger,
       levels: { 'admin.denied': 'warn' },
@@ -80,6 +88,60 @@ describe('createPlatformAdmins (032, D234)', () => {
     expect(() => guard.require(user('admin@example.test'), ctx)).toThrow(
       expect.objectContaining({ status: 404 }),
     );
+  });
+});
+
+describe('platform administrators need the second step (D730, D734)', () => {
+  const now = new Date('2027-01-01T12:00:00Z');
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(now);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const admin = (ageMs: number | null): CurrentUser => ({
+    ...user('admin@example.test'),
+    secondStepAt: ageMs === null ? null : new Date(now.getTime() - ageMs),
+    hasMethod: ageMs !== null,
+    stepPassed: ageMs !== null,
+  });
+  const refusal = (reason: 'not_set_up' | 'not_fresh') =>
+    expect.objectContaining({
+      status: 403,
+      type: '/problems/second-step-required',
+      extensions: { reason },
+    });
+  const methods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
+  const writes = methods.filter((m) => m !== 'GET').flatMap((m) => [m, m.toLowerCase()]);
+
+  it.each(methods)('refuses %s with not_set_up without a passed step', (method) => {
+    const { guard } = setup(['admin@example.test']);
+    expect(() => guard.require(admin(null), { ...ctx, method })).toThrow(refusal('not_set_up'));
+  });
+
+  it('still answers others with the 404, with or without a step', () => {
+    const { guard } = setup(['admin@example.test']);
+    for (const other of [admin(null), admin(0)]) {
+      expect(() =>
+        guard.require({ ...other, email: 'owner@example.test' }, { ...ctx, method: 'POST' }),
+      ).toThrow(expect.objectContaining({ status: 404, detail: 'Route not found' }));
+    }
+  });
+
+  it.each(writes)('lets %s through inside the window and refuses it after', (method) => {
+    const { guard } = setup(['admin@example.test']);
+    const call = (ageMs: number) => guard.require(admin(ageMs), { ...ctx, method });
+    expect(call(WINDOW_HOURS * HOUR - 1000)).toMatchObject({ platformAdmin: true });
+    expect(() => call(WINDOW_HOURS * HOUR + 1000)).toThrow(refusal('not_fresh'));
+  });
+
+  it.each(['GET', 'get'])('lets %s through however old the pass is', (method) => {
+    const { guard } = setup(['admin@example.test']);
+    expect(guard.require(admin(30 * 24 * HOUR), { ...ctx, method })).toMatchObject({
+      platformAdmin: true,
+    });
   });
 });
 

@@ -2,7 +2,8 @@ import type { QueryClient } from '@tanstack/react-query';
 import { forgetReaderLanguage } from '../i18n/reader-language';
 import { clearLastDeck } from '../lib/last-deck';
 import { api, unwrap } from './client';
-import { signInHref } from './session-redirect';
+import type { SecondStepReason } from './query-client';
+import { safeNext, signInHref } from './session-redirect';
 
 /** Pages reachable without a session; a 401 there must not bounce to sign-in again. */
 const PUBLIC_PATHS = ['/sign-in', '/auth/error', '/join', '/account/reopen', '/set-password'];
@@ -37,6 +38,23 @@ export function unauthorizedRedirect(location: {
     return { href: tags ? `${LANDING_FROM_APP}&${tags}` : LANDING_FROM_APP, full: true };
   }
   return { href: signInHref(`${location.pathname}${location.search}`), full: false };
+}
+
+/**
+ * D731: where a `pending` or `not_fresh` answer sends the user, or null to stay. Public pages keep
+ * their place (`/set-password` holds its token in the hash; sign-out goes through `/sign-in`),
+ * except `/join`, which comes back after the step. The hash is never carried.
+ */
+export function secondStepRedirect(
+  { pathname, search }: { pathname: string; search: string },
+  reason: SecondStepReason,
+): string | null {
+  if (pathname === '/second-step' || (isPublicPath(pathname) && pathname !== '/join')) return null;
+  const query = new URLSearchParams();
+  const next = safeNext(`${pathname}${search}`);
+  if (next) query.set('next', next);
+  if (reason === 'not_fresh') query.set('reason', reason);
+  return query.size ? `/second-step?${query}` : '/second-step';
 }
 
 export type ForgetDeps = {

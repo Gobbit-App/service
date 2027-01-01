@@ -26,9 +26,9 @@ import type { DeckDomainsRepo } from '../repositories/deck-domains.repo';
 import type { createWaitlistRepo } from '../repositories/waitlist.repo';
 import type { PlatformAdmins } from '../access/platform-admin';
 import { lockAddress, type UsersRepo } from '../repositories/users.repo';
-import type { Authenticated, CredentialSource, CurrentUser, ResolvedHost } from '../types';
+import type { Authenticated, CredentialSource, UserIdentity, ResolvedHost } from '../types';
 import { resolveDeck } from '../lib/resolve-deck';
-import { resolveRole } from '../access/authorize';
+import { heldRole } from '../access/authorize';
 import { generateToken, hashesEqual, hashToken } from '../lib/tokens';
 import { rateKeys } from '../lib/rate-window';
 import { safeNextPath } from '../lib/next-path';
@@ -38,6 +38,7 @@ import {
   notFound,
   passwordLinkMainOnly,
   rateLimited,
+  sessionInvalid,
 } from '../errors/http-errors';
 import { findPgError } from '../errors/pg-error-map';
 import {
@@ -62,6 +63,7 @@ import {
   type GOOGLE_IDENTITY_RESULTS,
 } from './auth.events';
 import { DECK_INVITE_DECISION_LEVELS, type DeckInviteDecisions } from './deck-invites.events';
+import type { SecondStepDecisions } from './second-step.events';
 
 const DAY_MS = 86_400_000;
 const MINUTE_MS = 60_000;
@@ -200,14 +202,18 @@ export function createAuthService(deps: {
   googleSignIns: GoogleSignInRepo;
   mode: RegistrationMode;
   logHash: LogHash;
-  decisions?: DecisionLogger<AuthDecisions & DeckInviteDecisions>;
+  decisions?: DecisionLogger<
+    AuthDecisions & DeckInviteDecisions & Pick<SecondStepDecisions, 'auth.second_step_change'>
+  >;
   log?: (message: string, err?: unknown) => void;
 }) {
   const { env, now, mailer, sessions, magicLinks, transaction, log = lineSink('auth') } = deps;
   const { logHash, mode } = deps;
   const decisions =
     deps.decisions ??
-    decisionLogger<AuthDecisions & DeckInviteDecisions>('auth', {
+    decisionLogger<
+      AuthDecisions & DeckInviteDecisions & Pick<SecondStepDecisions, 'auth.second_step_change'>
+    >('auth', {
       levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
     });
   const sessionTtlMs = env.SESSION_TTL_DAYS * DAY_MS;
@@ -218,6 +224,7 @@ export function createAuthService(deps: {
     kind: SessionKind,
     userAgent: string | null,
     domainId: string | null = null,
+    secondStepAt: Date | null = null,
   ): Promise<{ token: string; session: SessionRow }> {
     const token = generateToken();
     const at = now();
@@ -229,6 +236,7 @@ export function createAuthService(deps: {
       userAgent,
       now: at,
       domainId,
+      secondStepAt,
     });
     return { token, session };
   }
@@ -273,7 +281,7 @@ export function createAuthService(deps: {
   async function inviteUser(
     r: CallbackRepos,
     membershipId: string,
-  ): Promise<{ user: CurrentUser; membershipId: string; adopted?: Adoption }> {
+  ): Promise<{ user: UserIdentity; membershipId: string; adopted?: Adoption }> {
     const membership = await r.memberships.findById(membershipId);
     if (!membership || membership.deletedAt) return refuse('invite_gone', 'cancelled');
     const deck = await r.decks.findById(membership.deckId);
@@ -295,7 +303,7 @@ export function createAuthService(deps: {
     row: MagicLinkRow,
     requestId: string,
   ): Promise<{
-    user: CurrentUser;
+    user: UserIdentity;
     created: boolean;
     next: string;
     inviteId: string;
@@ -354,7 +362,7 @@ export function createAuthService(deps: {
     row: MagicLinkRow,
     requestId: string,
   ): Promise<{
-    user: CurrentUser;
+    user: UserIdentity;
     created: boolean;
     next: string;
     entryId: string;
@@ -419,7 +427,7 @@ export function createAuthService(deps: {
    * Phase 3B: the personal deck must exist before the session opens. A failure is logged and
    * fails the sign-in (the transaction rolls back, so the link stays usable for a retry).
    */
-  async function ensureOnboarding(usersService: UsersService, user: CurrentUser): Promise<void> {
+  async function ensureOnboarding(usersService: UsersService, user: UserIdentity): Promise<void> {
     try {
       await usersService.ensurePersonalDeck(user);
     } catch (err) {
@@ -435,7 +443,7 @@ export function createAuthService(deps: {
     requestId: string,
     closedReason: MagicLinkFailureReason = 'closed',
     method: 'mail' | 'google' = 'mail',
-  ): Promise<{ user: CurrentUser; created: boolean; via?: string }> {
+  ): Promise<{ user: UserIdentity; created: boolean; via?: string }> {
     const existing = await r.usersService.findExisting(email);
     if (existing) return { user: existing, created: false };
     // D512: an unknown address with a live invite (deck invite or waitlist entry, newest first)
@@ -485,13 +493,13 @@ export function createAuthService(deps: {
     requestId: string,
     method: 'mail' | 'google' = 'mail',
   ): Promise<{
-    user: CurrentUser;
+    user: UserIdentity;
     created: boolean;
     next: string | null;
     join: InviteAcceptResult;
     adopted?: Adoption;
   }> {
-    let registered: { user: CurrentUser; created: boolean } | undefined;
+    let registered: { user: UserIdentity; created: boolean } | undefined;
     // D505: the address lock comes before the link row is locked, like the deck-invite door.
     await lockAddress(r.tx, row.email);
     const res = await r.acceptInvite({
@@ -552,9 +560,9 @@ export function createAuthService(deps: {
   }): Promise<{
     token: string;
     next: string | null;
-    user: CurrentUser;
+    user: UserIdentity;
     created: boolean;
-    passwordSet?: { replaced: boolean; sessionsRevoked: number };
+    passwordSet?: { replaced: boolean; sessionsRevoked: number; devicesForgotten: number };
   }> {
     const { password } = input;
     const tokenHash = hashToken(input.token);
@@ -591,7 +599,10 @@ export function createAuthService(deps: {
       if (peek && (peek.domainId ?? null) !== (hostDeck?.domainId ?? null)) {
         throw new MagicLinkFailure('wrong_host');
       }
-      if (peek?.deckInviteId || peek?.waitlistEntryId) await lockAddress(r.tx, peek.email);
+      // D728: a hand-off too, so a removal or reset cannot pass between its use and its session.
+      if (peek?.deckInviteId || peek?.waitlistEntryId || handoffDomain) {
+        await lockAddress(r.tx, peek!.email);
+      }
       const row = await r.magicLinks.consume(tokenHash, now());
       if (!row) {
         let invitedAt: Date | null | undefined;
@@ -621,7 +632,7 @@ export function createAuthService(deps: {
       }
 
       let next = row.next;
-      let resolved: { user: CurrentUser | null; created: boolean };
+      let resolved: { user: UserIdentity | null; created: boolean };
       if (row.purpose === 'invite' && row.membershipId) {
         const res = await inviteUser(r, row.membershipId);
         resolved = { user: res.user, created: false };
@@ -642,7 +653,7 @@ export function createAuthService(deps: {
         const deck = hostDeck ? await r.decks.findById(hostDeck.deckId) : null;
         const role =
           user && deck && !deck.deletedAt
-            ? resolveRole(user, deck, await r.memberships.findActive(deck.id, user.id))
+            ? heldRole(user, deck, await r.memberships.findActive(deck.id, user.id))
             : null;
         if (!user || !role) throw new MagicLinkFailure('not_member');
         resolved = { user, created: false };
@@ -670,13 +681,18 @@ export function createAuthService(deps: {
 
       await ensureOnboarding(r.usersService, user);
       // D653: in this order. Expiring first waits for a hand-off in use, so revoking sees its session.
-      let passwordSet: { replaced: boolean; sessionsRevoked: number } | undefined;
+      let passwordSet:
+        { replaced: boolean; sessionsRevoked: number; devicesForgotten: number } | undefined;
       if (password) {
         const replaced = !!(await r.credentials.findForUpdate(user.id));
         await r.credentials.upsert(user.id, password.hash);
         await r.magicLinks.expireUnusedForPasswordSet(row.email, now());
-        const sessionsRevoked = await r.sessions.revokeAllForUser(user.id, now());
-        passwordSet = { replaced, sessionsRevoked };
+        const ended = await r.sessions.revokeAllForUser(user.id, now());
+        passwordSet = {
+          replaced,
+          sessionsRevoked: ended.sessions,
+          devicesForgotten: ended.devices,
+        };
       }
       const { token } = await openSessionWith(
         r.sessions,
@@ -684,6 +700,8 @@ export function createAuthService(deps: {
         'cookie',
         input.userAgent,
         hostDeck?.domainId ?? null,
+        // D728: set on hand-off rows only; every other link opens a pending session.
+        row.secondStepAt,
       );
       return { token, next, user, created, passwordSet };
     }).catch((err) => {
@@ -752,7 +770,7 @@ export function createAuthService(deps: {
     state: string | undefined;
     code: string | undefined;
     error: string | undefined;
-  }): Promise<{ token: string; next: string | null; user: CurrentUser; created: boolean }> {
+  }): Promise<{ token: string; next: string | null; user: UserIdentity; created: boolean }> {
     const subject = { requestId: input.requestId, ipHash: logHash('ip', input.ip) };
     const fail = (reason: GoogleReason, errorReason = 'google_failed'): never => {
       throw new GoogleSignInFailure(reason, errorReason);
@@ -808,7 +826,7 @@ export function createAuthService(deps: {
         identity = 'matched';
         join = undefined;
         adopted = undefined;
-        let user: CurrentUser | null = null;
+        let user: UserIdentity | null = null;
         const bySub = await r.google.findIdentityBySubject(claims.sub);
         if (bySub) {
           user = await r.users.findById(bySub.identity.userId);
@@ -996,7 +1014,8 @@ export function createAuthService(deps: {
      * caller is a main-domain session (the route class `account` refuses scoped ones).
      */
     async createHandoff(input: {
-      user: CurrentUser;
+      user: UserIdentity;
+      sessionId: string;
       deck: string;
       next?: string;
       requestId: string;
@@ -1012,18 +1031,26 @@ export function createAuthService(deps: {
         deck.ownerAccountId === user.accountId
           ? null
           : await deps.handoff.memberships.findActive(deck.id, user.id);
-      if (deck.deletedAt || !resolveRole(user, deck, membership)) refuse('not_member');
+      if (deck.deletedAt || !heldRole(user, deck, membership)) refuse('not_member');
       const domain = await deps.handoff.domains.findByDeck(deck.id);
       if (!domain || domain.status !== 'active') return refuse('no_domain');
 
       const token = generateToken();
-      await magicLinks.create({
-        email: user.email,
-        tokenHash: hashToken(token),
-        purpose: 'handoff',
-        expiresAt: new Date(now().getTime() + HANDOFF_TTL_MS),
-        domainId: domain.id,
-        next: safeNextPath(input.next),
+      // D728: read again under the lock a removal takes, so the link cannot outlive the pass.
+      await transaction(async (r) => {
+        await lockAddress(r.tx, user.email);
+        // ended while this request ran (reset, new password): no new way in from it
+        const passedAt = await r.sessions.findSecondStepAt(input.sessionId);
+        if (passedAt === undefined) throw sessionInvalid();
+        await r.magicLinks.create({
+          email: user.email,
+          tokenHash: hashToken(token),
+          purpose: 'handoff',
+          expiresAt: new Date(now().getTime() + HANDOFF_TTL_MS),
+          domainId: domain.id,
+          next: safeNextPath(input.next),
+          secondStepAt: passedAt,
+        });
       });
       decisions.record('auth.handoff', { outcome: 'issued', domainId: domain.id, ...base });
       const app = new URL(env.APP_URL ?? env.API_URL);
@@ -1067,8 +1094,17 @@ export function createAuthService(deps: {
       await sessions.revoke(session.id, now());
     },
 
-    async logoutAll(userId: string): Promise<void> {
-      await sessions.revokeAllForUser(userId, now());
+    async logoutAll(userId: string, requestId: string): Promise<void> {
+      const { devices } = await sessions.revokeAllForUser(userId, now());
+      if (devices > 0) {
+        decisions.record('auth.second_step_change', {
+          outcome: 'devices_forgotten',
+          reason: 'signed_out_everywhere',
+          requestId,
+          userId,
+          devicesForgotten: devices,
+        });
+      }
     },
 
     /** D30: only a cookie session may mint a bearer, and the bearer is a new, separate row. */
@@ -1079,7 +1115,13 @@ export function createAuthService(deps: {
       if (auth.via !== 'cookie' || auth.session.kind !== 'cookie') {
         throw cookieSessionRequired();
       }
-      const { token, session } = await openSession(auth.user.id, 'bearer', userAgent);
+      // D728: read again under the lock a removal takes, so it cannot leave this one confirmed.
+      const { token, session } = await transaction(async (r) => {
+        await lockAddress(r.tx, auth.user.email);
+        const passedAt = await r.sessions.findSecondStepAt(auth.session.id);
+        if (passedAt === undefined) throw sessionInvalid();
+        return openSessionWith(r.sessions, auth.user.id, 'bearer', userAgent, null, passedAt);
+      });
       return { token, expiresAt: session.expiresAt };
     },
 
@@ -1281,7 +1323,7 @@ export function createAuthService(deps: {
       userAgent: string | null;
       requestId: string;
       host?: ResolvedHost;
-    }): Promise<{ token: string; next: string | null; user: CurrentUser }> {
+    }): Promise<{ token: string; next: string | null; user: UserIdentity }> {
       await deps.rateLimits.enforce(rateKeys.callbackIp(input.ip), env.CALLBACK_PER_IP_PER_HOUR);
 
       const subject = { requestId: input.requestId, ipHash: logHash('ip', input.ip) };

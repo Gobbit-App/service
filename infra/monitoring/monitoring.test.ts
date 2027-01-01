@@ -120,6 +120,8 @@ describe('alert rules (data-model.md alert_rule)', () => {
       'SiteDown',
       'ServerErrors',
       'RefusalsHigh',
+      'SecondStepUnreadable',
+      'SecondStepReset',
       'MailRefused',
       'LimitNear',
       'LimitAlmostReached',

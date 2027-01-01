@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState, type FormEvent, type ReactElement } from 'react';
 import type { AdminDomain } from '@gobbit/shared/deck-domain';
-import { isApiError } from '../api/api-error';
+import { isApiError, isNotSetUp } from '../api/api-error';
 import { isNetworkError } from '../api/network-state';
 import { useOnline } from '../api/offline';
 import { problemMessages } from '../api/problem-messages';
 import { relativeTime } from '../lib/relative-time';
+import { SecondStepNeeded } from '../settings/SecondStepNeeded';
 import { Button } from '../ui/buttons/Button';
 import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
@@ -223,6 +224,8 @@ export function DomainsScreen(): ReactElement {
       <h2 id="domains-title">Deck domains</h2>
       {query.isPending ? (
         <LoadingState label="Loading the domains…" />
+      ) : isNotSetUp(query.error) ? (
+        <SecondStepNeeded />
       ) : !data ? (
         <ErrorState
           message={

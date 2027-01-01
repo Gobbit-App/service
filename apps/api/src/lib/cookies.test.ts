@@ -4,7 +4,41 @@ import {
   clearSessionCookie,
   googleAttemptCookie,
   clearGoogleAttemptCookie,
+  deviceCookie,
+  deviceCookieName,
 } from './cookies';
+
+describe('remembered device cookie (072, D733)', () => {
+  const FOURTEEN_DAYS = 'Max-Age=1209600';
+
+  it('is a 14 day host-only HttpOnly Lax cookie on the main address', () => {
+    const parts = deviceCookie('tok', { secure: true }).split('; ');
+    expect(parts[0]).toBe('gobbit_device=tok');
+    expect(parts).toEqual(
+      expect.arrayContaining(['HttpOnly', 'SameSite=Lax', 'Path=/', 'Secure', FOURTEEN_DAYS]),
+    );
+    expect(parts.some((p) => p.startsWith('Domain='))).toBe(false);
+  });
+
+  it('drops Secure on the main address as the session cookie does', () => {
+    expect(deviceCookie('tok', { secure: false }).split('; ')).not.toContain('Secure');
+  });
+
+  it('is __Host- prefixed and always Secure on a deck domain', () => {
+    const parts = deviceCookie('tok', { secure: false, deckHost: true }).split('; ');
+    expect(parts[0]).toBe('__Host-gobbit_device=tok');
+    expect(parts).toEqual(
+      expect.arrayContaining(['HttpOnly', 'SameSite=Lax', 'Path=/', 'Secure', FOURTEEN_DAYS]),
+    );
+    expect(parts.some((p) => p.startsWith('Domain='))).toBe(false);
+  });
+
+  it('is read by the name of the host', () => {
+    expect(deviceCookieName(false)).toBe('gobbit_device');
+    expect(deviceCookieName(undefined)).toBe('gobbit_device');
+    expect(deviceCookieName(true)).toBe('__Host-gobbit_device');
+  });
+});
 
 describe('google attempt cookie', () => {
   it('is a 10 minute host-only HttpOnly Lax cookie', () => {

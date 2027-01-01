@@ -3,13 +3,13 @@ import { can } from '@gobbit/shared';
 import { deckInvites, decks, type DeckRow, type UserRow } from '@gobbit/db';
 import { addMember, createAccountUser, createDeck, createItem } from '@gobbit/db/test';
 import { eq } from 'drizzle-orm';
-import { resolveRole } from '../src/access/authorize';
+import { heldRole } from '../src/access/authorize';
 import { HttpError } from '../src/errors/http-errors';
 import { createMembershipsRepo } from '../src/repositories/memberships.repo';
 import { buildServices } from '../src/services';
 import type { Actor, CurrentUser } from '../src/types';
 import { captureLogger, expectDecision } from './capture-logger';
-import { json, setupApiTest } from './helpers';
+import { json, setupApiTest, PASSED } from './helpers';
 
 /** 060: deck hand-over and waiting at service level (D576, D577). */
 describe('deck hand-over (060)', () => {
@@ -30,7 +30,13 @@ describe('deck hand-over (060)', () => {
   });
 
   const actorOf = (u: UserRow): Actor => ({
-    user: { id: u.id, accountId: u.accountId, email: u.email, displayName: u.displayName },
+    user: {
+      id: u.id,
+      accountId: u.accountId,
+      email: u.email,
+      displayName: u.displayName,
+      ...PASSED,
+    },
     via: 'session',
     requestId: 'req-test',
   });
@@ -55,7 +61,7 @@ describe('deck hand-over (060)', () => {
   const roleOf = async (deck: DeckRow, user: CurrentUser | UserRow) => {
     const [d] = await ctx.t.db.select().from(decks).where(eq(decks.id, deck.id));
     const m = await createMembershipsRepo(ctx.t.db).findActive(deck.id, user.id);
-    return resolveRole(user, d, m);
+    return heldRole(user, d, m);
   };
   const members = (deck: DeckRow) =>
     q(

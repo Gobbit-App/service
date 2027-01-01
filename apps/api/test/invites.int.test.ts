@@ -326,6 +326,7 @@ describe('address invites, owner routes (055, D503, D509)', () => {
     ctx.clock.advance(8 * DAY_MS);
     const lapsed = await find();
     expect(lapsed.expired).toBe(true);
+    await ctx.sessionFor(ctx.world.owner); // D734: a pass from days ago no longer invites
 
     expect((await invite(deck.id, { email: address, role: 'reader' })).status).toBe(201);
     const again = await find();

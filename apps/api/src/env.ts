@@ -10,6 +10,7 @@ import {
   PROFILE_UPDATE_RATE_PER_HOUR_DEFAULT,
   USERNAME_HOLD_DAYS_DEFAULT,
   SESSION_TTL_DAYS_DEFAULT,
+  SENSITIVE_SECOND_CHECK_WINDOW_DEFAULT,
   DEFAULT_EMBEDDING_MODEL,
   INGEST_DAILY_CAP,
   IMPORT_DAILY_CAP_DEFAULT,
@@ -66,6 +67,9 @@ const bool = (fallback: 'true' | 'false') =>
 
 /** D239: development-only fallback; production must set its own LOG_HASH_KEY. */
 export const DEV_LOG_HASH_KEY = 'gobbit-development-log-hash-key-not-secret';
+
+/** D723: development-only fallback; production must set its own SECOND_STEP_KEY. */
+export const DEV_SECOND_STEP_KEY = 'gobbit-development-second-step-key-not-secret';
 
 const positiveInt = (fallback: number) => z.coerce.number().int().positive().default(fallback);
 
@@ -188,6 +192,15 @@ const baseSchema = z.object({
   SHORTCUT_URL: z.url().optional(),
   /** D239: HMAC key for `emailHash`/`ipHash` in decision events. Required in production. Never logged. */
   LOG_HASH_KEY: z.string().min(32, 'LOG_HASH_KEY must be at least 32 characters').optional(),
+  /** D723: seals authenticator app keys in the database. Required in production. Never logged. */
+  SECOND_STEP_KEY: z.string().min(32, 'SECOND_STEP_KEY must be at least 32 characters').optional(),
+  /** D734: hours a second step stays recent enough for a sensitive change. */
+  SENSITIVE_SECOND_CHECK_WINDOW: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(24)
+    .default(SENSITIVE_SECOND_CHECK_WINDOW_DEFAULT),
   /** D219: waitlist joins (and confirms) per IP per hour, in memory. */
   WAITLIST_JOIN_PER_IP_PER_HOUR: positiveInt(WAITLIST_JOIN_PER_IP_PER_HOUR),
   /** D219: waitlist joins per email per hour (`rate_limit_counters`). */
@@ -306,6 +319,7 @@ export const envSchema = baseSchema
       require('API_URL', 'API_URL is required in production');
       require('CLOUDINARY_URL', 'CLOUDINARY_URL is required in production');
       require('LOG_HASH_KEY', 'LOG_HASH_KEY is required in production');
+      require('SECOND_STEP_KEY', 'SECOND_STEP_KEY is required in production');
       if (data.MAIL_PROVIDER === 'console' && !data.ALLOW_CONSOLE_MAIL) {
         ctx.addIssue({
           code: 'custom',
@@ -321,6 +335,7 @@ export const envSchema = baseSchema
     APP_URL: data.APP_URL ? stripTrailingSlash(data.APP_URL) : undefined,
     CLIENT_IP_HEADER: data.CLIENT_IP_HEADER?.toLowerCase(),
     LOG_HASH_KEY: data.LOG_HASH_KEY ?? DEV_LOG_HASH_KEY,
+    SECOND_STEP_KEY: data.SECOND_STEP_KEY ?? DEV_SECOND_STEP_KEY,
   }));
 
 export type Env = z.output<typeof envSchema>;

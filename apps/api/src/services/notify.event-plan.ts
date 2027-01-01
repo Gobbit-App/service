@@ -1,5 +1,6 @@
 import type { ItemRow } from '@gobbit/db';
 import type { CategoryVisibility } from '@gobbit/shared';
+import { atHeldRoles } from '@gobbit/shared/reminders';
 import { eventAudience, type AudienceMember } from '@gobbit/shared/event-constants';
 import type { ClaimedNotice } from '../repositories/event-notify.repo';
 import type { DeliveryInsert, PlanningRepo, Recipient } from '../repositories/notifications.repo';
@@ -47,6 +48,8 @@ export function planEventNotice(input: {
   recipients: ReadonlyMap<string, Recipient>;
   muted: ReadonlySet<string>;
   pushOn: boolean;
+  /** D721: who the stored roles would notify. */
+  heldAudience?: readonly string[];
 }): { rows: DeliveryInsert[]; records: EventNoticeRecord[] } {
   const { claimed, audience, ctx, recipients, muted, pushOn } = input;
   const { item, noticeId, fireAt } = claimed;
@@ -55,12 +58,14 @@ export function planEventNotice(input: {
   const records: EventNoticeRecord[] = [{ ...subject, outcome: 'planned' }];
 
   const notify = storedEventPayload(item).notify;
+  const leftOut = new Set(input.heldAudience);
   if (!ctx.personal && notify.audience.mode === 'people') {
-    const kept = new Set(audience);
-    for (const userId of notify.audience.userIds) {
-      if (!kept.has(userId))
-        records.push({ ...subject, userId, outcome: 'skipped', reason: 'ineligible' });
-    }
+    for (const userId of notify.audience.userIds) leftOut.add(userId);
+  }
+  const kept = new Set(audience);
+  for (const userId of leftOut) {
+    if (!kept.has(userId))
+      records.push({ ...subject, userId, outcome: 'skipped', reason: 'ineligible' });
   }
 
   for (const userId of audience) {
@@ -119,10 +124,12 @@ export async function planDueEvents(
       ctx = await repo.deckContext(deckId);
       contexts.set(deckId, ctx);
     }
-    const audience = audienceOf(claimed.item, ctx, visibilities.get(id) ?? []);
+    const seen = visibilities.get(id) ?? [];
+    const audience = audienceOf(claimed.item, ctx, seen);
     const plan = planEventNotice({
       claimed,
       audience,
+      heldAudience: audienceOf(claimed.item, { ...ctx, members: atHeldRoles(ctx.members) }, seen),
       ctx,
       recipients: await repo.recipients(deckId, audience),
       muted: await repo.mutedAmong(id, audience),

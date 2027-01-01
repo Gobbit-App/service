@@ -11,6 +11,7 @@ it('0045 keeps people who already have a session as joined, and rolls back', asy
   const joined = await createAccountUser(t.db);
   const invited = await createAccountUser(t.db);
   const { session } = await openSession(t.db, joined);
+  expect(await rollbackLatest(t.pool)).toBe('0048_second_step');
   expect(await rollbackLatest(t.pool)).toBe('0047_reader_language');
   expect(await rollbackLatest(t.pool)).toBe('0046_item_last_checked');
   expect(await rollbackLatest(t.pool)).toBe('0045_waitlist_summary_registered');

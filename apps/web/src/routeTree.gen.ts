@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as SecondStepRouteImport } from './routes/second-step'
 import { Route as SetPasswordRouteImport } from './routes/set-password'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShareRouteImport } from './routes/share'
@@ -20,12 +21,14 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AccountReopenRouteImport } from './routes/account.reopen'
 import { Route as AdminDecksRouteImport } from './routes/admin.decks'
 import { Route as AdminDomainsRouteImport } from './routes/admin.domains'
+import { Route as AdminSecondStepRouteImport } from './routes/admin.second-step'
 import { Route as AdminWaitlistRouteImport } from './routes/admin.waitlist'
 import { Route as AuthErrorRouteImport } from './routes/auth.error'
 import { Route as DSlugRouteImport } from './routes/d.$slug'
 import { Route as IItemIdRouteImport } from './routes/i.$itemId'
 import { Route as SettingsDeleteRouteImport } from './routes/settings_.delete'
 import { Route as SettingsProfileRouteImport } from './routes/settings_.profile'
+import { Route as SettingsSecondStepRouteImport } from './routes/settings_.second-step'
 import { Route as DSlugIndexRouteImport } from './routes/d.$slug.index'
 import { Route as DSlugArchivedRouteImport } from './routes/d.$slug.archived'
 import { Route as DSlugBrowseRouteImport } from './routes/d.$slug.browse'
@@ -63,6 +66,11 @@ const SavedRoute = SavedRouteImport.update({
   path: '/saved',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SecondStepRoute = SecondStepRouteImport.update({
+  id: '/second-step',
+  path: '/second-step',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SetPasswordRoute = SetPasswordRouteImport.update({
   id: '/set-password',
   path: '/set-password',
@@ -98,6 +106,11 @@ const AdminDomainsRoute = AdminDomainsRouteImport.update({
   path: '/admin/domains',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminSecondStepRoute = AdminSecondStepRouteImport.update({
+  id: '/admin/second-step',
+  path: '/admin/second-step',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminWaitlistRoute = AdminWaitlistRouteImport.update({
   id: '/admin/waitlist',
   path: '/admin/waitlist',
@@ -126,6 +139,11 @@ const SettingsDeleteRoute = SettingsDeleteRouteImport.update({
 const SettingsProfileRoute = SettingsProfileRouteImport.update({
   id: '/settings_/profile',
   path: '/settings/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsSecondStepRoute = SettingsSecondStepRouteImport.update({
+  id: '/settings_/second-step',
+  path: '/settings/second-step',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DSlugIndexRoute = DSlugIndexRouteImport.update({
@@ -214,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/join': typeof JoinRoute
   '/notifications': typeof NotificationsRoute
   '/saved': typeof SavedRoute
+  '/second-step': typeof SecondStepRoute
   '/set-password': typeof SetPasswordRoute
   '/settings': typeof SettingsRoute
   '/share': typeof ShareRoute
@@ -221,12 +240,14 @@ export interface FileRoutesByFullPath {
   '/account/reopen': typeof AccountReopenRoute
   '/admin/decks': typeof AdminDecksRoute
   '/admin/domains': typeof AdminDomainsRoute
+  '/admin/second-step': typeof AdminSecondStepRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/auth/error': typeof AuthErrorRoute
   '/d/$slug': typeof DSlugRouteWithChildren
   '/i/$itemId': typeof IItemIdRoute
   '/settings/delete': typeof SettingsDeleteRoute
   '/settings/profile': typeof SettingsProfileRoute
+  '/settings/second-step': typeof SettingsSecondStepRoute
   '/d/$slug/archived': typeof DSlugArchivedRoute
   '/d/$slug/browse': typeof DSlugBrowseRoute
   '/d/$slug/favorites': typeof DSlugFavoritesRoute
@@ -249,6 +270,7 @@ export interface FileRoutesByTo {
   '/join': typeof JoinRoute
   '/notifications': typeof NotificationsRoute
   '/saved': typeof SavedRoute
+  '/second-step': typeof SecondStepRoute
   '/set-password': typeof SetPasswordRoute
   '/settings': typeof SettingsRoute
   '/share': typeof ShareRoute
@@ -256,11 +278,13 @@ export interface FileRoutesByTo {
   '/account/reopen': typeof AccountReopenRoute
   '/admin/decks': typeof AdminDecksRoute
   '/admin/domains': typeof AdminDomainsRoute
+  '/admin/second-step': typeof AdminSecondStepRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/auth/error': typeof AuthErrorRoute
   '/i/$itemId': typeof IItemIdRoute
   '/settings/delete': typeof SettingsDeleteRoute
   '/settings/profile': typeof SettingsProfileRoute
+  '/settings/second-step': typeof SettingsSecondStepRoute
   '/d/$slug/archived': typeof DSlugArchivedRoute
   '/d/$slug/browse': typeof DSlugBrowseRoute
   '/d/$slug/favorites': typeof DSlugFavoritesRoute
@@ -284,6 +308,7 @@ export interface FileRoutesById {
   '/join': typeof JoinRoute
   '/notifications': typeof NotificationsRoute
   '/saved': typeof SavedRoute
+  '/second-step': typeof SecondStepRoute
   '/set-password': typeof SetPasswordRoute
   '/settings': typeof SettingsRoute
   '/share': typeof ShareRoute
@@ -291,12 +316,14 @@ export interface FileRoutesById {
   '/account/reopen': typeof AccountReopenRoute
   '/admin/decks': typeof AdminDecksRoute
   '/admin/domains': typeof AdminDomainsRoute
+  '/admin/second-step': typeof AdminSecondStepRoute
   '/admin/waitlist': typeof AdminWaitlistRoute
   '/auth/error': typeof AuthErrorRoute
   '/d/$slug': typeof DSlugRouteWithChildren
   '/i/$itemId': typeof IItemIdRoute
   '/settings_/delete': typeof SettingsDeleteRoute
   '/settings_/profile': typeof SettingsProfileRoute
+  '/settings_/second-step': typeof SettingsSecondStepRoute
   '/d/$slug/archived': typeof DSlugArchivedRoute
   '/d/$slug/browse': typeof DSlugBrowseRoute
   '/d/$slug/favorites': typeof DSlugFavoritesRoute
@@ -321,6 +348,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/notifications'
     | '/saved'
+    | '/second-step'
     | '/set-password'
     | '/settings'
     | '/share'
@@ -328,12 +356,14 @@ export interface FileRouteTypes {
     | '/account/reopen'
     | '/admin/decks'
     | '/admin/domains'
+    | '/admin/second-step'
     | '/admin/waitlist'
     | '/auth/error'
     | '/d/$slug'
     | '/i/$itemId'
     | '/settings/delete'
     | '/settings/profile'
+    | '/settings/second-step'
     | '/d/$slug/archived'
     | '/d/$slug/browse'
     | '/d/$slug/favorites'
@@ -356,6 +386,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/notifications'
     | '/saved'
+    | '/second-step'
     | '/set-password'
     | '/settings'
     | '/share'
@@ -363,11 +394,13 @@ export interface FileRouteTypes {
     | '/account/reopen'
     | '/admin/decks'
     | '/admin/domains'
+    | '/admin/second-step'
     | '/admin/waitlist'
     | '/auth/error'
     | '/i/$itemId'
     | '/settings/delete'
     | '/settings/profile'
+    | '/settings/second-step'
     | '/d/$slug/archived'
     | '/d/$slug/browse'
     | '/d/$slug/favorites'
@@ -390,6 +423,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/notifications'
     | '/saved'
+    | '/second-step'
     | '/set-password'
     | '/settings'
     | '/share'
@@ -397,12 +431,14 @@ export interface FileRouteTypes {
     | '/account/reopen'
     | '/admin/decks'
     | '/admin/domains'
+    | '/admin/second-step'
     | '/admin/waitlist'
     | '/auth/error'
     | '/d/$slug'
     | '/i/$itemId'
     | '/settings_/delete'
     | '/settings_/profile'
+    | '/settings_/second-step'
     | '/d/$slug/archived'
     | '/d/$slug/browse'
     | '/d/$slug/favorites'
@@ -426,6 +462,7 @@ export interface RootRouteChildren {
   JoinRoute: typeof JoinRoute
   NotificationsRoute: typeof NotificationsRoute
   SavedRoute: typeof SavedRoute
+  SecondStepRoute: typeof SecondStepRoute
   SetPasswordRoute: typeof SetPasswordRoute
   SettingsRoute: typeof SettingsRoute
   ShareRoute: typeof ShareRoute
@@ -433,12 +470,14 @@ export interface RootRouteChildren {
   AccountReopenRoute: typeof AccountReopenRoute
   AdminDecksRoute: typeof AdminDecksRoute
   AdminDomainsRoute: typeof AdminDomainsRoute
+  AdminSecondStepRoute: typeof AdminSecondStepRoute
   AdminWaitlistRoute: typeof AdminWaitlistRoute
   AuthErrorRoute: typeof AuthErrorRoute
   DSlugRoute: typeof DSlugRouteWithChildren
   IItemIdRoute: typeof IItemIdRoute
   SettingsDeleteRoute: typeof SettingsDeleteRoute
   SettingsProfileRoute: typeof SettingsProfileRoute
+  SettingsSecondStepRoute: typeof SettingsSecondStepRoute
   IItemIdEditRoute: typeof IItemIdEditRoute
 }
 
@@ -470,6 +509,13 @@ declare module '@tanstack/react-router' {
       path: '/saved'
       fullPath: '/saved'
       preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/second-step': {
+      id: '/second-step'
+      path: '/second-step'
+      fullPath: '/second-step'
+      preLoaderRoute: typeof SecondStepRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/set-password': {
@@ -521,6 +567,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDomainsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/second-step': {
+      id: '/admin/second-step'
+      path: '/admin/second-step'
+      fullPath: '/admin/second-step'
+      preLoaderRoute: typeof AdminSecondStepRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/waitlist': {
       id: '/admin/waitlist'
       path: '/admin/waitlist'
@@ -561,6 +614,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/profile'
       fullPath: '/settings/profile'
       preLoaderRoute: typeof SettingsProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings_/second-step': {
+      id: '/settings_/second-step'
+      path: '/settings/second-step'
+      fullPath: '/settings/second-step'
+      preLoaderRoute: typeof SettingsSecondStepRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/d/$slug/': {
@@ -721,6 +781,7 @@ const rootRouteChildren: RootRouteChildren = {
   JoinRoute: JoinRoute,
   NotificationsRoute: NotificationsRoute,
   SavedRoute: SavedRoute,
+  SecondStepRoute: SecondStepRoute,
   SetPasswordRoute: SetPasswordRoute,
   SettingsRoute: SettingsRoute,
   ShareRoute: ShareRoute,
@@ -728,12 +789,14 @@ const rootRouteChildren: RootRouteChildren = {
   AccountReopenRoute: AccountReopenRoute,
   AdminDecksRoute: AdminDecksRoute,
   AdminDomainsRoute: AdminDomainsRoute,
+  AdminSecondStepRoute: AdminSecondStepRoute,
   AdminWaitlistRoute: AdminWaitlistRoute,
   AuthErrorRoute: AuthErrorRoute,
   DSlugRoute: DSlugRouteWithChildren,
   IItemIdRoute: IItemIdRoute,
   SettingsDeleteRoute: SettingsDeleteRoute,
   SettingsProfileRoute: SettingsProfileRoute,
+  SettingsSecondStepRoute: SettingsSecondStepRoute,
   IItemIdEditRoute: IItemIdEditRoute,
 }
 export const routeTree = rootRouteImport

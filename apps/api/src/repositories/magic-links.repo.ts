@@ -15,6 +15,8 @@ export interface NewMagicLink {
   requestedIp?: string | null;
   domainId?: string | null;
   setsPassword?: boolean;
+  /** D728: hand-off rows only. */
+  secondStepAt?: Date | null;
 }
 
 export function createMagicLinksRepo(db: DbExecutor) {
@@ -35,6 +37,7 @@ export function createMagicLinksRepo(db: DbExecutor) {
           requestedIp: v.requestedIp ?? null,
           domainId: v.domainId ?? null,
           setsPassword: v.setsPassword ?? false,
+          secondStepAt: v.secondStepAt ?? null,
         })
         .returning();
       return row;
@@ -99,6 +102,22 @@ export function createMagicLinksRepo(db: DbExecutor) {
           and(
             eq(magicLinks.email, email),
             or(eq(magicLinks.purpose, 'handoff'), eq(magicLinks.setsPassword, true)),
+            isNull(magicLinks.usedAt),
+            gt(magicLinks.expiresAt, now),
+          ),
+        );
+    },
+
+    /** D727: voids the address's unused hand-off links. */
+    async voidHandoffs(email: string, now: Date): Promise<void> {
+      await db
+        .update(magicLinks)
+        // Spent, and expired at the epoch so a consume already waiting on the row fails.
+        .set({ usedAt: now, expiresAt: new Date(0) })
+        .where(
+          and(
+            eq(magicLinks.email, email),
+            eq(magicLinks.purpose, 'handoff'),
             isNull(magicLinks.usedAt),
             gt(magicLinks.expiresAt, now),
           ),

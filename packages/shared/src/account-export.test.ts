@@ -61,6 +61,12 @@ const example = () => ({
     },
   ],
   searches: [{ query: 'wifi', at }],
+  secondStep: {
+    authenticatorApp: { createdAt: at, confirmedAt: at, lastUsedAt: null },
+    passkeys: [{ createdAt: at, lastUsedAt: null }],
+    recoveryCodes: [{ createdAt: at, usedAt: null }],
+    rememberedDevices: [{ passedAt: at, expiresAt: at }],
+  },
   devices: {
     sessions: [{ createdAt: at, lastSeenAt: at, browser: 'Firefox' }],
     pushSubscriptions: [{ createdAt: at }],

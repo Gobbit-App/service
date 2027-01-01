@@ -29,6 +29,16 @@ const deck = z.object({
   cards: z.array(card),
 });
 
+// 072: dates only, never a key, a hash or a credential id (FR-028)
+const secondStep = z.object({
+  authenticatorApp: z
+    .object({ createdAt: at, confirmedAt: nullableString, lastUsedAt: nullableString })
+    .nullable(),
+  passkeys: z.array(z.object({ createdAt: at, lastUsedAt: nullableString })),
+  recoveryCodes: z.array(z.object({ createdAt: at, usedAt: nullableString })),
+  rememberedDevices: z.array(z.object({ passedAt: at, expiresAt: at })),
+});
+
 export const accountExportSchema = z.object({
   format: z.literal('gobbit-account-export'),
   version: z.literal(1),
@@ -59,6 +69,7 @@ export const accountExportSchema = z.object({
   invitesSent: z.array(z.object({ deck: z.string(), role: z.string(), state: z.string(), at })),
   reportsMade: z.array(reportsMadeEntrySchema),
   searches: z.array(z.object({ query: z.string(), at })),
+  secondStep,
   devices: z.object({
     sessions: z.array(z.object({ createdAt: at, lastSeenAt: at, browser: z.string() })),
     pushSubscriptions: z.array(z.object({ createdAt: at })),

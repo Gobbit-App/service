@@ -1,7 +1,9 @@
 import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
+import { roleInForce } from '../access/authorize';
 import type { MemberRole } from '@gobbit/shared';
 import {
   analyticsConsentEvents,
+  authenticatorApps,
   categories,
   deckInvites,
   decks,
@@ -15,7 +17,10 @@ import {
   itemReactions,
   items,
   memberships,
+  passkeys,
   pushSubscriptions,
+  recoveryCodes,
+  rememberedDevices,
   searchQueries,
   sessions,
   surveyResponses,
@@ -80,7 +85,7 @@ export function createAccountExportRepo(db: DbExecutor) {
     },
 
     /** Live decks the person is a member of (owned decks count as owner), oldest first. */
-    async decks(userId: string, accountId: string): Promise<ExportDeck[]> {
+    async decks(userId: string, accountId: string, stepPassed: boolean): Promise<ExportDeck[]> {
       const owned = await db
         .select({ id: decks.id, name: decks.name, kind: decks.kind, joinedAt: decks.createdAt })
         .from(decks)
@@ -107,7 +112,9 @@ export function createAccountExportRepo(db: DbExecutor) {
       return [
         ...owned.map((d) => ({ ...d, role: 'owner' as const })),
         ...shared.map((d) => ({ ...d, joinedAt: d.joinedAt! })),
-      ].sort((a, b) => a.joinedAt.getTime() - b.joinedAt.getTime());
+      ]
+        .map((d) => ({ ...d, role: roleInForce(d.role, d.kind, stepPassed) }))
+        .sort((a, b) => a.joinedAt.getTime() - b.joinedAt.getTime());
     },
 
     /** Cards the person created that are live and visible to them, with their favorite flag. */
@@ -344,6 +351,39 @@ export function createAccountExportRepo(db: DbExecutor) {
         .from(passwordCredentials)
         .where(eq(passwordCredentials.userId, userId));
       return row ?? null;
+    },
+
+    /** 072: dates only; the sealed key, hashes and credential ids are never selected. */
+    async secondStep(userId: string) {
+      const [app] = await db
+        .select({
+          createdAt: authenticatorApps.createdAt,
+          confirmedAt: authenticatorApps.confirmedAt,
+          lastUsedAt: authenticatorApps.lastUsedAt,
+        })
+        .from(authenticatorApps)
+        .where(eq(authenticatorApps.userId, userId));
+      return {
+        authenticatorApp: app ?? null,
+        passkeys: await db
+          .select({ createdAt: passkeys.createdAt, lastUsedAt: passkeys.lastUsedAt })
+          .from(passkeys)
+          .where(eq(passkeys.userId, userId))
+          .orderBy(asc(passkeys.createdAt)),
+        recoveryCodes: await db
+          .select({ createdAt: recoveryCodes.createdAt, usedAt: recoveryCodes.usedAt })
+          .from(recoveryCodes)
+          .where(eq(recoveryCodes.userId, userId))
+          .orderBy(asc(recoveryCodes.createdAt)),
+        rememberedDevices: await db
+          .select({
+            passedAt: rememberedDevices.passedAt,
+            expiresAt: rememberedDevices.expiresAt,
+          })
+          .from(rememberedDevices)
+          .where(eq(rememberedDevices.userId, userId))
+          .orderBy(asc(rememberedDevices.passedAt)),
+      };
     },
   };
 }

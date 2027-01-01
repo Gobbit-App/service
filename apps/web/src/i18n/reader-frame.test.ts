@@ -27,6 +27,7 @@ const READER = [
   '/settings',
   '/settings_/profile',
   '/settings_/delete',
+  '/settings_/second-step',
 ];
 const ENGLISH = [
   '/d/$slug/new',
@@ -41,8 +42,10 @@ const ENGLISH = [
   '/admin/waitlist',
   '/admin/decks',
   '/admin/domains',
+  '/admin/second-step',
   '/account/reopen',
   '/set-password',
+  '/second-step',
   '/sign-in',
   '/auth/error',
   '/join',

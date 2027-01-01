@@ -145,3 +145,14 @@ describe('Hebrew problem copy (D592)', () => {
     expect(problemMessages(new ApiError(500, null), 'en')).toEqual([GENERIC_SAVE_ERROR]);
   });
 });
+
+describe('a missing second step (072)', () => {
+  const refused = (reason: string) =>
+    new ApiError(403, { type: '/problems/second-step-required', title: 'T', status: 403, reason });
+
+  it('names the setup for not_set_up only, in both languages', () => {
+    expect(problemMessages(refused('not_set_up'))).toEqual([PROBLEM_COPY.en.notSetUp]);
+    expect(lifecycleErrorMessage(refused('not_set_up'), 'x', 'he')).toBe(PROBLEM_COPY.he.notSetUp);
+    expect(problemMessages(refused('not_fresh'))).toEqual(['T']);
+  });
+});

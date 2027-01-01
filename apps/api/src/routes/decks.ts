@@ -88,7 +88,7 @@ export function registerDecksRoutes(app: OpenAPIHono<AppEnv>, services: Services
   app.openapi(getRoute, async (c) => {
     const user = getUser(c);
     const { id } = c.req.valid('param');
-    const deck = await services.decks.get(user, id);
+    const deck = await services.decks.get(user, id, c.get('requestId'));
     return c.json(deck, 200);
   });
 
@@ -178,6 +178,7 @@ export function registerDecksRoutes(app: OpenAPIHono<AppEnv>, services: Services
     return c.json(
       await services.auth.createHandoff({
         user,
+        sessionId: c.get('auth')!.session.id,
         deck: id,
         next: body?.next,
         requestId: c.get('requestId'),

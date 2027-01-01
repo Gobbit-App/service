@@ -9,9 +9,25 @@ const NOW = new Date('2026-01-10T12:00:00.000Z');
 const UUID = '11111111-1111-4111-8111-111111111111';
 const CTX = { requestId: 'req-1' };
 
-const caller = { id: 'caller', accountId: 'acc-owner', email: 'o@x.co', displayName: 'Olga' };
+const caller = {
+  id: 'caller',
+  accountId: 'acc-owner',
+  email: 'o@x.co',
+  displayName: 'Olga',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 const deck = { id: UUID, slug: 'family', name: 'Family Deck', ownerAccountId: 'acc-owner' };
-const invitee = { id: 'inv', accountId: 'acc-inv', email: 'new@x.co', displayName: 'new' };
+const invitee = {
+  id: 'inv',
+  accountId: 'acc-inv',
+  email: 'new@x.co',
+  displayName: 'new',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 
 const membershipRow = (overrides: Record<string, unknown> = {}) =>
   ({
@@ -73,6 +89,7 @@ describe('createMembershipsService', () => {
     magicLinks.expireUnusedForDeckInvite = vi.fn();
 
     deps = {
+      recentStep: { forDeck: () => {} },
       env: { API_URL: 'https://api.test', INVITE_TTL_DAYS: 7, MEMBER_INVITE_TTL_DAYS: 14 },
       deckInvites,
       waitlist: { detachDeckInvite: vi.fn() },
@@ -200,7 +217,15 @@ describe('createMembershipsService', () => {
       });
 
       it('leaves invitedBy null for viewers without member.invite', async () => {
-        const reader = { id: 'rdr', accountId: 'acc-r', email: 'r@x.co', displayName: 'Rae' };
+        const reader = {
+          id: 'rdr',
+          accountId: 'acc-r',
+          email: 'r@x.co',
+          displayName: 'Rae',
+          secondStepAt: new Date(),
+          hasMethod: true,
+          stepPassed: true,
+        };
         memberships.findActive.mockResolvedValue(
           membershipRow({ userId: 'rdr', acceptedAt: NOW, role: 'reader' }),
         );

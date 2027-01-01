@@ -1,4 +1,4 @@
-import { expect, signInByMagicLink, test } from '../../fixtures/identity';
+import { adminApiContext, expect, passSecondStep, test } from '../../fixtures/identity';
 import { latestMessage } from '../../lib/mailbox';
 import { ADMIN_EMAIL } from '../../lib/stack-config';
 import { stack, webUrl } from '../../lib/stack';
@@ -46,6 +46,7 @@ test('reopening restores the profile, the personal deck, the co-owner seat and a
   const path = await reopenPath(user.email);
   await page.goto(webUrl(path));
   await page.getByRole('button', { name: 'Reopen my account' }).click();
+  await passSecondStep(page, user.email);
   // The root goes on to the personal deck.
   await expect(page).toHaveURL(webUrl('/d/me'));
 
@@ -69,7 +70,7 @@ test('reopening restores the profile, the personal deck, the co-owner seat and a
 });
 
 test('a platform admin sees the blocked message @full', async ({ playwright, browser }) => {
-  const { api } = await signInByMagicLink(playwright, ADMIN_EMAIL);
+  const api = await adminApiContext(playwright, ADMIN_EMAIL);
   await api.put('me/analytics-consent', { data: { value: 'declined', source: 'settings' } });
   const context = await browser.newContext({
     baseURL: stack.webUrl,

@@ -153,6 +153,7 @@ describe('createAuthService', () => {
   beforeEach(() => {
     sessions = {
       create: vi.fn(async (input) => ({ id: 'new', ...input })),
+      findSecondStepAt: vi.fn().mockResolvedValue(null),
       findActiveByTokenHash: vi.fn(),
       touch: vi.fn(),
     };
@@ -298,6 +299,13 @@ describe('createAuthService', () => {
   describe('exchangeForBearer', () => {
     const auth = (via: string, kind: string) =>
       ({ user, via, session: sessionRow({ kind }) }) as unknown as Authenticated;
+
+    it('mints nothing from a session that ended while the request ran', async () => {
+      sessions.findSecondStepAt.mockResolvedValue(undefined);
+      const err = await service.exchangeForBearer(auth('cookie', 'cookie'), null).catch((e) => e);
+      expect(err.type).toBe('/problems/session-invalid');
+      expect(sessions.create).not.toHaveBeenCalled();
+    });
 
     it('mints a separate bearer session for a cookie session', async () => {
       const result = await service.exchangeForBearer(auth('cookie', 'cookie'), 'ua');

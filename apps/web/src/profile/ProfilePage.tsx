@@ -7,6 +7,7 @@ import { useSignOut } from '../app/use-sign-out';
 import { useFrameLanguage } from '../i18n/reader-frame';
 import { DataSection } from '../settings/DataSection';
 import { PasswordSection } from '../settings/PasswordSection';
+import { SecondStepSection } from '../settings/SecondStepSection';
 import { SettingsSection } from '../settings/SettingsSection';
 import { Button } from '../ui/buttons/Button';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
@@ -38,6 +39,7 @@ export function ProfilePage(): ReactElement {
         />
       </SettingsSection>
       <PasswordSection email={me.data.user.email} />
+      <SecondStepSection />
       <DataSection />
       <SettingsSection title={copy.account}>
         <Button

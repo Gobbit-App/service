@@ -33,6 +33,8 @@ export type ProblemCopy = {
   connection: string;
   forbidden: string;
   notFound: string;
+  /** 072: the action needs a second step the person has not set up. */
+  notSetUp: string;
   types: Record<string, string>;
 };
 
@@ -43,6 +45,7 @@ export const PROBLEM_COPY: Record<Language, ProblemCopy> = {
     connection: 'Check your connection and try again.',
     forbidden: "You don't have permission to do that.",
     notFound: 'This card is no longer available.',
+    notSetUp: 'Set up a second step to do this.',
     types: { ...LIFECYCLE_PROBLEM_COPY, ...SURVEY_PROBLEM_COPY, ...SURVEY_PUBLISH_COPY },
   },
   he: {
@@ -50,6 +53,7 @@ export const PROBLEM_COPY: Record<Language, ProblemCopy> = {
     connection: 'כדאי לבדוק את החיבור ולנסות שוב.',
     forbidden: 'אין לכם הרשאה לבצע את הפעולה הזאת.',
     notFound: 'הכרטיס הזה כבר לא זמין.',
+    notSetUp: 'כדי לעשות את זה צריך להגדיר שלב שני.',
     types: {
       '/problems/use-restore': 'כרטיסים בארכיון חוזרים דרך "שחזור".',
       '/problems/invalid-transition':

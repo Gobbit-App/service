@@ -56,6 +56,7 @@ describe('createDecksService', () => {
     capture = captureLogger();
 
     service = createDecksService({
+      recentStep: { forDeck: () => {}, require: () => {} },
       decks: decksRepo,
       categories: categoriesRepo,
       memberships: membershipsRepo,
@@ -68,6 +69,9 @@ describe('createDecksService', () => {
       accountId: 'account-1',
       email: 'test@example.com',
       displayName: 'test',
+      secondStepAt: new Date(),
+      hasMethod: true,
+      stepPassed: true,
     };
   });
 
@@ -417,6 +421,7 @@ describe('createDecksService', () => {
     it('lets the owner change it, purges, and logs updated with the new language', async () => {
       const purgeDeck = vi.fn();
       service = createDecksService({
+        recentStep: { forDeck: () => {}, require: () => {} },
         decks: decksRepo,
         categories: categoriesRepo,
         memberships: membershipsRepo,

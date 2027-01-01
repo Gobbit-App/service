@@ -62,10 +62,12 @@ import { createDeckDomainsRepo } from '../repositories/deck-domains.repo';
 import * as deckDomainChanges from '../repositories/deck-domain-changes.repo';
 import { createPageCache } from '../public/page-cache';
 import { extractPage } from '../fetch/extract-page';
+import { createRecentStep } from '../access/recent-step';
 import { createDecksService } from './decks.service';
 import { createAdminDecksService } from './admin-decks.service';
 import { DECK_DECISION_LEVELS, type DeckDecisions } from './decks.events';
 import { createCategoriesService } from './categories.service';
+import type { SecondStepDecisions } from './second-step.events';
 import type { CategoryDecisions } from './categories.events';
 import { createReactionsService } from './reactions.service';
 import type { ReactionDecisions } from './reactions.events';
@@ -90,6 +92,7 @@ import { rateLimitDecisions } from '../middleware/rate-limit-refused';
 import { createGoogleSignInRepo } from '../repositories/google-sign-in.repo';
 import { createPasswordService } from './password.service';
 import { createPasswordCredentialsRepo } from '../repositories/password-credentials.repo';
+import { buildSecondStepService } from './second-step-wiring';
 import { createAuthService, type CallbackRepos, type CallbackTransaction } from './auth.service';
 import { createMembershipsService } from './memberships.service';
 import { buildShareService, type ShareWiring } from '../share/wiring';
@@ -346,7 +349,14 @@ export function buildServices({
   const transaction: CallbackTransaction = (fn) =>
     db.transaction((tx) => fn(buildCallbackRepos(tx, registration)));
   const deckOrigin = createDeckOrigin(env, createDeckDomainsRepo(db));
+  const adminServices = buildAdminServices({ db, env, mailer, now, logger });
+  const recentStep = createRecentStep({
+    windowHours: env.SENSITIVE_SECOND_CHECK_WINDOW,
+    isAdmin: adminServices.platformAdmins.is,
+    now,
+  });
   const inviteLinks = createInviteLinksService({
+    recentStep,
     env,
     now,
     origin: env.APP_URL ?? env.API_URL,
@@ -379,7 +389,6 @@ export function buildServices({
     }),
   });
 
-  const adminServices = buildAdminServices({ db, env, mailer, now, logger });
   const itemsService = createItemsService({
     decks,
     categories,
@@ -443,6 +452,7 @@ export function buildServices({
   });
 
   const decksService = createDecksService({
+    recentStep,
     decks,
     categories,
     memberships,
@@ -450,6 +460,7 @@ export function buildServices({
     summaries: memberSummaries,
     isPlatformAdmin: adminServices.platformAdmins.is,
     now,
+    gateDecisions: decisionLogger<SecondStepDecisions>('second-step', { parent: logger }),
     decisions: decisionLogger<DeckDecisions>('deck', {
       parent: logger,
       levels: DECK_DECISION_LEVELS,
@@ -600,7 +611,17 @@ export function buildServices({
     }),
     auth: authService,
     password: passwordService,
+    secondStep: buildSecondStepService({
+      db,
+      env,
+      mailer,
+      rateLimits,
+      platformAdmins: adminServices.platformAdmins,
+      logger,
+      now,
+    }),
     members: createMembershipsService({
+      recentStep,
       env,
       now,
       mailer,
@@ -624,6 +645,7 @@ export function buildServices({
     }),
     decks: decksService,
     categories: createCategoriesService({
+      recentStep,
       decks,
       categories,
       memberships,
@@ -676,6 +698,7 @@ export function buildServices({
       deckService: decksService,
       platformAdmins: adminServices.platformAdmins,
       adminEmails: env.PLATFORM_ADMINS,
+      sensitiveWindowHours: env.SENSITIVE_SECOND_CHECK_WINDOW,
       transaction: (fn) =>
         db.transaction((tx) =>
           fn({

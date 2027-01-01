@@ -5,6 +5,8 @@ const iso = (d: Date | null): string | null => (d ? d.toISOString() : null);
 
 /** D109: the debug view of a job; `costUsd` is Σ llm_calls for it. */
 export function toIngestJobDto(r: IngestJobRow, costUsd: number): IngestJob {
+  // D729: whether the sharer passed a second step is nobody else's business.
+  const { stepPassed: _stepPassed, ...raw } = r.raw ?? { images: [] };
   return {
     id: r.id,
     deckId: r.deckId,
@@ -12,7 +14,7 @@ export function toIngestJobDto(r: IngestJobRow, costUsd: number): IngestJob {
     channel: r.channel,
     clientLabel: r.clientLabel ?? null,
     status: r.status,
-    raw: r.raw ?? null,
+    raw: r.raw ? raw : null,
     normalized: r.normalized ?? null,
     extraction: r.extraction ?? null,
     dedup: r.dedup ?? null,

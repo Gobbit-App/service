@@ -1,8 +1,9 @@
 import type { MiddlewareHandler } from 'hono';
 import { getCookie } from 'hono/cookie';
 import type { AppEnv, Authenticated } from '../types';
-import { clearSessionCookie, sessionCookieName } from '../lib/cookies';
+import { clearSessionCookie, deviceCookieName, sessionCookieName } from '../lib/cookies';
 import type { DecisionLogger } from '../lib/decision-event';
+import type { SecondStepActor } from '../services/second-step.service';
 import type { SessionScopeDecisions } from '../services/domains.events';
 import { sessionInvalid } from '../errors/http-errors';
 import { isIngestToken } from '../ingest/ingest-token';
@@ -62,6 +63,11 @@ export function isIngestTokenRoute(method: string, path: string): boolean {
 export interface SessionAuthOptions {
   authenticate(credentials: { bearer?: string; cookie?: string }): Promise<Authenticated | null>;
   cookie: { secure: boolean; domain?: string };
+  /** D733: the time of the pass a remembered device brings, or null when the session stays pending. */
+  passRemembered?(
+    actor: Pick<SecondStepActor, 'userId' | 'sessionId' | 'email' | 'requestId' | 'domainId'>,
+    deviceToken: string,
+  ): Promise<Date | null>;
   decisions?: DecisionLogger<SessionScopeDecisions>;
 }
 
@@ -136,6 +142,28 @@ export function sessionAuth(opts: SessionAuthOptions): MiddlewareHandler<AppEnv>
         return next();
       }
       throw sessionInvalid({ 'Set-Cookie': clearSessionCookie(cookieOpts) });
+    }
+
+    const { user, session } = auth;
+    const device = getCookie(c, deviceCookieName(deckHost));
+    if (
+      session.kind === 'cookie' &&
+      !user.stepPassed &&
+      user.hasMethod &&
+      device &&
+      opts.passRemembered
+    ) {
+      const at = await opts.passRemembered(
+        {
+          userId: user.id,
+          sessionId: session.id,
+          email: user.email,
+          requestId: c.get('requestId'),
+          domainId: session.domainId ?? null,
+        },
+        device,
+      );
+      if (at) Object.assign(user, { secondStepAt: at, stepPassed: true });
     }
 
     c.set('user', auth.user);

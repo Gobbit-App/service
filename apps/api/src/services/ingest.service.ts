@@ -384,6 +384,8 @@ export function createIngestService(deps: {
       if (s.title?.trim()) raw.title = s.title.trim();
       if (s.timeZone) raw.timeZone = s.timeZone;
       if (s.smartShare === false) raw.smartShare = false;
+      // D729: from the resolved caller, never from the request.
+      if (user.stepPassed && user.hasMethod) raw.stepPassed = true;
 
       await jobs.create({
         id,

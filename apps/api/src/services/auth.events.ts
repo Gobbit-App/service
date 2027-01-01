@@ -87,6 +87,7 @@ export type AuthDecisions = {
     created: boolean;
     replaced: boolean;
     sessionsRevoked: number;
+    devicesForgotten: number;
   };
   'auth.password_sign_in': {
     outcome: (typeof PASSWORD_SIGN_IN_OUTCOMES)[number];

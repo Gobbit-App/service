@@ -26,6 +26,8 @@ export function toDeckDto(
   r: DeckRow & { domain?: DeckDomainRow | null },
   role: MemberRole,
   appOrigin = '',
+  /** The stored role; sent only when `role` is lowered from it (D721). */
+  held: MemberRole = role,
 ): Deck {
   return {
     id: r.id,
@@ -40,6 +42,7 @@ export function toDeckDto(
     ownerAccountId: r.ownerAccountId,
     domain: r.domain ? toDomainDto(r.domain, appOrigin) : null,
     role,
+    ...(held !== role && { heldRole: held as 'owner' | 'maintainer' }),
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),
   };

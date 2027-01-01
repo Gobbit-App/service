@@ -3,7 +3,15 @@ import { createEventsService } from './events.service';
 import type { MemberSummaries } from './member-summaries';
 import type { Actor } from '../types';
 
-const user = { id: 'me', accountId: 'acc', email: 'me@x.io', displayName: 'me' };
+const user = {
+  id: 'me',
+  accountId: 'acc',
+  email: 'me@x.io',
+  displayName: 'me',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 const actor: Actor = { user, via: 'session' };
 const deck = { id: 'd1', ownerAccountId: 'acc' };
 const at = new Date('2026-10-25T10:00:00.000Z');

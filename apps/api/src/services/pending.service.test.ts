@@ -12,7 +12,15 @@ const HOUR_MS = 3_600_000;
 const DECK = '00000000-0000-4000-8000-0000000000d1';
 const ME = '00000000-0000-4000-8000-0000000000a1';
 const OWNER = '00000000-0000-4000-8000-0000000000a2';
-const USER: CurrentUser = { id: ME, accountId: 'acc', email: 'me@example.test', displayName: 'me' };
+const USER: CurrentUser = {
+  id: ME,
+  accountId: 'acc',
+  email: 'me@example.test',
+  displayName: 'me',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 const DECK_ROW = { id: DECK, slug: 'home', name: 'Home', kind: 'shared' } as DeckRow;
 
 let seq = 0;
@@ -93,7 +101,7 @@ function service(
   ];
   const pendingIn = vi.fn(async () => rows);
   const svc = createPendingService({
-    decks: { listForUser: async () => [{ deck: DECK_ROW, role }] },
+    decks: { listForUser: async () => [{ deck: DECK_ROW, heldRole: role }] },
     reminders: {
       pendingIn,
       deckContext: async () => ({ personal: false, members }),

@@ -608,6 +608,9 @@ dialog .button-row .button__label,
 .sign-in-form .button--icon .button__label,
 .sign-in__alternatives .button__label,
 .settings-password .button__label,
+.settings-second-step .button__label,
+.second-step-reset .button--icon .button__label,
+.second-step .button--icon .button__label,
 .report-card__close .button__label,
 .card__reactions .button__label,
 .consent-prompt .button--icon .button__label {
@@ -1995,7 +1998,8 @@ dialog .button-row .button[data-tip]:not([aria-disabled='true'])::after,
   color: var(--color-muted);
 }
 
-.sign-in-form input {
+/* A toggle in the form keeps its own look; `:where` keeps `[readonly]` above winning. */
+.sign-in-form input:where(:not([type='checkbox'])) {
   min-height: var(--tap);
   padding: 0 12px;
   border: 1px solid var(--color-border);
@@ -2039,6 +2043,7 @@ dialog .button-row .button[data-tip]:not([aria-disabled='true'])::after,
 .card-editor select,
 .survey-form .field > input,
 .profile-form input,
+.second-step .field > input,
 .field > select,
 .admin-form__row > input,
 .admin-form__row > select,
@@ -2056,6 +2061,7 @@ dialog .button-row .button[data-tip]:not([aria-disabled='true'])::after,
 .card-editor select,
 .survey-form .field > input,
 .profile-form input,
+.second-step .field > input,
 .field > select,
 .admin-form__row > input,
 .admin-form__row > select,
@@ -2067,6 +2073,7 @@ dialog .button-row .button[data-tip]:not([aria-disabled='true'])::after,
 .card-editor input:not([type='radio'], [type='checkbox']):focus-visible,
 .profile-form input:focus-visible,
 .survey-form .field > input:focus-visible,
+.second-step .field > input:focus-visible,
 .card-editor textarea:focus-visible,
 .card-editor select:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -2595,6 +2602,40 @@ input[type='checkbox']:disabled {
 .token-secret__value {
   flex: 1;
   overflow-wrap: anywhere;
+}
+
+/* ---------- Settings: second step (072) ---------- */
+
+.second-step__state {
+  margin: 0;
+}
+
+.second-step__setup {
+  gap: var(--space-5);
+}
+
+.second-step__group {
+  justify-items: start;
+}
+
+.second-step__group > .field,
+.second-step__group > .token-secret__row {
+  justify-self: stretch;
+}
+
+.second-step__qr {
+  width: 12rem;
+  max-width: 100%;
+  height: auto;
+}
+
+.second-step__codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* ---------- Review queue (Phase 5, D107) ---------- */

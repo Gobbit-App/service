@@ -5,7 +5,15 @@ import { createLogHash } from '../lib/log-hash';
 import type { ProfileRow } from '../repositories/users.repo';
 import { createProfileService, type ProfileTxRepos } from './profile.service';
 
-const user = { id: 'u1', accountId: 'a1', email: 'ann.lee@example.com', displayName: 'ann.lee' };
+const user = {
+  id: 'u1',
+  accountId: 'a1',
+  email: 'ann.lee@example.com',
+  displayName: 'ann.lee',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 const NOW = new Date('2026-01-01T00:00:00.000Z');
 
 const world = {

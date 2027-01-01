@@ -106,6 +106,8 @@ export const ingestRawSchema = z.object({
   timeZone: z.string().optional(),
   /** Set to `false` when the sharer turned AI off for this share. */
   smartShare: z.literal(false).optional(),
+  /** D729: the sender had passed a second step; written by the server only. */
+  stepPassed: z.literal(true).optional(),
 });
 export type IngestRaw = z.infer<typeof ingestRawSchema>;
 

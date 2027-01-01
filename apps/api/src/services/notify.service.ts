@@ -1,4 +1,4 @@
-import { reminderDismissers, type DismisserMember } from '@gobbit/shared/reminders';
+import { atHeldRoles, reminderDismissers, type DismisserMember } from '@gobbit/shared/reminders';
 import type { CategoryVisibility } from '@gobbit/shared';
 import { Histogram } from 'prom-client';
 import type { DeckOriginOf } from '../domains/deck-origin';
@@ -86,22 +86,27 @@ export function createNotifyService(deps: {
   ): Promise<{ rows: DeliveryInsert[]; events: PlannedEvent[] }> {
     const { item, deadline } = claimed;
     const payload = storedPayload(item);
-    const dismissers = reminderDismissers({
-      mode: payload.dismiss.mode,
-      userIds: payload.dismiss.userIds,
-      createdBy: item.createdBy,
-      members: ctx.members,
-      categoryVisibilities: visibilities,
-      personalDeck: ctx.personal,
-    });
+    const dismissersAmong = (members: DismisserMember[]) =>
+      reminderDismissers({
+        mode: payload.dismiss.mode,
+        userIds: payload.dismiss.userIds,
+        createdBy: item.createdBy,
+        members,
+        categoryVisibilities: visibilities,
+        personalDeck: ctx.personal,
+      });
+    const dismissers = dismissersAmong(ctx.members);
     const events: PlannedEvent[] = [];
     const rows: DeliveryInsert[] = [];
     const chosen = new Set(dismissers);
+    // D721: also whoever the stored roles would have notified.
+    const leftOut = new Set(dismissersAmong(atHeldRoles(ctx.members)));
     if (!ctx.personal && payload.dismiss.mode === 'people') {
-      for (const userId of payload.dismiss.userIds) {
-        if (!chosen.has(userId)) {
-          events.push({ outcome: 'skipped', reason: 'ineligible', itemId: item.id, userId });
-        }
+      for (const userId of payload.dismiss.userIds) leftOut.add(userId);
+    }
+    for (const userId of leftOut) {
+      if (!chosen.has(userId)) {
+        events.push({ outcome: 'skipped', reason: 'ineligible', itemId: item.id, userId });
       }
     }
     const recipients = await repo.recipients(item.deckId, dismissers);

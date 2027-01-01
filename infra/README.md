@@ -34,7 +34,7 @@ phone ─HTTPS─▶ Cloudflare ─tunnel─▶ cloudflared (Dokploy compose ser
 
 **The repo drives the deploy (D341, ADR-073):** the Dokploy Compose service is a *Git* source (repository `https://github.com/Gobbit-App/service.git`, branch `main`, Compose path `./infra/docker-compose.yml`, Autodeploy on). Every deploy clones `main` and runs this file as committed, so a merged change (new service, env var, healthcheck) reaches production with nothing to copy, and CI's e2e job has already run the same base file (with the local and e2e overlays) with `up --wait`. Never edit the Compose in Dokploy; change it here. The CI webhook sends `ref: refs/heads/main`, which Dokploy checks against the branch. Dokploy writes its environment to `infra/.env` in the clone, next to the file.
 
-Dokploy environment for this Compose project — secrets only (D52): `DATABASE_URL`, `RESEND_API_KEY`, `CLOUDINARY_URL`, and optionally `OPENROUTER_API_KEY` (embeddings, Ask and ingestion; preferred) or the direct fallbacks `OPENAI_API_KEY` (embeddings) and `ANTHROPIC_API_KEY` (Ask and ingestion), plus `RESEND_WEBHOOK_SECRET` for email-in, and `LOG_HASH_KEY` (required: keys the hashes in decision events, ≥ 32 characters). `api` and `worker` share one environment (the `x-api-env` anchor), so every variable reaches both: the worker uploads, fetches and calls the extraction model. Setting up the shared database (role, database, extensions, external port, TLS) is in the root `README.md` → *Shared database*. Everything else (`API_URL`, `APP_URL`, `MAIL_PROVIDER`, `MAIL_FROM`, `CLIENT_IP_HEADER`, …) is a default in `docker-compose.yml`. Optional overrides: `API_IMAGE_TAG` / `WEB_IMAGE_TAG` (default `latest`), `CLOUDINARY_ROOT_FOLDER` (staging: `gobbit/staging`, because it shares the Cloudinary account with production), `PUBLIC_HOST`, `TRAEFIK_ENTRYPOINT`, `ASK_MODEL`, `EMBEDDING_MODEL`, `EXTRACT_MODEL`, `EXTRACT_ESCALATION_MODEL`, `INGEST_DAILY_CAP`, `SHORTCUT_URL` (the published Shortcut's iCloud link) and `INGEST_EMAIL_DOMAIN` (email-in, together with `RESEND_WEBHOOK_SECRET` and `RESEND_API_KEY`; see the root `README.md` and `docs/shortcut/README.md`). Email-in also needs MX records for that domain pointing at Resend; the webhook reaches the API through `web` (`/api/webhooks/resend/inbound`), so no extra route is needed. There is no Dokploy "Domains" entry; the router comes from the `web` labels. `COOKIE_SECURE` defaults to `true` and must stay that way.
+Dokploy environment for this Compose project — secrets only (D52): `DATABASE_URL`, `RESEND_API_KEY`, `CLOUDINARY_URL`, and optionally `OPENROUTER_API_KEY` (embeddings, Ask and ingestion; preferred) or the direct fallbacks `OPENAI_API_KEY` (embeddings) and `ANTHROPIC_API_KEY` (Ask and ingestion), plus `RESEND_WEBHOOK_SECRET` for email-in, `LOG_HASH_KEY` (required: keys the hashes in decision events, ≥ 32 characters) and `SECOND_STEP_KEY` (required: seals authenticator app keys, ≥ 32 characters, not the same as production's). `api` and `worker` share one environment (the `x-api-env` anchor), so every variable reaches both: the worker uploads, fetches and calls the extraction model. Setting up the shared database (role, database, extensions, external port, TLS) is in the root `README.md` → *Shared database*. Everything else (`API_URL`, `APP_URL`, `MAIL_PROVIDER`, `MAIL_FROM`, `CLIENT_IP_HEADER`, …) is a default in `docker-compose.yml`. Optional overrides: `API_IMAGE_TAG` / `WEB_IMAGE_TAG` (default `latest`), `CLOUDINARY_ROOT_FOLDER` (staging: `gobbit/staging`, because it shares the Cloudinary account with production), `PUBLIC_HOST`, `TRAEFIK_ENTRYPOINT`, `ASK_MODEL`, `EMBEDDING_MODEL`, `EXTRACT_MODEL`, `EXTRACT_ESCALATION_MODEL`, `INGEST_DAILY_CAP`, `SENSITIVE_SECOND_CHECK_WINDOW` (hours, 1–24, default 4), `SHORTCUT_URL` (the published Shortcut's iCloud link) and `INGEST_EMAIL_DOMAIN` (email-in, together with `RESEND_WEBHOOK_SECRET` and `RESEND_API_KEY`; see the root `README.md` and `docs/shortcut/README.md`). Email-in also needs MX records for that domain pointing at Resend; the webhook reaches the API through `web` (`/api/webhooks/resend/inbound`), so no extra route is needed. There is no Dokploy "Domains" entry; the router comes from the `web` labels. `COOKIE_SECURE` defaults to `true` and must stay that way.
 
 **Telling staging apart**: the images are the same in both environments, so the host `gobbit.niranhome.win` adds " (staging)" to the Gobbit title (`<title>`, install name, About), and the signed-in app and its sign-in screens use a mango accent instead of mint (`styles.css`, `data-env`). It is named in `packages/shared/src/environment.ts` and `apps/web/Caddyfile`; change both if staging moves. An app installed before this may need reinstalling to show the new name.
 
@@ -74,7 +74,7 @@ git -C /opt/gobbit/repo fetch origin main
 git -C /opt/gobbit/repo show origin/main:infra/production-deploy.sh | install -m 755 /dev/stdin /usr/local/sbin/gobbit-deploy
 ```
 
-**`/opt/gobbit/.env`** (root, mode 600) holds the secrets: `POSTGRES_PASSWORD` (`openssl rand -hex 32`; hex because it goes into a URL, and Postgres reads it only on first start), `LOG_HASH_KEY`, `CLOUDINARY_URL`, `RESEND_API_KEY`, and `CLOUDFLARE_TUNNEL_TOKEN` with `COMPOSE_PROFILES=tunnel`. Before Resend is set up, `MAIL_PROVIDER=console` and `ALLOW_CONSOLE_MAIL=true` print mail, sign-in links included, to the API log. `CLOUDINARY_ROOT_FOLDER` is `gobbit/prod` in the overlay, so production's uploads stay apart from staging's in the shared Cloudinary account.
+**`/opt/gobbit/.env`** (root, mode 600) holds the secrets: `POSTGRES_PASSWORD` (`openssl rand -hex 32`; hex because it goes into a URL, and Postgres reads it only on first start), `LOG_HASH_KEY`, `SECOND_STEP_KEY` (`openssl rand -hex 32`, not the same as staging's), `CLOUDINARY_URL`, `RESEND_API_KEY`, and `CLOUDFLARE_TUNNEL_TOKEN` with `COMPOSE_PROFILES=tunnel`. Before Resend is set up, `MAIL_PROVIDER=console` and `ALLOW_CONSOLE_MAIL=true` print mail, sign-in links included, to the API log. `SENSITIVE_SECOND_CHECK_WINDOW` (hours, 1–24, default 4) is optional. `CLOUDINARY_ROOT_FOLDER` is `gobbit/prod` in the overlay, so production's uploads stay apart from staging's in the shared Cloudinary account.
 
 **GitHub `Production` environment** (deployable from `main` only): secrets `DEPLOY_HOST`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, and optionally `GRAFANA_URL`, `GRAFANA_PUSH_TOKEN` (§ Production monitoring); variable `API_BASE_URL` turns on the post-deploy check.
 
@@ -245,6 +245,42 @@ Always on, on the main address only; no env var of its own. Setting a password a
 | Sign-ins | `jq -c 'select(.event=="auth.password_sign_in") \| [.outcome,.reason,.by]' \| sort \| uniq -c` | `refused` > 100 per hour; watch `refused` ÷ all per hour |
 | One identifier guessed | `jq -c 'select(.event=="auth.password_sign_in" and .reason=="per_identifier") \| [.identifierHash,.ipHash]' \| sort \| uniq -c` | `per_identifier` > 10 per hour |
 
+### Second step (072)
+
+A person's second step (authenticator app, passkey, recovery codes) belongs to the account. `SECOND_STEP_KEY` seals the app keys in the database; `SENSITIVE_SECOND_CHECK_WINDOW` (hours, 1–24, default 4) is read at the start and a new value counts at once for every open session. Records carry ids only.
+
+| Alert | What it means | What to do |
+| --- | --- | --- |
+| `SecondStepUnreadable` (page) | A stored app key could not be opened: the key changed, or the row is damaged | `jq -c 'select(.event=="auth.second_step" and .outcome=="unreadable") \| [.requestId,.userId]'`. Many people, starting with a deploy or reload: put the previous key back (below). One person: they use a passkey or recovery code, remove the app and add it again |
+| `SecondStepReset` (warn) | An administrator took the second step off an account | `jq -c 'select(.event=="auth.second_step_reset") \| [.outcome,.actorId,.userId,.sessionsRevoked]'`, and ask that administrator who asked and how it was checked. Not meant: treat the administrator's account as taken over (remove the address from `PLATFORM_ADMINS`) and tell the person |
+| `RefusalsHigh` on `auth.second_step` or `auth.second_step_change` | Codes are being guessed, or something is broken | `jq -c 'select(.event=="auth.second_step" and .outcome=="refused") \| [.reason,.userId]' \| sort \| uniq -c`. One person: someone has their first step, so tell them to change their password and check their mailbox. Many people with `wrong_code`: check the server clock |
+
+**Before a reset, check who is asking** (`POST /admin/second-step-reset`, in the administration). A reset gives whoever holds the mailbox the account without a second step. Never act on a mail or message alone, even from the account's own address: reach the person over a channel you already knew (a call to a known number, in person, or a video call with someone who knows them), and have them say that they asked. A person who still has a recovery code or a passkey needs no reset. If in doubt, do not reset.
+
+**The last administrator** (no other administrator can reset them). If another trusted person can be added to `PLATFORM_ADMINS`, do that: they set up their own second step and reset in the app, which records it and mails the person. Otherwise, after the same check of who is asking, run this on the database (production: `docker exec -it gobbit-db-1 psql -U gobbit gobbit`; staging: `psql` with its `DATABASE_URL`), with the address in lower case:
+
+```sql
+\set ON_ERROR_STOP on
+\set email 'person@example.test'
+BEGIN;
+SELECT id FROM users WHERE email = :'email' FOR UPDATE;  -- no row: ROLLBACK
+DELETE FROM authenticator_apps WHERE user_id = (SELECT id FROM users WHERE email = :'email');
+DELETE FROM passkeys WHERE user_id = (SELECT id FROM users WHERE email = :'email');
+DELETE FROM recovery_codes WHERE user_id = (SELECT id FROM users WHERE email = :'email');
+DELETE FROM remembered_devices WHERE user_id = (SELECT id FROM users WHERE email = :'email');
+DELETE FROM push_subscriptions WHERE user_id = (SELECT id FROM users WHERE email = :'email');
+UPDATE ingest_tokens SET second_step_at = NULL WHERE user_id = (SELECT id FROM users WHERE email = :'email');
+UPDATE magic_links SET used_at = now(), expires_at = 'epoch'
+  WHERE email = :'email' AND purpose = 'handoff' AND used_at IS NULL;
+UPDATE sessions SET revoked_at = now()
+  WHERE user_id = (SELECT id FROM users WHERE email = :'email') AND revoked_at IS NULL;
+COMMIT;
+```
+
+Nothing records or mails this by itself: note who asked, how it was checked and when, and tell the person that they are signed out everywhere, should set up a second step again at once, and should look over their share tokens and mail-in address (those can now only propose).
+
+**A changed `SECOND_STEP_KEY`**: every stored app key becomes unreadable, and app codes stop working for everyone. Passkeys and recovery codes keep working, and no role or session changes. Changed by mistake: put the previous value back (Dokploy environment and redeploy; production `/opt/gobbit/.env` and **Reload production**); apps set up while the other key was in use then stop working, so those people sign in with a passkey or recovery code and add the app again. Changed on purpose (the key leaked) or lost: tell people beforehand; each signs in with a passkey or recovery code, removes the app and adds it again. Anyone with neither is reset as above.
+
 ## Edge cache (L1)
 
 Public pages send `Cache-Control: public, max-age=300` to strangers (search and not-found pages 60 s) and `private, no-store` to members and on the report form. Cloudflare still caches no HTML until a rule makes it eligible. Add one by hand per environment, under Caching → Cache Rules of the app host's zone:
@@ -395,6 +431,8 @@ Paste a Grafana service account token (Editor) that expires within a day. A seco
 | `SiteDown` | Open the site. On the server `docker ps -a` and `docker logs gobbit-cloudflared-1`; if the site is fine, look at the outside check itself. |
 | `ServerErrors` | `docker logs --since 15m gobbit-api-1`; if it began with a deploy, deploy the previous commit. |
 | `RefusalsHigh` | Read the lines of the named event: one source (abuse) or many people (a limit too low, or something broken). For `rate_limit.refused` with reason `per_user`, count by `bucket` and `actorId`: `jq -c 'select(.event=="rate_limit.refused" and .reason=="per_user") \| [.bucket,.actorId]' \| sort \| uniq -c`; the limits are `ITEM_CREATE_PER_*` and `WRITE_PER_USER_PER_MINUTE`; `user_read` is the constant `READ_PER_USER_PER_MINUTE`. |
+| `SecondStepUnreadable` | Was `SECOND_STEP_KEY` changed? See § Second step (072). |
+| `SecondStepReset` | Check that the reset was asked for and meant; see § Second step (072). |
 | `MailRefused` | Sign-in links are not going out. Check the usage page at Resend; wait for the reset or raise the plan. |
 | `LimitNear` | See which resource (mail: Resend; `cloudinary_credits`: Cloudinary) and whether the growth is expected. |
 | `LimitAlmostReached` | The same, today: raise the plan or stop what is using it. |

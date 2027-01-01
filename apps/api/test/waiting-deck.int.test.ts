@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import type { DeckRow, UserRow } from '@gobbit/db';
 import { addMember, createAccountUser, createDeck } from '@gobbit/db/test';
 import { can } from '@gobbit/shared';
-import { resolveRole } from '../src/access/authorize';
+import { heldRole } from '../src/access/authorize';
 import { decisionLogger } from '../src/lib/decision-event';
 import { createDecksRepo } from '../src/repositories/decks.repo';
 import { createMembershipsRepo } from '../src/repositories/memberships.repo';
@@ -153,7 +153,7 @@ describe('waiting deck (060)', () => {
     // The closed former owner is skipped: they keep a hidden owner membership but cannot sign in.
     for (const u of [editor, reader]) {
       const m = await createMembershipsRepo(ctx.t.db).findActive(deck.id, u.id);
-      const role = resolveRole(u, { ...deck, ownerAccountId: null }, m);
+      const role = heldRole(u, { ...deck, ownerAccountId: null }, m);
       if (role) expect(can(role, 'deck.delete')).toBe(false);
     }
     expect((await as(editor, `/decks/${deck.id}`, { method: 'DELETE' })).status).toBe(403);

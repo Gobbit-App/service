@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LAST_DECK_KEY } from '../lib/last-deck';
 
 vi.mock('./client', () => ({ api: {}, unwrap: vi.fn() }));
-const { forgetDevice, isPublicPath, signOut, unauthorizedRedirect } = await import('./session');
+const { forgetDevice, isPublicPath, secondStepRedirect, signOut, unauthorizedRedirect } =
+  await import('./session');
 
 describe('isPublicPath / unauthorizedRedirect', () => {
   it('treats sign-in and auth error pages as public', () => {
@@ -49,6 +50,26 @@ describe('isPublicPath / unauthorizedRedirect', () => {
   it('keeps the public paths unchanged', () => {
     expect(isPublicPath('/welcome')).toBe(false);
     expect(unauthorizedRedirect({ pathname: '/auth/error', search: '?reason=closed' })).toBeNull();
+  });
+});
+
+describe('secondStepRedirect (072)', () => {
+  it.each(['/sign-in', '/auth/error', '/account/reopen', '/set-password', '/second-step'])(
+    'stays on %s, so sign-out and mailed links are not bounced',
+    (pathname) => expect(secondStepRedirect({ pathname, search: '' }, 'pending')).toBeNull(),
+  );
+
+  it('comes back to an invite', () => {
+    expect(secondStepRedirect({ pathname: '/join', search: '?t=abc' }, 'pending')).toBe(
+      '/second-step?next=%2Fjoin%3Ft%3Dabc',
+    );
+  });
+
+  it('a 401 on the page still reaches sign-in', () => {
+    expect(unauthorizedRedirect({ pathname: '/second-step', search: '' })).toEqual({
+      href: '/sign-in',
+      full: false,
+    });
   });
 });
 

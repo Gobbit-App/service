@@ -64,6 +64,27 @@ describe('reminderDismissers', () => {
   });
 });
 
+describe('owner fallback with lowered owners (D721)', () => {
+  const lowered = { userId: 'low', role: 'editor', heldRole: 'owner' } as const;
+  const full = { userId: 'own', role: 'owner' } as const;
+  const maint = { userId: 'm', role: 'editor', heldRole: 'maintainer' } as const;
+  const fallback = (
+    people: DismissersInput['members'],
+    categoryVisibilities: DismissersInput['categoryVisibilities'],
+  ) =>
+    sorted(reminderDismissers({ ...base, createdBy: null, members: people, categoryVisibilities }));
+
+  it('keeps a lowered owner who can still act on the card, and no lowered maintainer', () => {
+    expect(fallback([lowered, maint], ['shared'])).toEqual(['low']);
+    expect(fallback([lowered, full, maint], ['shared'])).toEqual(['low', 'own']);
+  });
+
+  it('leaves a lowered owner out of a private-only card', () => {
+    expect(fallback([lowered, full, maint], ['private'])).toEqual(['own']);
+    expect(fallback([lowered, maint], ['private'])).toEqual([]);
+  });
+});
+
 describe('canChangeDismissers', () => {
   it('lets the creator change the rule', () => {
     expect(

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '../../fixtures/identity';
+import { addSecondStep, expect, test } from '../../fixtures/identity';
 import { webUrl } from '../../lib/stack';
 
 /** 060 Story 4 (@full): the owner hands a deck to a reader; only the new owner has Ownership and delete. */
@@ -13,6 +13,7 @@ test('handing a deck over moves the Ownership section and delete to the new owne
   expect(res.status(), 'create deck').toBe(201);
   const deck = (await res.json()) as { id: string };
   const reader = await member(deck, 'reader');
+  await addSecondStep(reader); // becomes the owner below
 
   const page = await user.page();
   await page.goto(webUrl(`/d/${slug}/settings`));
