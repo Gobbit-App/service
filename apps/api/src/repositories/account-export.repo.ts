@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import type { MemberRole } from '@gobbit/shared';
 import {
   analyticsConsentEvents,
+  authenticatorApps,
   categories,
   deckInvites,
   decks,
@@ -15,7 +16,10 @@ import {
   itemReactions,
   items,
   memberships,
+  passkeys,
   pushSubscriptions,
+  recoveryCodes,
+  rememberedDevices,
   searchQueries,
   sessions,
   surveyResponses,
@@ -344,6 +348,39 @@ export function createAccountExportRepo(db: DbExecutor) {
         .from(passwordCredentials)
         .where(eq(passwordCredentials.userId, userId));
       return row ?? null;
+    },
+
+    /** 072: dates only; the sealed key, hashes and credential ids are never selected. */
+    async secondStep(userId: string) {
+      const [app] = await db
+        .select({
+          createdAt: authenticatorApps.createdAt,
+          confirmedAt: authenticatorApps.confirmedAt,
+          lastUsedAt: authenticatorApps.lastUsedAt,
+        })
+        .from(authenticatorApps)
+        .where(eq(authenticatorApps.userId, userId));
+      return {
+        authenticatorApp: app ?? null,
+        passkeys: await db
+          .select({ createdAt: passkeys.createdAt, lastUsedAt: passkeys.lastUsedAt })
+          .from(passkeys)
+          .where(eq(passkeys.userId, userId))
+          .orderBy(asc(passkeys.createdAt)),
+        recoveryCodes: await db
+          .select({ createdAt: recoveryCodes.createdAt, usedAt: recoveryCodes.usedAt })
+          .from(recoveryCodes)
+          .where(eq(recoveryCodes.userId, userId))
+          .orderBy(asc(recoveryCodes.createdAt)),
+        rememberedDevices: await db
+          .select({
+            passedAt: rememberedDevices.passedAt,
+            expiresAt: rememberedDevices.expiresAt,
+          })
+          .from(rememberedDevices)
+          .where(eq(rememberedDevices.userId, userId))
+          .orderBy(asc(rememberedDevices.passedAt)),
+      };
     },
   };
 }

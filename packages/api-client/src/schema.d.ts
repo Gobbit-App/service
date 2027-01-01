@@ -2348,6 +2348,25 @@ export interface paths {
                                 query: string;
                                 at: string;
                             }[];
+                            secondStep: {
+                                authenticatorApp: {
+                                    createdAt: string;
+                                    confirmedAt: string | null;
+                                    lastUsedAt: string | null;
+                                } | null;
+                                passkeys: {
+                                    createdAt: string;
+                                    lastUsedAt: string | null;
+                                }[];
+                                recoveryCodes: {
+                                    createdAt: string;
+                                    usedAt: string | null;
+                                }[];
+                                rememberedDevices: {
+                                    passedAt: string;
+                                    expiresAt: string;
+                                }[];
+                            };
                             devices: {
                                 sessions: {
                                     createdAt: string;

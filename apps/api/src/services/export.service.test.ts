@@ -86,6 +86,12 @@ function setup(over: Record<string, unknown> = {}, allowed = true) {
     ingestTokens: async () => [{ label: 'phone', createdAt: at, lastUsedAt: null, hash: 'h' }],
     googleIdentity: async () => ({ linkedAt: at, sub: 'google-sub-123' }),
     passwordCredential: async () => ({ setAt: at, changedAt: at, passwordHash: '$argon2id$x' }),
+    secondStep: async () => ({
+      authenticatorApp: { createdAt: at, confirmedAt: null, lastUsedAt: null },
+      passkeys: [],
+      recoveryCodes: [],
+      rememberedDevices: [],
+    }),
     ...over,
   } as unknown as AccountExportRepo;
   const record = vi.fn();

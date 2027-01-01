@@ -18,6 +18,7 @@ export interface ExportDeps {
 }
 
 const iso = (d: Date) => d.toISOString();
+const isoOrNull = (d: Date | null) => (d ? iso(d) : null);
 
 /** Coarse browser name; the raw user agent never leaves the server. */
 export function browserName(ua: string | null): string {
@@ -92,6 +93,7 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
         tokens,
         google,
         password,
+        secondStep,
       ] = await Promise.all([
         repo.cards(user.id, deckRows),
         repo.favoritesOnOthers(user.id, deckRows),
@@ -107,6 +109,7 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
         repo.ingestTokens(user.id),
         repo.googleIdentity(user.id),
         repo.passwordCredential(user.id),
+        repo.secondStep(user.id),
       ]);
       const cardCategories = await repo.cardCategories(user.id, deckRows);
       const personal = deckRows.find((d) => d.kind === 'personal');
@@ -213,6 +216,25 @@ export function createExportService({ repo, rateLimits, imageUrl, decisions, now
           closedAt: r.closedAt ? iso(r.closedAt) : null,
         })),
         searches: searches.map((s) => ({ query: s.query, at: iso(s.at) })),
+        secondStep: {
+          authenticatorApp: secondStep.authenticatorApp && {
+            createdAt: iso(secondStep.authenticatorApp.createdAt),
+            confirmedAt: isoOrNull(secondStep.authenticatorApp.confirmedAt),
+            lastUsedAt: isoOrNull(secondStep.authenticatorApp.lastUsedAt),
+          },
+          passkeys: secondStep.passkeys.map((p) => ({
+            createdAt: iso(p.createdAt),
+            lastUsedAt: isoOrNull(p.lastUsedAt),
+          })),
+          recoveryCodes: secondStep.recoveryCodes.map((c) => ({
+            createdAt: iso(c.createdAt),
+            usedAt: isoOrNull(c.usedAt),
+          })),
+          rememberedDevices: secondStep.rememberedDevices.map((d) => ({
+            passedAt: iso(d.passedAt),
+            expiresAt: iso(d.expiresAt),
+          })),
+        },
         devices: {
           sessions: sessions.map((s) => ({
             createdAt: iso(s.createdAt),
