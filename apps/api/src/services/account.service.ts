@@ -10,6 +10,7 @@ import {
   HttpError,
   conflict,
   gone,
+  secondStepRequired,
   serviceUnavailable,
   unprocessableField,
 } from '../errors/http-errors';
@@ -211,6 +212,8 @@ export function createAccountService(deps: AccountDeps) {
       const done = await deps.transaction(async (t) => {
         if (await t.deletions.lockUserClosed(user.id)) return null;
         const decks = await plan(user, t, (id) => t.decks.lockLive(id));
+        // D730: closing can remove or hand over these decks
+        if (decks.length && !user.stepPassed) throw secondStepRequired('not_set_up');
         const byId = new Map(decks.map((d) => [d.deckId, d]));
         if (
           confirm.decks.length !== decks.length ||

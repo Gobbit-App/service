@@ -2,7 +2,7 @@ import type { Env } from '../env';
 import type { CurrentUser } from '../types';
 import type { Logger } from '../lib/logger';
 import { decisionLogger, type DecisionLogger } from '../lib/decision-event';
-import { notFound, unauthorized } from '../errors/http-errors';
+import { notFound, secondStepRequired, unauthorized } from '../errors/http-errors';
 import { normalizeEmail } from '../services/users.service';
 import {
   ADMIN_ACCESS_DECISION_LEVELS,
@@ -30,7 +30,8 @@ export function adminRouteLabel(method: string, path: string): string {
 /**
  * D234: platform admins are an env allow-list of emails, separate from deck roles. Signed-out
  * callers get 401; everyone else who isn't listed gets the unknown-route 404, so the admin
- * surface stays invisible. Every refusal records `admin.denied` with the reason.
+ * surface stays invisible. Those refusals record `admin.denied` with the reason. D730: an admin
+ * without a passed second step gets 403 `not_set_up`, recorded by `second-step-gate`.
  */
 export function createPlatformAdmins(deps: {
   admins: readonly string[];
@@ -71,6 +72,8 @@ export function createPlatformAdmins(deps: {
         });
         throw notFound(ROUTE_NOT_FOUND);
       }
+      // after the allow-list, so others still get the 404
+      if (!user.stepPassed) throw secondStepRequired('not_set_up');
       return { ...user, platformAdmin: true };
     },
   };
