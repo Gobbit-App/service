@@ -598,7 +598,10 @@ export function createAuthService(deps: {
       if (peek && (peek.domainId ?? null) !== (hostDeck?.domainId ?? null)) {
         throw new MagicLinkFailure('wrong_host');
       }
-      if (peek?.deckInviteId || peek?.waitlistEntryId) await lockAddress(r.tx, peek.email);
+      // D728: a hand-off too, so a removal or reset cannot pass between its use and its session.
+      if (peek?.deckInviteId || peek?.waitlistEntryId || handoffDomain) {
+        await lockAddress(r.tx, peek!.email);
+      }
       const row = await r.magicLinks.consume(tokenHash, now());
       if (!row) {
         let invitedAt: Date | null | undefined;
@@ -696,6 +699,8 @@ export function createAuthService(deps: {
         'cookie',
         input.userAgent,
         hostDeck?.domainId ?? null,
+        // D728: set on hand-off rows only; every other link opens a pending session.
+        row.secondStepAt,
       );
       return { token, next, user, created, passwordSet };
     }).catch((err) => {
@@ -1009,6 +1014,7 @@ export function createAuthService(deps: {
      */
     async createHandoff(input: {
       user: UserIdentity;
+      sessionId: string;
       deck: string;
       next?: string;
       requestId: string;
@@ -1029,13 +1035,18 @@ export function createAuthService(deps: {
       if (!domain || domain.status !== 'active') return refuse('no_domain');
 
       const token = generateToken();
-      await magicLinks.create({
-        email: user.email,
-        tokenHash: hashToken(token),
-        purpose: 'handoff',
-        expiresAt: new Date(now().getTime() + HANDOFF_TTL_MS),
-        domainId: domain.id,
-        next: safeNextPath(input.next),
+      // D728: read again under the lock a removal takes, so the link cannot outlive the pass.
+      await transaction(async (r) => {
+        await lockAddress(r.tx, user.email);
+        await r.magicLinks.create({
+          email: user.email,
+          tokenHash: hashToken(token),
+          purpose: 'handoff',
+          expiresAt: new Date(now().getTime() + HANDOFF_TTL_MS),
+          domainId: domain.id,
+          next: safeNextPath(input.next),
+          secondStepAt: await r.sessions.findSecondStepAt(input.sessionId),
+        });
       });
       decisions.record('auth.handoff', { outcome: 'issued', domainId: domain.id, ...base });
       const app = new URL(env.APP_URL ?? env.API_URL);

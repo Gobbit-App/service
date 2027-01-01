@@ -15,6 +15,8 @@ export interface NewMagicLink {
   requestedIp?: string | null;
   domainId?: string | null;
   setsPassword?: boolean;
+  /** D728: hand-off rows only. */
+  secondStepAt?: Date | null;
 }
 
 export function createMagicLinksRepo(db: DbExecutor) {
@@ -35,6 +37,7 @@ export function createMagicLinksRepo(db: DbExecutor) {
           requestedIp: v.requestedIp ?? null,
           domainId: v.domainId ?? null,
           setsPassword: v.setsPassword ?? false,
+          secondStepAt: v.secondStepAt ?? null,
         })
         .returning();
       return row;

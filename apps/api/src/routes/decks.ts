@@ -176,6 +176,7 @@ export function registerDecksRoutes(app: OpenAPIHono<AppEnv>, services: Services
     return c.json(
       await services.auth.createHandoff({
         user,
+        sessionId: c.get('auth')!.session.id,
         deck: id,
         next: body?.next,
         requestId: c.get('requestId'),

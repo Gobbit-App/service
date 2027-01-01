@@ -52,3 +52,5 @@ Unattended run. Assumptions take the most conservative option.
 - T043: the ten-minute check comes before the address is looked up, after the administration's own window check (D734).
 - T044: after a reset the screen says only that it was done and empties the field; the API answers 204, so nothing is claimed about the mail. The 404 message does not say whether the account or the method is missing. The link uses the `refresh` icon, as `key` is taken by "Waiting decks" and the row is icon only on a phone.
 - T042: the axe check is in `e2e/tests/full/second-step-methods.spec.ts` (form and open sheet, nothing sent).
+- T048: using a hand-off link now also takes the address lock, so a removal or reset cannot pass between the use of the link and the new session (which would have stayed confirmed, or survived the reset). D728 names the lock for issuing only.
+- T046: a hand-off made before the step was turned on still signs in, as a pending session that reaches nothing; only removal and reset void the link.
