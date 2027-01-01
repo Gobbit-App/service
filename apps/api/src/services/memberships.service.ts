@@ -15,6 +15,7 @@ import type { MembershipsRepo } from '../repositories/memberships.repo';
 import type { UsersRepo } from '../repositories/users.repo';
 import type { CurrentUser } from '../types';
 import { authorize } from '../access/authorize';
+import type { RecentStep } from '../access/recent-step';
 import { resolveDeck } from '../lib/resolve-deck';
 import { generateToken, hashToken } from '../lib/tokens';
 import {
@@ -65,6 +66,7 @@ export function createMembershipsService(deps: {
   deckOrigin?: DeckOriginOf;
   decks: DecksRepo;
   memberships: MembershipsRepo;
+  recentStep: Pick<RecentStep, 'forDeck'>;
   magicLinks: MagicLinksRepo;
   users: UsersRepo;
   deckInvites: DeckInvitesRepo;
@@ -218,6 +220,7 @@ export function createMembershipsService(deps: {
     ): Promise<Member> {
       const deck = await resolveDeck(decks, idOrSlug, user);
       await authorize(user, deck, 'member.invite', memberships);
+      deps.recentStep.forDeck(user, deck, true);
 
       if (userId === user.id) {
         throw conflict('You cannot change your own role', ROLE_CHANGE_PROBLEMS.ownRole);
@@ -277,6 +280,7 @@ export function createMembershipsService(deps: {
     ): Promise<void> {
       const deck = await resolveDeck(decks, idOrSlug, user);
       await authorize(user, deck, 'member.remove', memberships);
+      deps.recentStep.forDeck(user, deck, true);
 
       if (userId === user.id) {
         throw badRequest('You cannot remove yourself from a deck');
@@ -311,6 +315,7 @@ export function createMembershipsService(deps: {
     ): Promise<void> {
       const deck = await resolveDeck(decks, idOrSlug, user);
       await authorize(user, deck, 'member.remove', memberships);
+      deps.recentStep.forDeck(user, deck, true);
 
       const at = now();
       const cancelled = await deps.transaction((tx) =>
@@ -342,6 +347,7 @@ export function createMembershipsService(deps: {
     ): Promise<{ member: Member; created: boolean }> {
       const deck = await resolveDeck(decks, idOrSlug, user);
       await authorize(user, deck, 'member.invite', memberships);
+      deps.recentStep.forDeck(user, deck, true);
 
       const byUsername = 'username' in input;
       let email = byUsername ? undefined : input.email.toLowerCase();

@@ -210,6 +210,7 @@ describe('existing-account invite expiry and inviter gone (055, FR-011, D531)', 
     expect(await linkExpiry(first.id)).toEqual(first.expires_at);
 
     ctx.clock.advance(10 * DAY_MS);
+    await ctx.sessionFor(ctx.world.owner); // D734: a pass from days ago no longer invites
     expect((await invite({ email: user.email, role: 'editor' })).status).toBeLessThan(300);
     const second = await membership(user);
     expect(second.expires_at.getTime()).toBeGreaterThan(first.expires_at.getTime());

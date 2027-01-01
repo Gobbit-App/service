@@ -10,13 +10,13 @@ import {
   HttpError,
   conflict,
   gone,
-  secondStepRequired,
   serviceUnavailable,
   unprocessableField,
 } from '../errors/http-errors';
 import { accountClosedEmail, deckOwnerEmail, deckWaitingEmail } from '../mail/templates';
 import type { Mailer } from '../mail/mailer';
 import type { PlatformAdmins } from '../access/platform-admin';
+import { createRecentStep } from '../access/recent-step';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { MembershipsRepo, MembershipWithUser } from '../repositories/memberships.repo';
 import type { SessionsRepo } from '../repositories/sessions.repo';
@@ -42,6 +42,8 @@ export interface AccountDeps {
   deckService: Pick<DecksService, 'handOver' | 'startWaiting'>;
   platformAdmins: Pick<PlatformAdmins, 'is'>;
   adminEmails: readonly string[];
+  /** D734: `SENSITIVE_SECOND_CHECK_WINDOW`. */
+  sensitiveWindowHours: number;
   transaction<T>(fn: (t: CloseTx) => Promise<T>): Promise<T>;
   mailer: Pick<Mailer, 'send'>;
   origin: string;
@@ -96,6 +98,11 @@ async function announceWaiting(
 
 export function createAccountService(deps: AccountDeps) {
   const { platformAdmins, decisions, now } = deps;
+  const recentStep = createRecentStep({
+    windowHours: deps.sensitiveWindowHours,
+    isAdmin: (u) => platformAdmins.is(u),
+    now,
+  });
 
   /** The decks the person owns (never the personal one) and what happens to each by default. */
   async function plan(
@@ -212,8 +219,8 @@ export function createAccountService(deps: AccountDeps) {
       const done = await deps.transaction(async (t) => {
         if (await t.deletions.lockUserClosed(user.id)) return null;
         const decks = await plan(user, t, (id) => t.decks.lockLive(id));
-        // D730: closing can remove or hand over these decks
-        if (decks.length && !user.stepPassed) throw secondStepRequired('not_set_up');
+        // D730, D734: closing can remove or hand over these decks
+        if (decks.length) recentStep.require(user);
         const byId = new Map(decks.map((d) => [d.deckId, d]));
         if (
           confirm.decks.length !== decks.length ||

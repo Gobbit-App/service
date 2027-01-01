@@ -6,7 +6,8 @@ import { conflict, notFound } from '../errors/http-errors';
 import { findPgError } from '../errors/pg-error-map';
 import type { DecisionLogger } from '../lib/decision-event';
 import type { CategoryDecisions } from './categories.events';
-import { authorize, type MembershipLookup } from '../access/authorize';
+import { authorize, loweredFrom, type MembershipLookup } from '../access/authorize';
+import type { RecentStep } from '../access/recent-step';
 import { toCategoryDto } from '../lib/mappers';
 import { toCategorySlug, toSlug } from '../lib/slug';
 import { resolveDeck } from '../lib/resolve-deck';
@@ -15,12 +16,14 @@ export function createCategoriesService({
   decks,
   categories,
   memberships,
+  recentStep,
   purgeDeck = () => {},
   decisions,
 }: {
   decks: DecksRepo;
   categories: CategoriesRepo;
   memberships: MembershipLookup;
+  recentStep: Pick<RecentStep, 'forDeck'>;
   /** D180: drop the deck's cached public pages after each committed write. */
   purgeDeck?: (deckId: string) => void;
   decisions: DecisionLogger<CategoryDecisions>;
@@ -41,7 +44,7 @@ export function createCategoriesService({
       ctx: { requestId: string },
     ): Promise<Category> {
       const deck = await resolveDeck(decks, idOrSlug, user);
-      await authorize(user, deck, 'category.create', memberships);
+      const role = await authorize(user, deck, 'category.create', memberships);
 
       const slug = input.slug ?? toCategorySlug(input.name);
       // D445: only the hash fallback is "derived"; a Latin name keeps its readable slug silently.
@@ -53,6 +56,19 @@ export function createCategoriesService({
         // neither `private` nor `public` (a public category would expose its cards in Phase 8).
         await authorize(user, deck, 'category.read_private', memberships);
       }
+      // D734: without `visibility` only someone who maintains or owns can be asked, and a lowered
+      // one shows here as an editor.
+      const sensitive = input.visibility !== undefined;
+      const maintains =
+        role !== 'editor' ||
+        loweredFrom(
+          user,
+          deck,
+          deck.ownerAccountId === user.accountId
+            ? null
+            : await memberships.findActive(deck.id, user.id),
+        ) !== undefined;
+      if (sensitive || maintains) recentStep.forDeck(user, deck, sensitive);
       const maxPos = await categories.maxPosition(deck.id);
       const position = input.position ?? maxPos + 1;
 
@@ -90,6 +106,7 @@ export function createCategoriesService({
     ): Promise<Category> {
       const deck = await resolveDeck(decks, idOrSlug, user);
       const role = await authorize(user, deck, 'category.update', memberships);
+      recentStep.forDeck(user, deck, patch.visibility !== undefined);
 
       const [visibleId] = await categories.findExistingIds(deck.id, [categoryId], role);
       if (!visibleId) {

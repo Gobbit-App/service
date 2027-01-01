@@ -4,6 +4,7 @@ import type { Logger } from '../lib/logger';
 import { decisionLogger, type DecisionLogger } from '../lib/decision-event';
 import { notFound, secondStepRequired, unauthorized } from '../errors/http-errors';
 import { normalizeEmail } from '../services/users.service';
+import { createRecentStep } from './recent-step';
 import {
   ADMIN_ACCESS_DECISION_LEVELS,
   type AdminAccessDecisions,
@@ -31,10 +32,13 @@ export function adminRouteLabel(method: string, path: string): string {
  * D234: platform admins are an env allow-list of emails, separate from deck roles. Signed-out
  * callers get 401; everyone else who isn't listed gets the unknown-route 404, so the admin
  * surface stays invisible. Those refusals record `admin.denied` with the reason. D730: an admin
- * without a passed second step gets 403 `not_set_up`, recorded by `second-step-gate`.
+ * without a passed second step gets 403 `not_set_up`, and on every method but GET one with a pass
+ * older than the window gets `not_fresh` (D734); `second-step-gate` records both.
  */
 export function createPlatformAdmins(deps: {
   admins: readonly string[];
+  windowHours: number;
+  now?: () => Date;
   decisions?: DecisionLogger<AdminAccessDecisions>;
 }) {
   const admins = new Set(deps.admins.map(normalizeEmail));
@@ -44,6 +48,11 @@ export function createPlatformAdmins(deps: {
 
   const is = (user: Pick<CurrentUser, 'email'> | undefined): boolean =>
     user !== undefined && admins.has(normalizeEmail(user.email));
+  const recent = createRecentStep({
+    windowHours: deps.windowHours,
+    isAdmin: is,
+    now: deps.now ?? (() => new Date()),
+  });
 
   return {
     is,
@@ -73,7 +82,8 @@ export function createPlatformAdmins(deps: {
         throw notFound(ROUTE_NOT_FOUND);
       }
       // after the allow-list, so others still get the 404
-      if (!user.stepPassed) throw secondStepRequired('not_set_up');
+      if (ctx.method.toUpperCase() !== 'GET') recent.require(user);
+      else if (!user.stepPassed) throw secondStepRequired('not_set_up');
       return { ...user, platformAdmin: true };
     },
   };

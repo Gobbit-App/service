@@ -89,6 +89,7 @@ describe('createMembershipsService', () => {
     magicLinks.expireUnusedForDeckInvite = vi.fn();
 
     deps = {
+      recentStep: { forDeck: () => {} },
       env: { API_URL: 'https://api.test', INVITE_TTL_DAYS: 7, MEMBER_INVITE_TTL_DAYS: 14 },
       deckInvites,
       waitlist: { detachDeckInvite: vi.fn() },

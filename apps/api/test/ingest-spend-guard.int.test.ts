@@ -294,7 +294,7 @@ describe('ingest spend guard: smart share on (050)', () => {
   // Replicates the worker.ts binding: the column, or a platform admin.
   function handler() {
     const usersRepo = createUsersRepo(ctx.t.db);
-    const admins = createPlatformAdmins({ admins: [ADMIN_EMAIL] });
+    const admins = createPlatformAdmins({ admins: [ADMIN_EMAIL], windowHours: 4 });
     return buildHandler(ctx.t.db, async (userId) => {
       const u = await usersRepo.smartShareOf(userId);
       return u !== null && (u.smartShare || admins.is({ email: u.email }));

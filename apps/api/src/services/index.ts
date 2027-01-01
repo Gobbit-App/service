@@ -62,6 +62,7 @@ import { createDeckDomainsRepo } from '../repositories/deck-domains.repo';
 import * as deckDomainChanges from '../repositories/deck-domain-changes.repo';
 import { createPageCache } from '../public/page-cache';
 import { extractPage } from '../fetch/extract-page';
+import { createRecentStep } from '../access/recent-step';
 import { createDecksService } from './decks.service';
 import { createAdminDecksService } from './admin-decks.service';
 import { DECK_DECISION_LEVELS, type DeckDecisions } from './decks.events';
@@ -346,7 +347,14 @@ export function buildServices({
   const transaction: CallbackTransaction = (fn) =>
     db.transaction((tx) => fn(buildCallbackRepos(tx, registration)));
   const deckOrigin = createDeckOrigin(env, createDeckDomainsRepo(db));
+  const adminServices = buildAdminServices({ db, env, mailer, now, logger });
+  const recentStep = createRecentStep({
+    windowHours: env.SENSITIVE_SECOND_CHECK_WINDOW,
+    isAdmin: adminServices.platformAdmins.is,
+    now,
+  });
   const inviteLinks = createInviteLinksService({
+    recentStep,
     env,
     now,
     origin: env.APP_URL ?? env.API_URL,
@@ -419,7 +427,6 @@ export function buildServices({
     now,
     purgeDeck,
   });
-  const adminServices = buildAdminServices({ db, env, mailer, now, logger });
 
   // 062 (D602, D603): custom deck domains; the Cloudflare client is null when unconfigured (D612).
   const domainsService = createDomainsService({
@@ -436,6 +443,7 @@ export function buildServices({
   });
 
   const decksService = createDecksService({
+    recentStep,
     decks,
     categories,
     memberships,
@@ -603,6 +611,7 @@ export function buildServices({
       now,
     }),
     members: createMembershipsService({
+      recentStep,
       env,
       now,
       mailer,
@@ -626,6 +635,7 @@ export function buildServices({
     }),
     decks: decksService,
     categories: createCategoriesService({
+      recentStep,
       decks,
       categories,
       memberships,
@@ -678,6 +688,7 @@ export function buildServices({
       deckService: decksService,
       platformAdmins: adminServices.platformAdmins,
       adminEmails: env.PLATFORM_ADMINS,
+      sensitiveWindowHours: env.SENSITIVE_SECOND_CHECK_WINDOW,
       transaction: (fn) =>
         db.transaction((tx) =>
           fn({

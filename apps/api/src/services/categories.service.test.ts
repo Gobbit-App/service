@@ -35,6 +35,7 @@ function setup() {
     })),
   };
   const service = createCategoriesService({
+    recentStep: { forDeck: () => {} },
     decks: decks as never,
     categories: categories as never,
     memberships: { findActive: vi.fn(), hasActiveDomain: vi.fn().mockResolvedValue(false) },

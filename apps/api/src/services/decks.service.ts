@@ -28,13 +28,13 @@ import { toDeckDto, toCategoryDto } from '../lib/mappers';
 import { toSlug } from '../lib/slug';
 import { resolveDeck } from '../lib/resolve-deck';
 import { authorize, loweredFrom, roleInForce } from '../access/authorize';
+import type { RecentStep } from '../access/recent-step';
 import {
   accountOwnerRequired,
   badRequest,
   conflict,
   notFound,
   ownerRequired,
-  secondStepRequired,
   PERSONAL_DECK_PROBLEM,
   unprocessable,
   HttpError,
@@ -50,6 +50,7 @@ export function createDecksService({
   decks,
   categories,
   memberships,
+  recentStep,
   users,
   decisions,
   summaries,
@@ -66,6 +67,7 @@ export function createDecksService({
   decks: DecksRepo;
   categories: CategoriesRepo;
   memberships: WelcomeMemberships;
+  recentStep: Pick<RecentStep, 'forDeck'>;
   users: Pick<UsersRepo, 'ownDeckNoteDue' | 'findById'>;
   decisions: DecisionLogger<DeckDecisions>;
   summaries?: Pick<MemberSummaries, 'summaries'>;
@@ -259,6 +261,15 @@ export function createDecksService({
               );
         }
       }
+      // D734: by field in the body, whether or not the value changes
+      recentStep.forDeck(
+        user,
+        deck,
+        patch.slug !== undefined ||
+          patch.isPublic !== undefined ||
+          patch.surveysPublic !== undefined ||
+          patch.autoPublishShares !== undefined,
+      );
       const updated = await decks.update(deck.id, patch);
       purgeDeck(deck.id);
       const changes = (Object.keys(patch) as (keyof DeckPatch)[]).filter(
@@ -361,7 +372,7 @@ export function createDecksService({
     async changeOwner(actor: Actor, idOrSlug: string, toUserId: string): Promise<void> {
       const { user } = actor;
       const deck = await resolveDeck(decks, idOrSlug, user);
-      const role = await authorize(user, deck, 'deck.read', memberships);
+      await authorize(user, deck, 'deck.read', memberships);
       const requestId = actor.requestId ?? 'unknown';
       const base = { deckId: deck.id, userId: user.id, requestId };
       const refuse = (reason: (typeof DECK_OWNER_REFUSALS)[number], err: unknown): never => {
@@ -371,8 +382,7 @@ export function createDecksService({
       if (deck.ownerAccountId !== user.accountId) {
         refuse('not_account_owner', accountOwnerRequired('deck.delete'));
       }
-      // D721: only a lowered role gets here as anything but owner.
-      if (role !== 'owner') throw secondStepRequired('not_set_up');
+      recentStep.forDeck(user, deck, true);
       try {
         await transaction!((tx) =>
           this.handOver(tx, {
@@ -424,6 +434,7 @@ export function createDecksService({
       }
       // D50: co-owners (owner memberships) may not delete; only the owner account's users.
       if (deck.ownerAccountId !== user.accountId) throw accountOwnerRequired('deck.delete');
+      recentStep.forDeck(user, deck, true);
       let afterCommit: (() => Promise<void>) | undefined;
       const deleted =
         removeDomain && transaction

@@ -53,6 +53,7 @@ import { createItemsRepo } from './repositories/items.repo';
 import { createMembershipsRepo } from './repositories/memberships.repo';
 import { createUsersRepo } from './repositories/users.repo';
 import { createPlatformAdmins } from './access/platform-admin';
+import { createRecentStep } from './access/recent-step';
 import { createEmbedItemHandler } from './jobs/embed-item';
 import { withEmbedItemLog } from './jobs/embed-item-log';
 import { createEmbedSweep } from './jobs/embed-sweep';
@@ -229,6 +230,12 @@ async function main() {
           }),
         ),
       deckService: createDecksService({
+        // erasure only hands decks over or leaves them waiting, which asks nothing
+        recentStep: createRecentStep({
+          windowHours: env.SENSITIVE_SECOND_CHECK_WINDOW,
+          isAdmin: () => false,
+          now: () => new Date(),
+        }),
         decks: createDecksRepo(db),
         categories: createCategoriesRepo(db),
         memberships: createMembershipsRepo(db),
@@ -430,7 +437,10 @@ async function main() {
     const ingestJobs = createIngestJobsRepo(db);
     const decks = createDecksRepo(db);
     const usersRepo = createUsersRepo(db);
-    const admins = createPlatformAdmins({ admins: env.PLATFORM_ADMINS });
+    const admins = createPlatformAdmins({
+      admins: env.PLATFORM_ADMINS,
+      windowHours: env.SENSITIVE_SECOND_CHECK_WINDOW,
+    });
     const roleOf = createSharerRole({
       users: usersRepo,
       decks,

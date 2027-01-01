@@ -441,6 +441,7 @@ describe('admin waitlist (032)', () => {
       await invite(e.id, { deckId: deck.id, role: 'editor' });
       const before = await entry(e.id);
       ctx.clock.advance(DAY_MS);
+      await ctx.sessionFor(admin); // D734: the day-old pass no longer writes
       const res = await invite(e.id, { deckId: MISSING_ID, role: 'reader' });
       expect(res.status).toBe(200);
       const body = adminWaitlistInviteResultSchema.parse(await json(res));
@@ -468,6 +469,7 @@ describe('admin waitlist (032)', () => {
         headers: ctx.as(),
       });
       ctx.clock.advance(DAY_MS);
+      await ctx.sessionFor(admin); // D734: the day-old pass no longer writes
       const res = await invite(e.id);
       expect(res.status).toBe(200);
       expect(adminWaitlistInviteResultSchema.parse(await json(res)).entry.deck).toBeNull();
@@ -811,7 +813,7 @@ describe('admin waitlist (032)', () => {
         now: ctx.clock.now,
         mailer: ctx.mailer,
         waitlist: createWaitlistRepo(ctx.t.db),
-        platformAdmins: createPlatformAdmins({ admins: [ADMIN_EMAIL] }),
+        platformAdmins: createPlatformAdmins({ admins: [ADMIN_EMAIL], windowHours: 4 }),
         transaction: (fn) =>
           ctx.t.db.transaction((tx) =>
             fn({

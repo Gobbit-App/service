@@ -58,6 +58,7 @@ function setup(o: { deck?: object; link?: object | null; creator?: object | null
     listForDeck: vi.fn(),
   };
   const service = createInviteLinksService({
+    recentStep: { forDeck: () => {} },
     env: { INVITE_TTL_DAYS: 7, INVITE_LINKS_WAITING_MAX: 20 },
     now: () => NOW,
     origin: 'https://x.test',
