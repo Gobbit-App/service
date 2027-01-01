@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   analyticsConsentEvents,
+  authenticatorApps,
   cardReports,
   deckInviteLinks,
   deckInvites,
@@ -10,8 +11,11 @@ import {
   ingestTokens,
   itemReactions,
   items,
+  passkeys,
   passwordCredentials,
   pushSubscriptions,
+  recoveryCodes,
+  rememberedDevices,
   searchQueries,
   surveyResponses,
   users,
@@ -249,6 +253,45 @@ describe('account export (060)', () => {
       createdAt: new Date('2026-01-02T03:04:05.000Z'),
       updatedAt: new Date('2026-02-03T04:05:06.000Z'),
     });
+    // 072: one of each for a, and b's own, which is not a's to export
+    const on = (day: number) => new Date(Date.UTC(2026, 2, day));
+    await ctx.t.db.insert(authenticatorApps).values({
+      userId: a.id,
+      keySealed: 'SEALEDKEYSECRET',
+      confirmedAt: on(2),
+      lastStep: 987654321,
+      lastUsedAt: on(3),
+      createdAt: on(1),
+    });
+    const passkey = { publicKey: Buffer.from('PUBLICKEYSECRET') };
+    await ctx.t.db.insert(passkeys).values([
+      { ...passkey, userId: a.id, credentialId: 'CREDENTIALSECRET-2', createdAt: on(5) },
+      {
+        ...passkey,
+        userId: a.id,
+        credentialId: 'CREDENTIALSECRET-1',
+        createdAt: on(4),
+        lastUsedAt: on(6),
+      },
+      { ...passkey, userId: b.id, credentialId: 'CREDENTIALSECRET-B', createdAt: on(20) },
+    ]);
+    await ctx.t.db.insert(recoveryCodes).values([
+      { userId: a.id, codeHash: 'c0de'.repeat(16), createdAt: on(7), usedAt: on(8) },
+      { userId: a.id, codeHash: 'beef'.repeat(16), createdAt: on(9) },
+      { userId: b.id, codeHash: 'fade'.repeat(16), createdAt: on(21) },
+    ]);
+    await ctx.t.db.insert(rememberedDevices).values([
+      { tokenHash: 'd00d'.repeat(16), userId: a.id, passedAt: on(10), expiresAt: on(24) },
+      { tokenHash: 'f00d'.repeat(16), userId: b.id, passedAt: on(22), expiresAt: on(28) },
+    ]);
+    secrets.push(
+      'SEALEDKEYSECRET',
+      '987654321',
+      'CREDENTIALSECRET',
+      'PUBLICKEYSECRET',
+      passkey.publicKey.toString('base64'),
+      ...['c0de', 'beef', 'd00d'].map((h) => h.repeat(16)),
+    );
     await ctx.t.db
       .update(users)
       .set({
@@ -326,6 +369,23 @@ describe('account export (060)', () => {
     });
   });
 
+  it('lists the second step with dates only, oldest first (072, FR-028)', () => {
+    const on = (day: number) => new Date(Date.UTC(2026, 2, day)).toISOString();
+    // the raw body: parsing would strip a field that must not be there
+    expect(JSON.parse(body).secondStep).toEqual({
+      authenticatorApp: { createdAt: on(1), confirmedAt: on(2), lastUsedAt: on(3) },
+      passkeys: [
+        { createdAt: on(4), lastUsedAt: on(6) },
+        { createdAt: on(5), lastUsedAt: null },
+      ],
+      recoveryCodes: [
+        { createdAt: on(7), usedAt: on(8) },
+        { createdAt: on(9), usedAt: null },
+      ],
+      rememberedDevices: [{ passedAt: on(10), expiresAt: on(24) }],
+    });
+  });
+
   it('lists the reactions on readable cards, oldest first (066, FR-015)', () => {
     expect(doc.reactions).toEqual([
       { deck: 'Family', title: 'B-FAV-TITLE', kind: 'like' },
@@ -369,7 +429,14 @@ describe('account export (060)', () => {
       .where(eq(items.id, mine.id));
     const res = await get(u);
     expect(res.headers.get('Cache-Control')).toBe('no-store');
-    const mineDoc = accountExportSchema.parse(await res.json());
+    const raw = await json(res);
+    expect(raw.secondStep).toEqual({
+      authenticatorApp: null,
+      passkeys: [],
+      recoveryCodes: [],
+      rememberedDevices: [],
+    });
+    const mineDoc = accountExportSchema.parse(raw);
     expect(mineDoc.devices.password).toBeNull(); // 065: none set
     expect(mineDoc.decks[0]!.cards.map((c) => c.title)).toEqual(['MY-HIDDEN-REMINDER']);
     expect(mineDoc.decks[0]!.cards[0]!.categories).toHaveLength(1);

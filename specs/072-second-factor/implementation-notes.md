@@ -21,3 +21,6 @@ Unattended run. Assumptions take the most conservative option.
 - T004: the down file is `0048_second_step.down.sql` (the name `src/migrations.ts` loads), not the name in the task.
 - T005: there is no shared problem-type list; the type strings and reason enum live in `schemas/second-step.ts`.
 - T010: `CurrentUser extends UserIdentity`; users read without a session are typed `UserIdentity`, so no pass state is invented for them.
+- T015/T026/T035/T042: `apps/web` has no axe and the repo runs axe only in Playwright. No dependency added; the axe checks for the new screens go into the second-step e2e specs.
+- T014: the export's `secondStep` field names are not set by the data model; the int test fixes them (`authenticatorApp`, `passkeys`, `recoveryCodes`, `rememberedDevices`, dates only).
+- T012: removing the last method records the removal (with `devicesForgotten`) and also `turned_off`, and sends one mail.
