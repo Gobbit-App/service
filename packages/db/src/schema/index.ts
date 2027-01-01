@@ -41,6 +41,7 @@ export * from './deck-domains';
 export * from './deck-domain-changes';
 export * from './card-reports';
 export * from './password-credentials';
+export * from './second-step';
 
 import { accounts } from './accounts';
 import { users } from './users';
@@ -80,6 +81,13 @@ import { deckDomains } from './deck-domains';
 import { deckDomainChanges } from './deck-domain-changes';
 import { cardReports } from './card-reports';
 import { passwordCredentials } from './password-credentials';
+import {
+  authenticatorApps,
+  passkeys,
+  recoveryCodes,
+  passkeyChallenges,
+  rememberedDevices,
+} from './second-step';
 
 export type AccountRow = typeof accounts.$inferSelect;
 export type UserRow = typeof users.$inferSelect;
@@ -121,6 +129,11 @@ export type DeckDomainRow = typeof deckDomains.$inferSelect;
 export type DeckDomainChangeRow = typeof deckDomainChanges.$inferSelect;
 export type CardReportRow = typeof cardReports.$inferSelect;
 export type PasswordCredentialRow = typeof passwordCredentials.$inferSelect;
+export type AuthenticatorAppRow = typeof authenticatorApps.$inferSelect;
+export type PasskeyRow = typeof passkeys.$inferSelect;
+export type RecoveryCodeRow = typeof recoveryCodes.$inferSelect;
+export type PasskeyChallengeRow = typeof passkeyChallenges.$inferSelect;
+export type RememberedDeviceRow = typeof rememberedDevices.$inferSelect;
 
 export type NewDeckRow = typeof decks.$inferInsert;
 export type NewCategoryRow = typeof categories.$inferInsert;

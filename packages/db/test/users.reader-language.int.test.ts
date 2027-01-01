@@ -31,6 +31,7 @@ describe('users.reader_language (061, D585)', () => {
     }
     await expect(set(user.id, 'fr')).rejects.toThrow(/users_reader_language_known/);
 
+    expect(await rollbackLatest(t.pool)).toBe('0048_second_step');
     expect(await getLatestMigrationTag(t.pool)).toBe(TAG);
     expect(await rollbackLatest(t.pool)).toBe(TAG);
     expect(await column()).toEqual([]);

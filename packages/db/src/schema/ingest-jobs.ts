@@ -84,7 +84,8 @@ export const ingestJobs = pgTable(
     ),
     check(
       'ingest_jobs_auto_publish_chk',
-      sql`${t.autoPublish} IS NULL OR ${t.autoPublish} IN (${sqlList(autoPublishOutcomes)})`,
+      // D729; T039 moves the value into `autoPublishOutcomes` (the Set keeps the SQL unchanged).
+      sql`${t.autoPublish} IS NULL OR ${t.autoPublish} IN (${sqlList([...new Set([...autoPublishOutcomes, 'held_second_step'])])})`,
     ),
     check(
       'ingest_jobs_retry_count_chk',

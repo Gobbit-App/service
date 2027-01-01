@@ -10,6 +10,7 @@ describe('0039_mail_sends: round trip (059)', () => {
   it('rolls back and re-applies', async () => {
     await runMigrations(t.pool);
     expect(await exists()).toBe(true);
+    expect(await rollbackLatest(t.pool)).toBe('0048_second_step');
     expect(await rollbackLatest(t.pool)).toBe('0047_reader_language');
     expect(await rollbackLatest(t.pool)).toBe('0046_item_last_checked');
     expect(await rollbackLatest(t.pool)).toBe('0045_waitlist_summary_registered');

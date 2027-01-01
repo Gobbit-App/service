@@ -90,7 +90,8 @@ describe('schema enums', () => {
 
   it.each([
     ['ingest_jobs_failure_code_chk', ingestFailureCodes],
-    ['ingest_jobs_auto_publish_chk', autoPublishOutcomes],
+    // 'held_second_step' (D729) until T039 adds it to the shared list.
+    ['ingest_jobs_auto_publish_chk', [...new Set([...autoPublishOutcomes, 'held_second_step'])]],
   ] as const)('%s names exactly the shared values (D194, D193)', (name, values) => {
     const chk = getTableConfig(ingestJobs).checks.find((c) => c.name === name);
     const sqlText = new PgDialect().sqlToQuery(chk!.value).sql;

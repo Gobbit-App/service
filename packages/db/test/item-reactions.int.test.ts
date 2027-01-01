@@ -3,7 +3,7 @@ import { runMigrations, rollbackLatest, getLatestMigrationTag } from '../src/mig
 import { withTestDb } from './db-fixture';
 
 const TAG = '0044_item_reactions';
-const LATEST = '0047_reader_language';
+const LATEST = '0048_second_step';
 
 describe('0044_item_reactions (066)', () => {
   const t = withTestDb({ template: false });
@@ -66,6 +66,7 @@ describe('0044_item_reactions (066)', () => {
 
     // round trip
     expect(await rollbackLatest(t.pool)).toBe(LATEST);
+    expect(await rollbackLatest(t.pool)).toBe('0047_reader_language');
     expect(await rollbackLatest(t.pool)).toBe('0046_item_last_checked');
     expect(await rollbackLatest(t.pool)).toBe('0045_waitlist_summary_registered');
     expect(await rollbackLatest(t.pool)).toBe(TAG);
