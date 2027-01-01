@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { UserRow } from '@gobbit/db';
 import { INGEST_IMAGE_MAX_BYTES } from '@gobbit/shared';
 import { HttpError } from '../errors/http-errors';
+import type { CurrentUser } from '../types';
 import {
   assertSubmissionShape,
   channelFor,
@@ -9,7 +10,12 @@ import {
   type IngestFile,
 } from './ingest.service';
 
-const user = { id: 'u1' } as UserRow;
+const user = {
+  id: 'u1',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+} as UserRow & CurrentUser;
 const png = (bytes = 8): IngestFile => ({ bytes: new Uint8Array(bytes), mime: 'image/png' });
 
 function status(fn: () => void): number | null {

@@ -9,6 +9,9 @@ const USER: CurrentUser = {
   accountId: 'a1',
   email: 'dev@example.test',
   displayName: 'dev',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
 };
 
 /** Runs `getActor` inside a request whose auth middleware set `user` (or nothing). */

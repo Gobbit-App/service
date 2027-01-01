@@ -5,7 +5,15 @@ import type { AnalyticsConsentDecisions } from './analytics-consent.events';
 import { createAnalyticsConsentService, toAnalyticsConsent } from './analytics-consent.service';
 
 const NOW = new Date('2026-11-02T10:00:00.000Z');
-const user = { id: 'u1', accountId: 'a1', email: 'a@b.co', displayName: 'A' };
+const user = {
+  id: 'u1',
+  accountId: 'a1',
+  email: 'a@b.co',
+  displayName: 'A',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 
 function setup(result: unknown) {
   const capture = captureLogger();

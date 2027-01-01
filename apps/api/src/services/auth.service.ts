@@ -26,7 +26,7 @@ import type { DeckDomainsRepo } from '../repositories/deck-domains.repo';
 import type { createWaitlistRepo } from '../repositories/waitlist.repo';
 import type { PlatformAdmins } from '../access/platform-admin';
 import { lockAddress, type UsersRepo } from '../repositories/users.repo';
-import type { Authenticated, CredentialSource, CurrentUser, ResolvedHost } from '../types';
+import type { Authenticated, CredentialSource, UserIdentity, ResolvedHost } from '../types';
 import { resolveDeck } from '../lib/resolve-deck';
 import { resolveRole } from '../access/authorize';
 import { generateToken, hashesEqual, hashToken } from '../lib/tokens';
@@ -273,7 +273,7 @@ export function createAuthService(deps: {
   async function inviteUser(
     r: CallbackRepos,
     membershipId: string,
-  ): Promise<{ user: CurrentUser; membershipId: string; adopted?: Adoption }> {
+  ): Promise<{ user: UserIdentity; membershipId: string; adopted?: Adoption }> {
     const membership = await r.memberships.findById(membershipId);
     if (!membership || membership.deletedAt) return refuse('invite_gone', 'cancelled');
     const deck = await r.decks.findById(membership.deckId);
@@ -295,7 +295,7 @@ export function createAuthService(deps: {
     row: MagicLinkRow,
     requestId: string,
   ): Promise<{
-    user: CurrentUser;
+    user: UserIdentity;
     created: boolean;
     next: string;
     inviteId: string;
@@ -354,7 +354,7 @@ export function createAuthService(deps: {
     row: MagicLinkRow,
     requestId: string,
   ): Promise<{
-    user: CurrentUser;
+    user: UserIdentity;
     created: boolean;
     next: string;
     entryId: string;
@@ -419,7 +419,7 @@ export function createAuthService(deps: {
    * Phase 3B: the personal deck must exist before the session opens. A failure is logged and
    * fails the sign-in (the transaction rolls back, so the link stays usable for a retry).
    */
-  async function ensureOnboarding(usersService: UsersService, user: CurrentUser): Promise<void> {
+  async function ensureOnboarding(usersService: UsersService, user: UserIdentity): Promise<void> {
     try {
       await usersService.ensurePersonalDeck(user);
     } catch (err) {
@@ -435,7 +435,7 @@ export function createAuthService(deps: {
     requestId: string,
     closedReason: MagicLinkFailureReason = 'closed',
     method: 'mail' | 'google' = 'mail',
-  ): Promise<{ user: CurrentUser; created: boolean; via?: string }> {
+  ): Promise<{ user: UserIdentity; created: boolean; via?: string }> {
     const existing = await r.usersService.findExisting(email);
     if (existing) return { user: existing, created: false };
     // D512: an unknown address with a live invite (deck invite or waitlist entry, newest first)
@@ -485,13 +485,13 @@ export function createAuthService(deps: {
     requestId: string,
     method: 'mail' | 'google' = 'mail',
   ): Promise<{
-    user: CurrentUser;
+    user: UserIdentity;
     created: boolean;
     next: string | null;
     join: InviteAcceptResult;
     adopted?: Adoption;
   }> {
-    let registered: { user: CurrentUser; created: boolean } | undefined;
+    let registered: { user: UserIdentity; created: boolean } | undefined;
     // D505: the address lock comes before the link row is locked, like the deck-invite door.
     await lockAddress(r.tx, row.email);
     const res = await r.acceptInvite({
@@ -552,9 +552,9 @@ export function createAuthService(deps: {
   }): Promise<{
     token: string;
     next: string | null;
-    user: CurrentUser;
+    user: UserIdentity;
     created: boolean;
-    passwordSet?: { replaced: boolean; sessionsRevoked: number };
+    passwordSet?: { replaced: boolean; sessionsRevoked: number; devicesForgotten: number };
   }> {
     const { password } = input;
     const tokenHash = hashToken(input.token);
@@ -621,7 +621,7 @@ export function createAuthService(deps: {
       }
 
       let next = row.next;
-      let resolved: { user: CurrentUser | null; created: boolean };
+      let resolved: { user: UserIdentity | null; created: boolean };
       if (row.purpose === 'invite' && row.membershipId) {
         const res = await inviteUser(r, row.membershipId);
         resolved = { user: res.user, created: false };
@@ -670,13 +670,18 @@ export function createAuthService(deps: {
 
       await ensureOnboarding(r.usersService, user);
       // D653: in this order. Expiring first waits for a hand-off in use, so revoking sees its session.
-      let passwordSet: { replaced: boolean; sessionsRevoked: number } | undefined;
+      let passwordSet:
+        { replaced: boolean; sessionsRevoked: number; devicesForgotten: number } | undefined;
       if (password) {
         const replaced = !!(await r.credentials.findForUpdate(user.id));
         await r.credentials.upsert(user.id, password.hash);
         await r.magicLinks.expireUnusedForPasswordSet(row.email, now());
-        const sessionsRevoked = await r.sessions.revokeAllForUser(user.id, now());
-        passwordSet = { replaced, sessionsRevoked };
+        const ended = await r.sessions.revokeAllForUser(user.id, now());
+        passwordSet = {
+          replaced,
+          sessionsRevoked: ended.sessions,
+          devicesForgotten: ended.devices,
+        };
       }
       const { token } = await openSessionWith(
         r.sessions,
@@ -752,7 +757,7 @@ export function createAuthService(deps: {
     state: string | undefined;
     code: string | undefined;
     error: string | undefined;
-  }): Promise<{ token: string; next: string | null; user: CurrentUser; created: boolean }> {
+  }): Promise<{ token: string; next: string | null; user: UserIdentity; created: boolean }> {
     const subject = { requestId: input.requestId, ipHash: logHash('ip', input.ip) };
     const fail = (reason: GoogleReason, errorReason = 'google_failed'): never => {
       throw new GoogleSignInFailure(reason, errorReason);
@@ -808,7 +813,7 @@ export function createAuthService(deps: {
         identity = 'matched';
         join = undefined;
         adopted = undefined;
-        let user: CurrentUser | null = null;
+        let user: UserIdentity | null = null;
         const bySub = await r.google.findIdentityBySubject(claims.sub);
         if (bySub) {
           user = await r.users.findById(bySub.identity.userId);
@@ -996,7 +1001,7 @@ export function createAuthService(deps: {
      * caller is a main-domain session (the route class `account` refuses scoped ones).
      */
     async createHandoff(input: {
-      user: CurrentUser;
+      user: UserIdentity;
       deck: string;
       next?: string;
       requestId: string;
@@ -1281,7 +1286,7 @@ export function createAuthService(deps: {
       userAgent: string | null;
       requestId: string;
       host?: ResolvedHost;
-    }): Promise<{ token: string; next: string | null; user: CurrentUser }> {
+    }): Promise<{ token: string; next: string | null; user: UserIdentity }> {
       await deps.rateLimits.enforce(rateKeys.callbackIp(input.ip), env.CALLBACK_PER_IP_PER_HOUR);
 
       const subject = { requestId: input.requestId, ipHash: logHash('ip', input.ip) };

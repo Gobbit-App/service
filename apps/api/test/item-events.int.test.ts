@@ -8,7 +8,7 @@ import { createItemsRepo } from '../src/repositories/items.repo';
 import { createProfileRepo } from '../src/repositories/profile.repo';
 import { createReportsRepo } from '../src/repositories/reports.repo';
 import { createPruneDeletedItems } from '../src/jobs/prune-deleted-items';
-import { json, OTHER_EMAIL, setupApiTest } from './helpers';
+import { json, OTHER_EMAIL, setupApiTest, PASSED } from './helpers';
 
 const DAY_MS = 86_400_000;
 
@@ -69,7 +69,7 @@ describe('item events (020)', () => {
 
   function propose(targetItemId?: string) {
     return ingest.proposeDirect({
-      user: editor,
+      user: { ...editor, ...PASSED },
       deck: deck.id,
       draft: { type: 'text', title: 'Dan the Plumber', body: '050-1234567', payload: {} },
       channel: 'pwa',

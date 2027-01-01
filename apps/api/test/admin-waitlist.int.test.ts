@@ -32,6 +32,7 @@ import {
   testEnv,
   tokenFromMail,
   withMainHost,
+  PASSED,
 } from './helpers';
 
 const ADMIN_EMAIL = 'platform-admin@example.test';
@@ -824,7 +825,7 @@ describe('admin waitlist (032)', () => {
             }),
           ),
       });
-      const asAdmin: PlatformAdmin = { ...admin, platformAdmin: true };
+      const asAdmin: PlatformAdmin = { ...admin, ...PASSED, platformAdmin: true };
       await expect(service.invite(asAdmin, e.id, { requestId: 'r-1' })).rejects.toThrow('forced');
       expect((await entry(e.id)).status).toBe('confirmed');
       expect(await events(e.id)).toEqual([]);

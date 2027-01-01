@@ -21,6 +21,9 @@ const ADMIN: PlatformAdmin = {
   accountId: 'acc-admin',
   email: 'admin@example.test',
   displayName: 'Admin',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
   platformAdmin: true,
 };
 

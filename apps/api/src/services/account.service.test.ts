@@ -2,7 +2,15 @@ import { describe, it, expect, vi } from 'vitest';
 import type { DeletionConfirm } from '@gobbit/shared';
 import { createAccountService, type AccountDeps } from './account.service';
 
-const user = { id: 'u1', accountId: 'a1', email: 'me@x.test', displayName: 'Me' };
+const user = {
+  id: 'u1',
+  accountId: 'a1',
+  email: 'me@x.test',
+  displayName: 'Me',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 const deck = (id: string) => ({ id, name: id, slug: id, kind: 'shared', language: 'en' });
 const member = (id: string, role: string, day: number) => ({
   membership: { role, acceptedAt: new Date(2026, 0, day) },
@@ -44,7 +52,7 @@ function setup(
         tx: {},
         decks,
         memberships,
-        sessions: { revokeAllForUser: vi.fn() },
+        sessions: { revokeAllForUser: vi.fn(async () => ({ sessions: 1, devices: 2 })) },
         deletions,
       } as never),
     mailer,
@@ -158,7 +166,13 @@ describe('account.service close', () => {
     );
     expect(decisions.record).toHaveBeenCalledWith(
       'account.delete',
-      expect.objectContaining({ outcome: 'closed', handedOver: 1, waiting: 1, removed: 1 }),
+      expect.objectContaining({
+        outcome: 'closed',
+        handedOver: 1,
+        waiting: 1,
+        removed: 1,
+        devicesForgotten: 2,
+      }),
     );
   });
 

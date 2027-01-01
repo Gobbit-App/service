@@ -10,6 +10,9 @@ const user = (email: string): CurrentUser => ({
   accountId: 'a1',
   email,
   displayName: 'Someone',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
 });
 
 function setup(admins: string[]) {

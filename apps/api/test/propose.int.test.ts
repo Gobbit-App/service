@@ -11,7 +11,7 @@ import {
 import type { EmbedQueue } from '../src/jobs/embed-queue';
 import { buildServices } from '../src/services';
 import type { DirectDraft } from '../src/services/ingest.service';
-import { setupApiTest } from './helpers';
+import { setupApiTest, PASSED } from './helpers';
 
 class RecordingEmbedQueue implements EmbedQueue {
   readonly ids: string[] = [];
@@ -56,7 +56,7 @@ describe('ingest.proposeDirect (P5.9)', () => {
     extra: { targetItemId?: string; clientLabel?: string; draft?: DirectDraft } = {},
   ) {
     return ingest.proposeDirect({
-      user: editor,
+      user: { ...editor, ...PASSED },
       deck: deck.id,
       draft: extra.draft ?? DRAFT,
       channel: 'mcp',
@@ -144,7 +144,12 @@ describe('ingest.proposeDirect (P5.9)', () => {
     const reader = await createAccountUser(ctx.t.db);
     await addMember(ctx.t.db, deck, reader, 'reader');
     const status = await rejection(
-      ingest.proposeDirect({ user: reader, deck: deck.id, draft: DRAFT, channel: 'mcp' }),
+      ingest.proposeDirect({
+        user: { ...reader, ...PASSED },
+        deck: deck.id,
+        draft: DRAFT,
+        channel: 'mcp',
+      }),
     );
     expect(status).toBe(403);
   });

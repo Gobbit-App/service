@@ -9,7 +9,7 @@ import { createMembershipsRepo } from '../src/repositories/memberships.repo';
 import { buildServices } from '../src/services';
 import type { Actor, CurrentUser } from '../src/types';
 import { captureLogger, expectDecision } from './capture-logger';
-import { json, setupApiTest } from './helpers';
+import { json, setupApiTest, PASSED } from './helpers';
 
 /** 060: deck hand-over and waiting at service level (D576, D577). */
 describe('deck hand-over (060)', () => {
@@ -30,7 +30,13 @@ describe('deck hand-over (060)', () => {
   });
 
   const actorOf = (u: UserRow): Actor => ({
-    user: { id: u.id, accountId: u.accountId, email: u.email, displayName: u.displayName },
+    user: {
+      id: u.id,
+      accountId: u.accountId,
+      email: u.email,
+      displayName: u.displayName,
+      ...PASSED,
+    },
     via: 'session',
     requestId: 'req-test',
   });

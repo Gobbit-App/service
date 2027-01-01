@@ -5,7 +5,7 @@ import { decks, type DeckRow, type UserRow } from '@gobbit/db';
 import { addMember, createAccountUser, createDeck, openSession } from '@gobbit/db/test';
 import { buildServices } from '../src/services';
 import { captureLogger, expectDecision } from './capture-logger';
-import { setupApiTest } from './helpers';
+import { setupApiTest, PASSED } from './helpers';
 // @ts-expect-error plain .mjs without types
 import { createServer } from '../../../e2e/fake-cloudflare/server.mjs';
 
@@ -156,7 +156,13 @@ describe('domain lifecycle (062, D604)', () => {
         deckId: d.deck.id,
         toUserId: heir.id,
         actor: {
-          user: { id: owner.id, accountId: owner.accountId, email: owner.email, displayName: 'o' },
+          user: {
+            id: owner.id,
+            accountId: owner.accountId,
+            email: owner.email,
+            displayName: 'o',
+            ...PASSED,
+          },
           via: 'session',
           requestId: 'r',
         },

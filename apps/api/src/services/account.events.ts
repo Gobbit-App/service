@@ -17,6 +17,7 @@ export type AccountDecisions = {
     handedOver?: number;
     waiting?: number;
     removed?: number;
+    devicesForgotten?: number;
   };
   /** D571: erasure of a closed account; `overdue` is the alert (a day past `erase_after`). */
   'account.erase': {

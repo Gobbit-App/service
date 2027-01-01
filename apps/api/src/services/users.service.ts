@@ -6,7 +6,7 @@ import type { UsersRepo } from '../repositories/users.repo';
 import type { DecksRepo } from '../repositories/decks.repo';
 import type { WaitlistRepo } from '../repositories/waitlist.repo';
 import type { DeckInvitesRepo } from '../repositories/deck-invites.repo';
-import type { Actor, CurrentUser } from '../types';
+import type { Actor, UserIdentity } from '../types';
 import type { LogHash } from '../lib/log-hash';
 import { decisionLogger, type DecisionLogger } from '../lib/decision-event';
 import { AUTH_DECISION_LEVELS, type AuthDecisions } from './auth.events';
@@ -150,7 +150,7 @@ export function createUsersService({
      * users created before this phase. Idempotent ("ensure", not "create"). It supersedes
      * D25's "no deck is auto-created".
      */
-    async ensurePersonalDeck(user: CurrentUser): Promise<DeckRow> {
+    async ensurePersonalDeck(user: UserIdentity): Promise<DeckRow> {
       return decks.ensureDefault({ accountId: user.accountId, name: PERSONAL_DECK_NAME });
     },
 
@@ -164,7 +164,7 @@ export function createUsersService({
       rawEmail: string,
       reason: RegistrationReason,
       ctx: { requestId: string; actorId?: string; method?: 'mail' | 'google' },
-    ): Promise<{ user: CurrentUser; created: boolean }> {
+    ): Promise<{ user: UserIdentity; created: boolean }> {
       const method = ctx.method ?? 'mail';
       const email = normalizeEmail(rawEmail);
       const fields = {

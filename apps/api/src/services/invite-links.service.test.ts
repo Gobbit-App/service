@@ -7,7 +7,15 @@ import { createInviteLinksService } from './invite-links.service';
 
 const NOW = new Date('2026-06-01T00:00:00Z');
 const TOKEN = 'tok-secret-123';
-const user: CurrentUser = { id: 'u1', accountId: 'a1', email: 'a@b.co', displayName: 'A' };
+const user: CurrentUser = {
+  id: 'u1',
+  accountId: 'a1',
+  email: 'a@b.co',
+  displayName: 'A',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 const actor = { user, requestId: 'r1' } as Actor;
 const deckRow = (o = {}) => ({
   id: 'd1',

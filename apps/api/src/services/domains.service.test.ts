@@ -22,7 +22,7 @@ function setup(status: 'pending' | 'active' | 'failed', cfGet: unknown) {
     transaction: (fn) =>
       fn({
         domains: { updateStatus } as never,
-        sessions: { revokeForDomain: async () => 0 },
+        sessions: { revokeForDomain: async () => ({ sessions: 1, devices: 2 }) },
         magicLinks: { expireUnusedForDomain: async () => 0 },
         inviteLinks: { revokeOpenForDeckSince: async () => 0 },
         recordChange: async (r) => void changes.push(r),
@@ -51,6 +51,12 @@ describe('domains.check status rule (D603, D615)', () => {
     expect(changes).toEqual([
       expect.objectContaining({ fromStatus: from, toStatus: to, reason, providerId: 'p1' }),
     ]);
+    if (to === 'failed') {
+      expect(record).toHaveBeenCalledWith(
+        'domain.sessions_ended',
+        expect.objectContaining({ sessionsEnded: 1, devicesForgotten: 2 }),
+      );
+    }
     expect(record).toHaveBeenCalledWith(
       'domain.check',
       expect.objectContaining({ outcome: 'changed', toStatus: to }),

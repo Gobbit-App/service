@@ -20,3 +20,4 @@ Unattended run. Assumptions take the most conservative option.
 
 - T004: the down file is `0048_second_step.down.sql` (the name `src/migrations.ts` loads), not the name in the task.
 - T005: there is no shared problem-type list; the type strings and reason enum live in `schemas/second-step.ts`.
+- T010: `CurrentUser extends UserIdentity`; users read without a session are typed `UserIdentity`, so no pass state is invented for them.

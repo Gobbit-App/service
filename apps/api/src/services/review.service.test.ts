@@ -7,7 +7,15 @@ import type { Actor, CurrentUser } from '../types';
 import { createReviewService } from './review.service';
 
 const actor: Actor = {
-  user: { id: 'u1', accountId: 'a2', email: 'a@b.co', displayName: 'A' },
+  user: {
+    id: 'u1',
+    accountId: 'a2',
+    email: 'a@b.co',
+    displayName: 'A',
+    secondStepAt: new Date(),
+    hasMethod: true,
+    stepPassed: true,
+  },
   via: 'session',
   requestId: 'r1',
 };
@@ -138,7 +146,15 @@ describe('review.service.discardImport (D449)', () => {
   });
 });
 
-const user: CurrentUser = { id: 'u1', accountId: 'a1', email: 'a@example.com', displayName: 'A' };
+const user: CurrentUser = {
+  id: 'u1',
+  accountId: 'a1',
+  email: 'a@example.com',
+  displayName: 'A',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 const listDeck = { id: 'd1', ownerAccountId: 'a1', slug: 'home' };
 const created = new Date('2026-10-25T10:00:00.000Z');
 

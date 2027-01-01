@@ -1,14 +1,24 @@
-import { and, eq, gt, isNull, lt, or } from 'drizzle-orm';
+import { and, eq, exists, gt, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 import type { SessionKind } from '@gobbit/shared';
 import {
+  authenticatorApps,
   deckDomains,
   displayNameSql,
+  passkeys,
+  rememberedDevices,
   sessions,
   users,
   type DbExecutor,
   type SessionRow,
 } from '@gobbit/db';
 import type { CurrentUser } from '../types';
+import { createSecondStepRepo } from './second-step.repo';
+
+/** What ending sessions took with it (D733). */
+export interface EndedSessions {
+  sessions: number;
+  devices: number;
+}
 
 export interface NewSession {
   userId: string;
@@ -44,6 +54,23 @@ export function createSessionsRepo(db: DbExecutor) {
       tokenHash: string,
       now: Date,
     ): Promise<{ session: SessionRow; user: CurrentUser } | null> {
+      // D719: a confirmed authenticator app or any passkey.
+      const hasMethod = or(
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(authenticatorApps)
+            .where(
+              and(eq(authenticatorApps.userId, users.id), isNotNull(authenticatorApps.confirmedAt)),
+            ),
+        ),
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(passkeys)
+            .where(eq(passkeys.userId, users.id)),
+        ),
+      );
       const [row] = await db
         .select({
           session: sessions,
@@ -54,6 +81,7 @@ export function createSessionsRepo(db: DbExecutor) {
             displayName: displayNameSql(),
           },
           scopeDeckId: deckDomains.deckId,
+          hasMethod: sql<boolean>`${hasMethod}`,
         })
         .from(sessions)
         .innerJoin(users, eq(users.id, sessions.userId))
@@ -73,7 +101,17 @@ export function createSessionsRepo(db: DbExecutor) {
         session.domainId && scopeDeckId
           ? { deckId: scopeDeckId, domainId: session.domainId }
           : null;
-      return { session, user: { ...user, scope } };
+      const { secondStepAt } = session;
+      return {
+        session,
+        user: {
+          ...user,
+          scope,
+          secondStepAt,
+          hasMethod: row.hasMethod,
+          stepPassed: secondStepAt !== null,
+        },
+      };
     },
 
     /** D27: one UPDATE slides both `last_seen_at` and `expires_at`. */
@@ -88,24 +126,34 @@ export function createSessionsRepo(db: DbExecutor) {
         .where(and(eq(sessions.id, id), isNull(sessions.revokedAt)));
     },
 
-    /** D598: ends every live session bound to a domain; returns how many. */
-    async revokeForDomain(domainId: string, now: Date): Promise<number> {
-      const rows = await db
-        .update(sessions)
-        .set({ revokedAt: now })
-        .where(and(eq(sessions.domainId, domainId), isNull(sessions.revokedAt)))
-        .returning({ id: sessions.id });
-      return rows.length;
+    /** D598: ends every live session bound to a domain and forgets its devices (D733). */
+    async revokeForDomain(domainId: string, now: Date): Promise<EndedSessions> {
+      // Sessions first: a pass under way then writes no device, or its device is deleted here.
+      return db.transaction(async (tx) => {
+        const ended = await tx
+          .update(sessions)
+          .set({ revokedAt: now })
+          .where(and(eq(sessions.domainId, domainId), isNull(sessions.revokedAt)))
+          .returning({ id: sessions.id });
+        const devices = await tx
+          .delete(rememberedDevices)
+          .where(eq(rememberedDevices.domainId, domainId))
+          .returning({ userId: rememberedDevices.userId });
+        return { sessions: ended.length, devices: devices.length };
+      });
     },
 
-    /** Returns how many sessions were ended. */
-    async revokeAllForUser(userId: string, now: Date): Promise<number> {
-      const rows = await db
-        .update(sessions)
-        .set({ revokedAt: now })
-        .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
-        .returning({ id: sessions.id });
-      return rows.length;
+    /** Ends all of a person's sessions and forgets their devices (D733). */
+    async revokeAllForUser(userId: string, now: Date): Promise<EndedSessions> {
+      return db.transaction(async (tx) => {
+        const ended = await tx
+          .update(sessions)
+          .set({ revokedAt: now })
+          .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
+          .returning({ id: sessions.id });
+        const devices = await createSecondStepRepo(tx).deleteDevicesForUser(userId);
+        return { sessions: ended.length, devices };
+      });
     },
 
     /** Deletes sessions that expired or were revoked before `before`; returns how many. */

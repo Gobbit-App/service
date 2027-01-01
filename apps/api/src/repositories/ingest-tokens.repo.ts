@@ -80,7 +80,10 @@ export function createIngestTokensRepo(db: DbExecutor) {
           ),
         )
         .limit(1);
-      return row ?? null;
+      if (!row) return null;
+      // Not passed until the token carries its session's pass (D729).
+      const pass = { secondStepAt: null, hasMethod: false, stepPassed: false };
+      return { token: row.token, user: { ...row.user, ...pass } };
     },
 
     async touch(id: string, now: Date): Promise<void> {

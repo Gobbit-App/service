@@ -29,6 +29,9 @@ export const TEST_API_URL = 'http://api.test';
 
 export const FAMILY_ID = fixtureId('deck/family');
 
+/** 072: a hand-built `CurrentUser` that has passed the second step. */
+export const PASSED = { secondStepAt: new Date(), hasMethod: true, stepPassed: true };
+
 /** A controllable clock handed to the app; `advance` moves time forward for expiry tests. */
 export interface TestClock {
   now(): Date;

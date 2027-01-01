@@ -287,7 +287,7 @@ export function createAccountService(deps: AccountDeps) {
         }
 
         await t.deletions.markUserClosed(user.id, at);
-        await t.sessions.revokeAllForUser(user.id, at);
+        const ended = await t.sessions.revokeAllForUser(user.id, at);
         await t.deletions.dropCredentials(user.id, at);
         await t.deletions.cancelInvites(user, at);
 
@@ -316,7 +316,14 @@ export function createAccountService(deps: AccountDeps) {
         const waiting = choices
           .filter((c) => c.outcome === 'waiting')
           .map((c) => ({ deckId: c.deckId, name: c.deck.name, members: c.deck.members.length }));
-        return { deletionId, counts, handovers, waiting, touched: decks.map((d) => d.row.id) };
+        return {
+          deletionId,
+          counts,
+          handovers,
+          waiting,
+          touched: decks.map((d) => d.row.id),
+          devicesForgotten: ended.devices,
+        };
       });
 
       if (!done) return;
@@ -353,6 +360,7 @@ export function createAccountService(deps: AccountDeps) {
         userId: user.id,
         deletionId: done.deletionId,
         ...done.counts,
+        devicesForgotten: done.devicesForgotten,
       });
     },
   };
@@ -417,7 +425,18 @@ export function createAccountEraser(deps: AccountEraseDeps) {
           }
           await deps.deckService.startWaiting(t.tx, {
             deckId: d.id,
-            actor: { user: { ...subject, displayName: '' }, via: 'session', requestId: jobId },
+            actor: {
+              // No session: the erase job acts for a closed account.
+              user: {
+                ...subject,
+                displayName: '',
+                secondStepAt: null,
+                hasMethod: false,
+                stepPassed: false,
+              },
+              via: 'session',
+              requestId: jobId,
+            },
             deletionId,
             requestId: jobId,
           });

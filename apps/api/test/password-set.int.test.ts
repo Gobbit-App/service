@@ -1,6 +1,13 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { and, eq, isNull } from 'drizzle-orm';
-import { deckDomains, magicLinks, passwordCredentials, sessions, users } from '@gobbit/db';
+import {
+  deckDomains,
+  magicLinks,
+  passwordCredentials,
+  sessions,
+  users,
+  rememberedDevices,
+} from '@gobbit/db';
 import { createAccountUser, createDeck, openSession } from '@gobbit/db/test';
 import { hashPassword, verifyPassword } from '../src/auth/password-hash';
 import { generateToken, hashToken } from '../src/lib/tokens';
@@ -186,6 +193,7 @@ describe('setting a password, open registration (065 US2)', () => {
       created: true,
       replaced: false,
       sessionsRevoked: 0,
+      devicesForgotten: 0,
     });
   });
 
@@ -374,6 +382,13 @@ describe('setting a password, open registration (065 US2)', () => {
         domainId: domain.id,
         expiresAt: new Date(Date.now() + 60_000),
       });
+      await ctx.t.db.insert(rememberedDevices).values({
+        tokenHash: hashToken(generateToken()),
+        userId: user.id,
+        domainId: domain.id,
+        passedAt: new Date(),
+        expiresAt: new Date(Date.now() + 60_000),
+      });
       const token = await h.passwordLink(user.email);
 
       const res = await h.set(token, user.email);
@@ -395,6 +410,7 @@ describe('setting a password, open registration (065 US2)', () => {
         replaced: true,
         created: false,
         sessionsRevoked: 4,
+        devicesForgotten: 1,
       });
     });
 

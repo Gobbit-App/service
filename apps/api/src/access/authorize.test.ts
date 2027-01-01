@@ -2,7 +2,15 @@ import { describe, it, expect, vi } from 'vitest';
 import { HttpError } from '../errors/http-errors';
 import { authorize, resolveRole } from './authorize';
 
-const user = { id: 'u1', accountId: 'acc-1', email: 'a@b.c', displayName: 'A' };
+const user = {
+  id: 'u1',
+  accountId: 'acc-1',
+  email: 'a@b.c',
+  displayName: 'A',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 const deck = { id: 'd1', ownerAccountId: 'acc-2' };
 const ownDeck = { id: 'd2', ownerAccountId: 'acc-1' };
 

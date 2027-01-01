@@ -68,6 +68,9 @@ describe('createDecksService', () => {
       accountId: 'account-1',
       email: 'test@example.com',
       displayName: 'test',
+      secondStepAt: new Date(),
+      hasMethod: true,
+      stepPassed: true,
     };
   });
 

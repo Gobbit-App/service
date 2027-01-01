@@ -1,10 +1,10 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { magicLinks, type DeckRow, type UserRow } from '@gobbit/db';
+import { magicLinks, type DeckRow, type UserRow, rememberedDevices } from '@gobbit/db';
 import { addMember, createAccountUser, createDeck, createItem } from '@gobbit/db/test';
 import { generateToken, hashToken } from '../src/lib/tokens';
 import { buildServices } from '../src/services';
 import { captureLogger, expectDecision } from './capture-logger';
-import { json, setupApiTest } from './helpers';
+import { json, setupApiTest, PASSED } from './helpers';
 
 const ADMIN_EMAIL = 'close-admin@example.test';
 
@@ -231,6 +231,12 @@ describe('account close (060)', () => {
     const solo = await createDeck(ctx.t.db, a, { kind: 'communal', isPublic: true });
     const proposal = await createItem(ctx.t.db, handed, { createdBy: a.id, status: 'proposed' });
     expect((await ctx.app.request(`/p/${solo.slug}`)).status).toBe(200);
+    await ctx.t.db.insert(rememberedDevices).values({
+      tokenHash: hashToken(generateToken()),
+      userId: a.id,
+      passedAt: new Date(),
+      expiresAt: new Date(Date.now() + 60_000),
+    });
 
     const res = await close(a, {
       acknowledged: true,
@@ -286,7 +292,7 @@ describe('account close (060)', () => {
 
     await capture.flush();
     const line = expectDecision(capture.lines, 'account.delete', { outcome: 'closed' });
-    expect(line).toMatchObject({ handedOver: 1, waiting: 1, removed: 1 });
+    expect(line).toMatchObject({ handedOver: 1, waiting: 1, removed: 1, devicesForgotten: 1 });
   });
 
   it('two overlapping closes make one deletion row and one mail, and reopen keeps the account', async () => {
@@ -413,7 +419,13 @@ describe('account close (060)', () => {
         logger: capture.logger,
         search: { embedQueue: { enqueueIfStale: async () => undefined }, embedder: null },
       });
-      const user = { id: a.id, accountId: a.accountId, email: a.email, displayName: a.displayName };
+      const user = {
+        id: a.id,
+        accountId: a.accountId,
+        email: a.email,
+        displayName: a.displayName,
+        ...PASSED,
+      };
       await expect(
         account.close(
           user,

@@ -25,6 +25,9 @@ const user: CurrentUser = {
   accountId: 'account-1',
   email: 'member@example.test',
   displayName: 'member',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
 };
 
 async function statusOf(promise: Promise<unknown>): Promise<number | null> {

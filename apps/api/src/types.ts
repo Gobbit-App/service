@@ -3,13 +3,22 @@ import type { ActorVia } from '@gobbit/shared';
 import type { Language } from '@gobbit/shared/i18n';
 import type { PlatformAdmin } from './access/platform-admin';
 
-export interface CurrentUser {
+/** A person as read from `users`, with no session behind it. */
+export interface UserIdentity {
   id: string;
   accountId: string;
   email: string;
   displayName: string;
+}
+
+export interface CurrentUser extends UserIdentity {
   /** D598: set when the session belongs to a custom deck domain. */
   scope?: { deckId: string; domainId: string } | null;
+  /** D719: when this session passed the second step. */
+  secondStepAt: Date | null;
+  /** D719: a confirmed authenticator app or any passkey. */
+  hasMethod: boolean;
+  stepPassed: boolean;
 }
 
 /** How the request presented its session token (D29). */

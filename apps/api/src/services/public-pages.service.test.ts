@@ -39,6 +39,9 @@ const user = (accountId: string): CurrentUser => ({
   accountId,
   email: `${accountId}@example.test`,
   displayName: accountId,
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
 });
 
 function setup({

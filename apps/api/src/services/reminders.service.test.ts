@@ -11,7 +11,15 @@ const ME = '00000000-0000-4000-8000-0000000000a1';
 const WRITER = '00000000-0000-4000-8000-0000000000a2';
 const READER = '00000000-0000-4000-8000-0000000000a3';
 
-const USER: CurrentUser = { id: ME, accountId: 'acc', email: 'me@example.test', displayName: 'me' };
+const USER: CurrentUser = {
+  id: ME,
+  accountId: 'acc',
+  email: 'me@example.test',
+  displayName: 'me',
+  secondStepAt: new Date(),
+  hasMethod: true,
+  stepPassed: true,
+};
 const actor = (id = ME): Actor => ({ user: { ...USER, id }, via: 'session', requestId: 'req-1' });
 
 const PAYLOAD = {

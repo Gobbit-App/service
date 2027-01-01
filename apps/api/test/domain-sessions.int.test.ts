@@ -1,8 +1,9 @@
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { deckInviteLinks, magicLinks, type UserRow } from '@gobbit/db';
+import { deckInviteLinks, magicLinks, type UserRow, rememberedDevices } from '@gobbit/db';
 import { createAccountUser, createDeck, openSession } from '@gobbit/db/test';
+import { generateToken, hashToken } from '../src/lib/tokens';
 import { captureLogger, expectDecision } from './capture-logger';
 import { setupApiTest } from './helpers';
 // @ts-expect-error plain .mjs without types
@@ -69,6 +70,15 @@ describe('domain sessions, links and invite links end (062, D598)', () => {
       await openSession(db, user, { kind: 'bearer', domainId: id }),
     ];
     const main = await openSession(db, user, { kind: 'cookie' });
+    for (const domainId of [id, null]) {
+      await db.insert(rememberedDevices).values({
+        tokenHash: hashToken(generateToken()),
+        userId: user.id,
+        domainId: domainId,
+        passedAt: new Date(),
+        expiresAt: new Date(Date.now() + 60_000),
+      });
+    }
 
     const link = (
       purpose: 'sign_in' | 'invite' | 'handoff',
@@ -148,6 +158,7 @@ describe('domain sessions, links and invite links end (062, D598)', () => {
     expect(line).toMatchObject({
       domainId: d.id,
       sessionsEnded: 2,
+      devicesForgotten: 1,
       linksExpired: 3,
       inviteLinksRevoked: 2,
     });
