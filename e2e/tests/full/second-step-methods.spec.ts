@@ -1,9 +1,16 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { test, expect, newApiContext, signInByMagicLink } from '../../fixtures/identity';
+import {
+  test,
+  expect,
+  adminApiContext,
+  newApiContext,
+  signInByMagicLink,
+} from '../../fixtures/identity';
 import { waitForCallbackLink, waitForSetPasswordLink } from '../../lib/mailbox';
 import { appCodes, setUpApp } from '../../lib/second-step';
 import { stack } from '../../lib/stack';
+import { ADMIN_EMAIL } from '../../lib/stack-config';
 
 const SETTINGS = '/settings/second-step';
 const PASSWORD = 'e2e only: long enough';
@@ -209,5 +216,28 @@ test('a password sign-in keeps the destination through the second step @full', a
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
   } finally {
     await context.close();
+  }
+});
+
+// Nothing is sent: the shared administrator's sessions and methods stay as they are.
+test('the second step reset screen is accessible @full', async ({ playwright, browser }) => {
+  const api = await adminApiContext(playwright, ADMIN_EMAIL);
+  // Answers the consent wall, which would cover the screen.
+  await api.put('me/analytics-consent', { data: { value: 'declined', source: 'settings' } });
+  const context = await browser.newContext({
+    baseURL: stack.webUrl,
+    storageState: await api.storageState(),
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto('/admin/second-step');
+    await page.getByLabel('Email address').fill('someone@example.test');
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Reset second step' }).click();
+    await expect(page.getByRole('dialog', { name: 'Reset the second step?' })).toBeVisible();
+    await expectAccessible(page);
+  } finally {
+    await context.close();
+    await api.dispose();
   }
 });

@@ -35,6 +35,7 @@ export const ENGLISH_ROUTES: readonly string[] = [
   '/admin/waitlist',
   '/admin/decks',
   '/admin/domains',
+  '/admin/second-step',
   '/account/reopen',
   '/set-password',
   '/second-step',

@@ -50,3 +50,5 @@ Unattended run. Assumptions take the most conservative option.
 - T043: an administrator may reset their own account; it needs the same ten-minute pass and ends their own sessions too.
 - T043: a person with only an unfinished app setup has no method (`no_method`); nothing of theirs is touched.
 - T043: the ten-minute check comes before the address is looked up, after the administration's own window check (D734).
+- T044: after a reset the screen says only that it was done and empties the field; the API answers 204, so nothing is claimed about the mail. The 404 message does not say whether the account or the method is missing. The link uses the `refresh` icon, as `key` is taken by "Waiting decks" and the row is icon only on a phone.
+- T042: the axe check is in `e2e/tests/full/second-step-methods.spec.ts` (form and open sheet, nothing sent).

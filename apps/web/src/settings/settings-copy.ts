@@ -24,6 +24,7 @@ const en = {
     waitlist: APP_COPY.en.waitlist,
     waitingDecks: 'Waiting decks',
     domains: DOMAINS_LINK_LABEL,
+    secondStepReset: 'Second step reset',
   },
   ingestOff: 'Sharing into Gobbit is turned off on this server, so tokens won’t create cards yet.',
   sendIn: {
@@ -160,6 +161,7 @@ const he: typeof en = {
     waitlist: APP_COPY.he.waitlist,
     waitingDecks: 'דקים ממתינים',
     domains: 'דומיינים',
+    secondStepReset: 'איפוס שלב שני',
   },
   ingestOff: 'השיתוף אל Gobbit כבוי בשרת הזה, ולכן אסימונים עדיין לא ייצרו כרטיסים.',
   sendIn: {
