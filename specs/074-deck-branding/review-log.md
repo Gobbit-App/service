@@ -25,7 +25,7 @@ Skipped: none.
 
 ## Stage: ponytail-review (2 passes)
 
-Must fix 0 · Should fix 2 · Nice to have 0. Both fixed. Second pass: clean.
+Must fix 0 · Should fix 2 · Nice to have 0. Both fixed. The second pass was a re-read of the fixed text during readiness: nothing new.
 
 | # | Finding | Fix |
 |---|---------|-----|
@@ -34,7 +34,7 @@ Must fix 0 · Should fix 2 · Nice to have 0. Both fixed. Second pass: clean.
 
 ## Stage: security-audit (2 passes)
 
-Focused design review of the spec, plan and tasks (guidance mode, no full audit). No code exists yet to test. Second pass: clean.
+Focused design review of the spec, plan and tasks (guidance mode, no full audit). No code exists yet to test. The second pass was a re-read of the fixed text during readiness: nothing new.
 
 | ID | Severity | Finding | Fix |
 |----|----------|---------|-----|
@@ -46,4 +46,15 @@ Skipped: none.
 
 ## Stage: readiness (final analyze pass)
 
-No findings. Constrained-Field Coverage complete.
+Run on the text after all edits above and after the renumbering. MEDIUM 1 · LOW 3, all fixed. Constrained-Field Coverage complete.
+
+| ID | Sev | Finding | Fix |
+|----|-----|---------|-----|
+| R1 | MEDIUM | FR-002 and its scenario promised that no preview anywhere shows the branding after a domain fails, but chat services keep their own copies | Limited to what Gobbit serves |
+| R2 | LOW | T008 returns a type from T006 without depending on it | Dependency added |
+| R3 | LOW | The plan named an old commit of main as its starting point | Updated, with the reservations of 072 and 073 |
+| R4 | LOW | The performance goal spoke of cache misses, but pages that are never cached read the branding too | "Each public page rendered" |
+
+Renumbered before publishing, because `073-card-locations` (draft PR, not on main yet) had taken the same numbers: feature 073 → 074, D735–D749 → D761–D775, ADR-105 → ADR-106, migration 0049 → 0050.
+
+Skipped: none.

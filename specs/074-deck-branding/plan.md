@@ -12,7 +12,7 @@ Technically: one new row per branded deck, one pure colour module in `@gobbit/sh
 
 ## Starting point
 
-main @ `f6c6976`, latest migration `0047_reader_language`, deployed. Builds on `specs/062-custom-deck-domains` (ADR-095, D597–D616), `docs/design/custom-domains.md` § White-label, media (ADR-051, ADR-054) and share pictures. PR #327 (deck host header without switcher and community mark) merged as `e3df7d8` after this plan began and is the baseline for the app header. `072-second-factor` has reserved D718–D734, ADR-104 and migration `0048`.
+main @ `e3df7d8`, latest migration `0047_reader_language`. Builds on `specs/062-custom-deck-domains` (ADR-095, D597–D616), `docs/design/custom-domains.md` § White-label, media (ADR-051, ADR-054) and share pictures. PR #327 (`e3df7d8`, deck host header without switcher and community mark) is the baseline for the app header. `072-second-factor` has reserved D718–D734, ADR-104 and migration `0048`; `073-card-locations` D735–D760, ADR-105 and the migration after it.
 
 ## Technical Context
 
@@ -47,7 +47,7 @@ main @ `f6c6976`, latest migration `0047_reader_language`, deployed. Builds on `
 
 **Project Type**: pnpm monorepo — API + worker, PWA, shared packages
 
-**Performance Goals**: no new request on page load; one added indexed query on `/config`, the manifest and public-page cache misses of deck hosts
+**Performance Goals**: no new request on page load; one added indexed query on `/config`, the manifest and each public page rendered for a deck host
 
 **Constraints**: web initial bundle ≤ 150 KB gzip (the derivation is imported only by the settings screen); same origin; the content policy allows no inline script
 

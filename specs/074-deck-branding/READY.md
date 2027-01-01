@@ -46,6 +46,6 @@ All constrained fields of `deck_branding` and `deck_branding_changes` are cited 
 | Analyze (3 passes) | 14 (0 critical, 3 high, 6 medium, 5 low) | 14 | 0 |
 | Ponytail review (2 passes) | 2 | 2 | 0 |
 | Security audit (2 passes) | 1 low | 1 | 0 |
-| Final analyze | 0 | | |
+| Final analyze | 4 (1 medium, 3 low) | 4 | 0 |
 
 The checklist `checklists/branding.md` is for the reviewer and is not ticked.

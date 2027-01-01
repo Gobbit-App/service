@@ -134,7 +134,7 @@ The owner changes their mind, or the domain stops working.
 **Acceptance Scenarios**:
 
 1. **Given** a branded deck, **When** an owner chooses "Reset to Gobbit" and confirms, **Then** the brand colour, the overrides, the logo and the icon are all removed and the site looks as it did before.
-2. **Given** a branded deck, **When** its domain fails or is removed, **Then** nothing anywhere shows the branding, share previews included, within 5 minutes, and the branding is kept.
+2. **Given** a branded deck, **When** its domain fails or is removed, **Then** within 5 minutes no page and no share preview that Gobbit serves shows the branding, and the branding is kept. Pictures that chat services have already stored are outside Gobbit's control.
 3. **Given** kept branding, **When** a domain is active for that deck again, **Then** the branding shows again with no further step.
 
 ### Edge Cases
@@ -157,7 +157,7 @@ The owner changes their mind, or the domain stops working.
 **Where branding shows**
 
 - **FR-001**: Branding MUST show on every page of the deck's own domain while that domain is active, except the two pages of FR-003, and nowhere else, except in the share-preview pictures of FR-020.
-- **FR-002**: When the domain is not active (waiting, failed or removed), no surface MUST show the branding, at the latest 5 minutes after the domain stopped being active. The saved branding MUST be kept and MUST show again when a domain becomes active.
+- **FR-002**: When the domain is not active (waiting, failed or removed), no page and no share preview served later than 5 minutes after that MUST show the branding. The saved branding MUST be kept and MUST show again when a domain becomes active.
 - **FR-003**: The page shown for an address that is not connected, and the short "too many requests" page, MUST stay as they are.
 
 **Colours**
