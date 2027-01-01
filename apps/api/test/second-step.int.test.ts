@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   deckDomains,
   ingestTokens,
@@ -9,9 +9,12 @@ import {
 } from '@gobbit/db';
 import { createAccountUser, createDeck, openSession } from '@gobbit/db/test';
 import { SESSION_COOKIE } from '../src/lib/cookies';
+import { RATE_WINDOW_MS } from '../src/lib/rate-window';
 import { generateToken, hashToken } from '../src/lib/tokens';
 import { hashRecoveryCode } from '../src/second-step/recovery-codes';
+import { seal } from '../src/second-step/seal';
 import { totpCode } from '../src/second-step/totp';
+import { captureLogger, expectDecision } from './capture-logger';
 import { json, setupApiTest } from './helpers';
 import { SoftwareAuthenticator } from './software-authenticator';
 
@@ -24,7 +27,8 @@ function fromBase32(text: string): Buffer {
 
 /** 072 US1: the `/me/second-step` settings routes (contracts/api.md "Settings"). */
 describe('second step settings', () => {
-  const ctx = setupApiTest();
+  const capture = captureLogger();
+  const ctx = setupApiTest({ logger: capture.logger });
   const q = async (query: string, args: unknown[] = []) =>
     (await ctx.t.pool.query(query, args)).rows;
 
@@ -416,5 +420,368 @@ describe('second step settings', () => {
       expect(res.status, `${method} ${path}`).toBe(403);
       expect((await json(res)).type).toBe('/problems/cookie-session-required');
     }
+  });
+
+  /** 072 US2: passing the step (contracts/api.md "At sign-in"). */
+  describe('at sign-in', () => {
+    const COMMON = { type: '/problems/second-step-refused', status: 422 };
+
+    beforeEach(() => capture.lines.splice(0));
+    afterEach(() => ctx.clock.reset());
+
+    /** Rate windows are clock hours: starting one keeps a test from straddling two. */
+    const nextHour = () =>
+      ctx.clock.advance(RATE_WINDOW_MS - (ctx.clock.now().getTime() % RATE_WINDOW_MS));
+
+    async function enrol({ app = true, passkey = true } = {}) {
+      const user = await person();
+      let key = '';
+      let codes: string[] = [];
+      let authenticator!: SoftwareAuthenticator;
+      if (app) {
+        key = await startApp(user);
+        const res = await confirmApp(user, codeFor(key));
+        expect(res.status).toBe(200);
+        codes = (await json(res)).recoveryCodes;
+      }
+      if (passkey) {
+        const added = await addPasskey(user);
+        authenticator = added.authenticator;
+        codes = (await json(added.res)).recoveryCodes ?? codes;
+      }
+      // a fresh hour: setup spent one app try, and its code's step counts as used
+      nextHour();
+      ctx.mailer.clear();
+      return { user, key, codes, authenticator };
+    }
+
+    /** A new cookie session, pending unless told otherwise. */
+    async function open(user: UserRow, secondStepAt: Date | null = null) {
+      const { token, session } = await openSession(ctx.t.db, user, {
+        kind: 'cookie',
+        secondStepAt,
+      });
+      const headers = { ...ctx.asCookie(user.email), Cookie: `${SESSION_COOKIE}=${token}` };
+      return { headers, id: session.id };
+    }
+    type Session = Awaited<ReturnType<typeof open>>;
+
+    const passedAt = async (s: Session) =>
+      (await q('SELECT second_step_at FROM sessions WHERE id = $1', [s.id]))[0]
+        .second_step_at as Date | null;
+    const enter = (s: Session, code: string) =>
+      send('POST', '/auth/second-step', s.headers, { code });
+    const prompt = async (s: Session) => {
+      const res = await send('POST', '/auth/second-step/passkey-options', s.headers);
+      expect(res.status).toBe(200);
+      return json(res);
+    };
+    const answer = (s: Session, credential: object) =>
+      send('POST', '/auth/second-step/passkey', s.headers, { credential });
+    const usePasskey = async (
+      s: Session,
+      authenticator: SoftwareAuthenticator,
+      over: Parameters<SoftwareAuthenticator['authenticate']>[1] = {},
+    ) => answer(s, authenticator.authenticate(await prompt(s), over));
+
+    /** The 422 every code gets, without what differs per request. */
+    async function refusal(res: Response) {
+      expect(res.status).toBe(422);
+      const { type, title, status, detail } = await json(res);
+      return { type, title, status, detail };
+    }
+    async function refusedFor(res: Response, reason: string) {
+      expect(await refusal(res)).toMatchObject(COMMON);
+      await capture.flush();
+      expectDecision(capture.lines, 'auth.second_step', { outcome: 'refused', reason });
+    }
+    const appRow = async (user: UserRow) =>
+      (await q('SELECT wrong_in_a_row FROM authenticator_apps WHERE user_id = $1', [user.id]))[0];
+    const setWrong = (user: UserRow, n: number) =>
+      q('UPDATE authenticator_apps SET wrong_in_a_row = $2 WHERE user_id = $1', [user.id, n]);
+    const unknownRecoveryCode = 'aaaa-aaaa-aaaa-aaaa';
+
+    it('says which methods can pass it', async () => {
+      for (const methods of [
+        { app: true, passkey: false },
+        { app: false, passkey: true },
+      ]) {
+        const { user } = await enrol(methods);
+        const res = await send('GET', '/auth/second-step', (await open(user)).headers);
+        expect(res.status).toBe(200);
+        expect(await json(res)).toEqual(methods);
+      }
+    });
+
+    it('passes with an app code', async () => {
+      const { user, key } = await enrol();
+      const session = await open(user);
+      expect((await enter(session, codeFor(key, 1))).status).toBe(204);
+      expect(await passedAt(session)).not.toBeNull();
+    });
+
+    it('passes with a recovery code and mails that one was used', async () => {
+      const { user, codes } = await enrol();
+      const session = await open(user);
+      // typed with other case and spaces (D725)
+      const typed = codes[0].toUpperCase().replaceAll('-', ' ');
+      expect((await enter(session, typed)).status).toBe(204);
+      expect(await passedAt(session)).not.toBeNull();
+      expect(ctx.mailer.sent.map((m) => m.to)).toEqual([user.email]);
+      expect(JSON.stringify(ctx.mailer.sent)).not.toContain(codes[1]);
+    });
+
+    it('passes with a passkey', async () => {
+      const { user, authenticator } = await enrol();
+      const session = await open(user);
+      expect((await usePasskey(session, authenticator)).status).toBe(204);
+      expect(await passedAt(session)).not.toBeNull();
+    });
+
+    it.each(['app code', 'recovery code'])('accepts the same %s once', async (kind) => {
+      const { user, key, codes } = await enrol();
+      const code = kind === 'app code' ? codeFor(key, 1) : codes[0];
+      expect((await enter(await open(user), code)).status).toBe(204);
+      const again = await open(user);
+      expect(await refusal(await enter(again, code))).toMatchObject(COMMON);
+      expect(await passedAt(again)).toBeNull();
+    });
+
+    it.each(['app code', 'recovery code'])(
+      'accepts one of two tries with the same %s at once',
+      async (kind) => {
+        const { user, key, codes } = await enrol();
+        const code = kind === 'app code' ? codeFor(key, 1) : codes[0];
+        const sessions = [await open(user), await open(user)];
+        const results = await Promise.all(sessions.map((s) => enter(s, code)));
+        expect(results.map((r) => r.status).sort()).toEqual([204, 422]);
+        const passed = await Promise.all(sessions.map(passedAt));
+        expect(passed.filter(Boolean)).toHaveLength(1);
+      },
+    );
+
+    it('gives one answer for every bad code', async () => {
+      const { user, key, codes } = await enrol();
+      const session = await open(user);
+      const answers = [];
+      const bad = async (code: string) => answers.push(await refusal(await enter(session, code)));
+
+      await bad(wrongCodeFor(key));
+      await bad(codeFor(key, -3));
+      await bad(unknownRecoveryCode);
+      const used = codeFor(key, 1);
+      expect((await enter(await open(user), used)).status).toBe(204);
+      await bad(used);
+      expect((await enter(await open(user), codes[0])).status).toBe(204);
+      await bad(codes[0]);
+      await setWrong(user, 50);
+      ctx.clock.advance(60_000);
+      await bad(codeFor(key));
+      // a person without a method
+      const none = await open(await person());
+      answers.push(await refusal(await enter(none, '123456')));
+      answers.push(await refusal(await enter(none, unknownRecoveryCode)));
+
+      expect(answers[0]).toMatchObject(COMMON);
+      for (const a of answers) expect(a).toEqual(answers[0]);
+      expect(await passedAt(session)).toBeNull();
+    });
+
+    it('allows ten app codes an hour, counted also when refused', async () => {
+      const { user, key, codes, authenticator } = await enrol();
+      const session = await open(user);
+      for (let i = 0; i < 10; i++) {
+        expect((await enter(session, wrongCodeFor(key))).status).toBe(422);
+      }
+      expect((await appRow(user)).wrong_in_a_row).toBe(10);
+      const res = await enter(session, codeFor(key));
+      expect(res.status).toBe(429);
+      expect(Number(res.headers.get('Retry-After'))).toBeGreaterThan(0);
+      expect(await passedAt(session)).toBeNull();
+
+      // the other kind is counted separately, and a passkey is never limited
+      expect((await enter(await open(user), codes[0])).status).toBe(204);
+      expect((await usePasskey(session, authenticator)).status).toBe(204);
+
+      nextHour();
+      expect((await enter(await open(user), codeFor(key))).status).toBe(204);
+    });
+
+    it('allows ten recovery codes an hour, counted also when refused', async () => {
+      const { user, key, codes, authenticator } = await enrol();
+      const session = await open(user);
+      for (let i = 0; i < 10; i++) {
+        expect((await enter(session, unknownRecoveryCode)).status).toBe(422);
+      }
+      const res = await enter(session, codes[0]);
+      expect(res.status).toBe(429);
+      expect(Number(res.headers.get('Retry-After'))).toBeGreaterThan(0);
+      expect(await passedAt(session)).toBeNull();
+
+      expect((await enter(await open(user), codeFor(key))).status).toBe(204);
+      expect((await usePasskey(session, authenticator)).status).toBe(204);
+
+      nextHour();
+      // the refused code was not used up
+      expect((await enter(await open(user), codes[0])).status).toBe(204);
+    });
+
+    it.each(['passkey', 'recovery code'] as const)(
+      'pauses app codes after 50 wrong in a row, until a %s passes',
+      async (lift) => {
+        const { user, key, codes, authenticator } = await enrol();
+        const session = await open(user);
+        await setWrong(user, 48);
+        const wrong = async () =>
+          expect((await enter(session, wrongCodeFor(key))).status).toBe(422);
+
+        await wrong();
+        expect(ctx.mailer.sent).toEqual([]);
+        await wrong();
+        await wrong();
+        expect(ctx.mailer.sent.map((m) => m.to)).toEqual([user.email]);
+        expect(JSON.stringify(ctx.mailer.sent)).not.toContain(key);
+        expect((await appRow(user)).wrong_in_a_row).toBe(50);
+
+        // time does not lift it
+        nextHour();
+        expect(await refusal(await enter(session, codeFor(key)))).toMatchObject(COMMON);
+        expect((await status(user)).app.paused).toBe(true);
+
+        const other = await open(user);
+        const res =
+          lift === 'passkey'
+            ? await usePasskey(other, authenticator)
+            : await enter(other, codes[0]);
+        expect(res.status).toBe(204);
+        expect((await appRow(user)).wrong_in_a_row).toBe(0);
+        expect((await status(user)).app.paused).toBe(false);
+        expect((await enter(await open(user), codeFor(key))).status).toBe(204);
+      },
+    );
+
+    it('mails once when two wrong codes reach the pause at once', async () => {
+      const { user, key } = await enrol();
+      await setWrong(user, 49);
+      const sessions = [await open(user), await open(user)];
+      const results = await Promise.all(sessions.map((s) => enter(s, wrongCodeFor(key))));
+      expect(results.map((r) => r.status)).toEqual([422, 422]);
+      expect(ctx.mailer.sent).toHaveLength(1);
+    });
+
+    it("refuses someone else's passkey", async () => {
+      const { user } = await enrol();
+      const stranger = await enrol();
+      const session = await open(user);
+      await refusedFor(await usePasskey(session, stranger.authenticator), 'bad_passkey');
+      expect(await passedAt(session)).toBeNull();
+    });
+
+    it.each([{ origin: 'http://evil.test' }, { rpId: 'evil.test' }])(
+      'refuses a passkey answer made for %o',
+      async (over) => {
+        const { user, authenticator } = await enrol();
+        const session = await open(user);
+        await refusedFor(await usePasskey(session, authenticator, over), 'bad_passkey');
+        expect(await passedAt(session)).toBeNull();
+      },
+    );
+
+    it('offers no passkey prompt without a passkey', async () => {
+      const { user } = await enrol({ passkey: false });
+      const res = await send(
+        'POST',
+        '/auth/second-step/passkey-options',
+        (await open(user)).headers,
+      );
+      expect(res.status).toBe(422);
+    });
+
+    it('refuses a counter that goes back or stands still', async () => {
+      const { user, authenticator } = await enrol();
+      const use = async (counter: number) =>
+        usePasskey(await open(user), authenticator, { counter });
+      expect((await use(5)).status).toBe(204);
+      await refusedFor(await use(4), 'bad_passkey');
+      await refusedFor(await use(5), 'bad_passkey');
+      await refusedFor(await use(0), 'bad_passkey');
+      expect((await use(6)).status).toBe(204);
+    });
+
+    it('accepts 0 after 0, as synced passkeys send', async () => {
+      const { user, authenticator } = await enrol();
+      for (let i = 0; i < 2; i++) {
+        expect((await usePasskey(await open(user), authenticator)).status).toBe(204);
+      }
+    });
+
+    it('takes a prompt once', async () => {
+      const { user, authenticator } = await enrol();
+      const session = await open(user);
+      const credential = authenticator.authenticate(await prompt(session));
+      expect((await answer(session, credential)).status).toBe(204);
+      await refusedFor(await answer(session, credential), 'no_prompt');
+    });
+
+    it('takes a prompt for five minutes', async () => {
+      const { user, authenticator } = await enrol();
+      const session = await open(user);
+      let options = await prompt(session);
+      ctx.clock.advance(4 * 60_000);
+      expect((await answer(session, authenticator.authenticate(options))).status).toBe(204);
+
+      const late = await open(user);
+      options = await prompt(late);
+      ctx.clock.advance(5 * 60_000 + 1000);
+      await refusedFor(await answer(late, authenticator.authenticate(options)), 'no_prompt');
+    });
+
+    it('takes a prompt only in its own session', async () => {
+      const { user, authenticator } = await enrol();
+      const own = await open(user);
+      const other = await open(user);
+      const credential = authenticator.authenticate(await prompt(own));
+      await refusedFor(await answer(other, credential), 'no_prompt');
+      expect(await passedAt(other)).toBeNull();
+      expect((await answer(own, credential)).status).toBe(204);
+    });
+
+    it('does not take a setup prompt to pass the step', async () => {
+      const { user, authenticator } = await enrol();
+      const session = await open(user, ctx.clock.now());
+      const res = await send('POST', '/me/second-step/passkeys/options', session.headers);
+      expect(res.status).toBe(200);
+      const { challenge, rp } = await json(res);
+      const credential = authenticator.authenticate({ challenge, rpId: rp.id });
+      await refusedFor(await answer(session, credential), 'no_prompt');
+    });
+
+    it('does not take a sign-in prompt to add a passkey', async () => {
+      const { user } = await enrol();
+      const session = await open(user, ctx.clock.now());
+      const path = '/me/second-step/passkeys';
+      const creation = await json(await send('POST', `${path}/options`, session.headers));
+      const { challenge } = await prompt(session);
+      const credential = new SoftwareAuthenticator().register({ ...creation, challenge });
+      expect((await send('POST', path, session.headers, { credential })).status).toBe(422);
+      expect((await status(user)).passkeys).toHaveLength(1);
+    });
+
+    it('answers an unreadable app key like any bad code and says so in the log', async () => {
+      const { user, key, codes } = await enrol();
+      await q('UPDATE authenticator_apps SET key_sealed = $2 WHERE user_id = $1', [
+        user.id,
+        seal(fromBase32(key), user.id, 'another-server-key-'.repeat(2)),
+      ]);
+      const session = await open(user);
+      const unreadable = await refusal(await enter(session, codeFor(key)));
+      expect(unreadable).toEqual(await refusal(await enter(session, unknownRecoveryCode)));
+      await capture.flush();
+      expect(
+        expectDecision(capture.lines, 'auth.second_step', { outcome: 'unreadable' }).level,
+      ).toBe('error');
+      // the other methods still work
+      expect((await enter(session, codes[0])).status).toBe(204);
+    });
   });
 });
