@@ -965,3 +965,17 @@ Revises D167/D168 (015's locked-host rules).
 - **Credential** (D706): a Grafana service account token with the smallest role that can write dashboards and alert rules (Editor on the free plan, which can also read the stored numbers and shortened log lines). `GRAFANA_URL` and `GRAFANA_PUSH_TOKEN` are optional secrets of the `Production` environment (`main` only). No expiry or regular rotation for now; a leaked token is deleted and replaced.
 
 **Rationale**: page and rules always match the running app, also after deploying an older commit, so a renamed or removed number cannot blind a rule or fire it falsely while production waits for a deploy. Pushing on merge would run the rules ahead of the app. Anyone who can merge to `main` can change what runs with the token: accepted, as for the deploy secrets. Details: `infra/README.md` § Production monitoring, `specs/071-jobs-dashboard/research.md`.
+
+## ADR-104: Second step: the role in force, a pending session, the sealed app key, remembered devices (D718–D720, D723, D730, D733, D734)
+
+**Decision**: a second step (authenticator app, passkey, recovery code) follows every way of signing in. Anyone may turn it on; running a shared or communal deck and administering the platform require it.
+
+- **Role in force** (D718): the stored role never changes. Without a passed step, owner and maintainer of a non-personal deck are resolved as `editor` by the one function every access check uses.
+- **One timestamp** (D719, D720): `sessions.second_step_at`; pending is derived, and one middleware refuses a pending session by default.
+- **Key at rest** (D723): app keys are sealed with `SECOND_STEP_KEY`, so a database copy cannot make codes.
+- **Administrators** (D730): need the step, and can reset another person's.
+- **Remembered device** (D733): 14 days, a random token stored hashed, never extended, keeping the time of the real pass.
+- **Sensitive changes** (D734): need a pass within `SENSITIVE_SECOND_CHECK_WINDOW` (default 4 hours).
+
+**Rationale**: lowering the role covers every present and future permission in one place and punishes no one for reading. Refusing promotions would leave existing maintainers unenforced and block hand-over; a check in each way of signing in would be missed by the next one. Details: `specs/072-second-factor/research.md`, [design/auth.md](design/auth.md#second-step-072-adr-104).
+

@@ -44,7 +44,9 @@ share describes one dated event.
   and mute before each send; retries, `gone` and `interrupted` are the reminder rules.
 - **Audience** (`eventAudience`, shared): `everyone`, `people` (plus the creator), `me` or `nobody`,
   intersected with current read access and category visibility. The personal deck is forced to
-  `me`; there is no owner fallback. The sweep, `stillDue` and Coming up call the same function.
+  `me`; there is no owner fallback. The sweep, `stillDue` and Coming up call the same function. Access is that of
+  the role in force: a maintainer or owner with no [second step](auth.md#second-step-072-adr-104) is not told about a
+  card only in private categories, and is recorded `skipped · ineligible` (072, D721).
 
 ## Who changes what (D363, D364)
 

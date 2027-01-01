@@ -43,6 +43,10 @@ people allowed to dismiss it.
     `item.update`; `people` is the picked users plus the creator.
   - It keeps only live writers who can see one of the card's categories.
   - If nobody is left, the deck's owners can dismiss.
+  - Roles are the role in force (072, D721): an owner or maintainer with no second step counts as an editor, in this
+    rule, the pending list and notices. The owner fallback starts from the stored owners and keeps those who can still
+    act on the card; with all of them lowered and a card only in private categories, nobody is notified. A planned
+    delivery is checked again when sent and dropped as `stale` if the person may no longer dismiss.
 - Personal decks always store `me`.
 - People picked for `people` must be writers (422 otherwise).
 - Only the creator changes the rule (an owner can once the creator has left): 403
@@ -134,8 +138,8 @@ Each event carries `requestId` (taken from `Actor.requestId`), the user, the dec
 - Push sending lives in `push/push-sender.ts` plus `createSafePush` in `fetch/safe-fetch.ts`,
   instead of the planned `push/{safe-push,web-push-request}.ts`. The subscription, preference and
   test routes share `routes/notifications.ts`.
-- `reminder.notify` logs `skipped:ineligible` only for a picked person who lost write access;
-  deck readers are never recipients, so they log nothing.
+- `reminder.notify` logs `skipped:ineligible` only for a picked person who lost write access, or someone the stored
+  role would have included and the role in force leaves out (072); deck readers are never recipients, so they log nothing.
 - A push endpoint that answers 404 is treated like 410: the subscription is removed (`gone`).
 - The due time in emails and pushes is built from explicit `Intl` parts in the reminder's zone,
   so it reads the same on every Node build.
