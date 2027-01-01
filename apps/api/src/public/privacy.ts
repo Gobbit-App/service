@@ -3,6 +3,7 @@ import {
   INGEST_RAW_RETENTION_DAYS,
   ITEM_UNDELETE_DAYS,
   MAGIC_LINK_RETENTION_DAYS,
+  REMEMBER_DEVICE_DAYS,
   SEARCH_QUERY_RETENTION_DAYS,
   WAITLIST_PENDING_RETENTION_DAYS,
   type AppConfig,
@@ -17,7 +18,7 @@ import { privacyUrl, TAKE_DOWN_ID } from './public-url';
 export const PRIVACY_EMAIL = 'admin@thegobbit.app';
 export const TAKE_DOWN_EMAIL = 'takedown@thegobbit.app';
 /** Changes with the text, not with a deploy. */
-const UPDATED = '26 December 2026';
+const UPDATED = '1 January 2027';
 /** Set in the backup tool, not by our code: change both together (infra/README.md, Production). */
 const BACKUP_RETENTION_DAYS = 30;
 
@@ -51,6 +52,7 @@ export function privacyPage({ origin, config, days }: PrivacyView): string {
 <ul>
 <li><strong>Your account:</strong> your email address, and the username, name, location and photo you choose to add.</li>
 <li><strong>Your password, if you set one:</strong> only in a protected form (a salted Argon2id hash). We can't read it.</li>
+<li><strong>The second step at sign-in, if you set it up:</strong> your authenticator app's key, encrypted; for each passkey, its public key and id, how your device connects to it, and a use counter; your recovery codes, only as hashes; and when you added or used them and passed the step. If you choose to remember a device, a hash of that device's cookie and the dates.</li>
 ${config.auth.google ? h`<li><strong>Google sign-in, if you use it:</strong> the id Google gives your account. Google also tells us your email address, which we use to find your Gobbit account.</li>` : ''}
 <li><strong>What you add:</strong> cards, images and files, links you share, survey answers, favorites, reactions and reports.</li>
 <li><strong>Decks and invites:</strong> the decks you belong to, your role, and the email addresses you invite.</li>
@@ -95,7 +97,7 @@ ${config.auth.google ? h`<li><strong>Google,</strong> only if you choose to sign
 
 <section>
 <h2>Cookies and your device</h2>
-<p>We use a cookie to keep you signed in${config.auth.google ? ', and a short-lived one while you sign in with Google' : ''}. There are no advertising or tracking cookies.</p>
+<p>We use a cookie to keep you signed in${config.auth.google ? ', and a short-lived one while you sign in with Google' : ''}. If you choose "Remember this device" at the second step, another cookie keeps that choice for ${REMEMBER_DEVICE_DAYS} days. There are no advertising or tracking cookies.</p>
 <p>The app also keeps things in your browser so it works offline and remembers your choices: the decks you've opened, unfinished drafts, recent searches and settings such as the theme.</p>
 ${config.analytics ? h`<p>If you allow it, we count which kinds of pages and features are used, on our own server. For members, each count carries your member id, not your name or email address. Nothing is counted until you say yes.</p>` : ''}
 </section>
@@ -104,6 +106,7 @@ ${config.analytics ? h`<p>If you allow it, we count which kinds of pages and fea
 <h2>How long we keep it</h2>
 <ul>
 <li><strong>Your account:</strong> until you delete it. It closes at once and is erased after ${ACCOUNT_UNDO_DAYS} days, so you can change your mind. Your username stays reserved for ${days.USERNAME_HOLD_DAYS} days after that.</li>
+<li><strong>Second step:</strong> your app key, passkeys and recovery codes until you remove them or your account is erased. A remembered device lasts ${REMEMBER_DEVICE_DAYS} days, then it is deleted by a daily clean-up.</li>
 <li><strong>Cards you added to shared decks</strong> stay in the deck, without your name. The same goes for survey answers, reports and the activity history.</li>
 <li><strong>Deleted cards</strong> can be restored for ${ITEM_UNDELETE_DAYS} days, then they are removed.</li>
 <li><strong>Searches:</strong> ${SEARCH_QUERY_RETENTION_DAYS} days.</li>

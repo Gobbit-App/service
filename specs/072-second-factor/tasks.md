@@ -175,3 +175,7 @@
 ## Implementation Strategy
 
 First release is US1 + US2 + US3 in one PR. US4 follows in the same PR if possible: without it, a person who lost everything needs the written procedure (T045). US5 is last; until then a deck domain accepts codes, and a move between addresses asks again.
+
+## Phase 9: Convergence
+
+- [X] T056 Name the second-step data (sealed app key, passkeys, recovery codes, remembered devices) and the 14-day device cookie in the privacy notice `apps/api/src/public/privacy.ts` and move its `UPDATED` date (`docs/design/privacy.md` "Privacy notice": a new kind of personal data updates the notice in the same PR) per FR-028, FR-033 (missing)
