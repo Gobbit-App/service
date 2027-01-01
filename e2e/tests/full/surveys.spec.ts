@@ -121,14 +121,10 @@ test('visitors see an opted-in survey on the public page, without a form @full',
   api,
   anon,
   member,
+  communalDeck: deck,
 }) => {
   test.setTimeout(60_000);
-  const slug = `smoke-${Math.random().toString(36).slice(2, 10)}`;
-  const created = await api.post('decks', {
-    data: { name: `Public ${slug}`, slug, kind: 'communal' },
-  });
-  expect(created.status(), 'create communal deck').toBe(201);
-  const deck = (await created.json()) as { id: string };
+  const { slug } = deck;
   const { data: cats } = (await (await api.get(`decks/${deck.id}/categories`)).json()) as {
     data: { id: string }[];
   };

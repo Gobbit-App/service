@@ -9,7 +9,7 @@ import {
 } from '@playwright/test';
 import type { PlaywrightWorkerArgs } from '@playwright/test';
 import { waitForCallbackLink } from '../lib/mailbox';
-import { EMAIL_DOMAIN } from '../lib/stack-config';
+import { COMMUNAL_ADMIN_EMAILS, EMAIL_DOMAIN } from '../lib/stack-config';
 import { stack } from '../lib/stack';
 
 type Playwright = PlaywrightWorkerArgs['playwright'];
@@ -176,6 +176,36 @@ export async function createMember(
   }
 }
 
+/** A communal deck made by a platform admin (nobody else can), with `user` as its co-owner. */
+async function createCommunalDeck(
+  playwright: Playwright,
+  adminEmail: string,
+  user: Identity,
+): Promise<SmokeDeck> {
+  const slug = `smoke-com-${randomUUID().slice(0, 8)}`;
+  const signInLink = await waitForCallbackLink(stack.mailboxUrl, user.email);
+  const { api: admin } = await signInByMagicLink(playwright, adminEmail);
+  const invitee = await newApiContext(playwright);
+  try {
+    const res = await admin.post('decks', { data: { name: slug, slug, kind: 'communal' } });
+    expect(res.status(), 'create communal deck').toBe(201);
+    const { id } = (await res.json()) as { id: string };
+    const invite = await admin.post(`decks/${id}/invites`, {
+      data: { email: user.email, role: 'owner' },
+    });
+    expect(invite.status(), 'invite the co-owner').toBe(201);
+    const link = await waitForCallbackLink(stack.mailboxUrl, user.email, { skip: [signInLink] });
+    const cb = await invitee.get(link, { maxRedirects: 0 });
+    expect(cb.status(), 'invite link callback').toBe(303);
+    const welcome = await user.api.delete(`decks/${id}/welcome`);
+    expect(welcome.status(), 'dismiss the deck welcome').toBe(204);
+    return { id, slug };
+  } finally {
+    await invitee.dispose();
+    await admin.dispose();
+  }
+}
+
 async function close(identity: Identity): Promise<void> {
   await identity.context.close();
   await identity.api.dispose();
@@ -188,6 +218,7 @@ export const test = base.extend<{
   newUser: (tag?: string, opts?: IdentityOptions) => Promise<Identity>;
   member: (deck: { id: string }, role: InviteRole) => Promise<Identity>;
   smokeDeck: SmokeDeck;
+  communalDeck: SmokeDeck;
   webDeck: WebDeck;
 }>({
   user: async ({ playwright, browser }, use) => {
@@ -214,6 +245,10 @@ export const test = base.extend<{
     expect(res.status(), `create ${slug}`).toBe(201);
     const deck = (await res.json()) as SmokeDeck;
     await use({ id: deck.id, slug: deck.slug });
+  },
+  communalDeck: async ({ playwright, user }, use, { parallelIndex }) => {
+    const admin = COMMUNAL_ADMIN_EMAILS[parallelIndex % COMMUNAL_ADMIN_EMAILS.length]!;
+    await use(await createCommunalDeck(playwright, admin, user));
   },
   webDeck: async ({ api, smokeDeck }, use) => {
     const cat = await api.post(`decks/${smokeDeck.id}/categories`, { data: SMOKE_CATEGORY });

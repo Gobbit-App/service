@@ -34,6 +34,7 @@ import {
   notFound,
   ownerRequired,
   PERSONAL_DECK_PROBLEM,
+  platformAdminRequired,
   unprocessable,
   HttpError,
 } from '../errors/http-errors';
@@ -51,6 +52,7 @@ export function createDecksService({
   users,
   decisions,
   summaries,
+  isPlatformAdmin = () => false,
   now = () => new Date(),
   deleteMedia = async () => undefined,
   purgeDeck = () => {},
@@ -66,6 +68,8 @@ export function createDecksService({
   users: Pick<UsersRepo, 'ownDeckNoteDue' | 'findById'>;
   decisions: DecisionLogger<DeckDecisions>;
   summaries?: Pick<MemberSummaries, 'summaries'>;
+  /** Only a platform admin may create a communal deck. */
+  isPlatformAdmin?: (user: CurrentUser) => boolean;
   now?: () => Date;
   /** D158: drops the deck's stored images once the delete has committed; never throws. */
   deleteMedia?: (deckId: string) => Promise<void>;
@@ -94,7 +98,21 @@ export function createDecksService({
         .map(({ deck, role }) => toDeckDto(deck, role, origin));
     },
 
-    async create(user: CurrentUser, input: DeckCreate): Promise<DeckWithCategories> {
+    async create(
+      user: CurrentUser,
+      input: DeckCreate,
+      ctx: { requestId: string },
+    ): Promise<DeckWithCategories> {
+      if (input.kind === 'communal' && !isPlatformAdmin(user)) {
+        decisions.record('deck.create', {
+          outcome: 'refused',
+          reason: 'not_platform_admin',
+          actorId: user.id,
+          requestId: ctx.requestId,
+        });
+        throw platformAdminRequired('Only a platform admin can create a communal deck');
+      }
+
       const slug = input.slug ?? toSlug(input.name);
       if (slug === '') {
         throw badRequest('Could not derive a slug from the name; provide "slug" explicitly', [

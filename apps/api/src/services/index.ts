@@ -448,6 +448,7 @@ export function buildServices({
     memberships,
     users,
     summaries: memberSummaries,
+    isPlatformAdmin: adminServices.platformAdmins.is,
     now,
     decisions: decisionLogger<DeckDecisions>('deck', {
       parent: logger,
