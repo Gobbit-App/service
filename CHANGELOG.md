@@ -10,6 +10,14 @@ here in the same PR. Mark entries that stop a deploy from starting without actio
 
 ## Unreleased
 
+### 2027-01-01 — Second step: server key (072)
+
+- **Action required**: set `SECOND_STEP_KEY` (secret, API + worker) on staging (Dokploy) and production (`/opt/gobbit/.env`) before deploying: ≥ 32 characters (`openssl rand -hex 32`), a different one per environment. Production-mode `api` and `worker` do not start without it. It seals authenticator app keys in the database; keep it, changing it means everyone sets their app up again.
+
+### 2027-01-01 — Second step: window for sensitive changes (072)
+
+- New optional `SENSITIVE_SECOND_CHECK_WINDOW` (default `4`): whole hours, 1 to 24, after a second step during which a sensitive change is made without asking again; any other value stops the start. Not a deploy blocker.
+
 ### 2026-12-31 — Reload production
 
 - New manual workflow **Reload production** applies a changed `/opt/gobbit/.env` without a deploy. To use it, reinstall the deploy script on the production server (`infra/README.md` → *Production*); until then the workflow fails with the script's usage message and changes nothing.

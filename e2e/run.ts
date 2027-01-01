@@ -98,6 +98,7 @@ function writeEnv(
     CLOUDINARY_URL: `cloudinary://${apiKey}:${encodeURIComponent(apiSecret)}@${cloudName}`,
     PLATFORM_ADMINS: [ADMIN_EMAIL, DOMAINS_ADMIN_EMAIL, WAITLIST_ADMIN_EMAIL].join(','),
     LOG_HASH_KEY: randomBytes(32).toString('hex'),
+    SECOND_STEP_KEY: randomBytes(32).toString('hex'),
     GIT_SHA: commit,
   };
   writeFileSync(

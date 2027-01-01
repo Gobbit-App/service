@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { DEV_LOG_HASH_KEY, parseEnv } from './env';
+import { DEV_LOG_HASH_KEY, DEV_SECOND_STEP_KEY, parseEnv } from './env';
 
 describe('env', () => {
   const validUrl = 'postgresql://localhost/test';
   const FAKE_LOG_HASH_KEY = 'x'.repeat(32);
+  const FAKE_SECOND_STEP_KEY = 'y'.repeat(32);
   const FAKE_CLOUDINARY_URL = ['cloudinary://', 'key', ':', 'not-a-real-secret', '@', 'demo'].join(
     '',
   );
@@ -150,6 +151,7 @@ describe('env', () => {
       ALLOW_CONSOLE_MAIL: 'true',
       CLOUDINARY_URL: FAKE_CLOUDINARY_URL,
       LOG_HASH_KEY: FAKE_LOG_HASH_KEY,
+      SECOND_STEP_KEY: FAKE_SECOND_STEP_KEY,
     });
     expect(env.NODE_ENV).toBe('production');
     expect(env.MAIL_PROVIDER).toBe('console');
@@ -210,6 +212,7 @@ describe('env', () => {
       ALLOW_CONSOLE_MAIL: 'true',
       CLOUDINARY_URL: FAKE_CLOUDINARY_URL,
       LOG_HASH_KEY: FAKE_LOG_HASH_KEY,
+      SECOND_STEP_KEY: FAKE_SECOND_STEP_KEY,
     });
     expect(env.API_URL).toBe('https://example.com');
   });
@@ -447,6 +450,7 @@ describe('env', () => {
       API_URL: 'https://api.example.com',
       ALLOW_CONSOLE_MAIL: 'true',
       LOG_HASH_KEY: FAKE_LOG_HASH_KEY,
+      SECOND_STEP_KEY: FAKE_SECOND_STEP_KEY,
       CLOUDINARY_URL: FAKE_CLOUDINARY_URL,
     };
 
@@ -470,6 +474,53 @@ describe('env', () => {
       for (const key of ['RESEND_DAILY_LIMIT', 'RESEND_MONTHLY_LIMIT', 'CLOUDINARY_CREDITS_LIMIT'])
         expect(() => parseEnv({ DATABASE_URL: validUrl, [key]: '0' })).toThrow();
       expect(() => parseEnv({ DATABASE_URL: validUrl, MODEL_DAILY_BUDGET_USD: '-1' })).toThrow();
+    });
+  });
+
+  describe('second step (072, D723, D734)', () => {
+    const base = { DATABASE_URL: validUrl };
+
+    it('defaults to the development key and takes an override', () => {
+      expect(parseEnv(base).SECOND_STEP_KEY).toBe(DEV_SECOND_STEP_KEY);
+      expect(parseEnv({ ...base, SECOND_STEP_KEY: FAKE_SECOND_STEP_KEY }).SECOND_STEP_KEY).toBe(
+        FAKE_SECOND_STEP_KEY,
+      );
+    });
+
+    it('rejects a short SECOND_STEP_KEY', () => {
+      expect(() => parseEnv({ ...base, SECOND_STEP_KEY: 'short' })).toThrow(/SECOND_STEP_KEY/);
+    });
+
+    it('requires SECOND_STEP_KEY in production', () => {
+      expect(() =>
+        parseEnv({
+          ...base,
+          NODE_ENV: 'production',
+          API_URL: 'https://example.com',
+          ALLOW_CONSOLE_MAIL: 'true',
+          CLOUDINARY_URL: FAKE_CLOUDINARY_URL,
+          LOG_HASH_KEY: FAKE_LOG_HASH_KEY,
+        }),
+      ).toThrow(/SECOND_STEP_KEY is required in production/);
+    });
+
+    it('defaults the sensitive window to 4 hours when missing or empty', () => {
+      expect(parseEnv(base).SENSITIVE_SECOND_CHECK_WINDOW).toBe(4);
+      expect(
+        parseEnv({ ...base, SENSITIVE_SECOND_CHECK_WINDOW: '' }).SENSITIVE_SECOND_CHECK_WINDOW,
+      ).toBe(4);
+    });
+
+    it.each(['1', '24'])('accepts a sensitive window of %s', (value) => {
+      expect(
+        parseEnv({ ...base, SENSITIVE_SECOND_CHECK_WINDOW: value }).SENSITIVE_SECOND_CHECK_WINDOW,
+      ).toBe(Number(value));
+    });
+
+    it.each(['0', '25', '1.5', '4h'])('rejects a sensitive window of %s', (value) => {
+      expect(() => parseEnv({ ...base, SENSITIVE_SECOND_CHECK_WINDOW: value })).toThrow(
+        /SENSITIVE_SECOND_CHECK_WINDOW/,
+      );
     });
   });
 });
