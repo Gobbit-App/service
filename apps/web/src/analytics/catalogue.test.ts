@@ -19,6 +19,10 @@ describe('screen catalogue (D252)', () => {
   });
 
   it('maps route ids to patterns and names', () => {
+    expect(screenFor('/settings_/second-step')).toEqual({
+      pattern: '/settings/second-step',
+      name: 'Second step',
+    });
     expect(screenFor('/i/$itemId_/edit')).toEqual({
       pattern: '/i/:item/edit',
       name: 'Card editor',

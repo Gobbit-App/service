@@ -26,6 +26,7 @@ import { Route as DSlugRouteImport } from './routes/d.$slug'
 import { Route as IItemIdRouteImport } from './routes/i.$itemId'
 import { Route as SettingsDeleteRouteImport } from './routes/settings_.delete'
 import { Route as SettingsProfileRouteImport } from './routes/settings_.profile'
+import { Route as SettingsSecondStepRouteImport } from './routes/settings_.second-step'
 import { Route as DSlugIndexRouteImport } from './routes/d.$slug.index'
 import { Route as DSlugArchivedRouteImport } from './routes/d.$slug.archived'
 import { Route as DSlugBrowseRouteImport } from './routes/d.$slug.browse'
@@ -128,6 +129,11 @@ const SettingsProfileRoute = SettingsProfileRouteImport.update({
   path: '/settings/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsSecondStepRoute = SettingsSecondStepRouteImport.update({
+  id: '/settings_/second-step',
+  path: '/settings/second-step',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DSlugIndexRoute = DSlugIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -227,6 +233,7 @@ export interface FileRoutesByFullPath {
   '/i/$itemId': typeof IItemIdRoute
   '/settings/delete': typeof SettingsDeleteRoute
   '/settings/profile': typeof SettingsProfileRoute
+  '/settings/second-step': typeof SettingsSecondStepRoute
   '/d/$slug/archived': typeof DSlugArchivedRoute
   '/d/$slug/browse': typeof DSlugBrowseRoute
   '/d/$slug/favorites': typeof DSlugFavoritesRoute
@@ -261,6 +268,7 @@ export interface FileRoutesByTo {
   '/i/$itemId': typeof IItemIdRoute
   '/settings/delete': typeof SettingsDeleteRoute
   '/settings/profile': typeof SettingsProfileRoute
+  '/settings/second-step': typeof SettingsSecondStepRoute
   '/d/$slug/archived': typeof DSlugArchivedRoute
   '/d/$slug/browse': typeof DSlugBrowseRoute
   '/d/$slug/favorites': typeof DSlugFavoritesRoute
@@ -297,6 +305,7 @@ export interface FileRoutesById {
   '/i/$itemId': typeof IItemIdRoute
   '/settings_/delete': typeof SettingsDeleteRoute
   '/settings_/profile': typeof SettingsProfileRoute
+  '/settings_/second-step': typeof SettingsSecondStepRoute
   '/d/$slug/archived': typeof DSlugArchivedRoute
   '/d/$slug/browse': typeof DSlugBrowseRoute
   '/d/$slug/favorites': typeof DSlugFavoritesRoute
@@ -334,6 +343,7 @@ export interface FileRouteTypes {
     | '/i/$itemId'
     | '/settings/delete'
     | '/settings/profile'
+    | '/settings/second-step'
     | '/d/$slug/archived'
     | '/d/$slug/browse'
     | '/d/$slug/favorites'
@@ -368,6 +378,7 @@ export interface FileRouteTypes {
     | '/i/$itemId'
     | '/settings/delete'
     | '/settings/profile'
+    | '/settings/second-step'
     | '/d/$slug/archived'
     | '/d/$slug/browse'
     | '/d/$slug/favorites'
@@ -403,6 +414,7 @@ export interface FileRouteTypes {
     | '/i/$itemId'
     | '/settings_/delete'
     | '/settings_/profile'
+    | '/settings_/second-step'
     | '/d/$slug/archived'
     | '/d/$slug/browse'
     | '/d/$slug/favorites'
@@ -439,6 +451,7 @@ export interface RootRouteChildren {
   IItemIdRoute: typeof IItemIdRoute
   SettingsDeleteRoute: typeof SettingsDeleteRoute
   SettingsProfileRoute: typeof SettingsProfileRoute
+  SettingsSecondStepRoute: typeof SettingsSecondStepRoute
   IItemIdEditRoute: typeof IItemIdEditRoute
 }
 
@@ -561,6 +574,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/profile'
       fullPath: '/settings/profile'
       preLoaderRoute: typeof SettingsProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings_/second-step': {
+      id: '/settings_/second-step'
+      path: '/settings/second-step'
+      fullPath: '/settings/second-step'
+      preLoaderRoute: typeof SettingsSecondStepRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/d/$slug/': {
@@ -734,6 +754,7 @@ const rootRouteChildren: RootRouteChildren = {
   IItemIdRoute: IItemIdRoute,
   SettingsDeleteRoute: SettingsDeleteRoute,
   SettingsProfileRoute: SettingsProfileRoute,
+  SettingsSecondStepRoute: SettingsSecondStepRoute,
   IItemIdEditRoute: IItemIdEditRoute,
 }
 export const routeTree = rootRouteImport

@@ -27,6 +27,7 @@ const READER = [
   '/settings',
   '/settings_/profile',
   '/settings_/delete',
+  '/settings_/second-step',
 ];
 const ENGLISH = [
   '/d/$slug/new',

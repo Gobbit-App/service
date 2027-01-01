@@ -19,6 +19,7 @@ export const SCREENS: Record<RouteId, Screen | null> = {
   '/settings': { pattern: '/settings', name: 'Settings' },
   '/settings_/profile': { pattern: '/settings/profile', name: 'Profile' },
   '/settings_/delete': { pattern: '/settings/delete', name: 'Delete account' },
+  '/settings_/second-step': { pattern: '/settings/second-step', name: 'Second step' },
   '/notifications': { pattern: '/notifications', name: 'Notifications' },
   '/saved': { pattern: '/saved', name: 'Saved' },
   '/share': { pattern: '/share', name: 'Share' },

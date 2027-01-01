@@ -45,6 +45,7 @@ const READER_ROUTES = [
   'settings',
   'settings_.profile',
   'settings_.delete',
+  'settings_.second-step',
 ];
 
 /** English that nobody reads on a reader screen, by file and exact string (`{}` = a template hole). */
@@ -62,6 +63,7 @@ const ALLOWED: Record<string, Record<string, string>> = {
   },
   'api/create-category.ts': { NFKD: 'Unicode normalisation form' },
   'api/reports.ts': { 'Retry-After': 'HTTP header name' },
+  'api/second-step.ts': { 'Retry-After': 'HTTP header name' },
   'browse/BrowseStack.tsx': { end: 'marker in a memo key' },
   'browse/category-cycle.ts': { All: 'test-only default, BrowseScreen passes the copy' },
   'browse/detect/Detected.tsx': { 'Clipboard unavailable': 'thrown and caught, never shown' },

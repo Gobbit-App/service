@@ -19,6 +19,7 @@ export const READER_ROUTES: readonly string[] = [
   '/settings',
   '/settings_/profile',
   '/settings_/delete',
+  '/settings_/second-step',
 ];
 
 export const ENGLISH_ROUTES: readonly string[] = [

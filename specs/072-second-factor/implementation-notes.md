@@ -25,3 +25,4 @@ Unattended run. Assumptions take the most conservative option.
 - T014: the export's `secondStep` field names are not set by the data model; the int test fixes them (`authenticatorApp`, `passkeys`, `recoveryCodes`, `rememberedDevices`, dates only).
 - T012: removing the last method records the removal (with `devicesForgotten`) and also `turned_off`, and sends one mail.
 - T017: change mails are English only, like other deckless mails; new recovery codes without a method record `refused`/`no_setup`; removing a missing method is 404 with no event; a confirmation refused as `not_fresh` still counts towards the hourly limit.
+- T021: passkeys have no name in the data model, so the list shows "Passkey 1, 2, …" by position. New recovery codes show in the "Recovery codes" section, which takes focus. Any method change also re-reads the decks, for the role in force. Returning to a deck after setup from the notice is left to the notice task.

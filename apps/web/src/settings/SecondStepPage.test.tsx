@@ -158,6 +158,18 @@ describe('SecondStepPage (072)', () => {
     expect([field.selectionStart, field.selectionEnd]).toEqual([0, 6]);
   });
 
+  it('drops a setup the server no longer has', async () => {
+    confirm = async () => {
+      throw new ApiError(409, { type: '/problems/conflict' });
+    };
+    await setup();
+    await startApp();
+    turnOn();
+    expect(await screen.findByRole('button', { name: 'Set up app' })).toBeInTheDocument();
+    expect(screen.queryByText(KEY)).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
   it('says passkeys are not available in this browser', async () => {
     passkey.passkeysSupported.mockReturnValue(false);
     await setup();
