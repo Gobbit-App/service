@@ -53,6 +53,21 @@ describe('createApiClient', () => {
     await expect(request('GET', '/decks/x')).rejects.toMatchObject({ status: 404 });
     await expect(request('GET', '/decks/x')).rejects.toBeInstanceOf(ApiCliError);
   });
+
+  it('waits out a per-minute 429, and reports a longer one', async () => {
+    const limited = (after: string) =>
+      new Response('slow down', { status: 429, headers: { 'Retry-After': after } });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(limited('0.01'))
+      .mockResolvedValueOnce(new Response('{"ok":1}'))
+      .mockResolvedValueOnce(limited('900'));
+    vi.stubGlobal('fetch', fetchMock);
+    const request = createApiClient({ baseUrl: 'http://a', token: 't' });
+    await expect(request('POST', '/x')).resolves.toEqual({ ok: 1 });
+    await expect(request('POST', '/x')).rejects.toMatchObject({ status: 429 });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
 });
 
 describe('cardsToCreate', () => {

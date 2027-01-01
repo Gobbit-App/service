@@ -85,6 +85,8 @@ import { createAccountExportRepo } from '../repositories/account-export.repo';
 import { createEventsService } from './events.service';
 import { createUsersService } from './users.service';
 import { createRateLimitService } from './rate-limit.service';
+import { createItemCreateLimit } from './item-create-limit';
+import { rateLimitDecisions } from '../middleware/rate-limit-refused';
 import { createGoogleSignInRepo } from '../repositories/google-sign-in.repo';
 import { createPasswordService } from './password.service';
 import { createPasswordCredentialsRepo } from '../repositories/password-credentials.repo';
@@ -377,6 +379,7 @@ export function buildServices({
     }),
   });
 
+  const adminServices = buildAdminServices({ db, env, mailer, now, logger });
   const itemsService = createItemsService({
     decks,
     categories,
@@ -404,6 +407,13 @@ export function buildServices({
       snapshotQueue: resolveLinkSnapshotQueue(media),
       rateLimits,
     },
+    createLimit: createItemCreateLimit({
+      env,
+      rateLimits,
+      isPlatformAdmin: adminServices.platformAdmins.is,
+      decisions: rateLimitDecisions(logger),
+      now,
+    }),
     reminders,
     reports: reportsService,
     eventCards,
@@ -417,7 +427,6 @@ export function buildServices({
     now,
     purgeDeck,
   });
-  const adminServices = buildAdminServices({ db, env, mailer, now, logger });
 
   // 062 (D602, D603): custom deck domains; the Cloudflare client is null when unconfigured (D612).
   const domainsService = createDomainsService({
@@ -439,6 +448,7 @@ export function buildServices({
     memberships,
     users,
     summaries: memberSummaries,
+    isPlatformAdmin: adminServices.platformAdmins.is,
     now,
     decisions: decisionLogger<DeckDecisions>('deck', {
       parent: logger,

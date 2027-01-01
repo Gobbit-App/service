@@ -156,6 +156,7 @@ describe('createItemsService', () => {
       coverReference: coverReference as any,
       decisions: itemDecisions as any,
       links,
+      createLimit: async () => {},
       reports: { closeForRemoval: vi.fn() },
       reminders: createRemindersService({
         reminders: remindersRepo,

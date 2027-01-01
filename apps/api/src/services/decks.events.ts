@@ -24,6 +24,7 @@ export const DECK_OWNER_REFUSALS = [
 ] as const;
 
 export type DeckDecisions = {
+  'deck.create': { outcome: 'refused'; reason: 'not_platform_admin'; actorId: string };
   'deck.owner_change': {
     outcome: 'changed' | 'refused';
     reason: (typeof DECK_OWNER_CHANGE_REASONS)[number] | (typeof DECK_OWNER_REFUSALS)[number];

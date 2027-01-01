@@ -61,7 +61,11 @@ import { registerPublicRoutes } from './routes/public';
 import { rateLimitedHtml, registerPublicPagesRoutes } from './routes/public-pages';
 import { publicRateLimit } from './middleware/public-rate-limit';
 import { createAnonRateLimiter, type AnonRateLimiter } from './lib/anon-rate-limiter';
-import { PUBLIC_READ_PER_HOUR, PUBLIC_SEARCH_PER_HOUR } from '@gobbit/shared';
+import {
+  PUBLIC_READ_PER_HOUR,
+  PUBLIC_SEARCH_PER_HOUR,
+  READ_PER_USER_PER_MINUTE,
+} from '@gobbit/shared';
 import { REPORT_VISITOR_PER_IP_PER_HOUR } from '@gobbit/shared/reports';
 import { registerWaitlistRoutes } from './routes/waitlist';
 import { registerLandingRoutes } from './routes/landing';
@@ -71,7 +75,9 @@ import { LANDING_JOINED_PATH, LANDING_PATH, PRIVACY_PATH } from './public/public
 import { registerAdminWaitlistRoutes } from './routes/admin-waitlist';
 import { registerAdminDeckRoutes } from './routes/admin-decks';
 import { registerAdminDomainRoutes } from './routes/admin-domains';
-import { rateLimitRefusal } from './middleware/rate-limit-refused';
+import { rateLimitDecisions, rateLimitRefusal } from './middleware/rate-limit-refused';
+import { userRequestLimit } from './middleware/user-request-limit';
+import { MINUTE_MS } from './lib/rate-window';
 import { decisionLogger } from './lib/decision-event';
 import type { SessionScopeDecisions } from './services/domains.events';
 import type { GoogleClient } from './google/client';
@@ -94,6 +100,8 @@ export interface AppDeps {
   media?: MediaWiring;
   /** D175: anonymous read limiter; tests pass one with a low limit. */
   anonLimiter?: AnonRateLimiter;
+  /** Signed-in reads per person per minute; tests pass one with a low or high limit. */
+  userReadLimiter?: AnonRateLimiter;
   /** D182: anonymous search request limiter (its own bucket); tests pass one with a low limit. */
   anonSearchLimiter?: AnonRateLimiter;
   /** D219: waitlist join/confirm per-IP limiter (its own bucket); tests pass one with a low limit. */
@@ -142,18 +150,29 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   );
   app.use('*', routeScope(env, scopeDecisions));
 
+  const limitDecisions = rateLimitDecisions(deps.logger);
+  app.use(
+    '*',
+    userRequestLimit({
+      reads:
+        deps.userReadLimiter ??
+        createAnonRateLimiter({ limit: READ_PER_USER_PER_MINUTE, windowMs: MINUTE_MS }),
+      writes: createAnonRateLimiter({
+        limit: env.WRITE_PER_USER_PER_MINUTE,
+        windowMs: MINUTE_MS,
+      }),
+      now: deps.now ?? (() => new Date()),
+      decisions: limitDecisions,
+    }),
+  );
+
   // D240: every per-IP refusal records `rate_limit.refused` with its bucket.
   const refusal = (bucket: string) =>
     rateLimitRefusal({
       bucket,
       logHash: services.logHash,
       ipHeader: env.CLIENT_IP_HEADER,
-      decisions: deps.logger
-        ? decisionLogger('rate-limit', {
-            parent: deps.logger,
-            levels: { 'rate_limit.refused': 'warn' },
-          })
-        : undefined,
+      decisions: limitDecisions,
     });
 
   // D175: anonymous reads (JSON and pages share one budget) are counted per IP in memory,

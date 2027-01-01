@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
 /** D82: the search scripts talk to a running API (local or deployed) as the deck owner. */
@@ -41,17 +42,30 @@ export class ApiCliError extends Error {
   }
 }
 
+/** Seconds to wait before a retry: only for a 429 that lifts within a minute, else 0. */
+function minuteWait(res: Response): number {
+  const seconds = res.status === 429 ? Number(res.headers.get('Retry-After')) : 0;
+  return seconds <= 60 ? seconds : 0;
+}
+
 /** JSON request with the bearer header; throws `ApiCliError` on a non-2xx answer. */
 export function createApiClient(opts: Pick<ApiCliOptions, 'baseUrl' | 'token'>) {
   return async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const res = await fetch(`${opts.baseUrl}${path}`, {
-      method,
-      headers: {
-        Authorization: `Bearer ${opts.token}`,
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    const send = () =>
+      fetch(`${opts.baseUrl}${path}`, {
+        method,
+        headers: {
+          Authorization: `Bearer ${opts.token}`,
+          ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    let res = await send();
+    // The per-minute limits lift on their own; a longer wait is the caller's to report.
+    for (let wait = minuteWait(res); wait > 0; wait = minuteWait(res)) {
+      await sleep(wait * 1000);
+      res = await send();
+    }
     if (!res.ok) throw new ApiCliError(res.status, `${method} ${path}`, await res.text());
     return (await res.json()) as T;
   };
