@@ -134,6 +134,24 @@ describe('DeleteAccountPage (060)', () => {
     expect(await screen.findByText(/couldn't send the closing email/)).toBeInTheDocument();
   });
 
+  it('leads to the setup when closing needs a second step', async () => {
+    post = async () => {
+      throw new ApiError(403, {
+        type: '/problems/second-step-required',
+        status: 403,
+        reason: 'not_set_up',
+      });
+    };
+    await setup({});
+    await screen.findByRole('button', { name: 'Delete my account' });
+    fireEvent.click(deleteButton());
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    expect(await screen.findByRole('link', { name: 'Set up' })).toHaveAttribute(
+      'href',
+      '/settings/second-step',
+    );
+  });
+
   it('refetches the plan on 409', async () => {
     post = async () => {
       throw new ApiError(409, null);

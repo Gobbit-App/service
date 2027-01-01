@@ -44,3 +44,12 @@ export function isUnauthorized(e: unknown): boolean {
 export function isNotFound(e: unknown): boolean {
   return isApiError(e) && e.status === 404;
 }
+
+/** 072: refused only because the person has no second step yet. */
+export function isNotSetUp(e: unknown): boolean {
+  return (
+    isApiError(e) &&
+    e.problem?.type === '/problems/second-step-required' &&
+    e.problem.reason === 'not_set_up'
+  );
+}

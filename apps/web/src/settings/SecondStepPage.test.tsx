@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SecondStepStatus } from '@gobbit/shared';
 import { ApiError } from '../api/api-error';
 import { shouldPersistQuery } from '../api/persist';
+import { rememberSecondStepReturn } from './second-step-return';
 import { renderInRouter } from '../test/render-in-router';
 
 const passkey = vi.hoisted(() => ({
@@ -99,6 +100,19 @@ afterEach(() => {
 });
 
 describe('SecondStepPage (072)', () => {
+  it.each([
+    ['goes back to the deck the setup was opened from', '/d/family', '/d/family'],
+    ['stays here when it was not opened from a deck', null, '/here'],
+  ])('%s', async (_, from, end) => {
+    rememberSecondStepReturn(from);
+    const view = await setup();
+    await startApp();
+    turnOn();
+    fireEvent.click(await screen.findByRole('button', { name: 'I saved them' }));
+    await waitFor(() => expect(screen.queryByText(CODES[0]!)).not.toBeInTheDocument());
+    expect(view.router.history.location.pathname).toBe(end);
+  });
+
   it('has the three sections and no remembered devices when there are none', async () => {
     await setup();
     for (const name of ['Authenticator app', 'Passkeys', 'Recovery codes']) {

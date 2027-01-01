@@ -40,3 +40,8 @@ Unattended run. Assumptions take the most conservative option.
 - T039: making a token locks the user row and re-checks the method before copying the session's pass, so a removal at the same moment cannot leave a passed token.
 - T039: `GET /ingest/{id}` leaves `raw.stepPassed` out, so publishers do not learn whether a sharer passed a second step. The shared schema (and so the OpenAPI type) still lists it as optional.
 - T039: `ingest-wiring.ts` needed no change. A lowered sharer's poll becomes a text card, as the role in force has no `survey.manage`.
+- T040: the notice and `OwnDeckNote` never stack; the second-step one goes first.
+- T040: on `not_set_up` only the deck list and deck details are read again, not the queries under a deck, so a refused one cannot refetch itself in a loop.
+- T040: administration and closing an account show the message with a "Set up" link where the content or action was; there is no automatic redirect.
+- T040: the way back to the deck after setup is a deck or card path kept in memory by the notice, used when the new recovery codes are confirmed and dropped on leaving the page. A reload forgets it. On a deck domain the setup is on the main address, so there is no automatic way back.
+- T040: the problem message for `not_set_up` lives in `api/problem-copy.ts` (used by `problem-messages.ts` and the deck-admin errors), not in `query-client.ts`, which only does the refetch.

@@ -1,3 +1,4 @@
+import { QueryObserver } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from './api-error';
 import { meQuery } from './queries';
@@ -144,5 +145,29 @@ describe('second step (072 D731)', () => {
     const { query, replace } = app();
     await query('a', error);
     expect(replace).not.toHaveBeenCalled();
+  });
+});
+
+describe('second step not set up (072)', () => {
+  const error = new ApiError(403, {
+    type: '/problems/second-step-required',
+    status: 403,
+    reason: 'not_set_up',
+  });
+
+  it('reads the deck again, not the child query that was refused', async () => {
+    const queryClient = createAppQueryClient(vi.fn());
+    const deck = vi.fn(() => Promise.resolve('deck'));
+    const members = vi.fn(() => Promise.reject(error));
+    const watch = (queryKey: string[], queryFn: () => Promise<string>) =>
+      new QueryObserver(queryClient, { queryKey, queryFn, retry: false }).subscribe(() => {});
+    const stop = [watch(['decks', 'family'], deck)];
+    await vi.waitFor(() => expect(deck).toHaveBeenCalledTimes(1));
+    stop.push(watch(['decks', 'family', 'members'], members));
+
+    await vi.waitFor(() => expect(deck).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(members).toHaveBeenCalledTimes(1);
+    stop.forEach((unsubscribe) => unsubscribe());
   });
 });

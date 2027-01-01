@@ -26,3 +26,17 @@ describe('adminErrorMessages', () => {
     expect(adminErrorMessages(new TypeError('Failed to fetch'))[0]).toMatch(/connection/);
   });
 });
+
+describe('a missing second step (072)', () => {
+  const refused = (type: string, reason?: string) =>
+    new ApiError(403, { type, status: 403, reason });
+
+  it('names the setup, not the permission', () => {
+    expect(adminErrorMessages(refused('/problems/second-step-required', 'not_set_up'))).toEqual([
+      'Set up a second step to do this.',
+    ]);
+    expect(adminErrorMessages(refused('/problems/forbidden'))).toEqual([
+      "You don't have permission to do that.",
+    ]);
+  });
+});

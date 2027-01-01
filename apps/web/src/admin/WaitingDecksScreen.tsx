@@ -2,9 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState, type ReactElement } from 'react';
 import type { WaitingDeckList } from '@gobbit/shared';
 import { ROLE_LABELS } from '@gobbit/shared/authz';
+import { isNotSetUp } from '../api/api-error';
 import { isNetworkError } from '../api/network-state';
 import { useOnline } from '../api/offline';
 import { relativeTime } from '../lib/relative-time';
+import { SecondStepNeeded } from '../settings/SecondStepNeeded';
 import { Button } from '../ui/buttons/Button';
 import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
@@ -132,6 +134,8 @@ export function WaitingDecksScreen(): ReactElement {
       <h2 id="waiting-decks-title">Decks waiting for an owner</h2>
       {query.isPending ? (
         <LoadingState label="Loading the decks…" />
+      ) : isNotSetUp(query.error) ? (
+        <SecondStepNeeded />
       ) : query.isError && decks.length === 0 ? (
         <ErrorState
           message={

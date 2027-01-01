@@ -14,10 +14,12 @@ import { Button } from '../ui/buttons/Button';
 import { ButtonLink } from '../ui/buttons/ButtonLink';
 import { ButtonRow } from '../ui/buttons/ButtonRow';
 import { Sheet } from '../ui/sheet/Sheet';
+import { useNavigateHref } from '../ui/NavLink';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
 import { CopyButton } from './CopyButton';
 import { QrCode } from './QrCode';
 import { SECOND_STEP_COPY } from './second-step-copy';
+import { rememberSecondStepReturn, secondStepReturn } from './second-step-return';
 import { SETTINGS_COPY } from './settings-copy';
 import { SettingsSection } from './SettingsSection';
 
@@ -41,6 +43,9 @@ function useRefresh() {
  */
 export function SecondStepPage(): ReactElement {
   const query = useQuery(secondStepQuery());
+  // Taken once per visit: leaving the page forgets it.
+  const [back] = useState(secondStepReturn);
+  useEffect(() => () => rememberSecondStepReturn(null), []);
   const language = useFrameLanguage();
   const copy = SECOND_STEP_COPY[language];
   const { offline } = SETTINGS_COPY[language];
@@ -53,10 +58,17 @@ export function SecondStepPage(): ReactElement {
       />
     );
   }
-  return <Methods status={query.data} />;
+  return <Methods status={query.data} back={back} />;
 }
 
-function Methods({ status }: { status: SecondStepStatus }): ReactElement {
+function Methods({
+  status,
+  back,
+}: {
+  status: SecondStepStatus;
+  back: string | null;
+}): ReactElement {
+  const navigate = useNavigateHref();
   const language = useFrameLanguage();
   const copy = SECOND_STEP_COPY[language];
   const online = useOnline();
@@ -226,7 +238,13 @@ function Methods({ status }: { status: SecondStepStatus }): ReactElement {
       <SettingsSection title={copy.recovery.title}>
         <div className="field-group">
           {codes ? (
-            <Codes codes={codes} onDone={() => setCodes(null)} />
+            <Codes
+              codes={codes}
+              onDone={() => {
+                setCodes(null);
+                if (back) navigate(back);
+              }}
+            />
           ) : methods === 0 ? (
             <p className="second-step__state">{copy.recovery.needMethod}</p>
           ) : (

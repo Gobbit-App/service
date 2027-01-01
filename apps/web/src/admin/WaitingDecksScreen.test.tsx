@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient } from '../test/render';
 
 vi.mock('../api/client', () => import('../test/api-mock').then((m) => m.clientModule));
+const { ApiError } = await import('../api/api-error');
 const { respond, requests } = await import('../test/api-mock');
 const { WaitingDecksScreen } = await import('./WaitingDecksScreen');
 
@@ -72,5 +73,21 @@ describe('WaitingDecksScreen', () => {
     sheet = within(await screen.findByRole('dialog', { hidden: true }));
     fireEvent.click(sheet.getByRole('button', { name: 'Delete deck', hidden: true }));
     await vi.waitFor(() => expect(respond).toHaveBeenCalledWith('DELETE /admin/decks/{id}'));
+  });
+});
+
+describe('WaitingDecksScreen without a second step (072)', () => {
+  it('leads to the setup instead of offering a retry', async () => {
+    respond.mockReset();
+    respond.mockRejectedValue(
+      new ApiError(403, {
+        type: '/problems/second-step-required',
+        status: 403,
+        reason: 'not_set_up',
+      }),
+    );
+    renderWithClient(<WaitingDecksScreen />);
+    expect(await screen.findByRole('link', { name: 'Set up' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
   });
 });
