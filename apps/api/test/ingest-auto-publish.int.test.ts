@@ -507,6 +507,17 @@ describe('ingest auto-publish (D193)', () => {
       expect(await outcome(failed)).toBe('published');
     });
 
+    it('holds a flagged share still queued when the last method is removed', async () => {
+      const { deck, user } = await sharer({ method: true });
+      const jobId = await submit(ctx.as(user.email), {
+        text: 'Ferry leaves Tuesdays',
+        deckId: deck.id,
+      });
+      await removeMethod(user);
+      expect((await jobRow(jobId)).raw).toHaveProperty('stepPassed', true);
+      expect(await outcome(jobId)).toBe('held_second_step');
+    });
+
     it('holds a stored share without the flag', async () => {
       const { deck, user } = await sharer({ method: true });
       const [job] = await ctx.t.db

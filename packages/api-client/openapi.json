@@ -47646,6 +47646,12 @@
                           "enum": [
                             false
                           ]
+                        },
+                        "stepPassed": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
                         }
                       },
                       "required": [
@@ -48064,6 +48070,7 @@
                         "held_publish_failed",
                         "held_event_unverified",
                         "held_survey",
+                        "held_second_step",
                         null
                       ]
                     },
@@ -50041,6 +50048,7 @@
                                   "held_publish_failed",
                                   "held_event_unverified",
                                   "held_survey",
+                                  "held_second_step",
                                   null
                                 ]
                               },
@@ -54065,6 +54073,7 @@
                               "held_publish_failed",
                               "held_event_unverified",
                               "held_survey",
+                              "held_second_step",
                               null
                             ]
                           },
@@ -54659,6 +54668,7 @@
                         "held_publish_failed",
                         "held_event_unverified",
                         "held_survey",
+                        "held_second_step",
                         null
                       ]
                     },
@@ -55150,6 +55160,7 @@
                         "held_publish_failed",
                         "held_event_unverified",
                         "held_survey",
+                        "held_second_step",
                         null
                       ]
                     },

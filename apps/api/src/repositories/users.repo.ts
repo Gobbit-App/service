@@ -14,6 +14,7 @@ import type { RegistrationReason } from '@gobbit/shared/auth';
 import type { AnalyticsConsentChoice, AnalyticsConsentSource } from '@gobbit/shared/analytics';
 import type { Language } from '@gobbit/shared/i18n';
 import type { UserIdentity } from '../types';
+import { hasSecondStepMethod } from './sessions.repo';
 
 const currentUserColumns = {
   id: users.id,
@@ -133,6 +134,16 @@ export function createUsersRepo(db: DbExecutor) {
         .where(and(eq(users.id, id), isNull(users.deletedAt)))
         .limit(1);
       return row ?? null;
+    },
+
+    /** D729: for the worker, which has only the stored share. */
+    async hasSecondStepMethod(id: string): Promise<boolean> {
+      const [row] = await db
+        .select({ has: sql<boolean>`${hasSecondStepMethod(db)}` })
+        .from(users)
+        .where(eq(users.id, id))
+        .limit(1);
+      return row?.has ?? false;
     },
 
     /** Worker-only: the smart-share setting plus the email for the admin check; never returned to clients. */

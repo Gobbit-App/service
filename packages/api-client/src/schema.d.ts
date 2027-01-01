@@ -14661,6 +14661,8 @@ export interface paths {
                                 timeZone?: string;
                                 /** @enum {boolean} */
                                 smartShare?: false;
+                                /** @enum {boolean} */
+                                stepPassed?: true;
                             } | null;
                             normalized: {
                                 text: string;
@@ -14744,7 +14746,7 @@ export interface paths {
                             /** @enum {string|null} */
                             failureCode: "content_expired" | "sharer_left" | "fetch_failed" | "unreadable_answer" | "assistant_unavailable" | "image_unavailable" | "unknown" | null;
                             /** @enum {string|null} */
-                            autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | null;
+                            autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | "held_second_step" | null;
                             attempts: number;
                             retryCount: number;
                             costUsd: number;
@@ -15325,7 +15327,7 @@ export interface paths {
                                     newCategory: string | null;
                                     sourcePreview: string | null;
                                     /** @enum {string|null} */
-                                    autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | null;
+                                    autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | "held_second_step" | null;
                                     /** @enum {string|null} */
                                     extractionFallback: "preview" | "no_smart_share" | null;
                                     extractionBodyCut: boolean;
@@ -16507,7 +16509,7 @@ export interface paths {
                                 failureCode: "content_expired" | "sharer_left" | "fetch_failed" | "unreadable_answer" | "assistant_unavailable" | "image_unavailable" | "unknown" | null;
                                 canRetry: boolean;
                                 /** @enum {string|null} */
-                                autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | null;
+                                autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | "held_second_step" | null;
                                 item: {
                                     /** Format: uuid */
                                     id: string;
@@ -16676,7 +16678,7 @@ export interface paths {
                             failureCode: "content_expired" | "sharer_left" | "fetch_failed" | "unreadable_answer" | "assistant_unavailable" | "image_unavailable" | "unknown" | null;
                             canRetry: boolean;
                             /** @enum {string|null} */
-                            autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | null;
+                            autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | "held_second_step" | null;
                             item: {
                                 /** Format: uuid */
                                 id: string;
@@ -16819,7 +16821,7 @@ export interface paths {
                             failureCode: "content_expired" | "sharer_left" | "fetch_failed" | "unreadable_answer" | "assistant_unavailable" | "image_unavailable" | "unknown" | null;
                             canRetry: boolean;
                             /** @enum {string|null} */
-                            autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | null;
+                            autoPublish: "published" | "held_not_publisher" | "held_needs_category" | "held_duplicate" | "held_duplicate_check_failed" | "held_publish_failed" | "held_event_unverified" | "held_survey" | "held_second_step" | null;
                             item: {
                                 /** Format: uuid */
                                 id: string;
