@@ -22,13 +22,12 @@ Skipped: none.
 
 ## Stage: ponytail-review (1 pass)
 
-Must fix 1 · Should fix 1 · Nice to have 1. All fixed.
+Should fix 1 · Nice to have 1. All fixed.
 
 | # | Finding | Fix |
-|---|---------|-----|
-| 1 | Bug: a deck id on link previews would tell a private card from a missing one, which are built to look the same | Previews never carry a deck (FR-009, contract §2, T011); less code too |
-| 2 | Missing case: a public page the browser restores after "back" would count time without a page view | It counts as opened again (spec edge case, D794, T013, T014) |
-| 3 | Lean: the Compose check could have pulled in a YAML package | It reads the file as text (T009) |
+| --- | --- | --- |
+| 1 | Missing case: a public page the browser restores after "back" would count time without a page view | It counts as opened again (spec edge case, D794, T013, T014) |
+| 2 | Lean: passing the deck to link previews needs extra code for no use | Left out (plan, Pruned); S1 below gives the stronger reason |
 
 ## Stage: security-audit (1 pass)
 
@@ -36,8 +35,9 @@ Focused design review of the spec, plan, contract, data model and tasks (guidanc
 
 | ID | Severity | Finding | Fix |
 |----|----------|---------|-----|
-| S1 | MEDIUM | The proxy passed PostHog's answer on, so a page or header from another company could be served from our address | Only the status code is passed on (FR-005, contract §3 and §4, D790, T010). Tried against a server that sets a cookie and answers a script: the browser got an empty body |
-| S2 | LOW | After signing out, the member's id stayed in the tab's visit record on a shared device | The record is removed on sign-out (data model, T016) |
+| S1 | MEDIUM | A deck id on link previews would tell a private card from a missing one, which are built to look the same | Previews never carry a deck (FR-009, SC-002, contract §2, T011, T018) |
+| S2 | MEDIUM | The proxy passed PostHog's answer on, so a page or header from another company could be served from our address | Only the status code is passed on (FR-005, contract §3 and §4, D790, T010). Tried against a server that sets a cookie and answers a script: the browser got an empty body |
+| S3 | LOW | After signing out, the member's id stayed in the tab's visit record on a shared device | The record is removed on sign-out (data model, T016) |
 
 Checked and not raised:
 
@@ -47,8 +47,8 @@ Checked and not raised:
 - Made-up events through our address: possible directly at PostHog anyway; accepted in the spec.
 - Events after the deletion request: the account has been closed and signed out since the start of the waiting period.
 
-Totals: 2 found, 2 fixed, 0 skipped.
+Totals: 3 found, 3 fixed, 0 skipped.
 
 ## Stage: readiness
 
-Final analyze: no findings.
+Final analyze: no findings. After merging `main` (#330, limits per person): no task or path changes. A question refused by a limit counts as `failed`; a refused search, favorite, reaction or survey answer sends nothing.

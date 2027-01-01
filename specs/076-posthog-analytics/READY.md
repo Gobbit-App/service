@@ -98,6 +98,6 @@ No review findings were skipped.
 | Stage | Passes | Found | Fixed | Skipped |
 |-------|--------|-------|-------|---------|
 | analyze-and-fix | 2 | 9 | 9 | 0 |
-| ponytail-review | 1 | 3 | 3 | 0 |
-| security-audit | 1 | 2 | 2 | 0 |
+| ponytail-review | 1 | 2 | 2 | 0 |
+| security-audit | 1 | 3 | 3 | 0 |
 | readiness | 1 | 0 | 0 | 0 |
