@@ -153,6 +153,7 @@ describe('createAuthService', () => {
   beforeEach(() => {
     sessions = {
       create: vi.fn(async (input) => ({ id: 'new', ...input })),
+      findSecondStepAt: vi.fn().mockResolvedValue(null),
       findActiveByTokenHash: vi.fn(),
       touch: vi.fn(),
     };

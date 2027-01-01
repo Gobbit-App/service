@@ -29,6 +29,8 @@ export interface NewSession {
   now: Date;
   /** D598: the custom domain this session was made on; null = main. */
   domainId?: string | null;
+  /** D728: only a session made from a session starts confirmed. */
+  secondStepAt?: Date | null;
 }
 
 export function createSessionsRepo(db: DbExecutor) {
@@ -44,6 +46,7 @@ export function createSessionsRepo(db: DbExecutor) {
           userAgent: v.userAgent,
           lastSeenAt: v.now,
           domainId: v.domainId ?? null,
+          secondStepAt: v.secondStepAt ?? null,
         })
         .returning();
       return row;

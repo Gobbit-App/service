@@ -151,7 +151,7 @@ export function registerAuthRoutes(
 
   app.openapi(logoutAllRoute, async (c) => {
     const auth = requireAuth(c);
-    await services.auth.logoutAll(auth.user.id);
+    await services.auth.logoutAll(auth.user.id, c.get('requestId'));
     if (auth.via === 'cookie') {
       c.header(
         'Set-Cookie',

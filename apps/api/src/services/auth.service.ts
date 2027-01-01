@@ -62,6 +62,7 @@ import {
   type GOOGLE_IDENTITY_RESULTS,
 } from './auth.events';
 import { DECK_INVITE_DECISION_LEVELS, type DeckInviteDecisions } from './deck-invites.events';
+import type { SecondStepDecisions } from './second-step.events';
 
 const DAY_MS = 86_400_000;
 const MINUTE_MS = 60_000;
@@ -200,14 +201,18 @@ export function createAuthService(deps: {
   googleSignIns: GoogleSignInRepo;
   mode: RegistrationMode;
   logHash: LogHash;
-  decisions?: DecisionLogger<AuthDecisions & DeckInviteDecisions>;
+  decisions?: DecisionLogger<
+    AuthDecisions & DeckInviteDecisions & Pick<SecondStepDecisions, 'auth.second_step_change'>
+  >;
   log?: (message: string, err?: unknown) => void;
 }) {
   const { env, now, mailer, sessions, magicLinks, transaction, log = lineSink('auth') } = deps;
   const { logHash, mode } = deps;
   const decisions =
     deps.decisions ??
-    decisionLogger<AuthDecisions & DeckInviteDecisions>('auth', {
+    decisionLogger<
+      AuthDecisions & DeckInviteDecisions & Pick<SecondStepDecisions, 'auth.second_step_change'>
+    >('auth', {
       levels: { ...AUTH_DECISION_LEVELS, ...DECK_INVITE_DECISION_LEVELS },
     });
   const sessionTtlMs = env.SESSION_TTL_DAYS * DAY_MS;
@@ -218,6 +223,7 @@ export function createAuthService(deps: {
     kind: SessionKind,
     userAgent: string | null,
     domainId: string | null = null,
+    secondStepAt: Date | null = null,
   ): Promise<{ token: string; session: SessionRow }> {
     const token = generateToken();
     const at = now();
@@ -229,6 +235,7 @@ export function createAuthService(deps: {
       userAgent,
       now: at,
       domainId,
+      secondStepAt,
     });
     return { token, session };
   }
@@ -1072,8 +1079,17 @@ export function createAuthService(deps: {
       await sessions.revoke(session.id, now());
     },
 
-    async logoutAll(userId: string): Promise<void> {
-      await sessions.revokeAllForUser(userId, now());
+    async logoutAll(userId: string, requestId: string): Promise<void> {
+      const { devices } = await sessions.revokeAllForUser(userId, now());
+      if (devices > 0) {
+        decisions.record('auth.second_step_change', {
+          outcome: 'devices_forgotten',
+          reason: 'signed_out_everywhere',
+          requestId,
+          userId,
+          devicesForgotten: devices,
+        });
+      }
     },
 
     /** D30: only a cookie session may mint a bearer, and the bearer is a new, separate row. */
@@ -1084,7 +1100,12 @@ export function createAuthService(deps: {
       if (auth.via !== 'cookie' || auth.session.kind !== 'cookie') {
         throw cookieSessionRequired();
       }
-      const { token, session } = await openSession(auth.user.id, 'bearer', userAgent);
+      // D728: read again under the lock a removal takes, so it cannot leave this one confirmed.
+      const { token, session } = await transaction(async (r) => {
+        await lockAddress(r.tx, auth.user.email);
+        const passedAt = await r.sessions.findSecondStepAt(auth.session.id);
+        return openSessionWith(r.sessions, auth.user.id, 'bearer', userAgent, null, passedAt);
+      });
       return { token, expiresAt: session.expiresAt };
     },
 
