@@ -343,6 +343,8 @@ export interface OpenSessionOptions {
   expiresAt?: Date;
   userAgent?: string;
   domainId?: string;
+  /** 072: passed now unless given; null leaves the second step not passed. */
+  secondStepAt?: Date | null;
 }
 
 /** Inserts a live session for `user` and returns the raw token alongside the row. */
@@ -361,6 +363,7 @@ export async function openSession(
       expiresAt: opts.expiresAt ?? new Date(Date.now() + 90 * 86_400_000),
       userAgent: opts.userAgent ?? 'test',
       domainId: opts.domainId,
+      secondStepAt: opts.secondStepAt === undefined ? new Date() : opts.secondStepAt,
     })
     .returning();
   return { token, session };

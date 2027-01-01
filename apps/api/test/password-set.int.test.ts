@@ -375,13 +375,7 @@ describe('setting a password, open registration (065 US2)', () => {
       const { user, cookie, bearer } = await h.member();
       const { domain } = await deckDomain();
       await openSession(ctx.t.db, user, { kind: 'cookie' });
-      await ctx.t.db.insert(sessions).values({
-        userId: user.id,
-        tokenHash: hashToken(generateToken()),
-        kind: 'cookie',
-        domainId: domain.id,
-        expiresAt: new Date(Date.now() + 60_000),
-      });
+      await openSession(ctx.t.db, user, { kind: 'cookie', domainId: domain.id });
       await ctx.t.db.insert(rememberedDevices).values({
         tokenHash: hashToken(generateToken()),
         userId: user.id,

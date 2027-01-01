@@ -17,7 +17,7 @@ describe('second step on sessions', () => {
     const db = ctx.t.db;
     const app = await createAccountUser(db);
     const key = await createAccountUser(db);
-    const a = await openSession(db, app, { kind: 'cookie' });
+    const a = await openSession(db, app, { kind: 'cookie', secondStepAt: null });
     const k = await openSession(db, key, { kind: 'cookie' });
     await db.insert(authenticatorApps).values({ userId: app.id, keySealed: 'sealed' });
 
