@@ -44,3 +44,4 @@ export * from './card-cover';
 export * from './schemas/profile';
 export * from './schemas/invite-links';
 export * from './account-deletion';
+export * from './schemas/second-step';

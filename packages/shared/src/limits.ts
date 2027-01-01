@@ -162,3 +162,27 @@ export const DOMAIN_CHECK_ACTIVE_CRON = '0 * * * *';
 
 /** D603: schedule of the daily orphan-hostname sweep. */
 export const DOMAIN_SWEEP_CRON = '15 3 * * *';
+
+/** 072: tries per person per hour at the second step, app and recovery codes counted apart. */
+export const SECOND_STEP_TRIES_PER_HOUR = 10;
+
+/** 072: wrong app codes in a row after which the app is paused. */
+export const SECOND_STEP_APP_PAUSE_AFTER = 50;
+
+/** 072: how recent a second step must be to change methods or reset someone's. */
+export const SECOND_STEP_FRESH_MINUTES = 10;
+
+/** 072 D734: hours; the default of env `SENSITIVE_SECOND_CHECK_WINDOW` (whole hours, 1–24). */
+export const SENSITIVE_SECOND_CHECK_WINDOW_DEFAULT = 4;
+
+/** 072: passkeys one person can have. */
+export const PASSKEYS_PER_PERSON_MAX = 10;
+
+/** 072: how long the browser's passkey prompt stays valid. */
+export const PASSKEY_PROMPT_MINUTES = 5;
+
+/** 072: recovery codes made at a time. */
+export const RECOVERY_CODES_COUNT = 10;
+
+/** 072: how long a remembered device skips the second step. */
+export const REMEMBER_DEVICE_DAYS = 14;

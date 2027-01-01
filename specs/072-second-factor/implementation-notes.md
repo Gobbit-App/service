@@ -17,3 +17,6 @@ Unattended run. Assumptions take the most conservative option.
 - int: 1713 pass, 2 fail already: `apps/api/test/events-notify.int.test.ts` (line 239) and `apps/api/test/waiting-deck.int.test.ts` ("sends a due reminder to its writers").
 
 ## Deviations
+
+- T004: the down file is `0048_second_step.down.sql` (the name `src/migrations.ts` loads), not the name in the task.
+- T005: there is no shared problem-type list; the type strings and reason enum live in `schemas/second-step.ts`.
