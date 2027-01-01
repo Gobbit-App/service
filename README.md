@@ -66,9 +66,9 @@ A collaborative, categorizable knowledge repository supporting multiple item typ
 | `WORKER_CONCURRENCY` | `2` | Concurrent `embed-item` jobs per worker process |
 | `HEALTHCHECK_API_URL` / `HEALTHCHECK_WORKER_URL` | — | Healthchecks.io ping URLs (secrets, `https://`), one per process: each heartbeat pings, silence or a `/fail` ping alerts (D342, `infra/README.md` → *Monitoring*). Unset → no pings |
 | `EXTRACT_MODEL` / `EXTRACT_ESCALATION_MODEL` | provider Haiku / provider Sonnet | Ingestion models (API + worker). Ingestion is on when an extraction provider is set (`OPENROUTER_API_KEY` or `ANTHROPIC_API_KEY`); otherwise `POST /ingest` answers 503 and the PWA hides sharing. Low-confidence proposals are re-run once on the escalation model |
-| `ITEM_CREATE_PER_USER_PER_MINUTE` / `ITEM_CREATE_PER_USER_PER_HOUR` | `2` / `50` | Cards one person may create per minute and per hour, across all decks (429 beyond). Shares and bulk import have their own caps. Raise both locally for `pnpm search:load` |
+| `ITEM_CREATE_PER_USER_PER_MINUTE` / `ITEM_CREATE_PER_USER_PER_HOUR` | `2` / `50` | Cards one person may create (failed attempts don't count) per minute and per hour, across all decks (429 beyond). Shares and bulk import have their own caps. Raise both locally for `pnpm search:load` |
 | `ITEM_CREATE_PER_ADMIN_PER_MINUTE` / `ITEM_CREATE_PER_ADMIN_PER_HOUR` | `30` / `500` | The same for platform admins, and for owners and maintainers of a communal deck |
-| `WRITE_PER_USER_PER_MINUTE` | `30` | Every other signed-in write (edit, archive, favorite, upload…) per person per minute (in memory; 429 beyond) |
+| `WRITE_PER_USER_PER_MINUTE` | `30` | Every other signed-in write (edit, archive, favorite, upload…) and every failed card create, per person per minute (in memory; 429 beyond) |
 | `INGEST_DAILY_CAP` | `50` | Shares per user and channel per rolling 24 h (429 beyond; all channels together stop at 200) |
 | `INGEST_IMPORT_DAILY_CAP` | `500` | Bulk-import rows per user per rolling 24 h (own cap, outside the combined 200); rows beyond are reported refused with the time a slot frees up. Raise it for a seeding session, restart, put it back |
 | `SHORTCUT_URL` | — | iCloud link of the published "Share to Gobbit" Shortcut; shown in Settings (`docs/shortcut/README.md`) |
@@ -462,7 +462,7 @@ curl -X POST http://localhost:3000/auth/magic-link \
 curl -H "Authorization: Bearer $SMOKE_SESSION_TOKEN" http://localhost:3000/me
 ```
 
-Every account has one personal deck, created on sign-in and addressed as `me` (`decks/me` in the API, `/d/me` in the PWA); it can't be deleted or shared. Access is per deck: the account owner is implicitly `owner` of its decks; invited members get `reader` (default), `editor`, `maintainer` or `owner` (co-admins, e.g. the Phase 8 communal deck; everything the account owner can do except delete the deck). Re-inviting a pending member replaces the invite: the new role applies and older links stop working. Decks a user cannot see return 404; forbidden actions return 403 `/problems/forbidden`. Categories marked `private` (and cards filed only under them) are hidden from readers and editors. See `docs/design/auth.md` for details.
+Every account has one personal deck, created on sign-in and addressed as `me` (`decks/me` in the API, `/d/me` in the PWA); it can't be deleted or shared. Only platform admins (`PLATFORM_ADMINS`) can create communal decks. Access is per deck: the account owner is implicitly `owner` of its decks; invited members get `reader` (default), `editor`, `maintainer` or `owner` (co-admins, e.g. the Phase 8 communal deck; everything the account owner can do except delete the deck). Re-inviting a pending member replaces the invite: the new role applies and older links stop working. Decks a user cannot see return 404; forbidden actions return 403 `/problems/forbidden`. Categories marked `private` (and cards filed only under them) are hidden from readers and editors. See `docs/design/auth.md` for details.
 
 ### First run (empty instance)
 

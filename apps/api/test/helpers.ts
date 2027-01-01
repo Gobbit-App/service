@@ -68,7 +68,7 @@ export function testEnv(overrides: Record<string, string> = {}): Env {
     NODE_ENV: 'test',
     COOKIE_SECURE: 'false',
     API_URL: TEST_API_URL,
-    // Tests write far faster than a person; `write-limits.int.test.ts` sets low limits.
+    // Tests write far faster than a person; `user-limits.int.test.ts` sets low limits.
     ITEM_CREATE_PER_USER_PER_MINUTE: '100000',
     ITEM_CREATE_PER_USER_PER_HOUR: '100000',
     ITEM_CREATE_PER_ADMIN_PER_MINUTE: '100000',
@@ -91,6 +91,8 @@ export interface SetupApiTestOptions {
   media?: MediaWiring;
   /** D175: anonymous read limiter, e.g. one with a low limit. */
   anonLimiter?: AnonRateLimiter;
+  /** Signed-in read limiter; default is the real limit. */
+  userReadLimiter?: AnonRateLimiter;
   /** D182: anonymous search request limiter. */
   anonSearchLimiter?: AnonRateLimiter;
   /** D219: waitlist per-IP limiter. */
@@ -162,6 +164,7 @@ export function setupApiTest(opts: SetupApiTestOptions = {}): ApiTestContext {
       ingest: opts.ingest,
       media: opts.media,
       anonLimiter: opts.anonLimiter,
+      userReadLimiter: opts.userReadLimiter,
       anonSearchLimiter: opts.anonSearchLimiter,
       waitlistLimiter: opts.waitlistLimiter,
       logger: opts.logger,

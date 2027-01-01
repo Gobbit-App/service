@@ -195,15 +195,18 @@ Supersedes D25's "no deck is auto-created": every account gets exactly one perso
 
 Postgres table `rate_limit_counters`, fixed one-hour windows, `INSERT … ON CONFLICT DO UPDATE SET count = count + 1 RETURNING count`. Keys and limits (from `@gobbit/shared`): `magic-link:email:<sha256>` 5, `magic-link:ip:<ip>` 20, `callback:ip:<ip>` 30; Phase 6 adds `media-sign:user:<id>` 60 and `link-preview:user:<id>` 30 (008). Password sign-in (065) adds `password-sign-in:ip:<ip>` and `password-set:ip:<ip>` (both `CALLBACK_PER_IP_PER_HOUR`, counted apart from the callback) and `password-sign-in:id:<keyed hash>` 10 (`RATE_PASSWORD_PER_IDENTIFIER`, known and unknown alike). The email counter is checked before any user lookup, so a `429 /problems/rate-limited` (with `Retry-After`) reveals nothing. Rows older than two windows are purged on ~1% of increments. The client IP is the socket address unless `CLIENT_IP_HEADER` names a trusted header; `X-Forwarded-For` is never trusted implicitly.
 
-**Writes per person.** Two limits for signed-in people, all env-tunable:
+**Requests per person.** Limits for signed-in people; the write ones are env-tunable, the read one is a constant (`READ_PER_USER_PER_MINUTE`):
 
 | What | Limit | Where |
 |---|---|---|
-| Creating a card (`POST /decks/{id}/items`) | 2 a minute and 50 an hour; admins 30 and 500 | `services/item-create-limit.ts`, after `authorize`: the minute in memory, then `item-create:user:<id>` in Postgres |
-| Every other write | 30 a minute | `middleware/user-write-limit.ts`, in memory, before the route |
+| Creating a card (`POST /decks/{id}/items`) | 2 a minute and 50 an hour; admins 30 and 500 | `services/item-create-limit.ts`, right before the insert: the minute in memory, then `item-create:user:<id>` in Postgres |
+| Every other write, and card creates that fail | 30 a minute | `middleware/user-request-limit.ts`, in memory, before the route |
+| Reads (`GET`) | 600 a minute | the same middleware, counted apart from writes |
 
 - *Admin* means a platform admin anywhere, or an owner or maintainer in a communal deck. Each person has one count across all decks; the deck being written to only picks the limit.
-- Attempts count, including ones that then fail validation.
-- The second limit skips card creates, `/auth/*` (sign-out always works) and the two lookups sent while typing (`/me/username/check`, `/members/lookup`), which have hourly limits of their own. Bulk import is one write; shares and import rows keep their daily caps.
-- Each refusal records `rate_limit.refused` with reason `per_user`, the bucket (`item_create_minute`, `item_create_hour`, `user_write`) and the person's id, and counts toward the `RefusalsHigh` alert.
+- Only a card that passes validation counts toward the create limits, so a mistake costs none of them. Every create first takes a slot of the 30 a minute and gives it back on `201`; a failed one (validation, no access, over a create limit) keeps it, so hammering the endpoint with bad cards is cut off before the route runs (only the session lookup still reaches the database). Someone who has used all 30 can't create a card until the minute ends either.
+- Reads: opening a deck is 10 requests, and an open list refetches one page per 20 loaded cards every minute and after a write. The busiest scripted minute (searches and reloads without a pause) was 301. A refused background refresh keeps the cards already on screen.
+- The 30 and the 600 skip `/auth/*` (sign-out always works) and the two lookups sent while typing (`/me/username/check`, `/members/lookup`), which have hourly limits of their own. Bulk import is one write; shares and import rows keep their daily caps.
+- Each refusal records `rate_limit.refused` with reason `per_user`, the bucket (`item_create_minute`, `item_create_hour`, `user_write`, `user_read`) and the person's id, and counts toward the `RefusalsHigh` alert.
+- Only a platform admin may create a communal deck (`decks.service.create`; anyone else gets 403 and a `deck.create` refusal is recorded), and a deck's kind never changes, so nobody can make themselves a communal admin. Owners may still invite co-owners and maintainers.
 - The API scripts (`import:notes`, `search:load`) wait out a `429` that lifts within a minute.

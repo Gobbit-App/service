@@ -61,7 +61,11 @@ import { registerPublicRoutes } from './routes/public';
 import { rateLimitedHtml, registerPublicPagesRoutes } from './routes/public-pages';
 import { publicRateLimit } from './middleware/public-rate-limit';
 import { createAnonRateLimiter, type AnonRateLimiter } from './lib/anon-rate-limiter';
-import { PUBLIC_READ_PER_HOUR, PUBLIC_SEARCH_PER_HOUR } from '@gobbit/shared';
+import {
+  PUBLIC_READ_PER_HOUR,
+  PUBLIC_SEARCH_PER_HOUR,
+  READ_PER_USER_PER_MINUTE,
+} from '@gobbit/shared';
 import { REPORT_VISITOR_PER_IP_PER_HOUR } from '@gobbit/shared/reports';
 import { registerWaitlistRoutes } from './routes/waitlist';
 import { registerLandingRoutes } from './routes/landing';
@@ -72,7 +76,7 @@ import { registerAdminWaitlistRoutes } from './routes/admin-waitlist';
 import { registerAdminDeckRoutes } from './routes/admin-decks';
 import { registerAdminDomainRoutes } from './routes/admin-domains';
 import { rateLimitDecisions, rateLimitRefusal } from './middleware/rate-limit-refused';
-import { userWriteLimit } from './middleware/user-write-limit';
+import { userRequestLimit } from './middleware/user-request-limit';
 import { MINUTE_MS } from './lib/rate-window';
 import { decisionLogger } from './lib/decision-event';
 import type { SessionScopeDecisions } from './services/domains.events';
@@ -96,6 +100,8 @@ export interface AppDeps {
   media?: MediaWiring;
   /** D175: anonymous read limiter; tests pass one with a low limit. */
   anonLimiter?: AnonRateLimiter;
+  /** Signed-in reads per person per minute; tests pass one with a low or high limit. */
+  userReadLimiter?: AnonRateLimiter;
   /** D182: anonymous search request limiter (its own bucket); tests pass one with a low limit. */
   anonSearchLimiter?: AnonRateLimiter;
   /** D219: waitlist join/confirm per-IP limiter (its own bucket); tests pass one with a low limit. */
@@ -147,8 +153,11 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   const limitDecisions = rateLimitDecisions(deps.logger);
   app.use(
     '*',
-    userWriteLimit({
-      limiter: createAnonRateLimiter({
+    userRequestLimit({
+      reads:
+        deps.userReadLimiter ??
+        createAnonRateLimiter({ limit: READ_PER_USER_PER_MINUTE, windowMs: MINUTE_MS }),
+      writes: createAnonRateLimiter({
         limit: env.WRITE_PER_USER_PER_MINUTE,
         windowMs: MINUTE_MS,
       }),

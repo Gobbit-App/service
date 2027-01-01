@@ -34,7 +34,7 @@ export function createItemCreateLimit(deps: {
     windowMs: MINUTE_MS,
   });
 
-  /** Counts one attempt; throws `429` with `Retry-After` over either limit. */
+  /** Call right before the insert: counts one card; throws `429` with `Retry-After` over either limit. */
   return async function enforce(
     actor: Actor,
     deck: Pick<DeckRow, 'id' | 'kind'>,

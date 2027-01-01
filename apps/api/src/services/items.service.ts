@@ -632,7 +632,6 @@ export function createItemsService(deps: {
       const { user } = actor;
       const deck = await resolveDeck(decks, idOrSlug, user);
       const role = await authorize(user, deck, 'item.create', memberships);
-      await createLimit(actor, deck, role);
       const input = normalizeCreate(actor, deck.id, body);
 
       // Determine category IDs (D6)
@@ -676,6 +675,8 @@ export function createItemsService(deps: {
         input.cover,
       );
 
+      // Last, so an attempt that fails validation is not counted as a card.
+      await createLimit(actor, deck, role);
       const createdItem = await items.create(
         {
           deckId: deck.id,

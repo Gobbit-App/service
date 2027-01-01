@@ -7,6 +7,8 @@ export interface AnonLimitResult {
   allowed: boolean;
   /** Seconds until the current window ends (only meaningful when not allowed). */
   retryAfterSeconds: number;
+  /** Takes this request back out of the count. */
+  release(): void;
 }
 
 export interface AnonRateLimiter {
@@ -41,9 +43,16 @@ export function createAnonRateLimiter({
     hit(key, now, hitLimit = limit) {
       const start = windowStart(now, windowMs).getTime();
       const current = windows.get(key);
-      const count = current && current.start === start ? current.count + 1 : 1;
-      windows.set(key, { start, count });
-      return { allowed: count <= hitLimit, retryAfterSeconds: retryAfterSeconds(now, windowMs) };
+      const window = current && current.start === start ? current : { start, count: 0 };
+      window.count += 1;
+      windows.set(key, window);
+      return {
+        allowed: window.count <= hitLimit,
+        retryAfterSeconds: retryAfterSeconds(now, windowMs),
+        release: () => {
+          window.count -= 1;
+        },
+      };
     },
   };
 }
