@@ -284,6 +284,7 @@ This file is the launch tracker. Keep it current as work lands:
 | 2026-12-31 | I4 | done | The tunnel's catch-all rule for custom domains, the last open point, is confirmed: it routes `www.garimin.gr`. | ADR-099 |
 | 2026-12-31 | E7a | done | The maintainer has read and approved the wording of the privacy notice. | #288 |
 | 2026-12-31 | E2b | done | Both parts are merged and the maintainer confirms the Hebrew. The closing converge run of 054 (T065) is not recorded. | #199, #318 |
+| 2027-01-01 | B6 | start | Specified as `073-card-locations`: one location per card, found automatically where the source says it, picked or typed by people, no map yet. Must ship before D3. | [`specs/073-card-locations`](specs/073-card-locations/spec.md) |
 
 ## Goal and definition of done
 
@@ -370,7 +371,7 @@ Left out on purpose: table, calc, reminder and event cards on import (events hav
 - [x] **B3. Location axis.** Decide how city or region is expressed. Recommended: location categories used as a second category on a card (needs A3); no new data model.
 - [ ] **B4. Roles.** Per H3: one co-owner, curators as maintainers. Keep `autoPublishShares` off.
 - [ ] **B5. Embeddings key in production.** Cross-script search depends on it; confirm `OPENROUTER_API_KEY` (or `OPENAI_API_KEY`) is set and the worker is embedding.
-- [ ] **B6. Location field.** A location field on cards, instead of location categories (B3). To design in its own spec, which also settles whether it comes before the import (D3) or is filled in afterwards.
+- [ ] **B6. Location field** → [`073-card-locations`](specs/073-card-locations/spec.md). A location field on cards, instead of location categories (B3). It must be live before the import (D3): existing cards are not filled in, and an import can carry a location per card.
 
 ## Track C — Content preparation (parallel to Track A)
 
