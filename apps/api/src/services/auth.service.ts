@@ -38,6 +38,7 @@ import {
   notFound,
   passwordLinkMainOnly,
   rateLimited,
+  sessionInvalid,
 } from '../errors/http-errors';
 import { findPgError } from '../errors/pg-error-map';
 import {
@@ -1038,6 +1039,9 @@ export function createAuthService(deps: {
       // D728: read again under the lock a removal takes, so the link cannot outlive the pass.
       await transaction(async (r) => {
         await lockAddress(r.tx, user.email);
+        // ended while this request ran (reset, new password): no new way in from it
+        const passedAt = await r.sessions.findSecondStepAt(input.sessionId);
+        if (passedAt === undefined) throw sessionInvalid();
         await r.magicLinks.create({
           email: user.email,
           tokenHash: hashToken(token),
@@ -1045,7 +1049,7 @@ export function createAuthService(deps: {
           expiresAt: new Date(now().getTime() + HANDOFF_TTL_MS),
           domainId: domain.id,
           next: safeNextPath(input.next),
-          secondStepAt: await r.sessions.findSecondStepAt(input.sessionId),
+          secondStepAt: passedAt,
         });
       });
       decisions.record('auth.handoff', { outcome: 'issued', domainId: domain.id, ...base });
@@ -1115,6 +1119,7 @@ export function createAuthService(deps: {
       const { token, session } = await transaction(async (r) => {
         await lockAddress(r.tx, auth.user.email);
         const passedAt = await r.sessions.findSecondStepAt(auth.session.id);
+        if (passedAt === undefined) throw sessionInvalid();
         return openSessionWith(r.sessions, auth.user.id, 'bearer', userAgent, null, passedAt);
       });
       return { token, expiresAt: session.expiresAt };

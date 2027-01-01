@@ -152,13 +152,13 @@ export function createSessionsRepo(db: DbExecutor) {
       return rows.length > 0;
     },
 
-    /** Null for a pending or revoked session. */
-    async findSecondStepAt(id: string): Promise<Date | null> {
+    /** Null for a pending session, `undefined` for one that has ended. */
+    async findSecondStepAt(id: string): Promise<Date | null | undefined> {
       const [row] = await db
         .select({ at: sessions.secondStepAt })
         .from(sessions)
         .where(and(eq(sessions.id, id), isNull(sessions.revokedAt)));
-      return row?.at ?? null;
+      return row?.at;
     },
 
     /** No session of the person counts as confirmed any more (FR-006). */

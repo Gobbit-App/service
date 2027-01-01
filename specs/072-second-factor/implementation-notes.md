@@ -54,3 +54,4 @@ Unattended run. Assumptions take the most conservative option.
 - T042: the axe check is in `e2e/tests/full/second-step-methods.spec.ts` (form and open sheet, nothing sent).
 - T048: using a hand-off link now also takes the address lock, so a removal or reset cannot pass between the use of the link and the new session (which would have stayed confirmed, or survived the reset). D728 names the lock for issuing only.
 - T046: a hand-off made before the step was turned on still signs in, as a pending session that reaches nothing; only removal and reset void the link.
+- T048: a hand-off link or bearer token is not minted from a session that ended while the request ran (a reset or a new password); it answers `session-invalid`. Added after the worker reported the gap.

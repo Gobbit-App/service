@@ -43,7 +43,8 @@ export function buildSecondStepService(deps: {
             createSessionsRepo(tx).markSecondStep(sessionId, at),
           markSessionRemembered: (sessionId, at) =>
             createSessionsRepo(tx).markSecondStepIfNone(sessionId, at),
-          sessionPassedAt: (sessionId) => createSessionsRepo(tx).findSecondStepAt(sessionId),
+          sessionPassedAt: async (sessionId) =>
+            (await createSessionsRepo(tx).findSecondStepAt(sessionId)) ?? null,
           findUserId: async () => (await createUsersRepo(tx).findByEmail(email))?.id ?? null,
           endSessions: (userId, at) => createSessionsRepo(tx).revokeAllForUser(userId, at),
           deletePushSubscriptions: (userId) =>

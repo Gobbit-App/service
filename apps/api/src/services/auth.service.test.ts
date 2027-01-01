@@ -300,6 +300,13 @@ describe('createAuthService', () => {
     const auth = (via: string, kind: string) =>
       ({ user, via, session: sessionRow({ kind }) }) as unknown as Authenticated;
 
+    it('mints nothing from a session that ended while the request ran', async () => {
+      sessions.findSecondStepAt.mockResolvedValue(undefined);
+      const err = await service.exchangeForBearer(auth('cookie', 'cookie'), null).catch((e) => e);
+      expect(err.type).toBe('/problems/session-invalid');
+      expect(sessions.create).not.toHaveBeenCalled();
+    });
+
     it('mints a separate bearer session for a cookie session', async () => {
       const result = await service.exchangeForBearer(auth('cookie', 'cookie'), 'ua');
       expect(sessions.create).toHaveBeenCalledWith(
