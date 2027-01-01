@@ -1,4 +1,4 @@
-STATUS: READY
+STATUS: IMPLEMENTED
 
 # 072 second step at sign-in — readiness
 

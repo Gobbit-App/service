@@ -155,7 +155,7 @@
 ## Phase 8: Polish
 
 - [X] T050 [P] Docs: "Second step (072, ADR-104)" and Deviations in `docs/design/auth.md`; ADR-104 in `docs/adr.md` and its row in `docs/architecture.md`; `docs/design/privacy.md`, `docs/design/metrics.md`, `docs/design/ingestion.md` (`held_second_step`, share tokens), `docs/design/reminders.md` and `docs/design/events.md` (who is notified); a "Second step" line in `CLAUDE.md`; `README.md` (tokens for the import tool come from a confirmed session); the Phase 18 line in `PLAN.md`; spec 072 in `specs/README.md`
-- [ ] T051 Run `pnpm typecheck`, `lint`, `format`, `test:unit`, `test:int`, `test:e2e`, `build:web`, `budget`; record decisions and deviations in `specs/072-second-factor/implementation-notes.md`
+- [X] T051 Run `pnpm typecheck`, `lint`, `format`, `test:unit`, `test:int`, `test:e2e`, `build:web`, `budget`; record decisions and deviations in `specs/072-second-factor/implementation-notes.md`
 - [ ] T052 (maintainer, manual: skip in `/speckit-implement`) Run `quickstart.md` by hand with a real phone and a real passkey
 
 ---

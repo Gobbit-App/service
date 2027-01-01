@@ -58,3 +58,11 @@ Unattended run. Assumptions take the most conservative option.
 - T049: the way to the main address shows for anyone with a passkey on a deck domain, not only with passkeys alone (FR-026). The code field stays, as recovery codes must work there.
 - T049: the link is the main `/second-step?deck=<slug>&next=<deck path>` (`reason` kept). After the pass, main looks the deck up in the person's deck list and hands off; the address to fall back on comes from that list, never from the link. A deck not in it goes home.
 - T049: one exception to "`next` is never `/second-step`": `safeNext` accepts `/second-step?deck=…`, or a person without a session on the main address would lose the deck and card at sign-in (the 2026-12-27 bug). Extra files: `api/session-redirect.ts` (and test), `routes/second-step.tsx`.
+
+## Close-out (T051, converge, review)
+
+- typecheck, lint, format, unit, int (1916), build:web and budget (128.5 KB) pass.
+- E2E: the full run had 316 passes and 6 failures while the machine was loaded by another project's tests. Five passed on rerun with one worker and a longer timeout. The sixth (`post-deploy-probe`) cannot resolve `*.localhost` in its child process on this WSL machine; it passes with `NODE_OPTIONS=--require e2e/lib/localhost-dns.cjs`. The probe and its spec are unchanged by this feature.
+- The two int tests that failed in the baseline (`events-notify`, `waiting-deck`) passed in the final run.
+- Converge added T056 (privacy notice); a second pass found nothing more. T052 (real phone and passkey) is left for the maintainer.
+- Ponytail review of the API security core, access changes and sign-in web code found nothing more to fix; settings screens and the migration were not re-reviewed by it (they are covered by tests).
