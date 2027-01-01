@@ -61,12 +61,9 @@ async function declineWall(page: Page): Promise<void> {
 test('a visitor reports a public card, and a filled honeypot stores nothing @full', async ({
   api,
   browser,
-  smokeDeck,
+  communalDeck,
 }) => {
-  // Only communal decks take visitor reports, and `smokeDeck` is a shared one.
-  const slug = `${smokeDeck.slug}-public`;
-  const made = await api.post('decks', { data: { name: slug, slug, kind: 'communal' } });
-  expect(made.status(), 'create communal deck').toBe(201);
+  const { slug } = communalDeck; // only communal decks take visitor reports
   const category = await api.post(`decks/${slug}/categories`, { data: { name: 'Transport' } });
   expect(category.status(), 'create category').toBe(201);
   const { id: categoryId } = (await category.json()) as { id: string };

@@ -22,6 +22,15 @@ export const DOMAINS_ADMIN_EMAIL = `e2e-domains-admin@${EMAIL_DOMAIN}`;
 /** A third for the waitlist spec, which signs its admin in four times. */
 export const WAITLIST_ADMIN_EMAIL = `e2e-waitlist-admin@${EMAIL_DOMAIN}`;
 
+/**
+ * Only a platform admin creates communal decks. One address per parallel worker, so two sign-ins
+ * never pick up each other's link.
+ */
+export const COMMUNAL_ADMIN_EMAILS = Array.from(
+  { length: 8 },
+  (_, i) => `e2e-communal-admin-${i}@${EMAIL_DOMAIN}`,
+);
+
 export const TIMEOUTS = {
   stackUpSeconds: 300,
   healthSeconds: 120,

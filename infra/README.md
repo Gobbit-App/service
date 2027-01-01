@@ -394,7 +394,7 @@ Paste a Grafana service account token (Editor) that expires within a day. A seco
 | --- | --- |
 | `SiteDown` | Open the site. On the server `docker ps -a` and `docker logs gobbit-cloudflared-1`; if the site is fine, look at the outside check itself. |
 | `ServerErrors` | `docker logs --since 15m gobbit-api-1`; if it began with a deploy, deploy the previous commit. |
-| `RefusalsHigh` | Read the lines of the named event: one source (abuse) or many people (a limit too low, or something broken). |
+| `RefusalsHigh` | Read the lines of the named event: one source (abuse) or many people (a limit too low, or something broken). For `rate_limit.refused` with reason `per_user`, count by `bucket` and `actorId`: `jq -c 'select(.event=="rate_limit.refused" and .reason=="per_user") \| [.bucket,.actorId]' \| sort \| uniq -c`; the limits are `ITEM_CREATE_PER_*` and `WRITE_PER_USER_PER_MINUTE`; `user_read` is the constant `READ_PER_USER_PER_MINUTE`. |
 | `MailRefused` | Sign-in links are not going out. Check the usage page at Resend; wait for the reset or raise the plan. |
 | `LimitNear` | See which resource (mail: Resend; `cloudinary_credits`: Cloudinary) and whether the growth is expected. |
 | `LimitAlmostReached` | The same, today: raise the plan or stop what is using it. |

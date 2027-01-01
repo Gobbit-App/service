@@ -12,6 +12,16 @@ describe('createAnonRateLimiter (D175)', () => {
     expect(limiter.hit('1.1.1.1', t0).allowed).toBe(false);
   });
 
+  it('release takes a hit back, in its own window only', () => {
+    const limiter = createAnonRateLimiter({ limit: 1 });
+    limiter.hit('1.1.1.1', t0).release();
+    const late = limiter.hit('1.1.1.1', t0);
+    expect(late.allowed).toBe(true);
+    expect(limiter.hit('1.1.1.1', plus(60 * 60_000)).allowed).toBe(true);
+    late.release();
+    expect(limiter.hit('1.1.1.1', plus(60 * 60_000)).allowed).toBe(false);
+  });
+
   it('counts keys separately', () => {
     const limiter = createAnonRateLimiter({ limit: 1 });
     expect(limiter.hit('1.1.1.1', t0).allowed).toBe(true);
