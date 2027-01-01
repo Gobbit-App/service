@@ -44,7 +44,7 @@ This feature gives every card one **location**: a short text people read ("Dizen
 - Q: What counts as a clear match? → A: One place fits the whole text. When several fit about equally, one in or near the deck's home area wins; without a home area the match is unclear. If only a wider place fits (the city, for a text naming a street), the match is unclear. (assumed)
 - Q: What if a source names several addresses? → A: None is applied, because Gobbit can't know which one the card is about. The person who edits is offered them. (assumed)
 - Q: Can a card of any type have a location? → A: Yes. A survey about a park or a reminder at a clinic can have one, seen by the same people as the card. (assumed)
-- Q: How does a person say that no place applies? → A: They remove the location, or choose "Not relevant" at a prompt. Automation then leaves the card alone for good; a person can still add one later. (assumed)
+- Q: How does a person say that no place applies? → A: They remove the location, or choose "Not relevant" at a prompt. An event's prompt doesn't offer "Not relevant", because the text is part of the event: "Keep as text" ends the prompt, and clearing the text removes the location. Automation then leaves the card alone for good; a person can still add one later. (assumed)
 - Q: And if the text is right but can't be found, like "Grandma's house"? → A: They choose "Keep as text". The prompt goes away and the text stays. (assumed)
 - Q: Does a location change make a card read "Edited"? → A: No, as with a cover. A person's change is in the activity log; an automatic one is not, as with other automatic work. On an event the text is part of the event, so changing it reads as an edit, as today. (assumed)
 - Q: How does a reader check a position without a map? → A: The location of a card with a position opens in a maps app. (assumed)
@@ -131,7 +131,7 @@ A publisher opens a proposal whose address fits two towns. One quiet line says t
 **Acceptance Scenarios**:
 
 1. **Given** a location with an unclear match or no match, **When** a person who can edit the card opens it, reviews it or edits it, **Then** they see one quiet line offering to choose the place.
-2. **Given** that line, **When** they choose a place, keep the text or say it's not relevant, **Then** it is gone for everyone and doesn't return for that text.
+2. **Given** that line, **When** they choose a place, keep the text or (except on an event) say it's not relevant, **Then** it is gone for everyone and doesn't return for that text.
 3. **Given** a card without a location whose title or text contains what looks like an address, **When** a person edits it, **Then** the location field offers that text as the location.
 4. **Given** a card where nothing suggests a place, **When** a person edits it, **Then** the field is there and nothing asks for it.
 5. **Given** a reader or a visitor, **When** they see any card, **Then** no prompt is shown.
@@ -207,7 +207,7 @@ The owner of a neighbourhood deck sets its home area to Haifa. From then on "Her
 
 **Prompts**
 
-- **FR-020**: People who can edit a card MUST see one quiet line, in the editor, in review and on the card's page, when its match is unclear, nothing was found, or several addresses were named. It MUST lead to choosing a place, keeping the text (when there is one) or "Not relevant".
+- **FR-020**: People who can edit a card MUST see one quiet line, in the editor, in review and on the card's page, when its match is unclear, nothing was found, or several addresses were named. It MUST lead to choosing a place, keeping the text (when there is one) or, except on an event, "Not relevant".
 - **FR-021**: The editor and review MUST offer a line of the title or text that looks like an address, in English, Hebrew or Greek, as the location when the card has none and nobody said it isn't relevant.
 - **FR-022**: Prompts MUST NOT block anything, MUST NOT appear while a lookup is still waiting, and MUST NOT be seen by people who can't edit the card.
 

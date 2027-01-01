@@ -15,7 +15,7 @@ Services were compared from their published pages on 2027-01-01. Prices and quot
 ### D736: An event's location text stays in the event
 
 - **Decision**: `payload.location` stays the only text of an event. The column keeps the position and a copy of the text that the position belongs to. One helper, called wherever an event's payload is written, resets the column to "waiting" when the event's text changed, and to "removed" when it was cleared. Answers built from a card never give a position whose text differs from the event's.
-- **Rationale**: FR-003 and FR-019. Calendar files, extraction, the event notices and imports all read `payload.location`. Comparing the old and the new payload, not the payload and the column, keeps old events untouched when something else on them is edited.
+- **Rationale**: FR-003 and FR-019. Calendar files, extraction, the event notices and imports all read `payload.location`. Comparing the old and the new payload, not the payload and the column, keeps old events untouched when something else on them is edited. Their answer still gives the event's text, as kept text, so the editor's field opens with it and a save can't clear it unseen.
 - **Alternatives**: move the text to the column (a data migration and every reader of events changes); a database trigger that resets the column (hides a rule that needs to know who wrote).
 
 ### D737: A small input with four meanings
@@ -111,7 +111,7 @@ Services were compared from their published pages on 2027-01-01. Prices and quot
 
 ### D751: One line, from the stored state
 
-- **Decision**: the prompt depends only on the state: unclear or not found. It is shown in the location field (editor and review) and as one line on the card's page that opens the editor. The three answers are the field's own actions.
+- **Decision**: the prompt depends only on the state: unclear or not found. It is shown in the location field (editor and review) and as one line on the card's page that opens the editor. The three answers are the field's own actions. An event has two, without "Not relevant": its text belongs to the event, and "Keep as text" already ends the prompt.
 - **Rationale**: FR-020 and FR-022. The answers change the state, so the line goes for everyone with no record of who dismissed what.
 - **Alternatives**: a dismissal per person (someone would be asked again about a settled question).
 

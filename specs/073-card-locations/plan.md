@@ -166,7 +166,7 @@ docs/design/locations.md                         # new; docs/{architecture,adr}.
 | FR-015 clear matches only | `match.ts` | `match.test.ts`, unit (recorded answers); the probe, by hand (SC-002) |
 | FR-016, FR-020, FR-022 mark and prompt, editors only | `LocationField`, `LocationPrompt` | their `.test.tsx`, unit; `locations.spec.ts`, e2e full |
 | FR-018 link card prefilled when untouched | link preview service, draft | `link-preview.service.test.ts`, `draft.test.ts`, unit |
-| FR-019, SC-007 old cards | `NULL` is never picked | `locations.int.test.ts`, int (sweep over old cards, title edit of an old event) |
+| FR-019, SC-007 old cards | `NULL` is never picked; an old event answers its own text | `locations.int.test.ts`, int (sweep over old cards, title edit of an old event); `CardEditor.test.tsx`, unit (the text survives a title edit) |
 | FR-021 address lines | `address-line.ts` | `address-line.test.ts`, unit (English, Hebrew, Greek, and texts that aren't addresses) |
 | FR-023 owners only, a preference, not public | decks service, `match.ts` | `locations.int.test.ts`, int; `match.test.ts`, unit; `locations.spec.ts`, e2e full |
 | FR-024 import, refused twice | parser, schema | `parse-sections.test.ts`, `parse-notes.test.ts`, `preview-rows.test.ts`, unit; `locations.int.test.ts`, int |

@@ -72,7 +72,7 @@ Values that come from the service are cut to these lengths, not refused. Values 
 | `{ text, place }` | `{ text, by: person, state: found, place }` |
 | `{ text, place: null }` | `{ text, by: person, state: text }` |
 
-For an event: `text` must equal the event's resulting `payload.location`, and `null` needs an event without one; otherwise 422. Without `location` in the body, a changed `payload.location` acts as `{ text }`, and a cleared one as `null`.
+For an event: `text` must equal the event's resulting `payload.location`, and `null` needs an event without one; otherwise 422. Without `location` in the body, a changed `payload.location` acts as `{ text }`, and a cleared one as `null`. On an old event (a `NULL` column), `{ text }` with the text it already has changes nothing: the column stays `NULL` (FR-019).
 
 A body can't set `by`, `state` or `candidates`.
 
@@ -145,7 +145,7 @@ Archive, restore, delete, undelete, publishing as new, the link snapshot and an 
 
 | Answer | Gains |
 |--------|-------|
-| Card (members) | `location`: `null` or `{ text, by, state, place, candidates }`, with `null` for what is absent. For an event, `text` is always the payload's, and `place` only when it belongs to it. An old event with a text and a `NULL` column answers `null`; the event line shows its text as today |
+| Card (members) | `location`: `null` or `{ text, by, state, place, candidates }`, with `null` for what is absent. For an event, `text` is always the payload's, and `place` only when it belongs to it. An old event with a text and a `NULL` column answers `{ text, by: person, state: text }` with that text, and the column stays `NULL`; without a text it answers `null` |
 | Public card | `location`: `null` or `{ text, lat, lng }`, with `lat` and `lng` `null` without a position; `null` when there is no text. Nothing else |
 | Deck (members) | `homeArea`: `null` or Home area |
 | Public deck | Nothing |

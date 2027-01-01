@@ -12,7 +12,7 @@ Spec, plan and tasks are complete, with no open blocking question. The three ser
 4. **One location per card** (decided by the maintainer). A business with three branches gets one, or none. Allowing several later would mean changing how locations are stored and shown.
 5. **People read the words of the source or of the person who wrote it**, not the service's version (assumed). "The park behind the school" stays as it is, with the position behind it. The one exception is a shared pin with only numbers, which becomes an address.
 6. **When several addresses are named, none is chosen** (assumed). Editors are offered the list.
-7. **"Not relevant", or removing a location, is final for automation** (assumed). It holds for everyone who edits the card. A person can still add a location later.
+7. **"Not relevant", or removing a location, is final for automation** (assumed). It holds for everyone who edits the card. A person can still add a location later. An event's reminder doesn't offer "Not relevant", because the text is part of the event; "Keep as text" ends it.
 8. **The reminder to add a place is quiet** (assumed). It is one line in the editor, in review and on the card's own page, only for people who can edit. It shows when a place was unclear or not found. A card that never mentioned a place gets no reminder, only the empty field.
 9. **Only owners set a deck's home area** (assumed). It helps to choose between towns with the same street name, never limits where a card can be, and doesn't change earlier matches.
 10. **The text of a location goes to an outside service**, from personal decks too. Only that text or position, the home area's position and the language are sent; never the rest of the card, the deck or the person. The privacy page says so.

@@ -65,6 +65,15 @@ Coverage after the fixes: 32 of 32 requirements, 8 of 8 success criteria, every 
 | Medium | 1 | 1 | 0 |
 | Low | 1 | 1 | 0 |
 
+## PR review
+
+**Comments on the draft PR** (2 findings, 2 fixed)
+
+| ID | Severity | Finding | Fix |
+|----|----------|---------|-----|
+| H1 | HIGH | An old event with a location text answered `null`, so the editor's field would open empty and a title edit could remove the text | It answers its own text as kept text; sending that text again changes nothing (data model, D736, T008, T011, T015) |
+| M1 | MEDIUM | "Not relevant" was offered on events, where the server refuses it while the event has a text | Events don't offer it; "Keep as text" ends the prompt (FR-020, D751, T041, T043) |
+
 ## Security audit
 
 Not run: the maintainer chose to leave it out for this feature.
