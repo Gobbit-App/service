@@ -30,6 +30,7 @@ Spec, plan and tasks are complete, with no open blocking question. The new serve
     - The refused change is not made. After the second step the person is back on the same page and repeats it.
     - Personal access tokens cannot be asked, so they stop making these changes when that time has passed since the second step of the session they were made from. Working with cards goes on.
 12. **Reminders and event notices about private cards do not reach a maintainer or owner without a second step.** A notice shows the card's title, which they may not see. Notices about other cards still arrive. From the first deploy until an owner sets up a second step, a reminder on a card that is only in private categories may reach nobody. It is not sent later, but stays in the list of what is due.
+13. **Creating a communal deck does not ask for the second step (assumed).** `main` gained admin-only communal decks while this was built. An administrator without a second step can create one, but is only an editor in it until they set one up.
 
 ## Deviations
 

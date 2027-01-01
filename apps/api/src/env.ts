@@ -16,6 +16,11 @@ import {
   IMPORT_DAILY_CAP_DEFAULT,
   WAITLIST_JOIN_PER_IP_PER_HOUR,
   WAITLIST_JOIN_PER_EMAIL_PER_HOUR,
+  ITEM_CREATE_PER_USER_PER_MINUTE,
+  ITEM_CREATE_PER_ADMIN_PER_MINUTE,
+  ITEM_CREATE_PER_USER_PER_HOUR,
+  ITEM_CREATE_PER_ADMIN_PER_HOUR,
+  WRITE_PER_USER_PER_MINUTE,
   WAITLIST_INVITE_TTL_DAYS_DEFAULT,
   REMINDER_MAX_DEADLINE_DAYS,
   REMINDER_MAX_SHOW_BEFORE_DAYS,
@@ -167,6 +172,14 @@ const baseSchema = z.object({
   EXTRACT_MODEL: z.string().optional(),
   /** D105: the one retry when confidence is low; unset → the provider's Sonnet default. */
   EXTRACT_ESCALATION_MODEL: z.string().optional(),
+  /** Cards created per person per minute (in memory) and per hour (`rate_limit_counters`). */
+  ITEM_CREATE_PER_USER_PER_MINUTE: positiveInt(ITEM_CREATE_PER_USER_PER_MINUTE),
+  ITEM_CREATE_PER_USER_PER_HOUR: positiveInt(ITEM_CREATE_PER_USER_PER_HOUR),
+  /** The same for platform admins, and for owners and maintainers of a communal deck. */
+  ITEM_CREATE_PER_ADMIN_PER_MINUTE: positiveInt(ITEM_CREATE_PER_ADMIN_PER_MINUTE),
+  ITEM_CREATE_PER_ADMIN_PER_HOUR: positiveInt(ITEM_CREATE_PER_ADMIN_PER_HOUR),
+  /** Every other signed-in write per person per minute, in memory. */
+  WRITE_PER_USER_PER_MINUTE: positiveInt(WRITE_PER_USER_PER_MINUTE),
   /** D101: ingest jobs per user per rolling day. */
   INGEST_DAILY_CAP: positiveInt(INGEST_DAILY_CAP),
   /** D447: import rows per user per rolling day (the `import` channel counts rows, D190). */

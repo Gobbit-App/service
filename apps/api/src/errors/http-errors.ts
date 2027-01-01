@@ -148,6 +148,10 @@ export function ownerRequired(
   return new HttpError(403, '/problems/owner-required', 'Forbidden', detail);
 }
 
+export function platformAdminRequired(detail: string): HttpError {
+  return new HttpError(403, '/problems/forbidden', 'Forbidden', detail);
+}
+
 /** D32: a cookie-authenticated mutation from an origin that isn't allowed. */
 export function csrfRejected(): HttpError {
   return new HttpError(

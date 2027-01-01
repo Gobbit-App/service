@@ -2,12 +2,16 @@ import type { Context } from 'hono';
 import type { AppEnv } from '../types';
 import type { LogHash } from '../lib/log-hash';
 import { clientIp } from '../lib/client-ip';
+import type { Logger } from '../lib/logger';
 import { decisionLogger, type DecisionLogger } from '../lib/decision-event';
 
-/** D240: one event name for every per-IP refusal; later buckets (029–032) reuse it. */
+/** D240: one event name for every per-IP and per-person refusal; the bucket tells them apart. */
 export type RateLimitDecisions = {
-  'rate_limit.refused': { outcome: 'refused'; reason: 'per_ip' };
+  'rate_limit.refused': { outcome: 'refused'; reason: 'per_ip' | 'per_user' };
 };
+
+export const rateLimitDecisions = (parent?: Logger): DecisionLogger<RateLimitDecisions> =>
+  decisionLogger('rate-limit', { parent, levels: { 'rate_limit.refused': 'warn' } });
 
 export type RecordRefusal = (c: Context<AppEnv>, retryAfterSeconds: number) => void;
 
@@ -21,9 +25,7 @@ export function rateLimitRefusal(opts: {
   ipHeader?: string;
   decisions?: DecisionLogger<RateLimitDecisions>;
 }): RecordRefusal {
-  const decisions =
-    opts.decisions ??
-    decisionLogger<RateLimitDecisions>('rate-limit', { levels: { 'rate_limit.refused': 'warn' } });
+  const decisions = opts.decisions ?? rateLimitDecisions();
   return (c, retryAfterSeconds) => {
     decisions.record('rate_limit.refused', {
       outcome: 'refused',

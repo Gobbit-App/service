@@ -66,3 +66,4 @@ Unattended run. Assumptions take the most conservative option.
 - The two int tests that failed in the baseline (`events-notify`, `waiting-deck`) passed in the final run.
 - Converge added T056 (privacy notice); a second pass found nothing more. T052 (real phone and passkey) is left for the maintainer.
 - Ponytail review of the API security core, access changes and sign-in web code found nothing more to fix; settings screens and the migration were not re-reviewed by it (they are covered by tests).
+- Merge with `main` (per-person request limits, admin-only communal decks): creating a communal deck is not in the closed list of sensitive changes, so it does not ask for the second step; without one the new owner is an editor there anyway. E2E communal admins are set up with a second step in `global-setup.ts`.

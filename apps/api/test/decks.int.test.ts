@@ -29,7 +29,8 @@ vi.mock('../src/public/page-cache', async (orig) => {
 });
 
 const capture = captureLogger();
-const ctx = setupApiTest({ logger: capture.logger });
+const ADMIN_EMAIL = 'decks-admin@example.test';
+const ctx = setupApiTest({ env: { PLATFORM_ADMINS: ADMIN_EMAIL }, logger: capture.logger });
 
 describe('decks', () => {
   describe('POST /decks', () => {
@@ -48,6 +49,31 @@ describe('decks', () => {
       const general = pb.categories[0];
       expect(general.slug).toBe('general');
       expect(general.isDefault).toBe(true);
+    });
+
+    it('lets only a platform admin create a communal deck', async () => {
+      await ctx.sessionFor(await createAccountUser(ctx.t.db, { email: ADMIN_EMAIL }));
+      const create = (headers: Record<string, string>) =>
+        ctx.app.request('/decks', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ name: 'Town Square', kind: 'communal' }),
+        });
+
+      const refused = await create(ctx.as());
+      expect(refused.status).toBe(403);
+      expect(problemSchema.parse(await refused.json()).type).toBe('/problems/forbidden');
+      await capture.flush();
+      expect(
+        expectDecision(capture.lines, 'deck.create', {
+          outcome: 'refused',
+          reason: 'not_platform_admin',
+        }),
+      ).toMatchObject({ actorId: ctx.world.owner.id });
+
+      const created = await create(ctx.as(ADMIN_EMAIL));
+      expect(created.status).toBe(201);
+      expect(deckWithCategoriesSchema.parse(await created.json()).kind).toBe('communal');
     });
 
     it('rejects duplicate slug', async () => {

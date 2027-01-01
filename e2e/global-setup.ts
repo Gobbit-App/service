@@ -4,10 +4,16 @@
  */
 import { request } from '@playwright/test';
 import { addSecondStep, adminStatePath, signInByMagicLink } from './fixtures/identity';
-import { ADMIN_EMAIL, DOMAINS_ADMIN_EMAIL, WAITLIST_ADMIN_EMAIL } from './lib/stack-config';
+import {
+  ADMIN_EMAIL,
+  COMMUNAL_ADMIN_EMAILS,
+  DOMAINS_ADMIN_EMAIL,
+  WAITLIST_ADMIN_EMAIL,
+} from './lib/stack-config';
 
 export default async function globalSetup(): Promise<void> {
-  for (const email of [ADMIN_EMAIL, DOMAINS_ADMIN_EMAIL, WAITLIST_ADMIN_EMAIL]) {
+  const admins = [ADMIN_EMAIL, DOMAINS_ADMIN_EMAIL, WAITLIST_ADMIN_EMAIL, ...COMMUNAL_ADMIN_EMAILS];
+  for (const email of admins) {
     const { api } = await signInByMagicLink({ request }, email);
     await addSecondStep({ email, api });
     await api.storageState({ path: adminStatePath(email) });

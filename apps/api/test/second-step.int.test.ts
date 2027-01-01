@@ -431,7 +431,8 @@ describe('second step settings', () => {
 
     /** Rate windows are clock hours: starting one keeps a test from straddling two. */
     const nextHour = () =>
-      ctx.clock.advance(RATE_WINDOW_MS - (ctx.clock.now().getTime() % RATE_WINDOW_MS));
+      // a minute in, so a small step back of the machine clock stays in the new window
+      ctx.clock.advance(RATE_WINDOW_MS - (ctx.clock.now().getTime() % RATE_WINDOW_MS) + 60_000);
 
     async function enrol({ app = true, passkey = true } = {}) {
       const user = await person();

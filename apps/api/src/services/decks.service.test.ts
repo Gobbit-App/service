@@ -105,7 +105,7 @@ describe('createDecksService', () => {
       decksRepo.create.mockResolvedValue(mockDeck);
       categoriesRepo.listByDeck.mockResolvedValue([mockCategory]);
 
-      const result = await service.create(user, { name: 'My Family' });
+      const result = await service.create(user, { name: 'My Family' }, { requestId: 'req-1' });
 
       expect(decksRepo.create).toHaveBeenCalledWith({
         name: 'My Family',
@@ -123,7 +123,9 @@ describe('createDecksService', () => {
     });
 
     it('throws 400 with slug error when derived slug is empty', async () => {
-      await expect(service.create(user, { name: 'שלום' })).rejects.toMatchObject({
+      await expect(
+        service.create(user, { name: 'שלום' }, { requestId: 'req-1' }),
+      ).rejects.toMatchObject({
         status: 400,
         type: '/problems/bad-request',
         detail: expect.stringContaining('Could not derive a slug'),
@@ -139,7 +141,9 @@ describe('createDecksService', () => {
     });
 
     it('rejects a name that derives the reserved slug "me" with 400', async () => {
-      await expect(service.create(user, { name: 'Me' })).rejects.toMatchObject({
+      await expect(
+        service.create(user, { name: 'Me' }, { requestId: 'req-1' }),
+      ).rejects.toMatchObject({
         status: 400,
         type: '/problems/bad-request',
         errors: [expect.objectContaining({ path: 'slug', message: '"me" is reserved' })],

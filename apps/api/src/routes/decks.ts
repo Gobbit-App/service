@@ -54,14 +54,16 @@ export function registerDecksRoutes(app: OpenAPIHono<AppEnv>, services: Services
         content: { 'application/json': { schema: deckWithCategoriesSchema } },
         description: 'Deck created',
       },
-      ...problems('bad-request', 'validation', 'unauthorized', 'conflict'),
+      ...problems('bad-request', 'validation', 'unauthorized', 'forbidden', 'conflict'),
     },
   });
 
   app.openapi(createDeckRoute, async (c) => {
     const user = getUser(c);
     const input = c.req.valid('json');
-    const deck = await services.decks.create(user, input);
+    const deck = await services.decks.create(user, input, {
+      requestId: c.get('requestId'),
+    });
     return c.json(deck, 201);
   });
 

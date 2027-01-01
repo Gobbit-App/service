@@ -417,19 +417,11 @@ test.describe('creator avatar @full', () => {
     expect(after.x).toBeCloseTo(before.x, 0);
   });
 
-  test('a communal deck reader sees creators @full', async ({ page, api, tag }) => {
-    const slug = `smoke-com-${tag}`;
-    const created = await api.post('decks', { data: { name: slug, slug, kind: 'communal' } });
-    expect(created.status(), 'create communal deck').toBe(201);
-    const { id } = (await created.json()) as { id: string };
-    try {
-      const title = `Communal ${tag}`;
-      await addCard(api, { slug }, title);
-      await page.goto(webUrl(`/d/${slug}`));
-      await expect(card(page, title).locator('.avatar')).toBeVisible();
-    } finally {
-      await api.delete(`decks/${id}`);
-    }
+  test('a communal deck reader sees creators @full', async ({ page, api, tag, communalDeck }) => {
+    const title = `Communal ${tag}`;
+    await addCard(api, communalDeck, title);
+    await page.goto(webUrl(`/d/${communalDeck.slug}`));
+    await expect(card(page, title).locator('.avatar')).toBeVisible();
   });
 
   test('a seen avatar still renders from the offline cache @full', async ({

@@ -54,6 +54,12 @@ services:
       # Every test reaches the stack from one loopback address; the in-process anonymous limit
       # would otherwise trip under parallel workers (D435).
       WAITLIST_JOIN_PER_IP_PER_HOUR: 100000
+      # Specs build their decks card by card, far faster than a person.
+      ITEM_CREATE_PER_USER_PER_MINUTE: 100000
+      ITEM_CREATE_PER_USER_PER_HOUR: 100000
+      ITEM_CREATE_PER_ADMIN_PER_MINUTE: 100000
+      ITEM_CREATE_PER_ADMIN_PER_HOUR: 100000
+      WRITE_PER_USER_PER_MINUTE: 100000
       # The stand-in's in-network address: its discovery issuer and token iss are the same URL.
       GOOGLE_CLIENT_ID: e2e-google-client
       GOOGLE_CLIENT_SECRET: e2e-google-secret

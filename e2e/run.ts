@@ -19,6 +19,7 @@ import './lib/localhost-dns.cjs';
 import {
   ADMIN_EMAIL,
   CLOUDINARY_DUMMY,
+  COMMUNAL_ADMIN_EMAILS,
   DOMAINS_ADMIN_EMAIL,
   MAIN_HOST,
   WAITLIST_ADMIN_EMAIL,
@@ -96,7 +97,12 @@ function writeEnv(
     API_URL: `${webUrl}/api`,
     APP_URL: webUrl,
     CLOUDINARY_URL: `cloudinary://${apiKey}:${encodeURIComponent(apiSecret)}@${cloudName}`,
-    PLATFORM_ADMINS: [ADMIN_EMAIL, DOMAINS_ADMIN_EMAIL, WAITLIST_ADMIN_EMAIL].join(','),
+    PLATFORM_ADMINS: [
+      ADMIN_EMAIL,
+      DOMAINS_ADMIN_EMAIL,
+      WAITLIST_ADMIN_EMAIL,
+      ...COMMUNAL_ADMIN_EMAILS,
+    ].join(','),
     LOG_HASH_KEY: randomBytes(32).toString('hex'),
     SECOND_STEP_KEY: randomBytes(32).toString('hex'),
     GIT_SHA: commit,
