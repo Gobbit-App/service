@@ -1,0 +1,19 @@
+# Implementation notes: 072 second step
+
+Unattended run. Assumptions take the most conservative option.
+
+## Decisions and assumptions
+
+- `checklists/security.md` has 33 unticked items. They are reviewer-owned (READY.md "Not confirmed yet"), so the run proceeds without ticking them.
+- T001: both variables carry an approval date in plan.md "Needs approval".
+- T002: `origin/main` equals the branch base; D718–D734, ADR-104 and migration 0048 are free (only the reservation in `specs/README.md`).
+- T052 (manual, real phone) is left unticked for the maintainer.
+- Test-first tasks are ticked once the implementation makes them pass.
+- T003: Chromium 153 with a CDP virtual authenticator creates and uses a passkey on `http://gobbit-e2e.localhost` (RP ID = that host; tried against a stand-in server, not the full stack), so the passkey e2e uses the main host as is.
+
+## Baseline before any change
+
+- typecheck and unit pass (6682 tests).
+- int: 1713 pass, 2 fail already: `apps/api/test/events-notify.int.test.ts` (line 239) and `apps/api/test/waiting-deck.int.test.ts` ("sends a due reminder to its writers").
+
+## Deviations

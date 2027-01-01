@@ -18,9 +18,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 **Gate.** Read "Needs approval" in `specs/072-second-factor/plan.md`. If `SECOND_STEP_KEY` or `SENSITIVE_SECOND_CHECK_WINDOW` has no date in "Approved on", report STATUS: blocked and halt the whole run (constitution VII). Nothing else may start before this
-- [ ] T002 Check on `origin/main` that D718–D734, ADR-104 and migration `0048` are still free; renumber in `specs/072-second-factor/` and `specs/README.md` if not
-- [ ] T003 Add `@simplewebauthn/server` to `apps/api/package.json` and `uqr` to `apps/web/package.json` with pnpm. Try Chrome's virtual authenticator against the e2e stack's main address over http (`e2e/`); if the browser refuses, record in `specs/072-second-factor/implementation-notes.md` which host the passkey e2e uses instead
+- [X] T001 **Gate.** Read "Needs approval" in `specs/072-second-factor/plan.md`. If `SECOND_STEP_KEY` or `SENSITIVE_SECOND_CHECK_WINDOW` has no date in "Approved on", report STATUS: blocked and halt the whole run (constitution VII). Nothing else may start before this
+- [X] T002 Check on `origin/main` that D718–D734, ADR-104 and migration `0048` are still free; renumber in `specs/072-second-factor/` and `specs/README.md` if not
+- [X] T003 Add `@simplewebauthn/server` to `apps/api/package.json` and `uqr` to `apps/web/package.json` with pnpm. Try Chrome's virtual authenticator against the e2e stack's main address over http (`e2e/`); if the browser refuses, record in `specs/072-second-factor/implementation-notes.md` which host the passkey e2e uses instead
 
 ---
 
