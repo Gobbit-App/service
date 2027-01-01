@@ -5,9 +5,15 @@ import { useSignOut } from '../app/use-sign-out';
 
 /** D731: where a session that still needs its second step is sent. */
 export const Route = createFileRoute('/second-step')({
-  validateSearch: (search: Record<string, unknown>): { next?: string; reason?: 'not_fresh' } => {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { deck?: string; next?: string; reason?: 'not_fresh' } => {
     const next = safeNext(search.next);
+    // The router reads a slug of digits as a number.
+    const deck = typeof search.deck === 'number' ? String(search.deck) : search.deck;
     return {
+      // First: `safeNext` knows a hand-back by its start.
+      ...(typeof deck === 'string' && deck ? { deck } : {}),
       ...(next ? { next } : {}),
       ...(search.reason === 'not_fresh' ? { reason: 'not_fresh' as const } : {}),
     };
@@ -16,7 +22,9 @@ export const Route = createFileRoute('/second-step')({
 });
 
 function SecondStep() {
-  const { next, reason } = Route.useSearch();
+  const { deck, next, reason } = Route.useSearch();
   const { signOut } = useSignOut();
-  return <SecondStepScreen next={next} notFresh={reason === 'not_fresh'} signOut={signOut} />;
+  return (
+    <SecondStepScreen deck={deck} next={next} notFresh={reason === 'not_fresh'} signOut={signOut} />
+  );
 }

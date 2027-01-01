@@ -54,6 +54,13 @@ describe('safeNext', () => {
 });
 
 describe('signInHref', () => {
+  it('keeps a hand-back to a deck domain, and no other way to the second step (072)', () => {
+    const back = '/second-step?deck=family&next=%2Fi%2Fabc';
+    expect(signInHref(back)).toBe(`/sign-in?next=${encodeURIComponent(back)}`);
+    expect(postSignInTarget(back)).toBe(back);
+    expect(safeNext('/second-step?next=%2Fi%2Fabc')).toBeNull();
+  });
+
   it('returns /sign-in?next=%2Fd%2Fx for /d/x', () => {
     expect(signInHref('/d/x')).toBe('/sign-in?next=%2Fd%2Fx');
   });

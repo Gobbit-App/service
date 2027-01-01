@@ -23,7 +23,8 @@ export function safeNext(next: unknown): string | null {
   if (
     next.startsWith('/sign-in') ||
     next.startsWith('/auth/') ||
-    /^\/second-step($|[?#/])/.test(next)
+    // Except a hand-back to a deck domain, which has to survive signing in on the main address.
+    (/^\/second-step($|[?#/])/.test(next) && !next.startsWith('/second-step?deck='))
   ) {
     return null;
   }

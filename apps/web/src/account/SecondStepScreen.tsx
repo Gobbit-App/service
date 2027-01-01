@@ -4,10 +4,14 @@ import { isApiError } from '../api/api-error';
 import { api } from '../api/client';
 import { useOnline } from '../api/offline';
 import { secondStepOfferQuery, timed } from '../api/second-step';
-import { postSignInTarget } from '../api/session-redirect';
+import { decksQuery } from '../api/queries';
+import { postSignInTarget, safeNext } from '../api/session-redirect';
+import { followHandoff, handoffUrl } from '../app/handoff';
+import { getDeckHost, mainUrl } from '../app/host';
 import { getPasskey, passkeysSupported } from '../lib/passkey';
 import { SETTINGS_COPY } from '../settings/settings-copy';
 import { Button } from '../ui/buttons/Button';
+import { ButtonLink } from '../ui/buttons/ButtonLink';
 import { useNavigateHref } from '../ui/NavLink';
 import { ErrorState, LoadingState } from '../ui/StatusViews';
 
@@ -35,12 +39,26 @@ function problemText(error: unknown, refused: string): string {
   return error.status === 422 || error.status === 400 ? refused : FAILED;
 }
 
+/** The same screen on the main address, which then hands back to the deck's domain. */
+function mainAddressHref(slug: string, next: unknown, notFresh: boolean): string {
+  const safe = safeNext(next);
+  const query = new URLSearchParams({
+    deck: slug,
+    ...(safe && { next: safe }),
+    ...(notFresh && { reason: 'not_fresh' }),
+  });
+  return mainUrl(`/second-step?${query}`);
+}
+
 /** D731: the second step of a sign-in, also asked again before a sensitive change. */
 export function SecondStepScreen({
+  deck,
   next,
   notFresh,
   signOut,
 }: {
+  /** The deck whose domain sent the person here, to go back to; `next` is then a path there. */
+  deck?: string | undefined;
   next: unknown;
   /** Opened by a change that needs a recent pass. */
   notFresh: boolean;
@@ -55,9 +73,19 @@ export function SecondStepScreen({
   const field = useRef<HTMLInputElement>(null);
   const id = useId();
 
-  const passed = () => {
+  const host = getDeckHost();
+  const passed = async () => {
     clearErrors(queryClient);
-    navigate(postSignInTarget(next), { replace: true });
+    if (!deck || host) {
+      navigate(postSignInTarget(next), { replace: true });
+      return;
+    }
+    // The address to fall back on comes from the API, never from the link.
+    const decks = await queryClient.fetchQuery(decksQuery()).catch(() => []);
+    const back = decks.find((d) => d.slug === deck);
+    const url = back && handoffUrl(back);
+    if (url) followHandoff(back, url, safeNext(next) ?? undefined);
+    else navigate('/', { replace: true });
   };
   const sendCode = useMutation({
     mutationFn: () =>
@@ -102,7 +130,12 @@ export function SecondStepScreen({
     sendPasskey.error && !cancelled
       ? problemText(sendPasskey.error, "That passkey didn't work.")
       : null;
-  const usePasskey = !!offer.data?.passkey && passkeysSupported();
+  const hasPasskey = !!offer.data?.passkey && passkeysSupported();
+  // A passkey belongs to the main address (FR-026).
+  const usePasskey = hasPasskey && !host;
+  const viaMain = hasPasskey && host;
+  // The code is the main action only when no passkey is offered above it.
+  const codeIsPrimary = !hasPasskey || (!!host && !!offer.data?.app);
 
   return (
     <main className="page page--narrow">
@@ -131,6 +164,28 @@ export function SecondStepScreen({
                   }}
                 />
               </div>
+            )}
+            {viaMain && (
+              <>
+                <p className="muted">Passkeys work only on the main address.</p>
+                <div className="sign-in__alternatives">
+                  {offline ? (
+                    <Button
+                      icon="forward"
+                      label="Continue on the main address"
+                      disabledReason={offline}
+                    />
+                  ) : (
+                    <ButtonLink
+                      document
+                      icon="forward"
+                      label="Continue on the main address"
+                      variant={codeIsPrimary ? 'ghost' : 'primary'}
+                      href={mainAddressHref(viaMain.slug, next, notFresh)}
+                    />
+                  )}
+                </div>
+              </>
             )}
             {passkeyError && (
               <p className="form-error" role="alert">
@@ -164,7 +219,7 @@ export function SecondStepScreen({
                 type="submit"
                 icon="check"
                 label="Continue"
-                variant={usePasskey ? 'ghost' : 'primary'}
+                variant={codeIsPrimary ? 'primary' : 'ghost'}
                 disabled={busy}
                 disabledReason={offline}
               />

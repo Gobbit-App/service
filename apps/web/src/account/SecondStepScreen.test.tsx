@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient, testQueryClient } from '../test/render';
 
 // The real `unwrap`, so the screen may read the status and `Retry-After` off the response.
@@ -9,9 +9,15 @@ vi.mock('../api/client', async (original) => ({
   ...(await original<typeof import('../api/client')>()),
   api: { GET: get, POST: post },
 }));
+const handoff = vi.hoisted(() => ({ followHandoff: vi.fn() }));
+vi.mock('../app/handoff', async (original) => ({
+  ...(await original<typeof import('../app/handoff')>()),
+  ...handoff,
+}));
 const passkeys = vi.hoisted(() => ({ passkeysSupported: vi.fn(), getPasskey: vi.fn() }));
 vi.mock('../lib/passkey', () => passkeys);
 const { SecondStepScreen } = await import('./SecondStepScreen');
+const { setDeckHost } = await import('../app/host');
 
 const CODE_LABEL = 'Code from your app or a recovery code';
 const REMEMBER = /Remember this device for 14 days/;
@@ -31,7 +37,11 @@ let answer: () => unknown = () => ok();
 beforeEach(() => {
   methods = { app: true, passkey: true };
   answer = () => ok();
-  get.mockReset().mockImplementation(async () => ok(methods));
+  get.mockReset().mockImplementation(async (path: string) => {
+    if (path === '/decks') return ok({ data: DECKS });
+    return ok(methods);
+  });
+  handoff.followHandoff.mockReset();
   post.mockReset().mockImplementation(async (path: string) => {
     if (path === '/auth/second-step/passkey-options') return ok({ challenge: 'abc' });
     return answer();
@@ -40,17 +50,34 @@ beforeEach(() => {
   passkeys.getPasskey.mockReset().mockResolvedValue(CREDENTIAL);
 });
 
+const DECKS = [{ id: 'd1', slug: 'family', domain: { url: 'https://family.test' } }];
+const HOST = {
+  deckId: 'd1',
+  slug: 'family',
+  name: 'Family',
+  language: 'en' as const,
+  mainUrl: 'https://main.test/',
+};
+const WHY = 'Passkeys work only on the main address.';
+const MAIN_LINK = 'Continue on the main address';
+
+afterEach(() => setDeckHost(null));
+
 function show({
+  deck = undefined as string | undefined,
   next = '/d/home?i=1' as unknown,
   notFresh = false,
   queryClient = testQueryClient(),
   navigate = vi.fn(),
 } = {}) {
   const signOut = vi.fn();
-  renderWithClient(<SecondStepScreen next={next} notFresh={notFresh} signOut={signOut} />, {
-    queryClient,
-    navigate,
-  });
+  renderWithClient(
+    <SecondStepScreen deck={deck} next={next} notFresh={notFresh} signOut={signOut} />,
+    {
+      queryClient,
+      navigate,
+    },
+  );
   return { user: userEvent.setup(), signOut, navigate, queryClient };
 }
 
@@ -195,5 +222,63 @@ describe('SecondStepScreen (072)', () => {
     const { user } = show({ queryClient, navigate });
     await enterCode(user);
     await passed(navigate);
+  });
+
+  it.each([
+    ['passkey only', false, false, ''],
+    ['app and passkey, for a change', true, true, '&reason=not_fresh'],
+  ])(
+    'on a deck domain, %s: the main address instead of the passkey',
+    async (_n, app, notFresh, reason) => {
+      setDeckHost(HOST);
+      methods = { app, passkey: true };
+      show({ next: '/i/abc', notFresh });
+
+      expect(await screen.findByRole('link', { name: MAIN_LINK })).toHaveAttribute(
+        'href',
+        `https://main.test/second-step?deck=family&next=%2Fi%2Fabc${reason}`,
+      );
+      expect(screen.getByText(WHY)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Use a passkey' })).not.toBeInTheDocument();
+      // Codes work on the domain, also for someone with only passkeys.
+      expect(screen.getByRole('textbox')).toBeInTheDocument();
+    },
+  );
+
+  it('on a deck domain, a code goes on there', async () => {
+    setDeckHost(HOST);
+    const { user, navigate } = show({ next: '/i/abc' });
+    await enterCode(user);
+    await passed(navigate, '/i/abc');
+    expect(handoff.followHandoff).not.toHaveBeenCalled();
+  });
+
+  it('on a deck domain without a passkey, no word of the main address', async () => {
+    setDeckHost(HOST);
+    methods = { app: true, passkey: false };
+    show();
+    await screen.findByRole('textbox');
+    expect(screen.queryByText(WHY)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: MAIN_LINK })).not.toBeInTheDocument();
+  });
+
+  it.each(['code', 'passkey'])('on main, a %s hands back to the deck domain', async (how) => {
+    const { user, navigate } = show({ deck: 'family', next: '/i/abc' });
+    await screen.findByRole('textbox');
+    // Also in a passed session: the page asks before it hands back.
+    expect(handoff.followHandoff).not.toHaveBeenCalled();
+    if (how === 'code') await enterCode(user);
+    else await user.click(screen.getByRole('button', { name: 'Use a passkey' }));
+    await vi.waitFor(() =>
+      expect(handoff.followHandoff).toHaveBeenCalledWith(DECKS[0], 'https://family.test', '/i/abc'),
+    );
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('goes home when the deck to hand back to is not the person’s', async () => {
+    const { user, navigate } = show({ deck: 'other', next: '/i/abc' });
+    await enterCode(user);
+    await passed(navigate, '/');
+    expect(handoff.followHandoff).not.toHaveBeenCalled();
   });
 });
