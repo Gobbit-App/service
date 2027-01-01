@@ -60,7 +60,7 @@
 - [X] T019 [US1] Classify the five tables in `apps/api/src/privacy/personal-data.ts`; add `secondStep` to the export schema in `packages/shared`, `apps/api/src/repositories/account-export.repo.ts` and `apps/api/src/services/export.service.ts`
 - [X] T020 [P] [US1] Create `apps/web/src/lib/passkey.ts` with its test: support check, create, get, with the browser's JSON helpers (D724)
 - [X] T021 [US1] Create `apps/web/src/routes/settings_.second-step.tsx` and `apps/web/src/settings/SecondStepPage.tsx` (contracts/ui.md rows 2–5; QR from `uqr`, D731), English and Hebrew; add the path to `apps/web/src/i18n/reader-frame.ts` and `apps/web/src/analytics/catalogue.ts` with their tests. Screenshots compared with `/settings/profile`: no method, app setup, codes, both methods with remembered devices, confirm sheet
-- [ ] T022 [US1] Create `apps/web/src/settings/SecondStepSection.tsx` and place it in `apps/web/src/profile/ProfilePage.tsx`; not on a deck domain. Screenshots compared with `PasswordSection`
+- [X] T022 [US1] Create `apps/web/src/settings/SecondStepSection.tsx` and place it in `apps/web/src/profile/ProfilePage.tsx`; not on a deck domain. Screenshots compared with `PasswordSection`
 
 **Checkpoint**: methods can be managed. Do not deploy without US2.
 

@@ -2,6 +2,7 @@ import type { Language } from '@gobbit/shared/i18n';
 
 const en = {
   title: 'Second step',
+  intro: 'An extra check at sign-in, with an app or a passkey.',
   loading: 'Loading…',
   loadFailed: "Couldn't load your second step settings.",
   failed: "Couldn't do that. Try again.",
@@ -65,6 +66,7 @@ const en = {
 
 const he: typeof en = {
   title: 'שלב שני',
+  intro: 'בדיקה נוספת בכניסה, באמצעות אפליקציה או מפתח גישה.',
   loading: 'טוען…',
   loadFailed: 'לא ניתן לטעון את הגדרות השלב השני.',
   failed: 'הפעולה לא הצליחה. נסו שוב.',
