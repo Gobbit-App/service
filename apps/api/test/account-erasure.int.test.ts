@@ -48,7 +48,7 @@ describe('account erasure (060)', () => {
           }),
         ),
       deckService: createDecksService({
-        recentStep: { forDeck: () => {} },
+        recentStep: { forDeck: () => {}, require: () => {} },
         decks: createDecksRepo(ctx.t.db),
         categories: createCategoriesRepo(ctx.t.db),
         memberships: createMembershipsRepo(ctx.t.db),

@@ -9,7 +9,7 @@ import {
   type Page,
 } from '@playwright/test';
 import type { PlaywrightWorkerArgs } from '@playwright/test';
-import { waitForCallbackLink } from '../lib/mailbox';
+import { extractCallbackLink, latestMessage, waitForCallbackLink } from '../lib/mailbox';
 import { setUpApp } from '../lib/second-step';
 import { COMMUNAL_ADMIN_EMAILS, EMAIL_DOMAIN } from '../lib/stack-config';
 import { stack } from '../lib/stack';
@@ -249,7 +249,9 @@ async function createCommunalDeck(
   user: Identity,
 ): Promise<SmokeDeck> {
   const slug = `smoke-com-${randomUUID().slice(0, 8)}`;
-  const signInLink = await waitForCallbackLink(stack.mailboxUrl, user.email);
+  // The newest mail may be the second-step one, with no link to skip.
+  const last = await latestMessage(stack.mailboxUrl, user.email);
+  const seen = last && (extractCallbackLink(last.Text) ?? extractCallbackLink(last.HTML));
   // signed in and past the second step in global-setup.ts: a co-owner invite needs it
   const admin = await adminApiContext(playwright, adminEmail);
   const invitee = await newApiContext(playwright);
@@ -261,7 +263,9 @@ async function createCommunalDeck(
       data: { email: user.email, role: 'owner' },
     });
     expect(invite.status(), 'invite the co-owner').toBe(201);
-    const link = await waitForCallbackLink(stack.mailboxUrl, user.email, { skip: [signInLink] });
+    const link = await waitForCallbackLink(stack.mailboxUrl, user.email, {
+      skip: seen ? [seen] : [],
+    });
     const cb = await invitee.get(link, { maxRedirects: 0 });
     expect(cb.status(), 'invite link callback').toBe(303);
     const welcome = await user.api.delete(`decks/${id}/welcome`);

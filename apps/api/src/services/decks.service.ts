@@ -69,7 +69,7 @@ export function createDecksService({
   decks: DecksRepo;
   categories: CategoriesRepo;
   memberships: WelcomeMemberships;
-  recentStep: Pick<RecentStep, 'forDeck'>;
+  recentStep: Pick<RecentStep, 'forDeck' | 'require'>;
   users: Pick<UsersRepo, 'ownDeckNoteDue' | 'findById'>;
   decisions: DecisionLogger<DeckDecisions>;
   summaries?: Pick<MemberSummaries, 'summaries'>;
@@ -121,6 +121,8 @@ export function createDecksService({
         });
         throw platformAdminRequired('Only a platform admin can create a communal deck');
       }
+      // a platform admin's power, so it needs a recent second step like their other changes
+      if (input.kind === 'communal') recentStep.require(user);
 
       const slug = input.slug ?? toSlug(input.name);
       if (slug === '') {

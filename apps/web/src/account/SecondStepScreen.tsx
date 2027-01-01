@@ -123,7 +123,9 @@ export function SecondStepScreen({
     sendCode.mutate();
   };
 
-  const codeError = sendCode.error && problemText(sendCode.error, "That code didn't work.");
+  const codeError =
+    sendCode.error &&
+    problemText(sendCode.error, "That code didn't work. Check your phone's clock too.");
   // A prompt the person closed is not a failure.
   const cancelled = ['NotAllowedError', 'AbortError'].includes(sendPasskey.error?.name ?? '');
   const passkeyError =

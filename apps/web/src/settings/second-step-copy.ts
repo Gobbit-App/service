@@ -24,7 +24,8 @@ const en = {
     open: 'Open in app',
     code: 'Code from your app',
     turnOn: 'Turn on',
-    wrongCode: 'That code did not work. Enter the current code from your app.',
+    wrongCode:
+      "That code did not work. Enter the current code from your app, and check the phone's clock.",
     tooMany: (time: string) => `Too many tries. Try the code again after ${time}.`,
   },
   passkeys: {
@@ -88,7 +89,7 @@ const he: typeof en = {
     open: 'פתיחה באפליקציה',
     code: 'קוד מהאפליקציה',
     turnOn: 'הפעלה',
-    wrongCode: 'הקוד לא התקבל. הזינו את הקוד הנוכחי מהאפליקציה.',
+    wrongCode: 'הקוד לא התקבל. הזינו את הקוד הנוכחי מהאפליקציה ובדקו את השעון בטלפון.',
     tooMany: (time) => `יותר מדי ניסיונות. נסו את הקוד שוב אחרי ${time}.`,
   },
   passkeys: {

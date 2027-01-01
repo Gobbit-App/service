@@ -445,3 +445,30 @@ describe('second step for sensitive changes', () => {
     );
   });
 });
+
+/** D734: only a platform admin makes a communal deck, and it counts as one of their changes. */
+describe('second step for creating a communal deck', () => {
+  const ctx = setupApiTest({ env: { PLATFORM_ADMINS: ADMIN_EMAIL } });
+
+  async function create(age: number) {
+    const user =
+      (await ctx.t.db.query.users.findFirst({ where: (u, { eq }) => eq(u.email, ADMIN_EMAIL) })) ??
+      (await createAccountUser(ctx.t.db, { email: ADMIN_EMAIL }));
+    const { token } = await openSession(ctx.t.db, user, {
+      kind: 'cookie',
+      secondStepAt: new Date(ctx.clock.now().getTime() - age),
+    });
+    return ctx.app.request('/decks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: `${SESSION_COOKIE}=${token}` },
+      body: JSON.stringify({ name: `Commons ${generateSlug()}`, kind: 'communal' }),
+    });
+  }
+
+  it('needs a recent pass', async () => {
+    const old = await create(OLD);
+    expect(old.status).toBe(403);
+    expect(await json(old)).toMatchObject({ type: PROBLEM, reason: 'not_fresh' });
+    expect((await create(RECENT)).status).toBe(201);
+  });
+});

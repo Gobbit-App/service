@@ -61,9 +61,8 @@ Unattended run. Assumptions take the most conservative option.
 
 ## Close-out (T051, converge, review)
 
-- typecheck, lint, format, unit, int (1916), build:web and budget (128.5 KB) pass.
-- E2E: the full run had 316 passes and 6 failures while the machine was loaded by another project's tests. Five passed on rerun with one worker and a longer timeout. The sixth (`post-deploy-probe`) cannot resolve `*.localhost` in its child process on this WSL machine; it passes with `NODE_OPTIONS=--require e2e/lib/localhost-dns.cjs`. The probe and its spec are unchanged by this feature.
-- The two int tests that failed in the baseline (`events-notify`, `waiting-deck`) passed in the final run.
-- Converge added T056 (privacy notice); a second pass found nothing more. T052 (real phone and passkey) is left for the maintainer.
-- Ponytail review of the API security core, access changes and sign-in web code found nothing more to fix; settings screens and the migration were not re-reviewed by it (they are covered by tests).
-- Merge with `main` (per-person request limits, admin-only communal decks): creating a communal deck is not in the closed list of sensitive changes, so it does not ask for the second step; without one the new owner is an editor there anyway. E2E communal admins are set up with a second step in `global-setup.ts`.
+- Converge added T056 (privacy notice). After the merge with `main`, a second pass found two gaps, both fixed: the app-code refusal now mentions the phone's clock, and creating a communal deck needs a recent step. T052 (real phone and passkey) is left for the maintainer.
+- After the merge: typecheck, lint, format, unit (6941), build:web and budget (128.5 KB) pass. The last full integration run had 1922 passes and 2 failures (`deck-origin` reminder mail, `rate-limits` callback limit), both in files this branch does not change; they passed three times out of three alone. Rate-limit tests have failed once now and then on this WSL machine (also `registration-gate`); the cause is not proven, a clock step is suspected. `second-step.int` now jumps a minute into the hour, not to its first millisecond.
+- E2E on the merged code: 318 passes and 4 failures, all from the communal-deck fixture; after the fix those specs and the second-step specs pass (38). `post-deploy-probe` needs `NODE_OPTIONS=--require e2e/lib/localhost-dns.cjs` on this machine.
+- Ponytail review (security core, access changes, sign-in web code, settings page, migration, notice planning): nothing more to fix.
+- Merge with `main` (per-person request limits, admin-only communal decks): creating a communal deck is a platform administrator's power that the spec could not list, so it asks for a recent second step (FR-021, FR-036; the conservative reading). E2E communal admins are set up with a second step in `global-setup.ts`.

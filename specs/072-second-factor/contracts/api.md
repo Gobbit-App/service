@@ -57,6 +57,7 @@ The closed list. It applies in shared and communal decks, never in a personal on
 
 | Route | What | Asked of |
 |-------|------|----------|
+| `POST /decks` | `kind: communal` (platform administrators only; no deck yet, so no deck kind applies) | every caller |
 | `DELETE /decks/{id}` | all | everyone |
 | `PUT /decks/{id}/owner` | all | everyone |
 | `PATCH /decks/{id}` | `slug`, `isPublic`, `surveysPublic` or `autoPublishShares` in the body | everyone |
