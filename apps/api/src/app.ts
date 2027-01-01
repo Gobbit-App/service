@@ -77,6 +77,7 @@ import { LANDING_JOINED_PATH, LANDING_PATH, PRIVACY_PATH } from './public/public
 import { registerAdminWaitlistRoutes } from './routes/admin-waitlist';
 import { registerAdminDeckRoutes } from './routes/admin-decks';
 import { registerAdminDomainRoutes } from './routes/admin-domains';
+import { registerAdminSecondStepRoutes } from './routes/admin-second-step';
 import { rateLimitRefusal } from './middleware/rate-limit-refused';
 import { decisionLogger } from './lib/decision-event';
 import type { SessionScopeDecisions } from './services/domains.events';
@@ -278,6 +279,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerAdminWaitlistRoutes(app, services);
   registerAdminDeckRoutes(app, services);
   registerAdminDomainRoutes(app, services);
+  registerAdminSecondStepRoutes(app, services);
 
   app.openAPIRegistry.registerComponent('securitySchemes', 'SessionCookie', {
     type: 'apiKey',

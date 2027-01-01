@@ -141,6 +141,9 @@ describe('second-step.service method changes', () => {
             markSessionRemembered,
             sessionPassedAt,
             endConfirmations,
+            findUserId: async () => null,
+            endSessions: async () => ({ sessions: 0, devices: 0 }),
+            deletePushSubscriptions: async () => {},
           });
         } finally {
           inTransaction = false;

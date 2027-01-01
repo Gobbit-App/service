@@ -6,9 +6,10 @@ import type { Logger } from '../lib/logger';
 import type { Mailer } from '../mail/mailer';
 import { createIngestTokensRepo } from '../repositories/ingest-tokens.repo';
 import { createMagicLinksRepo } from '../repositories/magic-links.repo';
+import { createPushSubscriptionsRepo } from '../repositories/push-subscriptions.repo';
 import { createSecondStepRepo } from '../repositories/second-step.repo';
 import { createSessionsRepo } from '../repositories/sessions.repo';
-import { lockAddress } from '../repositories/users.repo';
+import { createUsersRepo, lockAddress } from '../repositories/users.repo';
 import { createPasskeys } from '../second-step/passkeys';
 import { SECOND_STEP_DECISION_LEVELS, type SecondStepDecisions } from './second-step.events';
 import { createSecondStepService } from './second-step.service';
@@ -43,6 +44,10 @@ export function buildSecondStepService(deps: {
           markSessionRemembered: (sessionId, at) =>
             createSessionsRepo(tx).markSecondStepIfNone(sessionId, at),
           sessionPassedAt: (sessionId) => createSessionsRepo(tx).findSecondStepAt(sessionId),
+          findUserId: async () => (await createUsersRepo(tx).findByEmail(email))?.id ?? null,
+          endSessions: (userId, at) => createSessionsRepo(tx).revokeAllForUser(userId, at),
+          deletePushSubscriptions: (userId) =>
+            createPushSubscriptionsRepo(tx).removeAllForUser(userId),
           async endConfirmations(userId, at) {
             await createSessionsRepo(tx).clearSecondStep(userId);
             await createIngestTokensRepo(tx).clearSecondStep(userId);

@@ -45,3 +45,8 @@ Unattended run. Assumptions take the most conservative option.
 - T040: administration and closing an account show the message with a "Set up" link where the content or action was; there is no automatic redirect.
 - T040: the way back to the deck after setup is a deck or card path kept in memory by the notice, used when the new recovery codes are confirmed and dropped on leaving the page. A reload forgets it. On a deck domain the setup is on the main address, so there is no automatic way back.
 - T040: the problem message for `not_set_up` lives in `api/problem-copy.ts` (used by `problem-messages.ts` and the deck-admin errors), not in `query-client.ts`, which only does the refetch.
+- T045: `SecondStepUnreadable` is `page` and `SecondStepReset` is `warn`, as the plan says. Both compare the total with its value 10 minutes earlier, as `MailRefused` does, so a single first event fires. The runbook's SQL for the last administrator mirrors FR-024 but records no decision event and sends no mail, so the runbook asks the operator to note it and tell the person; adding a trusted second administrator is offered first.
+- T043: a closed account counts as `no_account`: it cannot be mailed, so it could not be told. It can be reset after it is reopened.
+- T043: an administrator may reset their own account; it needs the same ten-minute pass and ends their own sessions too.
+- T043: a person with only an unfinished app setup has no method (`no_method`); nothing of theirs is touched.
+- T043: the ten-minute check comes before the address is looked up, after the administration's own window check (D734).

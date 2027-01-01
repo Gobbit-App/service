@@ -124,6 +124,39 @@ tests:
         exp_samples:
           - { labels: '{alertname="UsageReadingLost"}', value: 1 }
           - { labels: '{alertname="UsageReadingStale"}', value: 1 }
+  - name: a single unreadable key and a single reset
+    interval: 1m
+    input_series:
+      # Both counters first appear with their first event, at minute 5.
+      - {
+          series: 'gobbit_decisions_total{event="auth.second_step",outcome="unreadable"}',
+          values: '_x5 1x30',
+        }
+      - {
+          series: 'gobbit_decisions_total{event="auth.second_step_reset",outcome="reset"}',
+          values: '_x5 1x30',
+        }
+      # Refused resets and passes raise neither.
+      - {
+          series: 'gobbit_decisions_total{event="auth.second_step_reset",outcome="refused"}',
+          values: '0+1x35',
+        }
+      - {
+          series: 'gobbit_decisions_total{event="auth.second_step",outcome="passed"}',
+          values: '0+1x35',
+        }
+    promql_expr_test:
+      - expr: count by (alertname, severity) (ALERTS{alertstate="firing",alertname=~"SecondStep.*"})
+        eval_time: 4m
+        exp_samples: []
+      - expr: count by (alertname, severity) (ALERTS{alertstate="firing",alertname=~"SecondStep.*"})
+        eval_time: 6m
+        exp_samples:
+          - { labels: '{alertname="SecondStepUnreadable", severity="page"}', value: 1 }
+          - { labels: '{alertname="SecondStepReset", severity="warn"}', value: 1 }
+      - expr: count by (alertname) (ALERTS{alertstate="firing",alertname=~"SecondStep.*"})
+        eval_time: 30m
+        exp_samples: []
   - name: refusals are watched apart from failures
     interval: 1m
     input_series:

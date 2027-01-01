@@ -245,6 +245,42 @@ Always on, on the main address only; no env var of its own. Setting a password a
 | Sign-ins | `jq -c 'select(.event=="auth.password_sign_in") \| [.outcome,.reason,.by]' \| sort \| uniq -c` | `refused` > 100 per hour; watch `refused` ÷ all per hour |
 | One identifier guessed | `jq -c 'select(.event=="auth.password_sign_in" and .reason=="per_identifier") \| [.identifierHash,.ipHash]' \| sort \| uniq -c` | `per_identifier` > 10 per hour |
 
+### Second step (072)
+
+A person's second step (authenticator app, passkey, recovery codes) belongs to the account. `SECOND_STEP_KEY` seals the app keys in the database; `SENSITIVE_SECOND_CHECK_WINDOW` (hours, 1–24, default 4) is read at the start and a new value counts at once for every open session. Records carry ids only.
+
+| Alert | What it means | What to do |
+| --- | --- | --- |
+| `SecondStepUnreadable` (page) | A stored app key could not be opened: the key changed, or the row is damaged | `jq -c 'select(.event=="auth.second_step" and .outcome=="unreadable") \| [.requestId,.userId]'`. Many people, starting with a deploy or reload: put the previous key back (below). One person: they use a passkey or recovery code, remove the app and add it again |
+| `SecondStepReset` (warn) | An administrator took the second step off an account | `jq -c 'select(.event=="auth.second_step_reset") \| [.outcome,.actorId,.userId,.sessionsRevoked]'`, and ask that administrator who asked and how it was checked. Not meant: treat the administrator's account as taken over (remove the address from `PLATFORM_ADMINS`) and tell the person |
+| `RefusalsHigh` on `auth.second_step` or `auth.second_step_change` | Codes are being guessed, or something is broken | `jq -c 'select(.event=="auth.second_step" and .outcome=="refused") \| [.reason,.userId]' \| sort \| uniq -c`. One person: someone has their first step, so tell them to change their password and check their mailbox. Many people with `wrong_code`: check the server clock |
+
+**Before a reset, check who is asking** (`POST /admin/second-step-reset`, in the administration). A reset gives whoever holds the mailbox the account without a second step. Never act on a mail or message alone, even from the account's own address: reach the person over a channel you already knew (a call to a known number, in person, or a video call with someone who knows them), and have them say that they asked. A person who still has a recovery code or a passkey needs no reset. If in doubt, do not reset.
+
+**The last administrator** (no other administrator can reset them). If another trusted person can be added to `PLATFORM_ADMINS`, do that: they set up their own second step and reset in the app, which records it and mails the person. Otherwise, after the same check of who is asking, run this on the database (production: `docker exec -it gobbit-db-1 psql -U gobbit gobbit`; staging: `psql` with its `DATABASE_URL`), with the address in lower case:
+
+```sql
+\set ON_ERROR_STOP on
+\set email 'person@example.test'
+BEGIN;
+SELECT id FROM users WHERE email = :'email' FOR UPDATE;  -- no row: ROLLBACK
+DELETE FROM authenticator_apps WHERE user_id = (SELECT id FROM users WHERE email = :'email');
+DELETE FROM passkeys WHERE user_id = (SELECT id FROM users WHERE email = :'email');
+DELETE FROM recovery_codes WHERE user_id = (SELECT id FROM users WHERE email = :'email');
+DELETE FROM remembered_devices WHERE user_id = (SELECT id FROM users WHERE email = :'email');
+DELETE FROM push_subscriptions WHERE user_id = (SELECT id FROM users WHERE email = :'email');
+UPDATE ingest_tokens SET second_step_at = NULL WHERE user_id = (SELECT id FROM users WHERE email = :'email');
+UPDATE magic_links SET used_at = now(), expires_at = 'epoch'
+  WHERE email = :'email' AND purpose = 'handoff' AND used_at IS NULL;
+UPDATE sessions SET revoked_at = now()
+  WHERE user_id = (SELECT id FROM users WHERE email = :'email') AND revoked_at IS NULL;
+COMMIT;
+```
+
+Nothing records or mails this by itself: note who asked, how it was checked and when, and tell the person that they are signed out everywhere, should set up a second step again at once, and should look over their share tokens and mail-in address (those can now only propose).
+
+**A changed `SECOND_STEP_KEY`**: every stored app key becomes unreadable, and app codes stop working for everyone. Passkeys and recovery codes keep working, and no role or session changes. Changed by mistake: put the previous value back (Dokploy environment and redeploy; production `/opt/gobbit/.env` and **Reload production**); apps set up while the other key was in use then stop working, so those people sign in with a passkey or recovery code and add the app again. Changed on purpose (the key leaked) or lost: tell people beforehand; each signs in with a passkey or recovery code, removes the app and adds it again. Anyone with neither is reset as above.
+
 ## Edge cache (L1)
 
 Public pages send `Cache-Control: public, max-age=300` to strangers (search and not-found pages 60 s) and `private, no-store` to members and on the report form. Cloudflare still caches no HTML until a rule makes it eligible. Add one by hand per environment, under Caching → Cache Rules of the app host's zone:
@@ -395,6 +431,8 @@ Paste a Grafana service account token (Editor) that expires within a day. A seco
 | `SiteDown` | Open the site. On the server `docker ps -a` and `docker logs gobbit-cloudflared-1`; if the site is fine, look at the outside check itself. |
 | `ServerErrors` | `docker logs --since 15m gobbit-api-1`; if it began with a deploy, deploy the previous commit. |
 | `RefusalsHigh` | Read the lines of the named event: one source (abuse) or many people (a limit too low, or something broken). |
+| `SecondStepUnreadable` | Was `SECOND_STEP_KEY` changed? See § Second step (072). |
+| `SecondStepReset` | Check that the reset was asked for and meant; see § Second step (072). |
 | `MailRefused` | Sign-in links are not going out. Check the usage page at Resend; wait for the reset or raise the plan. |
 | `LimitNear` | See which resource (mail: Resend; `cloudinary_credits`: Cloudinary) and whether the growth is expected. |
 | `LimitAlmostReached` | The same, today: raise the plan or stop what is using it. |

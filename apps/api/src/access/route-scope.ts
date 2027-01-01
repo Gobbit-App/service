@@ -90,6 +90,7 @@ export const ROUTE_CLASSES: Record<string, RouteClass> = {
   'GET /admin/waitlist': 'admin',
   'POST /admin/waitlist/:id/invite': 'admin',
   'DELETE /admin/waitlist/:id': 'admin',
+  'POST /admin/second-step-reset': 'admin',
   'GET /admin/decks': 'admin',
   'GET /admin/decks/waiting': 'admin',
   'PUT /admin/decks/:id/owner': 'admin',

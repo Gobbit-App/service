@@ -234,7 +234,8 @@ export type SecondStepChange =
   | 'passkey_removed'
   | 'codes_replaced'
   | 'app_paused'
-  | 'recovery_used';
+  | 'recovery_used'
+  | 'reset';
 
 /** 072 FR-007: a method or the codes changed, a code was used, or app codes are paused. */
 export function secondStepChangeEmail(p: {
@@ -252,7 +253,8 @@ export function secondStepChangeEmail(p: {
     ...(p.codesLeft === undefined ? [] : [c.codesLeft(p.codesLeft)]),
     ...(p.first ? [c.olderTokens] : []),
     ...(p.off ? [c.turnedOff] : []),
-    c.notYou,
+    ...(p.change === 'reset' ? [c.resetTokens] : []),
+    p.change === 'reset' ? c.resetNotAsked : c.notYou,
   ];
   return {
     subject: c[p.change].subject,

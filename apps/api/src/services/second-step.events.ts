@@ -37,6 +37,7 @@ export type SecondStepDecisions = {
       | 'asked'
       | 'signed_out_everywhere';
   };
+  'auth.second_step_reset': { outcome: 'reset' | 'refused'; reason?: 'no_account' | 'no_method' };
   /**
    * `required` is recorded by `second-step-gate`, whoever threw the refusal; `lowered` (D721) by
    * `GET /decks/{id}`.
@@ -48,4 +49,5 @@ export const SECOND_STEP_DECISION_LEVELS: Partial<Record<string, DecisionLevel>>
   'auth.second_step:refused': 'warn',
   'auth.second_step:unreadable': 'error',
   'auth.second_step_change:refused': 'warn',
+  'auth.second_step_reset': 'warn',
 };

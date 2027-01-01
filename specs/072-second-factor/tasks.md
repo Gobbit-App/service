@@ -131,11 +131,11 @@
 
 **Independent Test**: reset another person; they sign in without a second step and got a mail.
 
-- [ ] T041 [P] [US4] [int] `apps/api/test/admin-second-step.int.test.ts`: reset deletes methods and codes, ends all sessions, forgets remembered devices, voids unused hand-off links, deletes push subscriptions, mails the person (share tokens named); a share after it is held; nothing to reset; the ten-minute rule; 404 for others; every outcome of `auth.second_step_reset`
+- [X] T041 [P] [US4] [int] `apps/api/test/admin-second-step.int.test.ts`: reset deletes methods and codes, ends all sessions, forgets remembered devices, voids unused hand-off links, deletes push subscriptions, mails the person (share tokens named); a share after it is held; nothing to reset; the ten-minute rule; 404 for others; every outcome of `auth.second_step_reset`
 - [ ] T042 [P] [US4] [unit] `apps/web/src/admin/SecondStepResetScreen.test.tsx`: confirm sheet names the address and the reminder, both answers, axe
-- [ ] T043 [US4] Add `reset` to `apps/api/src/services/second-step.service.ts` and create `apps/api/src/routes/admin-second-step.ts` (D730; data-model.md `SecondStepReset.email`); sessions end through `revokeAllForUser`, which also forgets the devices; data-model.md `ingest_tokens.second_step_at` is cleared; classify it; run `pnpm api:openapi`
+- [X] T043 [US4] Add `reset` to `apps/api/src/services/second-step.service.ts` and create `apps/api/src/routes/admin-second-step.ts` (D730; data-model.md `SecondStepReset.email`); sessions end through `revokeAllForUser`, which also forgets the devices; data-model.md `ingest_tokens.second_step_at` is cleared; classify it; run `pnpm api:openapi`
 - [ ] T044 [US4] Create `apps/web/src/routes/admin.second-step.tsx` and `apps/web/src/admin/SecondStepResetScreen.tsx`, the link beside the other administration links in `apps/web/src/settings/SettingsScreen.tsx`, the path in the two catalogues. Screenshots compared with `WaitingDecksScreen`
-- [ ] T045 [US4] Add the rules `SecondStepUnreadable` and `SecondStepReset` to `infra/monitoring/alerts.yml` and its tests; the runbook "Second step (072)" in `infra/README.md`: each alert, checking who asks, the SQL for the last administrator (FR-025), a changed key
+- [X] T045 [US4] Add the rules `SecondStepUnreadable` and `SecondStepReset` to `infra/monitoring/alerts.yml` and its tests; the runbook "Second step (072)" in `infra/README.md`: each alert, checking who asks, the SQL for the last administrator (FR-025), a changed key
 
 ---
 

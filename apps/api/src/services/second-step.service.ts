@@ -3,6 +3,7 @@ import {
   PASSKEY_PROMPT_MINUTES,
   PASSKEYS_PER_PERSON_MAX,
   REMEMBER_DEVICE_DAYS,
+  NOTHING_TO_RESET_PROBLEM,
   SECOND_STEP_APP_PAUSE_AFTER,
   SECOND_STEP_FRESH_MINUTES,
   SECOND_STEP_REFUSED_PROBLEM,
@@ -13,6 +14,7 @@ import type { PlatformAdmins } from '../access/platform-admin';
 import type { Env } from '../env';
 import {
   conflict,
+  HttpError,
   notFound,
   rateLimited,
   secondStepRequired,
@@ -23,6 +25,7 @@ import type { DecisionLogger } from '../lib/decision-event';
 import { lineSink } from '../lib/logger';
 import { rateKeys } from '../lib/rate-window';
 import { generateToken, hashToken } from '../lib/tokens';
+import { normalizeEmail } from './users.service';
 import type { Mailer } from '../mail/mailer';
 import { secondStepChangeEmail, type SecondStepChange } from '../mail/templates';
 import type { SecondStepRepo } from '../repositories/second-step.repo';
@@ -55,6 +58,11 @@ export interface SecondStepTx {
   sessionPassedAt(sessionId: string): Promise<Date | null>;
   /** The last method is gone: no session, share token or hand-off link stays confirmed. */
   endConfirmations(userId: string, now: Date): Promise<void>;
+  /** The live account at the transaction's address, or null. */
+  findUserId(): Promise<string | null>;
+  /** Revokes every session and forgets every remembered device. */
+  endSessions(userId: string, now: Date): Promise<{ sessions: number; devices: number }>;
+  deletePushSubscriptions(userId: string): Promise<void>;
 }
 
 type ChangeReason = NonNullable<SecondStepDecisions['auth.second_step_change']['reason']>;
@@ -287,7 +295,7 @@ export function createSecondStepService(deps: {
   }
 
   /** D727: with a method in place, a change needs a pass from the last ten minutes. */
-  function requireFresh(actor: SecondStepActor, hasMethod: boolean) {
+  function requireFresh(actor: Pick<SecondStepActor, 'secondStepAt'>, hasMethod: boolean) {
     const at = actor.secondStepAt;
     if (!hasMethod) return;
     if (at && now().getTime() - at.getTime() <= SECOND_STEP_FRESH_MINUTES * MINUTE_MS) return;
@@ -296,7 +304,7 @@ export function createSecondStepService(deps: {
 
   /** After commit; a mail that cannot be sent never undoes the change (FR-007). */
   async function mail(
-    actor: SecondStepActor,
+    actor: Pick<SecondStepActor, 'email' | 'requestId'>,
     change: SecondStepChange,
     extra: { first?: boolean; off?: boolean; codesLeft?: number } = {},
   ) {
@@ -561,6 +569,54 @@ export function createSecondStepService(deps: {
       record(actor, 'codes_replaced');
       await mail(actor, 'codes_replaced');
       return { recoveryCodes };
+    },
+
+    /**
+     * D730: an administrator removes another person's second step. The caller has already
+     * passed the `/admin/*` guard; this asks for a pass from the last ten minutes on top.
+     */
+    async reset(
+      admin: Pick<SecondStepActor, 'userId' | 'secondStepAt' | 'requestId'>,
+      address: string,
+    ): Promise<void> {
+      requireFresh(admin, true);
+      const { userId: actorId, requestId } = admin;
+      const email = normalizeEmail(address);
+      const result = await transaction(email, async (tx) => {
+        const userId = await tx.findUserId();
+        if (!userId) return { refused: 'no_account' as const };
+        await tx.repo.lockUser(userId);
+        const { keys, any } = await methodsOf(tx.repo, userId);
+        if (!any) return { refused: 'no_method' as const, userId };
+        const at = now();
+        // Sessions first: a pass under way then writes no device (D733).
+        const ended = await tx.endSessions(userId, at);
+        await tx.repo.deleteApp(userId);
+        for (const key of keys) await tx.repo.deletePasskey(userId, key.id);
+        await tx.repo.deleteRecoveryCodes(userId);
+        await tx.endConfirmations(userId, at);
+        await tx.deletePushSubscriptions(userId);
+        return { userId, ended };
+      });
+      if ('refused' in result) {
+        decisions.record('auth.second_step_reset', {
+          outcome: 'refused',
+          reason: result.refused,
+          requestId,
+          actorId,
+          userId: result.userId,
+        });
+        throw new HttpError(404, NOTHING_TO_RESET_PROBLEM, 'Nothing to reset');
+      }
+      decisions.record('auth.second_step_reset', {
+        outcome: 'reset',
+        requestId,
+        actorId,
+        userId: result.userId,
+        sessionsRevoked: result.ended.sessions,
+        devicesForgotten: result.ended.devices,
+      });
+      await mail({ email, requestId }, 'reset');
     },
 
     /** No fresh step: forgetting only makes the account ask more (D733). */

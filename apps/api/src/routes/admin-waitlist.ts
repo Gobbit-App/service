@@ -14,7 +14,7 @@ import { AUTH_SECURITY, problems } from '../lib/openapi';
 const idParam = z.object({ id: z.string().min(1) });
 
 /** Set by the `/admin/*` guard; a route without it was registered outside the guard (a bug). */
-function getAdmin(c: Context<AppEnv>): PlatformAdmin {
+export function getAdmin(c: Context<AppEnv>): PlatformAdmin {
   const admin = c.get('platformAdmin');
   if (!admin) throw new Error('admin route reached without the platform-admin guard');
   return admin;

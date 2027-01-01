@@ -91,6 +91,15 @@ export const SECOND_STEP_COPY = {
     subject: 'A recovery code was used on your Gobbit account',
     intro: 'A recovery code was used to pass the second step at sign-in to your Gobbit account.',
   },
+  reset: {
+    subject: 'The second step on your Gobbit account was reset',
+    intro:
+      'A Gobbit administrator reset the second step on your account. Your authenticator app, passkeys and recovery codes were removed, you were signed out everywhere, and notifications to your devices were stopped.',
+  },
+  /** FR-024, the reset only. */
+  resetTokens:
+    'Your share tokens and email-in addresses are still there but no longer publish directly, even after you set up a second step again; what they send waits for review. Look them over in your settings and revoke any you do not recognise.',
+  resetNotAsked: 'If you did not ask for this, sign in to Gobbit and check your settings.',
   codesLeft: (n: number) => `You have ${plural(n, 'recovery code', 'recovery codes')} left.`,
   /** FR-023, the first method only. */
   olderTokens:

@@ -21,6 +21,7 @@ const ROUTE_TEMPLATES: ReadonlyArray<[RegExp, string]> = [
   [/^\/admin\/waitlist\/?$/, '/admin/waitlist'],
   [/^\/admin\/waitlist\/[^/]+\/invite\/?$/, '/admin/waitlist/{id}/invite'],
   [/^\/admin\/waitlist\/[^/]+\/?$/, '/admin/waitlist/{id}'],
+  [/^\/admin\/second-step-reset\/?$/, '/admin/second-step-reset'],
 ];
 
 export function adminRouteLabel(method: string, path: string): string {
