@@ -32,6 +32,7 @@ import { registerGoogleAuthRoutes } from './routes/auth-google';
 import { registerMeRoutes } from './routes/me';
 import { registerMeExportRoutes } from './routes/me-export';
 import { registerMeDeletionRoutes } from './routes/me-deletion';
+import { registerSecondStepRoutes } from './routes/second-step';
 import { registerNotificationRoutes } from './routes/notifications';
 import { registerDecksRoutes } from './routes/decks';
 import { registerMembersRoutes } from './routes/members';
@@ -219,6 +220,7 @@ export function createApp(deps: AppDeps): OpenAPIHono<AppEnv> {
   registerMeRoutes(app, services);
   registerMeExportRoutes(app, services);
   registerMeDeletionRoutes(app, services, env);
+  registerSecondStepRoutes(app, services);
   registerNotificationRoutes(app, services);
   registerDecksRoutes(app, services);
   registerMembersRoutes(app, services);
